@@ -1,7 +1,7 @@
 {
   "meta": {
     "name": "Dota2 专业知识库（三层可回溯）",
-    "version": "0.6.80",
+    "version": "0.6.81",
     "status": "rules-inference-applied",
     "description": "供 LLM 应用消费的刀塔领域知识库，采用「规则(公理)→推理(定理)→应用(结论)」三层架构，结论可回溯、可自证；只含公开通用知识。",
     "last_updated": "2026-11-29",
@@ -12,7 +12,7 @@
       "layer3": "heroes/items/matchups/tactics/patch_stats —— 应用/结论：具体英雄/装备/克制/战术/当前版本公开胜率，应能回溯到上两层依据"
     },
     "quality": "data/quality_report.json（由 scripts/quality_audit.py 生成，0 error / 0 warning / 1 info）",
-    "updated_at": "2026-11-29 06:20",
+    "updated_at": "2026-11-29 07:28",
     "version_scope": {
       "mechanism": "7.42",
       "stats": "7.42a（最近 7 天滚动，7.42/7.42a 混合）",
@@ -53,7 +53,7 @@
       "title": "克制与搭配",
       "count": 271,
       "status": "stable",
-      "note": "271 条；第五十二轮按最短 10 条理由改写（264~269 字→405~466 字），覆盖 physical/control/aoe/resource/sustain；补足静电连接满级满时长 240 攻击力、遗言 4 秒计时/奥术诅咒、无敌斩 425 跳跃、瘟疫守卫魔免与蛇咬非硬控、极寒之拥只挡物理、寒冬诅咒 100% 减伤、美杜莎魔法盾 98%、末日穿 BKB 不锁道具、酸雾固定减甲；保留 pair/relation/basis。"
+      "note": "271 条；第五十三轮按最短 10 条理由改写（269~278 字→404~474 字），覆盖 physical/aoe/control/mobility/damage-type；补足怒意狂击叠层/激怒强驱散、米波共享死亡与 Poof 1.5 秒引导、全球沉默不锁物品、火焰飞行/枷锁、暗夜夜间沉默与影压站位、恶念瞥视/静态风暴不穿 BKB、回音击对蜘蛛群、球状闪电贴修补匠、守墓人斗篷 40 点剥层门槛、狂战士之吼穿减益免疫；修正撼地者旧文 n=61 为 n=18。"
     },
     {
       "file": "scripts/fetch_data.py",
