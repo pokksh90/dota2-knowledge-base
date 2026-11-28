@@ -1,7 +1,7 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-11-29 03:21",
+    "updated_at": "2026-11-29 04:21",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。"
   },
   "queue": [
@@ -815,10 +815,28 @@
       "status": "done",
       "desc": "queue 已全部 done；按 reason 长度取 250~254 字 10 条，逐条对照 ability_base、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，并标注统计反向/样本过小。",
       "note": "第四十九轮：10 条全部改写为 399~473 字；全库最短 reason 由 250 抬到 255；修正军团+天怒旧「101 局」实为天怒英雄 ID 101（真实 n=47，55.32%/49.31%）；修正巫妖「冲锋自带状态抗性」为 Bulldoze 40%~70%；把剧毒「毒雾」改为毒刺/剧毒新星/毒蛇撕咬/瘟疫守卫。"
+    },
+    {
+      "id": "quality-audit-global-shortest-33",
+      "title": "质量审查：第五十轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 已全部 done；按 reason 长度取 255~260 字 10 条，逐条对照 ability_base、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，并标注统计反向/样本过小。",
+      "note": "第五十轮：10 条改写为 421~455 字；全库最短 reason 仍 260（silencer←slark 等），最长 506；修正莉娜光击阵/龙破斩串位、娜迦海妖之歌回血、末日基础不锁物品、修补匠激光致盲；保留 pair/relation/basis。"
     }
   ],
   "completed": [],
   "run_log": [
+    {
+      "time": "2026-11-29 04:21",
+      "task": "quality-audit 第五十轮：全库最短 10 条理由改写（0.6.78）",
+      "added": "改写 10 条最短对位理由（255~260 字→421~455 字）：pudge+faceless-void、earthshaker→phantom-lancer、ringmaster→phantom-lancer、grimstroke+doom、razor←lina、morphling←doom、arc-warden←natures-prophet、storm-spirit←silencer、earthshaker→naga-siren、faceless-void→tinker；修正莉娜光击阵/龙破斩伤害串位（光击阵 80/125/170/215、龙破斩 65/125/185/245、神灭斩 360/525/690）、娜迦海妖之歌给敌方每秒 1%/2%/3% 最大生命回复、末日基础不锁物品（25 级天赋才 Mute）、修补匠满级激光 300 纯粹+100% 致盲 4.5 秒、缚魂复制末日至双目标但 CD 70~60/140~120、时间结界内帕吉腐烂仍持续；统计：撼地者→PL n17 47.06/46.49 vs 52.94/45.78（反）、百戏大王→PL n23 34.78/48.33 vs 65.22/45.78（强反）、剃刀←莉娜 n61 45.90/49.17 vs 54.10/48.44、变体精灵←末日 n28 32.14/47.38 vs 67.86/52.58、天穹←先知 n6 33.33/51.93 vs 66.67/49.70、风暴←沉默 n79 48.10/50.36 vs 51.90/47.34、撼地者→娜迦 n11 45.45/46.49 vs 54.55/55.81、虚空→修补匠 n19 47.37/48.28 vs 52.63/43.34；保留 pair/relation/basis。",
+      "result": "GitHub 内容提交 d576fe2（0.6.78）；线上核验 index 0.6.78 / 04:19 / matchups 271 / min 260 / max 506；data/quality_report.json 0 error / 0 warning / 1 info（disruptor↔faceless-void 双向成对）。",
+      "note": "本轮只改 matchups.reason，未改 pair/relation/basis；全库最短 reason 由 255 抬到 260，最长 506。",
+      "next": "下一轮从 260 的 silencer←slark 继续；之后 260 terrorblade←lion、260 gyrocopter→phantom-lancer、260 io←ancient-apparition、261 tidehunter→luna、262 leshrac+enigma 等。"
+    },
     {
       "time": "2026-11-29 03:21",
       "task": "quality-audit 第四十九轮：全库最短 10 条理由改写（0.6.77）",
