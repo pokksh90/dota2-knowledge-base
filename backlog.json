@@ -1,7 +1,7 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-11-29 04:21",
+    "updated_at": "2026-11-29 05:23",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。"
   },
   "queue": [
@@ -825,10 +825,28 @@
       "status": "done",
       "desc": "queue 已全部 done；按 reason 长度取 255~260 字 10 条，逐条对照 ability_base、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，并标注统计反向/样本过小。",
       "note": "第五十轮：10 条改写为 421~455 字；全库最短 reason 仍 260（silencer←slark 等），最长 506；修正莉娜光击阵/龙破斩串位、娜迦海妖之歌回血、末日基础不锁物品、修补匠激光致盲；保留 pair/relation/basis。"
+    },
+    {
+      "id": "quality-audit-global-shortest-34",
+      "title": "质量审查：第五十一轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 已全部 done；按 reason 长度取 260~263 字 10 条，逐条对照 ability_base、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，并标注统计反向/样本过小。",
+      "note": "第五十一轮：10 条改写为 403~485 字；全库最短 reason 由 260 抬到 264，最长 506；修正潮汐→露娜旧文把英雄 ID 48 当样本数（真实 n162）、恐怖利刃三招都写成魔法伤害、龙骑士←干扰者补 n204、艾欧←冰魂补 n25、狙击手←巨牙海民 n92 反向；保留 pair/relation/basis。"
     }
   ],
   "completed": [],
   "run_log": [
+    {
+      "time": "2026-11-29 05:23",
+      "task": "quality-audit 第五十一轮：全库最短 10 条理由改写（0.6.79）",
+      "added": "改写 10 条最短对位理由：silencer←slark 485、terrorblade←lion 479、gyrocopter→phantom-lancer 449、io←ancient-apparition 472、tidehunter→luna 428、leshrac+enigma 407、crystal-maiden→slardar 403、dragon-knight←disruptor 451、huskar←ancient-apparition 480、sniper←tusk 416；修正潮汐→露娜旧文把英雄 ID 48 当样本数（真实 n162，潮汐 52.47/48.13 vs 露娜 47.53/48.74）、恐怖利刃三招都写成魔法伤害（妖术无伤害）、龙骑士←干扰者补 n204（DK 48.04/49.15 vs Disruptor 51.96/47.40，仅轻微）、艾欧←冰魂补 n25（Io 48.00/54.38 vs AA 52.00/47.68）、狙击手←巨牙海民 n92 反向（55.43/52.84 vs 44.57/50.18）；补冰爆穿 BKB 与碎裂线、黑洞/裂地/闪电/脉冲、冰封/冲刺减速抗性、雪球/海象拳窗口；保留 pair/relation/basis。",
+      "result": "GitHub 内容提交 aed5a31（0.6.79）；线上核验 index 0.6.79 / 05:21 / matchups 271 / min 264 / max 506；quality_report 0 error / 0 warning / 1 info（disruptor↔faceless-void 双向成对）。",
+      "note": "本轮只改 matchups.reason，未改 pair/relation/basis；全库最短 reason 由 260 抬到 264，最长 506。",
+      "next": "下一轮从 264 的 razor→sven 继续；之后 265 silencer→puck、265 ogre-magi+juggernaut、266 venomancer←lina、267 winter-wyvern→huskar、267 winter-wyvern→meepo 等。"
+    },
     {
       "time": "2026-11-29 04:21",
       "task": "quality-audit 第五十轮：全库最短 10 条理由改写（0.6.78）",
