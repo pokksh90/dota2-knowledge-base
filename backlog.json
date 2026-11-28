@@ -1,7 +1,7 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-11-29 05:23",
+    "updated_at": "2026-11-29 06:23",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。"
   },
   "queue": [
@@ -835,10 +835,28 @@
       "status": "done",
       "desc": "queue 已全部 done；按 reason 长度取 260~263 字 10 条，逐条对照 ability_base、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，并标注统计反向/样本过小。",
       "note": "第五十一轮：10 条改写为 403~485 字；全库最短 reason 由 260 抬到 264，最长 506；修正潮汐→露娜旧文把英雄 ID 48 当样本数（真实 n162）、恐怖利刃三招都写成魔法伤害、龙骑士←干扰者补 n204、艾欧←冰魂补 n25、狙击手←巨牙海民 n92 反向；保留 pair/relation/basis。"
+    },
+    {
+      "id": "quality-audit-global-shortest-35",
+      "title": "质量审查：第五十二轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 已全部 done；按 reason 长度取 264~269 字 10 条，逐条对照 ability_base、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，并标注统计反向/样本过小。",
+      "note": "第五十二轮：10 条改写为 405~466 字；全库最短 reason 由 264 抬到 269，最长 506；补足静电连接满级 240 攻击力/战吼护甲、遗言 4 秒计时与奥术诅咒、无敌斩 425 跳跃、瘟疫守卫魔免/蛇咬非硬控、极寒之拥只挡物理、寒冬诅咒 100% 减伤、魔法盾 98%、末日不锁道具、酸雾固定减甲；保留 pair/relation/basis。"
     }
   ],
   "completed": [],
   "run_log": [
+    {
+      "time": "2026-11-29 06:23",
+      "task": "quality-audit 第五十二轮：全库最短 10 条理由改写（0.6.80）",
+      "added": "改写 10 条最短对位理由：razor→sven 455、silencer→puck 454、ogre-magi+juggernaut 418、venomancer←lina 405、winter-wyvern→huskar 419、winter-wyvern→meepo 416、medusa←phantom-lancer 434、medusa+crystal-maiden 433、ember-spirit←doom 466、alchemist→dragon-knight 421；补足静电连接满级满时长 240 攻击力与战吼 5/8/11/14 护甲、遗言 4 秒计时/奥术诅咒施法延长 2 秒、无敌斩 425 跳跃/1.4 倍攻速、瘟疫守卫魔法免疫与蛇咬只是持续伤害、极寒之拥只挡物理不是禁疗、寒冬诅咒 100% 减伤不是让米波分身互殴、美杜莎魔法盾 98%/1 蓝挡 2 伤害、末日穿 BKB 但不锁道具、酸雾固定减甲 3/4/5/6；保留 pair/relation/basis。",
+      "result": "GitHub 内容提交 952f1dc（0.6.80）；线上核验 index 0.6.80 / 06:20 / matchups 271 / min 269 / max 506，10 条长度 405~466；quality_report 0 error / 0 warning / 1 info（disruptor↔faceless-void 双向成对）。",
+      "note": "本轮只改 matchups.reason 与 matchups.meta.mechanism_note，未改 pair/relation/basis；全库最短 reason 由 264 抬到 269，最长 506。",
+      "next": "下一轮从 269 的 underlord←ursa 继续；之后 270 lina→meepo、270 silencer→batrider、272 batrider→crystal-maiden、272 shadow-fiend←night-stalker、274 disruptor→storm-spirit、274 earthshaker→broodmother、276 storm-spirit→tinker 等。"
+    },
     {
       "time": "2026-11-29 05:23",
       "task": "quality-audit 第五十一轮：全库最短 10 条理由改写（0.6.79）",
