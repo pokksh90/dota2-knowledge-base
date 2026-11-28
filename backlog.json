@@ -1,7 +1,7 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-11-29 06:23",
+    "updated_at": "2026-11-29 07:24",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。"
   },
   "queue": [
@@ -845,10 +845,28 @@
       "status": "done",
       "desc": "queue 已全部 done；按 reason 长度取 264~269 字 10 条，逐条对照 ability_base、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，并标注统计反向/样本过小。",
       "note": "第五十二轮：10 条改写为 405~466 字；全库最短 reason 由 264 抬到 269，最长 506；补足静电连接满级 240 攻击力/战吼护甲、遗言 4 秒计时与奥术诅咒、无敌斩 425 跳跃、瘟疫守卫魔免/蛇咬非硬控、极寒之拥只挡物理、寒冬诅咒 100% 减伤、魔法盾 98%、末日不锁道具、酸雾固定减甲；保留 pair/relation/basis。"
+    },
+    {
+      "id": "quality-audit-global-shortest-36",
+      "title": "质量审查：第五十三轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 已全部 done；按 reason 长度取 269~278 字 10 条，逐条对照 ability_base、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，并修正撼地者旧文 n=61 为 n=18。",
+      "note": "第五十三轮：10 条改写为 404~474 字；全库最短 reason 由 269 抬到 279，最长 506；补足怒意狂击/激怒强驱散、米波共享死亡与 Poof 引导、全球沉默不锁物品、火焰飞行/枷锁、暗夜夜间压制、恶念瞥视/静态风暴不穿 BKB、回音击对蜘蛛群、球状闪电贴修补匠、守墓人斗篷 40 点剥层、狂战士之吼穿减益免疫；保留 pair/relation/basis。"
     }
   ],
   "completed": [],
   "run_log": [
+    {
+      "time": "2026-11-29 07:24",
+      "task": "quality-audit 第五十三轮：全库最短 10 条理由改写（0.6.81）",
+      "added": "改写 10 条最短对位理由：underlord←ursa 444、lina→meepo 440、silencer→batrider 405、batrider→crystal-maiden 433、shadow-fiend←night-stalker 474、disruptor→storm-spirit 404、earthshaker→broodmother 447、storm-spirit→tinker 427、visage←gyrocopter 450、pangolier←axe 409；补足怒意狂击 12/20/28/36 与激怒强驱散、米波共享死亡/Poof 1.5 秒引导、全球沉默穿 BKB 不锁物品、火焰飞行/黏油/枷锁、暗夜夜间沉默/飞行/减速、恶念瞥视/动能立场/静态风暴不穿 BKB、回音击对蜘蛛群、球状闪电贴修补匠、守墓人斗篷 40 点剥层门槛、狂战士之吼穿减益免疫；修正撼地者旧文 n=61 为 n=18。",
+      "result": "GitHub 内容提交 1ce562f（0.6.81）；线上核验 index 0.6.81 / 07:24 / matchups 271 / min 279 / max 506，10 条长度 404~474；quality_report 0 error / 0 warning / 1 info（disruptor↔faceless-void 双向成对）。",
+      "note": "本轮只改 matchups.reason 与 matchups.meta.mechanism_note，未改 pair/relation/basis；全库最短 reason 由 269 抬到 279，最长 506。",
+      "next": "下一轮从 279 的 dark-willow→phantom-assassin 与 disruptor←spirit-breaker 继续；之后 280 ancient-apparition→oracle、280 beastmaster←batrider、280 disruptor+faceless-void、281 earthshaker→meepo、281 tidehunter→meepo、282 huskar→wraith-king 等。"
+    },
     {
       "time": "2026-11-29 06:23",
       "task": "quality-audit 第五十二轮：全库最短 10 条理由改写（0.6.80）",
