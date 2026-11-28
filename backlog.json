@@ -1,7 +1,7 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-11-29 02:28",
+    "updated_at": "2026-11-29 03:21",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。"
   },
   "queue": [
@@ -805,10 +805,28 @@
       "status": "done",
       "desc": "queue 已全部 done；按 reason 长度取 242~250 字 10 条，逐条对照 ability_base、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，并标注统计反向/样本过小。",
       "note": "第四十八轮：10 条全部改写为 394~452 字；全库最短 reason 由 242 抬到 250；修正斧王←米波旧「82 局」实为米波 ID 82（真实 n=16，25.00%）、修补匠→冰女旧「5 局」实为冰女 ID 5（真实 n=18，44.44%）；修正树精疯狂生长已缠住后 BKB 不能解除；标注干扰者→余烬 n=237、米波←斯文 n=6、巫医→陈 n=14 三项统计反向；树精→力丸 n=4 50/50。"
+    },
+    {
+      "id": "quality-audit-global-shortest-32",
+      "title": "质量审查：第四十九轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 已全部 done；按 reason 长度取 250~254 字 10 条，逐条对照 ability_base、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，并标注统计反向/样本过小。",
+      "note": "第四十九轮：10 条全部改写为 399~473 字；全库最短 reason 由 250 抬到 255；修正军团+天怒旧「101 局」实为天怒英雄 ID 101（真实 n=47，55.32%/49.31%）；修正巫妖「冲锋自带状态抗性」为 Bulldoze 40%~70%；把剧毒「毒雾」改为毒刺/剧毒新星/毒蛇撕咬/瘟疫守卫。"
     }
   ],
   "completed": [],
   "run_log": [
+    {
+      "time": "2026-11-29 03:21",
+      "task": "quality-audit 第四十九轮：全库最短 10 条理由改写（0.6.77）",
+      "added": "改写 10 条最短对位理由（250~254 字→399~473 字）：puck→lycan、anti-mage+io、faceless-void←disruptor、oracle+huskar、warlock→meepo、death-prophet→storm-spirit、venomancer←spectre、mars→drow-ranger、lich←spirit-breaker、legion-commander+skywrath-mage；补足 Phase Shift/Dream Coil/Illusory Orb、Tether/Overcharge/Relocate、Chrono/Time Walk 与 Static Storm/Glimpse、False Promise/Life Break、Fatal Bonds/Chaos Offering/Divided We Stand、Silence/Exorcism 与 Ball Lightning、Dispersion/Haunt、Arena/Bulwark 与 Marksmanship/Multishot、Frost Nova/Frost Shield 与 Charge/Nether Strike/Bulldoze、Duel/Mystic Flare/Ancient Seal；修正旧文「公开统计 101 局军团」实为天怒英雄 ID 101（真实 n=47，军团 55.32% vs 基线 49.31%）、巫妖「冲锋自带状态抗性」实为 Bulldoze 40%~70%（Charge 只给 275~425 移速）、剧毒「毒雾」改为毒刺/剧毒新星/毒蛇撕咬/瘟疫守卫；标注 puck n33 48.48/50.43 vs 狼人 51.52/53.01（略反向条件克制）、AM+IO n8 25.00/47.87 vs 75.00/54.38（样本 8）、FV←Disruptor n59 62.71/48.28 vs 37.29/47.40（强反向）、Oracle+Huskar n14 28.57/50.37 vs 71.43/53.62、Warlock→Meepo n11 54.55/47.49 vs 45.45/49.60、DP→Storm n45 37.78/46.43 vs 62.22/50.36（反向）、Veno←Spectre n1、Mars→Drow n53 58.49/46.51 vs 41.51/49.53、Lich←SB n107 46.73/48.24 vs 53.27/50.73（+2.54pp）、Legion+Sky n47 55.32/49.31 vs 44.68/46.83；保留 pair/relation/basis。",
+      "result": "GitHub 内容提交 4ad9105（0.6.77）；线上核验 index 0.6.77 / 03:20 / matchups 271 / min 255 / max 506；data/quality_report.json 0 error / 0 warning / 1 info（disruptor↔faceless-void 双向成对）。",
+      "note": "本轮只改 matchups.reason，未改 pair/relation/basis；改写后全库最短 reason 由 250 抬到 255，最长 506。",
+      "next": "下一轮从 255 的 pudge→faceless-void 继续；之后 255 earthshaker→phantom-lancer、255 ringmaster→phantom-lancer、255 grimstroke+doom、256 razor←lina、256 morphling←doom 等。"
+    },
     {
       "time": "2026-11-29 02:28",
       "task": "quality-audit 第四十八轮：全库最短 10 条理由改写（0.6.76）",
