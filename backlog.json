@@ -1,7 +1,7 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-11-29 09:19",
+    "updated_at": "2026-11-29 11:22",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。"
   },
   "queue": [
@@ -875,10 +875,28 @@
       "status": "done",
       "desc": "queue 已全部 done；按 reason 长度取 283~293 字 10 条，逐条对照 ability_base、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，并保留统计 caveat。",
       "note": "第五十五轮：storm-spirit+io 490、clinkz→skywrath-mage 429、dawnbreaker→natures-prophet 422、faceless-void→dragon-knight 430、magnus+ursa 449、bane+lina 442、slark→drow-ranger 432、sven←outworld-destroyer 467、oracle→legion-commander 430、doom+pudge 469；10/10；改写后 422~490 字；全库最短 reason 由 283 抬到 293，最长 506；pair/relation/basis 不变；补足球状闪电启动/每百距离蓝耗与过载触发、骨隐步/骷髅弓手/扫射/地狱之裂、天光现世脉冲与发芽树环/灵性之森、时间结界/时间膨胀、两极反转与 Fury Swipes 层数、魔爪引导与光击阵 0.5 秒延迟、突袭拴绳与狂风 450 击退、奥术天球/星体禁锢/Objurgation、虚妄之诺/命运敕令、肉钩/肢解/末日禁疗；修正破晓发芽「落地前」为「落地后困走位」。"
+    },
+    {
+      "id": "quality-audit-global-shortest-39",
+      "title": "质量审查：第五十六轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 已全部 done；按 reason 长度取 293~300 字 10 条，逐条对照 ability_base、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，并保留统计 caveat。",
+      "note": "第五十六轮：pangolier→jakiro 426、dawnbreaker←faceless-void 430、invoker→ursa 502、queen-of-pain→dragon-knight 444、broodmother←leshrac 403、disruptor→meepo 432、shadow-demon→weaver 402、dark-willow+enigma 502、muerta→phantom-assassin 423、snapfire+sven 428；10/10；改写后 402~502 字；全库最短 reason 由 293 抬到 300，最长 506；pair/relation/basis 不变；修正痛苦女王→龙骑士的 BKB 误区（超声冲击波 bkbpierce=Yes，BKB 挡不住 325/455/585 纯粹与 350 击退）；修正 Muerta「A 杖碎片」为阿哈利姆碎晶并补 2 充能/575 射程；补足地雷滚滚撞墙窗口、天光现世/时间膨胀、龙卷风/冰墙/EMP、脉冲新星/闪电风暴、静态风暴/动能立场、放逐/净化/缩地、荆棘迷宫/黑洞/午夜凋零、Spectral Slug/Blur、饼干/风暴之锤。"
     }
   ],
   "completed": [],
   "run_log": [
+    {
+      "time": "2026-11-29 11:22",
+      "task": "quality-audit 第五十六轮：全库最短 10 条理由改写（0.6.84）",
+      "added": "第五十六轮：pangolier→jakiro 426、dawnbreaker←faceless-void 430、invoker→ursa 502、queen-of-pain→dragon-knight 444、broodmother←leshrac 403、disruptor→meepo 432、shadow-demon→weaver 402、dark-willow+enigma 502、muerta→phantom-assassin 423、snapfire+sven 428；10/10；改写后 402~502 字；全库最短 reason 由 293 抬到 300，最长 506；pair/relation/basis 不变；修正痛苦女王→龙骑士的 BKB 误区（超声冲击波 bkbpierce=Yes，BKB 挡不住 325/455/585 纯粹与 350 击退）；修正 Muerta「A 杖碎片」为阿哈利姆碎晶并补 2 充能/575 射程；补足地雷滚滚撞墙窗口、天光现世/时间膨胀、龙卷风/冰墙/EMP、脉冲新星/闪电风暴、静态风暴/动能立场、放逐/净化/缩地、荆棘迷宫/黑洞/午夜凋零、Spectral Slug/Blur、饼干/风暴之锤。",
+      "result": "GitHub 内容提交 cdde656（0.6.84）；线上核验 index 0.6.84 / 11:22 / matchups 271 / min 300 / max 506，10 条 402~502；quality_report 0 error / 0 warning / 1 info（disruptor↔faceless-void 双向成对）。",
+      "note": "queue 97 项全 done，继续 quality-audit；10 条覆盖 damage-type/control/mobility/aoe；无新增对位，271 条 / 270 个唯一 pair。",
+      "next": "下一轮从 300 的 doom→huskar 继续；之后 303 lion←phantom-assassin、304 axe←viper、304 slardar→weaver、305 marci←phoenix、306 tidehunter+faceless-void、307 nyx-assassin←bounty-hunter、309 leshrac→naga-siren 等。"
+    },
     {
       "time": "2026-11-29 09:19",
       "task": "quality-audit 第五十五轮：全库最短 10 条理由改写（0.6.83）",
