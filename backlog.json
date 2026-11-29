@@ -1,7 +1,7 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-11-29 19:27",
+    "updated_at": "2026-11-29 20:27",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。"
   },
   "queue": [
@@ -965,10 +965,28 @@
       "status": "done",
       "desc": "queue 已全部 done；按 reason 长度取 346~354 字 10 条，逐条对照 ability_base、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，并保留统计 caveat。",
       "note": "第六十四轮：phoenix→razor 536、queen-of-pain→timbersaw 504、hoodwink←treant-protector 569、outworld-destroyer→terrorblade 555、dark-seer→phantom-lancer 490、dazzle←bounty-hunter 473、axe→phantom-lancer 467、ringmaster←silencer 533、pudge→sniper 592、enigma→bristleback 549；10/10；改写后 467~592 字；全库最短 reason 由 346 抬到 355，最长 592；pair/relation/basis 不变；补足电魂静电连接 10 秒/6~24 攻击与凤凰魔法爆发错配、伐木机活性护甲 0.4~0.7 甲/10~40 层与 QoP 只用技能不叠层、树精 Overgrowth 800 半径/95 DPS/110~90 CD 与 Scurry 非位移免疫、OD 神智之蚀对幻象 0% 伤害和 TB Sunder 35%/30%/25%、黑暗贤者离子外壳 275/30~90 与复制之墙 40% 减速、戴泽 Nothl 投影 12 秒/1600 绳距/薄葬到期补 225~375、斧王吼穿 BKB 与 Doppelwalk 1 秒只能预判、百戏驯兽术最短/满蓄恐惧与盒子 50%~80% 魔抗、屠夫肢解穿 BKB 与狙击手 Take Aim 自减速 65%、谜团午夜凋零固定 5+4%~10% 当前生命与钢背侧背减伤 8%~40%。"
+    },
+    {
+      "id": "quality-audit-global-shortest-48",
+      "title": "质量审查：第六十五轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 已全部 done；按 reason 长度取 355~362 字 10 条，逐条对照 ability_base、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，并保留统计 caveat。",
+      "note": "第六十五轮：rubick→enigma 473、axe→lina 515、anti-mage→tinker 486、largo→zeus 495、storm-spirit→sniper 588、slark→io 507、omniknight←ancient-apparition 510、hoodwink←bloodseeker 484、bounty-hunter→riki 526、ringmaster→clinkz 481；10/10；改写后 473~588 字；全库最短 reason 由 355 抬到 363，最长 592；pair/relation/basis 不变；重点修正：① storm-spirit→sniper 旧文把 57.50/42.50 写反，实际 n80 风暴 42.50%（-7.86）、狙击手 57.50%（+4.66），统计反向于克制；② rubick→enigma 明确隔空取物不穿 BKB、黑洞穿 BKB，控制不能压同一秒；③ axe→lina 纠正先手顺序为斧王先吼、莉娜 0.5 秒光击阵覆盖嘲讽，且莉娜三技能不穿 BKB；④ omniknight←ancient-apparition 明确 Martyr 魔抗只减伤、不能移除寒霜诅咒，洗礼/Hammer 治疗被封；⑤ ringmaster→clinkz 补骷髅弓手不是幻象、不吃聚光灯幻象掉血；⑥ slark→io 补 Tether 1000 断链与 Relocate 12 秒长于暗影之舞。"
     }
   ],
   "completed": [],
   "run_log": [
+    {
+      "time": "2026-11-29 20:27",
+      "task": "quality-audit 第六十五轮：全库最短 10 条理由改写（0.6.93）",
+      "added": "第六十五轮：rubick→enigma 473、axe→lina 515、anti-mage→tinker 486、largo→zeus 495、storm-spirit→sniper 588、slark→io 507、omniknight←ancient-apparition 510、hoodwink←bloodseeker 484、bounty-hunter→riki 526、ringmaster→clinkz 481；10/10；改写后 473~588 字；全库最短 reason 由 355 抬到 363，最长 592；pair/relation/basis 不变（271 条 / 270 个唯一无序对，counter 143 / countered_by 92 / synergy 36）。重点修正：① storm-spirit→sniper 旧文把 57.50/42.50 写反，实际 n80 风暴 42.50%（-7.86）、狙击手 57.50%（+4.66），统计反向于克制；② rubick→enigma 明确隔空取物不穿 BKB、黑洞穿 BKB，控制不能压同一秒；③ axe→lina 纠正先手顺序为斧王先吼、莉娜 0.5 秒光击阵覆盖嘲讽，且莉娜三技能不穿 BKB；④ omniknight←ancient-apparition 明确 Martyr 魔抗只减伤、不能移除寒霜诅咒，洗礼/Hammer 治疗被封；⑤ ringmaster→clinkz 补骷髅弓手不是幻象、不吃聚光灯幻象掉血；⑥ slark→io 补 Tether 1000 断链与 Relocate 12 秒长于暗影之舞。",
+      "result": "GitHub 内容提交 db070b6（0.6.93）；线上核验 index 0.6.93 / 20:24 / matchups 271 / min 363 / max 592，10 条 473~588；quality_report 0 error / 0 warning / 1 info（disruptor↔faceless-void 双向成对）。",
+      "note": "queue 105 项全 done，继续 quality-audit；10 条覆盖 control/aoe/resource/mobility/sustain/vision；无新增对位，271 条 / 270 个唯一 pair。",
+      "next": "下一轮从 363 的 slark←zeus、ursa→bristleback、juggernaut←axe、treant→tusk 继续。"
+    },
     {
       "time": "2026-11-29 19:27",
       "task": "quality-audit 第六十四轮：全库最短 10 条理由改写（0.6.92）",
