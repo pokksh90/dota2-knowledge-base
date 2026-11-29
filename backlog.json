@@ -1,7 +1,7 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-11-29 18:25",
+    "updated_at": "2026-11-29 19:27",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。"
   },
   "queue": [
@@ -955,10 +955,28 @@
       "status": "done",
       "desc": "queue 已全部 done；按 reason 长度取 336~346 字 10 条，逐条对照 ability_base、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，并保留统计 caveat。",
       "note": "第六十三轮：techies→bounty-hunter 551、keeper-of-the-light→sniper 477、brewmaster←sand-king 528、treant-protector←timbersaw 472、templar-assassin→invoker 472、slark→shadow-shaman 476、pugna→sven 518、batrider→monkey-king 585、natures-prophet←broodmother 483、lion→storm-spirit 463；10/10；改写后 463~585 字；全库最短 reason 由 336 抬到 346，最长 586；pair/relation/basis 不变；补足工兵感应雷 500 激活/1 秒延迟/400~700、赏金 Track 25 秒只点英雄不排雷、光法致盲 425~500+45% miss/Take Aim 自减速 65%、酒仙三元素血量与沙王地震 12/16/20 段+半径每段 13、树精 2.75 秒 Tree Walking/36 秒主动隐身与伐木机死亡旋风 325 半径清树、圣堂折光 3~6 层/30 屏障整段吸收与卡尔多段剥层、斯拉克突袭 700/400 锁链/2.5~3.25 秒与萨满 Fowl Play 被动保命、帕格纳衰老 3.5 秒/斯温仍可施法与幽冥守卫 3~6 点耐久、蝙蝠火飞清树使猴王坠落 3 秒、蜘蛛幼虫 4 秒/220~420/4~6 只、莱恩妖术抽蓝不穿 BKB 与球状闪电 25+7.5%/每 100 10+0.65%。"
+    },
+    {
+      "id": "quality-audit-global-shortest-47",
+      "title": "质量审查：第六十四轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 已全部 done；按 reason 长度取 346~354 字 10 条，逐条对照 ability_base、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，并保留统计 caveat。",
+      "note": "第六十四轮：phoenix→razor 536、queen-of-pain→timbersaw 504、hoodwink←treant-protector 569、outworld-destroyer→terrorblade 555、dark-seer→phantom-lancer 490、dazzle←bounty-hunter 473、axe→phantom-lancer 467、ringmaster←silencer 533、pudge→sniper 592、enigma→bristleback 549；10/10；改写后 467~592 字；全库最短 reason 由 346 抬到 355，最长 592；pair/relation/basis 不变；补足电魂静电连接 10 秒/6~24 攻击与凤凰魔法爆发错配、伐木机活性护甲 0.4~0.7 甲/10~40 层与 QoP 只用技能不叠层、树精 Overgrowth 800 半径/95 DPS/110~90 CD 与 Scurry 非位移免疫、OD 神智之蚀对幻象 0% 伤害和 TB Sunder 35%/30%/25%、黑暗贤者离子外壳 275/30~90 与复制之墙 40% 减速、戴泽 Nothl 投影 12 秒/1600 绳距/薄葬到期补 225~375、斧王吼穿 BKB 与 Doppelwalk 1 秒只能预判、百戏驯兽术最短/满蓄恐惧与盒子 50%~80% 魔抗、屠夫肢解穿 BKB 与狙击手 Take Aim 自减速 65%、谜团午夜凋零固定 5+4%~10% 当前生命与钢背侧背减伤 8%~40%。"
     }
   ],
   "completed": [],
   "run_log": [
+    {
+      "time": "2026-11-29 19:27",
+      "task": "quality-audit 第六十四轮：全库最短 10 条理由改写（0.6.92）",
+      "added": "第六十四轮：phoenix→razor 536、queen-of-pain→timbersaw 504、hoodwink←treant-protector 569、outworld-destroyer→terrorblade 555、dark-seer→phantom-lancer 490、dazzle←bounty-hunter 473、axe→phantom-lancer 467、ringmaster←silencer 533、pudge→sniper 592、enigma→bristleback 549；10/10；改写后 467~592 字；全库最短 reason 由 346 抬到 355，最长 592；pair/relation/basis 不变（271 条 / 270 个唯一无序对，counter 143 / countered_by 92 / synergy 36）。补足电魂静电连接 10 秒/6~24 攻击与凤凰魔法爆发错配、伐木机活性护甲 0.4~0.7 甲/10~40 层与 QoP 只用技能不叠层、树精 Overgrowth 800 半径/95 DPS/110~90 CD 与 Scurry 非位移免疫、OD 神智之蚀对幻象 0% 伤害和 TB Sunder 35%/30%/25%、黑暗贤者离子外壳 275/30~90 与复制之墙 40% 减速、戴泽 Nothl 投影 12 秒/1600 绳距/薄葬到期补 225~375、斧王吼穿 BKB 与 Doppelwalk 1 秒只能预判、百戏驯兽术最短/满蓄恐惧与盒子 50%~80% 魔抗、屠夫肢解穿 BKB 与狙击手 Take Aim 自减速 65%、谜团午夜凋零固定 5+4%~10% 当前生命与钢背侧背减伤 8%~40%。",
+      "result": "GitHub 内容提交 0ba9c0c（0.6.92）；线上核验 index 0.6.92 / 19:23 / matchups 271 / min 355 / max 592，10 条 467~592；quality_report 0 error / 0 warning / 1 info（disruptor↔faceless-void 双向成对）。",
+      "note": "queue 104 项全 done，继续 quality-audit；10 条覆盖 damage-type/aoe/control/mobility；无新增对位，271 条 / 270 个唯一 pair。",
+      "next": "下一轮从 355 的 rubick→enigma、356 的 axe→lina 继续。"
+    },
     {
       "time": "2026-11-29 18:25",
       "task": "quality-audit 第六十三轮：全库最短 10 条理由改写（0.6.91）",
