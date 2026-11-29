@@ -1,7 +1,7 @@
 {
   "meta": {
     "name": "Dota2 专业知识库（三层可回溯）",
-    "version": "0.6.97",
+    "version": "0.6.98",
     "status": "rules-inference-applied",
     "description": "供 LLM 应用消费的刀塔领域知识库，采用「规则(公理)→推理(定理)→应用(结论)」三层架构，结论可回溯、可自证；只含公开通用知识。",
     "last_updated": "2026-11-30",
@@ -12,7 +12,7 @@
       "layer3": "heroes/items/matchups/tactics/patch_stats —— 应用/结论：具体英雄/装备/克制/战术/当前版本公开胜率，应能回溯到上两层依据"
     },
     "quality": "data/quality_report.json（由 scripts/quality_audit.py 生成，0 error / 0 warning / 1 info）",
-    "updated_at": "2026-11-30 00:26",
+    "updated_at": "2026-11-30 01:32",
     "version_scope": {
       "mechanism": "7.42",
       "stats": "7.42a（最近 7 天滚动，7.42/7.42a 混合）",
@@ -39,7 +39,7 @@
       "title": "英雄与定位",
       "count": 127,
       "status": "stable",
-      "note": "127 个英雄；treant 活体护甲改为持续治疗+递减格挡（不是护甲）；slark 弱点去掉「怕真视」（影舞免疫侦测）；bounty 补追踪 25 秒真视/易伤；techies 补感应地雷不吃真视；doom 教练注修正为基础末日只封技能/治疗、25 级天赋才封道具"
+      "note": "127 个英雄；treant 活体护甲改为持续治疗+递减格挡（不是护甲）；slark 弱点去掉「怕真视」（影舞免疫侦测）；bounty 补追踪 25 秒真视/易伤；techies 补感应地雷不吃真视；doom 教练注修正为基础末日只封技能/治疗、25 级天赋才封道具；venomancer 大招改为恶性瘟疫（7.42 主伤害/减速不可驱散）、phoenix 改为太阳光束治疗、pugna 改为衰老放大魔法/幽冥守卫惩罚施法、ursa 改为大招减伤+状态抗性"
     },
     {
       "file": "data/items.json",
@@ -53,7 +53,7 @@
       "title": "克制与搭配",
       "count": 271,
       "status": "stable",
-      "note": "271 条；第六十九轮按最短 10 条理由改写（390~394 字→516~591 字），全库最短 reason 抬到 394、最长 598，覆盖 mobility/physical/control/aoe/sustain/damage-type；重点修正熊战士地震不是位移跳、伐木机对 PA 统计反而偏 PA、末日 Mute 是 25 级天赋、军团决斗对修补匠的激光致盲窗口，并补霜冻 10 跳总伤、莱恩妖术/死亡之指 CD 窗口等；保留 pair/relation/basis，未新增对位。"
+      "note": "271 条；第七十轮按最短 10 条理由改写（394~399 字→438~540 字），全库最短 reason 抬到 399、最长 598，覆盖 aoe/control/physical/mobility/resource；修正 ursa_earthshock 为 250 前跳（第六十九轮「不是位移跳」过度绝对）、7.42 恶性瘟疫主伤害/减速不可驱散、沙王地震末段半径约 697 与米波 Dig 需 A 杖、暗影萨满蛇棒 10 只/45 秒、凤凰超新星 6/8/10 点英雄攻击耐久、末日对美杜莎满级约 517 蓝、帕格纳守卫 3~6 点耐久；保留 pair/relation/basis，未新增对位。"
     },
     {
       "file": "scripts/fetch_data.py",
