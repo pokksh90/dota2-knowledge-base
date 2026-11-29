@@ -1,7 +1,7 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-11-29 15:23",
+    "updated_at": "2026-11-29 16:20",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。"
   },
   "queue": [
@@ -925,10 +925,28 @@
       "status": "done",
       "desc": "queue 已全部 done；按 reason 长度取 321~326 字 10 条，逐条对照 ability_base、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，并保留统计 caveat。",
       "note": "第六十轮：templar-assassin+dark-seer 479、slark←bloodseeker 437、razor→ursa 404、legion-commander←wraith-king 492、ogre-magi+troll-warlord 441、sand-king→meepo 394、phantom-assassin→drow-ranger 504、ursa←phantom-assassin 377、bounty-hunter←slardar 462、vengeful-spirit+axe 437；10/10；改写后 377~504 字；全库最短 reason 由 321 抬到 327，最长仍 506；pair/relation/basis 不变；补足离子外壳/奔腾/真空/复制之墙与折光逐层、割裂/嗜血渴望/血之祭祀与影舞免疫侦测、静电连接/等离子场/风暴之眼与激怒窗口、决斗/绝冥再生/冥魂形态、嗜血术/热血战魂/战斗专注（修正巨魔近战 BAT 1.4）、地震 20 段与米波 5 本体、Marksmanship 300/Gust/冰川、飘忽不定与怒意狂击、腐蚀之雾/追踪、移形换位/狂战士之吼。"
+    },
+    {
+      "id": "quality-audit-global-shortest-44",
+      "title": "质量审查：第六十一轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 已全部 done；按 reason 长度取 327~330 字 10 条，逐条对照 ability_base、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，并保留统计 caveat。",
+      "note": "第六十一轮：alchemist←ancient-apparition 560、bounty-hunter→templar-assassin 475、enigma+faceless-void 441、lion→tinker 480、mirana+kunkka 399、pangolier→lion 393、chaos-knight←luna 458、witch-doctor→phantom-lancer 439、warlock+queen-of-pain 511、elder-titan→dragon-knight 425；10/10；改写后 393~560 字；全库最短 reason 由 327 抬到 330，最长 560；pair/relation/basis 不变；补足化学狂暴/冰爆禁疗与碎裂、追踪不破隐/折光不挡标记、黑洞+午夜凋零+时间结界双锁、再装填/妖术/抽蓝、月神箭/洪流/X/船控制链、地雷滚滚减益免疫+80% 魔抗（修正死亡之指仍结算）、月刃/月蚀清幻象、麻痹药剂/诅咒/死亡守卫、致命连接 2.2 倍/超声冲击波/Upheaval、自然秩序只削基础抗性。"
     }
   ],
   "completed": [],
   "run_log": [
+    {
+      "time": "2026-11-29 16:20",
+      "task": "quality-audit 第六十一轮：全库最短 10 条理由改写（0.6.89）",
+      "added": "第六十一轮：alchemist←ancient-apparition 560、bounty-hunter→templar-assassin 475、enigma+faceless-void 441、lion→tinker 480、mirana+kunkka 399、pangolier→lion 393、chaos-knight←luna 458、witch-doctor→phantom-lancer 439、warlock+queen-of-pain 511、elder-titan→dragon-knight 425；10/10；改写后 393~560 字；全库最短 reason 由 327 抬到 330，最长 560；pair/relation/basis 不变（271 条 / 270 个唯一无序对，counter 143 / countered_by 92 / synergy 36）。补足化学狂暴/冰爆禁疗与碎裂、追踪不破隐/折光不挡标记、黑洞+午夜凋零+时间结界双锁、再装填/妖术/抽蓝、月神箭/洪流/X/船控制链、地雷滚滚减益免疫+80% 魔抗（修正死亡之指仍结算）、月刃/月蚀清幻象、麻痹药剂/诅咒/死亡守卫、致命连接 2.2 倍/超声冲击波/Upheaval、自然秩序只削基础抗性。",
+      "result": "GitHub 内容提交 28eb81e（0.6.89）；线上核验随后；记录提交随后。",
+      "note": "queue 102 项全 done，继续 quality-audit；10 条覆盖 sustain/vision/control/resource/aoe/damage-type；无新增对位，271 条 / 270 个唯一 pair。",
+      "next": "下一轮从 330 的 kez→crystal-maiden、undying→centaur-warrunner、331 void-spirit←silencer 继续。"
+    },
     {
       "time": "2026-11-29 15:23",
       "task": "quality-audit 第六十轮：全库最短 10 条理由改写（0.6.88）",
