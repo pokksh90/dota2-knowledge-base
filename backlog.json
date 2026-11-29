@@ -1,7 +1,7 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-11-30 06:24",
+    "updated_at": "2026-11-30 07:25",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。"
   },
   "queue": [
@@ -1075,10 +1075,28 @@
       "status": "done",
       "desc": "queue 已全部 done；按 reason 长度取 417~420 字 10 条，逐条对照 ability_base、talents、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，并保留统计 caveat。",
       "note": "第七十五轮：disruptor→ember-spirit 417→549、clockwerk←silencer 417→514、silencer→enigma 417→537、axe←meepo 417→529、weaver←tiny 417→508、ogre-magi+jugger 418→529、winter-wyvern→huskar 419→531、grimstroke+lina 419→501、lone-druid←batrider 419→536、kez←axe 420→528；10/10；改写后 501~549 字；全库最短 reason 由 417 抬到 420、最长仍 598；pair/relation/basis 不变，未新增对位。重点修正/补强：① 静电场 20 跳渐强、只沉默不锁道具，火盾 70% 吸收按段耗 60/140/220/300 屏障，BKB/推推/吹风是出口；② 全球沉默不关已开的齿轮/弹幕，发条先手命中沉默术士时 1.2~1.6 秒眩晕内交不出大，遗言不穿 BKB；③ 全球沉默留黑洞，黑洞 160~180 秒长于全球 120 秒，BKB 挡遗言不挡全球，谜团可用跳刀/午夜凋零/小谜团逼大；④ 米波不能五只 Poof 到斧王脸上喂反击螺旋，应分散切片；Culling 可借“任一分身死亡全体死亡”清场，地缚只定身不沉默；⑤ 山崩 5 段短晕、投掷 300/275 与三级长大 1070 面板，7.42 无 Avatoss 翻倍，缩地/时间回溯窗口；⑥ 嗜血术 +35~80 攻速与剑形 10 层放大无敌斩/普攻；⑦ 极寒之拥只挡物理、不是禁疗，寒冬诅咒免伤导致不是击杀；⑧ 缚魂只复制单体指向，BKB 与基础 25% 乘算约 70% 总魔抗，林肯/莲花可挡；⑨ 枷锁拖熊/拖本体，咆哮不穿 BKB，真形态与缠绕反打；⑩ 凯多段攻击喂反击螺旋，Sai 招架不挡 AoE 纯粹，猛禽之舞仅 0.2 秒无敌，统计略偏凯。"
+    },
+    {
+      "id": "quality-audit-global-shortest-59",
+      "title": "质量审查：第七十六轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 已全部 done；按 reason 长度取 420~422 字 10 条，逐条对照 ability_base、talents、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，保留原 hero_id/relation/target_id/basis，只改 reason，并保留统计 caveat。",
+      "note": "第七十六轮：mars→sniper 420→504、drow-ranger→batrider 420→536、venomancer←spectre 420→507、phantom-lancer←lina 421→505、anti-mage←wraith-king 421→506、silencer→ember-spirit 421→500、alchemist→dragon-knight 421→504、wraith-king←ancient-apparition 421→505、pudge+faceless-void 422→502、dawnbreaker→natures-prophet 422→541；10/10；改写后 500~541 字；全库最短 reason 由 420 抬到 423、最长仍 598；271 条/270 个唯一无序 pair，relation/basis 不变，未新增对位。重点修正/补强：① 竞技场 550/5.5 秒同时挡双向远程弹道，BKB 只挡战矛伤害/击退不拆墙，狙击手可站墙外用手雷 375/475 击退/缴械、霰弹 400~475/10 秒/30~75 DPS、大招 300~500+攻击力/2 秒瞄准；② 狂风 250/3~6 秒沉默/450 击退/CD18~12 不穿 BKB，只掐蝙蝠进场前；蝙蝠先 BKB 或先开火焰飞行 15 秒再跳，狂风不取消已开火焰飞行，也挡不住 BKB 枷锁；枷锁 2.25~3.25 秒/125~375/穿 BKB，只有传送/闪烁能断；③ 幽鬼鬼影幻象 35/50/65% 输出、200% 承伤，旧文「40% 效果」是把 40% 装备效能错当输出；折射把剧毒持续伤害返给近身剧毒，n1 不可用；④ 莉娜龙破斩 65~245、光击阵 250/0.5 秒/1.2~2.4 秒、神灭斩 360~690 都不穿 BKB，炽魂 7 层是清幻象后的普攻转档；⑤ 绝冥再生 1/2/3 级 220/110/0 蓝，三级 0 蓝后抽蓝无效；法力虚空 1:1/CD100~70/0.3 秒；⑥ 全球沉默 120 秒只能抓一波，烈火罩提前开不会被关；⑦ 炼金酸雾 350~500/15 秒/25~40 物理 DPS/固定 -3~-6 甲，压 DK 总甲但 n32 反向；⑧ 冰爆禁疗不等于取消重生，碎裂 12/13/14% 是独立判定，Wraith 4.25 秒是延迟死亡；⑨ 帕吉+虚空先钩后罩，腐烂在结界内继续、帕吉不能补钩，钩空不要立刻罩；⑩ 破晓全球救场对先知传送+发芽，发芽也能困住落地走位，引导 0.8 秒不能取消。统计 caveat：mars→sniper n120 玛尔斯 43.33/46.51、狙击手 56.67/52.84；drow→bat n21 卓尔 38.10/49.53、蝙蝠 61.90/53.08；venom←spectre n1 100/0；PL←lina n26 46.15/45.78 vs 53.85/48.44；AM←WK n25 32.0/47.87 vs 68.0/49.07；silencer→ember n88 50/47.34 vs 50/53.29；alch→DK n32 40.63/53.02 vs 59.38/49.15；WK←AA n11 54.55/49.07 vs 45.45/47.68；pudge+void n44 互为对手 45.45/50.10 vs 54.55/48.28；dawn→NP n98 46.94/48.70 vs 53.06/49.70。"
     }
   ],
   "completed": [],
   "run_log": [
+    {
+      "time": "2026-11-30 07:25",
+      "task": "quality-audit 第七十六轮：全库最短 10 条理由改写（0.7.4）",
+      "added": 0,
+      "result": "GitHub 内容提交 56fd48f（0.7.4）；线上核验 index 0.7.4 / 07:24 / matchups 271 / min 423 / max 598，10 条 500~541；quality_report 0 error / 0 warning / 1 info（disruptor↔faceless-void 双向成对）。",
+      "note": "10 条 reason 由 420~422 字改写为 500~541 字；全库最短 reason 由 420 抬到 423、最长仍 598；matchups 271 条/270 唯一无序 pair，relation counter 143 / countered_by 92 / synergy 36，basis 分布不变；quality_report 0 error / 0 warning / 1 info（disruptor↔faceless-void 双向成对）。重点修正：幽鬼鬼影幻象 35/50/65% 输出/200% 承伤（旧文误写 40% 效果）；莉娜三招不穿 BKB；绝冥再生三级 0 蓝；全球沉默不关已开烈火罩；冰爆禁疗不等于取消重生；竞技场双向挡弹道；帕吉+虚空先钩后罩；破晓发芽可困落地走位。",
+      "next": "下一轮从 423 的 huskar→wraith-king、muerta→phantom-assassin、tiny→meepo，424 的 morphling←doom、bloodseeker→anti-mage，425 的 anti-mage→zeus、elder-titan→dragon-knight，426 的 pangolier→jakiro、skywrath-mage←invoker 与 427 的 storm-spirit→tinker 继续。"
+    },
     {
       "time": "2026-11-30 06:24",
       "task": "quality-audit 第七十五轮：全库最短 10 条理由改写（0.7.3）",
