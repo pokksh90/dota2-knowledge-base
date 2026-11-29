@@ -1,7 +1,7 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-11-30 02:24",
+    "updated_at": "2026-11-30 03:27",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。"
   },
   "queue": [
@@ -1035,10 +1035,28 @@
       "status": "done",
       "desc": "queue 已全部 done；按 reason 长度取 399~403 字 10 条，逐条对照 ability_base、talents、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，并保留统计 caveat。",
       "note": "第七十一轮：lifestealer←slardar 399→456、mars→drow-ranger 399→470、doom→huskar 400→484、tidehunter+faceless-void 400→460、gyrocopter→templar-assassin 401→516、meepo←sven 401→456、shadow-demon→weaver 402→534、sven→phantom-lancer 402→502、broodmother←leshrac 403→494、crystal-maiden→slardar 403→466；10/10；改写后 456~534 字；全库最短 reason 抬到 404；pair/relation/basis 不变；重点修正/补强：① 斯拉达碎击物理伤害仍结算、狂暴只挡眩晕/减速，深海重击/腐蚀之雾穿 BKB；② 马尔斯竞技场矛击魔法不穿 BKB、BKB 不解决墙体，Bulwark 主动 900 内转向 70% 弹道；③ 末日 25 级才 Mute 道具，满级 16 秒 1056 纯粹；哈斯卡心炎是 500 半径击退+沉默 1.5~3 秒，不是缴械；④ 毁灭 1250/不穿 BKB，时间结界 500/穿 BKB；⑤ 火箭弹幕 30 发打空折光 6 层约 0.6 秒，余 24 发 624 魔法；⑥ 米波装备加成按数量均分，斯温顺劈只跟普攻，网/锤不穿 BKB；⑦ 暗影毒可作用于放逐目标、5 层 16 倍；⑧ PL 幻影冲锋确有 20%~50% 闪避，20 级 -70% 幻象承伤；⑨ 拉席克脉冲新星 500/闪电 450/裂地 210，AOE 清蜘蛛但 n18 反向；⑩ 冰女冰封定身绕开减速抗性，BKB 可挡冰封/新星/大招，但挡不住腐蚀之雾/深海重击。"
+    },
+    {
+      "id": "quality-audit-global-shortest-55",
+      "title": "质量审查：第七十二轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 已全部 done；按 reason 长度取 404~407 字 10 条，逐条对照 ability_base、talents、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，并保留统计 caveat。",
+      "note": "第七十二轮：axe←viper 404→443、disruptor→storm-spirit 404→455、razor→ursa 404→452、enchantress+beastmaster 404→465、ursa←viper 405→503、venomancer←lina 405→484、silencer→batrider 405→533、tinker→crystal-maiden 406→491、leshrac+enigma 407→538、slardar→weaver 407→520；10/10；改写后 443~538 字；全库最短 reason 抬到 408；pair/relation/basis 不变；重点修正/补强：① 腐蚀皮肤是魔法反伤，斧王护甲不挡；蝮蛇突袭 7.42 文本禁用被动；② 恶念瞥视/动能立场/静态风暴均不穿 BKB，球状闪电飞行中可施法/用道具；③ 静电连接偷攻击力、怒意/暴烈加成不被抽走；④ 小鹿 9 个治疗精灵不是可被 AOE 清掉的召唤物；⑤ 毒性攻击 6 层与 Viper Strike 数值；⑥ 瘟疫守卫魔法免疫、蛇咬攻击再触发初始伤害、恶性瘟疫 4 秒扩散；⑦ 黏油是伤害放大而非直接 DOT、枷锁可被 TP/闪烁断；⑧ 激光纯伤但不穿 BKB、基恩传送 3 秒；⑨ 黑洞+午夜凋零+脉冲的 BKB 口径；⑩ 腐蚀之雾 25 级天赋才不可驱散，时间倒流可解。"
     }
   ],
   "completed": [],
   "run_log": [
+    {
+      "time": "2026-11-30 03:27",
+      "task": "quality-audit 第七十二轮：全库最短 10 条理由改写（0.7.0）",
+      "added": 0,
+      "result": "GitHub 内容提交 50be111（0.7.0）；线上核验 index 0.7.0 / 03:27 / matchups 271 / min 408 / max 598，10 条 443~538；quality_report 0 error / 0 warning / 1 info（disruptor↔faceless-void 双向成对）。",
+      "note": "10 条 reason 由 404~407 字改写为 443~538 字；全库最短 reason 由 404 抬到 408、最长仍 598；matchups 271 条/270 唯一无序 pair，relation counter 143 / countered_by 92 / synergy 36，basis 分布不变；quality_report 0 error / 0 warning / 1 info（disruptor↔faceless-void 双向成对）。",
+      "next": "下一轮从 408 的 muerta←storm-spirit、underlord→natures-prophet、windranger←treant-protector 继续。"
+    },
     {
       "time": "2026-11-30 02:24",
       "task": "quality-audit 第七十一轮：全库最短 10 条理由改写（0.6.99）",
