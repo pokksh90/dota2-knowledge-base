@@ -1,7 +1,7 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-11-30 01:32",
+    "updated_at": "2026-11-30 02:24",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。"
   },
   "queue": [
@@ -1025,10 +1025,28 @@
       "status": "done",
       "desc": "queue 已全部 done；按 reason 长度取 394~399 字 10 条，逐条对照 ability_base、talents、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，并保留统计 caveat。",
       "note": "第七十轮：sand-king→meepo 394→501、earth-spirit→rubick 394→491、shadow-shaman→natures-prophet 394→536、phoenix←ursa 395→535、chen←axe 395→457、venomancer→ursa 396→540、lina←spectre 398→460、doom→medusa 398→438、mirana+kunkka 399→448、pugna→skywrath-mage 399→491；10/10；改写后 438~540 字；全库最短 reason 由 394 抬到 399，最长 598；pair/relation/basis 不变；重点修正：① 复核 ability_base 确认 ursa_earthshock 是「leaps forward 250 units」，第六十九轮「地震不是位移跳」过度绝对，实际是 250 前跳+385 半径减速/3.5 秒，已在 ursa←drow-ranger 改正（516→566）；② 7.42 恶性瘟疫主伤害/减速不可驱散，Enrage 只能清烈毒瘴气/蛇咬/毒刺，旧「强驱散清瘟疫」已删；③ 沙王地震 20 段末半径约 697，米波 Dig 需 A 杖且被控时不能开；④ 大地之灵磁化/地磁之握共享沉默，拉比克偷来的技能 CD 减 10%~30%；⑤ 暗影萨满蛇棒 10 只/45 秒/2 点耐久，先知传送被 Hex/Shackles 锁；⑥ 凤凰超新星 6/8/10 点英雄攻击耐久、小兵/幻象 25%，熊战士地震 250 仍难稳定贴蛋；⑦ 陈的野怪被吼会锁技能，但上帝之手全球治疗与分散站位使 n32 统计反向；⑧ 莉娜 Slow Burn 是额外 64% 燃烧，幽鬼 n20 统计反偏莉娜；⑨ 末日对美杜莎 16 秒满级约 517 蓝，25 级 Mute 才锁物品；⑩ 米拉娜+昆卡同队不在对位统计，n15 方向偏昆卡；⑪ 帕格纳幽冥守卫 3~6 点耐久/1400 半径，天怒 n51 统计中性。"
+    },
+    {
+      "id": "quality-audit-global-shortest-54",
+      "title": "质量审查：第七十一轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 已全部 done；按 reason 长度取 399~403 字 10 条，逐条对照 ability_base、talents、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，并保留统计 caveat。",
+      "note": "第七十一轮：lifestealer←slardar 399→456、mars→drow-ranger 399→470、doom→huskar 400→484、tidehunter+faceless-void 400→460、gyrocopter→templar-assassin 401→516、meepo←sven 401→456、shadow-demon→weaver 402→534、sven→phantom-lancer 402→502、broodmother←leshrac 403→494、crystal-maiden→slardar 403→466；10/10；改写后 456~534 字；全库最短 reason 抬到 404；pair/relation/basis 不变；重点修正/补强：① 斯拉达碎击物理伤害仍结算、狂暴只挡眩晕/减速，深海重击/腐蚀之雾穿 BKB；② 马尔斯竞技场矛击魔法不穿 BKB、BKB 不解决墙体，Bulwark 主动 900 内转向 70% 弹道；③ 末日 25 级才 Mute 道具，满级 16 秒 1056 纯粹；哈斯卡心炎是 500 半径击退+沉默 1.5~3 秒，不是缴械；④ 毁灭 1250/不穿 BKB，时间结界 500/穿 BKB；⑤ 火箭弹幕 30 发打空折光 6 层约 0.6 秒，余 24 发 624 魔法；⑥ 米波装备加成按数量均分，斯温顺劈只跟普攻，网/锤不穿 BKB；⑦ 暗影毒可作用于放逐目标、5 层 16 倍；⑧ PL 幻影冲锋确有 20%~50% 闪避，20 级 -70% 幻象承伤；⑨ 拉席克脉冲新星 500/闪电 450/裂地 210，AOE 清蜘蛛但 n18 反向；⑩ 冰女冰封定身绕开减速抗性，BKB 可挡冰封/新星/大招，但挡不住腐蚀之雾/深海重击。"
     }
   ],
   "completed": [],
   "run_log": [
+    {
+      "time": "2026-11-30 02:24",
+      "task": "quality-audit 第七十一轮：全库最短 10 条理由改写（0.6.99）",
+      "added": "第七十一轮：lifestealer←slardar 399→456、mars→drow-ranger 399→470、doom→huskar 400→484、tidehunter+faceless-void 400→460、gyrocopter→templar-assassin 401→516、meepo←sven 401→456、shadow-demon→weaver 402→534、sven→phantom-lancer 402→502、broodmother←leshrac 403→494、crystal-maiden→slardar 403→466；10/10；改写后 456~534 字；全库最短 reason 由 399 抬到 404，最长 598；pair/relation/basis 不变（271 条 / 270 个唯一无序对，counter 143 / countered_by 92 / synergy 36）。重点修正：① 斯拉达鱼人碎击物理伤害仍结算，狂暴只挡 0.8 秒眩晕/减速；深海重击/腐蚀之雾穿 BKB，25 级腐蚀之雾不可驱散；② 马尔斯竞技场矛击是魔法、不穿 BKB，BKB 不解决墙体；Bulwark 主动在 900 内转向 70% 弹道；③ 末日 25 级才 Mute 道具，满级 16 秒 1056 纯粹；哈斯卡心炎是 500 半径击退+沉默 1.5~3 秒，不是缴械；④ 毁灭 1250/不穿 BKB，时间结界 500/穿 BKB；⑤ 火箭弹幕 30 发在约 0.6 秒打空折光 6 层，余 24 发 624 魔法；⑥ 米波装备加成按数量均分，斯温顺劈只跟普攻，网/锤不穿 BKB；⑦ 暗影毒可作用于放逐目标、5 层 16 倍；⑧ PL 幻影冲锋确有 20%~50% 闪避，20 级 -70% Juxtapose 幻象承伤；⑨ 拉席克脉冲新星 500/闪电 450/裂地 210，AOE 清蜘蛛但 n18 反向；⑩ 冰女冰封定身绕开减速抗性，BKB 可挡冰封/新星/大招，但挡不住腐蚀之雾/深海重击。",
+      "result": "GitHub 内容提交 04b5ec2（0.6.99）；线上核验 index 0.6.99 / 02:24 / matchups 271 / min 404 / max 598，10 条 456~534；quality_report 0 error / 0 warning / 1 info（disruptor↔faceless-void 双向成对）。",
+      "note": "本批统计：Lifestealer 35.29/48.12 vs Slardar 64.71/50.08（n85）；Mars 58.49/46.51 vs Drow 41.51/49.53（n53）；Doom 55.17/52.58 vs Huskar 44.83/53.62（n29）；Tide 63.83/48.13 vs Void 36.17/48.28（n47，同队不在统计）；Gyro 60.23/48.56 vs TA 39.77/49.26（n88）；Meepo 83.33/49.60 vs Sven 16.67/48.59（n6，反向）；SD 64.86/53.67 vs Weaver 35.14/44.40（n148）；Sven 54.55/48.59 vs PL 45.45/45.78（n33）；Brood 44.44/53.68 vs Leshrac 55.56/50.79（n18，反向）；CM 60.00/49.38 vs Slardar 40.00/50.08（n85）。",
+      "next": "下一轮从 404 的 axe←viper、disruptor→storm-spirit，以及 405 的后续最短条目继续。"
+    },
     {
       "time": "2026-11-30 01:32",
       "task": "quality-audit 第七十轮：全库最短 10 条理由改写（0.6.98）",
