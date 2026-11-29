@@ -1,7 +1,7 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-11-29 23:30",
+    "updated_at": "2026-11-30 00:30",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。"
   },
   "queue": [
@@ -1005,10 +1005,28 @@
       "status": "done",
       "desc": "queue 已全部 done；按 reason 长度取 376~390 字 10 条，逐条对照 ability_base、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，并保留统计 caveat。",
       "note": "第六十八轮：outworld-destroyer→dragon-knight 376→534、tidehunter←silencer 377→554、ursa←phantom-assassin 377→570、undying←meepo 378→582、slark→wraith-king 380→506、leshrac→phantom-lancer 381→569、night-stalker→puck 381→505、templar-assassin←zeus 385→543、anti-mage←slardar 390→598、axe→phantom-assassin 390→533；10/10；改写后 505~598 字；全库最短 reason 由 376 抬到 390，最长 598；pair/relation/basis 不变；重点修正：① 夜魔虚空旧文写成 1.6~3.4 秒长眩晕，实际是短微晕（可打断持续施法）+ 同长度减速/伤害窗口，夜魔可用虚空断帕克相位转移引导；② OD→DK 统计并不支持 OD 克制：OD 47.06% 仅比自身 46.29% 高 0.77，龙骑 52.94% 反比自身 49.15% 高 3.79；③ 补 WK 绝冥再生要蓝且不在 CD，否则先进入 4.25 秒冥魂续命、之后不能再重生，斯莱克要按两段生存留技能；④ 补斯拉克突袭直接叠 1~4 层能量转移、盐水刀偷回复/移速；⑤ 墓碑 5/6/7/8 点耐久对 5 米波齐拆、80 秒 CD，每波按 5 个米波各生僵尸；⑥ 补宙斯多段伤害剥折光、天堂之跃视野；⑦ 补 AM 法术反制 1.3 秒与雾霭水迹触发海裔哨兵、魔力燃烧 65% 转物理；⑧ 补 PA 芳华之刃 30% 最大生命 + 4 秒 Break 关反击螺旋/怒意狂击/巨熊之爪。"
+    },
+    {
+      "id": "quality-audit-global-shortest-52",
+      "title": "质量审查：第六十九轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 已全部 done；按 reason 长度取 390~394 字 10 条，逐条对照 ability_base、talents、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，并保留统计 caveat。",
+      "note": "第六十九轮：tusk→ancient-apparition 390→561、anti-mage←axe 391→523、ursa←drow-ranger 391→516、doom→ursa 391→549、faceless-void+lich 392→537、timbersaw→phantom-assassin 392→591、legion-commander→tinker 393→538、earth-spirit→sniper 393→561、pangolier→lion 393→543、spirit-breaker→shadow-fiend 394→546；10/10；改写后 516~591 字；全库最短 reason 由 390 抬到 394，最长 598；pair/relation/basis 不变；重点修正：① 熊战士的地震不是位移跳，只是 385 半径减速，旧文写成「小跳」不准确；② 伐木机对 PA 的 n21 统计反而偏 PA（伐木机 47.62% 对自身 48.67%，PA 52.38% 对 44.68%），且 PA 晶石碎片芳华之刃 30% 最大生命 + 4 秒 Break 可关活性护甲，条目保留 counter 但降为机制软克制；③ 末日 Mute 是 25 级天赋而非 20 级，同步修正 rules.disable-taxonomy、inference.doom-base-silences-not-mutes 与 heroes.doom 教练注；④ 军团决斗锁修补匠技能/道具，但军团若先吃激光 100% 致盲会打空，必须等致盲结束或让队友先逼激光；⑤ 石鳞剑士死亡之指在 80% 魔抗叠加基础 25% 后约只剩 15% 伤害，不再写固定 114/137/160；⑥ 补连环霜冻 10 跳理论总伤 3400/4650/5900、雪球最多蓄 3 秒、地磁之握只拉残岩/友军、军团决斗样本仅 n11。"
     }
   ],
   "completed": [],
   "run_log": [
+    {
+      "time": "2026-11-30 00:30",
+      "task": "quality-audit 第六十九轮：全库最短 10 条理由改写（0.6.97）",
+      "added": "第六十九轮：tusk→ancient-apparition 390→561、anti-mage←axe 391→523、ursa←drow-ranger 391→516、doom→ursa 391→549、faceless-void+lich 392→537、timbersaw→phantom-assassin 392→591、legion-commander→tinker 393→538、earth-spirit→sniper 393→561、pangolier→lion 393→543、spirit-breaker→shadow-fiend 394→546；10/10；改写后 516~591 字；全库最短 reason 由 390 抬到 394，最长 598；pair/relation/basis 不变（271 条 / 270 个唯一无序对，counter 143 / countered_by 92 / synergy 36）。重点修正：① 熊战士的地震不是位移跳，只是 385 半径减速，旧文写成「小跳」不准确；② 伐木机对 PA 的 n21 统计反而偏 PA（伐木机 47.62% 对自身 48.67%，PA 52.38% 对 44.68%），且 PA 晶石碎片芳华之刃 30% 最大生命 + 4 秒 Break 可关活性护甲，条目保留 counter 但降为机制软克制；③ 末日 Mute 是 25 级天赋而非 20 级，同步修正 rules.disable-taxonomy、inference.doom-base-silences-not-mutes 与 heroes.doom 教练注；④ 军团决斗锁修补匠技能/道具，但军团若先吃激光 100% 致盲会打空，必须等致盲结束或让队友先逼激光；⑤ 石鳞剑士死亡之指在 80% 魔抗叠加基础 25% 后约只剩 15% 伤害，不再写固定 114/137/160；⑥ 补连环霜冻 10 跳理论总伤 3400/4650/5900、雪球最多蓄 3 秒、地磁之握只拉残岩/友军、军团决斗样本仅 n11。",
+      "result": "GitHub 内容提交 f9c1470（0.6.97）；线上核验 index 0.6.97 / 00:26 / matchups 271 / min 394 / max 598，10 条 516~591；rules/inference/heroes 末日 25 级 Mute 已核；quality_report 0 error / 0 warning / 1 info（disruptor↔faceless-void 双向成对）。",
+      "note": "queue 108 项全 done，继续 quality-audit；10 条覆盖 mobility/physical/control/aoe/sustain/damage-type；无新增对位，271 条 / 270 个唯一 pair；同队 FV+Lich n40 只作对手视角。",
+      "next": "下一轮从 394 的 sand-king→meepo、earth-spirit→rubick、shadow-shaman→natures-prophet，以及 395 的 phoenix←ursa、chen←axe 继续。"
+    },
     {
       "time": "2026-11-29 23:30",
       "task": "quality-audit 第六十八轮：全库最短 10 条理由改写（0.6.96）",
