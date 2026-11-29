@@ -1,7 +1,7 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-11-29 12:29",
+    "updated_at": "2026-11-29 13:25",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。"
   },
   "queue": [
@@ -895,10 +895,28 @@
       "status": "done",
       "desc": "queue 已全部 done；按 reason 长度取 300~310 字 10 条，逐条对照 ability_base、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，并保留统计 caveat。",
       "note": "第五十七轮：doom→huskar 400、lion←phantom-assassin 429、axe←viper 404、slardar→weaver 407、marci←phoenix 451、tidehunter+faceless-void 400、nyx-assassin←bounty-hunter 411、leshrac→naga-siren 442、nyx-assassin→skywrath-mage 473、grimstroke+lina 419；10/10；改写后 400~473 字；全库最短 reason 由 300 抬到 310，最长 506；pair/relation/basis 不变；补足末日/牺牲起跳窗口、莱恩三控与 BKB 窗口、腐蚀皮肤/呼吼/反击螺旋、腐蚀之雾/缩地/时间倒流、火精灵/Unleash 脉冲、毁灭/时间结界、追踪/暗影步/钻地、镜像/脉冲/裂地/海妖之歌、尖刺外壳/天怒三件套、缚魂/神灭斩/BKB 魔抗；修正「夜魔刺客」为「司夜刺客」、墨客「幻影之拥缠绕」为「持续伤害/沉默」。"
+    },
+    {
+      "id": "quality-audit-global-shortest-41",
+      "title": "质量审查：第五十八轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 已全部 done；按 reason 长度取 310~316 字 10 条，逐条对照 ability_base、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，并保留统计 caveat。",
+      "note": "第五十八轮：keeper-of-the-light→phantom-assassin 503、weaver←tiny 417、axe←dazzle 441、bloodseeker→anti-mage 424、bounty-hunter→clinkz 428、silencer→enigma 417、mirana+juggernaut 439、tiny→meepo 423、phantom-lancer←lina 421、timbersaw←silencer 442；10/10；改写后 417~503 字；全库最短 reason 由 310 抬到 316，最长 506；pair/relation/basis 不变；补足致盲/闪避乘算、山崩+投掷+长大 1070、薄葬+81% 与处决穿透、割裂 10% 当前生命+45/50/55% 位移计费、追踪/骨隐步/扫射、全球沉默/黑洞、月神箭/无敌斩、山崩对米波克隆、并列 600%/莉娜 AOE、活性护甲 4 倍叠层。"
     }
   ],
   "completed": [],
   "run_log": [
+    {
+      "time": "2026-11-29 13:25",
+      "task": "quality-audit 第五十八轮：全库最短 10 条理由改写（0.6.86）",
+      "added": "第五十八轮：keeper-of-the-light→phantom-assassin 503、weaver←tiny 417、axe←dazzle 441、bloodseeker→anti-mage 424、bounty-hunter→clinkz 428、silencer→enigma 417、mirana+juggernaut 439、tiny→meepo 423、phantom-lancer←lina 421、timbersaw←silencer 442；10/10；改写后 417~503 字；全库最短 reason 由 310 抬到 316，最长 506；pair/relation/basis 不变；补足致盲/闪避乘算、山崩+投掷+长大 1070、薄葬+81% 与处决穿透、割裂 10% 当前生命+45/50/55% 位移计费、追踪/骨隐步/扫射、全球沉默/黑洞、月神箭/无敌斩、山崩对米波克隆、并列 600%/莉娜 AOE、活性护甲 4 倍叠层。",
+      "result": "GitHub 内容提交 45ee765（0.6.86）；线上核验 index 0.6.86 / 13:25 / matchups 271 / min 316 / max 506，10 条 417~503；quality_report 0 error / 0 warning / 1 info（disruptor↔faceless-void 双向成对）。",
+      "note": "queue 99 项仍全 done，继续 quality-audit；10 条覆盖 physical/damage-type/sustain/mobility/vision/control/aoe；无新增对位，271 条 / 270 个唯一 pair。",
+      "next": "下一轮从 316 的 gyrocopter→templar-assassin、enigma→bristleback 继续；之后 317 legion-commander→tinker、lion→storm-spirit、night-stalker→puck 等。"
+    },
     {
       "time": "2026-11-29 12:29",
       "task": "quality-audit 第五十七轮：全库最短 10 条理由改写（0.6.85）",
