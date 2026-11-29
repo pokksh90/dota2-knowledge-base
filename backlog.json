@@ -1,7 +1,7 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-11-30 04:24",
+    "updated_at": "2026-11-30 05:21",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。"
   },
   "queue": [
@@ -1055,10 +1055,28 @@
       "status": "done",
       "desc": "queue 已全部 done；按 reason 长度取 408~412 字 10 条，逐条对照 ability_base、talents、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，并保留统计 caveat。",
       "note": "第七十三轮：muerta←storm-spirit 408→488、underlord→natures-prophet 408→512、windranger←treant-protector 408→484、pangolier←axe 409→510、pudge←wraith-king 410→503、nyx-assassin←bounty-hunter 411→491、clockwerk→sniper 412→537、silencer+faceless-void 412→473、spectre→sniper 412→522、tiny+enigma 412→477；10/10；改写后 473~537 字；全库最短 reason 由 408 抬到 413，最长仍 598；pair/relation/basis 不变，未新增对位。重点修正/补强：① Muerta 越界只挡物理、不加魔抗；BKB 只给 60% 魔抗，不是魔法免疫，越界打 BKB 目标仍有按魔抗结算的魔法普攻；风暴电涡/残影/超负荷不穿 BKB；② 孽主衰退光环只削基础攻击，先知树人英雄加成伤害不吃；火雨+灼烧清树人，深渊门 115/105/95 秒比先知传送 80/60/40/20 秒长；③ 树精疯狂生长 95 魔法/秒穿 BKB，风行者被根不能普攻但可施法；活体护甲挡物理不挡 Overgrowth；④ 狂战士之吼完全穿透地雷滚滚减益免疫，被吼按 4 次攻击触发 160 纯粹反击螺旋；⑤ WK 1/2 级重生要 220/110 蓝、3 级 0 蓝，冥魂形态 4.25 秒，Wraithfire Blast 不穿 BKB；⑥ 追踪 25 秒真视不破隐身、无伤害所以尖刺外壳不能反弹；⑦ 发条钩爪/齿轮穿 BKB、电池组不穿；狙击手只有手雷自推，Take Aim 主动自减速 65%；⑧ 全球沉默比时间结局长 0.75~1.25 秒，但只封技能不锁物品；遗言不穿 BKB，奥术诅咒在沉默中暂停；⑨ 幽鬼 Haunt 200% 承伤/35~65% 输出，手雷 CD 10 秒不能换掉全部幻象；⑩ 小小投掷不带走小小本人、Grow 加 50/200/350，黑洞引导可被秒断。"
+    },
+    {
+      "id": "quality-audit-global-shortest-57",
+      "title": "质量审查：第七十四轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 已全部 done；按 reason 长度取 413~416 字 10 条，逐条对照 ability_base、talents、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，并保留统计 caveat。",
+      "note": "第七十四轮：dazzle+huskar 413→509、templar-assassin←slardar 414→497、zeus→weaver 414→540、earthshaker→meepo 415→489、storm-spirit→drow-ranger 415→564、night-stalker→enigma 415→517、puck→lycan 415→532、sniper←tusk 416→489、winter-wyvern→meepo 416→497、treant-protector→riki 416→493；10/10；改写后 489~564 字；全库最短 reason 由 413 抬到 417，最长仍 598；pair/relation/basis 不变，未新增对位。重点修正/补强：① 薄葬治疗增强不作用于生命回复，Life Break 同时扣自己与目标 32%/38%/44% 当前生命；② 折光按伤害实例掉层、减甲不加速，Slithereen Crush 0.8 秒眩晕+减速；③ 宙斯反隐主力是 6 秒 CD 的 Lightning Bolt 5 秒真视与 Nimbus 2.5 秒自动雷击，不是只靠 130 秒大招，Heavenly Jump 不是闪烁；④ 回音击对米波分身按真英雄双回响、总伤害按数量平方增长，任一分身死亡带走全部，网只定身不沉默；⑤ 球状闪电蓝耗/Overload 80% 减速，Gust 3~6 秒沉默与 Glacier 25% 高打低；⑥ 夜魔虚空夜晚 1.6~3.4 秒+短眩晕断引导，谜团 BKB 后黑洞穿 BKB；⑦ 相位转移躲普攻/弹道不躲 Howl，Puckish 3% 回复，新月之痕/梦境缠绕不穿 BKB；⑧ 雪球每队友 +40~115 伤害/+0.2 秒，手雷缴械、海象踢 1200/550 穿 BKB；⑨ 寒冬诅咒只锁 525 内火力到被冻者，免伤导致不是内耗；⑩ 疯狂生长穿 BKB 且 BKB 不驱散，自然之握不穿 BKB，烟幕可先手沉默。"
     }
   ],
   "completed": [],
   "run_log": [
+    {
+      "time": "2026-11-30 05:21",
+      "task": "quality-audit 第七十四轮：全库最短 10 条理由改写（0.7.2）",
+      "added": 0,
+      "result": "GitHub 内容提交 05cda67（0.7.2）；线上核验 index 0.7.2 / 05:21 / matchups 271 / min 417 / max 598，10 条 489~564；quality_report 0 error / 0 warning / 1 info（disruptor↔faceless-void 双向成对）。",
+      "note": "10 条 reason 由 413~416 字改写为 489~564 字；全库最短 reason 由 413 抬到 417、最长仍 598；matchups 271 条/270 唯一无序 pair，relation counter 143 / countered_by 92 / synergy 36，basis 分布不变；quality_report 0 error / 0 warning / 1 info（disruptor↔faceless-void 双向成对）。",
+      "next": "下一轮从 417 的 disruptor→ember-spirit、clockwerk←silencer、silencer→enigma、axe←meepo、weaver←tiny 继续。"
+    },
     {
       "time": "2026-11-30 04:24",
       "task": "quality-audit 第七十三轮：全库最短 10 条理由改写（0.7.1）",
