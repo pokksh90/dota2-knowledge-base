@@ -1,7 +1,7 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-11-29 13:25",
+    "updated_at": "2026-11-29 14:23",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。"
   },
   "queue": [
@@ -905,10 +905,28 @@
       "status": "done",
       "desc": "queue 已全部 done；按 reason 长度取 310~316 字 10 条，逐条对照 ability_base、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，并保留统计 caveat。",
       "note": "第五十八轮：keeper-of-the-light→phantom-assassin 503、weaver←tiny 417、axe←dazzle 441、bloodseeker→anti-mage 424、bounty-hunter→clinkz 428、silencer→enigma 417、mirana+juggernaut 439、tiny→meepo 423、phantom-lancer←lina 421、timbersaw←silencer 442；10/10；改写后 417~503 字；全库最短 reason 由 310 抬到 316，最长 506；pair/relation/basis 不变；补足致盲/闪避乘算、山崩+投掷+长大 1070、薄葬+81% 与处决穿透、割裂 10% 当前生命+45/50/55% 位移计费、追踪/骨隐步/扫射、全球沉默/黑洞、月神箭/无敌斩、山崩对米波克隆、并列 600%/莉娜 AOE、活性护甲 4 倍叠层。"
+    },
+    {
+      "id": "quality-audit-global-shortest-42",
+      "title": "质量审查：第五十九轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 已全部 done；按 reason 长度取 316~321 字 10 条，逐条对照 ability_base、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，并保留统计 caveat。",
+      "note": "第五十九轮：enigma→bristleback 354、gyrocopter→templar-assassin 401、legion-commander→tinker 393、lion→storm-spirit 346、night-stalker→puck 381、tidehunter←silencer 377、underlord→natures-prophet 408、doom→invoker 369、jakiro→broodmother 439、ancient-apparition→necrophos 367；10/10；改写后 346~439 字；全库最短 reason 由 316 抬到 321，最长 506；pair/relation/basis 不变；补足午夜凋零/黑洞、火箭弹幕/折光、决斗/林肯、球状闪电蓝耗、伤残恐惧、全局沉默/海妖外壳阈值、衰退光环/树人、末日 25 级 Mute、双头龙清蜘蛛、冰爆碎裂。"
     }
   ],
   "completed": [],
   "run_log": [
+    {
+      "time": "2026-11-29 14:23",
+      "task": "quality-audit 第五十九轮：全库最短 10 条理由改写（0.6.87）",
+      "added": "第五十九轮：enigma→bristleback 354、gyrocopter→templar-assassin 401、legion-commander→tinker 393、lion→storm-spirit 346、night-stalker→puck 381、tidehunter←silencer 377、underlord→natures-prophet 408、doom→invoker 369、jakiro→broodmother 439、ancient-apparition→necrophos 367；10/10；改写后 346~439 字；全库最短 reason 由 316 抬到 321，最长 506；pair/relation/basis 不变；补足午夜凋零 5/10/15/20+4/6/8/10% 当前生命与黑洞 90/135/180、火箭弹幕 30 实例/折光逐层、决斗与林肯、球状闪电蓝耗、伤残恐惧与新月之痕、全局沉默/海妖外壳阈值、衰退光环/树人、末日 25 级 Mute、双头龙三招清蜘蛛、冰爆碎裂阈值。",
+      "result": "GitHub 内容提交 5d0da34（0.6.87）；线上核验 index 0.6.87 / 14:23 / matchups 271 / min 321 / max 506，10 条 346~439；quality_report 0 error / 0 warning / 1 info（disruptor↔faceless-void 双向成对）；记录提交随后。",
+      "note": "queue 99 项仍全 done，继续 quality-audit；10 条覆盖 damage-type/control/resource/mobility/sustain/aoe；无新增对位，271 条 / 270 个唯一 pair。",
+      "next": "下一轮从 321 的 templar-assassin+dark-seer、322 razor→ursa、slark←bloodseeker 等继续。"
+    },
     {
       "time": "2026-11-29 13:25",
       "task": "quality-audit 第五十八轮：全库最短 10 条理由改写（0.6.86）",
