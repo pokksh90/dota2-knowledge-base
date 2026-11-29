@@ -1,7 +1,7 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-11-29 08:22",
+    "updated_at": "2026-11-29 09:19",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。"
   },
   "queue": [
@@ -865,10 +865,28 @@
       "status": "done",
       "desc": "queue 已全部 done；按 reason 长度取 279~283 字 10 条，逐条对照 ability_base、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，并修正统计方向/样本过小。",
       "note": "第五十四轮：dark-willow→phantom-assassin 496、disruptor←spirit-breaker 449、ancient-apparition→oracle 449、beastmaster←batrider 435、disruptor+faceless-void 505、earthshaker→meepo 415、tidehunter→meepo 435、huskar→wraith-king 423、necrophos→axe 471、abaddon←ancient-apparition 487；10/10；改写后 415~505 字；全库最短 reason 由 279 抬到 283，最长 506；pair/relation/basis 不变；修正 ancient-apparition→oracle 旧文把 AA 40.00% 误当成神谕 40%（实际神谕 60.00% 对自身 50.37%），删除 tidehunter→meepo 米波掘地「神杖」误标；补足荆棘迷宫、暗影冲刺/Bulldoze、冰爆禁疗、粘油/火焰飞行/枷锁、时间结界+静态风暴尾、回音击双回响、毁灭/海妖外壳/喷涌、沸血矛魔法 DoT、Ghost Shroud 只挡攻击、无光之盾强驱散窗口。"
+    },
+    {
+      "id": "quality-audit-global-shortest-38",
+      "title": "质量审查：第五十五轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 已全部 done；按 reason 长度取 283~293 字 10 条，逐条对照 ability_base、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，并保留统计 caveat。",
+      "note": "第五十五轮：storm-spirit+io 490、clinkz→skywrath-mage 429、dawnbreaker→natures-prophet 422、faceless-void→dragon-knight 430、magnus+ursa 449、bane+lina 442、slark→drow-ranger 432、sven←outworld-destroyer 467、oracle→legion-commander 430、doom+pudge 469；10/10；改写后 422~490 字；全库最短 reason 由 283 抬到 293，最长 506；pair/relation/basis 不变；补足球状闪电启动/每百距离蓝耗与过载触发、骨隐步/骷髅弓手/扫射/地狱之裂、天光现世脉冲与发芽树环/灵性之森、时间结界/时间膨胀、两极反转与 Fury Swipes 层数、魔爪引导与光击阵 0.5 秒延迟、突袭拴绳与狂风 450 击退、奥术天球/星体禁锢/Objurgation、虚妄之诺/命运敕令、肉钩/肢解/末日禁疗；修正破晓发芽「落地前」为「落地后困走位」。"
     }
   ],
   "completed": [],
   "run_log": [
+    {
+      "time": "2026-11-29 09:19",
+      "task": "quality-audit 第五十五轮：全库最短 10 条理由改写（0.6.83）",
+      "added": "第五十五轮：storm-spirit+io 490、clinkz→skywrath-mage 429、dawnbreaker→natures-prophet 422、faceless-void→dragon-knight 430、magnus+ursa 449、bane+lina 442、slark→drow-ranger 432、sven←outworld-destroyer 467、oracle→legion-commander 430、doom+pudge 469；10/10；改写后 422~490 字；全库最短 reason 由 283 抬到 293，最长 506；pair/relation/basis 不变；补足球状闪电启动/每百距离蓝耗与过载触发、骨隐步/骷髅弓手/扫射/地狱之裂、天光现世脉冲与发芽树环/灵性之森、时间结界/时间膨胀、两极反转与 Fury Swipes 层数、魔爪引导与光击阵 0.5 秒延迟、突袭拴绳与狂风 450 击退、奥术天球/星体禁锢/Objurgation、虚妄之诺/命运敕令、肉钩/肢解/末日禁疗；修正破晓发芽「落地前」为「落地后困走位」。",
+      "result": "GitHub 内容提交 6b3b11b（0.6.83）；线上核验 index 0.6.83 / 09:19 / matchups 271 / min 293 / max 506，10 条 422~490；quality_report 0 error / 0 warning / 1 info（disruptor↔faceless-void 双向成对）。",
+      "note": "queue 96 项全 done，继续 quality-audit；10 条覆盖 sustain/physical/control/mobility/damage-type；无新增对位，271 条 / 270 个唯一 pair。",
+      "next": "下一轮从 293 的 pangolier→jakiro、dawnbreaker←faceless-void、invoker→ursa 继续；之后 294 queen-of-pain→dragon-knight、295 broodmother←leshrac、295 disruptor→meepo、296 shadow-demon→weaver、298 dark-willow+enigma 等。"
+    },
     {
       "time": "2026-11-29 08:22",
       "task": "quality-audit 第五十四轮：全库最短 10 条理由改写（0.6.82）",
