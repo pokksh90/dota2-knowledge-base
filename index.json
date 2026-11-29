@@ -1,10 +1,10 @@
 {
   "meta": {
     "name": "Dota2 专业知识库（三层可回溯）",
-    "version": "0.6.96",
+    "version": "0.6.97",
     "status": "rules-inference-applied",
     "description": "供 LLM 应用消费的刀塔领域知识库，采用「规则(公理)→推理(定理)→应用(结论)」三层架构，结论可回溯、可自证；只含公开通用知识。",
-    "last_updated": "2026-11-29",
+    "last_updated": "2026-11-30",
     "schema": "schema/knowledge-schema.json",
     "architecture": {
       "layer1": "rules.json —— 底层规则/公理：伤害公式、护甲魔抗、攻速、经济、经验、地图资源、先手博弈",
@@ -12,7 +12,7 @@
       "layer3": "heroes/items/matchups/tactics/patch_stats —— 应用/结论：具体英雄/装备/克制/战术/当前版本公开胜率，应能回溯到上两层依据"
     },
     "quality": "data/quality_report.json（由 scripts/quality_audit.py 生成，0 error / 0 warning / 1 info）",
-    "updated_at": "2026-11-29 23:26",
+    "updated_at": "2026-11-30 00:26",
     "version_scope": {
       "mechanism": "7.42",
       "stats": "7.42a（最近 7 天滚动，7.42/7.42a 混合）",
@@ -25,21 +25,21 @@
       "title": "底层规则(公理层)",
       "count": 64,
       "status": "verified-partial",
-      "note": "64 条；新增 smoke-detection（烟雾 50 金/1200 半径/50 秒/+25% 移速；隐身免疫真视，攻击或进入敌方英雄/塔 1025 内破雾）；修正 vision-information 中「观察者守卫视野 360」为「提供 1600 半径地面视野、持续 360 秒」；其余 7.42 数值口径不变"
+      "note": "64 条；新增 smoke-detection（烟雾 50 金/1200 半径/50 秒/+25% 移速；隐身免疫真视，攻击或进入敌方英雄/塔 1025 内破雾）；修正 vision-information 中「观察者守卫视野 360」为「提供 1600 半径地面视野、持续 360 秒」；其余 7.42 数值口径不变；disable-taxonomy 的末日 Mute 天赋由 20 级修正为 25 级"
     },
     {
       "file": "data/inference.json",
       "title": "逻辑推理(定理层)",
       "count": 97,
       "status": "stable",
-      "note": "97 条；在 6 条辅助视野推理基础上新增 vision-depth-follows-map-control（眼深跟塔线/安全区边界走，顺推均守逆收）与 vision-coverage-audit（用下一步决策审计缺眼/重复眼，输出「哪只眼该搬」）；原 detection-layers-and-scope 保留"
+      "note": "97 条；在 6 条辅助视野推理基础上新增 vision-depth-follows-map-control（眼深跟塔线/安全区边界走，顺推均守逆收）与 vision-coverage-audit（用下一步决策审计缺眼/重复眼，输出「哪只眼该搬」）；原 detection-layers-and-scope 保留；doom-base-silences-not-mutes 同步修正 25 级 Mute 天赋"
     },
     {
       "file": "data/heroes.json",
       "title": "英雄与定位",
       "count": 127,
       "status": "stable",
-      "note": "127 个英雄；treant 活体护甲改为持续治疗+递减格挡（不是护甲）；slark 弱点去掉「怕真视」（影舞免疫侦测）；bounty 补追踪 25 秒真视/易伤；techies 补感应地雷不吃真视"
+      "note": "127 个英雄；treant 活体护甲改为持续治疗+递减格挡（不是护甲）；slark 弱点去掉「怕真视」（影舞免疫侦测）；bounty 补追踪 25 秒真视/易伤；techies 补感应地雷不吃真视；doom 教练注修正为基础末日只封技能/治疗、25 级天赋才封道具"
     },
     {
       "file": "data/items.json",
@@ -53,7 +53,7 @@
       "title": "克制与搭配",
       "count": 271,
       "status": "stable",
-      "note": "271 条；第六十八轮按最短 10 条理由改写（376~390 字→505~598 字），全库最短 reason 抬到 390、最长 598，覆盖 damage-type/control/physical/aoe/vision；重点修正夜魔虚空短微晕而非长眩晕、OD→DK 统计反而偏龙骑、补 WK 两段生存、斯拉克突袭叠层与盐水刀、墓碑对五米波、宙斯多段剥折光、AM 法术反制与雾霭水迹、PA 芳华之刃 Break；保留 pair/relation/basis，未新增对位。"
+      "note": "271 条；第六十九轮按最短 10 条理由改写（390~394 字→516~591 字），全库最短 reason 抬到 394、最长 598，覆盖 mobility/physical/control/aoe/sustain/damage-type；重点修正熊战士地震不是位移跳、伐木机对 PA 统计反而偏 PA、末日 Mute 是 25 级天赋、军团决斗对修补匠的激光致盲窗口，并补霜冻 10 跳总伤、莱恩妖术/死亡之指 CD 窗口等；保留 pair/relation/basis，未新增对位。"
     },
     {
       "file": "scripts/fetch_data.py",
