@@ -1,7 +1,7 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-11-29 11:22",
+    "updated_at": "2026-11-29 12:29",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。"
   },
   "queue": [
@@ -885,10 +885,28 @@
       "status": "done",
       "desc": "queue 已全部 done；按 reason 长度取 293~300 字 10 条，逐条对照 ability_base、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，并保留统计 caveat。",
       "note": "第五十六轮：pangolier→jakiro 426、dawnbreaker←faceless-void 430、invoker→ursa 502、queen-of-pain→dragon-knight 444、broodmother←leshrac 403、disruptor→meepo 432、shadow-demon→weaver 402、dark-willow+enigma 502、muerta→phantom-assassin 423、snapfire+sven 428；10/10；改写后 402~502 字；全库最短 reason 由 293 抬到 300，最长 506；pair/relation/basis 不变；修正痛苦女王→龙骑士的 BKB 误区（超声冲击波 bkbpierce=Yes，BKB 挡不住 325/455/585 纯粹与 350 击退）；修正 Muerta「A 杖碎片」为阿哈利姆碎晶并补 2 充能/575 射程；补足地雷滚滚撞墙窗口、天光现世/时间膨胀、龙卷风/冰墙/EMP、脉冲新星/闪电风暴、静态风暴/动能立场、放逐/净化/缩地、荆棘迷宫/黑洞/午夜凋零、Spectral Slug/Blur、饼干/风暴之锤。"
+    },
+    {
+      "id": "quality-audit-global-shortest-40",
+      "title": "质量审查：第五十七轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 已全部 done；按 reason 长度取 300~310 字 10 条，逐条对照 ability_base、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，并保留统计 caveat。",
+      "note": "第五十七轮：doom→huskar 400、lion←phantom-assassin 429、axe←viper 404、slardar→weaver 407、marci←phoenix 451、tidehunter+faceless-void 400、nyx-assassin←bounty-hunter 411、leshrac→naga-siren 442、nyx-assassin→skywrath-mage 473、grimstroke+lina 419；10/10；改写后 400~473 字；全库最短 reason 由 300 抬到 310，最长 506；pair/relation/basis 不变；补足末日/牺牲起跳窗口、莱恩三控与 BKB 窗口、腐蚀皮肤/呼吼/反击螺旋、腐蚀之雾/缩地/时间倒流、火精灵/Unleash 脉冲、毁灭/时间结界、追踪/暗影步/钻地、镜像/脉冲/裂地/海妖之歌、尖刺外壳/天怒三件套、缚魂/神灭斩/BKB 魔抗；修正「夜魔刺客」为「司夜刺客」、墨客「幻影之拥缠绕」为「持续伤害/沉默」。"
     }
   ],
   "completed": [],
   "run_log": [
+    {
+      "time": "2026-11-29 12:29",
+      "task": "quality-audit 第五十七轮：全库最短 10 条理由改写（0.6.85）",
+      "added": "第五十七轮：doom→huskar 400、lion←phantom-assassin 429、axe←viper 404、slardar→weaver 407、marci←phoenix 451、tidehunter+faceless-void 400、nyx-assassin←bounty-hunter 411、leshrac→naga-siren 442、nyx-assassin→skywrath-mage 473、grimstroke+lina 419；10/10；改写后 400~473 字；全库最短 reason 由 300 抬到 310，最长 506；pair/relation/basis 不变；补足末日/牺牲起跳窗口、莱恩三控与 BKB 窗口、腐蚀皮肤/呼吼/反击螺旋、腐蚀之雾/缩地/时间倒流、火精灵/Unleash 脉冲、毁灭/时间结界、追踪/暗影步/钻地、镜像/脉冲/裂地/海妖之歌、尖刺外壳/天怒三件套、缚魂/神灭斩/BKB 魔抗；修正「夜魔刺客」为「司夜刺客」、墨客「幻影之拥缠绕」为「持续伤害/沉默」。",
+      "result": "GitHub 内容提交 ab9b6cf（0.6.85）；线上核验 index 0.6.85 / 12:29 / matchups 271 / min 310 / max 506，10 条 400~473；quality_report 0 error / 0 warning / 1 info（disruptor↔faceless-void 双向成对）。",
+      "note": "queue 98 项全 done，继续 quality-audit；10 条覆盖 sustain/mobility/physical/vision/control/aoe/damage-type；无新增对位，271 条 / 270 个唯一 pair。",
+      "next": "下一轮从 310 的 keeper-of-the-light→phantom-assassin、weaver←tiny 继续；之后 311 axe←dazzle、311 bloodseeker→anti-mage、312 bounty-hunter→clinkz、312 silencer→enigma、313 mirana+juggernaut 等。"
+    },
     {
       "time": "2026-11-29 11:22",
       "task": "quality-audit 第五十六轮：全库最短 10 条理由改写（0.6.84）",
