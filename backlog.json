@@ -1,7 +1,7 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-11-29 21:27",
+    "updated_at": "2026-11-29 22:26",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。"
   },
   "queue": [
@@ -985,10 +985,28 @@
       "status": "done",
       "desc": "queue 已全部 done；按 reason 长度取 363~368 字 10 条，逐条对照 ability_base、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，并保留统计 caveat。",
       "note": "第六十六轮：slark←zeus 504、ursa→bristleback 569、juggernaut←axe 570、treant-protector→tusk 543、elder-titan→terrorblade 592、spirit-breaker→crystal-maiden 536、ancient-apparition→necrophos 536、beastmaster→broodmother 561、ursa→medusa 541、naga-siren→anti-mage 494；10/10；改写后 494~592 字；全库最短 reason 由 363 抬到 369，最长 592；pair/relation/basis 不变；重点修正：① 裂魂人→水晶室女条目误写「斯莱克/突袭拴绳」，改为裂魂人冲锋锁定与克隆滑步的落点关系；② 明确狂战士之吼强制攻击与剑刃风暴缴械冲突，没 Aghanim 时主宰被吼只能转圈；③ 补冰爆 tracer 二段触发、路径 300 与冻伤封治疗，瘟疫法师只能在落位前躲；④ 补熊战士对美杜莎石化 2~2.4 秒经 50% 状态抗性压到约 1~1.2 秒，但需 Enrage 不在 CD；⑤ 补树精活体护甲 CD/格挡递减、图斯克雪球 3 秒发射与冰片伤害窗口；⑥ 补远古泰坦灵体游魂加成与 TB 变身/Sunder 换血下限。"
+    },
+    {
+      "id": "quality-audit-global-shortest-50",
+      "title": "质量审查：第六十七轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 已全部 done；按 reason 长度取 369~376 字 10 条，逐条对照 ability_base、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，并保留统计 caveat。",
+      "note": "第六十七轮：doom→invoker 369→579、crystal-maiden←slark 369→592、bristleback→razor 370→522、phantom-assassin↔magnus 371→556、sven←phantom-assassin 371→504、terrorblade←lina 371→543、silencer→tinker 376→505、leshrac→meepo 376→500、largo←ancient-apparition 376→545、omniknight→sven 376→537；10/10；改写后 500~592 字；全库最短 reason 由 369 抬到 376，最长仍 592；pair/relation/basis 不变；重点修正：① 恐怖利刃←莉娜旧文写「先开 BKB 吃伤害」方向相反，已改为莉娜三技能均不穿 BKB、TB 必须预开挡整套魔法；② 全能守护天使 CD 顺序改为 100/90/80；③ 明确末日穿 BKB 但不锁道具、林肯可挡、推推/吹风/微光不能解除末日 DoT；④ 冰女 275 克隆滑步通常仍在突袭 400 拴绳内，只有贴圈边向外滑才可能脱圈；⑤ 补授予力量对 PA 暴击的乘算与顺劈摊伤、闪避成功则普攻与顺劈都不产生；⑥ 补脉冲新星对 5 个米波的税前 400/650/900 每秒。"
     }
   ],
   "completed": [],
   "run_log": [
+    {
+      "time": "2026-11-29 22:26",
+      "task": "quality-audit 第六十七轮：全库最短 10 条理由改写（0.6.95）",
+      "added": "第六十七轮：doom→invoker 369→579、crystal-maiden←slark 369→592、bristleback→razor 370→522、phantom-assassin↔magnus 371→556、sven←phantom-assassin 371→504、terrorblade←lina 371→543、silencer→tinker 376→505、leshrac→meepo 376→500、largo←ancient-apparition 376→545、omniknight→sven 376→537；10/10；改写后 500~592 字；全库最短 reason 由 369 抬到 376，最长仍 592；pair/relation/basis 不变（271 条 / 270 个唯一无序对，counter 143 / countered_by 92 / synergy 36）。重点修正：① 恐怖利刃←莉娜旧文写「先开 BKB 吃伤害」方向相反，已改为莉娜三技能均不穿 BKB、TB 必须预开挡整套魔法；② 全能守护天使 CD 顺序改为 100/90/80；③ 明确末日穿 BKB 但不锁道具、林肯可挡、推推/吹风/微光不能解除末日 DoT；④ 冰女 275 克隆滑步通常仍在突袭 400 拴绳内，只有贴圈边向外滑才可能脱圈；⑤ 补授予力量对 PA 暴击的乘算与顺劈摊伤、闪避成功则普攻与顺劈都不产生；⑥ 补脉冲新星对 5 个米波的税前 400/650/900 每秒。",
+      "result": "GitHub 内容提交 b42d331（0.6.95）；线上核验 index 0.6.95 / 22:23 / matchups 271 / min 376 / max 592，10 条 500~592；quality_report 0 error / 0 warning / 1 info（disruptor↔faceless-void 双向成对）。",
+      "note": "queue 107 项全 done，继续 quality-audit；10 条覆盖 control/physical/mobility/aoe/sustain；无新增对位，271 条 / 270 个唯一 pair。",
+      "next": "下一轮从 376 的 outworld-destroyer→dragon-knight，以及 377 的 tidehunter←silencer、ursa←phantom-assassin 继续。"
+    },
     {
       "time": "2026-11-29 21:27",
       "task": "quality-audit 第六十六轮：全库最短 10 条理由改写（0.6.94）",
