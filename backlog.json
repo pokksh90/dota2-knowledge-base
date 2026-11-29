@@ -943,7 +943,7 @@
       "time": "2026-11-29 16:20",
       "task": "quality-audit 第六十一轮：全库最短 10 条理由改写（0.6.89）",
       "added": "第六十一轮：alchemist←ancient-apparition 560、bounty-hunter→templar-assassin 475、enigma+faceless-void 441、lion→tinker 480、mirana+kunkka 399、pangolier→lion 393、chaos-knight←luna 458、witch-doctor→phantom-lancer 439、warlock+queen-of-pain 511、elder-titan→dragon-knight 425；10/10；改写后 393~560 字；全库最短 reason 由 327 抬到 330，最长 560；pair/relation/basis 不变（271 条 / 270 个唯一无序对，counter 143 / countered_by 92 / synergy 36）。补足化学狂暴/冰爆禁疗与碎裂、追踪不破隐/折光不挡标记、黑洞+午夜凋零+时间结界双锁、再装填/妖术/抽蓝、月神箭/洪流/X/船控制链、地雷滚滚减益免疫+80% 魔抗（修正死亡之指仍结算）、月刃/月蚀清幻象、麻痹药剂/诅咒/死亡守卫、致命连接 2.2 倍/超声冲击波/Upheaval、自然秩序只削基础抗性。",
-      "result": "GitHub 内容提交 28eb81e（0.6.89）；线上核验随后；记录提交随后。",
+      "result": "GitHub 内容提交 28eb81e（0.6.89）；线上核验 index 0.6.89 / 16:20 / matchups 271 / min 330 / max 560，10 条 393~560；quality_report 0 error / 0 warning / 1 info（disruptor↔faceless-void 双向成对）。",
       "note": "queue 102 项全 done，继续 quality-audit；10 条覆盖 sustain/vision/control/resource/aoe/damage-type；无新增对位，271 条 / 270 个唯一 pair。",
       "next": "下一轮从 330 的 kez→crystal-maiden、undying→centaur-warrunner、331 void-spirit←silencer 继续。"
     },
