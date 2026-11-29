@@ -1,7 +1,7 @@
 {
   "meta": {
     "name": "Dota2 专业知识库（三层可回溯）",
-    "version": "0.7.1",
+    "version": "0.7.2",
     "status": "rules-inference-applied",
     "description": "供 LLM 应用消费的刀塔领域知识库，采用「规则(公理)→推理(定理)→应用(结论)」三层架构，结论可回溯、可自证；只含公开通用知识。",
     "last_updated": "2026-11-30",
@@ -12,7 +12,7 @@
       "layer3": "heroes/items/matchups/tactics/patch_stats —— 应用/结论：具体英雄/装备/克制/战术/当前版本公开胜率，应能回溯到上两层依据"
     },
     "quality": "data/quality_report.json（由 scripts/quality_audit.py 生成，0 error / 0 warning / 1 info）",
-    "updated_at": "2026-11-30 04:24",
+    "updated_at": "2026-11-30 05:21",
     "version_scope": {
       "mechanism": "7.42",
       "stats": "7.42a（最近 7 天滚动，7.42/7.42a 混合）",
@@ -53,7 +53,7 @@
       "title": "克制与搭配",
       "count": 271,
       "status": "stable",
-      "note": "271 条；第七十三轮按最短 10 条理由改写（408~412 字→473~537 字），全库最短 reason 抬到 413、最长 598；保留 pair/relation/basis，未新增对位；修正/补强：Muerta 越界只挡物理不加魔抗、BKB 仅 60% 魔抗不是魔法免疫、风暴三招不穿 BKB；孽主衰退光环只削基础攻击、火雨清树人；树精疯狂生长穿 BKB 且活体护甲不挡魔法；狂战士之吼穿透地雷滚滚减益免疫；WK 1/2 级重生 220/110 蓝、3 级 0 蓝，冥魂形态 4.25 秒；追踪真视不破隐身且外壳不能反弹；发条钩爪/齿轮穿 BKB、电池组不穿；全球沉默比时间结局长 0.75~1.25 秒但不锁物品；幽鬼 Haunt 幻象承伤/输出与手雷窗口；小小投掷不带走小小本人、Grow 加投掷伤害。"
+      "note": "271 条；第七十四轮按最短 10 条理由改写（413~416 字→489~564 字），全库最短 reason 抬到 417、最长 598；保留 pair/relation/basis，未新增对位；修正/补强：薄葬治疗增强不作用于生命回复、Life Break 自扣 32%/38%/44% 当前生命；折光按伤害实例掉层、减甲不加速；宙斯 Lightning Bolt 5 秒真视/6 秒 CD 与 Nimbus 2.5 秒自动雷击；Heavenly Jump 非闪烁；回音击对米波分身双回响/平方增长、分身死亡带走全部；球状闪电蓝耗与 Overload 80% 减速；夜魔虚空夜晚 1.6~3.4 秒短眩晕断引导；相位转移不躲 Howl、Puckish 3% 回复；雪球每队友 +40~115/+0.2 秒、手雷缴械、海象踢 1200/550 穿 BKB；寒冬诅咒只锁 525 内火力；疯狂生长穿 BKB 且 BKB 不驱散、自然之握不穿 BKB。"
     },
     {
       "file": "scripts/fetch_data.py",
