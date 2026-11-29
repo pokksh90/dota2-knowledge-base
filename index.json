@@ -1,7 +1,7 @@
 {
   "meta": {
     "name": "Dota2 专业知识库（三层可回溯）",
-    "version": "0.6.91",
+    "version": "0.6.92",
     "status": "rules-inference-applied",
     "description": "供 LLM 应用消费的刀塔领域知识库，采用「规则(公理)→推理(定理)→应用(结论)」三层架构，结论可回溯、可自证；只含公开通用知识。",
     "last_updated": "2026-11-29",
@@ -12,7 +12,7 @@
       "layer3": "heroes/items/matchups/tactics/patch_stats —— 应用/结论：具体英雄/装备/克制/战术/当前版本公开胜率，应能回溯到上两层依据"
     },
     "quality": "data/quality_report.json（由 scripts/quality_audit.py 生成，0 error / 0 warning / 1 info）",
-    "updated_at": "2026-11-29 18:23",
+    "updated_at": "2026-11-29 19:23",
     "version_scope": {
       "mechanism": "7.42",
       "stats": "7.42a（最近 7 天滚动，7.42/7.42a 混合）",
@@ -53,7 +53,7 @@
       "title": "克制与搭配",
       "count": 271,
       "status": "stable",
-      "note": "271 条；第六十三轮按最短 10 条理由改写（336~346 字→463~585 字），全库最短 reason 抬到 346、最长 586，覆盖 vision/control/aoe/damage-type/mobility/resource；补足工兵感应雷 500 激活/1 秒延迟、光法致盲 425~500+45% miss、酒仙三元素血量与沙王地震 12/16/20 段、树精 2.75 秒 Tree Walking、圣堂折光整段吸收、斯拉克突袭 700/400 锁链、帕格纳衰老 3.5 秒、蝙蝠火飞清树、蜘蛛幼虫 4 秒、莱恩抽蓝 5 秒等；保留原 pair/relation/basis，未新增对位。"
+      "note": "271 条；第六十四轮按最短 10 条理由改写（346~354 字→467~592 字），全库最短 reason 抬到 355、最长 592，覆盖 damage-type/aoe/control/mobility；重点修正午夜凋零固定 5+4%~10% 当前生命、肢解穿 BKB 表述、Doppelwalk 不能反应躲跳吼、神智之蚀 0% 幻象伤害、戴泽/赏金 n27 双侧低于基线；保留原 pair/relation/basis，未新增对位。"
     },
     {
       "file": "scripts/fetch_data.py",
