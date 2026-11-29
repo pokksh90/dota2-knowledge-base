@@ -1,7 +1,7 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-11-29 20:27",
+    "updated_at": "2026-11-29 21:27",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。"
   },
   "queue": [
@@ -975,10 +975,28 @@
       "status": "done",
       "desc": "queue 已全部 done；按 reason 长度取 355~362 字 10 条，逐条对照 ability_base、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，并保留统计 caveat。",
       "note": "第六十五轮：rubick→enigma 473、axe→lina 515、anti-mage→tinker 486、largo→zeus 495、storm-spirit→sniper 588、slark→io 507、omniknight←ancient-apparition 510、hoodwink←bloodseeker 484、bounty-hunter→riki 526、ringmaster→clinkz 481；10/10；改写后 473~588 字；全库最短 reason 由 355 抬到 363，最长 592；pair/relation/basis 不变；重点修正：① storm-spirit→sniper 旧文把 57.50/42.50 写反，实际 n80 风暴 42.50%（-7.86）、狙击手 57.50%（+4.66），统计反向于克制；② rubick→enigma 明确隔空取物不穿 BKB、黑洞穿 BKB，控制不能压同一秒；③ axe→lina 纠正先手顺序为斧王先吼、莉娜 0.5 秒光击阵覆盖嘲讽，且莉娜三技能不穿 BKB；④ omniknight←ancient-apparition 明确 Martyr 魔抗只减伤、不能移除寒霜诅咒，洗礼/Hammer 治疗被封；⑤ ringmaster→clinkz 补骷髅弓手不是幻象、不吃聚光灯幻象掉血；⑥ slark→io 补 Tether 1000 断链与 Relocate 12 秒长于暗影之舞。"
+    },
+    {
+      "id": "quality-audit-global-shortest-49",
+      "title": "质量审查：第六十六轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 已全部 done；按 reason 长度取 363~368 字 10 条，逐条对照 ability_base、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，并保留统计 caveat。",
+      "note": "第六十六轮：slark←zeus 504、ursa→bristleback 569、juggernaut←axe 570、treant-protector→tusk 543、elder-titan→terrorblade 592、spirit-breaker→crystal-maiden 536、ancient-apparition→necrophos 536、beastmaster→broodmother 561、ursa→medusa 541、naga-siren→anti-mage 494；10/10；改写后 494~592 字；全库最短 reason 由 363 抬到 369，最长 592；pair/relation/basis 不变；重点修正：① 裂魂人→水晶室女条目误写「斯莱克/突袭拴绳」，改为裂魂人冲锋锁定与克隆滑步的落点关系；② 明确狂战士之吼强制攻击与剑刃风暴缴械冲突，没 Aghanim 时主宰被吼只能转圈；③ 补冰爆 tracer 二段触发、路径 300 与冻伤封治疗，瘟疫法师只能在落位前躲；④ 补熊战士对美杜莎石化 2~2.4 秒经 50% 状态抗性压到约 1~1.2 秒，但需 Enrage 不在 CD；⑤ 补树精活体护甲 CD/格挡递减、图斯克雪球 3 秒发射与冰片伤害窗口；⑥ 补远古泰坦灵体游魂加成与 TB 变身/Sunder 换血下限。"
     }
   ],
   "completed": [],
   "run_log": [
+    {
+      "time": "2026-11-29 21:27",
+      "task": "quality-audit 第六十六轮：全库最短 10 条理由改写（0.6.94）",
+      "added": "第六十六轮：slark←zeus 504、ursa→bristleback 569、juggernaut←axe 570、treant-protector→tusk 543、elder-titan→terrorblade 592、spirit-breaker→crystal-maiden 536、ancient-apparition→necrophos 536、beastmaster→broodmother 561、ursa→medusa 541、naga-siren→anti-mage 494；10/10；改写后 494~592 字；全库最短 reason 由 363 抬到 369，最长 592；pair/relation/basis 不变（271 条 / 270 个唯一无序对，counter 143 / countered_by 92 / synergy 36）。重点修正：① 裂魂人→水晶室女条目误写「斯莱克/突袭拴绳」，改为裂魂人冲锋锁定与克隆滑步的落点关系；② 明确狂战士之吼强制攻击与剑刃风暴缴械冲突，没 Aghanim 时主宰被吼只能转圈；③ 补冰爆 tracer 二段触发、路径 300 与冻伤封治疗，瘟疫法师只能在落位前躲；④ 补熊战士对美杜莎石化 2~2.4 秒经 50% 状态抗性压到约 1~1.2 秒，但需 Enrage 不在 CD；⑤ 补树精活体护甲 CD/格挡递减、图斯克雪球 3 秒发射与冰片伤害窗口；⑥ 补远古泰坦灵体游魂加成与 TB 变身/Sunder 换血下限。",
+      "result": "GitHub 内容提交 2dca238（0.6.94）；线上核验 index 0.6.94 / 21:25 / matchups 271 / min 369 / max 592，10 条 494~592；quality_report 0 error / 0 warning / 1 info（disruptor↔faceless-void 双向成对）。",
+      "note": "queue 106 项全 done，继续 quality-audit；10 条覆盖 control/physical/mobility/aoe/sustain/vision；无新增对位，271 条 / 270 个唯一 pair。",
+      "next": "下一轮从 369 的 doom→invoker、crystal-maiden←slark 与 370 的 bristleback→razor 继续。"
+    },
     {
       "time": "2026-11-29 20:27",
       "task": "quality-audit 第六十五轮：全库最短 10 条理由改写（0.6.93）",
