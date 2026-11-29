@@ -1,7 +1,7 @@
 {
   "meta": {
     "name": "Dota2 专业知识库（三层可回溯）",
-    "version": "0.6.99",
+    "version": "0.7.0",
     "status": "rules-inference-applied",
     "description": "供 LLM 应用消费的刀塔领域知识库，采用「规则(公理)→推理(定理)→应用(结论)」三层架构，结论可回溯、可自证；只含公开通用知识。",
     "last_updated": "2026-11-30",
@@ -12,7 +12,7 @@
       "layer3": "heroes/items/matchups/tactics/patch_stats —— 应用/结论：具体英雄/装备/克制/战术/当前版本公开胜率，应能回溯到上两层依据"
     },
     "quality": "data/quality_report.json（由 scripts/quality_audit.py 生成，0 error / 0 warning / 1 info）",
-    "updated_at": "2026-11-30 02:24",
+    "updated_at": "2026-11-30 03:27",
     "version_scope": {
       "mechanism": "7.42",
       "stats": "7.42a（最近 7 天滚动，7.42/7.42a 混合）",
@@ -53,7 +53,7 @@
       "title": "克制与搭配",
       "count": 271,
       "status": "stable",
-      "note": "271 条；第七十一轮按最短 10 条理由改写（399~403 字→456~534 字），全库最短 reason 抬到 404、最长 598，覆盖 physical/control/sustain/aoe/damage-type/mobility；修正/补强：斯拉达碎击物理伤害仍结算、狂暴只挡控；马尔斯竞技场矛击魔法不穿 BKB；末日 25 级才 Mute；哈斯卡心炎是沉默；毁灭/时间结界 BKB 口径；火箭弹幕打空折光；米波装备均分与斯温顺劈；暗影毒对放逐目标；PL 幻影冲锋闪避；拉席克 AOE 与 n18 反向；冰女冰封绕减速抗性。保留 pair/relation/basis，未新增对位。"
+      "note": "271 条；第七十二轮按最短 10 条理由改写（404~407 字→443~538 字），全库最短 reason 抬到 408、最长 598；保留 pair/relation/basis，未新增对位；修正/补强：腐蚀皮肤魔法反伤、蝮蛇突袭 7.42 Break 口径、干扰者三招不穿 BKB、静电连接偷攻击、9 个治疗精灵不可 AOE 清、瘟疫守卫魔法免疫/恶性瘟疫扩散、黏油是伤害放大、枷锁可被 TP 断、激光不穿 BKB、黑洞+午夜凋零 BKB 口径、腐蚀之雾 25 级才不可驱散。"
     },
     {
       "file": "scripts/fetch_data.py",
