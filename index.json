@@ -1,7 +1,7 @@
 {
   "meta": {
     "name": "Dota2 专业知识库（三层可回溯）",
-    "version": "0.6.85",
+    "version": "0.6.86",
     "status": "rules-inference-applied",
     "description": "供 LLM 应用消费的刀塔领域知识库，采用「规则(公理)→推理(定理)→应用(结论)」三层架构，结论可回溯、可自证；只含公开通用知识。",
     "last_updated": "2026-11-29",
@@ -12,7 +12,7 @@
       "layer3": "heroes/items/matchups/tactics/patch_stats —— 应用/结论：具体英雄/装备/克制/战术/当前版本公开胜率，应能回溯到上两层依据"
     },
     "quality": "data/quality_report.json（由 scripts/quality_audit.py 生成，0 error / 0 warning / 1 info）",
-    "updated_at": "2026-11-29 12:29",
+    "updated_at": "2026-11-29 13:25",
     "version_scope": {
       "mechanism": "7.42",
       "stats": "7.42a（最近 7 天滚动，7.42/7.42a 混合）",
@@ -53,7 +53,7 @@
       "title": "克制与搭配",
       "count": 271,
       "status": "stable",
-      "note": "271 条；第五十七轮按最短 10 条理由改写（300~310 字→400~473 字），覆盖 sustain/mobility/physical/vision/control/aoe/damage-type；补足末日/牺牲起跳窗口、莱恩三控与 BKB 窗口、腐蚀皮肤/呼吼/反击螺旋、腐蚀之雾/缩地/时间倒流、火精灵/Unleash 脉冲、毁灭/时间结界、追踪/暗影步/钻地、镜像/脉冲/裂地/海妖之歌、尖刺外壳/天怒三件套、缚魂/神灭斩/BKB 魔抗；修正「夜魔刺客」为「司夜刺客」、墨客「幻影之拥缠绕」为「持续伤害/沉默」，保留原 pair/relation/basis。"
+      "note": "271 条；第五十八轮按最短 10 条理由改写（310~316 字→417~503 字），覆盖 physical/damage-type/sustain/mobility/vision/control/aoe；补足致盲 45%/4 秒与 PA 闪避乘算、山崩+投掷+长大 1070 魔法、薄葬+81% 治疗放大与处决穿透、割裂 10% 当前生命+45/50/55% 位移计费、追踪/骨隐步/扫射、全球沉默/黑洞、月神箭/无敌斩、山崩对米波克隆逐份结算、并列 600% 承伤/莉娜三连 AOE、活性护甲 4 倍英雄攻击叠层；保留原 pair/relation/basis。"
     },
     {
       "file": "scripts/fetch_data.py",
