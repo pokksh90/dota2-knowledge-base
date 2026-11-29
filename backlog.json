@@ -1,7 +1,7 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-11-30 03:27",
+    "updated_at": "2026-11-30 04:24",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。"
   },
   "queue": [
@@ -1045,10 +1045,28 @@
       "status": "done",
       "desc": "queue 已全部 done；按 reason 长度取 404~407 字 10 条，逐条对照 ability_base、talents、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，并保留统计 caveat。",
       "note": "第七十二轮：axe←viper 404→443、disruptor→storm-spirit 404→455、razor→ursa 404→452、enchantress+beastmaster 404→465、ursa←viper 405→503、venomancer←lina 405→484、silencer→batrider 405→533、tinker→crystal-maiden 406→491、leshrac+enigma 407→538、slardar→weaver 407→520；10/10；改写后 443~538 字；全库最短 reason 抬到 408；pair/relation/basis 不变；重点修正/补强：① 腐蚀皮肤是魔法反伤，斧王护甲不挡；蝮蛇突袭 7.42 文本禁用被动；② 恶念瞥视/动能立场/静态风暴均不穿 BKB，球状闪电飞行中可施法/用道具；③ 静电连接偷攻击力、怒意/暴烈加成不被抽走；④ 小鹿 9 个治疗精灵不是可被 AOE 清掉的召唤物；⑤ 毒性攻击 6 层与 Viper Strike 数值；⑥ 瘟疫守卫魔法免疫、蛇咬攻击再触发初始伤害、恶性瘟疫 4 秒扩散；⑦ 黏油是伤害放大而非直接 DOT、枷锁可被 TP/闪烁断；⑧ 激光纯伤但不穿 BKB、基恩传送 3 秒；⑨ 黑洞+午夜凋零+脉冲的 BKB 口径；⑩ 腐蚀之雾 25 级天赋才不可驱散，时间倒流可解。"
+    },
+    {
+      "id": "quality-audit-global-shortest-56",
+      "title": "质量审查：第七十三轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 已全部 done；按 reason 长度取 408~412 字 10 条，逐条对照 ability_base、talents、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，并保留统计 caveat。",
+      "note": "第七十三轮：muerta←storm-spirit 408→488、underlord→natures-prophet 408→512、windranger←treant-protector 408→484、pangolier←axe 409→510、pudge←wraith-king 410→503、nyx-assassin←bounty-hunter 411→491、clockwerk→sniper 412→537、silencer+faceless-void 412→473、spectre→sniper 412→522、tiny+enigma 412→477；10/10；改写后 473~537 字；全库最短 reason 由 408 抬到 413，最长仍 598；pair/relation/basis 不变，未新增对位。重点修正/补强：① Muerta 越界只挡物理、不加魔抗，越界打 BKB 目标 0 伤害；风暴电涡/残影/超负荷不穿 BKB；② 孽主衰退光环只削基础攻击，先知树人英雄加成伤害不吃；火雨+灼烧清树人，深渊门 115/105/95 秒比先知传送 80/60/40/20 秒长；③ 树精疯狂生长 95 魔法/秒穿 BKB，风行者被根不能普攻但可施法；活体护甲挡物理不挡 Overgrowth；④ 狂战士之吼完全穿透地雷滚滚减益免疫，被吼按 4 次攻击触发 160 纯粹反击螺旋；⑤ WK 1/2 级重生要 220/110 蓝、3 级 0 蓝，冥魂形态 4.25 秒，Wraithfire Blast 不穿 BKB；⑥ 追踪 25 秒真视不破隐身、无伤害所以尖刺外壳不能反弹；⑦ 发条钩爪/齿轮穿 BKB、电池组不穿；狙击手只有手雷自推，Take Aim 主动自减速 65%；⑧ 全球沉默比时间结局长 0.75~1.25 秒，但只封技能不锁物品；遗言不穿 BKB，奥术诅咒在沉默中暂停；⑨ 幽鬼 Haunt 200% 承伤/35~65% 输出，手雷 CD 10 秒不能换掉全部幻象；⑩ 小小投掷不带走小小本人、Grow 加 50/200/350，黑洞引导可被秒断。"
     }
   ],
   "completed": [],
   "run_log": [
+    {
+      "time": "2026-11-30 04:24",
+      "task": "quality-audit 第七十三轮：全库最短 10 条理由改写（0.7.1）",
+      "added": 0,
+      "result": "GitHub 内容提交 b86fea0（0.7.1）；线上核验 index 0.7.1 / 04:24 / matchups 271 / min 413 / max 598，10 条 473~537；quality_report 0 error / 0 warning / 1 info（disruptor↔faceless-void 双向成对）。",
+      "note": "10 条 reason 由 408~412 字改写为 473~537 字；全库最短 reason 由 408 抬到 413、最长仍 598；matchups 271 条/270 唯一无序 pair，relation counter 143 / countered_by 92 / synergy 36，basis 分布不变；quality_report 0 error / 0 warning / 1 info（disruptor↔faceless-void 双向成对）。",
+      "next": "下一轮从 413 的 dazzle+huskar、414 的 templar-assassin←slardar、zeus→weaver 继续。"
+    },
     {
       "time": "2026-11-30 03:27",
       "task": "quality-audit 第七十二轮：全库最短 10 条理由改写（0.7.0）",
