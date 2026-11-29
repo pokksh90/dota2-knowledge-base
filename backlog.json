@@ -1,7 +1,7 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-11-30 00:30",
+    "updated_at": "2026-11-30 01:32",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。"
   },
   "queue": [
@@ -1015,10 +1015,28 @@
       "status": "done",
       "desc": "queue 已全部 done；按 reason 长度取 390~394 字 10 条，逐条对照 ability_base、talents、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，并保留统计 caveat。",
       "note": "第六十九轮：tusk→ancient-apparition 390→561、anti-mage←axe 391→523、ursa←drow-ranger 391→516、doom→ursa 391→549、faceless-void+lich 392→537、timbersaw→phantom-assassin 392→591、legion-commander→tinker 393→538、earth-spirit→sniper 393→561、pangolier→lion 393→543、spirit-breaker→shadow-fiend 394→546；10/10；改写后 516~591 字；全库最短 reason 由 390 抬到 394，最长 598；pair/relation/basis 不变；重点修正：① 熊战士的地震不是位移跳，只是 385 半径减速，旧文写成「小跳」不准确；② 伐木机对 PA 的 n21 统计反而偏 PA（伐木机 47.62% 对自身 48.67%，PA 52.38% 对 44.68%），且 PA 晶石碎片芳华之刃 30% 最大生命 + 4 秒 Break 可关活性护甲，条目保留 counter 但降为机制软克制；③ 末日 Mute 是 25 级天赋而非 20 级，同步修正 rules.disable-taxonomy、inference.doom-base-silences-not-mutes 与 heroes.doom 教练注；④ 军团决斗锁修补匠技能/道具，但军团若先吃激光 100% 致盲会打空，必须等致盲结束或让队友先逼激光；⑤ 石鳞剑士死亡之指在 80% 魔抗叠加基础 25% 后约只剩 15% 伤害，不再写固定 114/137/160；⑥ 补连环霜冻 10 跳理论总伤 3400/4650/5900、雪球最多蓄 3 秒、地磁之握只拉残岩/友军、军团决斗样本仅 n11。"
+    },
+    {
+      "id": "quality-audit-global-shortest-53",
+      "title": "质量审查：第七十轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 已全部 done；按 reason 长度取 394~399 字 10 条，逐条对照 ability_base、talents、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，并保留统计 caveat。",
+      "note": "第七十轮：sand-king→meepo 394→501、earth-spirit→rubick 394→491、shadow-shaman→natures-prophet 394→536、phoenix←ursa 395→535、chen←axe 395→457、venomancer→ursa 396→540、lina←spectre 398→460、doom→medusa 398→438、mirana+kunkka 399→448、pugna→skywrath-mage 399→491；10/10；改写后 438~540 字；全库最短 reason 由 394 抬到 399，最长 598；pair/relation/basis 不变；重点修正：① 复核 ability_base 确认 ursa_earthshock 是「leaps forward 250 units」，第六十九轮「地震不是位移跳」过度绝对，实际是 250 前跳+385 半径减速/3.5 秒，已在 ursa←drow-ranger 改正（516→566）；② 7.42 恶性瘟疫主伤害/减速不可驱散，Enrage 只能清烈毒瘴气/蛇咬/毒刺，旧「强驱散清瘟疫」已删；③ 沙王地震 20 段末半径约 697，米波 Dig 需 A 杖且被控时不能开；④ 大地之灵磁化/地磁之握共享沉默，拉比克偷来的技能 CD 减 10%~30%；⑤ 暗影萨满蛇棒 10 只/45 秒/2 点耐久，先知传送被 Hex/Shackles 锁；⑥ 凤凰超新星 6/8/10 点英雄攻击耐久、小兵/幻象 25%，熊战士地震 250 仍难稳定贴蛋；⑦ 陈的野怪被吼会锁技能，但上帝之手全球治疗与分散站位使 n32 统计反向；⑧ 莉娜 Slow Burn 是额外 64% 燃烧，幽鬼 n20 统计反偏莉娜；⑨ 末日对美杜莎 16 秒满级约 517 蓝，25 级 Mute 才锁物品；⑩ 米拉娜+昆卡同队不在对位统计，n15 方向偏昆卡；⑪ 帕格纳幽冥守卫 3~6 点耐久/1400 半径，天怒 n51 统计中性。"
     }
   ],
   "completed": [],
   "run_log": [
+    {
+      "time": "2026-11-30 01:32",
+      "task": "quality-audit 第七十轮：全库最短 10 条理由改写（0.6.98）",
+      "added": "第七十轮：sand-king→meepo 394→501、earth-spirit→rubick 394→491、shadow-shaman→natures-prophet 394→536、phoenix←ursa 395→535、chen←axe 395→457、venomancer→ursa 396→540、lina←spectre 398→460、doom→medusa 398→438、mirana+kunkka 399→448、pugna→skywrath-mage 399→491；10/10；改写后 438~540 字；全库最短 reason 由 394 抬到 399，最长 598；pair/relation/basis 不变（271 条 / 270 个唯一无序对，counter 143 / countered_by 92 / synergy 36）；另修正 ursa←drow-ranger 516→566。重点修正：① 复核 ability_base 确认 ursa_earthshock 是「leaps forward 250 units」，第六十九轮「地震不是位移跳」过度绝对，实际是 250 前跳+385 半径减速/3.5 秒，已在 ursa←drow-ranger 改正（516→566）；② 7.42 恶性瘟疫主伤害/减速不可驱散，Enrage 只能清烈毒瘴气/蛇咬/毒刺，旧「强驱散清瘟疫」已删；③ 沙王地震 20 段末半径约 697，米波 Dig 需 A 杖且被控时不能开；④ 大地之灵磁化/地磁之握共享沉默，拉比克偷来的技能 CD 减 10%~30%；⑤ 暗影萨满蛇棒 10 只/45 秒/2 点耐久，先知传送被 Hex/Shackles 锁；⑥ 凤凰超新星 6/8/10 点英雄攻击耐久、小兵/幻象 25%，熊战士地震 250 仍难稳定贴蛋；⑦ 陈的野怪被吼会锁技能，但上帝之手全球治疗与分散站位使 n32 统计反向；⑧ 莉娜 Slow Burn 是额外 64% 燃烧，幽鬼 n20 统计反偏莉娜；⑨ 末日对美杜莎 16 秒满级约 517 蓝，25 级 Mute 才锁物品；⑩ 米拉娜+昆卡同队不在对位统计，n15 方向偏昆卡；⑪ 帕格纳幽冥守卫 3~6 点耐久/1400 半径，天怒 n51 统计中性。",
+      "result": "GitHub 内容提交 1d5de1f（0.6.98）；线上核验 index 0.6.98 / 01:32 / matchups 271 / min 399 / max 598，10 条 438~540；ursa←drow 516→566 已改；heroes 四条教练注已核；quality_report 0 error / 0 warning / 1 info（disruptor↔faceless-void 双向成对）。",
+      "note": "queue 109 项全 done，继续 quality-audit；10 条覆盖 aoe/control/physical/mobility/resource；本批统计：SK n4 50/50；ES n150 63.33/53.60 vs Rubick 36.67/51.26；SS n76 57.89/49.44 vs NP 42.11/49.70；Phoenix n150 59.33/53.28 vs Ursa 40.67/47.38；Chen n32 62.50/57.12 vs Axe 37.50/49.98；Veno n43 44.19/51.58 vs Ursa 55.81/47.38；Lina n20 60.00/48.44 vs Spectre 40.00/42.96；Doom n68 64.71/52.58 vs Medusa 35.29/44.46；Mirana+Kunkka n15 40.00/51.98 vs 60.00/52.54（同队不在统计）；Pugna n51 49.02/49.60 vs Sky 50.98/46.83。",
+      "next": "下一轮从 399 的 mars→drow-ranger、lifestealer←slardar，以及 400 的 tidehunter+faceless-void、doom→huskar 继续。"
+    },
     {
       "time": "2026-11-30 00:30",
       "task": "quality-audit 第六十九轮：全库最短 10 条理由改写（0.6.97）",
