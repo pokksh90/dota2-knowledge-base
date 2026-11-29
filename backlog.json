@@ -1,7 +1,7 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-11-29 14:23",
+    "updated_at": "2026-11-29 15:23",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。"
   },
   "queue": [
@@ -915,10 +915,28 @@
       "status": "done",
       "desc": "queue 已全部 done；按 reason 长度取 316~321 字 10 条，逐条对照 ability_base、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，并保留统计 caveat。",
       "note": "第五十九轮：enigma→bristleback 354、gyrocopter→templar-assassin 401、legion-commander→tinker 393、lion→storm-spirit 346、night-stalker→puck 381、tidehunter←silencer 377、underlord→natures-prophet 408、doom→invoker 369、jakiro→broodmother 439、ancient-apparition→necrophos 367；10/10；改写后 346~439 字；全库最短 reason 由 316 抬到 321，最长 506；pair/relation/basis 不变；补足午夜凋零/黑洞、火箭弹幕/折光、决斗/林肯、球状闪电蓝耗、伤残恐惧、全局沉默/海妖外壳阈值、衰退光环/树人、末日 25 级 Mute、双头龙清蜘蛛、冰爆碎裂。"
+    },
+    {
+      "id": "quality-audit-global-shortest-43",
+      "title": "质量审查：第六十轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 已全部 done；按 reason 长度取 321~326 字 10 条，逐条对照 ability_base、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，并保留统计 caveat。",
+      "note": "第六十轮：templar-assassin+dark-seer 479、slark←bloodseeker 437、razor→ursa 404、legion-commander←wraith-king 492、ogre-magi+troll-warlord 441、sand-king→meepo 394、phantom-assassin→drow-ranger 504、ursa←phantom-assassin 377、bounty-hunter←slardar 462、vengeful-spirit+axe 437；10/10；改写后 377~504 字；全库最短 reason 由 321 抬到 327，最长仍 506；pair/relation/basis 不变；补足离子外壳/奔腾/真空/复制之墙与折光逐层、割裂/嗜血渴望/血之祭祀与影舞免疫侦测、静电连接/等离子场/风暴之眼与激怒窗口、决斗/绝冥再生/冥魂形态、嗜血术/热血战魂/战斗专注（修正巨魔近战 BAT 1.4）、地震 20 段与米波 5 本体、Marksmanship 300/Gust/冰川、飘忽不定与怒意狂击、腐蚀之雾/追踪、移形换位/狂战士之吼。"
     }
   ],
   "completed": [],
   "run_log": [
+    {
+      "time": "2026-11-29 15:23",
+      "task": "quality-audit 第六十轮：全库最短 10 条理由改写（0.6.88）",
+      "added": "第六十轮：templar-assassin+dark-seer 479、slark←bloodseeker 437、razor→ursa 404、legion-commander←wraith-king 492、ogre-magi+troll-warlord 441、sand-king→meepo 394、phantom-assassin→drow-ranger 504、ursa←phantom-assassin 377、bounty-hunter←slardar 462、vengeful-spirit+axe 437；10/10；改写后 377~504 字；全库最短 reason 由 321 抬到 327，最长仍 506；pair/relation/basis 不变（271 条 / 270 个唯一无序对，counter 143 / countered_by 92 / synergy 36）。补足离子外壳/奔腾/真空/复制之墙与折光逐层、割裂/嗜血渴望/血之祭祀与影舞免疫侦测、静电连接/等离子场/风暴之眼与激怒窗口、决斗/绝冥再生/冥魂形态、嗜血术/热血战魂/战斗专注（修正巨魔近战 BAT 1.4）、地震 20 段与米波 5 本体、Marksmanship 300/Gust/冰川、飘忽不定与怒意狂击、腐蚀之雾/追踪、移形换位/狂战士之吼。",
+      "result": "GitHub 内容提交 23cbc6b（0.6.88）；线上核验 index 0.6.88 / 15:23 / matchups 271 / min 327 / max 506，10 条 377~504；quality_report 0 error / 0 warning / 1 info（disruptor↔faceless-void 双向成对）；记录提交随后。",
+      "note": "queue 101 项全 done，继续 quality-audit；10 条覆盖 mobility/vision/physical/sustain/aoe/control；无新增对位，271 条 / 270 个唯一 pair。",
+      "next": "下一轮从 327 的 lion→tinker、enigma+faceless-void、bounty-hunter→templar-assassin 等继续。"
+    },
     {
       "time": "2026-11-29 14:23",
       "task": "quality-audit 第五十九轮：全库最短 10 条理由改写（0.6.87）",
