@@ -1,7 +1,7 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-11-29 16:20",
+    "updated_at": "2026-11-29 17:26",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。"
   },
   "queue": [
@@ -935,10 +935,28 @@
       "status": "done",
       "desc": "queue 已全部 done；按 reason 长度取 327~330 字 10 条，逐条对照 ability_base、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，并保留统计 caveat。",
       "note": "第六十一轮：alchemist←ancient-apparition 560、bounty-hunter→templar-assassin 475、enigma+faceless-void 441、lion→tinker 480、mirana+kunkka 399、pangolier→lion 393、chaos-knight←luna 458、witch-doctor→phantom-lancer 439、warlock+queen-of-pain 511、elder-titan→dragon-knight 425；10/10；改写后 393~560 字；全库最短 reason 由 327 抬到 330，最长 560；pair/relation/basis 不变；补足化学狂暴/冰爆禁疗与碎裂、追踪不破隐/折光不挡标记、黑洞+午夜凋零+时间结界双锁、再装填/妖术/抽蓝、月神箭/洪流/X/船控制链、地雷滚滚减益免疫+80% 魔抗（修正死亡之指仍结算）、月刃/月蚀清幻象、麻痹药剂/诅咒/死亡守卫、致命连接 2.2 倍/超声冲击波/Upheaval、自然秩序只削基础抗性。"
+    },
+    {
+      "id": "quality-audit-global-shortest-45",
+      "title": "质量审查：第六十二轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 已全部 done；按 reason 长度取 330~335 字 10 条，逐条对照 ability_base、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，并保留统计 caveat。",
+      "note": "第六十二轮：kez→crystal-maiden 586、undying→centaur-warrunner 512、void-spirit←silencer 529、jakiro+tidehunter 525、legion-commander←medusa 485、shadow-demon→terrorblade 471、magnus+sven 485、marci→sniper 532、lycan→crystal-maiden 524、ancient-apparition→treant-protector 525；10/10；改写后 471~586 字；全库最短 reason 由 330 抬到 336，最长 586；pair/relation/basis 不变；补足冰川护体被动/冰封定身窗口、腐朽 35 秒力量偷取与半人马力量缩放、全球沉默/遗言 BKB 分层、毁灭+冰封路径+烈焰焚身链、魔法盾 98%/每蓝抵 2 伤与决斗、崩裂幻象高基础攻击、两极反转/授予力量/God's Strength、Rebound/Dispose/Unleash、变形免减速但冰封定身、活体护甲禁疗与碎裂线。"
     }
   ],
   "completed": [],
   "run_log": [
+    {
+      "time": "2026-11-29 17:26",
+      "task": "quality-audit 第六十二轮：全库最短 10 条理由改写（0.6.90）",
+      "added": "第六十二轮：kez→crystal-maiden 586、undying→centaur-warrunner 512、void-spirit←silencer 529、jakiro+tidehunter 525、legion-commander←medusa 485、shadow-demon→terrorblade 471、magnus+sven 485、marci→sniper 532、lycan→crystal-maiden 524、ancient-apparition→treant-protector 525；10/10；改写后 471~586 字；全库最短 reason 由 330 抬到 336，最长 586；pair/relation/basis 不变（271 条 / 270 个唯一无序对，counter 143 / countered_by 92 / synergy 36）。补足冰川护体被动/冰封定身窗口、腐朽 35 秒力量偷取与半人马力量缩放、全球沉默/遗言 BKB 分层、毁灭+冰封路径+烈焰焚身链、魔法盾 98%/每蓝抵 2 伤与决斗、崩裂幻象高基础攻击、两极反转/授予力量/God's Strength、Rebound/Dispose/Unleash、变形免减速但冰封定身、活体护甲禁疗与碎裂线；修正「冰女沉默刷新护盾」表述。",
+      "result": "GitHub 内容提交 e8a7c4b（0.6.90）；线上核验 index 0.6.90 / 17:25 / matchups 271 / min 336 / max 586，10 条 471~586；quality_report 0 error / 0 warning / 1 info（disruptor↔faceless-void 双向成对）。",
+      "note": "queue 102 项全 done，继续 quality-audit；10 条覆盖 mobility/resource/control/aoe/sustain；无新增对位，271 条 / 270 个唯一 pair。",
+      "next": "下一轮从 336 的 techies→bounty-hunter、340 keeper-of-the-light→sniper 继续。"
+    },
     {
       "time": "2026-11-29 16:20",
       "task": "quality-audit 第六十一轮：全库最短 10 条理由改写（0.6.89）",
