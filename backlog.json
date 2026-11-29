@@ -1,7 +1,7 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-11-29 22:26",
+    "updated_at": "2026-11-29 23:30",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。"
   },
   "queue": [
@@ -995,10 +995,28 @@
       "status": "done",
       "desc": "queue 已全部 done；按 reason 长度取 369~376 字 10 条，逐条对照 ability_base、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，并保留统计 caveat。",
       "note": "第六十七轮：doom→invoker 369→579、crystal-maiden←slark 369→592、bristleback→razor 370→522、phantom-assassin↔magnus 371→556、sven←phantom-assassin 371→504、terrorblade←lina 371→543、silencer→tinker 376→505、leshrac→meepo 376→500、largo←ancient-apparition 376→545、omniknight→sven 376→537；10/10；改写后 500~592 字；全库最短 reason 由 369 抬到 376，最长仍 592；pair/relation/basis 不变；重点修正：① 恐怖利刃←莉娜旧文写「先开 BKB 吃伤害」方向相反，已改为莉娜三技能均不穿 BKB、TB 必须预开挡整套魔法；② 全能守护天使 CD 顺序改为 100/90/80；③ 明确末日穿 BKB 但不锁道具、林肯可挡、推推/吹风/微光不能解除末日 DoT；④ 冰女 275 克隆滑步通常仍在突袭 400 拴绳内，只有贴圈边向外滑才可能脱圈；⑤ 补授予力量对 PA 暴击的乘算与顺劈摊伤、闪避成功则普攻与顺劈都不产生；⑥ 补脉冲新星对 5 个米波的税前 400/650/900 每秒。"
+    },
+    {
+      "id": "quality-audit-global-shortest-51",
+      "title": "质量审查：第六十八轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 已全部 done；按 reason 长度取 376~390 字 10 条，逐条对照 ability_base、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，并保留统计 caveat。",
+      "note": "第六十八轮：outworld-destroyer→dragon-knight 376→534、tidehunter←silencer 377→554、ursa←phantom-assassin 377→570、undying←meepo 378→582、slark→wraith-king 380→506、leshrac→phantom-lancer 381→569、night-stalker→puck 381→505、templar-assassin←zeus 385→543、anti-mage←slardar 390→598、axe→phantom-assassin 390→533；10/10；改写后 505~598 字；全库最短 reason 由 376 抬到 390，最长 598；pair/relation/basis 不变；重点修正：① 夜魔虚空旧文写成 1.6~3.4 秒长眩晕，实际是短微晕（可打断持续施法）+ 同长度减速/伤害窗口，夜魔可用虚空断帕克相位转移引导；② OD→DK 统计并不支持 OD 克制：OD 47.06% 仅比自身 46.29% 高 0.77，龙骑 52.94% 反比自身 49.15% 高 3.79；③ 补 WK 绝冥再生要蓝且不在 CD，否则先进入 4.25 秒冥魂续命、之后不能再重生，斯莱克要按两段生存留技能；④ 补斯拉克突袭直接叠 1~4 层能量转移、盐水刀偷回复/移速；⑤ 墓碑 5/6/7/8 点耐久对 5 米波齐拆、80 秒 CD，每波按 5 个米波各生僵尸；⑥ 补宙斯多段伤害剥折光、天堂之跃视野；⑦ 补 AM 法术反制 1.3 秒与雾霭水迹触发海裔哨兵、魔力燃烧 65% 转物理；⑧ 补 PA 芳华之刃 30% 最大生命 + 4 秒 Break 关反击螺旋/怒意狂击/巨熊之爪。"
     }
   ],
   "completed": [],
   "run_log": [
+    {
+      "time": "2026-11-29 23:30",
+      "task": "quality-audit 第六十八轮：全库最短 10 条理由改写（0.6.96）",
+      "added": "第六十八轮：outworld-destroyer→dragon-knight 376→534、tidehunter←silencer 377→554、ursa←phantom-assassin 377→570、undying←meepo 378→582、slark→wraith-king 380→506、leshrac→phantom-lancer 381→569、night-stalker→puck 381→505、templar-assassin←zeus 385→543、anti-mage←slardar 390→598、axe→phantom-assassin 390→533；10/10；改写后 505~598 字；全库最短 reason 由 376 抬到 390，最长 598；pair/relation/basis 不变（271 条 / 270 个唯一无序对，counter 143 / countered_by 92 / synergy 36）。重点修正：① 夜魔虚空旧文写成 1.6~3.4 秒长眩晕，实际是短微晕（可打断持续施法）+ 同长度减速/伤害窗口，夜魔可用虚空断帕克相位转移引导；② OD→DK 统计并不支持 OD 克制：OD 47.06% 仅比自身 46.29% 高 0.77，龙骑 52.94% 反比自身 49.15% 高 3.79；③ 补 WK 绝冥再生要蓝且不在 CD，否则先进入 4.25 秒冥魂续命、之后不能再重生，斯莱克要按两段生存留技能；④ 补斯拉克突袭直接叠 1~4 层能量转移、盐水刀偷回复/移速；⑤ 墓碑 5/6/7/8 点耐久对 5 米波齐拆、80 秒 CD，每波按 5 个米波各生僵尸；⑥ 补宙斯多段伤害剥折光、天堂之跃视野；⑦ 补 AM 法术反制 1.3 秒与雾霭水迹触发海裔哨兵、魔力燃烧 65% 转物理；⑧ 补 PA 芳华之刃 30% 最大生命 + 4 秒 Break 关反击螺旋/怒意狂击/巨熊之爪。",
+      "result": "GitHub 内容提交 f54d197（0.6.96）；线上核验 index 0.6.96 / 23:26 / matchups 271 / min 390 / max 598，10 条 505~598；quality_report 0 error / 0 warning / 1 info（disruptor↔faceless-void 双向成对）。",
+      "note": "queue 108 项全 done，继续 quality-audit；10 条覆盖 damage-type/control/physical/aoe/vision；无新增对位，271 条 / 270 个唯一 pair。",
+      "next": "下一轮从 390 的 tusk→ancient-apparition，以及 391 的 anti-mage←axe、ursa←drow-ranger、doom→ursa 继续。"
+    },
     {
       "time": "2026-11-29 22:26",
       "task": "quality-audit 第六十七轮：全库最短 10 条理由改写（0.6.95）",
