@@ -1,7 +1,7 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-11-30 16:19",
+    "updated_at": "2026-11-30 17:21",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。"
   },
   "queue": [
@@ -1175,10 +1175,28 @@
       "status": "done",
       "desc": "queue 已全部 done；按 reason 长度取 454~459 字 10 条（1×454、3×455、2×456、1×457、2×458、1×459），逐条对照 ability_base、talents、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，保留原 hero_id/relation/target_id/basis，只改 reason，并保留统计 caveat。",
       "note": "第八十五轮：silencer→puck 454→608、storm-spirit←silencer 455→574、disruptor→storm-spirit 455→585、razor→sven 455→584、lifestealer←slardar 456→610、meepo←sven 456→543、chen←axe 457→569、chaos-knight←luna 458→502、enchantress→phantom-lancer 458→570、anti-mage←medusa 459→525；10/10；改写后 502~610 字；全库最短 reason 由 454 抬到 459、最长仍 613；271 条/270 个唯一无序 pair，relation counter 143 / countered_by 92 / synergy 36，basis control 73 / mobility 43 / aoe 42 / physical 29 / sustain 27 / damage-type 24 / vision 18 / resource 15 均不变，未新增对位。重点修正/补强：① disruptor→storm-spirit 旧文「BKB 不挡瞥视/立场」与 ability_base 的 bkbpierce=No 冲突，改为三招均不穿 BKB，BKB 可挡静态风暴并穿出力场，A 杖静态风暴会禁道具。② silencer→puck 补幻象法球 225 半径/750 速度/1950 距离/5.2 秒、梦境缠绕 600 破距/首伤 175/250/325/断链 200/300/400。③ storm-spirit←silencer 补残影 3.5 秒 CD/70~100 蓝、电子涡流 180~300 拉距、球状闪电启动 25+7.5% 与每 100 距离 10+0.65%。④ razor→sven 补静电连接 CD 44~20、战吼 5/8/11/14 甲/8 秒、雷暴 500/60/75/90 物理/减 1 甲。⑤ lifestealer←slardar 补鱼人碎击 3/4/5/6 秒减速、7 秒水洼、盛宴 1.45%~3.25% 最大生命。⑥ meepo←sven 补共享死亡/装备加成均分、忽悠 400/50~140、网 220/2 秒。⑦ chen←axe 补劝化 1~4 只/3~6 级、上帝之手 200~400+20~40/秒、赎罪 60~240 纯粹。⑧ chaos-knight←luna 补月刃 500/3~6 弹/50~35% 递减、月蚀 675/6~12 束/单目标 5、月轨 5~8 秒/8~20% 减伤。⑨ enchantress→phantom-lancer 补推进 5~20% 纯粹/对幻象双倍、魅惑 3.5 秒/30~60% 减速、自然之助 275/9 鬼火。⑩ anti-mage→medusa 补法力损毁 25~40+1.8~4.5% 最大蓝/65% 物理、魔法盾每蓝抵 2、石化凝视 1200/5~6 秒。统计 caveat：n77/79/152/32/85/6/32/75/15/24 均按原样本保留，反向或小样本不写成硬克制。"
+    },
+    {
+      "id": "quality-audit-global-shortest-69",
+      "title": "质量审查：第八十六轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 已全部 done；按 reason 长度取 459~466 字 10 条（2×459、2×460、1×461、1×462、1×463、1×465、2×466），逐条对照 ability_base、talents、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，保留原 hero_id/relation/target_id/basis，只改 reason，并保留统计 caveat。",
+      "note": "第八十六轮：按最短优先改写 10 条（459~466 字→519~650 字），全库最短 reason 由 459 抬到 467、最长由 613 升到 650；271 条/270 个唯一无序 pair，relation counter 143 / countered_by 92 / synergy 36，basis control 73 / mobility 43 / aoe 42 / physical 29 / sustain 27 / damage-type 24 / vision 18 / resource 15 均不变，未新增对位。重点：① 巫妖条目把冰霜护盾改回「只减来自攻击的伤害」，并补 4/5/6/7 秒、CD 30/25/20/15 与裂魂人 Bulldoze 40%~70% 状态抗性；② 编织者←赏金补虫群 12 只/16 秒/3/4/4/5 耐久与 -1 甲、时间倒流 CD/蓝耗；③ 莉娜←幽鬼补幽鬼之刃 80~200/7 秒路径/14%~20% 移速、光击阵 80~215、神灭斩 CD 70/60/50、荒芜 350 内无友军阈值；④ 潮汐+虚空补锚击 -25%~40% 攻击力、时间膨胀 700/6~9 秒、虚空 20 级 +80 攻速/25 级 +125 半径、潮汐 25 级 +1 秒毁灭；⑤ 狙击手←术士补暗言术 15~45/10 秒、Take Aim +75~300 射程/100% 爆头/-65% 移速、霰弹 35 秒充能；⑥ 赏金←斯拉达补深海重击 3 次/1 秒/35~200、鱼人碎击 325/0.8/60~300、Jinada 70~175/偷金；⑦ 莱恩→风暴补妖术 CD 24/20/16/12、抽蓝 1100 破距、莱恩无位移与残影耗蓝；⑧ 小鹿+兽王补原始咆哮 300 宽/3~4 秒/60% 减速、双斧 1500/45~165、战鹰 200~625 血；⑨ 冰女→斯拉达补冰川护体 30% 法力转 8 秒物理屏障，并修正 BKB 口径为减益免疫+60% 魔抗，不挡冰封 100 DPS/冰星/大招伤害，腐蚀之雾/深海重击仍穿；⑩ 灰烬←末日补炎阳索 400/1.25~2.75/100 DPS、末日基础驱散与纯粹 DoT 绕过烈火罩、末日期间不能激活残焰。公开统计 n107/17/20/47/94/34/169/117/85/157 均保留原样本与反向/小样本 caveat。"
     }
   ],
   "completed": [],
   "run_log": [
+    {
+      "time": "2026-11-30 17:21",
+      "task": "quality-audit 第八十六轮：全库最短 10 条理由改写（0.7.14）",
+      "added": 0,
+      "note": "第八十六轮：按最短优先改写 10 条（459~466 字→519~650 字），全库最短 reason 由 459 抬到 467、最长由 613 升到 650；271 条/270 个唯一无序 pair，relation counter 143 / countered_by 92 / synergy 36，basis control 73 / mobility 43 / aoe 42 / physical 29 / sustain 27 / damage-type 24 / vision 18 / resource 15 均不变，未新增对位。重点：① 巫妖条目把冰霜护盾改回「只减来自攻击的伤害」，并补 4/5/6/7 秒、CD 30/25/20/15 与裂魂人 Bulldoze 40%~70% 状态抗性；② 编织者←赏金补虫群 12 只/16 秒/3/4/4/5 耐久与 -1 甲、时间倒流 CD/蓝耗；③ 莉娜←幽鬼补幽鬼之刃 80~200/7 秒路径/14%~20% 移速、光击阵 80~215、神灭斩 CD 70/60/50、荒芜 350 内无友军阈值；④ 潮汐+虚空补锚击 -25%~40% 攻击力、时间膨胀 700/6~9 秒、虚空 20 级 +80 攻速/25 级 +125 半径、潮汐 25 级 +1 秒毁灭；⑤ 狙击手←术士补暗言术 15~45/10 秒、Take Aim +75~300 射程/100% 爆头/-65% 移速、霰弹 35 秒充能；⑥ 赏金←斯拉达补深海重击 3 次/1 秒/35~200、鱼人碎击 325/0.8/60~300、Jinada 70~175/偷金；⑦ 莱恩→风暴补妖术 CD 24/20/16/12、抽蓝 1100 破距、莱恩无位移与残影耗蓝；⑧ 小鹿+兽王补原始咆哮 300 宽/3~4 秒/60% 减速、双斧 1500/45~165、战鹰 200~625 血；⑨ 冰女→斯拉达补冰川护体 30% 法力转 8 秒物理屏障，并修正 BKB 口径为减益免疫+60% 魔抗，不挡冰封 100 DPS/冰星/大招伤害，腐蚀之雾/深海重击仍穿；⑩ 灰烬←末日补炎阳索 400/1.25~2.75/100 DPS、末日基础驱散与纯粹 DoT 绕过烈火罩、末日期间不能激活残焰。公开统计 n107/17/20/47/94/34/169/117/85/157 均保留原样本与反向/小样本 caveat。",
+      "result": "GitHub 内容提交 08148fa（0.7.14）；线上核验 index 0.7.14 / 17:21 / matchups 271 / min 467 / max 650，10 条 519~650；quality_report 0 error / 0 warning / 1 info（disruptor↔faceless-void 双向成对）。",
+      "next": "下一轮从 467 的 axe→phantom-lancer、sven←outworld-destroyer，468 的 luna←nyx-assassin、469 的 doom+pudge 继续。"
+    },
     {
       "time": "2026-11-30 16:19",
       "task": "quality-audit 第八十五轮：全库最短 10 条理由改写（0.7.13）",
