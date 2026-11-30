@@ -1,7 +1,7 @@
 {
   "meta": {
     "name": "Dota2 专业知识库（三层可回溯）",
-    "version": "0.7.18",
+    "version": "0.7.19",
     "status": "rules-inference-applied",
     "description": "供 LLM 应用消费的刀塔领域知识库，采用「规则(公理)→推理(定理)→应用(结论)」三层架构，结论可回溯、可自证；只含公开通用知识。",
     "last_updated": "2026-11-30",
@@ -12,7 +12,7 @@
       "layer3": "heroes/items/matchups/tactics/patch_stats —— 应用/结论：具体英雄/装备/克制/战术/当前版本公开胜率，应能回溯到上两层依据"
     },
     "quality": "data/quality_report.json（由 scripts/quality_audit.py 生成，0 error / 0 warning / 1 info）",
-    "updated_at": "2026-11-30 21:29",
+    "updated_at": "2026-11-30 22:20",
     "version_scope": {
       "mechanism": "7.42",
       "stats": "7.42a（最近 7 天滚动，7.42/7.42a 混合）",
@@ -53,7 +53,7 @@
       "title": "克制与搭配",
       "count": 271,
       "status": "stable",
-      "note": "第九十轮 quality-audit：按 reason 长度取 484~487 字 10 条改写（风行者←树精、沉默←斯拉克、马格纳斯+斯温、军团←美杜莎、蝮蛇→哈斯卡、敌法→修补匠、巨魔←凤凰、神谕←赏金、斯拉达→骨弓、亚巴顿←冰魂），改写后 561~647 字；最短 489、最长仍 650；271 条/270 pair，relation/basis 不变。重点修正追踪不可驱散、冰爆封回光治疗、决斗触发 Cold Blooded、迷雾缠绕 CD 顺序、骨弓移速快过斯拉达、凤凰蛋清 Fervor、烈火精灵可驱散。"
+      "note": "第九十一轮 quality-audit：按 reason 长度取 489~492 字 10 条改写为 585~647 字（撼地者→米波、狙击手←海民、黑暗贤者→幻影长矛手、风暴+IO、大地之灵→拉比克、司夜刺客←赏金、帕格纳→天怒、修补匠→冰女、军团←冥魂大帝、噬魂鬼→龙骑）；最短 489→493、最长 650；271 条/270 pair、relation/basis 不变。重点：风暴/IO 两个「过载」分清、对手样本不能证明协同；回音击 5 米波满级税前约 5900；离子外壳按幻影 600%/400% 结算；地磁之握沉默可被磁化共享；复仇带 300~460 纯粹破隐+4 秒 break；幽冥守卫 3~6 次耐久；Glacial Guard 只挡物理；决斗只禁物品、军团仍可施法；盛宴回血不看护甲。"
     },
     {
       "file": "scripts/fetch_data.py",
