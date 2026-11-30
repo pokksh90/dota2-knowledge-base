@@ -1,7 +1,7 @@
 {
   "meta": {
     "name": "Dota2 专业知识库（三层可回溯）",
-    "version": "0.7.26",
+    "version": "0.7.27",
     "status": "rules-inference-applied",
     "description": "供 LLM 应用消费的刀塔领域知识库，采用「规则(公理)→推理(定理)→应用(结论)」三层架构，结论可回溯、可自证；只含公开通用知识。",
     "last_updated": "2026-12-01",
@@ -12,7 +12,7 @@
       "layer3": "heroes/items/matchups/tactics/patch_stats —— 应用/结论：具体英雄/装备/克制/战术/当前版本公开胜率，应能回溯到上两层依据"
     },
     "quality": "data/quality_report.json（由 scripts/quality_audit.py 生成，0 error / 0 warning / 1 info）",
-    "updated_at": "2026-12-01 05:26",
+    "updated_at": "2026-12-01 06:18",
     "version_scope": {
       "mechanism": "7.42",
       "stats": "7.42a（最近 7 天滚动，7.42/7.42a 混合）",
@@ -53,7 +53,7 @@
       "title": "克制与搭配",
       "count": 271,
       "status": "stable",
-      "note": "第九十八轮 quality-audit：按 reason 长度取 519~524 字 10 条改写（lion→storm-spirit、disruptor→meepo、slardar→weaver、kunkka→phantom-lancer、bristleback→razor、spectre→sniper、anti-mage←axe、axe←dazzle、anti-mage+io、slark→sniper），改写后 618~641；全库最短 519→524、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变。补足：莱恩 15 级 -2s 妖术 CD 与 25 级 +250 AoE、抽蓝可给友军 50% 效率；干扰者雷霆打击 4 段/100% 减速 1.75s 与 20 级 +75 风暴半径；斯拉达水迹触发 Seaborn Sentinel 与鱼人碎击/深海重击眩晕；昆卡 X 可给自己/友军 6s 回位；钢背背后 200~275 承伤自动放刺针、风暴之眼每击 -1 甲、静电连接满级理论偷 240 攻击；幽鬼 Haunt 每个敌人仅一只，Reality 用掉后需暗影步/等下一个 Haunt，补幽鬼之刃路径减速；斧王淘汰之刃 CD 与敌法闪烁窗口；戴泽修正反击螺旋触发顺序 7/6/5/4、补 1 级薄葬 4s/CD30 与虚无投影本体风险；艾欧幽魂 5/650/360/30~90 与降临施法 3.5/3.25/3；斯拉克补突袭 CD/蓝耗与能量转移，标注突袭不穿 BKB、影舞非无敌。"
+      "note": "第九十九轮 quality-audit：按 reason 长度取 524~528 字 10 条改写（lycan→crystal-maiden、grimstroke+doom、anti-mage→medusa、jakiro+tidehunter、ancient-apparition→treant-protector、bounty-hunter→riki、faceless-void←disruptor、ringmaster→phantom-lancer、kez←axe、brewmaster→sand-king），改写后 621~640；全库最短 524→529、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变。修正 anti-mage→medusa 旧 n24 为当前 n13，补寒血/石像鬼之握/法力虚空二次抽蓝；补狼群 3 级隐身与 4 级 Cripple、冰女大招 810/100 次；缚魂可复制地狱火刃、末日焦土；冰路径持续与 Macropyre 资源；活体护甲只挡玩家控制来源；赏金忍术与破隐硬控；虚空结界 CD/时间锁定；聚光灯清 Juxtapose 池；斧王吼禁凯招架/切武器；酒仙元素与地震 CD。"
     },
     {
       "file": "scripts/fetch_data.py",
