@@ -1,7 +1,7 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-11-30 10:25",
+    "updated_at": "2026-11-30 11:18",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。"
   },
   "queue": [
@@ -1115,10 +1115,28 @@
       "status": "done",
       "desc": "queue 已全部 done；按 reason 长度取 430~433 字 10 条，逐条对照 ability_base、talents、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，保留原 hero_id/relation/target_id/basis，只改 reason，并保留统计 caveat。",
       "note": "第七十九轮：faceless-void→dragon-knight 430→566、dawnbreaker←faceless-void 430→556、broodmother←lina 432→543、slark→drow-ranger 432→577、sand-king→phantom-lancer 432→577、ringmaster→phantom-lancer 432→528、witch-doctor→chen 432→579、disruptor→meepo 432→519、medusa+crystal-maiden 433→548、kunkka→phantom-lancer 433→521；10/10；改写后 519~579 字；全库最短 reason 由 430 抬到 433、最长仍 598；271 条/270 个唯一无序 pair，relation counter 143 / countered_by 92 / synergy 36，basis control 73 / mobility 43 / aoe 42 / physical 29 / sustain 27 / damage-type 24 / vision 18 / resource 15 均不变，未新增对位。重点修正/补强：① 时间膨胀补每层 4/5/6/7 攻速与 6/8/10/12 DPS，结界期间持续时间暂停；② 破晓天光现世 350 选点/500 落地/1.2~1.6 秒眩晕，引导可被结界打断、落点可预判；③ 育母小蜘蛛 325 血/4~6 只/40 秒，莉娜双 AOE 满级合计 460、单发龙破斩 245 已接近 325 血；④ 斯拉克突袭 700/2.5~3.25 秒/400 拴绳，不穿 BKB；卓尔 300 内关闭 Marksmanship；⑤ 沙王沙尘暴 475~700/30~90 DPS，Stinger 230~290 物理群攻、幻象 600% 承伤放大；⑥ Spotlight 只 3 道光束/30 秒 CD，Wheel 不穿 BKB；⑦ 陈赎罪修正为 5~8 秒 -12/18/24/30% 移速、+20/40/60/80 攻速；⑧ 恶念瞥视 CD 修正为 24/22/20/18、最大 280 伤害；⑨ 美杜莎魔法盾 98%/2% 穿透，石化凝视 5~6 秒/35% 减速/2~2.4 秒石化/+35~55% 物理；⑩ 昆卡 X 标记对敌 3 秒/对友 6 秒，幽灵船 2000/450/3.1 秒/1.2 秒眩晕。统计 caveat：brood←lina n9 过小；slark→drow n24 反向；sand-king→PL n18 仅弱支持；ringmaster→PL n23 强反向；witch-doctor→chen n14 反向；disruptor→meepo n30 近中性；medusa+CM 只有互为对手 n34、无同队数据。"
+    },
+    {
+      "id": "quality-audit-global-shortest-63",
+      "title": "质量审查：第八十轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 已全部 done；按 reason 长度取 433~437 字 10 条，逐条对照 ability_base、talents、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，保留原 hero_id/relation/target_id/basis，只改 reason，并保留统计 caveat。",
+      "note": "第八十轮：centaur-warrunner←lifestealer 433→542、batrider→crystal-maiden 433→555、medusa←phantom-lancer 434→515、bristleback←zeus 435→598、slark→sniper 435→524、warlock→meepo 435→505、tidehunter→meepo 435→561、beastmaster←batrider 435→592、monkey-king←timbersaw 436→597、slark←bloodseeker 437→531；10/10；改写后 505~598 字；全库最短 reason 由 433 抬到 437、最长仍 598；271 条/270 个唯一无序 pair，relation counter 143 / countered_by 92 / synergy 36，basis control 73 / mobility 43 / aoe 42 / physical 29 / sustain 27 / damage-type 24 / vision 18 / resource 15 均不变，未新增对位。重点修正/补强：① 噬魂鬼 Feast 3.25% 最大生命物理、被护甲压制，Rage 80% 魔抗+减益免疫但 Retaliate 物理反伤仍结算；② 蝙蝠黏油 10 层/7 秒、火焰飞行 15 秒与无弹道枷锁，冰女克隆只挡弹道；③ 美杜莎魔法盾 98%/每蓝抵 2 伤、PL 幻象 600% 承伤与 6/8/10 数量磨蓝，石化凝视穿 BKB；④ 钢背侧背减伤对魔法仍生效，宙斯 Heavenly Jump 是向前跃 375~600 而非无条件后撤；⑤ 斯拉克突袭 700/400 拴绳与狙击手 475 击退/缴械断链；⑥ 术士链接 6 目标/18 秒与米波 5 分身连锁死亡；⑦ 潮汐毁灭不穿 BKB、海妖外壳 450~600 阈值与被动格挡 15~75，米波 Dig 预开窗口；⑧ 兽王多单位踩油放大蝙蝠 AoE，BKB 挡燃油/破片/火飞但不挡枷锁；⑨ 大圣树舞被伐木机 325 清树坠落后 3 秒眩晕，Wukong's Command 15~25 护甲挡不住纯粹；⑩ 血魔割裂按位移 45/50/55% 计费且穿 BKB，影舞免疫侦测使 Thirst 不能单独抓人。统计 caveat：centaur←lifestealer n157 轻度；batrider→CM n29 方向强但样本小；medusa←PL n13 极强但极小；bristle←zeus n48 中等；slark→sniper n33 中等；warlock→meepo n11 极小；tide→meepo n14 反向；beastmaster←batrider n118 中等；MK←Timber n40 反向；slark←bloodseeker n38 近中性。"
     }
   ],
   "completed": [],
   "run_log": [
+    {
+      "time": "2026-11-30 11:18",
+      "task": "quality-audit 第八十轮：全库最短 10 条理由改写（0.7.8）",
+      "added": 0,
+      "result": "GitHub 内容提交 0228aaa（0.7.8）；线上核验 index 0.7.8 / 11:18 / matchups 271 / min 437 / max 598，10 条 505~598；quality_report 0 error / 0 warning / 1 info（disruptor↔faceless-void 双向成对）。",
+      "note": "10 条 reason 由 433~437 字改写为 505~598 字；全库最短 reason 由 433 抬到 437、最长仍 598；matchups 271 条/270 唯一无序 pair，relation 与 basis 分布不变；quality_report 0 error / 0 warning / 1 info。重点修正：Feast 物理/护甲与 Retaliate 反伤；蝙蝠黏油/火飞/无弹道枷锁；美杜莎魔法盾 98%/PL 幻象 600% 承伤与石化穿 BKB；钢背侧背减伤对魔法、宙斯 Heavenly Jump 向前跃；斯拉克突袭 700/400 与狙击手 475 击退；术士链接 6 目标/米波 5 分身；潮汐毁灭不穿 BKB/海妖外壳阈值；兽王多单位踩油/BKB 不挡枷锁；大圣树舞 3 秒坠落眩晕/Wukong 护甲不挡纯粹；血魔割裂位移计费/Thirst 不能抓影舞。",
+      "next": "下一轮从 437 的 vengeful-spirit+axe，438 的 chaos-knight←underlord、death-prophet→storm-spirit、doom→medusa、mirana+juggernaut、oracle+huskar，439 的 jakiro→broodmother、witch-doctor→phantom-lancer，440 的 lina→meepo，441 的 abaddon→lina 继续。"
+    },
     {
       "time": "2026-11-30 10:25",
       "task": "quality-audit 第七十九轮：全库最短 10 条理由改写（0.7.7）",
