@@ -1,7 +1,7 @@
 {
   "meta": {
     "name": "Dota2 专业知识库（三层可回溯）",
-    "version": "0.7.27",
+    "version": "0.7.28",
     "status": "rules-inference-applied",
     "description": "供 LLM 应用消费的刀塔领域知识库，采用「规则(公理)→推理(定理)→应用(结论)」三层架构，结论可回溯、可自证；只含公开通用知识。",
     "last_updated": "2026-12-01",
@@ -12,7 +12,7 @@
       "layer3": "heroes/items/matchups/tactics/patch_stats —— 应用/结论：具体英雄/装备/克制/战术/当前版本公开胜率，应能回溯到上两层依据"
     },
     "quality": "data/quality_report.json（由 scripts/quality_audit.py 生成，0 error / 0 warning / 1 info）",
-    "updated_at": "2026-12-01 06:18",
+    "updated_at": "2026-12-01 07:21",
     "version_scope": {
       "mechanism": "7.42",
       "stats": "7.42a（最近 7 天滚动，7.42/7.42a 混合）",
@@ -53,7 +53,7 @@
       "title": "克制与搭配",
       "count": 271,
       "status": "stable",
-      "note": "第九十九轮 quality-audit：按 reason 长度取 524~528 字 10 条改写（lycan→crystal-maiden、grimstroke+doom、anti-mage→medusa、jakiro+tidehunter、ancient-apparition→treant-protector、bounty-hunter→riki、faceless-void←disruptor、ringmaster→phantom-lancer、kez←axe、brewmaster→sand-king），改写后 621~640；全库最短 524→529、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变。修正 anti-mage→medusa 旧 n24 为当前 n13，补寒血/石像鬼之握/法力虚空二次抽蓝；补狼群 3 级隐身与 4 级 Cripple、冰女大招 810/100 次；缚魂可复制地狱火刃、末日焦土；冰路径持续与 Macropyre 资源；活体护甲只挡玩家控制来源；赏金忍术与破隐硬控；虚空结界 CD/时间锁定；聚光灯清 Juxtapose 池；斧王吼禁凯招架/切武器；酒仙元素与地震 CD。"
+      "note": "第一百轮 quality-audit：按 reason 长度取 529~533 字 10 条改写（storm-spirit→tinker、void-spirit←silencer、axe←meepo、ogre-magi+jugger、slark←bloodseeker、winter-wyvern→huskar、marci→sniper、witch-doctor→phantom-lancer、puck→lycan、axe→phantom-assassin），改写后 620~646；全库最短 529→533、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变。重点修正：① 修补匠 Warp Flare 为魔晶、Deploy Turrets 为神杖，旧文写反；② 米波 7.42 装备属性惩罚为 50%/60%/70%/80%（每只保留约 50%/40%/30%/20%），旧文 50%/33%/25%/20% 过时；③ 极寒之拥只能给友军，不能对敌方哈斯卡施放，旧文方向错误；④ PA Coup de Grace 为 17% 获得 Deadly Focus、下一击必暴 200/325/450%，不是 17% 直接暴击；另补虚无/斯拉克/玛西/巫医/帕克与狼人机制数值。"
     },
     {
       "file": "scripts/fetch_data.py",
