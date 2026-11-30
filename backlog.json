@@ -1,7 +1,7 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-11-30 22:20",
+    "updated_at": "2026-11-30 23:24",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。"
   },
   "queue": [
@@ -1235,10 +1235,28 @@
       "status": "done",
       "desc": "queue 已全部 done；继续按 reason 长度取 489~492 字 10 条，逐条对照 ability_base、talents、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口；保留原 pair/relation/basis，只改 reason。",
       "note": "按 reason 长度取 489~492 字 10 条改写（撼地者→米波、狙击手←海民、黑暗贤者→幻影长矛手、风暴+IO、大地之灵→拉比克、司夜刺客←赏金、帕格纳→天怒、修补匠→冰女、军团←冥魂大帝、噬魂鬼→龙骑），改写后 585~647 字；最短 489→493、最长仍 650；271 条/270 pair、relation/basis 不变。重点修正：风暴的过载与 IO 的过载分清，同队协同不能用对手样本胜率证明；回音击对 5 只米波满级税前约 5900；离子外壳按幻象 600%/400% 受伤结算；地磁之握沉默可被磁化共享；复仇补 300/380/460 纯粹破隐伤害+4 秒 break；幽冥守卫只有 3/4/5/6 次耐久；Glacial Guard 只挡物理、不挡纯粹激光；决斗只禁物品、军团仍可施法，冥魂形态 4.25 秒；盛宴回血按最大生命、不随护甲缩水。"
+    },
+    {
+      "id": "quality-audit-global-shortest-75",
+      "title": "质量审查：第九十二轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 已全部 done；继续按 reason 长度取 493~500 字 10 条，逐条对照 ability_base、talents、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口；保留原 pair/relation/basis，只改 reason。",
+      "note": "按 reason 长度取 493~500 字 10 条改写（树精→力丸、育母←拉席克、娜迦→敌法、朗戈+宙斯、邪影芳灵→幻影刺客、圣堂←斯拉达、巨魔→幻影刺客、寒冬飞龙→米波、血魔→敌法、拉席克→米波），改写后 588~650 字；最短 493→500、最长仍 650；271 条/270 pair、relation/basis 不变。重点修正：树精的根不禁施法/道具、树精之眼不是真视；拉席克脉冲可手动关闭、15 级脉冲期间减伤 10%；海妖之歌可再次施放提前结束；Croak 只影响单友军；荆棘迷宫 0.3 秒成型可跳走；腐蚀之雾是单体真视、折光按伤害实例吸伤且 25 级可到 10 层；巨魔缠绕按概率且 Battle Trance 期间伤害不致死；寒冬诅咒多名英雄会迅速叠到 6 秒、极寒之拥只挡物理；割裂不可驱散而血之祭祀可被 BKB 挡；脉冲对 5 米波扣 25% 魔抗后约 300/487/675 每秒。"
     }
   ],
   "completed": [],
   "run_log": [
+    {
+      "time": "2026-11-30 23:24",
+      "task": "quality-audit 第九十二轮：全库最短 10 条对位理由改写（0.7.20）",
+      "added": 0,
+      "note": "按 reason 长度取 493~500 字 10 条改写（树精→力丸、育母←拉席克、娜迦→敌法、朗戈+宙斯、邪影芳灵→幻影刺客、圣堂←斯拉达、巨魔→幻影刺客、寒冬飞龙→米波、血魔→敌法、拉席克→米波），改写后 588~650 字；最短 493→500、最长仍 650；271 条/270 pair、relation/basis 不变。重点修正：树精的根不禁施法/道具、树精之眼不是真视；拉席克脉冲可手动关闭、15 级脉冲期间减伤 10%；海妖之歌可再次施放提前结束；Croak 只影响单友军；荆棘迷宫 0.3 秒成型可跳走；腐蚀之雾是单体真视、折光按伤害实例吸伤且 25 级可到 10 层；巨魔缠绕按概率且 Battle Trance 期间伤害不致死；寒冬诅咒多名英雄会迅速叠到 6 秒、极寒之拥只挡物理；割裂不可驱散而血之祭祀可被 BKB 挡；脉冲对 5 米波扣 25% 魔抗后约 300/487/675 每秒。",
+      "result": "GitHub 内容提交 2d6d2c2（0.7.20）；线上核验 index 0.7.20 / 23:24 / matchups 271 / min 500 / max 650，10 条 588~650；quality_report 0 error / 0 warning / 1 info（disruptor↔faceless-void 双向成对）。",
+      "next": "下一轮从 500 的 silencer→ember-spirit，501 的 bane→medusa、grimstroke+lina、sand-king→meepo，502 的 chaos-knight←luna、dark-willow+enigma、invoker→ursa、pudge+faceless-void、sven→phantom-lancer、tiny→meepo 继续。"
+    },
     {
       "time": "2026-11-30 22:20",
       "task": "quality-audit 第九十一轮：全库最短 10 条对位理由改写（0.7.19）",
