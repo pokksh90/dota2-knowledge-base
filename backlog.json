@@ -1,7 +1,7 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-11-30 08:27",
+    "updated_at": "2026-11-30 09:25",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。"
   },
   "queue": [
@@ -1095,10 +1095,28 @@
       "status": "done",
       "desc": "queue 已全部 done；按 reason 长度取 423~427 字 10 条，逐条对照 ability_base、talents、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，保留原 hero_id/relation/target_id/basis，只改 reason，并保留统计 caveat。",
       "note": "第七十七轮：huskar→wraith-king 423→573、muerta→phantom-assassin 423→580、tiny→meepo 423→502、morphling←doom 424→571、bloodseeker→anti-mage 424→500、anti-mage→zeus 425→542、elder-titan→dragon-knight 425→508、pangolier→jakiro 426→534、skywrath-mage←invoker 426→584、storm-spirit→tinker 427→529；10/10；改写后 500~584 字；全库最短 reason 由 423 抬到 428、最长仍 598；271 条/270 个唯一无序 pair，relation counter 143 / countered_by 92 / synergy 36，basis 分布不变，未新增对位。重点修正/补强：① Huskar 沸血之矛 2% 生命代价/9 秒叠层、Inner Fire 500/400 击退与 silence vs disarm 口径冲突标注、WK 3 秒重生与 A 杖 4.25 秒 Wraith 不是第二条命；② Muerta Spectral Slug 2 充能/12 秒/125/250/2.25 秒虚无/30% 减速/额外 20% 魔法，BKB 可挡但不解除已中虚无，PA 的 Blur/Immaterial 不挡法术；③ 小小山崩 600 施法/5 段×0.3 秒/325~370/90~360、投掷 300 取最近单位/275 落点/7.42 无旧版翻倍，米波任一分身死亡全灭；④ 末日 dispellable=No/12~16 秒/22~66 纯粹 DPS/25 级 Mute，变体精灵 Waveform 无敌帧与属性变换被沉默；⑤ 割裂 10% 当前生命+45%~55% 距离纯粹、undispellable，AM Counterspell 可挡并反射、魔抗对纯粹无效，n=2 不足；⑥ Mana Break 25~40+1.8~4.5%/65%、Mana Void 1:1 但是魔法伤害，宙斯全图大招/Nimbus/Static Field 不受 Counterspell 影响；⑦ 自然秩序只削基础双抗，DK 基础护甲 0/基础魔抗 25%，龙族血统额外 2 甲不在目标内；⑧ 地雷滚滚 10~12 秒/550/150/1.2 秒眩晕/80% 额外魔抗但非无敌，85% 魔抗后满级 Macropyre 约 27 DPS；⑨ 天怒基础护甲 -2/无位移，Invoker EMP 2.9 秒延迟与 Cold Snap，Seal 不穿 BKB；⑩ 修补匠基础无硬控，A 杖 Warp Flare 与碎片炮台反制，风暴球状闪电 25+7.5%/每 100 10+0.65%。统计 caveat：huskar←WK n12 41.67/53.62 反向；muerta→PA n17 70.59/50.03；tiny→meepo n21 66.67/49.67；morphling←doom n28 32.14/47.38、doom 67.86/52.58；bloodseeker→AM n2 50/50；AM→zeus n30 43.33/47.87、zeus 56.67/47.75 反向；ET→DK n3 33.33/42.74；pango→jakiro n147 62.59/37.41；sky→invoker n116 44.83/46.83、invoker 55.17/51.45；storm→tinker n31 51.61/50.36、tinker 48.39/43.34。"
+    },
+    {
+      "id": "quality-audit-global-shortest-61",
+      "title": "质量审查：第七十八轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 已全部 done；按 reason 长度取 428~430 字 10 条，逐条对照 ability_base、talents、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，保留原 hero_id/relation/target_id/basis，只改 reason，并保留统计 caveat。",
+      "note": "第七十八轮：tidehunter→luna 428→559、bounty-hunter→clinkz 428→542、primal-beast→witch-doctor 428→534、snapfire+sven 428→506、grimstroke+doom 428→524、lion←phantom-assassin 429→556、clinkz→skywrath-mage 429→579、anti-mage+io 430→524、oracle→legion-commander 430→516、windranger←zeus 430→568；10/10；改写后 506~579 字；全库最短 reason 由 428 抬到 430、最长仍 598；271 条/270 个唯一无序 pair，relation counter 143 / countered_by 92 / synergy 36，basis 分布不变，未新增对位。重点修正/补强：① 潮汐毁灭 1250/2~2.4 秒/不穿 BKB，月蚀 675/6~12 道/单体最多 5 道且光束不带眩晕，海妖外壳 15~75 物理格挡+450~600 阈值强驱散只挡物理；② 赏金 Track 25 秒/6~14% 易伤/击杀 80~240+40~120 金且不破隐身，骨隐步 35~45 秒/2~4 弓手 2 格血，弓手不触发 Track；③ 原始兽粉碎 2.3 秒/0.75 秒间隔/575 半径/0.2 秒小眩晕穿 BKB，但守卫 600~625~650 射程边缘可能够不到 575 圈，巫毒替身 2.5 秒可拖；④ 饼干 425 跳/300 半径/1~2.2 秒眩晕，斯温锤 250~310/1~1.75 秒二段控，神之力量 30 秒/+110~190%/40% 减速抗性；⑤ 缚魂 600 绑定/6~8 秒复制末日，末日 12~16 秒/22~66 纯粹/140~120 CD，基础不锁物品、25 级 Mute，BKB 解不掉末日；⑥ 莱恩变羊/穿刺/死亡之指均瞬发，PA Blur 只断弹道+隐身、Immaterial 20~50% 闪避不挡指向控，n49 统计反偏莱恩；⑦ 克林克兹 n96（旧文 101）66.67/52.39 强支持，天怒基础护甲 -2、魔盾 13.5 只挡魔法；⑧ 艾欧羁绊只转 55~115% 回复量、不灌蓝也不共享伤害，n8 仅对手样本；⑨ 神谕虚妄之诺 7~10 秒/治疗放大 100%/强驱散穿 BKB，把决斗爆发拖到结束，n9 过小；⑩ 风步只挡物理，宙斯弧形/雷击/大招/Static Field 照常命中，n87 风行 64.37/50.68 强反向。统计 caveat：bounty→clinkz n15 双方均低于基线；primal→WD n33 反向；snapfire+sven、grimstroke+doom、AM+io 同队不在统计；lion←PA n49 反偏莱恩；windranger←zeus n87 反向。"
     }
   ],
   "completed": [],
   "run_log": [
+    {
+      "time": "2026-11-30 09:25",
+      "task": "quality-audit 第七十八轮：全库最短 10 条理由改写（0.7.6）",
+      "added": 0,
+      "result": "GitHub 内容提交 f0a3f98（0.7.6）；线上核验 index 0.7.6 / 09:25 / matchups 271 / min 430 / max 598，10 条 506~579；quality_report 0 error / 0 warning / 1 info（disruptor↔faceless-void 双向成对）。",
+      "note": "10 条 reason 由 428~430 字改写为 506~579 字；全库最短 reason 由 428 抬到 430、最长仍 598；matchups 271 条/270 唯一无序 pair，relation counter 143 / countered_by 92 / synergy 36，basis 分布不变；quality_report 0 error / 0 warning / 1 info。重点修正：潮汐月蚀光束不带眩晕、海妖外壳只挡物理；赏金 Track 25 秒/弓手不触发；原始兽守卫 600~650 射程边缘可能超出 575 圈；饼干与斯温二段控；缚魂+末日复制与 25 级 Mute；莱恩瞬发三控 vs PA；克林克兹 n96（旧 101）；艾欧羁绊只转回复不灌蓝；神谕虚妄之诺延迟决斗奖励；宙斯魔法/真视穿风步，n87 反向。",
+      "next": "下一轮从 430 的 faceless-void→dragon-knight、dawnbreaker←faceless-void，432 的 broodmother←lina、slark→drow-ranger、sand-king→phantom-lancer、ringmaster→phantom-lancer、witch-doctor→chen、disruptor→meepo，433 的 medusa+crystal-maiden、kunkka→phantom-lancer 继续。"
+    },
     {
       "time": "2026-11-30 08:27",
       "task": "quality-audit 第七十七轮：全库最短 10 条理由改写（0.7.5）",
