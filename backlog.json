@@ -1,7 +1,7 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-01 06:18",
+    "updated_at": "2026-12-01 07:30",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。"
   },
   "queue": [
@@ -1315,10 +1315,28 @@
       "status": "done",
       "desc": "queue 已全部 done；继续按 reason 长度取 524~528 字 10 条，对照 ability_base、talents 与 matchup_stats 复核机制、补足数值与反制窗口；保留原 pair/relation/basis，只改 reason。",
       "note": "按 reason 长度取 524~528 字 10 条改写（lycan→crystal-maiden、grimstroke+doom、anti-mage→medusa、jakiro+tidehunter、ancient-apparition→treant-protector、bounty-hunter→riki、faceless-void←disruptor、ringmaster→phantom-lancer、kez←axe、brewmaster←sand-king），改写后 621~640；全库最短 524→529、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变。重点补足/修正：狼群 3 级永久隐身、4 级 20% Cripple，变形 1.1 秒与冰女大招 810/100 次；缚魂断裂重绑 600 内最近友军、地狱火刃 0.66 秒眩晕可复制双目标，末日焦土 666；美杜莎错写 n24 改为当前 n13（AM 46.15/47.87、Medusa 53.85/49.93），补寒血 1 秒石化、石像鬼之握、法力虚空被魔法盾二次抽蓝；冰路径持续 3~4.5 秒、Macropyre CD 90~70/蓝 225~425、海妖外壳 450~600 阈值；活体护甲只挡玩家控制来源、每段 -20，冰爆禁疗/碎裂 12~14%；赏金忍术 +175/偷 36，破隐 0.9~1.5 秒是唯一硬控；虚空结界 CD 155/145/135 与时间锁定 0.5 秒；聚光灯 3 束/45% 致盲、Juxtapose 40/45/50% 与 9% 再生、上限 6/8/10；凯回音第二段 1.2 秒、天隼 3.75~6 秒，斧王吼期间不能开 Sai 招架/切武器；酒仙三元素与沙王地震 12/16/20 段、CD 120/110/100、分离 140/130/120。"
+    },
+    {
+      "id": "quality-audit-global-shortest-83",
+      "title": "质量审查：第一百轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 已全部 done；继续按 reason 长度取 529~533 字 10 条，逐条对照 ability_base、talents、7.42 文本与 matchup_stats 复核机制、补足数值与反制窗口；保留原 pair/relation/basis，只改 reason。",
+      "note": "按 reason 长度取 529~533 字 10 条改写（storm-spirit→tinker、void-spirit←silencer、axe←meepo、ogre-magi+juggernaut、slark←bloodseeker、winter-wyvern→huskar、marci→sniper、witch-doctor→phantom-lancer、puck→lycan、axe→phantom-assassin），改写后 620~646；全库最短 529→533、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变。重点修正：① 修补匠 Warp Flare 为魔晶技能、Deploy Turrets 归神杖，旧文写反；Warp Flare 传送距离按施法距离 60%、越近推得越远，炮台 0.5 秒落地/击退 100/4.5 秒。② 米波 7.42 起装备属性惩罚 2/3/4/5 只分别 50%/60%/70%/80%（每只约保留 50%/40%/30%/20%），旧文 50%/33%/25%/20% 已过时；补 Poof/地缚/淘汰之刃 CD 蓝耗。③ 极寒之拥只能给友军、不能对敌方哈斯卡施放，旧文方向错误；补狂血低血 +320 攻速/70% 力量回血/30% 魔抗与寒冬诅咒 2+1.5/英雄+0.5/小兵、上限 6 秒、穿 BKB。④ PA Coup de Grace 是 17% 获得 Deadly Focus、下一击必暴 200/325/450%，Stifling Dagger 34%，不是 17% 直接暴击。⑤ 另补虚无/斯拉克/玛西/巫医/帕克/狼人机制数值。"
     }
   ],
   "completed": [],
   "run_log": [
+    {
+      "time": "2026-12-01 07:30",
+      "task": "quality-audit 第一百轮：529~533 字 10 条对位理由改写（0.7.28）",
+      "added": 0,
+      "note": "按 reason 长度取 529~533 字 10 条改写（storm-spirit→tinker、void-spirit←silencer、axe←meepo、ogre-magi+juggernaut、slark←bloodseeker、winter-wyvern→huskar、marci→sniper、witch-doctor→phantom-lancer、puck→lycan、axe→phantom-assassin），改写后 620~646；全库最短 529→533、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变。重点修正：① 修补匠 Warp Flare 为魔晶技能、Deploy Turrets 归神杖，旧文写反；Warp Flare 传送距离按施法距离 60%、越近推得越远，炮台 0.5 秒落地/击退 100/4.5 秒。② 米波 7.42 起装备属性惩罚 2/3/4/5 只分别 50%/60%/70%/80%（每只约保留 50%/40%/30%/20%），旧文 50%/33%/25%/20% 已过时；补 Poof/地缚/淘汰之刃 CD 蓝耗。③ 极寒之拥只能给友军、不能对敌方哈斯卡施放，旧文方向错误；补狂血低血 +320 攻速/70% 力量回血/30% 魔抗与寒冬诅咒 2+1.5/英雄+0.5/小兵、上限 6 秒、穿 BKB。④ PA Coup de Grace 是 17% 获得 Deadly Focus、下一击必暴 200/325/450%，Stifling Dagger 34%，不是 17% 直接暴击。⑤ 另补虚无/斯拉克/玛西/巫医/帕克/狼人机制数值。",
+      "result": "GitHub 内容提交 6b5ec57（0.7.28）；线上核验 index 0.7.28 / 07:21 / matchups 271 / min 533 / max 650，10 条 620~646；README 0.7.28；quality_report 0 error / 0 warning / 1 info（disruptor↔faceless-void 双向成对）。",
+      "next": "下一轮从 533 的 ringmaster←silencer、silencer→batrider，534 的 outworld-destroyer→dragon-knight、primal-beast→witch-doctor、shadow-demon→weaver、pangolier→jakiro、dragon-knight←disruptor，535 的 phoenix←ursa、abaddon→lina，536 的 ancient-apparition→necrophos 继续。"
+    },
     {
       "time": "2026-12-01 06:18",
       "task": "quality-audit 第九十九轮：524~528 字 10 条对位理由改写（0.7.27）",
