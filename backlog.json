@@ -1,7 +1,7 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-01 04:24",
+    "updated_at": "2026-12-01 05:26",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。"
   },
   "queue": [
@@ -1295,10 +1295,28 @@
       "status": "done",
       "desc": "queue 已全部 done；继续按 reason 长度取 511~518 字 10 条，逐条对照 ability_base、talents 与 matchup_stats 复核机制、补足数值与反制窗口；保留原 pair/relation/basis，只改 reason。",
       "note": "按 reason 长度取 511~518 字 10 条改写（术士+痛苦女王、孽主→先知、尸王→半人马、发条←沉默术士、斧王+莉娜、美杜莎←幻影长矛手、神谕→军团、直升机→圣堂、夜魔→谜团、帕格纳→斯温），改写后 605~641 字；全库最短 511→519、最长仍 650；271 条/270 pair、relation/basis 不变。重点补足：致命连接 6 目标/18 秒/2.2 倍与 Upheaval 10 DPS；火雨 6 波/1 秒间隔与深渊门 1500 距离/3.5 秒；腐朽偷 4 力量与半人马最大生命同步缩；发条弹幕满打 1425/齿轮 2 点耐久/火箭照明弹；莉娜炽魂 7 层 +196 攻速与淘汰之刃 6 秒 buff；美杜莎凝视 50% 移速与 PL 特殊分身；虚妄之诺非无敌/命运之雨 30 点每秒；火箭弹幕 30 实例/折光 6 层 624 余伤/灵能陷阱 11 个；黑洞满打 720/Malefice 每段伤害/黑暗飞升 +150 攻；衰老可给友方/幽冥守卫 150 蓝 350 税前。另修正「450 宽直线」为「450 判定半径」、「BKB 顶掉遗言」为「4 秒计时内开 BKB 挡到点沉默」、「关键 caveat」为「关键限制」。"
+    },
+    {
+      "id": "quality-audit-global-shortest-81",
+      "title": "质量审查：第九十八轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 已全部 done；继续按 reason 长度取 519~524 字 10 条，对照 ability_base、talents 与 matchup_stats 复核机制、补足数值与反制窗口；保留原 pair/relation/basis，只改 reason。",
+      "note": "按 reason 长度取 519~524 字 10 条改写（lion→storm-spirit、disruptor→meepo、slardar→weaver、kunkka→phantom-lancer、bristleback→razor、spectre→sniper、anti-mage←axe、axe←dazzle、anti-mage+io、slark→sniper），改写后 618~641；全库最短 519→524、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变。重点补足：莱恩 15 级 -2s 妖术 CD/25 级 +250 AoE、抽蓝给友军 50% 效率；干扰者雷霆打击 4 段/100% 减速 1.75s、20 级 +75 风暴半径；斯拉达水迹 Seaborn Sentinel 与鱼人碎击/深海重击眩晕；昆卡 X 可给自己/友军 6s 回位；钢背背后 200~275 承伤自动放刺针、风暴之眼每击 -1 甲、静电连接满级理论偷 240 攻击；幽鬼 Haunt 每个敌人仅一只，Reality 用掉后需暗影步/等下一个 Haunt，并补幽鬼之刃路径减速；斧王淘汰之刃 CD 与敌法闪烁窗口；戴泽修正反击螺旋触发顺序 7/6/5/4、补 1 级薄葬 4s/CD30 与虚无投影本体风险；艾欧幽魂 5/650/360/30~90、降临施法 3.5/3.25/3；斯拉克补突袭 CD/蓝耗与能量转移 10 秒，标注突袭不穿 BKB、影舞非无敌。"
     }
   ],
   "completed": [],
   "run_log": [
+    {
+      "time": "2026-12-01 05:26",
+      "task": "quality-audit 第九十八轮：519~524 字 10 条对位理由改写（0.7.26）",
+      "added": 0,
+      "note": "按 reason 长度取 519~524 字 10 条改写（lion→storm-spirit、disruptor→meepo、slardar→weaver、kunkka→phantom-lancer、bristleback→razor、spectre→sniper、anti-mage←axe、axe←dazzle、anti-mage+io、slark→sniper），改写后 618~641；全库最短 519→524、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变。重点补足：莱恩 15 级 -2s 妖术 CD/25 级 +250 AoE、抽蓝给友军 50% 效率；干扰者雷霆打击 4 段/100% 减速 1.75s、20 级 +75 风暴半径；斯拉达水迹 Seaborn Sentinel 与鱼人碎击/深海重击眩晕；昆卡 X 可给自己/友军 6s 回位；钢背背后 200~275 承伤自动放刺针、风暴之眼每击 -1 甲、静电连接满级理论偷 240 攻击；幽鬼 Haunt 每个敌人仅一只，Reality 用掉后需暗影步/等下一个 Haunt，并补幽鬼之刃路径减速；斧王淘汰之刃 CD 与敌法闪烁窗口；戴泽修正反击螺旋触发顺序 7/6/5/4、补 1 级薄葬 4s/CD30 与虚无投影本体风险；艾欧幽魂 5/650/360/30~90、降临施法 3.5/3.25/3；斯拉克补突袭 CD/蓝耗与能量转移 10 秒，标注突袭不穿 BKB、影舞非无敌。",
+      "result": "GitHub 内容提交 00250a3（0.7.26）；线上核验 index 0.7.26 / 05:26 / matchups 271 / min 524 / max 650，10 条 618~641；quality_report 0 error / 0 warning / 1 info（disruptor↔faceless-void 双向成对）。",
+      "next": "下一轮从 524 的 lycan→crystal-maiden、grimstroke+doom，525 的 anti-mage→medusa、jakiro+tidehunter、ancient-apparition→treant-protector，526 的 bounty-hunter→riki，528 的 faceless-void←disruptor、ringmaster→phantom-lancer、kez←axe、brewmaster←sand-king 继续。"
+    },
     {
       "time": "2026-12-01 04:24",
       "task": "quality-audit 第九十七轮：511~518 字 10 条对位理由改写（0.7.25）",
