@@ -1,7 +1,7 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-11-30 15:23",
+    "updated_at": "2026-11-30 16:19",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。"
   },
   "queue": [
@@ -1165,10 +1165,28 @@
       "status": "done",
       "desc": "queue 已全部 done；按 reason 长度取 449~454 字 10 条（1×449、2×450、2×451、2×452、2×453、1×454），逐条对照 ability_base、talents、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，保留原 hero_id/relation/target_id/basis，只改 reason，并保留统计 caveat。",
       "note": "第八十四轮：gyrocopter→phantom-lancer 449→587、visage←gyrocopter 450→546、juggernaut→phoenix 450→537、dragon-knight←disruptor 451→534、marci←phoenix 451→573、razor→ursa 452→563、sniper→ursa 452→551、earthshaker→phantom-lancer 453→560、faceless-void←disruptor 453→528、arc-warden→natures-prophet 454→598；10/10；改写后 528~598 字；全库最短 reason 由 449 抬到 454、最长仍 613；271 条/270 个唯一无序 pair，relation counter 143 / countered_by 92 / synergy 36，basis control 73 / mobility 43 / aoe 42 / physical 29 / sustain 27 / damage-type 24 / vision 18 / resource 15 均不变，未新增对位。重点修正/补强：① faceless-void←disruptor n59 旧文把 62.71/37.29 写反，实际虚空 37.29% 对 48.28%（-10.99pp）、干扰者 62.71% 对 47.40%（+15.31pp），机制与统计同向，属强支持；静态风暴 6 秒比时间结界长 1.25~2.25 秒，力场可被减益免疫单位穿过，A 杖风暴禁道具、BKB 需提前开。② 狙击手 Take Aim 总射程 785/860/935/1010（旧文只写 935/1010），主动 3 秒内爆头 100% 且自减速 65%；n98 狙击手 62.24/52.84、熊战士 37.76/47.38。③ 主宰无敌斩 425 随机跳斩，超新星 6/8/10 次英雄攻击、小兵/幻象仅 25%，剑刃风暴是 80% 魔抗+减益免疫而非魔免。④ 维萨吉斗篷 40 点剥层阈值，火箭弹幕单发 8/14/20/26 不剥层，Flak/Call Down 才剥；佣兽石化 6 秒无敌。⑤ 龙骑士古龙形态 60 秒/CD100/蓝50，静态风暴 550/6 秒/20 段，神龙摆尾 1.8~2.4 秒；n204 仅轻微偏干扰者。⑥ 玛西烈火精灵 4 只/200/4 秒/20~80 DPS/-35~-140 攻速、20 秒存续/20 秒 CD，Unleash 5 连击/1.5 秒间隔。⑦ 雷泽静电连接 10 秒/6~24 每秒/最多 240/增益 12~18 秒，不可驱散且穿 BKB；怒意狂击与 Maul 1.75% 当前生命不被偷，7.42 公开怒意 13/21/29/37 与超强力量 4/5/6/7 待回填。⑧ 撼地者回音击真英雄双回响、幻象单回响，BKB 只保护 PL 本体、幻象仍 600% 承伤；n17 反偏 PL。⑨ 天穹磁流 225 隔离被树人打断，先知/树人诅咒可叠到 84 DPS/35% 减速，磁力场 100% 闪避只挡圈外普攻；n6 极端。"
+    },
+    {
+      "id": "quality-audit-global-shortest-68",
+      "title": "质量审查：第八十五轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 已全部 done；按 reason 长度取 454~459 字 10 条（1×454、3×455、2×456、1×457、2×458、1×459），逐条对照 ability_base、talents、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，保留原 hero_id/relation/target_id/basis，只改 reason，并保留统计 caveat。",
+      "note": "第八十五轮：silencer→puck 454→608、storm-spirit←silencer 455→574、disruptor→storm-spirit 455→585、razor→sven 455→584、lifestealer←slardar 456→610、meepo←sven 456→543、chen←axe 457→569、chaos-knight←luna 458→502、enchantress→phantom-lancer 458→570、anti-mage←medusa 459→525；10/10；改写后 502~610 字；全库最短 reason 由 454 抬到 459、最长仍 613；271 条/270 个唯一无序 pair，relation counter 143 / countered_by 92 / synergy 36，basis control 73 / mobility 43 / aoe 42 / physical 29 / sustain 27 / damage-type 24 / vision 18 / resource 15 均不变，未新增对位。重点修正/补强：① disruptor→storm-spirit 旧文「BKB 不挡瞥视/立场」与 ability_base 的 bkbpierce=No 冲突，改为三招均不穿 BKB，BKB 可挡静态风暴并穿出力场，A 杖静态风暴会禁道具。② silencer→puck 补幻象法球 225 半径/750 速度/1950 距离/5.2 秒、梦境缠绕 600 破距/首伤 175/250/325/断链 200/300/400。③ storm-spirit←silencer 补残影 3.5 秒 CD/70~100 蓝、电子涡流 180~300 拉距、球状闪电启动 25+7.5% 与每 100 距离 10+0.65%。④ razor→sven 补静电连接 CD 44~20、战吼 5/8/11/14 甲/8 秒、雷暴 500/60/75/90 物理/减 1 甲。⑤ lifestealer←slardar 补鱼人碎击 3/4/5/6 秒减速、7 秒水洼、盛宴 1.45%~3.25% 最大生命。⑥ meepo←sven 补共享死亡/装备加成均分、忽悠 400/50~140、网 220/2 秒。⑦ chen←axe 补劝化 1~4 只/3~6 级、上帝之手 200~400+20~40/秒、赎罪 60~240 纯粹。⑧ chaos-knight←luna 补月刃 500/3~6 弹/50~35% 递减、月蚀 675/6~12 束/单目标 5、月轨 5~8 秒/8~20% 减伤。⑨ enchantress→phantom-lancer 补推进 5~20% 纯粹/对幻象双倍、魅惑 3.5 秒/30~60% 减速、自然之助 275/9 鬼火。⑩ anti-mage→medusa 补法力损毁 25~40+1.8~4.5% 最大蓝/65% 物理、魔法盾每蓝抵 2、石化凝视 1200/5~6 秒。统计 caveat：n77/79/152/32/85/6/32/75/15/24 均按原样本保留，反向或小样本不写成硬克制。"
     }
   ],
   "completed": [],
   "run_log": [
+    {
+      "time": "2026-11-30 16:19",
+      "task": "quality-audit 第八十五轮：全库最短 10 条理由改写（0.7.13）",
+      "added": 0,
+      "note": "第八十五轮：silencer→puck 454→608、storm-spirit←silencer 455→574、disruptor→storm-spirit 455→585、razor→sven 455→584、lifestealer←slardar 456→610、meepo←sven 456→543、chen←axe 457→569、chaos-knight←luna 458→502、enchantress→phantom-lancer 458→570、anti-mage←medusa 459→525；10/10；改写后 502~610 字；全库最短 reason 由 454 抬到 459、最长仍 613；271 条/270 个唯一无序 pair，relation counter 143 / countered_by 92 / synergy 36，basis control 73 / mobility 43 / aoe 42 / physical 29 / sustain 27 / damage-type 24 / vision 18 / resource 15 均不变，未新增对位。重点修正/补强：① disruptor→storm-spirit 旧文「BKB 不挡瞥视/立场」与 ability_base 的 bkbpierce=No 冲突，改为三招均不穿 BKB，BKB 可挡静态风暴并穿出力场，A 杖静态风暴会禁道具。② silencer→puck 补幻象法球 225 半径/750 速度/1950 距离/5.2 秒、梦境缠绕 600 破距/首伤 175/250/325/断链 200/300/400。③ storm-spirit←silencer 补残影 3.5 秒 CD/70~100 蓝、电子涡流 180~300 拉距、球状闪电启动 25+7.5% 与每 100 距离 10+0.65%。④ razor→sven 补静电连接 CD 44~20、战吼 5/8/11/14 甲/8 秒、雷暴 500/60/75/90 物理/减 1 甲。⑤ lifestealer←slardar 补鱼人碎击 3/4/5/6 秒减速、7 秒水洼、盛宴 1.45%~3.25% 最大生命。⑥ meepo←sven 补共享死亡/装备加成均分、忽悠 400/50~140、网 220/2 秒。⑦ chen←axe 补劝化 1~4 只/3~6 级、上帝之手 200~400+20~40/秒、赎罪 60~240 纯粹。⑧ chaos-knight←luna 补月刃 500/3~6 弹/50~35% 递减、月蚀 675/6~12 束/单目标 5、月轨 5~8 秒/8~20% 减伤。⑨ enchantress→phantom-lancer 补推进 5~20% 纯粹/对幻象双倍、魅惑 3.5 秒/30~60% 减速、自然之助 275/9 鬼火。⑩ anti-mage→medusa 补法力损毁 25~40+1.8~4.5% 最大蓝/65% 物理、魔法盾每蓝抵 2、石化凝视 1200/5~6 秒。统计 caveat：n77/79/152/32/85/6/32/75/15/24 均按原样本保留，反向或小样本不写成硬克制。",
+      "result": "GitHub 内容提交 f9195b4（0.7.13）；线上核验 index 0.7.13 / 16:19 / matchups 271 / min 459 / max 613，10 条 502~610；quality_report 0 error / 0 warning / 1 info（disruptor↔faceless-void 双向成对）。",
+      "next": "下一轮从 459 的 weaver←bounty-hunter、lich←spirit-breaker，460 的 tidehunter+faceless-void、lina←spectre 继续。"
+    },
     {
       "time": "2026-11-30 15:23",
       "task": "quality-audit 第八十四轮：全库最短 10 条理由改写（0.7.12）",
