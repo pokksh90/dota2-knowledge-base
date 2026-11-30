@@ -1,7 +1,7 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-11-30 18:23",
+    "updated_at": "2026-11-30 19:19",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。"
   },
   "queue": [
@@ -1195,10 +1195,28 @@
       "status": "done",
       "desc": "queue 已全部 done；按 reason 长度取 467~472 字 10 条（2×467、1×468、1×469、1×470、2×471、3×472），逐条对照 ability_base、talents、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，保留原 hero_id/relation/target_id/basis，只改 reason，并保留统计 caveat。",
       "note": "第八十七轮：继续按最短优先改写 10 条（467~472 字→543~650 字），全库最短 reason 由 467 抬到 473、最长仍 650；271 条/270 个唯一无序 pair，relation counter 143 / countered_by 92 / synergy 36，basis control 73 / mobility 43 / aoe 42 / physical 29 / sustain 27 / damage-type 24 / vision 18 / resource 15 均不变，未新增对位。重点：① 斯温←OD 补 BKB 9/8/7 秒与 CD95、Objurgation 10 秒盾、星体偷蓝 16%~25%/30~60 秒；② 斧王→PL 补 Spirit Lance 100~280/3 秒 14%~35% 减速、Doppel 1 秒延迟/基础驱散，吼与螺旋穿 BKB；③ 露娜←夜魔补 Mind Flare 20%~35% 最大法力伤害、Vendetta 4 秒破坏、Lunar Orbit 200 碰撞半径；④ 末日+屠夫补肢解魔法伤害仍吃 BKB 60% 魔抗、肉盾 8/14/20/26 全类型格挡、25 级 Mute；⑤ 马尔斯→卓尔补竞技场挡箭、BKB 不能穿墙、矛击撞地形 1.3~2.2 秒；⑥ 暗影恶魔→TB 补 Reflection/Conjure/Meta/Demon Zeal 与 Demonic Purge 穿 BKB；⑦ 死灵→斧王补 Ghost Shroud 只挡攻击、Heartstopper 穿 BKB 但仍吃 60% 魔抗、淘汰/镰刀阈值；⑧ 圣堂→卡尔补折光不挡控制、冰封 0.56~0.8 秒/陨石 0.5 秒/冰墙剥层、灵能之刃穿 BKB；⑨ 树精←伐木机补 Whirling 13% 主属性、Chakram/Flamethrower、活体护甲按段衰减；⑩ 艾欧←冰魂补冰爆穿 BKB、Relocate 与 10~12 秒禁疗计时。统计 n36/35/61/89/53/72/116/122/155/25 均保留原样本与反向/小样本 caveat。"
+    },
+    {
+      "id": "quality-audit-global-shortest-71",
+      "title": "质量审查：第八十八轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 已全部 done；继续按 reason 长度取 473~477 字 10 条（6×473、474、475、476、477），逐条对照 ability_base、talents、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，保留原 pair/relation/basis，只改 reason。",
+      "note": "第八十八轮 quality-audit：按 reason 长度取 473~477 字 10 条改写（LC+天怒、戴泽←赏金、沉默+虚空、力丸←斯拉达、司夜→天怒、拉比克+谜团、影魔←暗夜、赏金→圣堂、斯拉克→萨满、小小+谜团），改写后 549~619 字，全库最短 reason 由 473 抬到 477、最长仍 650；271 条/270 个唯一无序 pair、relation 与 basis 分布不变，未新增对位。重点：① 时间结界只按技能描述写“不能移动/攻击/施法”，删去旧文“圈内不能用道具”的越界表述，并区分全球沉默只封技能、不锁物品；② 腐蚀之雾 18 秒持续 > 5 秒 CD，可无缝续真视，BKB 挡不住；③ 薄葬只锁死血线、不减免伤害，虚无投影期间毒触变妖术、暗影波减 CD；④ 圣堂折光只挡伤害、不挡追踪，灵能之刃为纯粹伤害；⑤ 斯拉克黑暗契约不作稳定解妖术，妖术期间不能施法；⑥ 其余补足决斗/神秘之耀/尖刺外壳/隔空取物/黑洞/影压/群蛇守卫/投掷的数值与反制窗口。统计 n47/27/52/17/60/55/75/19/57/52 与基线 delta 均保留，反向和小样本 caveat 保留。"
     }
   ],
   "completed": [],
   "run_log": [
+    {
+      "time": "2026-11-30 19:19",
+      "task": "quality-audit 第八十八轮：全库最短 10 条理由改写（0.7.16）",
+      "added": 0,
+      "note": "第八十八轮 quality-audit：按 reason 长度取 473~477 字 10 条改写（LC+天怒、戴泽←赏金、沉默+虚空、力丸←斯拉达、司夜→天怒、拉比克+谜团、影魔←暗夜、赏金→圣堂、斯拉克→萨满、小小+谜团），改写后 549~619 字，全库最短 reason 由 473 抬到 477、最长仍 650；271 条/270 个唯一无序 pair、relation 与 basis 分布不变，未新增对位。重点：① 时间结界只按技能描述写“不能移动/攻击/施法”，删去旧文“圈内不能用道具”的越界表述，并区分全球沉默只封技能、不锁物品；② 腐蚀之雾 18 秒持续 > 5 秒 CD，可无缝续真视，BKB 挡不住；③ 薄葬只锁死血线、不减免伤害，虚无投影期间毒触变妖术、暗影波减 CD；④ 圣堂折光只挡伤害、不挡追踪，灵能之刃为纯粹伤害；⑤ 斯拉克黑暗契约不作稳定解妖术，妖术期间不能施法；⑥ 其余补足决斗/神秘之耀/尖刺外壳/隔空取物/黑洞/影压/群蛇守卫/投掷的数值与反制窗口。统计 n47/27/52/17/60/55/75/19/57/52 与基线 delta 均保留，反向和小样本 caveat 保留。",
+      "result": "GitHub 内容提交 aaabf30（0.7.16）；线上核验 index 0.7.16 / 19:19 / matchups 271 / min 477 / max 650，10 条 549~619；quality_report 0 error / 0 warning / 1 info（disruptor↔faceless-void 双向成对）。",
+      "next": "下一轮从 477 的 keeper-of-the-light→sniper，479 的 templar-assassin+dark-seer、terrorblade←lion，480 的 huskar←ancient-apparition、lion→tinker 继续。"
+    },
     {
       "time": "2026-11-30 18:23",
       "task": "quality-audit 第八十七轮：全库最短 10 条理由改写（0.7.15）",
