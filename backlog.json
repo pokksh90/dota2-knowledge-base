@@ -1,7 +1,7 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-11-30 12:20",
+    "updated_at": "2026-11-30 13:20",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。"
   },
   "queue": [
@@ -1135,10 +1135,28 @@
       "status": "done",
       "desc": "queue 已全部 done；按 reason 长度取 437~441 字 10 条，逐条对照 ability_base、talents、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，保留原 hero_id/relation/target_id/basis，只改 reason，并保留统计 caveat。",
       "note": "第八十一轮：vengeful-spirit+axe 437→613、chaos-knight←underlord 438→602、death-prophet→storm-spirit 438→555、doom→medusa 438→545、mirana+juggernaut 438→606、oracle+huskar 438→574、jakiro→broodmother 439→582、witch-doctor→phantom-lancer 439→532、lina→meepo 440→506、abaddon→lina 441→535；10/10；改写后 506~613 字；全库最短 reason 由 437 抬到 441、最长 598→613；271 条/270 个唯一无序 pair，relation counter 143 / countered_by 92 / synergy 36，basis control 73 / mobility 43 / aoe 42 / physical 29 / sustain 27 / damage-type 24 / vision 18 / resource 15 均不变，未新增对位。重点修正/补强：① 移形换位 150~450 伤害+等量屏障 10 秒、命令光环 1200 半径，斧王吼 315 半径/2.1~3 秒、反击螺旋 275/每 4~7 次；② 孽主衰退光环 900/8%~32% 只削基础攻击，CK 幻象 60%/80%/100% 输出与 350% 承伤；③ 死亡先知沉默 450 半径/3.5~5 秒弹道不穿 BKB，风暴球状闪电 25+7.5% 启动与每 100 距离 10+0.65%；④ 末日 16 秒 1056 伤害约 517 蓝被魔法盾吸收，25 级 Mute 才锁物品；⑤ 月神箭满级 5 秒、无敌斩 425/3~3.5 秒与剑刃风暴减益免疫；⑥ 虚妄之诺治疗翻倍不免伤、哈斯卡牺牲自损 32%~44% 当前生命；⑦ 双头龙三招清 325 血蜘蛛，BKB 只保护蜘蛛女皇；⑧ 巫医药剂 3~6 跳/0.8 秒、诅咒 200 半径、死亡守卫 8 秒，PL 600% 承伤；⑨ 米波 5 分身共享死亡、Poof 1.5 秒引导，莉娜双 AOE+神灭斩；⑩ 亚巴顿 210 盾强驱散只在施放瞬间、借魂 4~6 秒不免控。统计 caveat：venge+axe n67 中性；CK←Underlord n14 双方 50% 且都高于基线；DP→Storm n45 反向；Doom→Medusa n68 支持；Mirana+Jug n26 同队不在统计、作为对手偏剑圣；Oracle+Huskar n14 极小；Jakiro→Brood n36 支持；WD→PL n24 轻度；Lina→Meepo n6 极小；Abaddon→Lina n25 反向。"
+    },
+    {
+      "id": "quality-audit-global-shortest-65",
+      "title": "质量审查：第八十二轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 已全部 done；按 reason 长度取 441~444 字 10 条（3×441、3×442、1×443、3×444），逐条对照 ability_base、talents、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，保留原 hero_id/relation/target_id/basis，只改 reason，并保留统计 caveat。",
+      "note": "第八十二轮：axe←dazzle 441→523、enigma+faceless-void 441→509、ogre-magi+troll-warlord 441→504、bane+lina 442→553、leshrac→naga-siren 442→550、timbersaw←silencer 442→604、axe←viper 443→604、anti-mage→storm-spirit 444→553、faceless-void→tinker 444→573、queen-of-pain→dragon-knight 444→570；10/10；改写后 504~604 字；全库最短 reason 由 441 抬到 444、最长仍 613；271 条/270 个唯一无序 pair，relation counter 143 / countered_by 92 / synergy 36，basis control 73 / mobility 43 / aoe 42 / physical 29 / sustain 27 / damage-type 24 / vision 18 / resource 15 均不变，未新增对位。重点修正/补强：① 薄葬不能阻止淘汰之刃处决，戴泽应把血线抬出 275/375/475 处决线，n104 斧王 44.23% 对 49.98%（-5.75）、戴泽 55.77% 对 49.64%（约 +6.13）；② 黑洞引导会被时间结界冻结 Enigma 中断，双锁需首尾接力，午夜凋零魔法伤害被 BKB 魔抗吃掉；③ 嗜血术 35~80 攻速/30 秒+热血战魂 10 层+战斗专注 6.5 秒，火爆/点燃/旋风斧致盲可被 BKB 挡，n54 近中性；④ 魔爪 4.75~5.75 秒穿 BKB 抽 5% 最大蓝，莉娜光击阵/神灭斩被 BKB 挡，对位 n39 反而偏莉娜；⑤ 脉冲/闪电清娜迦镜像，恶魔敕令每次只打 1 目标会被分摊，海妖之歌 7 秒空转 140/280/420 蓝，n22 近中性；⑥ 全球沉默只封伐木机主动、不关活性护甲，修正统计方向：n58 伐木机 46.55% 对 48.67%（-2.12）、沉默 53.45% 对 47.34%（+6.11），支持沉默软克；⑦ 腐蚀皮肤 1200/4 秒/10~25 DPS/9~36 攻速减慢，按 7.42 文本保留蝮蛇突袭 Break，7.42a 第三方口径 500/移除 Break 标 pending；⑧ 敌法每击 25~40+1.8~4.5% 最大蓝、65% 转物理，法力虚空不穿 BKB，n74 反向于 counter；⑨ 时间结界冻结基恩传送/再装填，修补匠激光 300 纯粹+100% 致盲 4.5 秒、Warp Flare 可传走没 BKB 的虚空，n19 反而偏修补匠；⑩ 超声冲击波 450/325~585 纯粹/350 击退穿减益免疫，BKB 不给纯粹减伤，n155 双方近基线、龙骑 +2.46pp 还略高。统计反向/小样本均保留 caveat。"
     }
   ],
   "completed": [],
   "run_log": [
+    {
+      "time": "2026-11-30 13:20",
+      "task": "quality-audit 第八十二轮：全库最短 10 条理由改写（0.7.10）",
+      "added": 0,
+      "result": "GitHub 内容提交 5dda21a（0.7.10）；线上核验 index 0.7.10 / 13:20 / matchups 271 / min 444 / max 613，10 条 504~604；quality_report 0 error / 0 warning / 1 info（disruptor↔faceless-void 双向成对）。",
+      "note": "10 条 reason 由 441~444 字改写为 504~604 字；全库最短 reason 由 441 抬到 444、最长仍 613；matchups 271 条/270 唯一无序 pair，relation 与 basis 分布不变；quality_report 0 error / 0 warning / 1 info。重点修正：① 薄葬不能阻止淘汰之刃处决；② 黑洞引导会被时间结界冻结中断；③ 嗜血术+热血战魂/战斗专注窗口；④ 魔爪穿 BKB 但莉娜爆发被 BKB 挡；⑤ 脉冲/闪电清娜迦镜像；⑥ 修正 n58 沉默克伐木机的统计方向；⑦ 腐蚀皮肤 1200 与蝮蛇突袭 Break 的 7.42a 口径 pending；⑧ 敌法抽蓝与法力虚空不穿 BKB；⑨ 时间结界冻结基恩传送/再装填，Warp Flare 可传走没 BKB 的虚空；⑩ 超声冲击波穿减益免疫，BKB 不给纯粹减伤。统计反向/小样本均保留 caveat。",
+      "next": "下一轮从 444 的 underlord←ursa，445 的 death-prophet→invoker、zeus→riki，446 的 razor←lina，447 的 earthshaker→broodmother、earthshaker→naga-siren，448 的 mirana+kunkka，449 的 ancient-apparition→oracle、disruptor←spirit-breaker、gyrocopter→phantom-lancer 继续。"
+    },
     {
       "time": "2026-11-30 12:20",
       "task": "quality-audit 第八十一轮：全库最短 10 条理由改写（0.7.9）",
