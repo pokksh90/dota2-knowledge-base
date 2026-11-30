@@ -1,7 +1,7 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-01 02:25",
+    "updated_at": "2026-12-01 03:20",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。"
   },
   "queue": [
@@ -1275,10 +1275,28 @@
       "status": "done",
       "desc": "queue 已全部 done；继续按 reason 长度取 505~506 字 10 条，逐条对照 ability_base、talents 与 matchup_stats 复核机制、补足数值与反制窗口；保留原 pair/relation/basis，只改 reason。",
       "note": "按 reason 长度取 505~506 字 10 条改写（干扰者+虚空、幻影长矛手←莉娜、沉默术士→修补匠、术士→米波、夜魔→帕克、冥魂大帝←远古冰魄、斯拉克→冥魂大帝、莉娜→米波、敌法师←冥魂大帝、维萨吉←巨魔），改写后 604~650 字；全库最短 505→506、最长仍 650；271 条/270 pair、relation/basis 不变。重点修正：虚空时间结界锁队友且 BKB 解不了、风暴不穿 BKB；PL 幻象 600% 受伤/15% 输出与神行百变 1 秒延迟；修补匠再装填 CD 5.5/5/4.5 与全球沉默只禁技能；术士致命连接对 5 只米波放大近一倍；夜魔 mini-stun 只结束相位转移读条、不取消无敌；冰爆禁疗不取消 WK 重生；斯拉克黑暗契约 1.5 秒延迟与暗影之舞非无敌；莉娜 AOE 压 5 只米波、Dig 拖神灭斩；AM 抽蓝对 WK 3 级 0 蓝失效；维萨吉斗篷 4 层/单次<40 不破层、巨魔战斗专注优先英雄但会打佣兽。"
+    },
+    {
+      "id": "quality-audit-global-shortest-79",
+      "title": "质量审查：第九十六轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 已全部 done；继续按 reason 长度取 506~510 字 10 条，逐条对照 ability_base、talents 与 matchup_stats 复核机制、补足数值与反制窗口；保留原 pair/relation/basis，只改 reason。",
+      "note": "按 reason 长度取 506~510 字 10 条改写（电炎绝手+斯温、斯拉克+艾欧、剧毒术士←幽鬼、米拉娜+昆卡、远古泰坦→龙骑士、编织者←小小、戴泽+胡斯卡、谜团+虚空、全能骑士←远古冰魄、石鳞剑士←斧王），改写后 605~650 字；全库最短 506→511、最长仍 650；271 条/270 pair、relation/basis 不变。重点修正：电炎散射点脸 +25%/减速时长 +50%；过载 CD 25/22/19/16 与降临 12 秒；剧毒毒刺只有 8% 减速、远程毒不必进 700 折射圈；昆卡潮汐波拖拽 1 秒但不穿 BKB；自然秩序只削龙骑 25% 基础魔抗、龙血 3 甲仍保留；编织者虫群 3/4/4/5 血、缩地 0.25 秒淡出；薄葬空窗按等级为 26/21.5/17/12.5 秒；BKB 额外 60% 魔抗把魔法伤害压到约三成、黑洞引导中不能再补午夜凋零；冰霜漩涡再叠 14%~20% 魔法增伤；斧王反击螺旋 7/6/5/4 次触发。"
     }
   ],
   "completed": [],
   "run_log": [
+    {
+      "time": "2026-12-01 03:20",
+      "task": "quality-audit 第九十六轮：506~510 字 10 条对位理由改写（0.7.24）",
+      "added": 0,
+      "note": "按 reason 长度取 506~510 字 10 条改写（电炎绝手+斯温、斯拉克+艾欧、剧毒术士←幽鬼、米拉娜+昆卡、远古泰坦→龙骑士、编织者←小小、戴泽+胡斯卡、谜团+虚空、全能骑士←远古冰魄、石鳞剑士←斧王），改写后 605~650 字；全库最短 506→511、最长仍 650；271 条/270 pair、relation/basis 不变。重点修正：电炎散射点脸 +25%/减速时长 +50%；过载 CD 25/22/19/16 与降临 12 秒；剧毒毒刺只有 8% 减速、远程毒不必进 700 折射圈；昆卡潮汐波拖拽 1 秒但不穿 BKB；自然秩序只削龙骑 25% 基础魔抗、龙血 3 甲仍保留；编织者虫群 3/4/4/5 血、缩地 0.25 秒淡出；薄葬空窗按等级为 26/21.5/17/12.5 秒；BKB 额外 60% 魔抗把魔法伤害压到约三成、黑洞引导中不能再补午夜凋零；冰霜漩涡再叠 14%~20% 魔法增伤；斧王反击螺旋 7/6/5/4 次触发。",
+      "result": "GitHub 内容提交 4ef51c7（0.7.24）；线上核验 index 0.7.24 / 03:20 / matchups 271 / min 511 / max 650，10 条 605~650；quality_report 0 error / 0 warning / 1 info（disruptor↔faceless-void 双向成对）。",
+      "next": "下一轮从 511 的 warlock+queen-of-pain，512 的 underlord→natures-prophet、undying→centaur-warrunner，514 的 clockwerk←silencer，515 的 axe+lina、medusa←phantom-lancer，516 的 oracle→legion-commander、gyrocopter→templar-assassin，517 的 night-stalker→enigma，518 的 pugna→sven 继续。"
+    },
     {
       "time": "2026-12-01 02:25",
       "task": "quality-audit 第九十五轮：全库最短 10 条对位理由改写（0.7.23）",
