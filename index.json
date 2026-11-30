@@ -1,7 +1,7 @@
 {
   "meta": {
     "name": "Dota2 专业知识库（三层可回溯）",
-    "version": "0.7.21",
+    "version": "0.7.22",
     "status": "rules-inference-applied",
     "description": "供 LLM 应用消费的刀塔领域知识库，采用「规则(公理)→推理(定理)→应用(结论)」三层架构，结论可回溯、可自证；只含公开通用知识。",
     "last_updated": "2026-12-01",
@@ -12,7 +12,7 @@
       "layer3": "heroes/items/matchups/tactics/patch_stats —— 应用/结论：具体英雄/装备/克制/战术/当前版本公开胜率，应能回溯到上两层依据"
     },
     "quality": "data/quality_report.json（由 scripts/quality_audit.py 生成，0 error / 0 warning / 1 info）",
-    "updated_at": "2026-12-01 00:25",
+    "updated_at": "2026-12-01 01:25",
     "version_scope": {
       "mechanism": "7.42",
       "stats": "7.42a（最近 7 天滚动，7.42/7.42a 混合）",
@@ -53,7 +53,7 @@
       "title": "克制与搭配",
       "count": 271,
       "status": "stable",
-      "note": "第九十三轮 quality-audit：按 reason 长度取 500~502 字 10 条（沉默→灰烬、沙王→米波、墨客+莉娜、祸乱→美杜莎、帕吉+虚空、斯温→幻影长矛手、混沌←露娜、邪影芳灵+谜团、小小→米波、卡尔→熊战士），改写后 588~650 字；全库最短 500→503、最长仍 650；271 条/270 pair、relation/basis 不变。重点修正：祸乱魔爪按最大魔法每秒抽 5%（0.5 秒 2.5%），并区分偷蓝与魔法盾 2 伤害/蓝的耗蓝；沙王地震对 5 米波 8000 税前/6000 基础魔抗后，BKB 可减伤免减速；缚魂只复制单体指向、莉娜光击阵点地 AOE 不复制、BKB 后神灭斩约 30% 伤害；混沌月蚀随机选目标会被幻象分摊；谜团午夜凋零是 5+4/6/8/10% 当前生命魔法；小小山崩 5 段/投掷不翻倍；卡尔 EMP 满级 420/抽干后 95 蓝地震也放不出。"
+      "note": "第九十四轮 quality-audit：按 reason 长度取 503~504 字 10 条（帕吉←冥魂大帝、熊战士←蝮蛇、光法→幻影刺客、幻影刺客→卓尔、斯拉克←宙斯、斯温←幻影刺客、玛尔斯→狙击手、食人魔+巨魔、炼金→龙骑士、痛苦女王→伐木机），改写后 595~633 字；全库最短 503→505、最长仍 650；271 条/270 pair、relation/basis 不变。重点修正：宙斯 Heavenly Jump 是向前跳不是后撤；PA 窒息匕首基础伤害 65/70/75/80；Pudge 两条命与 WK 3 级 0 蓝重生；Viper Strike 6 秒长于 Enrage 4~5 秒；光法致盲 45%/4 秒与 PA 闪避乘算；Drow Marksmanship 300 内禁用；Sven 顺劈对闪避不结算；Mars 竞技场双向挡弹道；Ogre+Troll 近战 BAT 1.4/战斗专注 6.5 秒；炼金酸雾固定减甲；QoP 纯粹绕活性护甲但血线低。"
     },
     {
       "file": "scripts/fetch_data.py",
