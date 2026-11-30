@@ -1,7 +1,7 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-11-30 20:21",
+    "updated_at": "2026-11-30 21:29",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。"
   },
   "queue": [
@@ -1215,10 +1215,28 @@
       "status": "done",
       "desc": "queue 已全部 done；继续按 reason 长度取 477~484 字 10 条，逐条对照 ability_base、talents、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口；保留原 pair/relation/basis，只改 reason。",
       "note": "按 reason 长度取 477~484 字 10 条改写（光法→狙击手、圣堂+黑暗贤者、恐怖利刃←莱恩、哈斯卡←冰魂、莱恩→修补匠、百戏→克林克兹、先知←育母、剧毒←莉娜、森海飞霞←血魔、末日→哈斯卡），改写后 572~645 字；最短 477→484、最长仍 650；271 条/270 pair、relation/basis 不变。重点：莱恩→修补匠 n=62 非英雄 ID；冰爆碎裂 12%~14% 高于狂血 10%；Sunder 低蓝可被抽蓝；光法需接近施法；聚光灯三束有缝；先知清幼虫补蜘蛛；莉娜清不掉魔免守卫；割裂计后推位移；末日跳走不解。"
+    },
+    {
+      "id": "quality-audit-global-shortest-73",
+      "title": "质量审查：第九十轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 已全部 done；继续按 reason 长度取 484~487 字 10 条，逐条对照 ability_base、talents、7.42/7.42a 文本与 matchup_stats 复核机制、补足数值与反制窗口；保留原 pair/relation/basis，只改 reason。",
+      "note": "按 reason 长度取 484~487 字 10 条改写（风行者←树精、沉默←斯拉克、马格纳斯+斯温、军团←美杜莎、蝮蛇→哈斯卡、敌法→修补匠、巨魔←凤凰、神谕←赏金、斯拉达→骨弓、亚巴顿←冰魂），改写后 561~647 字；最短 484→489、最长仍 650；271 条/270 pair、relation/basis 不变。重点：追踪不可驱散；冰爆禁疗连回光返照的伤害转治疗一并封掉；决斗是单体指向会触发美杜莎 Cold Blooded 1 秒石化；迷雾缠绕 CD 8/7/6/5 修正旧文顺序；骨弓 45% 移速快过斯拉达 34%；凤凰变蛋让巨魔 Fervor 清零；烈火精灵可被基础驱散；RP 穿 BKB 但只定身、Sven 物理顺劈不被 BKB 减伤。"
     }
   ],
   "completed": [],
   "run_log": [
+    {
+      "time": "2026-11-30 21:29",
+      "task": "quality-audit 第九十轮：全库最短 10 条对位理由改写（0.7.18）",
+      "added": 0,
+      "note": "按 reason 长度取 484~487 字 10 条改写（风行者←树精、沉默←斯拉克、马格纳斯+斯温、军团←美杜莎、蝮蛇→哈斯卡、敌法→修补匠、巨魔←凤凰、神谕←赏金、斯拉达→骨弓、亚巴顿←冰魂），改写后 561~647 字；最短 484→489、最长仍 650；271 条/270 pair、relation/basis 不变。重点：追踪不可驱散；冰爆禁疗连回光返照的伤害转治疗一并封掉；决斗是单体指向会触发美杜莎 Cold Blooded 1 秒石化；迷雾缠绕 CD 8/7/6/5 修正旧文顺序；骨弓 45% 移速快过斯拉达 34%；凤凰变蛋让巨魔 Fervor 清零；烈火精灵可被基础驱散；RP 穿 BKB 但只定身、Sven 物理顺劈不被 BKB 减伤。",
+      "result": "GitHub 内容提交 0e47421（0.7.18）；线上核验 index 0.7.18 / 21:29 / matchups 271 / min 489 / max 650，10 条 561~647；quality_report 0 error / 0 warning / 1 info（disruptor↔faceless-void 双向成对）。",
+      "next": "下一轮从 489 的 earthshaker→meepo、sniper←tusk，490 的 storm-spirit+io、dark-seer→phantom-lancer，491 的 tinker→crystal-maiden、nyx-assassin←bounty-hunter 继续。"
+    },
     {
       "time": "2026-11-30 20:21",
       "task": "quality-audit 第八十九轮：全库最短 10 条对位理由改写（0.7.17）",
