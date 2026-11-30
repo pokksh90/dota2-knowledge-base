@@ -1,7 +1,7 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-11-30 09:25",
+    "updated_at": "2026-11-30 10:25",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。"
   },
   "queue": [
@@ -1105,10 +1105,28 @@
       "status": "done",
       "desc": "queue 已全部 done；按 reason 长度取 428~430 字 10 条，逐条对照 ability_base、talents、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，保留原 hero_id/relation/target_id/basis，只改 reason，并保留统计 caveat。",
       "note": "第七十八轮：tidehunter→luna 428→559、bounty-hunter→clinkz 428→542、primal-beast→witch-doctor 428→534、snapfire+sven 428→506、grimstroke+doom 428→524、lion←phantom-assassin 429→556、clinkz→skywrath-mage 429→579、anti-mage+io 430→524、oracle→legion-commander 430→516、windranger←zeus 430→568；10/10；改写后 506~579 字；全库最短 reason 由 428 抬到 430、最长仍 598；271 条/270 个唯一无序 pair，relation counter 143 / countered_by 92 / synergy 36，basis 分布不变，未新增对位。重点修正/补强：① 潮汐毁灭 1250/2~2.4 秒/不穿 BKB，月蚀 675/6~12 道/单体最多 5 道且光束不带眩晕，海妖外壳 15~75 物理格挡+450~600 阈值强驱散只挡物理；② 赏金 Track 25 秒/6~14% 易伤/击杀 80~240+40~120 金且不破隐身，骨隐步 35~45 秒/2~4 弓手 2 格血，弓手不触发 Track；③ 原始兽粉碎 2.3 秒/0.75 秒间隔/575 半径/0.2 秒小眩晕穿 BKB，但守卫 600~625~650 射程边缘可能够不到 575 圈，巫毒替身 2.5 秒可拖；④ 饼干 425 跳/300 半径/1~2.2 秒眩晕，斯温锤 250~310/1~1.75 秒二段控，神之力量 30 秒/+110~190%/40% 减速抗性；⑤ 缚魂 600 绑定/6~8 秒复制末日，末日 12~16 秒/22~66 纯粹/140~120 CD，基础不锁物品、25 级 Mute，BKB 解不掉末日；⑥ 莱恩变羊/穿刺/死亡之指均瞬发，PA Blur 只断弹道+隐身、Immaterial 20~50% 闪避不挡指向控，n49 统计反偏莱恩；⑦ 克林克兹 n96（旧文 101）66.67/52.39 强支持，天怒基础护甲 -2、魔盾 13.5 只挡魔法；⑧ 艾欧羁绊只转 55~115% 回复量、不灌蓝也不共享伤害，n8 仅对手样本；⑨ 神谕虚妄之诺 7~10 秒/治疗放大 100%/强驱散穿 BKB，把决斗爆发拖到结束，n9 过小；⑩ 风步只挡物理，宙斯弧形/雷击/大招/Static Field 照常命中，n87 风行 64.37/50.68 强反向。统计 caveat：bounty→clinkz n15 双方均低于基线；primal→WD n33 反向；snapfire+sven、grimstroke+doom、AM+io 同队不在统计；lion←PA n49 反偏莱恩；windranger←zeus n87 反向。"
+    },
+    {
+      "id": "quality-audit-global-shortest-62",
+      "title": "质量审查：第七十九轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 已全部 done；按 reason 长度取 430~433 字 10 条，逐条对照 ability_base、talents、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口，保留原 hero_id/relation/target_id/basis，只改 reason，并保留统计 caveat。",
+      "note": "第七十九轮：faceless-void→dragon-knight 430→566、dawnbreaker←faceless-void 430→556、broodmother←lina 432→543、slark→drow-ranger 432→577、sand-king→phantom-lancer 432→577、ringmaster→phantom-lancer 432→528、witch-doctor→chen 432→579、disruptor→meepo 432→519、medusa+crystal-maiden 433→548、kunkka→phantom-lancer 433→521；10/10；改写后 519~579 字；全库最短 reason 由 430 抬到 433、最长仍 598；271 条/270 个唯一无序 pair，relation counter 143 / countered_by 92 / synergy 36，basis control 73 / mobility 43 / aoe 42 / physical 29 / sustain 27 / damage-type 24 / vision 18 / resource 15 均不变，未新增对位。重点修正/补强：① 时间膨胀补每层 4/5/6/7 攻速与 6/8/10/12 DPS，结界期间持续时间暂停；② 破晓天光现世 350 选点/500 落地/1.2~1.6 秒眩晕，引导可被结界打断、落点可预判；③ 育母小蜘蛛 325 血/4~6 只/40 秒，莉娜双 AOE 满级合计 460、单发龙破斩 245 已接近 325 血；④ 斯拉克突袭 700/2.5~3.25 秒/400 拴绳，不穿 BKB；卓尔 300 内关闭 Marksmanship；⑤ 沙王沙尘暴 475~700/30~90 DPS，Stinger 230~290 物理群攻、幻象 600% 承伤放大；⑥ Spotlight 只 3 道光束/30 秒 CD，Wheel 不穿 BKB；⑦ 陈赎罪修正为 5~8 秒 -12/18/24/30% 移速、+20/40/60/80 攻速；⑧ 恶念瞥视 CD 修正为 24/22/20/18、最大 280 伤害；⑨ 美杜莎魔法盾 98%/2% 穿透，石化凝视 5~6 秒/35% 减速/2~2.4 秒石化/+35~55% 物理；⑩ 昆卡 X 标记对敌 3 秒/对友 6 秒，幽灵船 2000/450/3.1 秒/1.2 秒眩晕。统计 caveat：brood←lina n9 过小；slark→drow n24 反向；sand-king→PL n18 仅弱支持；ringmaster→PL n23 强反向；witch-doctor→chen n14 反向；disruptor→meepo n30 近中性；medusa+CM 只有互为对手 n34、无同队数据。"
     }
   ],
   "completed": [],
   "run_log": [
+    {
+      "time": "2026-11-30 10:25",
+      "task": "quality-audit 第七十九轮：全库最短 10 条理由改写（0.7.7）",
+      "added": 0,
+      "result": "GitHub 内容提交 b4d93ae（0.7.7）；线上核验 index 0.7.7 / 10:25 / matchups 271 / min 433 / max 598，10 条 519~579；quality_report 0 error / 0 warning / 1 info（disruptor↔faceless-void 双向成对）。",
+      "note": "10 条 reason 由 430~433 字改写为 519~579 字；全库最短 reason 由 430 抬到 433、最长仍 598；matchups 271 条/270 唯一无序 pair，relation 与 basis 分布不变；quality_report 0 error / 0 warning / 1 info。重点修正：时间膨胀攻击减速/DPS 与结界暂停；破晓引导打断与落点预判；育母小蜘蛛 325 血与莉娜双 AOE 460；斯拉克突袭不穿 BKB、卓尔 300 内关 Marksmanship；沙王 Stinger 物理群攻放大幻象承伤；Spotlight 3 光束与 Wheel 不穿 BKB；陈赎罪数值；恶念瞥视 CD 顺序与 280 上限；美杜莎 2% 穿透与石化凝视；昆卡 X 标记/幽灵船。",
+      "next": "下一轮从 433 的 batrider→crystal-maiden、centaur-warrunner←lifestealer，434 的 medusa←phantom-lancer，435 的 beastmaster←batrider、bristleback←zeus、slark→sniper、tidehunter→meepo、warlock→meepo，436 的 monkey-king←timbersaw，437 的 slark←bloodseeker、vengeful-spirit+axe 继续。"
+    },
     {
       "time": "2026-11-30 09:25",
       "task": "quality-audit 第七十八轮：全库最短 10 条理由改写（0.7.6）",
