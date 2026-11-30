@@ -1,7 +1,7 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-01 00:25",
+    "updated_at": "2026-12-01 01:25",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。"
   },
   "queue": [
@@ -1255,10 +1255,28 @@
       "status": "done",
       "desc": "queue 已全部 done；继续按 reason 长度取 500~502 字 10 条，逐条对照 ability_base、talents、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口；保留原 pair/relation/basis，只改 reason。",
       "note": "按 reason 长度取 500~502 字 10 条改写（沉默→灰烬、沙王→米波、墨客+莉娜、祸乱→美杜莎、帕吉+虚空、斯温→幻影长矛手、混沌←露娜、邪影芳灵+谜团、小小→米波、卡尔→熊战士），改写后 588~650 字；全库最短 500→503、最长仍 650；271 条/270 pair、relation/basis 不变。重点修正：祸乱魔爪按最大魔法每秒抽 5%（0.5 秒结算 2.5%），并区分偷蓝与魔法盾 2 伤害/蓝的耗蓝；沙王地震对 5 米波 8000 税前/6000 基础魔抗后，BKB 可减伤免减速；缚魂只复制单体指向、莉娜光击阵点地 AOE 不复制、BKB 后神灭斩约 30% 伤害；混沌月蚀随机选目标会被幻象分摊；谜团午夜凋零是 5+4/6/8/10% 当前生命魔法；小小山崩 5 段/投掷不翻倍；卡尔 EMP 满级 420/抽干后 95 蓝地震也放不出。"
+    },
+    {
+      "id": "quality-audit-global-shortest-77",
+      "title": "质量审查：第九十四轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 已全部 done；继续按 reason 长度取 503~504 字 10 条，逐条对照 ability_base、talents、7.42 技能文本与 matchup_stats 复核机制、补足数值与反制窗口；保留原 pair/relation/basis，只改 reason。",
+      "note": "按 reason 长度取 503~504 字 10 条改写（帕吉←冥魂大帝、熊战士←蝮蛇、光法→幻影刺客、幻影刺客→卓尔、斯拉克←宙斯、斯温←幻影刺客、玛尔斯→狙击手、食人魔+巨魔、炼金→龙骑士、痛苦女王→伐木机），改写后 595~633 字；全库最短 503→505、最长仍 650；271 条/270 pair、relation/basis 不变。重点修正：宙斯 Heavenly Jump 是向前跳 375~600 不是后撤闪现；PA 窒息匕首基础伤害为 65/70/75/80；Pudge 钩+肢解只够一条命，WK 3 级重生 0 蓝；Viper Strike 6 秒长于 Enrage 4~5 秒；光法致盲 45%/4 秒与 PA 闪避乘算；Drow Marksmanship 300 内禁用；Sven 顺劈对闪避不结算，BKB 不挡暴击；Mars 竞技场双向挡弹道、BKB 不拆墙；Ogre+Troll 近战 BAT 1.4/战斗专注 6.5 秒；炼金酸雾固定减甲但 n32 反向；QoP 纯粹绕活性护甲但自身血线低。"
     }
   ],
   "completed": [],
   "run_log": [
+    {
+      "time": "2026-12-01 01:25",
+      "task": "quality-audit 第九十四轮：全库最短 10 条对位理由改写（0.7.22）",
+      "added": 0,
+      "note": "按 reason 长度取 503~504 字 10 条改写（帕吉←冥魂大帝、熊战士←蝮蛇、光法→幻影刺客、幻影刺客→卓尔、斯拉克←宙斯、斯温←幻影刺客、玛尔斯→狙击手、食人魔+巨魔、炼金→龙骑士、痛苦女王→伐木机），改写后 595~633 字；全库最短 503→505、最长仍 650；271 条/270 pair、relation/basis 不变。重点修正：宙斯 Heavenly Jump 是向前跳 375~600 不是后撤闪现；PA 窒息匕首基础伤害为 65/70/75/80；Pudge 钩+肢解只够一条命，WK 3 级重生 0 蓝；Viper Strike 6 秒长于 Enrage 4~5 秒；光法致盲 45%/4 秒与 PA 闪避乘算；Drow Marksmanship 300 内禁用；Sven 顺劈对闪避不结算，BKB 不挡暴击；Mars 竞技场双向挡弹道、BKB 不拆墙；Ogre+Troll 近战 BAT 1.4/战斗专注 6.5 秒；炼金酸雾固定减甲但 n32 反向；QoP 纯粹绕活性护甲但自身血线低。",
+      "result": "GitHub 内容提交 e66bcc0（0.7.22）；线上核验 index 0.7.22 / 01:25 / matchups 271 / min 505 / max 650，10 条 595~633；quality_report 0 error / 0 warning / 1 info（disruptor↔faceless-void 双向成对）。",
+      "next": "下一轮从 505 的 disruptor+faceless-void、phantom-lancer←lina、silencer→tinker、warlock→meepo、night-stalker→puck、wraith-king←ancient-apparition，506 的 slark→wraith-king、lina→meepo、anti-mage←wraith-king、snapfire+sven、visage←troll-warlord 继续。"
+    },
     {
       "time": "2026-12-01 00:25",
       "task": "quality-audit 第九十三轮：全库最短 10 条对位理由改写（0.7.21）",
