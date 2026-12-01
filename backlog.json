@@ -1,7 +1,7 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-01 15:28",
+    "updated_at": "2026-12-01 16:27",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。"
   },
   "queue": [
@@ -1405,10 +1405,28 @@
       "status": "done",
       "desc": "queue 已全部 done；继续按 reason 长度取 561~568 字 10 条，逐条对照 ability_base、talents、7.42 文本与 matchup_stats 复核机制、补足数值与反制窗口；保留原 pair/relation/basis，只改 reason。",
       "note": "按 reason 长度取 561~568 字 10 条改写（tidehunter→meepo、tusk→ancient-apparition、templar-assassin→invoker、razor→ursa、storm-spirit→drow-ranger、silencer+faceless-void、ursa←drow-ranger、riki←slardar、faceless-void→dragon-knight、windranger←zeus），改写后 625~646；全库最短 561→569、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变。重点补强/修正：① 潮汐毁灭 1250 半径/2~2.4 秒、米波任一分身死亡全灭，海妖外壳主动只翻倍物理格挡但 -40% 移速；② 海民雪球 325/575~650/0.6~1.2 秒、海象神拳穿 BKB，冰魂寒霜之足 725~800 阈值与冰爆 10~12 秒禁疗；③ 圣堂折光 17 秒>CD14 秒可刷新，卡尔用熔炉精灵/冰封/陨石/冰墙多段剥层；④ 雷泽静电连接满级最多偷 240 攻击、怒意/Maul 不被抽走，风暴之眼每 0.7/0.6/0.5 秒；⑤ 风暴球状闪电 25+7.5%+10+0.65%/100、卓尔多重射击附带冰霜箭；⑥ 全球沉默只封技能、时间结界冻结行动，沉默比结局长 0.75~1.25 秒，圈外微光/卫士胫甲仍可救；⑦ 熊战士被卓尔 625 射程/狂风/多重风筝，Enrage 只能解一次减速；⑧ 斯拉达腐蚀之雾 18 秒/5 秒 CD 无缝真视，Bash 可断 Tricks 引导；⑨ 虚空结界 500/3.75~4.75 穿 BKB，龙骑古龙 CD100 空窗；⑩ 风步只挡物理，宙斯魔法/真视照常命中，但 n87 统计强反向，降为伤害类型局部优势。统计 n14/82/122/55/70/52/44/17/38/87 均保留 caveat。"
+    },
+    {
+      "id": "quality-audit-global-shortest-92",
+      "title": "质量审查：第一百零九轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 已全部 done；继续按 reason 长度取 569~571 字 10 条，逐条对照 ability_base、talents、7.42 文本与 matchup_stats 复核机制、补足数值与反制窗口；保留原 pair/relation/basis，只改 reason。",
+      "note": "按 reason 长度取 569~571 字 10 条改写（leshrac→phantom-lancer、ursa→bristleback、hoodwink←treant-protector、chen←axe、ursa←phantom-assassin、juggernaut←axe、queen-of-pain→dragon-knight、enchantress→phantom-lancer、ancient-apparition→oracle、morphling←doom），改写后 620~649；全库最短 569→572、最长 650；271 条/270 个唯一无序 pair，relation/basis 不变。重点修正/补强：① 剑刃风暴额外 80% 魔抗与基础 25% 乘算约 85%，7.42 旋转完全缴械、神杖才可攻击；狂战士之吼锁技能/道具，旧文「Call 不锁道具」纠正；② 7.42 BKB 是减益免疫+额外 60% 魔抗、不挡纯粹，旧文「100% 魔抗」纠正；③ 陈的上帝之手/赎罪只有陈未被吼时才能交，旧文把它写成野怪被吼仍可稳定救；④ 变体精灵属性变换耗蓝是每秒 10，不是每次 10；⑤ 补足钢背战意/刺针、树精活体护甲格挡池、小鹿 Impetus 距离与幻象双倍、冰魂碎裂与虚妄结算。统计 n13/64/157/32/43/89/155/15/15/28 均保留 caveat。"
     }
   ],
   "completed": [],
   "run_log": [
+    {
+      "time": "2026-12-01 16:27",
+      "task": "quality-audit 第一百零九轮：569~571 字 10 条对位理由改写（0.7.37）",
+      "added": 0,
+      "note": "按 reason 长度取 569~571 字 10 条改写（leshrac→phantom-lancer、ursa→bristleback、hoodwink←treant-protector、chen←axe、ursa←phantom-assassin、juggernaut←axe、queen-of-pain→dragon-knight、enchantress→phantom-lancer、ancient-apparition→oracle、morphling←doom），改写后 620~649；全库最短 569→572、最长 650；271 条/270 个唯一无序 pair，relation/basis 不变。重点修正/补强：① 剑刃风暴额外 80% 魔抗与基础 25% 乘算约 85%，7.42 旋转完全缴械、神杖才可攻击；狂战士之吼锁技能/道具，旧文「Call 不锁道具」纠正；② 7.42 BKB 是减益免疫+额外 60% 魔抗、不挡纯粹，旧文「100% 魔抗」纠正；③ 陈的上帝之手/赎罪只有陈未被吼时才能交，旧文把它写成野怪被吼仍可稳定救；④ 变体精灵属性变换耗蓝是每秒 10，不是每次 10；⑤ 补足钢背战意/刺针、树精活体护甲格挡池、小鹿 Impetus 距离与幻象双倍、冰魂碎裂与虚妄结算。统计 n13/64/157/32/43/89/155/15/15/28 均保留 caveat。",
+      "result": "内容提交 2e477a1、修正 c8d40d3；线上核验 index 0.7.37 / 16:25 / matchups 271 / min 572 / max 650；10 条 620~649；README 0.7.37；quality_report 0 error / 0 warning / 1 info（disruptor↔faceless-void 双向成对）。",
+      "next": "下一轮从 572 的 ringmaster→clinkz、rubick+enigma，573 的 faceless-void→tinker、huskar→wraith-king、marci←phoenix，574 的 storm-spirit←silencer、oracle+huskar，575 的 disruptor←spirit-breaker，577 的 slark→drow-ranger、sand-king→phantom-lancer 继续。"
+    },
     {
       "time": "2026-12-01 15:28",
       "task": "quality-audit 第一百零八轮：561~568 字 10 条对位理由改写（0.7.36）",
