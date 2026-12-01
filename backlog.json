@@ -1,7 +1,7 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-01 18:30",
+    "updated_at": "2026-12-01 19:30",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。"
   },
   "queue": [
@@ -1435,6 +1435,16 @@
       "status": "done",
       "desc": "queue 已全部 done；继续按 reason 长度取 579~584 字 10 条，逐条对照 ability_base、talents、7.42 文本与 matchup_stats 复核机制、补足数值与反制窗口；保留原 pair/relation/basis，只改 reason。",
       "note": "按 reason 长度取 579~584 字 10 条改写（doom→invoker、witch-doctor→chen、clinkz→skywrath-mage、muerta→phantom-assassin、slark→shadow-shaman、jakiro→broodmother、undying←meepo、razor→sven、bounty-hunter←slardar、skywrath-mage←invoker），改写后 634~649；全库最短 579→585、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变，未新增对位。重点修正：① 末日 12/14/16 秒、22/44/66 DPS、基础驱散剥 Ghost Walk/Alacrity，冰墙只减速不是障碍物，25 级 Mute 才锁道具；② 麻痹药剂 3/4/5/6 跳、首目标计入最多 4/5/6/7 次命中、满级理论上限 5.6 秒，同一目标需隔一个单位；③ 克林克兹 600+200=800 射程压天怒 625，骷髅弓手是 2 格耐久召唤物不是幻象，天怒缺廉价 AOE；④ Muerta 开大自身虚无+物理免疫、普攻转魔法，PA Blur 开启瞬间 disjoint、0.8 秒只是渐隐，Spectral Slug 不穿 BKB；⑤ 斯拉克盐水刀分别偷 4~16% 生命回复/4~16 生命恢复/4~16 移速，Fowl Play 被动 BKB 不能阻止；⑥ 双头龙三招都不穿 BKB，Brood 的 BKB 不保护蜘蛛群；⑦ 墓碑 5/6/7/8 点耐久，五只米波一级一轮碎、二至四级两轮内碎；⑧ Sven 风暴之拳命中触发 Razor 风暴涌动；⑨ 腐蚀之雾与追踪都穿 BKB，斯拉达真视是单体；⑩ 天怒法伤屏障只吸魔法伤害，挡不住穿 BKB 的 Sun Strike。统计 n74/14/96/17/57/36/7/32/34/116 均保留 caveat。"
+    },
+    {
+      "id": "quality-audit-global-shortest-95",
+      "title": "质量审查：第一百一十二轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 全部 done；继续按 reason 长度取 585~588 字 10 条，逐条对照 ability_base、talents、7.42 文本与 matchup_stats 复核机制、补足数值与反制窗口；保留原 pair/relation/basis，只改 reason。",
+      "note": "按 reason 长度取 585~588 字 10 条改写（disruptor→storm-spirit、earthshaker→meepo、batrider→monkey-king、bounty-hunter→templar-assassin、kez→crystal-maiden、templar-assassin+dark-seer、gyrocopter→phantom-lancer、storm-spirit→sniper、magnus+ursa、templar-assassin←slardar），改写后 638~649；全库最短 585→590、最长仍 650；271 条/270 个唯一无序 pair，relation counter 143/countered_by 92/synergy 36、basis control 73/mobility 43/aoe 42/physical 29/sustain 27/damage-type 24/vision 18/resource 15 均不变，未新增对位。重点修正/补强：① 干扰者恶念瞥视/动能立场/静态风暴均不穿减益免疫，BKB 只给 60% 额外魔抗、静态风暴魔法伤害仍按约 70% 总魔抗结算，A 杖才锁道具；② 回音击 700/首段 100~180/回响 60~100、真英雄双回响，5 米波满级税前约 5900、扣 25% 魔抗约 4425；③ 蝙蝠火焰飞行 15 秒烧树、大圣坠落 3 秒，枷锁 2.25~3.25 秒穿 BKB，黏油 4 秒 CD/25 蓝；④ 赏金追踪 25 秒真视/6~14% 易伤且不破隐身，折光每层 30 但单次超屏障整段吸收、不挡标记；⑤ 凯 Talon Toss 不穿 BKB，Falcon Rush 属 Sai 姿态、切 Katana 后不能开；⑥ 黑暗贤者先铺复制之墙再用真空把敌人拖过墙；⑦ 高射火炮 12 秒/4~7 发/1050 半径/50% 道具效能，PL 分身 600% 承伤/15% 输出；⑧ 风暴球状闪电不是无敌、电子涡流只拉不沉默；⑨ 熊战士 Fury Swipes 12/20/28/36、Overpower 3/4/5/6 与 7.42 一致，旧文「4/5/6/7」纠正，25 级 +3 才到 6/7/8/9；⑩ 圣堂 Meld CD 11/9/7/5，腐蚀之雾 18 秒/5 秒 CD 无缝真视。统计 n152/5/47/19/45/25/10/80/35/100 均保留 caveat。"
     }
   ],
   "completed": [],
@@ -2770,6 +2780,13 @@
       "result": "matchups 10 条 reason 579~584→634~649 字；全库最短 579→585、最长 650；271 条/270 唯一无序 pair，relation counter 143/countered_by 92/synergy 36、basis 分布不变；index 0.7.39；quality_report 0 error/0 warning/1 info；backlog 151→152 项全 done，run_log 180 条",
       "corrections": "麻痹药剂按首目标计入口径写 4/5/6/7 次命中、满级理论上限 5.6 秒；末日冰墙不是障碍物、基础驱散只剥可驱散增益、25 级才 Mute；Muerta 开大自身虚无+物理免疫；PA Blur 开启瞬间可 disjoint；斯拉克盐水刀三类偷取独立；天怒屏障挡不住 Sun Strike；双头龙三招不穿 BKB 故不保护蜘蛛",
       "next": "queue 全 done，继续 quality-audit：下一批取 585~588 字最短 reason（batrider→monkey-king、disruptor→storm-spirit、earthshaker→meepo 等）逐条复核；待 7.42a 机制数值回填后再做一次全库一致性复审"
+    },
+    {
+      "time": "2026-12-01 19:30",
+      "task": "质量审查：全库最短对位理由（第一百一十二轮）",
+      "result": "matchups 10 条 reason 585~588→638~649 字；全库最短 585→590、最长 650；271 条/270 唯一无序 pair，relation/basis 分布不变；index 0.7.40；quality_report 0 error/0 warning/1 info；backlog 152→153 项全 done，run_log 181 条",
+      "corrections": "凯的 Falcon Rush 属 Sai 姿态、切 Katana 后不能开（旧文误写「切 Katana 开 Falcon Rush」）；黑暗贤者应先铺复制之墙再用真空拖敌人过墙（旧文把顺序写反）；熊战士 Fury Swipes 12/20/28/36、Overpower 3/4/5/6 与 7.42 一致，旧文「7.42 为 4/5/6/7」纠正；圣堂 Meld CD 11/9/7/5（旧文顺序写反）；干扰者 BKB 只给 60% 额外魔抗、不免疫静态风暴魔法伤害；蝙蝠火飞只清路径、大圣可换树",
+      "next": "queue 全 done，继续 quality-audit：下一批取 590~594 字最短 reason（viper→huskar、crystal-maiden←slark、timbersaw→phantom-assassin、pudge→sniper、elder-titan→terrorblade 等）逐条复核；7.42a 机制数值回填后再做全库一致性复审"
     }
   ]
 }
