@@ -1,7 +1,7 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-02 00:27",
+    "updated_at": "2026-12-02 01:31",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。"
   },
   "queue": [
@@ -1495,6 +1495,16 @@
       "status": "done",
       "desc": "queue 全部 done；继续按 reason 长度取 608~613 字 10 条，逐条对照 ability_base、talents、7.42 文本与 matchup_stats 复核机制、补足数值与反制窗口；保留原 pair/relation/basis，只改 reason。",
       "note": "第一百一十七轮 quality-audit：按 reason 长度取 608~613 字 10 条（sven→phantom-lancer、silencer→puck、tidehunter+faceless-void、lifestealer←slardar、lina←spectre、mirana+kunkka、underlord←ursa、zeus→riki、chaos-knight←luna、vengeful-spirit+axe）改写为 644~650；全库最短 608→613、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变，未新增对位。修正全球沉默只封技能且 BKB 挡不住、时间结界会锁队友且圈内不能施法、狂暴不减物理、幽鬼荒芜 23.5/折射随距离衰减、月神箭首单位与 X 可手动提前触发、孽主只削基础攻击且激怒可强驱散、力丸隐身 Backstab 命名与 Heavenly Jump、混沌幻象 350% 承伤/月蚀随机分摊、复仇换位屏障与林肯。"
+    },
+    {
+      "id": "quality-audit-global-shortest-101",
+      "title": "质量审查：第一百一十八轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 全部 done；继续按 reason 长度取 613~618 字 10 条，逐条对照 ability_base、talents、7.42 文本与 matchup_stats 复核机制、补足数值与反制窗口；保留原 pair/relation/basis，只改 reason。",
+      "note": "第一百一十八轮 quality-audit：按 reason 长度取 613~618 字 10 条（underlord→natures-prophet、keeper-of-the-light→sniper、treant-protector←timbersaw、luna←nyx-assassin、axe+lina、enchantress+beastmaster、venomancer←spectre、bloodseeker→anti-mage、slark←zeus、slardar→weaver）改写为 644~650；全库最短 613→619、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变，未新增对位。修正 7.42 BKB 60% 魔抗/9-8-7 秒、焦渴真视阈值、Inner Beast 只惠及兽王召唤物、原始咆哮只晕主目标、荒芜不认守卫类单位，需友军英雄/小兵贴近、圣甲虫代谢、活体护甲按段递减、深渊门通道时长与火雨清树人阈值。"
     }
   ],
   "completed": [],
@@ -2872,7 +2882,14 @@
       "result": "matchups 10 条 reason 608~613→644~650 字；全库最短 608→613、最长 650；271 条/270 唯一无序 pair，relation/basis 分布不变；index 0.7.45；backlog 157→158 项全 done，run_log 185→186 条",
       "corrections": "全球沉默只封技能、BKB 挡不住；时间结界锁队友且圈内不能施法；狂暴不减物理；荒芜 23.5 纯粹/折射随距离；月神箭首单位/X 手动触发；孽主只削基础攻击、激怒强驱散；力丸 Backstab 命名/Heavenly Jump；混沌幻象 350% 承伤/月蚀随机；复仇换位屏障/林肯。",
       "next": "queue 全 done，继续 quality-audit：下一批取 613~616 字最短 reason（underlord→natures-prophet、keeper-of-the-light→sniper、treant-protector←timbersaw、luna←nyx-assassin、axe+lina、enchantress+beastmaster、venomancer←spectre 等）逐条复核；7.42a 机制数值回填后再做全库一致性复审"
+    },
+    {
+      "time": "2026-12-02 01:31",
+      "task": "质量审查：全库最短对位理由（第一百一十八轮）",
+      "result": "matchups 10 条 reason 613~618→644~650 字；全库最短 613→619、最长 650；271 条/270 唯一无序 pair，relation/basis 分布不变；index 0.7.46；backlog 158→159 项全 done，run_log 186→187 条",
+      "corrections": "BKB 7.42 只给 60% 魔抗/9-8-7 秒；焦渴掉血即加速、25% 才真视；Inner Beast 只惠及兽王召唤物；原始咆哮只晕主目标；荒芜不认守卫类单位，需友军英雄/小兵贴近；圣甲虫代谢；活体护甲按段递减；深渊门通道 3.5/3.25/3；火雨满级清 500 血树人。",
+      "next": "queue 全 done，继续 quality-audit：下一批取 619~623 字最短 reason（legion-commander+skywrath-mage、oracle→legion-commander、lifestealer→dragon-knight、slark←bloodseeker、lina→meepo 等）逐条复核；7.42a 机制数值回填后再做全库一致性复审"
     }
   ],
-  "next": "继续 quality-audit：下一批取 613~616 字最短 reason（underlord→natures-prophet、keeper-of-the-light→sniper、treant-protector←timbersaw、luna←nyx-assassin、axe+lina、enchantress+beastmaster、venomancer←spectre 等）；7.42a 数值回填后做全库一致性复审"
+  "next": "继续 quality-audit：下一批取 619~623 字最短 reason（legion-commander+skywrath-mage、oracle→legion-commander、lifestealer→dragon-knight、slark←bloodseeker、lina→meepo 等）；7.42a 数值回填后做全库一致性复审"
 }
