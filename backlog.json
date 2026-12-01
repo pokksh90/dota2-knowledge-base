@@ -1,7 +1,7 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-01 10:20",
+    "updated_at": "2026-12-01 11:28",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。"
   },
   "queue": [
@@ -1355,10 +1355,28 @@
       "status": "done",
       "desc": "queue 已全部 done；继续按 reason 长度取 537~542 字 10 条，逐条对照 ability_base、talents、7.42 文本与 matchup_stats 复核机制、补足数值与反制窗口；保留原 pair/relation/basis，只改 reason。",
       "note": "按 reason 长度取 537~542 字 10 条改写（juggernaut→phoenix、legion-commander→tinker、leshrac+enigma、venomancer→ursa、muerta←storm-spirit、zeus→weaver、ursa→medusa、dawnbreaker→natures-prophet、bounty-hunter→clinkz、anti-mage→zeus），改写后 629~645；全库最短 537→542、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变。重点补强：① 主宰剑刃风暴 260 半径/85~175 DPS/CD 30~18、治疗守卫 CD60/蓝120、超新星耐久换算（小兵/幻象 24/32/40 次）；② 军团决斗蓝 80~120/胜出 +10~30 攻击、强攻 CD16~13/蓝90、激光 CD19~16/蓝95~125；③ 谜团黑洞蓝 300~500/CD180~160、拉席克裂地/闪电/脉冲蓝耗与 CD；④ 剧毒瘟疫 700 半径扩散 2 目标、瘟疫蓝 200~300/CD100~80、蛇咬与守卫蓝/CD；⑤ 风暴电涡 CD20~14/蓝60~90、残影 CD3.5、Dead Shot 与 The Calling CD/蓝；⑥ 宙斯雷击蓝 120~135、雷云蓝275、缩地 CD15~6/蓝65、时间倒流 CD70~40/蓝150-75-0；⑦ 熊战士 Earthshock 385 半径/16~40% 减速/CD15~9/蓝95、怒意重置 8~20；⑧ 破晓天光蓝 150~250、发芽/传送蓝、星破 CD17~11/蓝110/1.1 秒三段；⑨ 赏金手里剑蓝75~105、Jinada CD9~3、骨隐步 CD24~18/蓝80~130、扫射 CD24~15/蓝55~70；⑩ 敌法 Mana Void 蓝100~150~200、Counterspell CD15~3、Blink CD10.5~6、宙斯雷击与大招蓝。"
+    },
+    {
+      "id": "quality-audit-global-shortest-87",
+      "title": "质量审查：第一百零四轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 已全部 done；继续按 reason 长度取 542~545 字 10 条，逐条对照 ability_base、talents、7.42 文本与 matchup_stats 复核机制、补足数值与反制窗口；保留原 pair/relation/basis，只改 reason。",
+      "note": "按 reason 长度取 542~545 字 10 条改写（centaur-warrunner←lifestealer、death-prophet→invoker、templar-assassin←zeus、broodmother←lina、terrorblade←lina、axe→phantom-lancer、treant-protector→tusk、pangolier→lion、meepo←sven、doom→medusa），改写后 620~644；全库最短 542→545、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变。重点修正：① 噬魂鬼 Feast 的物理伤害受护甲削减，但按目标最大生命 3.25% 的回血不吃护甲；② 宙斯天堂之跃 700~1000 是电击范围、伤害 25/50/75/100，补灵能陷阱 5/8/11；③ 育母←莉娜 n9 统计反偏育母，降为条件软克制，补炽魂满级每层 +28 攻速/+2.5% 移速、最多 7 层；④ 恐怖利刃←莉娜补 BKB 额外 60% 魔抗/总约 70% 与恐怖波 1600/2 秒恐惧/250/CD85；⑤ 斧王→PL 补反击螺旋 0.3 秒内部 CD；⑥ 树精→图斯克补 Walrus Kick 1200/550、饮酒伙伴 +30% 移速/+7 甲；⑦ 石鳞剑士→莱恩补 Swashbuckle 575~800/4 段/155 宽、Lucky Shot 17%/-35~140 攻速/-2~8 甲；⑧ 米波←斯文保留 7.42 按数量均分 50/33/25/20（即 50/66/75/80 惩罚），补克隆复制全部物品共享冷却、神之力量 +110/150/190%/CD110~100、Dig 4 秒/回 50% 最大生命；⑨ 末日→美杜莎修正「末日期间可放神秘之蛇」错误，禁施法期间蛇/石化只能窗口外放，25 级 Mute 才锁回蓝道具；⑩ 统计 n157/41/84/9/46/35/176/125/6/68 均保留 caveat。"
     }
   ],
   "completed": [],
   "run_log": [
+    {
+      "time": "2026-12-01 11:28",
+      "task": "quality-audit 第一百零四轮：542~545 字 10 条对位理由改写（0.7.32）",
+      "added": 0,
+      "note": "按 reason 长度取 542~545 字 10 条改写（centaur-warrunner←lifestealer、death-prophet→invoker、templar-assassin←zeus、broodmother←lina、terrorblade←lina、axe→phantom-lancer、treant-protector→tusk、pangolier→lion、meepo←sven、doom→medusa），改写后 620~644；全库最短 542→545、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变。重点修正：① 噬魂鬼 Feast 的物理伤害受护甲削减，但按目标最大生命 3.25% 的回血不吃护甲；② 宙斯天堂之跃 700~1000 是电击范围、伤害 25/50/75/100，补灵能陷阱 5/8/11；③ 育母←莉娜 n9 统计反偏育母，降为条件软克制，补炽魂满级每层 +28 攻速/+2.5% 移速、最多 7 层；④ 恐怖利刃←莉娜补 BKB 额外 60% 魔抗/总约 70% 与恐怖波 1600/2 秒恐惧/250/CD85；⑤ 斧王→PL 补反击螺旋 0.3 秒内部 CD；⑥ 树精→图斯克补 Walrus Kick 1200/550、饮酒伙伴 +30% 移速/+7 甲；⑦ 石鳞剑士→莱恩补 Swashbuckle 575~800/4 段/155 宽、Lucky Shot 17%/-35~140 攻速/-2~8 甲；⑧ 米波←斯文保留 7.42 按数量均分 50/33/25/20（即 50/66/75/80 惩罚），补克隆复制全部物品共享冷却、神之力量 +110/150/190%/CD110~100、Dig 4 秒/回 50% 最大生命；⑨ 末日→美杜莎修正「末日期间可放神秘之蛇」错误，禁施法期间蛇/石化只能窗口外放，25 级 Mute 才锁回蓝道具；⑩ 统计 n157/41/84/9/46/35/176/125/6/68 均保留 caveat。",
+      "result": "GitHub 内容提交 286ec22（0.7.32）；线上核验 index 0.7.32 / 11:28 / matchups 271 / min 545 / max 650，10 条 620~644；README 0.7.32；quality_report 0 error / 0 warning / 1 info（disruptor↔faceless-void 双向成对）。",
+      "next": "下一轮从 545 的 largo←ancient-apparition，546 的 spirit-breaker→shadow-fiend、visage←gyrocopter，548 的 medusa+crystal-maiden、earthshaker→broodmother，549 的 disruptor→ember-spirit、doom→ursa、nyx-assassin→skywrath-mage、enigma→bristleback，以及 550 的 leshrac→naga-siren 继续。"
+    },
     {
       "time": "2026-12-01 10:20",
       "task": "quality-audit 第一百零三轮：537~542 字 10 条对位理由改写（0.7.31）",
