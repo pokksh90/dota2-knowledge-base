@@ -1,7 +1,7 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-01 16:27",
+    "updated_at": "2026-12-01 17:29",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。"
   },
   "queue": [
@@ -1415,10 +1415,28 @@
       "status": "done",
       "desc": "queue 已全部 done；继续按 reason 长度取 569~571 字 10 条，逐条对照 ability_base、talents、7.42 文本与 matchup_stats 复核机制、补足数值与反制窗口；保留原 pair/relation/basis，只改 reason。",
       "note": "按 reason 长度取 569~571 字 10 条改写（leshrac→phantom-lancer、ursa→bristleback、hoodwink←treant-protector、chen←axe、ursa←phantom-assassin、juggernaut←axe、queen-of-pain→dragon-knight、enchantress→phantom-lancer、ancient-apparition→oracle、morphling←doom），改写后 620~649；全库最短 569→572、最长 650；271 条/270 个唯一无序 pair，relation/basis 不变。重点修正/补强：① 剑刃风暴额外 80% 魔抗与基础 25% 乘算约 85%，7.42 旋转完全缴械、神杖才可攻击；狂战士之吼锁技能/道具，旧文「Call 不锁道具」纠正；② 7.42 BKB 是减益免疫+额外 60% 魔抗、不挡纯粹，旧文「100% 魔抗」纠正；③ 陈的上帝之手/赎罪只有陈未被吼时才能交，旧文把它写成野怪被吼仍可稳定救；④ 变体精灵属性变换耗蓝是每秒 10，不是每次 10；⑤ 补足钢背战意/刺针、树精活体护甲格挡池、小鹿 Impetus 距离与幻象双倍、冰魂碎裂与虚妄结算。统计 n13/64/157/32/43/89/155/15/15/28 均保留 caveat。"
+    },
+    {
+      "id": "quality-audit-global-shortest-93",
+      "title": "质量审查：第一百一十轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 已全部 done；继续按 reason 长度取 572~577 字 10 条，逐条对照 ability_base、talents、7.42 文本与 matchup_stats 复核机制、补足数值与反制窗口；保留原 pair/relation/basis，只改 reason。",
+      "note": "queue 150 项全 done，按 reason 长度取 572~577 字 10 条改写（ringmaster→clinkz、rubick+enigma、faceless-void→tinker、huskar→wraith-king、marci←phoenix、storm-spirit←silencer、oracle+huskar、disruptor←spirit-breaker、slark→drow-ranger、sand-king→phantom-lancer），改写后 626~650；全库最短 572→579、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变，未新增对位。重点修正：① 百戏轮盘不是 2.5~3 秒后爆炸，而是面向 0.5 秒牵引、首次牵引触发引爆、未触发 4 秒自动爆炸，2.5/2.75/3 秒是控制窗口；② 虚妄之诺会防死亡（淘汰之刃除外），旧文「延迟期内被打死仍然死」纠正，结束结算过量仍会死；③ 冥魂大帝 BKB 可挡沸血之矛/Wraithfire Blast 但不挡骷髅普攻，神杖 4.25 秒 Wraith 不是第二条命；④ 修补匠 Keen Conveyance/再装填引导在时间结界内读不出，Chrono 穿 BKB，激光 100% 致盲可被先开 BKB 挡；⑤ 裂魂人雷霆一击 4 段/100% 减速 1.75 秒，Bulldoze 状态抗性只缩时长，电磁排斥可推 400；⑥ 斯拉克盐水刀偷 4~16% 生命恢复/移速，突袭与盐水刀不穿 BKB，能量转移穿 BKB；⑦ 沙王地震 2 秒前摇、12/16/20 段，Stinger 按物理攻击结算且幻象 600% 承伤；⑧ 百戏聚光灯 3 束 275/45% miss/幻象 30%，骷髅弓手不是幻象；⑨ 谜团黑洞 420/4 秒、午夜凋零 5+4~10% 当前生命，隔空取物不穿 BKB；⑩ 玛西火精灵 4 只/200/4 秒/-35~140 攻速，超新星眩晕穿 BKB。统计 n59/55/19/12/99/79/14/151/24/18 均保留 caveat。"
     }
   ],
   "completed": [],
   "run_log": [
+    {
+      "time": "2026-12-01 17:29",
+      "task": "quality-audit 第一百一十轮：572~577 字 10 条对位理由改写（0.7.38）",
+      "added": 0,
+      "note": "queue 150 项全 done，按 reason 长度取 572~577 字 10 条改写（ringmaster→clinkz、rubick+enigma、faceless-void→tinker、huskar→wraith-king、marci←phoenix、storm-spirit←silencer、oracle+huskar、disruptor←spirit-breaker、slark→drow-ranger、sand-king→phantom-lancer），改写后 626~650；全库最短 572→579、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变，未新增对位。重点修正：① 百戏轮盘不是 2.5~3 秒后爆炸，而是面向 0.5 秒牵引、首次牵引触发引爆、未触发 4 秒自动爆炸，2.5/2.75/3 秒是控制窗口；② 虚妄之诺会防死亡（淘汰之刃除外），旧文「延迟期内被打死仍然死」纠正，结束结算过量仍会死；③ 冥魂大帝 BKB 可挡沸血之矛/Wraithfire Blast 但不挡骷髅普攻，神杖 4.25 秒 Wraith 不是第二条命；④ 修补匠 Keen Conveyance/再装填引导在时间结界内读不出，Chrono 穿 BKB，激光 100% 致盲可被先开 BKB 挡；⑤ 裂魂人雷霆一击 4 段/100% 减速 1.75 秒，Bulldoze 状态抗性只缩时长，电磁排斥可推 400；⑥ 斯拉克盐水刀偷 4~16% 生命恢复/移速，突袭与盐水刀不穿 BKB，能量转移穿 BKB；⑦ 沙王地震 2 秒前摇、12/16/20 段，Stinger 按物理攻击结算且幻象 600% 承伤；⑧ 百戏聚光灯 3 束 275/45% miss/幻象 30%，骷髅弓手不是幻象；⑨ 谜团黑洞 420/4 秒、午夜凋零 5+4~10% 当前生命，隔空取物不穿 BKB；⑩ 玛西火精灵 4 只/200/4 秒/-35~140 攻速，超新星眩晕穿 BKB。统计 n59/55/19/12/99/79/14/151/24/18 均保留 caveat。",
+      "result": "内容提交 238f4f1；线上核验 index 0.7.38 / 17:26 / matchups 271 / min 579 / max 650；10 条 626~650；README 0.7.38；quality_report 0 error / 0 warning / 1 info（disruptor↔faceless-void 双向成对）。",
+      "next": "下一轮从 579 的 doom→invoker、witch-doctor→chen、clinkz→skywrath-mage，580 的 muerta→phantom-assassin，581 的 slark→shadow-shaman，582 的 jakiro→broodmother、undying←meepo，584 的 razor→sven、bounty-hunter←slardar、skywrath-mage←invoker 继续。"
+    },
     {
       "time": "2026-12-01 16:27",
       "task": "quality-audit 第一百零九轮：569~571 字 10 条对位理由改写（0.7.37）",
