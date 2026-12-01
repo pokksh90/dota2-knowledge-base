@@ -1,7 +1,7 @@
 {
   "meta": {
     "name": "Dota2 专业知识库（三层可回溯）",
-    "version": "0.7.50",
+    "version": "0.7.51",
     "status": "rules-inference-applied",
     "description": "供 LLM 应用消费的刀塔领域知识库，采用「规则(公理)→推理(定理)→应用(结论)」三层架构，结论可回溯、可自证；只含公开通用知识。",
     "last_updated": "2026-12-02",
@@ -12,7 +12,7 @@
       "layer3": "heroes/items/matchups/tactics/patch_stats —— 应用/结论：具体英雄/装备/克制/战术/当前版本公开胜率，应能回溯到上两层依据"
     },
     "quality": "data/quality_report.json（由 scripts/quality_audit.py 生成，0 error / 0 warning / 1 info）",
-    "updated_at": "2026-12-02 05:25",
+    "updated_at": "2026-12-02 06:25",
     "version_scope": {
       "mechanism": "7.42",
       "stats": "7.42a（最近 7 天滚动，7.42/7.42a 混合）",
@@ -53,7 +53,7 @@
       "title": "克制与搭配",
       "count": 271,
       "status": "stable",
-      "note": "第一百二十二轮 quality-audit：按 reason 长度取 625~627 字 10 条（leshrac→meepo、shadow-demon→weaver、oracle+huskar、silencer+faceless-void、ancient-apparition→necrophos、omniknight←ancient-apparition、terrorblade←lina、keeper-of-the-light→phantom-assassin、faceless-void→dragon-knight、templar-assassin←zeus）改写为 645~650；全库最短 625→627、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变，未新增对位。 修正/补强：① 拉席克裂地/闪电/脉冲不穿 BKB，米波开 BKB 后脉冲单跳约三成；② 恶魔净化不提供反隐，抓缩地仍需粉/真眼/塔视野；③ 虚妄之诺只在开场强驱散一次，期间新控制不会自动解除；④ 沉默术士被罩进时间结界也放不出全球沉默；⑤ 冰爆碎裂阈值按最大生命判定；⑥ Repel 的额外生命回复同样被冻伤封掉，条目名称统一为 Repel；⑦ 光法条目把「恩赐解脱 17% 暴击」改为「17% 获得 Deadly Focus、下一击必暴」；⑧ 时间结界内虚空可自由走位、龙骑只能等冻结结束；⑨ 折光不挡雷击微晕与真视；⑩ 恐怖利刃条目改为提醒莉娜炽魂会随战斗叠满。统计 n4/148/14/52/25/25/46/27/38/84 均保留原样本与反向/小样本 caveat。"
+      "note": "第一百二十三轮 quality-audit：按 reason 长度取 627~629 字 10 条（nyx-assassin→skywrath-mage、marci→sniper、disruptor→meepo、phantom-assassin+magnus、enigma→bristleback、dazzle←bounty-hunter、jakiro+tidehunter、leshrac+enigma、anti-mage←wraith-king、death-prophet→invoker）改写为 645~650；全库最短 627→629、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变，未新增对位。修正/补强：① 尖刺外壳不驱散上古封印 28% 法术易伤；② Bodyguard 护盾按伤害 30% 回补；③ 风暴前几跳低伤给米波拉开窗口；④ 致命专注 6/8/10 秒可先飞镖叠出；⑤ 先凋零再黑洞；⑥ 薄葬期间真视持续；⑦ 潮汐主动壳翻倍格挡但自降 40% 移速；⑧ 黑洞 4 秒脉冲耗蓝 80/160/240；⑨ 敌法「冥火爆击」改正、骷髅标碎片口径、反制只挡指向法术；⑩ 死亡先知吹风只自救、第二发仍到。统计 caveat 原样保留。 另将 slark→wraith-king 同一旧称「冥火爆击」一并改为「冥火暴击」，长度不变。"
     },
     {
       "file": "scripts/fetch_data.py",

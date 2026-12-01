@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-02 05:25",
+    "updated_at": "2026-12-02 06:25",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。",
-    "next": "继续 quality-audit：下一批取 627~629 字最短 reason（nyx-assassin→skywrath-mage、marci→sniper、disruptor→meepo、phantom-assassin+magnus、enigma→bristleback、dazzle←bounty-hunter、jakiro+tidehunter、leshrac+enigma、anti-mage←wraith-king、death-prophet→invoker 等）；7.42a 数值回填后做全库一致性复审"
+    "next": "继续 quality-audit：下一批取 629~630 字最短 reason（ancient-apparition→oracle、tidehunter→meepo、elder-titan→dragon-knight、dawnbreaker←faceless-void、grimstroke+doom、warlock+queen-of-pain、pangolier→jakiro 等）；7.42a 数值回填后做全库一致性复审"
   },
   "queue": [
     {
@@ -1546,6 +1546,16 @@
       "status": "done",
       "desc": "queue 全部 done；继续按 reason 长度取 625~627 字 10 条，逐条对照 ability_base、talents、7.42 文本与 matchup_stats 复核机制、补足数值与反制窗口；保留原 pair/relation/basis，只改 reason。",
       "note": "第一百二十二轮 quality-audit：按 reason 长度取 625~627 字 10 条（leshrac→meepo、shadow-demon→weaver、oracle+huskar、silencer+faceless-void、ancient-apparition→necrophos、omniknight←ancient-apparition、terrorblade←lina、keeper-of-the-light→phantom-assassin、faceless-void→dragon-knight、templar-assassin←zeus）改写为 645~650；全库最短 625→627、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变，未新增对位。 修正/补强：① 拉席克裂地/闪电/脉冲不穿 BKB，米波开 BKB 后脉冲单跳约三成；② 恶魔净化不提供反隐，抓缩地仍需粉/真眼/塔视野；③ 虚妄之诺只在开场强驱散一次，期间新控制不会自动解除；④ 沉默术士被罩进时间结界也放不出全球沉默；⑤ 冰爆碎裂阈值按最大生命判定；⑥ Repel 的额外生命回复同样被冻伤封掉，条目名称统一为 Repel；⑦ 光法条目把「恩赐解脱 17% 暴击」改为「17% 获得 Deadly Focus、下一击必暴」；⑧ 时间结界内虚空可自由走位、龙骑只能等冻结结束；⑨ 折光不挡雷击微晕与真视；⑩ 恐怖利刃条目改为提醒莉娜炽魂会随战斗叠满。统计 n4/148/14/52/25/25/46/27/38/84 均保留原样本与反向/小样本 caveat。"
+    },
+    {
+      "id": "quality-audit-global-shortest-106",
+      "title": "质量审查：第一百二十三轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 全部 done；继续按 reason 长度取 627~629 字 10 条，逐条对照 ability_base、talents 与 matchup_stats 复核机制、补足数值与反制窗口；保留原 pair/relation/basis，只改 reason。",
+      "note": "第一百二十三轮 quality-audit：按 reason 长度取 627~629 字 10 条（nyx-assassin→skywrath-mage、marci→sniper、disruptor→meepo、phantom-assassin+magnus、enigma→bristleback、dazzle←bounty-hunter、jakiro+tidehunter、leshrac+enigma、anti-mage←wraith-king、death-prophet→invoker）改写为 645~650；全库最短 627→629、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变，未新增对位。修正/补强：① 尖刺外壳只反同源一次，但不驱散上古封印的 28% 法术易伤；② Bodyguard 护盾靠玛西打英雄按伤害 30% 回补；③ 静态风暴前几跳伤害低，米波有短暂拉开窗口；④ 致命专注持续 6/8/10 秒，可先飞镖叠出；⑤ 先铺午夜凋零再黑洞，避免纯粹先削低当前生命；⑥ 薄葬期间追踪真视持续，戴泽不能靠绕树林脱节；⑦ 潮汐主动壳格挡翻倍但自降 40% 移速，追击别开；⑧ 黑洞 4 秒内脉冲耗蓝 80/160/240；⑨ 敌法条目把「冥火爆击」改为「冥火暴击」，骷髅 2/3/4 只标为带碎片口径，主动反制只挡指向法术；⑩ 死亡先知沉默不锁道具，吹风只能自救、挡不住第二发。统计 n60/28/30/11/34/27/271/9/25/41 均保留原样本与反向/小样本 caveat。 另将 slark→wraith-king 同一旧称「冥火爆击」一并改为「冥火暴击」，长度不变。"
     }
   ],
   "completed": [],
@@ -2958,6 +2968,13 @@
       "result": "matchups 10 条 reason 625~627→645~650 字；全库最短 625→627、最长 650；271 条/270 唯一无序 pair，relation/basis 分布不变；index 0.7.50；backlog 162→163 项全 done，run_log 190→191 条",
       "corrections": "修正/补强拉席克三招不穿 BKB、米波 BKB 后脉冲约三成；恶魔净化不反隐；虚妄之诺只开场强驱散一次；沉默被罩进结界放不出全球；冰爆碎裂按最大生命；Repel 额外生命回复被冻伤封掉并统一名称；光法条目把恩赐解脱改为 Deadly Focus 下一击必暴；结界内虚空可走位；折光不挡雷击微晕与真视；TB 条目光击阵延迟建议改为莉娜炽魂叠满提醒。",
       "next": "继续 quality-audit：下一批取 627~629 字最短 reason（nyx-assassin→skywrath-mage、marci→sniper、disruptor→meepo、phantom-assassin+magnus、enigma→bristleback、dazzle←bounty-hunter、jakiro+tidehunter、leshrac+enigma、anti-mage←wraith-king、death-prophet→invoker 等）；7.42a 数值回填后做全库一致性复审"
+    },
+    {
+      "time": "2026-12-02 06:25",
+      "task": "质量审查：全库最短对位理由（第一百二十三轮）",
+      "result": "matchups 10 条 reason 627~629→645~650 字；全库最短 627→629、最长 650；271 条/270 唯一无序 pair，relation/basis 分布不变；index 0.7.51；backlog 163→164 项全 done，run_log 191→192 条",
+      "corrections": "补强/修正：尖刺外壳不驱散上古封印 28% 法术易伤；Bodyguard 护盾按玛西打英雄伤害 30% 回补；静态风暴前几跳低伤给米波拉开窗口；致命专注 6/8/10 秒可先飞镖叠出；先铺午夜凋零再黑洞；薄葬期间追踪真视持续；潮汐主动壳格挡翻倍但自降 40% 移速；黑洞 4 秒内脉冲耗蓝 80/160/240；敌法「冥火爆击」改为「冥火暴击」、骷髅 2/3/4 只标带碎片口径、主动反制只挡指向法术；死亡先知吹风只自救、挡不住第二发沉默。 另修正 slark→wraith-king 同一旧称。",
+      "next": "继续 quality-audit：下一批取 629~630 字最短 reason（ancient-apparition→oracle、tidehunter→meepo、elder-titan→dragon-knight、dawnbreaker←faceless-void、grimstroke+doom、warlock+queen-of-pain、pangolier→jakiro 等）；7.42a 数值回填后做全库一致性复审"
     }
   ],
   "next": "继续 quality-audit：下一批取 622~624 字最短 reason（bounty-hunter→riki、sven←phantom-assassin、tiny→meepo、silencer→tinker、sniper←tusk、doom→medusa、mars→sniper、tiny+enigma、undying→centaur-warrunner 等）；7.42a 数值回填后做全库一致性复审"
