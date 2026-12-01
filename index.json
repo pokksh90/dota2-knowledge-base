@@ -1,7 +1,7 @@
 {
   "meta": {
     "name": "Dota2 专业知识库（三层可回溯）",
-    "version": "0.7.49",
+    "version": "0.7.50",
     "status": "rules-inference-applied",
     "description": "供 LLM 应用消费的刀塔领域知识库，采用「规则(公理)→推理(定理)→应用(结论)」三层架构，结论可回溯、可自证；只含公开通用知识。",
     "last_updated": "2026-12-02",
@@ -12,7 +12,7 @@
       "layer3": "heroes/items/matchups/tactics/patch_stats —— 应用/结论：具体英雄/装备/克制/战术/当前版本公开胜率，应能回溯到上两层依据"
     },
     "quality": "data/quality_report.json（由 scripts/quality_audit.py 生成，0 error / 0 warning / 1 info）",
-    "updated_at": "2026-12-02 04:25",
+    "updated_at": "2026-12-02 05:25",
     "version_scope": {
       "mechanism": "7.42",
       "stats": "7.42a（最近 7 天滚动，7.42/7.42a 混合）",
@@ -53,7 +53,7 @@
       "title": "克制与搭配",
       "count": 271,
       "status": "stable",
-      "note": "第一百二十一轮 quality-audit：按 reason 长度取 622~625 字 10 条（bounty-hunter→riki、sven←phantom-assassin、tiny→meepo、silencer→tinker、sniper←tusk、doom→medusa、mars→sniper、tiny+enigma、undying→centaur-warrunner、templar-assassin→invoker）改写为 644~650；全库最短 622→625、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变，未新增对位。 修正/补强：① 赏金烟雾内普攻会 miss，但已挂上的追踪不会掉，仍是单体真视；② PA 恩赐解脱是 17% 获得 Deadly Focus、下一击必暴，闪避成功时普攻与顺劈都不产生；③ 米波 5 只满级山崩税前 1800、税后约 1350，任一分身死亡全灭；④ 遗言不穿 BKB，全球沉默穿 BKB 且会断再装填/基恩引导；⑤ 海民远程只有冰片，BKB 挡雪球但不挡神拳/海象踢；⑥ 末日纯粹且穿 BKB，美杜莎魔法盾把 16 秒 1056 伤害折合约 517 蓝；⑦ 玛尔斯竞技场挡双向弹道，主动护盾在 900 内改向 70% 友军弹道；⑧ 小小+谜团要先让谜团成为最近单位并预开 BKB，统计 n52 只测对手；⑨ 腐朽满级 4 秒 CD 可反复叠力量，半人马最大生命随力量同步下降；⑩ 折光按伤害实例整段吸收，阳炎冲击 495 也只剥一层。"
+      "note": "第一百二十二轮 quality-audit：按 reason 长度取 625~627 字 10 条（leshrac→meepo、shadow-demon→weaver、oracle+huskar、silencer+faceless-void、ancient-apparition→necrophos、omniknight←ancient-apparition、terrorblade←lina、keeper-of-the-light→phantom-assassin、faceless-void→dragon-knight、templar-assassin←zeus）改写为 645~650；全库最短 625→627、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变，未新增对位。 修正/补强：① 拉席克裂地/闪电/脉冲不穿 BKB，米波开 BKB 后脉冲单跳约三成；② 恶魔净化不提供反隐，抓缩地仍需粉/真眼/塔视野；③ 虚妄之诺只在开场强驱散一次，期间新控制不会自动解除；④ 沉默术士被罩进时间结界也放不出全球沉默；⑤ 冰爆碎裂阈值按最大生命判定；⑥ Repel 的额外生命回复同样被冻伤封掉，条目名称统一为 Repel；⑦ 光法条目把「恩赐解脱 17% 暴击」改为「17% 获得 Deadly Focus、下一击必暴」；⑧ 时间结界内虚空可自由走位、龙骑只能等冻结结束；⑨ 折光不挡雷击微晕与真视；⑩ 恐怖利刃条目改为提醒莉娜炽魂会随战斗叠满。统计 n4/148/14/52/25/25/46/27/38/84 均保留原样本与反向/小样本 caveat。"
     },
     {
       "file": "scripts/fetch_data.py",
