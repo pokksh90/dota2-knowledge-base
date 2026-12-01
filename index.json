@@ -1,7 +1,7 @@
 {
   "meta": {
     "name": "Dota2 专业知识库（三层可回溯）",
-    "version": "0.7.46",
+    "version": "0.7.47",
     "status": "rules-inference-applied",
     "description": "供 LLM 应用消费的刀塔领域知识库，采用「规则(公理)→推理(定理)→应用(结论)」三层架构，结论可回溯、可自证；只含公开通用知识。",
     "last_updated": "2026-12-02",
@@ -12,7 +12,7 @@
       "layer3": "heroes/items/matchups/tactics/patch_stats —— 应用/结论：具体英雄/装备/克制/战术/当前版本公开胜率，应能回溯到上两层依据"
     },
     "quality": "data/quality_report.json（由 scripts/quality_audit.py 生成，0 error / 0 warning / 1 info）",
-    "updated_at": "2026-12-02 01:31",
+    "updated_at": "2026-12-02 02:30",
     "version_scope": {
       "mechanism": "7.42",
       "stats": "7.42a（最近 7 天滚动，7.42/7.42a 混合）",
@@ -53,7 +53,7 @@
       "title": "克制与搭配",
       "count": 271,
       "status": "stable",
-      "note": "第一百一十八轮 quality-audit：按 reason 长度取 613~618 字 10 条（underlord→natures-prophet、keeper-of-the-light→sniper、treant-protector←timbersaw、luna←nyx-assassin、axe+lina、enchantress+beastmaster、venomancer←spectre、bloodseeker→anti-mage、slark←zeus、slardar→weaver）改写为 644~650；全库最短 613→619、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变，未新增对位。修正 7.42 BKB 60% 魔抗/9-8-7 秒、焦渴真视阈值、Inner Beast 只惠及兽王召唤物、原始咆哮只晕主目标、荒芜不认守卫类单位，需友军英雄/小兵贴近、圣甲虫代谢、活体护甲按段递减、深渊门通道时长与火雨清树人阈值。"
+      "note": "第一百一十九轮 quality-audit：按 reason 长度取 619~620 字 10 条（legion-commander+skywrath-mage、lifestealer→dragon-knight、oracle→legion-commander、hoodwink←bloodseeker、largo+zeus、lina→meepo、morphling←doom、phoenix←ursa、slark←bloodseeker、treant-protector→tusk）改写为 644~650；全库最短 619→621、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变，未新增对位。 修正 Overwhelming Odds CD 18 固定、Breathe Fire 减攻不削 Feast 条件附伤、Duel 单位无视缴械故 Fate's Edict 给军团只送 100% 魔抗、Croak 回响仅法伤增幅且需 2000 内、LSA 5 分身总伤、Petrify 命名、Enrage 解 Fire Spirits 减攻速、影舞免侦测不等于免割裂、BKB 只挡 Blood Rite 沉默/伤害仍走魔法。"
     },
     {
       "file": "scripts/fetch_data.py",

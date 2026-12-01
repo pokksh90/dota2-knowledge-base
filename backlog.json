@@ -1,7 +1,7 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-02 01:31",
+    "updated_at": "2026-12-02 02:30",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。"
   },
   "queue": [
@@ -1505,6 +1505,16 @@
       "status": "done",
       "desc": "queue 全部 done；继续按 reason 长度取 613~618 字 10 条，逐条对照 ability_base、talents、7.42 文本与 matchup_stats 复核机制、补足数值与反制窗口；保留原 pair/relation/basis，只改 reason。",
       "note": "第一百一十八轮 quality-audit：按 reason 长度取 613~618 字 10 条（underlord→natures-prophet、keeper-of-the-light→sniper、treant-protector←timbersaw、luna←nyx-assassin、axe+lina、enchantress+beastmaster、venomancer←spectre、bloodseeker→anti-mage、slark←zeus、slardar→weaver）改写为 644~650；全库最短 613→619、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变，未新增对位。修正 7.42 BKB 60% 魔抗/9-8-7 秒、焦渴真视阈值、Inner Beast 只惠及兽王召唤物、原始咆哮只晕主目标、荒芜不认守卫类单位，需友军英雄/小兵贴近、圣甲虫代谢、活体护甲按段递减、深渊门通道时长与火雨清树人阈值。"
+    },
+    {
+      "id": "quality-audit-global-shortest-102",
+      "title": "质量审查：第一百一十九轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 全部 done；继续按 reason 长度取 619~620 字 10 条，逐条对照 ability_base、talents、7.42 文本与 matchup_stats 复核机制、补足数值与反制窗口；保留原 pair/relation/basis，只改 reason。",
+      "note": "第一百一十九轮 quality-audit：按 reason 长度取 619~620 字 10 条（legion-commander+skywrath-mage、lifestealer→dragon-knight、oracle→legion-commander、hoodwink←bloodseeker、largo+zeus、lina→meepo、morphling←doom、phoenix←ursa、slark←bloodseeker、treant-protector→tusk）改写为 644~650；全库最短 619→621、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变，未新增对位。 修正 Overwhelming Odds CD 18 固定、Breathe Fire 减攻不削 Feast 条件附伤、Duel 单位无视缴械故 Fate's Edict 给军团只送 100% 魔抗、Croak 回响仅法伤增幅且需 2000 内、LSA 5 分身总伤、Petrify 命名、Enrage 解 Fire Spirits 减攻速、影舞免侦测不等于免割裂、BKB 只挡 Blood Rite 沉默/伤害仍走魔法。"
     }
   ],
   "completed": [],
@@ -2889,6 +2899,13 @@
       "result": "matchups 10 条 reason 613~618→644~650 字；全库最短 613→619、最长 650；271 条/270 唯一无序 pair，relation/basis 分布不变；index 0.7.46；backlog 158→159 项全 done，run_log 186→187 条",
       "corrections": "BKB 7.42 只给 60% 魔抗/9-8-7 秒；焦渴掉血即加速、25% 才真视；Inner Beast 只惠及兽王召唤物；原始咆哮只晕主目标；荒芜不认守卫类单位，需友军英雄/小兵贴近；圣甲虫代谢；活体护甲按段递减；深渊门通道 3.5/3.25/3；火雨满级清 500 血树人。",
       "next": "queue 全 done，继续 quality-audit：下一批取 619~623 字最短 reason（legion-commander+skywrath-mage、oracle→legion-commander、lifestealer→dragon-knight、slark←bloodseeker、lina→meepo 等）逐条复核；7.42a 机制数值回填后再做全库一致性复审"
+    },
+    {
+      "time": "2026-12-02 02:30",
+      "task": "质量审查：全库最短对位理由（第一百一十九轮）",
+      "result": "matchups 10 条 reason 619~620→644~650 字；全库最短 619→621、最长 650；271 条/270 唯一无序 pair，relation/basis 分布不变；index 0.7.47；backlog 159→160 项全 done，run_log 187→188 条",
+      "corrections": "修正 Overwhelming Odds CD 18 固定、Breathe Fire 减攻不削 Feast 条件附伤、Duel 单位无视缴械故 Fate's Edict 给军团只送 100% 魔抗、Croak 回响仅法伤增幅且需 2000 内、LSA 5 分身总伤、Petrify 命名、Enrage 解 Fire Spirits 减攻速、影舞免侦测不等于免割裂、BKB 只挡 Blood Rite 沉默/伤害仍走魔法。",
+      "next": "queue 全 done，继续 quality-audit：下一批取 621~623 字最短 reason（anti-mage→storm-spirit、earthshaker→broodmother、spirit-breaker→shadow-fiend、outworld-destroyer→terrorblade、leshrac→phantom-lancer、ancient-apparition→treant-protector、windranger←treant-protector、earth-spirit→rubick、naga-siren→anti-mage、dark-seer→phantom-lancer 等）逐条复核；7.42a 机制数值回填后再做全库一致性复审"
     }
   ],
   "next": "继续 quality-audit：下一批取 619~623 字最短 reason（legion-commander+skywrath-mage、oracle→legion-commander、lifestealer→dragon-knight、slark←bloodseeker、lina→meepo 等）；7.42a 数值回填后做全库一致性复审"
