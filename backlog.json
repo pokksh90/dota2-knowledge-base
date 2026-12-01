@@ -1,7 +1,7 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-01 12:28",
+    "updated_at": "2026-12-01 13:19",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。"
   },
   "queue": [
@@ -1375,10 +1375,28 @@
       "status": "done",
       "desc": "queue 已全部 done；继续按 reason 长度取 545~550 字 10 条，逐条对照 ability_base、talents、7.42 文本与 matchup_stats 复核机制、补足数值与反制窗口；保留原 pair/relation/basis，只改 reason。",
       "note": "按 reason 长度取 545~550 字 10 条改写（largo←ancient-apparition、spirit-breaker→shadow-fiend、visage←gyrocopter、earthshaker→broodmother、medusa+crystal-maiden、disruptor→ember-spirit、doom→ursa、enigma→bristleback、nyx-assassin→skywrath-mage、leshrac→naga-siren），改写后 621~648；全库最短 545→551、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变。重点修正：① 朗戈治疗乐曲需踩 1 秒节拍，冰爆 10~12 秒禁疗，寒霜之足 725~800 阈值，n84 方向反偏朗戈；② 裂魂人暗影冲刺全图锁定+路径重击，幽冥一击二段，两段控制 2.2~3.7 秒，20 层魂每压 +2；③ 维萨吉斗篷单次≥40 才剥层，火箭弹幕单发 8~26 不剥层，高射火炮/空袭剥层，灵魂超度需 1800 内攒层；④ 育母蛛网自由移动使沟壑挡不住本体，只能拦小蜘蛛，回音击按单位数连锁，BKB 只压到约三成，n18 反向；⑤ 美杜莎魔法盾 2 伤害/蓝，秘术异蛇按命中目标最大蓝量之和返 15%，近距光环 10 秒 12~30 蓝≈至少 24~60 EHP，石化需看 2 秒；⑥ 干扰者静电场 20 段渐强，火焰壁垒 70% 由 60/140/220/300 屏障池按段扣减，BKB 可顶沉默，瞥视不穿 BKB；⑦ 末日 Enrage 只被死亡驱散，可落地前预开，基础末日不锁道具，25 级 Mute 才锁，焦土拉扯；⑧ 谜团 Pipe/魔抗只压午夜凋零，不压黑洞纯粹，BKB 不挡黑洞，背减仍吃纯粹，被动刺针仍触发；⑨ 司夜尖刺外壳同一来源只挡一次，后续同源多段仍落地，破坏压天怒被动；⑩ 拉席克镜像基础驱散可解闪电风暴减速，恶魔敕令单目标被镜像分摊，海妖之歌中可先诱捕再取消。统计 n84/265/6/18/34/237/66/34/60/22 均保留 caveat。"
+    },
+    {
+      "id": "quality-audit-global-shortest-89",
+      "title": "质量审查：第一百零六轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 已全部 done；继续按 reason 长度取 551~556 字 10 条，逐条对照 ability_base、talents、7.42 文本与 matchup_stats 复核机制、补足数值与反制窗口；保留原 pair/relation/basis，只改 reason。",
+      "note": "按 reason 长度取 551~556 字 10 条改写（sniper→ursa、techies→bounty-hunter、anti-mage→storm-spirit、bane+lina、tidehunter←silencer、batrider→crystal-maiden、death-prophet→storm-spirit、outworld-destroyer→terrorblade、dawnbreaker←faceless-void、lion←phantom-assassin），改写后 621~645；全库最短 551→556、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变。重点修正：① 狙击手补 Fury Swipes 12/20/28/36 与断档 8~20 秒、Overpower 400 攻速 3~6 次、震荡手雷缴械；② 工兵警示牌新增 1000 半径 10 秒雷区 300 伤害，补反应电极爆炸 60/110/160/210；③ 敌法补压蓝→骗 BKB/林肯→再法力虚空的节奏；④ 祸乱+莉娜补 Brain Sap 90~300 纯粹与先魔爪后光击阵；⑤ 潮汐←沉默补奥术诅咒初始 20/40/60/80 且沉默期间暂停计时；⑥ 蝙蝠→冰女修正黏油每层为 -2%/4%/6%/8% 减速（非加速），补火焰飞行 CD 48~30；⑦ 死亡先知→风暴补沉默 CD11 对 BKB 9/8/7 的 2~4 秒窗口；⑧ 黑鸟→TB 补奥术天球 20% 当前法力内耗与 TB Sunder 需队友补控；⑨ 破晓←虚空补大招 CD 110~90 短于结界 155~135、天界锤 1300；⑩ 莱恩←PA 修正 Blur 断不了瞬发变羊/穿刺、600 显形，补抽蓝 5 秒 100~600。统计 n98/27/74/39/98/29/45/21/80/49 均保留 caveat。"
     }
   ],
   "completed": [],
   "run_log": [
+    {
+      "time": "2026-12-01 13:19",
+      "task": "quality-audit 第一百零六轮：551~556 字 10 条对位理由改写（0.7.34）",
+      "added": 0,
+      "note": "按 reason 长度取 551~556 字 10 条改写（sniper→ursa、techies→bounty-hunter、anti-mage→storm-spirit、bane+lina、tidehunter←silencer、batrider→crystal-maiden、death-prophet→storm-spirit、outworld-destroyer→terrorblade、dawnbreaker←faceless-void、lion←phantom-assassin），改写后 621~645；全库最短 551→556、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变。重点修正：① 狙击手补 Fury Swipes 12/20/28/36 与断档 8~20 秒、Overpower 400 攻速 3~6 次、震荡手雷缴械；② 工兵警示牌新增 1000 半径 10 秒雷区 300 伤害，补反应电极爆炸 60/110/160/210；③ 敌法补压蓝→骗 BKB/林肯→再法力虚空的节奏；④ 祸乱+莉娜补 Brain Sap 90~300 纯粹与先魔爪后光击阵；⑤ 潮汐←沉默补奥术诅咒初始 20/40/60/80 且沉默期间暂停计时；⑥ 蝙蝠→冰女修正黏油每层为 -2%/4%/6%/8% 减速（非加速），补火焰飞行 CD 48~30；⑦ 死亡先知→风暴补沉默 CD11 对 BKB 9/8/7 的 2~4 秒窗口；⑧ 黑鸟→TB 补奥术天球 20% 当前法力内耗与 TB Sunder 需队友补控；⑨ 破晓←虚空补大招 CD 110~90 短于结界 155~135、天界锤 1300；⑩ 莱恩←PA 修正 Blur 断不了瞬发变羊/穿刺、600 显形，补抽蓝 5 秒 100~600。统计 n98/27/74/39/98/29/45/21/80/49 均保留 caveat。",
+      "result": "GitHub 内容提交 a61e36a（0.7.34）；线上核验 index 0.7.34 / 13:19 / matchups 271 / min 556 / max 650；10 条 621~645；README 0.7.34；quality_report 0 error / 0 warning / 1 info（disruptor↔faceless-void 双向成对）。",
+      "next": "下一轮从 556 的 phantom-assassin+magnus、tiny+enigma，557 的 dazzle←bounty-hunter，559 的 tidehunter→luna，560 的 earthshaker→phantom-lancer、alchemist←ancient-apparition、mars→drow-ranger，561 的 silencer→slark、beastmaster→broodmother、earth-spirit→sniper 等继续。"
+    },
     {
       "time": "2026-12-01 12:28",
       "task": "quality-audit 第一百零五轮：545~550 字 10 条对位理由改写（0.7.33）",
