@@ -1,7 +1,7 @@
 {
   "meta": {
     "name": "Dota2 专业知识库（三层可回溯）",
-    "version": "0.7.28",
+    "version": "0.7.29",
     "status": "rules-inference-applied",
     "description": "供 LLM 应用消费的刀塔领域知识库，采用「规则(公理)→推理(定理)→应用(结论)」三层架构，结论可回溯、可自证；只含公开通用知识。",
     "last_updated": "2026-12-01",
@@ -12,7 +12,7 @@
       "layer3": "heroes/items/matchups/tactics/patch_stats —— 应用/结论：具体英雄/装备/克制/战术/当前版本公开胜率，应能回溯到上两层依据"
     },
     "quality": "data/quality_report.json（由 scripts/quality_audit.py 生成，0 error / 0 warning / 1 info）",
-    "updated_at": "2026-12-01 07:21",
+    "updated_at": "2026-12-01 08:22",
     "version_scope": {
       "mechanism": "7.42",
       "stats": "7.42a（最近 7 天滚动，7.42/7.42a 混合）",
@@ -53,7 +53,7 @@
       "title": "克制与搭配",
       "count": 271,
       "status": "stable",
-      "note": "第一百轮 quality-audit：按 reason 长度取 529~533 字 10 条改写（storm-spirit→tinker、void-spirit←silencer、axe←meepo、ogre-magi+jugger、slark←bloodseeker、winter-wyvern→huskar、marci→sniper、witch-doctor→phantom-lancer、puck→lycan、axe→phantom-assassin），改写后 620~646；全库最短 529→533、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变。重点修正：① 修补匠 Warp Flare 为魔晶、Deploy Turrets 为神杖，旧文写反；② 米波 7.42 装备属性惩罚为 50%/60%/70%/80%（每只保留约 50%/40%/30%/20%），旧文 50%/33%/25%/20% 过时；③ 极寒之拥只能给友军，不能对敌方哈斯卡施放，旧文方向错误；④ PA Coup de Grace 为 17% 获得 Deadly Focus、下一击必暴 200/325/450%，不是 17% 直接暴击；另补虚无/斯拉克/玛西/巫医/帕克与狼人机制数值。"
+      "note": "第一百零一轮 quality-audit：按 reason 长度取 533~536 字 10 条改写（ringmaster←silencer、silencer→batrider、outworld-destroyer→dragon-knight、primal-beast→witch-doctor、shadow-demon→weaver、pangolier→jakiro、dragon-knight←disruptor、phoenix←ursa、abaddon→lina、ancient-apparition→necrophos），改写后 620~646；全库最短 533→536、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变。重点修正/补强：① 百戏驯兽术满蓄 480/1.2 秒恐惧、盒内不能施法、轮盘已放出不受沉默；② 蝙蝠枷锁蓝耗/CD 与落油只造成 7/14/21/28，火焰飞行蓝 100/CD 48~30；③ OD 星体禁锢 CD 18~12/蓝 150、神智之蚀蓝 200~400/CD 140~120/射程 700；④ 原始兽粉碎 2.3 秒 4 段，任意一段 0.2 秒眩晕即可断 8 秒死亡守卫；⑤ 暗影恶魔幻象额外 +20~65 基础攻击、暗影毒 5 层 16 倍；⑥ 石鳞剑士滚球 80% 额外魔抗与基础 25% 乘算约 85%，烈焰焚身仍约 27 DPS；⑦ 干扰者风暴/力场/瞥视蓝耗 CD，雷击 4 段每 2 秒；⑧ 凤凰超新星 6/8/10 点耐久、Overpower 3~6 次/Enrage 4~5 秒；⑨ 亚巴顿盾 210/借魂 4~6 秒，光击阵 0.5 秒延迟/250 半径；⑩ 冰爆 12~14% 碎裂/冰涡 14~20% 加深/幽魂护罩 3~4.5 秒。"
     },
     {
       "file": "scripts/fetch_data.py",
