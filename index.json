@@ -53,7 +53,7 @@
       "title": "克制与搭配",
       "count": 271,
       "status": "stable",
-      "note": "第一百零八轮 quality-audit：按 reason 长度取 561~568 字 10 条改写（tidehunter→meepo、tusk→ancient-apparition、templar-assassin→invoker、razor→ursa、storm-spirit→drow-ranger、silencer+faceless-void、ursa←drow-ranger、riki←slardar、faceless-void→dragon-knight、windranger←zeus），改写后 625~649；全库最短 561→569、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变。重点补强：潮汐/米波共享死亡与海妖外壳、海民雪球+海象拳对冰魂、圣堂折光多段剥层、雷泽静电连接与风暴之眼、风暴切入对卓尔 300 码、沉默+虚空双控、熊战士被卓尔风筝、斯拉达真视克力丸、虚空结界对龙骑、宙斯魔法对风步但统计强反向。"
+      "note": "第一百零八轮 quality-audit：按 reason 长度取 561~568 字 10 条改写（tidehunter→meepo、tusk→ancient-apparition、templar-assassin→invoker、razor→ursa、storm-spirit→drow-ranger、silencer+faceless-void、ursa←drow-ranger、riki←slardar、faceless-void→dragon-knight、windranger←zeus），改写后 625~646；全库最短 561→569、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变。重点补强：潮汐/米波共享死亡与海妖外壳、海民雪球+海象拳对冰魂、圣堂折光多段剥层、雷泽静电连接与风暴之眼、风暴切入对卓尔 300 码、沉默+虚空双控、熊战士被卓尔风筝、斯拉达真视克力丸、虚空结界对龙骑、宙斯魔法对风步但统计强反向。"
     },
     {
       "file": "scripts/fetch_data.py",
