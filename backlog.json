@@ -1,7 +1,7 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-01 07:30",
+    "updated_at": "2026-12-01 08:22",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。"
   },
   "queue": [
@@ -1325,10 +1325,28 @@
       "status": "done",
       "desc": "queue 已全部 done；继续按 reason 长度取 529~533 字 10 条，逐条对照 ability_base、talents、7.42 文本与 matchup_stats 复核机制、补足数值与反制窗口；保留原 pair/relation/basis，只改 reason。",
       "note": "按 reason 长度取 529~533 字 10 条改写（storm-spirit→tinker、void-spirit←silencer、axe←meepo、ogre-magi+juggernaut、slark←bloodseeker、winter-wyvern→huskar、marci→sniper、witch-doctor→phantom-lancer、puck→lycan、axe→phantom-assassin），改写后 620~646；全库最短 529→533、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变。重点修正：① 修补匠 Warp Flare 为魔晶技能、Deploy Turrets 归神杖，旧文写反；Warp Flare 传送距离按施法距离 60%、越近推得越远，炮台 0.5 秒落地/击退 100/4.5 秒。② 米波 7.42 起装备属性惩罚 2/3/4/5 只分别 50%/60%/70%/80%（每只约保留 50%/40%/30%/20%），旧文 50%/33%/25%/20% 已过时；补 Poof/地缚/淘汰之刃 CD 蓝耗。③ 极寒之拥只能给友军、不能对敌方哈斯卡施放，旧文方向错误；补狂血低血 +320 攻速/70% 力量回血/30% 魔抗与寒冬诅咒 2+1.5/英雄+0.5/小兵、上限 6 秒、穿 BKB。④ PA Coup de Grace 是 17% 获得 Deadly Focus、下一击必暴 200/325/450%，Stifling Dagger 34%，不是 17% 直接暴击。⑤ 另补虚无/斯拉克/玛西/巫医/帕克/狼人机制数值。"
+    },
+    {
+      "id": "quality-audit-global-shortest-84",
+      "title": "质量审查：第一百零一轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 已全部 done；继续按 reason 长度取 533~536 字 10 条，逐条对照 ability_base、talents、7.42 文本与 matchup_stats 复核机制、补足数值与反制窗口；保留原 pair/relation/basis，只改 reason。",
+      "note": "按 reason 长度取 533~536 字 10 条改写（ringmaster←silencer、silencer→batrider、outworld-destroyer→dragon-knight、primal-beast→witch-doctor、shadow-demon→weaver、pangolier→jakiro、dragon-knight←disruptor、phoenix←ursa、abaddon→lina、ancient-apparition→necrophos），改写后 620~646；全库最短 533→536、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变。重点修正/补强：① 百戏驯兽术满蓄 480/1.2 秒恐惧、盒内不能施法、轮盘已放出不受沉默；② 蝙蝠枷锁蓝耗/CD 与落油只造成 7/14/21/28，火焰飞行蓝 100/CD 48~30；③ OD 星体禁锢 CD 18~12/蓝 150、神智之蚀蓝 200~400/CD 140~120/射程 700；④ 原始兽粉碎 2.3 秒 4 段，任意一段 0.2 秒眩晕即可断 8 秒死亡守卫；⑤ 暗影恶魔幻象额外 +20~65 基础攻击、暗影毒 5 层 16 倍；⑥ 石鳞剑士滚球 80% 额外魔抗与基础 25% 乘算约 85%，烈焰焚身仍约 27 DPS；⑦ 干扰者风暴/力场/瞥视蓝耗 CD，雷击 4 段每 2 秒；⑧ 凤凰超新星 6/8/10 点耐久、Overpower 3~6 次/Enrage 4~5 秒；⑨ 亚巴顿盾 210/借魂 4~6 秒，光击阵 0.5 秒延迟/250 半径；⑩ 冰爆 12~14% 碎裂/冰涡 14~20% 加深/幽魂护罩 3~4.5 秒。"
     }
   ],
   "completed": [],
   "run_log": [
+    {
+      "time": "2026-12-01 08:22",
+      "task": "quality-audit 第一百零一轮：533~536 字 10 条对位理由改写（0.7.29）",
+      "added": 0,
+      "note": "按 reason 长度取 533~536 字 10 条改写（ringmaster←silencer、silencer→batrider、outworld-destroyer→dragon-knight、primal-beast→witch-doctor、shadow-demon→weaver、pangolier→jakiro、dragon-knight←disruptor、phoenix←ursa、abaddon→lina、ancient-apparition→necrophos），改写后 620~646；全库最短 533→536、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变。重点修正/补强：① 百戏驯兽术满蓄 480/1.2 秒恐惧、盒内不能施法、轮盘已放出不受沉默；② 蝙蝠枷锁蓝耗/CD 与落油只造成 7/14/21/28，火焰飞行蓝 100/CD 48~30；③ OD 星体禁锢 CD 18~12/蓝 150、神智之蚀蓝 200~400/CD 140~120/射程 700；④ 原始兽粉碎 2.3 秒 4 段，任意一段 0.2 秒眩晕即可断 8 秒死亡守卫；⑤ 暗影恶魔幻象额外 +20~65 基础攻击、暗影毒 5 层 16 倍；⑥ 石鳞剑士滚球 80% 额外魔抗与基础 25% 乘算约 85%，烈焰焚身仍约 27 DPS；⑦ 干扰者风暴/力场/瞥视蓝耗 CD，雷击 4 段每 2 秒；⑧ 凤凰超新星 6/8/10 点耐久、Overpower 3~6 次/Enrage 4~5 秒；⑨ 亚巴顿盾 210/借魂 4~6 秒，光击阵 0.5 秒延迟/250 半径；⑩ 冰爆 12~14% 碎裂/冰涡 14~20% 加深/幽魂护罩 3~4.5 秒。",
+      "result": "GitHub 内容提交 c716dd3（0.7.29）；线上核验 index 0.7.29 / 08:22 / matchups 271 / min 536 / max 650，10 条 620~646；README 0.7.29；quality_report 0 error / 0 warning / 1 info（disruptor↔faceless-void 双向成对）。",
+      "next": "下一轮从 536 的 spirit-breaker→crystal-maiden、lone-druid←batrider、phoenix→razor、drow-ranger→batrider、shadow-shaman→natures-prophet，以及 537 的 faceless-void+lich、clockwerk→sniper、earthshaker→naga-siren、silencer→enigma、omniknight→sven 继续。"
+    },
     {
       "time": "2026-12-01 07:30",
       "task": "quality-audit 第一百轮：529~533 字 10 条对位理由改写（0.7.28）",
