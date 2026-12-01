@@ -1,7 +1,7 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-01 21:21",
+    "updated_at": "2026-12-01 22:23",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。"
   },
   "queue": [
@@ -1465,6 +1465,16 @@
       "status": "done",
       "desc": "queue 全部 done；继续按 reason 长度取 595~598 字 10 条，逐条对照 ability_base、talents、7.42 文本与 matchup_stats 复核机制、补足数值与反制窗口；保留原 pair/relation/basis，只改 reason。",
       "note": "按 reason 长度取 595~598 字 10 条改写（shadow-fiend←night-stalker、treant-protector→riki、invoker→ursa、tinker→crystal-maiden、dark-willow→phantom-assassin、ember-spirit←doom、monkey-king←timbersaw、sand-king→meepo、anti-mage←slardar、arc-warden←natures-prophet），改写后 644~650；全库最短 595→598、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变，未新增对位。重点：明确荆棘迷宫根只禁位移、不禁普攻；补足邪影芳灵 20 级迷宫 CD、PA 3 秒攻速窗口；熊战士 20 级 +300 地震半径、25 级双充能；修补匠炮台 200 溅射、冰女 25 级冰封 +1 秒；天穹/先知 20 级 +2 树人后 7 棵、诅咒 108 DPS/45%；斯拉达 25 级雾霭不可驱散；沙王 20 级 26 段理论 10400、米波 25 级 +400 血；夜魔 25 级 -35 秒黑暗飞升、树精 25 级活体护甲 450 半径、伐木机 25 级链距、末日 CD 140/130/120。统计 n75/4/143/18/22/157/40/4/18/6 均保留 caveat。"
+    },
+    {
+      "id": "quality-audit-global-shortest-98",
+      "title": "质量审查：第一百一十五轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 全部 done；继续按 reason 长度取 598~604 字 10 条，逐条对照 ability_base、talents、7.42 文本与 matchup_stats 复核机制、补足数值与反制窗口；保留原 pair/relation/basis，只改 reason。",
+      "note": "按 reason 长度取 598~604 字 10 条改写（bristleback←zeus、pudge←wraith-king、sven←outworld-destroyer、sniper←warlock、lich←spirit-breaker、chaos-knight←underlord、alchemist→dragon-knight、queen-of-pain→timbersaw、axe←viper、huskar←ancient-apparition），改写后 644~648；全库最短 598→604（razor←lina、timbersaw←silencer、warlock→meepo 仍 604）、最长 650；271 条/270 个唯一无序 pair，relation/basis 不变，未新增对位。重点修正/补强：① 斧王反击螺旋按每 7/6/5/4 次攻击触发，0.3 秒内置 CD，旧文「给 4/5/6/7 次触发」口径不清；② 痛苦女王→伐木机旧文「活性护甲只能抵掉很小一部分」改为「护甲对纯粹完全无效、只有回血能部分回补」，并修正「尖叫可在安全距离补伤害」为 600 半径需贴近；③ 狙击手←术士补地狱火 0.8 秒眩晕可断 Take Aim；④ 钢背←宙斯补钢背 25 级 -30 阈值与宙斯 20/25 级雷击；⑤ 帕吉←冥魂大帝补 25 级重生 Wraithfire Blast；⑥ 斯温←OD 反向补 OD 0 甲软身板；⑦ 巫妖←裂魂人补 20 级 Bulldoze 375 全伤害屏障；⑧ 混沌←孽主补 25 级 -125% 幻象承伤（350%→225%）；⑨ 炼金→龙骑补 25 级龙血 +12 甲/回血，解释固定减甲收益随护甲成长稀释。统计 n48/71/36/94/107/14/32/104/89/30 均保留 caveat。"
     }
   ],
   "completed": [],
@@ -2821,6 +2831,13 @@
       "result": "matchups 10 条 reason 595~598→644~650 字；全库最短 595→598、最长 650；271 条/270 唯一无序 pair，relation/basis 分布不变；index 0.7.42；backlog 154→155 项全 done，run_log 182→183 条",
       "corrections": "明确荆棘迷宫根只禁位移、不禁普攻，补足邪影芳灵 20 级迷宫 CD 与 PA 3 秒攻速窗口；熊战士 20/25 级地震范围与双充能；修补匠炮台 200 溅射、冰女 25 级冰封 +1 秒；天穹/先知 7 树人后诅咒 108 DPS/45%；斯拉达 25 级雾霭不可驱散；沙王 20 级 26 段/米波 25 级 +400 血；夜魔/树精/伐木机/末日 CD 与天赋。",
       "next": "queue 全 done，继续 quality-audit：下一批取 598~603 字最短 reason（pudge←wraith-king、bristleback←zeus、sven←outworld-destroyer、sniper←warlock 等）逐条复核；7.42a 机制数值回填后再做全库一致性复审"
+    },
+    {
+      "time": "2026-12-01 22:23",
+      "task": "质量审查：全库最短对位理由（第一百一十五轮）",
+      "result": "matchups 10 条 reason 598~604→644~648 字；全库最短 598→604、最长 650；271 条/270 唯一无序 pair，relation/basis 分布不变；index 0.7.43；backlog 155→156 项全 done，run_log 183→184 条",
+      "corrections": "斧王反击螺旋按每 7/6/5/4 次攻击触发、0.3 秒内置 CD；QoP→伐木机纯粹伤害对护甲完全无效，只有活性护甲回血部分回补，尖叫 600 半径需贴近；狙击手←术士地狱火 0.8 秒眩晕断 Take Aim；钢背 25 级阈值/宙斯 20/25 级；WK 25 级重生 Wraithfire；OD 0 甲软身板；裂魂人 20 级 Bulldoze 375 屏障；混沌 25 级幻象承伤 225%；炼金→龙骑 25 级龙血护甲成长。",
+      "next": "queue 全 done，继续 quality-audit：下一批取 604~606 字最短 reason（razor←lina、timbersaw←silencer、warlock→meepo、doom+pudge、phantom-assassin→drow-ranger、mirana+juggernaut、winter-wyvern→meepo 等）逐条复核；7.42a 机制数值回填后再做全库一致性复审"
     }
   ]
 }
