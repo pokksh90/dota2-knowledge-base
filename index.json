@@ -1,7 +1,7 @@
 {
   "meta": {
     "name": "Dota2 专业知识库（三层可回溯）",
-    "version": "0.7.33",
+    "version": "0.7.34",
     "status": "rules-inference-applied",
     "description": "供 LLM 应用消费的刀塔领域知识库，采用「规则(公理)→推理(定理)→应用(结论)」三层架构，结论可回溯、可自证；只含公开通用知识。",
     "last_updated": "2026-12-01",
@@ -12,7 +12,7 @@
       "layer3": "heroes/items/matchups/tactics/patch_stats —— 应用/结论：具体英雄/装备/克制/战术/当前版本公开胜率，应能回溯到上两层依据"
     },
     "quality": "data/quality_report.json（由 scripts/quality_audit.py 生成，0 error / 0 warning / 1 info）",
-    "updated_at": "2026-12-01 12:28",
+    "updated_at": "2026-12-01 13:19",
     "version_scope": {
       "mechanism": "7.42",
       "stats": "7.42a（最近 7 天滚动，7.42/7.42a 混合）",
@@ -53,7 +53,7 @@
       "title": "克制与搭配",
       "count": 271,
       "status": "stable",
-      "note": "第一百零五轮 quality-audit：按 reason 长度取 545~550 字 10 条改写（largo←ancient-apparition、spirit-breaker→shadow-fiend、visage←gyrocopter、earthshaker→broodmother、medusa+crystal-maiden、disruptor→ember-spirit、doom→ursa、enigma→bristleback、nyx-assassin→skywrath-mage、leshrac→naga-siren），改写后 621~648；全库最短 545→551、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变。重点：朗戈治疗需踩拍/冰爆禁疗；裂魂人冲刺+二段重击；维萨吉斗篷≥40 才剥层；育母蛛网自由移动使沟壑挡不住本体；美杜莎魔法盾 2 伤害/蓝+CM 近距光环；干扰者静电场 20 段/火焰壁垒屏障池；末日 Enrage 只被死亡驱散、25 级 Mute 才锁道具；谜团 Pipe 不压黑洞纯粹；司夜外壳同源只挡一次；拉席克镜像基础驱散/海妖歌中诱捕。统计 n84/265/6/18/34/237/66/34/60/22 均保留 caveat。"
+      "note": "第一百零六轮 quality-audit：按 reason 长度取 551~556 字 10 条改写（sniper→ursa、techies→bounty-hunter、anti-mage→storm-spirit、bane+lina、tidehunter←silencer、batrider→crystal-maiden、death-prophet→storm-spirit、outworld-destroyer→terrorblade、dawnbreaker←faceless-void、lion←phantom-assassin），改写后 621~645；全库最短 551→556、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变。重点：狙击手补 Fury Swipes/Overpower；工兵警示牌 10 秒雷区；敌法压蓝节奏；祸乱 Brain Sap；潮汐奥术诅咒暂停；蝙蝠黏油减速口径；DP 沉默 CD11 vs BKB 9/8/7；黑鸟奥术天球内耗；破晓大招 CD 短于结界；莱恩 Blur 不能断瞬发控。统计 n98/27/74/39/98/29/45/21/80/49 均保留 caveat。"
     },
     {
       "file": "scripts/fetch_data.py",
