@@ -1,7 +1,7 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-01 20:30",
+    "updated_at": "2026-12-01 21:21",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。"
   },
   "queue": [
@@ -1455,6 +1455,16 @@
       "status": "done",
       "desc": "queue 全部 done；继续按 reason 长度取 590~595 字 10 条，逐条对照 ability_base、talents、7.42 文本与 matchup_stats 复核机制、补足数值与反制窗口；保留原 pair/relation/basis，只改 reason。",
       "note": "按 reason 长度取 590~595 字 10 条改写（viper→huskar、crystal-maiden←slark、timbersaw→phantom-assassin、pudge→sniper、elder-titan→terrorblade、beastmaster←batrider、dark-willow+enigma、broodmother←leshrac、ogre-magi+troll-warlord、bane→medusa），改写后 644~649；全库最短 590→595、最长仍 650；271 条/270 个唯一无序 pair，relation counter 143/countered_by 92/synergy 36、basis control 73/mobility 43/aoe 42/physical 29/sustain 27/damage-type 24/vision 18/resource 15 均不变，未新增对位。重点修正/补强：① 祸乱魔爪 Stone Gaze 穿 BKB、1200 半径，正面引导累计看 2 秒会被 2/2.2/2.4 秒石化打断；Cold Blooded 不穿 BKB；15 级 +5% 抽蓝、25 级 +3 秒后 8.75 秒可抽干 1000 蓝。② 邪影芳灵召唤物是「幻灵」不是幻象；午夜凋零穿 BKB 但受 BKB 60% 额外魔抗削减，黑洞纯粹不吃魔抗；谜团 10 级 +40 黑洞 DPS、20 级 +200 凋零半径。③ 伐木机死亡旋风削 13% 主属性 7~13 秒、飞轮按每缺失 5% 生命叠 5% 减速；BKB 挡不穿 BKB 的纯粹技能。④ 巨魔近战 BAT 1.4、近战被动 20% 缠绕 0.8~2 秒并禁位移；食人魔晶石火焰护盾挡 3 次英雄攻击 85% 并反 160。⑤ 育母恶魔敕令基础每次只打一个单位，蜘蛛群多时被分摊，清群主力是脉冲/闪电；25 级 Hunger 期间 BAT -0.15。⑥ 蝙蝠黏油让豪猪/战鹰/雷兽都成叠层源，豪猪 300~750 血、战鹰 200~625 血可被火飞/破片成片清；20/25 级普攻/破片额外叠油。⑦ ET 裂地一半魔法，游魂贴 TB 时自然秩序魔抗削减放大魔法半段；统计要看自身基线。⑧ 肉钩被第一个单位挡住。⑨ 冰女利用 Dark Pact 1.5 秒延迟，Pounce 命中叠 1/2/3/4 层 Essence Shift。⑩ 蝮蛇 25 级大招 CD/蓝耗减半、哈斯卡 20 级 Life Break -5 秒。统计 n52/31/21/116/7/118/47/18/54/18 均保留 caveat。"
+    },
+    {
+      "id": "quality-audit-global-shortest-97",
+      "title": "质量审查：第一百一十四轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 全部 done；继续按 reason 长度取 595~598 字 10 条，逐条对照 ability_base、talents、7.42 文本与 matchup_stats 复核机制、补足数值与反制窗口；保留原 pair/relation/basis，只改 reason。",
+      "note": "按 reason 长度取 595~598 字 10 条改写（shadow-fiend←night-stalker、treant-protector→riki、invoker→ursa、tinker→crystal-maiden、dark-willow→phantom-assassin、ember-spirit←doom、monkey-king←timbersaw、sand-king→meepo、anti-mage←slardar、arc-warden←natures-prophet），改写后 644~650；全库最短 595→598、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变，未新增对位。重点：明确荆棘迷宫根只禁位移、不禁普攻；补足邪影芳灵 20 级迷宫 CD、PA 3 秒攻速窗口；熊战士 20 级 +300 地震半径、25 级双充能；修补匠炮台 200 溅射、冰女 25 级冰封 +1 秒；天穹/先知 20 级 +2 树人后 7 棵、诅咒 108 DPS/45%；斯拉达 25 级雾霭不可驱散；沙王 20 级 26 段理论 10400、米波 25 级 +400 血；夜魔 25 级 -35 秒黑暗飞升、树精 25 级活体护甲 450 半径、伐木机 25 级链距、末日 CD 140/130/120。统计 n75/4/143/18/22/157/40/4/18/6 均保留 caveat。"
     }
   ],
   "completed": [],
@@ -2804,6 +2814,13 @@
       "result": "matchups 10 条 reason 590~595→644~649 字；全库最短 590→595、最长 650；271 条/270 唯一无序 pair，relation/basis 分布不变；index 0.7.41；backlog 153→154 项全 done，run_log 181→182 条",
       "corrections": "祸乱魔爪 Stone Gaze 穿 BKB，正面引导 2 秒会被石化打断，BKB 只挡不穿 BKB 的 Cold Blooded；邪影芳灵召唤物是幻灵不是幻象，午夜凋零穿 BKB 但受 60% 额外魔抗削减；伐木机死亡旋风削 13% 主属性、飞轮按缺失生命叠减速；巨魔近战 BAT 1.4、近战被动 20% 缠绕，食人魔晶石火焰护盾挡 3 次英雄攻击 85% 并反 160；育母恶魔敕令对群被分摊、25 级 Hunger BAT -0.15；蝙蝠豪猪/战鹰血量与 20/25 级叠油；ET 裂地半魔法与游魂魔抗削减协同；肉钩被第一个单位挡住；冰女利用 Dark Pact 1.5 秒延迟",
       "next": "queue 全 done，继续 quality-audit：下一批取 595~598 字最短 reason（treant-protector→riki、shadow-fiend←night-stalker、tinker→crystal-maiden、invoker→ursa 等）逐条复核；7.42a 机制数值回填后再做全库一致性复审"
+    },
+    {
+      "time": "2026-12-01 21:21",
+      "task": "质量审查：全库最短对位理由（第一百一十四轮）",
+      "result": "matchups 10 条 reason 595~598→644~650 字；全库最短 595→598、最长 650；271 条/270 唯一无序 pair，relation/basis 分布不变；index 0.7.42；backlog 154→155 项全 done，run_log 182→183 条",
+      "corrections": "明确荆棘迷宫根只禁位移、不禁普攻，补足邪影芳灵 20 级迷宫 CD 与 PA 3 秒攻速窗口；熊战士 20/25 级地震范围与双充能；修补匠炮台 200 溅射、冰女 25 级冰封 +1 秒；天穹/先知 7 树人后诅咒 108 DPS/45%；斯拉达 25 级雾霭不可驱散；沙王 20 级 26 段/米波 25 级 +400 血；夜魔/树精/伐木机/末日 CD 与天赋。",
+      "next": "queue 全 done，继续 quality-audit：下一批取 598~603 字最短 reason（pudge←wraith-king、bristleback←zeus、sven←outworld-destroyer、sniper←warlock 等）逐条复核；7.42a 机制数值回填后再做全库一致性复审"
     }
   ]
 }
