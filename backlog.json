@@ -1,7 +1,7 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-01 14:24",
+    "updated_at": "2026-12-01 15:28",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。"
   },
   "queue": [
@@ -1395,10 +1395,28 @@
       "status": "done",
       "desc": "queue 已全部 done；继续按 reason 长度取 556~561 字 10 条，逐条对照 ability_base、talents、7.42 文本与 matchup_stats 复核机制、补足数值与反制窗口；保留原 pair/relation/basis，只改 reason。",
       "note": "按 reason 长度取 556~561 字 10 条改写（phantom-assassin+magnus、tiny+enigma、dazzle←bounty-hunter、tidehunter→luna、alchemist←ancient-apparition、earthshaker→phantom-lancer、mars→drow-ranger、beastmaster→broodmother、earth-spirit→sniper、silencer←slark），改写后 624~644；全库最短 556→561、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变。重点修正：① PA 的 BKB 只挡魔法不挡普攻，暴击落空来自虚无/闪避/致盲；② 小小 7.38 雪崩不再因投掷翻倍，仍是 5 段总额 90~360；③ 薄葬新增按已损生命每 10% 的 3%/5%/7%/9% 治疗加成，虚无投影期间到期补 225/300/375；④ 月刃弹射逐次递减 50%/45%/40%/35%，每次都被海妖外壳固定格挡 15~75；⑤ 炼金腐蚀武器每层 -2.5%~4% 移速/基础攻击、最多 16 层；⑥ 沟壑石墙可被 Doppelganger 换位；⑦ 马尔斯举盾时自己 -18% 移速且不能攻击；⑧ 兽王野性之斧同一目标最多 2 层、蜘蛛数量不叠层，Incaps 还给被咬目标 30%~60% 落空；⑨ 狙击手 Take Aim 总射程 785~1010，但主动 -65% 移速/扇形视野 3 秒；⑩ 斯拉克暗影之舞云可见、突袭直接施加 1~4 层 Essence Shift。统计 n11/52/27/162/19/17/53/15/36/30 均保留 caveat。"
+    },
+    {
+      "id": "quality-audit-global-shortest-91",
+      "title": "质量审查：第一百零八轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 已全部 done；继续按 reason 长度取 561~568 字 10 条，逐条对照 ability_base、talents、7.42 文本与 matchup_stats 复核机制、补足数值与反制窗口；保留原 pair/relation/basis，只改 reason。",
+      "note": "按 reason 长度取 561~568 字 10 条改写（tidehunter→meepo、tusk→ancient-apparition、templar-assassin→invoker、razor→ursa、storm-spirit→drow-ranger、silencer+faceless-void、ursa←drow-ranger、riki←slardar、faceless-void→dragon-knight、windranger←zeus），改写后 625~646；全库最短 561→569、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变。重点补强/修正：① 潮汐毁灭 1250 半径/2~2.4 秒、米波任一分身死亡全灭，海妖外壳主动只翻倍物理格挡但 -40% 移速；② 海民雪球 325/575~650/0.6~1.2 秒、海象神拳穿 BKB，冰魂寒霜之足 725~800 阈值与冰爆 10~12 秒禁疗；③ 圣堂折光 17 秒>CD14 秒可刷新，卡尔用熔炉精灵/冰封/陨石/冰墙多段剥层；④ 雷泽静电连接满级最多偷 240 攻击、怒意/Maul 不被抽走，风暴之眼每 0.7/0.6/0.5 秒；⑤ 风暴球状闪电 25+7.5%+10+0.65%/100、卓尔多重射击附带冰霜箭；⑥ 全球沉默只封技能、时间结界冻结行动，沉默比结局长 0.75~1.25 秒，圈外微光/卫士胫甲仍可救；⑦ 熊战士被卓尔 625 射程/狂风/多重风筝，Enrage 只能解一次减速；⑧ 斯拉达腐蚀之雾 18 秒/5 秒 CD 无缝真视，Bash 可断 Tricks 引导；⑨ 虚空结界 500/3.75~4.75 穿 BKB，龙骑古龙 CD100 空窗；⑩ 风步只挡物理，宙斯魔法/真视照常命中，但 n87 统计强反向，降为伤害类型局部优势。统计 n14/82/122/55/70/52/44/17/38/87 均保留 caveat。"
     }
   ],
   "completed": [],
   "run_log": [
+    {
+      "time": "2026-12-01 15:28",
+      "task": "quality-audit 第一百零八轮：561~568 字 10 条对位理由改写（0.7.36）",
+      "added": 0,
+      "note": "按 reason 长度取 561~568 字 10 条改写（tidehunter→meepo、tusk→ancient-apparition、templar-assassin→invoker、razor→ursa、storm-spirit→drow-ranger、silencer+faceless-void、ursa←drow-ranger、riki←slardar、faceless-void→dragon-knight、windranger←zeus），改写后 625~646；全库最短 561→569、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变。重点补强/修正：① 潮汐毁灭 1250 半径/2~2.4 秒、米波任一分身死亡全灭，海妖外壳主动只翻倍物理格挡但 -40% 移速；② 海民雪球 325/575~650/0.6~1.2 秒、海象神拳穿 BKB，冰魂寒霜之足 725~800 阈值与冰爆 10~12 秒禁疗；③ 圣堂折光 17 秒>CD14 秒可刷新，卡尔用熔炉精灵/冰封/陨石/冰墙多段剥层；④ 雷泽静电连接满级最多偷 240 攻击、怒意/Maul 不被抽走，风暴之眼每 0.7/0.6/0.5 秒；⑤ 风暴球状闪电 25+7.5%+10+0.65%/100、卓尔多重射击附带冰霜箭；⑥ 全球沉默只封技能、时间结界冻结行动，沉默比结局长 0.75~1.25 秒，圈外微光/卫士胫甲仍可救；⑦ 熊战士被卓尔 625 射程/狂风/多重风筝，Enrage 只能解一次减速；⑧ 斯拉达腐蚀之雾 18 秒/5 秒 CD 无缝真视，Bash 可断 Tricks 引导；⑨ 虚空结界 500/3.75~4.75 穿 BKB，龙骑古龙 CD100 空窗；⑩ 风步只挡物理，宙斯魔法/真视照常命中，但 n87 统计强反向，降为伤害类型局部优势。统计 n14/82/122/55/70/52/44/17/38/87 均保留 caveat。",
+      "result": "GitHub 内容提交 e5c6782、摘要修正 495754c；线上核验 index 0.7.36 / 15:20 / matchups 271 / min 569 / max 650；10 条 625~646；README 0.7.36；quality_report 0 error / 0 warning / 1 info（disruptor↔faceless-void 双向成对）。",
+      "next": "下一轮从 569 的 chen←axe、hoodwink←treant-protector、leshrac→phantom-lancer、ursa→bristleback，570 的 ancient-apparition→oracle、enchantress→phantom-lancer、juggernaut←axe、queen-of-pain→dragon-knight，571 的 morphling←doom、ringmaster→clinkz 继续。"
+    },
     {
       "time": "2026-12-01 14:24",
       "task": "quality-audit 第一百零七轮：556~561 字 10 条对位理由改写（0.7.35）",
