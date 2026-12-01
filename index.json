@@ -1,7 +1,7 @@
 {
   "meta": {
     "name": "Dota2 专业知识库（三层可回溯）",
-    "version": "0.7.30",
+    "version": "0.7.31",
     "status": "rules-inference-applied",
     "description": "供 LLM 应用消费的刀塔领域知识库，采用「规则(公理)→推理(定理)→应用(结论)」三层架构，结论可回溯、可自证；只含公开通用知识。",
     "last_updated": "2026-12-01",
@@ -12,7 +12,7 @@
       "layer3": "heroes/items/matchups/tactics/patch_stats —— 应用/结论：具体英雄/装备/克制/战术/当前版本公开胜率，应能回溯到上两层依据"
     },
     "quality": "data/quality_report.json（由 scripts/quality_audit.py 生成，0 error / 0 warning / 1 info）",
-    "updated_at": "2026-12-01 09:22",
+    "updated_at": "2026-12-01 10:20",
     "version_scope": {
       "mechanism": "7.42",
       "stats": "7.42a（最近 7 天滚动，7.42/7.42a 混合）",
@@ -53,7 +53,7 @@
       "title": "克制与搭配",
       "count": 271,
       "status": "stable",
-      "note": "第一百零二轮 quality-audit：按 reason 长度取 536~537 字 10 条改写（spirit-breaker→crystal-maiden、lone-druid←batrider、phoenix→razor、drow-ranger→batrider、shadow-shaman→natures-prophet、faceless-void+lich、clockwerk→sniper、earthshaker→naga-siren、silencer→enigma、omniknight→sven），改写后 633~645；全库最短 536→537（juggernaut→phoenix）、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变。重点补强：① 裂魂人重击 17% 概率/按移速 24~36% 伤害/击退 143~162，Bulldoze 7 秒/40~70% 状态抗性；② 蝙蝠枷锁蓝 125~175、火焰飞行 CD 48~30/蓝 100、黏油每层 +6~24 伤害与落油 7~28；③ 凤凰静电连接 CD 44~20、风暴之眼 60~75~90、超新星 1.8~2.4 秒眩晕且小兵幻象只 25%；④ 卓尔狂风蓝 55、烈焰破击 CD 22~13/蓝 110；⑤ 萨满 Hex 蓝 120~180、枷锁合计 4.4~7.1 秒、蛇棒蓝 200~350~550、发芽与树人；⑥ 虚空+巫妖霜冻护甲 CD 30~15/每秒 18~60 伤害/弹射 550 略大于 500；⑦ 发条钩爪蓝、齿轮与电池组 CD、超频钩爪时长 +50%、榴霰弹；⑧ 撼地者回音击蓝、镜像 CD、海妖之歌蓝、缠绕蓝、余震；⑨ 沉默黑洞蓝、遗言与奥术诅咒 CD、午夜凋零 CD、憎恶三段；⑩ 全能 GA 蓝、Repel CD 与回血、斯温锤蓝、God's Strength CD 与减速抗性。"
+      "note": "第一百零三轮 quality-audit：按 reason 长度取 537~542 字 10 条改写（juggernaut→phoenix、legion-commander→tinker、leshrac+enigma、venomancer→ursa、muerta←storm-spirit、zeus→weaver、ursa→medusa、dawnbreaker→natures-prophet、bounty-hunter→clinkz、anti-mage→zeus），改写后 629~645；全库最短 537→542、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变。重点补强：① 主宰剑刃风暴 260 半径/85~175 DPS/CD 30~18、治疗守卫 CD60/蓝120、超新星耐久换算（小兵/幻象 24/32/40 次）；② 军团决斗蓝 80~120/胜出 +10~30 攻击、强攻 CD16~13/蓝90、激光 CD19~16/蓝95~125；③ 谜团黑洞蓝 300~500/CD180~160、拉席克裂地/闪电/脉冲蓝耗与 CD；④ 剧毒瘟疫 700 半径扩散 2 目标、瘟疫蓝 200~300/CD100~80、蛇咬与守卫蓝/CD；⑤ 风暴电涡 CD20~14/蓝60~90、残影 CD3.5、Dead Shot 与 The Calling CD/蓝；⑥ 宙斯雷击蓝 120~135、雷云蓝275、缩地 CD15~6/蓝65、时间倒流 CD70~40/蓝150-75-0；⑦ 熊战士 Earthshock 385 半径/16~40% 减速/CD15~9/蓝95、怒意重置 8~20；⑧ 破晓天光蓝 150~250、发芽/传送蓝、星破 CD17~11/蓝110/1.1 秒三段；⑨ 赏金手里剑蓝75~105、Jinada CD9~3、骨隐步 CD24~18/蓝80~130、扫射 CD24~15/蓝55~70；⑩ 敌法 Mana Void 蓝100~150~200、Counterspell CD15~3、Blink CD10.5~6、宙斯雷击与大招蓝。"
     },
     {
       "file": "scripts/fetch_data.py",
