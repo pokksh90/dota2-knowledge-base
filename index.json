@@ -1,7 +1,7 @@
 {
   "meta": {
     "name": "Dota2 专业知识库（三层可回溯）",
-    "version": "0.7.48",
+    "version": "0.7.49",
     "status": "rules-inference-applied",
     "description": "供 LLM 应用消费的刀塔领域知识库，采用「规则(公理)→推理(定理)→应用(结论)」三层架构，结论可回溯、可自证；只含公开通用知识。",
     "last_updated": "2026-12-02",
@@ -12,7 +12,7 @@
       "layer3": "heroes/items/matchups/tactics/patch_stats —— 应用/结论：具体英雄/装备/克制/战术/当前版本公开胜率，应能回溯到上两层依据"
     },
     "quality": "data/quality_report.json（由 scripts/quality_audit.py 生成，0 error / 0 warning / 1 info）",
-    "updated_at": "2026-12-02 03:25",
+    "updated_at": "2026-12-02 04:25",
     "version_scope": {
       "mechanism": "7.42",
       "stats": "7.42a（最近 7 天滚动，7.42/7.42a 混合）",
@@ -53,7 +53,7 @@
       "title": "克制与搭配",
       "count": 271,
       "status": "stable",
-      "note": "第一百二十轮 quality-audit：按 reason 长度取 621 字 10 条（anti-mage→storm-spirit、earthshaker→broodmother、spirit-breaker→shadow-fiend、outworld-destroyer→terrorblade、leshrac→phantom-lancer、ancient-apparition→treant-protector、windranger←treant-protector、earth-spirit→rubick、naga-siren→anti-mage、dark-seer→phantom-lancer）改写为 644~650；全库最短 621→622、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变，未新增对位。 修正/补强：① 敌法压蓝与球状闪电启动/每百距离蓝耗，超载本身不耗蓝；② 回音击按单位数连锁、BKB 只压魔法伤害；③ 裂魂人冲刺+幽冥一击二段控制，Feast of Souls 的 8 秒攻速/移速窗口；④ OD 神智之蚀对幻象 0%，BKB 挡大招不挡奥术天球纯粹附伤；⑤ 拉席克脉冲+闪电清 PL 幻象，恶魔敕令单目标会被分摊；⑥ 活体护甲只挡玩家控制来源、小兵伤害不耗层数，冰爆禁疗+碎死阈值；⑦ 疯狂生长禁移动/闪烁/隐身/攻击但不封施法，风行者仍可放技能；⑧ 地磁之握沉默共享、磁化可被残岩刷新，巨石冲击只有残岩命中才减速；⑨ 娜迦缠绕禁移动/闪烁不禁施法，海妖之歌可提前取消；⑩ 黑暗贤者离子外壳按幻象承伤结算，真空聚团+复制之墙封路。"
+      "note": "第一百二十一轮 quality-audit：按 reason 长度取 622~625 字 10 条（bounty-hunter→riki、sven←phantom-assassin、tiny→meepo、silencer→tinker、sniper←tusk、doom→medusa、mars→sniper、tiny+enigma、undying→centaur-warrunner、templar-assassin→invoker）改写为 644~650；全库最短 622→625、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变，未新增对位。 修正/补强：① 赏金烟雾内普攻会 miss，但已挂上的追踪不会掉，仍是单体真视；② PA 恩赐解脱是 17% 获得 Deadly Focus、下一击必暴，闪避成功时普攻与顺劈都不产生；③ 米波 5 只满级山崩税前 1800、税后约 1350，任一分身死亡全灭；④ 遗言不穿 BKB，全球沉默穿 BKB 且会断再装填/基恩引导；⑤ 海民远程只有冰片，BKB 挡雪球但不挡神拳/海象踢；⑥ 末日纯粹且穿 BKB，美杜莎魔法盾把 16 秒 1056 伤害折合约 517 蓝；⑦ 玛尔斯竞技场挡双向弹道，主动护盾在 900 内改向 70% 友军弹道；⑧ 小小+谜团要先让谜团成为最近单位并预开 BKB，统计 n52 只测对手；⑨ 腐朽满级 4 秒 CD 可反复叠力量，半人马最大生命随力量同步下降；⑩ 折光按伤害实例整段吸收，阳炎冲击 495 也只剥一层。"
     },
     {
       "file": "scripts/fetch_data.py",

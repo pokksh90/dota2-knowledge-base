@@ -1,8 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-02 03:25",
-    "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。"
+    "updated_at": "2026-12-02 04:25",
+    "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。",
+    "next": "继续 quality-audit：下一批取 625~626 字最短 reason（leshrac→meepo、shadow-demon→weaver、oracle+huskar、silencer+faceless-void、ancient-apparition→necrophos、omniknight←ancient-apparition、terrorblade←lina、keeper-of-the-light→phantom-assassin 等）；7.42a 数值回填后做全库一致性复审"
   },
   "queue": [
     {
@@ -1525,6 +1526,16 @@
       "status": "done",
       "desc": "queue 全部 done；继续按 reason 长度取 621 字 10 条，逐条对照 ability_base、talents、7.42 文本与 matchup_stats 复核机制、补足数值与反制窗口；保留原 pair/relation/basis，只改 reason。",
       "note": "第一百二十轮 quality-audit：按 reason 长度取 621 字 10 条（anti-mage→storm-spirit、earthshaker→broodmother、spirit-breaker→shadow-fiend、outworld-destroyer→terrorblade、leshrac→phantom-lancer、ancient-apparition→treant-protector、windranger←treant-protector、earth-spirit→rubick、naga-siren→anti-mage、dark-seer→phantom-lancer）改写为 644~650；全库最短 621→622、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变，未新增对位。 修正/补强：① 敌法压蓝与球状闪电启动/每百距离蓝耗，超载本身不耗蓝；② 回音击按单位数连锁、BKB 只压魔法伤害；③ 裂魂人冲刺+幽冥一击二段控制，Feast of Souls 的 8 秒攻速/移速窗口；④ OD 神智之蚀对幻象 0%，BKB 挡大招不挡奥术天球纯粹附伤；⑤ 拉席克脉冲+闪电清 PL 幻象，恶魔敕令单目标会被分摊；⑥ 活体护甲只挡玩家控制来源、小兵伤害不耗层数，冰爆禁疗+碎死阈值；⑦ 疯狂生长禁移动/闪烁/隐身/攻击但不封施法，风行者仍可放技能；⑧ 地磁之握沉默共享、磁化可被残岩刷新，巨石冲击只有残岩命中才减速；⑨ 娜迦缠绕禁移动/闪烁不禁施法，海妖之歌可提前取消；⑩ 黑暗贤者离子外壳按幻象承伤结算，真空聚团+复制之墙封路。"
+    },
+    {
+      "id": "quality-audit-global-shortest-104",
+      "title": "质量审查：第一百二十一轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 全部 done；继续按 reason 长度取 622~625 字 10 条，逐条对照 ability_base、talents、7.42 文本与 matchup_stats 复核机制、补足数值与反制窗口；保留原 pair/relation/basis，只改 reason。",
+      "note": "第一百二十一轮 quality-audit：按 reason 长度取 622~625 字 10 条（bounty-hunter→riki、sven←phantom-assassin、tiny→meepo、silencer→tinker、sniper←tusk、doom→medusa、mars→sniper、tiny+enigma、undying→centaur-warrunner、templar-assassin→invoker）改写为 644~650；全库最短 622→625、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变，未新增对位。 修正/补强：① 赏金烟雾内普攻会 miss，但已挂上的追踪不会掉，仍是单体真视；② PA 恩赐解脱是 17% 获得 Deadly Focus、下一击必暴，闪避成功时普攻与顺劈都不产生；③ 米波 5 只满级山崩税前 1800、税后约 1350，任一分身死亡全灭；④ 遗言不穿 BKB，全球沉默穿 BKB 且会断再装填/基恩引导；⑤ 海民远程只有冰片，BKB 挡雪球但不挡神拳/海象踢；⑥ 末日纯粹且穿 BKB，美杜莎魔法盾把 16 秒 1056 伤害折合约 517 蓝；⑦ 玛尔斯竞技场挡双向弹道，主动护盾在 900 内改向 70% 友军弹道；⑧ 小小+谜团要先让谜团成为最近单位并预开 BKB，统计 n52 只测对手；⑨ 腐朽满级 4 秒 CD 可反复叠力量，半人马最大生命随力量同步下降；⑩ 折光按伤害实例整段吸收，阳炎冲击 495 也只剥一层。"
     }
   ],
   "completed": [],
@@ -2923,6 +2934,13 @@
       "result": "matchups 10 条 reason 621→644~650 字；全库最短 621→622、最长 650；271 条/270 唯一无序 pair，relation/basis 分布不变；index 0.7.48；backlog 160→161 项全 done，run_log 188→189 条",
       "corrections": "修正/补强敌法压蓝与球状闪电启动/每百距离蓝耗（超载不耗蓝）、回音击按单位数连锁与 BKB 只压魔法伤害、裂魂人冲刺+幽冥一击二段控制与 Feast of Souls 窗口、OD 神智之蚀对幻象 0% 且 BKB 不挡奥术天球、拉席克脉冲+闪电清 PL 幻象与恶魔敕令分摊、活体护甲只挡玩家控制来源且小兵伤害不耗层数、疯狂生长不封施法、地磁之握沉默共享与磁化残岩刷新、娜迦缠绕禁移动/闪烁不禁施法、黑暗贤者离子外壳按幻象承伤结算。",
       "next": "queue 全 done，继续 quality-audit：下一批取 622~624 字最短 reason（bounty-hunter→riki、sven←phantom-assassin、tiny→meepo、silencer→tinker、sniper←tusk、doom→medusa、mars→sniper、tiny+enigma、undying→centaur-warrunner 等）逐条复核；7.42a 机制数值回填后再做全库一致性复审"
+    },
+    {
+      "time": "2026-12-02 04:25",
+      "task": "质量审查：全库最短对位理由（第一百二十一轮）",
+      "result": "matchups 10 条 reason 622~625→644~650 字；全库最短 622→625、最长 650；271 条/270 唯一无序 pair，relation/basis 分布不变；index 0.7.49；backlog 161→162 项全 done，run_log 189→190 条",
+      "corrections": "修正/补强赏金烟雾内普攻 miss 但追踪不掉、PA 恩赐解脱为 Deadly Focus 下一击必暴且闪避成功不顺劈、米波 5 只山崩合计 1800/1350、遗言不穿 BKB 而全球沉默穿 BKB 且断引导、海民远程只有冰片且 BKB 挡雪球不挡神拳/海象踢、末日纯粹穿 BKB 与美杜莎魔法盾折蓝、玛尔斯竞技场双向挡弹道与护盾 900 内 70% 改向、小小+谜团预开 BKB 与统计只测对手、腐朽反复叠力量与半人马最大生命同步下降、折光按伤害实例整段吸收。",
+      "next": "继续 quality-audit：下一批取 625~626 字最短 reason（leshrac→meepo、shadow-demon→weaver、oracle+huskar、silencer+faceless-void、ancient-apparition→necrophos、omniknight←ancient-apparition、terrorblade←lina、keeper-of-the-light→phantom-assassin 等）；7.42a 数值回填后做全库一致性复审"
     }
   ],
   "next": "继续 quality-audit：下一批取 622~624 字最短 reason（bounty-hunter→riki、sven←phantom-assassin、tiny→meepo、silencer→tinker、sniper←tusk、doom→medusa、mars→sniper、tiny+enigma、undying→centaur-warrunner 等）；7.42a 数值回填后做全库一致性复审"
