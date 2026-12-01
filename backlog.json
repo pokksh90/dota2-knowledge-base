@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-02 06:25",
+    "updated_at": "2026-12-02 07:25",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。",
-    "next": "继续 quality-audit：下一批取 629~630 字最短 reason（ancient-apparition→oracle、tidehunter→meepo、elder-titan→dragon-knight、dawnbreaker←faceless-void、grimstroke+doom、warlock+queen-of-pain、pangolier→jakiro 等）；7.42a 数值回填后做全库一致性复审"
+    "next": "继续 quality-audit：下一批取 632~633 字最短 reason（pudge+faceless-void、clockwerk←silencer、grimstroke+lina、dragon-knight←disruptor、faceless-void+lich、disruptor→ember-spirit、ursa←viper 等）；7.42a 数值回填后做全库一致性复审"
   },
   "queue": [
     {
@@ -1556,6 +1556,16 @@
       "status": "done",
       "desc": "queue 全部 done；继续按 reason 长度取 627~629 字 10 条，逐条对照 ability_base、talents 与 matchup_stats 复核机制、补足数值与反制窗口；保留原 pair/relation/basis，只改 reason。",
       "note": "第一百二十三轮 quality-audit：按 reason 长度取 627~629 字 10 条（nyx-assassin→skywrath-mage、marci→sniper、disruptor→meepo、phantom-assassin+magnus、enigma→bristleback、dazzle←bounty-hunter、jakiro+tidehunter、leshrac+enigma、anti-mage←wraith-king、death-prophet→invoker）改写为 645~650；全库最短 627→629、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变，未新增对位。修正/补强：① 尖刺外壳只反同源一次，但不驱散上古封印的 28% 法术易伤；② Bodyguard 护盾靠玛西打英雄按伤害 30% 回补；③ 静态风暴前几跳伤害低，米波有短暂拉开窗口；④ 致命专注持续 6/8/10 秒，可先飞镖叠出；⑤ 先铺午夜凋零再黑洞，避免纯粹先削低当前生命；⑥ 薄葬期间追踪真视持续，戴泽不能靠绕树林脱节；⑦ 潮汐主动壳格挡翻倍但自降 40% 移速，追击别开；⑧ 黑洞 4 秒内脉冲耗蓝 80/160/240；⑨ 敌法条目把「冥火爆击」改为「冥火暴击」，骷髅 2/3/4 只标为带碎片口径，主动反制只挡指向法术；⑩ 死亡先知沉默不锁道具，吹风只能自救、挡不住第二发。统计 n60/28/30/11/34/27/271/9/25/41 均保留原样本与反向/小样本 caveat。 另将 slark→wraith-king 同一旧称「冥火爆击」一并改为「冥火暴击」，长度不变。"
+    },
+    {
+      "id": "quality-audit-global-shortest-107",
+      "title": "质量审查：第一百二十四轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 全部 done；继续按 reason 长度取 629~631 字 10 条，逐条对照 ability_base、talents 与 matchup_stats 复核机制、补足数值与反制窗口；保留原 pair/relation/basis，只改 reason。",
+      "note": "第一百二十四轮 quality-audit：按 reason 长度取 629~631 字 10 条（ancient-apparition→oracle、tidehunter→meepo、elder-titan→dragon-knight、dawnbreaker←faceless-void、grimstroke+doom、warlock+queen-of-pain、pangolier→jakiro、tidehunter←silencer、silencer←slark、storm-spirit→drow-ranger），只改 reason、保留 pair/relation/basis，改写为 646~650；全库最短 629→632、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变，未新增对位。补强：① 满级冰爆 CD 40 秒，不能一次掐死神谕；② 潮汐应留锚击接 Poof 落点；③ 地裂半魔法半物理，龙骑 25% 基础魔抗只作用魔法半段；④ 天界锤 CD 12~18 秒，虚空可趁空窗反打；⑤ 双目标末日禁疗压掉梅肯/卫士胫甲；⑥ 痛苦女王毒镖每跳触发致命连接；⑦ 窄地形滚球易撞墙；⑧ 海妖外壳能解遗言，两段沉默别叠放；⑨ 绿杖/微光可拖，推推对 400 拴绳无效；⑩ 卓尔引导多重射击时可被风暴切入。统计 n15/14/3/80/41/172/147/98/30/70 均保留原样本与反向/小样本 caveat。"
     }
   ],
   "completed": [],
@@ -2975,6 +2985,13 @@
       "result": "matchups 10 条 reason 627~629→645~650 字；全库最短 627→629、最长 650；271 条/270 唯一无序 pair，relation/basis 分布不变；index 0.7.51；backlog 163→164 项全 done，run_log 191→192 条",
       "corrections": "补强/修正：尖刺外壳不驱散上古封印 28% 法术易伤；Bodyguard 护盾按玛西打英雄伤害 30% 回补；静态风暴前几跳低伤给米波拉开窗口；致命专注 6/8/10 秒可先飞镖叠出；先铺午夜凋零再黑洞；薄葬期间追踪真视持续；潮汐主动壳格挡翻倍但自降 40% 移速；黑洞 4 秒内脉冲耗蓝 80/160/240；敌法「冥火爆击」改为「冥火暴击」、骷髅 2/3/4 只标带碎片口径、主动反制只挡指向法术；死亡先知吹风只自救、挡不住第二发沉默。 另修正 slark→wraith-king 同一旧称。",
       "next": "继续 quality-audit：下一批取 629~630 字最短 reason（ancient-apparition→oracle、tidehunter→meepo、elder-titan→dragon-knight、dawnbreaker←faceless-void、grimstroke+doom、warlock+queen-of-pain、pangolier→jakiro 等）；7.42a 数值回填后做全库一致性复审"
+    },
+    {
+      "time": "2026-12-02 07:25",
+      "task": "质量审查：全库最短对位理由（第一百二十四轮）",
+      "result": "matchups 10 条 reason 629~631→646~650 字；全库最短 629→632、最长 650；271 条/270 唯一无序 pair，relation/basis 分布不变；index 0.7.52；backlog 164→165 项全 done，run_log 192→193 条",
+      "corrections": "满级冰爆 CD 40 秒；潮汐锚击留给 Poof 落点；地裂半魔法半物理、龙骑基础魔抗只作用魔法半段；天界锤 CD 12~18 秒、虚空趁空窗反打；末日双目标禁疗压掉梅肯/卫士胫甲；痛苦女王毒镖每跳触发致命连接；窄地形滚球易撞墙；海妖外壳能解遗言、两段沉默别叠放；绿杖/微光可拖、推推对 400 拴绳无效；卓尔引导多重射击时可被风暴切入。统计 n15/14/3/80/41/172/147/98/30/70 保留 caveat。",
+      "next": "继续 quality-audit：下一批取 632~633 字最短 reason（pudge+faceless-void、clockwerk←silencer、grimstroke+lina、dragon-knight←disruptor、faceless-void+lich、disruptor→ember-spirit、ursa←viper 等）；7.42a 数值回填后做全库一致性复审"
     }
   ],
   "next": "继续 quality-audit：下一批取 622~624 字最短 reason（bounty-hunter→riki、sven←phantom-assassin、tiny→meepo、silencer→tinker、sniper←tusk、doom→medusa、mars→sniper、tiny+enigma、undying→centaur-warrunner 等）；7.42a 数值回填后做全库一致性复审"
