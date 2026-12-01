@@ -1,7 +1,7 @@
 {
   "meta": {
     "name": "Dota2 专业知识库（三层可回溯）",
-    "version": "0.7.32",
+    "version": "0.7.33",
     "status": "rules-inference-applied",
     "description": "供 LLM 应用消费的刀塔领域知识库，采用「规则(公理)→推理(定理)→应用(结论)」三层架构，结论可回溯、可自证；只含公开通用知识。",
     "last_updated": "2026-12-01",
@@ -12,7 +12,7 @@
       "layer3": "heroes/items/matchups/tactics/patch_stats —— 应用/结论：具体英雄/装备/克制/战术/当前版本公开胜率，应能回溯到上两层依据"
     },
     "quality": "data/quality_report.json（由 scripts/quality_audit.py 生成，0 error / 0 warning / 1 info）",
-    "updated_at": "2026-12-01 11:28",
+    "updated_at": "2026-12-01 12:28",
     "version_scope": {
       "mechanism": "7.42",
       "stats": "7.42a（最近 7 天滚动，7.42/7.42a 混合）",
@@ -53,7 +53,7 @@
       "title": "克制与搭配",
       "count": 271,
       "status": "stable",
-      "note": "第一百零四轮 quality-audit：按 reason 长度取 542~545 字 10 条改写（centaur-warrunner←lifestealer、death-prophet→invoker、templar-assassin←zeus、broodmother←lina、terrorblade←lina、axe→phantom-lancer、treant-protector→tusk、pangolier→lion、meepo←sven、doom→medusa），改写后 620~644；全库最短 542→545、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变。重点修正：① 噬魂鬼 Feast 仅物理伤害吃护甲，按目标最大生命 3.25% 的回血不受护甲影响；② 宙斯天堂之跃 700~1000 是电击范围、伤害 25/50/75/100，补灵能陷阱 5/8/11；③ 育母←莉娜 n9 方向反偏育母，降为条件软克制，补炽魂满级每层 +28 攻速/+2.5% 移速、7 层；④ 恐怖利刃←莉娜补 BKB 额外 60% 魔抗/总约 70%、恐怖波 1600/2 秒恐惧/250/CD85；⑤ 斧王→PL 补反击螺旋 0.3 秒内部 CD；⑥ 树精→图斯克补 Walrus Kick 1200/550、饮酒伙伴 +30% 移速/+7 甲；⑦ 石鳞剑士→莱恩补 Swashbuckle 575~800/4 段/155 宽、Lucky Shot 17%/-35~140 攻速/-2~8 甲；⑧ 米波←斯文补克隆复制全部物品共享冷却、神之力量 +110/150/190%、Dig 4 秒/回 50% 最大生命；⑨ 末日→美杜莎修正「末日期间可放神秘之蛇」错误，禁施法期间蛇/石化只能窗口外放；⑩ 统计 n157/41/84/9/46/35/176/125/6/68 均保留 caveat。"
+      "note": "第一百零五轮 quality-audit：按 reason 长度取 545~550 字 10 条改写（largo←ancient-apparition、spirit-breaker→shadow-fiend、visage←gyrocopter、earthshaker→broodmother、medusa+crystal-maiden、disruptor→ember-spirit、doom→ursa、enigma→bristleback、nyx-assassin→skywrath-mage、leshrac→naga-siren），改写后 621~648；全库最短 545→551、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变。重点：朗戈治疗需踩拍/冰爆禁疗；裂魂人冲刺+二段重击；维萨吉斗篷≥40 才剥层；育母蛛网自由移动使沟壑挡不住本体；美杜莎魔法盾 2 伤害/蓝+CM 近距光环；干扰者静电场 20 段/火焰壁垒屏障池；末日 Enrage 只被死亡驱散、25 级 Mute 才锁道具；谜团 Pipe 不压黑洞纯粹；司夜外壳同源只挡一次；拉席克镜像基础驱散/海妖歌中诱捕。统计 n84/265/6/18/34/237/66/34/60/22 均保留 caveat。"
     },
     {
       "file": "scripts/fetch_data.py",
