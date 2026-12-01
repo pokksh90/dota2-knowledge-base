@@ -1,7 +1,7 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-01 17:29",
+    "updated_at": "2026-12-01 18:30",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。"
   },
   "queue": [
@@ -1425,6 +1425,16 @@
       "status": "done",
       "desc": "queue 已全部 done；继续按 reason 长度取 572~577 字 10 条，逐条对照 ability_base、talents、7.42 文本与 matchup_stats 复核机制、补足数值与反制窗口；保留原 pair/relation/basis，只改 reason。",
       "note": "queue 150 项全 done，按 reason 长度取 572~577 字 10 条改写（ringmaster→clinkz、rubick+enigma、faceless-void→tinker、huskar→wraith-king、marci←phoenix、storm-spirit←silencer、oracle+huskar、disruptor←spirit-breaker、slark→drow-ranger、sand-king→phantom-lancer），改写后 626~650；全库最短 572→579、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变，未新增对位。重点修正：① 百戏轮盘不是 2.5~3 秒后爆炸，而是面向 0.5 秒牵引、首次牵引触发引爆、未触发 4 秒自动爆炸，2.5/2.75/3 秒是控制窗口；② 虚妄之诺会防死亡（淘汰之刃除外），旧文「延迟期内被打死仍然死」纠正，结束结算过量仍会死；③ 冥魂大帝 BKB 可挡沸血之矛/Wraithfire Blast 但不挡骷髅普攻，神杖 4.25 秒 Wraith 不是第二条命；④ 修补匠 Keen Conveyance/再装填引导在时间结界内读不出，Chrono 穿 BKB，激光 100% 致盲可被先开 BKB 挡；⑤ 裂魂人雷霆一击 4 段/100% 减速 1.75 秒，Bulldoze 状态抗性只缩时长，电磁排斥可推 400；⑥ 斯拉克盐水刀偷 4~16% 生命恢复/移速，突袭与盐水刀不穿 BKB，能量转移穿 BKB；⑦ 沙王地震 2 秒前摇、12/16/20 段，Stinger 按物理攻击结算且幻象 600% 承伤；⑧ 百戏聚光灯 3 束 275/45% miss/幻象 30%，骷髅弓手不是幻象；⑨ 谜团黑洞 420/4 秒、午夜凋零 5+4~10% 当前生命，隔空取物不穿 BKB；⑩ 玛西火精灵 4 只/200/4 秒/-35~140 攻速，超新星眩晕穿 BKB。统计 n59/55/19/12/99/79/14/151/24/18 均保留 caveat。"
+    },
+    {
+      "id": "quality-audit-global-shortest-94",
+      "title": "质量审查：第一百一十一轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 已全部 done；继续按 reason 长度取 579~584 字 10 条，逐条对照 ability_base、talents、7.42 文本与 matchup_stats 复核机制、补足数值与反制窗口；保留原 pair/relation/basis，只改 reason。",
+      "note": "按 reason 长度取 579~584 字 10 条改写（doom→invoker、witch-doctor→chen、clinkz→skywrath-mage、muerta→phantom-assassin、slark→shadow-shaman、jakiro→broodmother、undying←meepo、razor→sven、bounty-hunter←slardar、skywrath-mage←invoker），改写后 634~649；全库最短 579→585、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变，未新增对位。重点修正：① 末日 12/14/16 秒、22/44/66 DPS、基础驱散剥 Ghost Walk/Alacrity，冰墙只减速不是障碍物，25 级 Mute 才锁道具；② 麻痹药剂 3/4/5/6 跳、首目标计入最多 4/5/6/7 次命中、满级理论上限 5.6 秒，同一目标需隔一个单位；③ 克林克兹 600+200=800 射程压天怒 625，骷髅弓手是 2 格耐久召唤物不是幻象，天怒缺廉价 AOE；④ Muerta 开大自身虚无+物理免疫、普攻转魔法，PA Blur 开启瞬间 disjoint、0.8 秒只是渐隐，Spectral Slug 不穿 BKB；⑤ 斯拉克盐水刀分别偷 4~16% 生命回复/4~16 生命恢复/4~16 移速，Fowl Play 被动 BKB 不能阻止；⑥ 双头龙三招都不穿 BKB，Brood 的 BKB 不保护蜘蛛群；⑦ 墓碑 5/6/7/8 点耐久，五只米波一级一轮碎、二至四级两轮内碎；⑧ Sven 风暴之拳命中触发 Razor 风暴涌动；⑨ 腐蚀之雾与追踪都穿 BKB，斯拉达真视是单体；⑩ 天怒法伤屏障只吸魔法伤害，挡不住穿 BKB 的 Sun Strike。统计 n74/14/96/17/57/36/7/32/34/116 均保留 caveat。"
     }
   ],
   "completed": [],
@@ -2753,6 +2763,13 @@
       "result": "rules 50→55；19条规则改为带 values 的精确条款（肉山复活窗8-11/7-10/6-9/5-8、下限5min、Aegis 5min、掉落在2/3次追加；强化符6:00起每2min、赏金符每4min+40金每5min+6；野怪1:00首刷后每整分、堆叠-20%收益堆叠者得30%；补刀阈值小兵50%/英雄25%/塔10%、反补小兵对方仅50%经验；兵线0:00起每30s、旗手2:00攻城5:00、7:30升级×30；击杀=125+等级×8+连杀+首杀135、助攻1500半径公式、死亡损失净值/40、买活floor(200+净值/13)+480s冷却+25s惩罚；复活12-100s表；视野1800/800；攻速20-700与batt公式；移速100-550；塔防7s/3s；背门75%减伤+0.18s自愈；昼夜10min循环夜间野怪休眠）",
       "corrections": "纠正2处此前错误：①兵营被拆后不会重生（建筑永久丢失）②塔的伤害不随连击递增（递增的是泉水）",
       "next": "剩余：rules-deepen 55/60 补齐；matchups 127/140、items 39/60、tactics 1/4；quality-audit 做一次全库一致性校验"
+    },
+    {
+      "time": "2026-12-01 18:30",
+      "task": "质量审查：全库最短对位理由（第一百一十一轮）",
+      "result": "matchups 10 条 reason 579~584→634~649 字；全库最短 579→585、最长 650；271 条/270 唯一无序 pair，relation counter 143/countered_by 92/synergy 36、basis 分布不变；index 0.7.39；quality_report 0 error/0 warning/1 info；backlog 151→152 项全 done，run_log 180 条",
+      "corrections": "麻痹药剂按首目标计入口径写 4/5/6/7 次命中、满级理论上限 5.6 秒；末日冰墙不是障碍物、基础驱散只剥可驱散增益、25 级才 Mute；Muerta 开大自身虚无+物理免疫；PA Blur 开启瞬间可 disjoint；斯拉克盐水刀三类偷取独立；天怒屏障挡不住 Sun Strike；双头龙三招不穿 BKB 故不保护蜘蛛",
+      "next": "queue 全 done，继续 quality-audit：下一批取 585~588 字最短 reason（batrider→monkey-king、disruptor→storm-spirit、earthshaker→meepo 等）逐条复核；待 7.42a 机制数值回填后再做一次全库一致性复审"
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "meta": {
     "name": "Dota2 专业知识库（三层可回溯）",
-    "version": "0.7.38",
+    "version": "0.7.39",
     "status": "rules-inference-applied",
     "description": "供 LLM 应用消费的刀塔领域知识库，采用「规则(公理)→推理(定理)→应用(结论)」三层架构，结论可回溯、可自证；只含公开通用知识。",
     "last_updated": "2026-12-01",
@@ -12,7 +12,7 @@
       "layer3": "heroes/items/matchups/tactics/patch_stats —— 应用/结论：具体英雄/装备/克制/战术/当前版本公开胜率，应能回溯到上两层依据"
     },
     "quality": "data/quality_report.json（由 scripts/quality_audit.py 生成，0 error / 0 warning / 1 info）",
-    "updated_at": "2026-12-01 17:26",
+    "updated_at": "2026-12-01 18:30",
     "version_scope": {
       "mechanism": "7.42",
       "stats": "7.42a（最近 7 天滚动，7.42/7.42a 混合）",
@@ -53,7 +53,7 @@
       "title": "克制与搭配",
       "count": 271,
       "status": "stable",
-      "note": "第一百一十轮 quality-audit：按 reason 长度取 572~577 字 10 条改写（ringmaster→clinkz、rubick+enigma、faceless-void→tinker、huskar→wraith-king、marci←phoenix、storm-spirit←silencer、oracle+huskar、disruptor←spirit-breaker、slark→drow-ranger、sand-king→phantom-lancer），改写后 626~650；全库最短 572→579、最长 650；271 条/270 个唯一无序 pair，relation/basis 不变。重点修正：轮盘引爆计时与 2.5~3 秒控制窗口、虚妄之诺防死亡但结束过量会死、冥魂 BKB 不挡骷髅、修补匠引导与 Chrono、裂魂人雷霆一击/电磁排斥、斯拉克盐水刀、沙王地震 2 秒前摇、百戏聚光灯/骷髅弓手、谜团黑洞+午夜凋零、玛西火精灵与超新星穿 BKB。"
+      "note": "第一百一十一轮 quality-audit：按 reason 长度取 579~584 字 10 条改写（doom→invoker、witch-doctor→chen、clinkz→skywrath-mage、muerta→phantom-assassin、slark→shadow-shaman、jakiro→broodmother、undying←meepo、razor→sven、bounty-hunter←slardar、skywrath-mage←invoker），改写后 634~649；全库最短 579→585、最长 650；271 条/270 个唯一无序 pair，relation/basis 不变。重点修正：麻痹药剂弹跳口径与 5.6 秒上限、冰墙不是障碍物、天怒骷髅弓手不是幻象且缺 AOE、Muerta 开大虚无+物理免疫、PA Blur 开启瞬间 disjoint、斯拉克盐水刀三类偷取、双头龙三招不穿 BKB、墓碑耐久与米波齐射、雷泽风暴涌动触发、赏金/斯拉达 BKB 真视、天怒屏障挡不住 Sun Strike。"
     },
     {
       "file": "scripts/fetch_data.py",
