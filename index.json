@@ -1,10 +1,10 @@
 {
   "meta": {
     "name": "Dota2 专业知识库（三层可回溯）",
-    "version": "0.7.44",
+    "version": "0.7.45",
     "status": "rules-inference-applied",
     "description": "供 LLM 应用消费的刀塔领域知识库，采用「规则(公理)→推理(定理)→应用(结论)」三层架构，结论可回溯、可自证；只含公开通用知识。",
-    "last_updated": "2026-12-01",
+    "last_updated": "2026-12-02",
     "schema": "schema/knowledge-schema.json",
     "architecture": {
       "layer1": "rules.json —— 底层规则/公理：伤害公式、护甲魔抗、攻速、经济、经验、地图资源、先手博弈",
@@ -12,7 +12,7 @@
       "layer3": "heroes/items/matchups/tactics/patch_stats —— 应用/结论：具体英雄/装备/克制/战术/当前版本公开胜率，应能回溯到上两层依据"
     },
     "quality": "data/quality_report.json（由 scripts/quality_audit.py 生成，0 error / 0 warning / 1 info）",
-    "updated_at": "2026-12-01 23:35",
+    "updated_at": "2026-12-02 00:27",
     "version_scope": {
       "mechanism": "7.42",
       "stats": "7.42a（最近 7 天滚动，7.42/7.42a 混合）",
@@ -53,7 +53,7 @@
       "title": "克制与搭配",
       "count": 271,
       "status": "stable",
-      "note": "第一百一十六轮 quality-audit：按 reason 长度取 604~606 字 10 条（razor←lina、timbersaw←silencer、warlock→meepo、phantom-assassin→drow-ranger、doom+pudge、pugna→sven、pugna→skywrath-mage、weaver←tiny、winter-wyvern→meepo、mirana+juggernaut）改写为 644~649；全库最短 604→608、最长 650；271 条/270 个唯一无序 pair，relation/basis 不变，未新增对位。修正莉娜龙破斩单位指向触发风暴涌动、沉默不关活性护甲、致命连接是放大而非分摊、PA 先 Deadly Focus 再必暴、烈焰刃归末日、衰老可被 BKB 挡、以太可绕 1400 守卫、山崩投掷 1070 面板、寒冬诅咒免伤非内耗、月之暗面仅米拉娜自身增伤。"
+      "note": "第一百一十七轮 quality-audit：按 reason 长度取 608~613 字 10 条（sven→phantom-lancer、silencer→puck、tidehunter+faceless-void、lifestealer←slardar、lina←spectre、mirana+kunkka、underlord←ursa、zeus→riki、chaos-knight←luna、vengeful-spirit+axe）改写为 644~650；全库最短 608→613、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变，未新增对位。修正全球沉默只封技能且 BKB 挡不住、时间结界会锁队友且圈内不能施法、狂暴不减物理、幽鬼荒芜 23.5/折射随距离衰减、月神箭首单位与 X 可手动提前触发、孽主只削基础攻击且激怒可强驱散、力丸隐身 Backstab 命名与 Heavenly Jump、混沌幻象 350% 承伤/月蚀随机分摊、复仇换位屏障与林肯。"
     },
     {
       "file": "scripts/fetch_data.py",
