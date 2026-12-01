@@ -1,7 +1,7 @@
 {
   "meta": {
     "name": "Dota2 专业知识库（三层可回溯）",
-    "version": "0.7.47",
+    "version": "0.7.48",
     "status": "rules-inference-applied",
     "description": "供 LLM 应用消费的刀塔领域知识库，采用「规则(公理)→推理(定理)→应用(结论)」三层架构，结论可回溯、可自证；只含公开通用知识。",
     "last_updated": "2026-12-02",
@@ -12,7 +12,7 @@
       "layer3": "heroes/items/matchups/tactics/patch_stats —— 应用/结论：具体英雄/装备/克制/战术/当前版本公开胜率，应能回溯到上两层依据"
     },
     "quality": "data/quality_report.json（由 scripts/quality_audit.py 生成，0 error / 0 warning / 1 info）",
-    "updated_at": "2026-12-02 02:30",
+    "updated_at": "2026-12-02 03:25",
     "version_scope": {
       "mechanism": "7.42",
       "stats": "7.42a（最近 7 天滚动，7.42/7.42a 混合）",
@@ -53,7 +53,7 @@
       "title": "克制与搭配",
       "count": 271,
       "status": "stable",
-      "note": "第一百一十九轮 quality-audit：按 reason 长度取 619~620 字 10 条（legion-commander+skywrath-mage、lifestealer→dragon-knight、oracle→legion-commander、hoodwink←bloodseeker、largo+zeus、lina→meepo、morphling←doom、phoenix←ursa、slark←bloodseeker、treant-protector→tusk）改写为 644~650；全库最短 619→621、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变，未新增对位。 修正 Overwhelming Odds CD 18 固定、Breathe Fire 减攻不削 Feast 条件附伤、Duel 单位无视缴械故 Fate's Edict 给军团只送 100% 魔抗、Croak 回响仅法伤增幅且需 2000 内、LSA 5 分身总伤、Petrify 命名、Enrage 解 Fire Spirits 减攻速、影舞免侦测不等于免割裂、BKB 只挡 Blood Rite 沉默/伤害仍走魔法。"
+      "note": "第一百二十轮 quality-audit：按 reason 长度取 621 字 10 条（anti-mage→storm-spirit、earthshaker→broodmother、spirit-breaker→shadow-fiend、outworld-destroyer→terrorblade、leshrac→phantom-lancer、ancient-apparition→treant-protector、windranger←treant-protector、earth-spirit→rubick、naga-siren→anti-mage、dark-seer→phantom-lancer）改写为 644~650；全库最短 621→622、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变，未新增对位。 修正/补强：① 敌法压蓝与球状闪电启动/每百距离蓝耗，超载本身不耗蓝；② 回音击按单位数连锁、BKB 只压魔法伤害；③ 裂魂人冲刺+幽冥一击二段控制，Feast of Souls 的 8 秒攻速/移速窗口；④ OD 神智之蚀对幻象 0%，BKB 挡大招不挡奥术天球纯粹附伤；⑤ 拉席克脉冲+闪电清 PL 幻象，恶魔敕令单目标会被分摊；⑥ 活体护甲只挡玩家控制来源、小兵伤害不耗层数，冰爆禁疗+碎死阈值；⑦ 疯狂生长禁移动/闪烁/隐身/攻击但不封施法，风行者仍可放技能；⑧ 地磁之握沉默共享、磁化可被残岩刷新，巨石冲击只有残岩命中才减速；⑨ 娜迦缠绕禁移动/闪烁不禁施法，海妖之歌可提前取消；⑩ 黑暗贤者离子外壳按幻象承伤结算，真空聚团+复制之墙封路。"
     },
     {
       "file": "scripts/fetch_data.py",
