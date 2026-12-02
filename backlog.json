@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-02 22:21",
+    "updated_at": "2026-12-02 23:21",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。",
-    "next": "继续 quality-audit：645 字档已处理 30/36，剩余 6 条（omniknight→sven、visage←troll-warlord、zeus→weaver、underlord←ursa、venomancer←spectre、shadow-shaman→natures-prophet）；下一批先清这 6 条，再从 646 字档取 anti-mage←axe、faceless-void←disruptor、templar-assassin←zeus、axe+lina 补足 10 条；全库最短仍 645。7.42a 数值回填后做全库一致性复审"
+    "next": "继续 quality-audit：645 字档已清零；646 字档处理 4/25、剩 21 条，下一批从 tidehunter←silencer、razor→sven、riki←slardar、bounty-hunter→riki、sven→phantom-lancer、winter-wyvern→huskar、silencer→puck、ringmaster→phantom-lancer、ringmaster←silencer、kez←axe 取 10 条；全库最短 646、最长 800。7.42a 数值回填后做全库一致性复审"
   },
   "queue": [
     {
@@ -1716,6 +1716,16 @@
       "status": "done",
       "desc": "queue 全部 done；继续按 reason 长度取 645 字 10 条，逐条对照 ability_base、hero_base、talents 与 matchup_stats 复核机制、补足天赋窗口；保留原 pair/relation/basis，只改 reason。",
       "note": "第一百三十九轮 quality-audit：按 reason 长度取 645 字 10 条（slark←bloodseeker、pudge←wraith-king、venomancer→ursa、storm-spirit→tinker、silencer→enigma、treant-protector←timbersaw、tiny+enigma、mirana+kunkka、primal-beast→witch-doctor、silencer→batrider），只改 reason、保留 pair/relation/basis，改写为 793~800；645 字档 16→6 条，全库最短仍 645、最长 800；271 条/270 个唯一无序 pair，relation/basis 不变，未新增对位。补强：① 斯拉克 10/15/20/25 级契约/影舞与血魔 20/25 级割裂/祭祀/渴望；② 屠夫 20/25 级肢解/钩、WK 15/20/25 级锤/骨卫/重生；③ 剧毒 20/25 级蛇咬/瘟疫与熊战士 15/20/25 级 Maul/Overpower/震荡；④ 风暴 20/25 级残影/超负荷与修补匠 20/25 级炮台/激光/再装填；⑤ 沉默 15/25 级全球 CD/持续与谜团 10/15/20/25 级黑洞/视界/小谜团；⑥ 树精 20/25 级护甲与伐木机 15/20/25 级属性/砍树/链；⑦ 小小 20/25 级投掷/雪崩与谜团 20/25 级凋零/小谜团；⑧ 米拉娜 20/25 级星落/多重箭与船长 15/20/25 级洪流/范围；⑨ 原始兽 25/15/20 级粉碎/践踏与巫医 25/15/20 级守卫/诅咒/治疗；⑩ 沉默 15/25/10 级全球/伤害与蝙蝠 25/20/15/10 级枷锁/黏油。统计 caveat 原样保留。"
+    },
+    {
+      "id": "quality-audit-global-shortest-123",
+      "title": "质量审查：第一百四十轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 全部 done；继续按 reason 长度取 645 字剩余 6 条与 646 字前 4 条，逐条对照 ability_base、hero_base、talents 与 matchup_stats 复核机制、补足天赋窗口；保留原 pair/relation/basis，只改 reason。",
+      "note": "第一百四十轮 quality-audit：按 reason 长度取 645 字 6 条（omniknight→sven、visage←troll-warlord、zeus→weaver、underlord←ursa、venomancer←spectre、shadow-shaman→natures-prophet）与 646 字前 4 条（anti-mage←axe、faceless-void←disruptor、templar-assassin←zeus、axe+lina），只改 reason、保留 pair/relation/basis，改写为 790~800；645 字档 6→0、646 字档 25→21，全库最短 645→646、最长仍 800；271 条/270 个唯一无序 pair，relation/basis 不变。补强：① 全能 15/20/25 级 GA/洗礼与斯温 20/25 级锤/CD/God's Strength；② 维萨吉 15/20/25 级斗篷/灵魂假设/佣兽与巨魔 15/20/25 级战魂/专注；③ 宙斯 20/25 级雷击与编织者 15/25 级缩地/连击；④ 孽主 15/20/25 级火雨/深渊与熊战士 15/20/25 级 Maul/狂击/超强力量；⑤ 剧毒 10/15/20/25 级毒球/毒刺/蛇咬/瘟疫与幽鬼 20/25 级刀/折射/幻象；⑥ 萨满 15/20 级变羊/枷锁与先知 20/25 级树人/传送；⑦ 斧王 20/25 级吼/螺旋/淘汰与敌法 20/25 级闪烁；⑧ 干扰者 15/20 级风暴/力场与虚空 20/25 级结界；⑨ 圣堂 10/20/25 级隐匿/折光与宙斯 20/25 级雷击；⑩ 斧王 20/25 级吼/螺旋与莉娜 10/15/20 级光击阵/神灭斩。统计 caveat 原样保留。"
     }
   ],
   "completed": [],
@@ -3247,7 +3257,14 @@
       "result": "matchups 10 条 reason 645→793~800 字；645 字档 16→6 条，全库最短仍 645、最长 800；271 条/270 唯一无序 pair，relation/basis 分布不变；index 0.7.67；backlog 179→180 项全 done，run_log 207→208 条",
       "corrections": "第一百三十九轮 quality-audit：按 reason 长度取 645 字 10 条（slark←bloodseeker、pudge←wraith-king、venomancer→ursa、storm-spirit→tinker、silencer→enigma、treant-protector←timbersaw、tiny+enigma、mirana+kunkka、primal-beast→witch-doctor、silencer→batrider），只改 reason、保留 pair/relation/basis，改写为 793~800；645 字档 16→6 条，全库最短仍 645、最长 800；271 条/270 个唯一无序 pair，relation/basis 不变，未新增对位。补强：① 斯拉克 10/15/20/25 级契约/影舞与血魔 20/25 级割裂/祭祀/渴望；② 屠夫 20/25 级肢解/钩、WK 15/20/25 级锤/骨卫/重生；③ 剧毒 20/25 级蛇咬/瘟疫与熊战士 15/20/25 级 Maul/Overpower/震荡；④ 风暴 20/25 级残影/超负荷与修补匠 20/25 级炮台/激光/再装填；⑤ 沉默 15/25 级全球 CD/持续与谜团 10/15/20/25 级黑洞/视界/小谜团；⑥ 树精 20/25 级护甲与伐木机 15/20/25 级属性/砍树/链；⑦ 小小 20/25 级投掷/雪崩与谜团 20/25 级凋零/小谜团；⑧ 米拉娜 20/25 级星落/多重箭与船长 15/20/25 级洪流/范围；⑨ 原始兽 25/15/20 级粉碎/践踏与巫医 25/15/20 级守卫/诅咒/治疗；⑩ 沉默 15/25/10 级全球/伤害与蝙蝠 25/20/15/10 级枷锁/黏油。统计 caveat 原样保留。",
       "next": "继续 quality-audit：645 字档已处理 30/36，剩余 6 条（omniknight→sven、visage←troll-warlord、zeus→weaver、underlord←ursa、venomancer←spectre、shadow-shaman→natures-prophet）；下一批先清这 6 条，再从 646 字档取 anti-mage←axe、faceless-void←disruptor、templar-assassin←zeus、axe+lina 补足 10 条；全库最短仍 645。7.42a 数值回填后做全库一致性复审"
+    },
+    {
+      "time": "2026-12-02 23:21",
+      "task": "质量审查：全库最短对位理由（第一百四十轮）",
+      "result": "matchups 10 条 reason 645/646→790~800 字；645 字档 6→0、646 字档 25→21，全库最短 645→646、最长仍 800；271 条/270 唯一无序 pair，relation/basis 分布不变；index 0.7.68；backlog 180→181 项全 done，run_log 208→209 条",
+      "corrections": "第一百四十轮 quality-audit：按 reason 长度取 645 字 6 条（omniknight→sven、visage←troll-warlord、zeus→weaver、underlord←ursa、venomancer←spectre、shadow-shaman→natures-prophet）与 646 字前 4 条（anti-mage←axe、faceless-void←disruptor、templar-assassin←zeus、axe+lina），只改 reason、保留 pair/relation/basis，改写为 790~800；645 字档 6→0、646 字档 25→21，全库最短 645→646、最长仍 800；271 条/270 个唯一无序 pair，relation/basis 不变。补强：① 全能 15/20/25 级 GA/洗礼与斯温 20/25 级锤/CD/God's Strength；② 维萨吉 15/20/25 级斗篷/灵魂假设/佣兽与巨魔 15/20/25 级战魂/专注；③ 宙斯 20/25 级雷击与编织者 15/25 级缩地/连击；④ 孽主 15/20/25 级火雨/深渊与熊战士 15/20/25 级 Maul/狂击/超强力量；⑤ 剧毒 10/15/20/25 级毒球/毒刺/蛇咬/瘟疫与幽鬼 20/25 级刀/折射/幻象；⑥ 萨满 15/20 级变羊/枷锁与先知 20/25 级树人/传送；⑦ 斧王 20/25 级吼/螺旋/淘汰与敌法 20/25 级闪烁；⑧ 干扰者 15/20 级风暴/力场与虚空 20/25 级结界；⑨ 圣堂 10/20/25 级隐匿/折光与宙斯 20/25 级雷击；⑩ 斧王 20/25 级吼/螺旋与莉娜 10/15/20 级光击阵/神灭斩。统计 caveat 原样保留。",
+      "next": "继续 quality-audit：645 字档已清零；646 字档处理 4/25、剩 21 条，下一批从 tidehunter←silencer、razor→sven、riki←slardar、bounty-hunter→riki、sven→phantom-lancer、winter-wyvern→huskar、silencer→puck、ringmaster→phantom-lancer、ringmaster←silencer、kez←axe 取 10 条；全库最短 646、最长 800。7.42a 数值回填后做全库一致性复审"
     }
   ],
-  "next": "继续 quality-audit：645 字档已处理 30/36，剩余 6 条（omniknight→sven、visage←troll-warlord、zeus→weaver、underlord←ursa、venomancer←spectre、shadow-shaman→natures-prophet）；下一批先清这 6 条，再从 646 字档取 anti-mage←axe、faceless-void←disruptor、templar-assassin←zeus、axe+lina 补足 10 条；全库最短仍 645。7.42a 数值回填后做全库一致性复审"
+  "next": "继续 quality-audit：645 字档已清零；646 字档处理 4/25、剩 21 条，下一批从 tidehunter←silencer、razor→sven、riki←slardar、bounty-hunter→riki、sven→phantom-lancer、winter-wyvern→huskar、silencer→puck、ringmaster→phantom-lancer、ringmaster←silencer、kez←axe 取 10 条；全库最短 646、最长 800。7.42a 数值回填后做全库一致性复审"
 }
