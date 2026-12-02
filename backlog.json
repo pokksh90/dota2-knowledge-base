@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-02 10:19",
+    "updated_at": "2026-12-02 11:19",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。",
-    "next": "继续 quality-audit：下一批取 636 字最短 reason（phoenix→razor、natures-prophet←broodmother）与 637 字 8 条（anti-mage←axe、slark→wraith-king、lion→storm-spirit、ursa←phantom-assassin、kez←axe、kunkka→phantom-lancer、tusk→ancient-apparition、puck→lycan）；7.42a 数值回填后做全库一致性复审"
+    "next": "继续 quality-audit：下一批取 638 字 9 条（axe→phantom-assassin、disruptor→storm-spirit、huskar→wraith-king、razor→ursa、magnus+sven、bounty-hunter→templar-assassin、templar-assassin←slardar、bane+lina、shadow-demon→terrorblade）与 639 字最短（ursa←drow-ranger）；7.42a 数值回填后做全库一致性复审"
   },
   "queue": [
     {
@@ -1596,6 +1596,16 @@
       "status": "done",
       "desc": "queue 全部 done；继续按 reason 长度取 635~636 字 10 条，逐条对照 ability_base、talents 与 matchup_stats 复核机制、补足数值与反制窗口；保留原 pair/relation/basis，只改 reason。",
       "note": "第一百二十七轮 quality-audit：按 reason 长度取 635~636 字 10 条（witch-doctor→chen、lone-druid←batrider、batrider→crystal-maiden、meepo←sven、io←ancient-apparition、anti-mage→medusa、faceless-void←disruptor、anti-mage→tinker、outworld-destroyer→dragon-knight、ringmaster→phantom-lancer）改写为 646~650；全库最短 635→636、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变，未新增对位。补强：① Maledict CD 30~18 秒；② 熊灵重召 CD 120 秒；③ 冰封 CD 9~6 秒；④ 风暴之锤 CD 21~12 秒；⑤ 冰爆 CD 50~40 秒；⑥ 石化凝视 CD 90 秒/蓝 250；⑦ 静态风暴蓝 125~225；⑧ 激光 CD 19~16 秒；⑨ 古龙形态固定 CD 100 秒；⑩ 轮盘蓝 150~300。统计 n14/16/29/6/25/13/59/20/68/23 均保留原样本与反向/小样本 caveat。"
+    },
+    {
+      "id": "quality-audit-global-shortest-111",
+      "title": "质量审查：第一百二十八轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 全部 done；继续按 reason 长度取 636~637 字 10 条，逐条对照 ability_base、talents 与 matchup_stats 复核机制、补足数值与反制窗口；保留原 pair/relation/basis，只改 reason。",
+      "note": "第一百二十八轮 quality-audit：按 reason 长度取 636~637 字 10 条（phoenix→razor、natures-prophet←broodmother、anti-mage←axe、slark→wraith-king、lion→storm-spirit、ursa←phantom-assassin、kez←axe、kunkka→phantom-lancer、tusk→ancient-apparition、puck→lycan）改写为 646~650；全库最短 636→638、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变，未新增对位。补强：① 等离子场 40% 减速；② 孵化蜘蛛伤害为魔法、BKB 可挡；③ 狂战士之吼蓝 90~120；④ 突袭 CD 24~12；⑤ 妖术蓝 110~200；⑥ 魅影无形 CD 45 秒/蓝 40；⑦ 回音重斩 CD 21~12；⑧ 幽灵船蓝 125~225；⑨ 雪球 CD 21~15；⑩ 相位转移 CD 8~6.5 秒。统计 n114/12/28/11/169/43/122/17/82/33 均保留原样本与反向/小样本 caveat。"
     }
   ],
   "completed": [],
@@ -3043,7 +3053,14 @@
       "result": "matchups 10 条 reason 635~636→646~650 字；全库最短 635→636、最长 650；271 条/270 唯一无序 pair，relation/basis 分布不变；index 0.7.55；backlog 167→168 项全 done，run_log 195→196 条",
       "corrections": "Maledict CD 30~18 秒；熊灵重召 CD 120 秒；冰封 CD 9~6 秒；风暴之锤 CD 21~12 秒；冰爆 CD 50~40 秒；石化凝视 CD 90 秒/蓝 250；静态风暴蓝 125~225；激光 CD 19~16 秒；古龙形态固定 CD 100 秒；轮盘蓝 150~300。统计 n14/16/29/6/25/13/59/20/68/23 保留 caveat。",
       "next": "继续 quality-audit：下一批取 636 字最短 reason（phoenix→razor、natures-prophet←broodmother）与 637 字 8 条（anti-mage←axe、slark→wraith-king、lion→storm-spirit、ursa←phantom-assassin、kez←axe、kunkka→phantom-lancer、tusk→ancient-apparition、puck→lycan）；7.42a 数值回填后做全库一致性复审"
+    },
+    {
+      "time": "2026-12-02 11:19",
+      "task": "质量审查：全库最短对位理由（第一百二十八轮）",
+      "result": "matchups 10 条 reason 636~637→646~649 字；全库最短 636→638、最长 650；271 条/270 唯一无序 pair，relation/basis 分布不变；index 0.7.56；backlog 168→169 项全 done，run_log 196→197 条",
+      "corrections": "等离子场 40% 减速；孵化蜘蛛魔法伤害/BKB 可挡；狂战士之吼蓝 90~120；突袭 CD 24~12；妖术蓝 110~200；魅影无形 CD 45 秒/蓝 40；回音重斩 CD 21~12；幽灵船蓝 125~225；雪球 CD 21~15；相位转移 CD 8~6.5 秒。统计 n114/12/28/11/169/43/122/17/82/33 保留 caveat。",
+      "next": "继续 quality-audit：下一批取 638 字 9 条（axe→phantom-assassin、disruptor→storm-spirit、huskar→wraith-king、razor→ursa、magnus+sven、bounty-hunter→templar-assassin、templar-assassin←slardar、bane+lina、shadow-demon→terrorblade）与 639 字最短（ursa←drow-ranger）；7.42a 数值回填后做全库一致性复审"
     }
   ],
-  "next": "继续 quality-audit：下一批取 636 字最短 reason（phoenix→razor、natures-prophet←broodmother）与 637 字 8 条（anti-mage←axe、slark→wraith-king、lion→storm-spirit、ursa←phantom-assassin、kez←axe、kunkka→phantom-lancer、tusk→ancient-apparition、puck→lycan）；7.42a 数值回填后做全库一致性复审"
+  "next": "继续 quality-audit：下一批取 638 字 9 条（axe→phantom-assassin、disruptor→storm-spirit、huskar→wraith-king、razor→ursa、magnus+sven、bounty-hunter→templar-assassin、templar-assassin←slardar、bane+lina、shadow-demon→terrorblade）与 639 字最短（ursa←drow-ranger）；7.42a 数值回填后做全库一致性复审"
 }
