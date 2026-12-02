@@ -1,7 +1,7 @@
 {
   "meta": {
     "name": "Dota2 专业知识库（三层可回溯）",
-    "version": "0.7.52",
+    "version": "0.7.53",
     "status": "rules-inference-applied",
     "description": "供 LLM 应用消费的刀塔领域知识库，采用「规则(公理)→推理(定理)→应用(结论)」三层架构，结论可回溯、可自证；只含公开通用知识。",
     "last_updated": "2026-12-02",
@@ -12,7 +12,7 @@
       "layer3": "heroes/items/matchups/tactics/patch_stats —— 应用/结论：具体英雄/装备/克制/战术/当前版本公开胜率，应能回溯到上两层依据"
     },
     "quality": "data/quality_report.json（由 scripts/quality_audit.py 生成，0 error / 0 warning / 1 info）",
-    "updated_at": "2026-12-02 07:25",
+    "updated_at": "2026-12-02 08:21",
     "version_scope": {
       "mechanism": "7.42",
       "stats": "7.42a（最近 7 天滚动，7.42/7.42a 混合）",
@@ -53,7 +53,7 @@
       "title": "克制与搭配",
       "count": 271,
       "status": "stable",
-      "note": "第一百二十三轮 quality-audit：按 reason 长度取 627~629 字 10 条（nyx-assassin→skywrath-mage、marci→sniper、disruptor→meepo、phantom-assassin+magnus、enigma→bristleback、dazzle←bounty-hunter、jakiro+tidehunter、leshrac+enigma、anti-mage←wraith-king、death-prophet→invoker）改写为 645~650；全库最短 627→629、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变，未新增对位。修正/补强：① 尖刺外壳不驱散上古封印 28% 法术易伤；② Bodyguard 护盾按伤害 30% 回补；③ 风暴前几跳低伤给米波拉开窗口；④ 致命专注 6/8/10 秒可先飞镖叠出；⑤ 先凋零再黑洞；⑥ 薄葬期间真视持续；⑦ 潮汐主动壳翻倍格挡但自降 40% 移速；⑧ 黑洞 4 秒脉冲耗蓝 80/160/240；⑨ 敌法「冥火爆击」改正、骷髅标碎片口径、反制只挡指向法术；⑩ 死亡先知吹风只自救、第二发仍到。统计 caveat 原样保留。 另将 slark→wraith-king 同一旧称「冥火爆击」一并改为「冥火暴击」，长度不变。 第一百二十四轮 quality-audit：按 reason 长度取 629~631 字 10 条（ancient-apparition→oracle、tidehunter→meepo、elder-titan→dragon-knight、dawnbreaker←faceless-void、grimstroke+doom、warlock+queen-of-pain、pangolier→jakiro、tidehunter←silencer、silencer←slark、storm-spirit→drow-ranger），只改 reason、保留 pair/relation/basis，改写为 646~650；全库最短 629→632、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变，未新增对位。补强：① 满级冰爆 CD 40 秒，不能一次掐死神谕；② 潮汐应留锚击接 Poof 落点；③ 地裂半魔法半物理，龙骑 25% 基础魔抗只作用魔法半段；④ 天界锤 CD 12~18 秒，虚空可趁空窗反打；⑤ 双目标末日禁疗压掉梅肯/卫士胫甲；⑥ 痛苦女王毒镖每跳触发致命连接；⑦ 窄地形滚球易撞墙；⑧ 海妖外壳能解遗言，两段沉默别叠放；⑨ 绿杖/微光可拖，推推对 400 拴绳无效；⑩ 卓尔引导多重射击时可被风暴切入。统计 n15/14/3/80/41/172/147/98/30/70 均保留原样本与反向/小样本 caveat。"
+      "note": "第一百二十三轮 quality-audit：按 reason 长度取 627~629 字 10 条（nyx-assassin→skywrath-mage、marci→sniper、disruptor→meepo、phantom-assassin+magnus、enigma→bristleback、dazzle←bounty-hunter、jakiro+tidehunter、leshrac+enigma、anti-mage←wraith-king、death-prophet→invoker）改写为 645~650；全库最短 627→629、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变，未新增对位。修正/补强：① 尖刺外壳不驱散上古封印 28% 法术易伤；② Bodyguard 护盾按伤害 30% 回补；③ 风暴前几跳低伤给米波拉开窗口；④ 致命专注 6/8/10 秒可先飞镖叠出；⑤ 先凋零再黑洞；⑥ 薄葬期间真视持续；⑦ 潮汐主动壳翻倍格挡但自降 40% 移速；⑧ 黑洞 4 秒脉冲耗蓝 80/160/240；⑨ 敌法「冥火爆击」改正、骷髅标碎片口径、反制只挡指向法术；⑩ 死亡先知吹风只自救、第二发仍到。统计 caveat 原样保留。 另将 slark→wraith-king 同一旧称「冥火爆击」一并改为「冥火暴击」，长度不变。 第一百二十四轮 quality-audit：按 reason 长度取 629~631 字 10 条（ancient-apparition→oracle、tidehunter→meepo、elder-titan→dragon-knight、dawnbreaker←faceless-void、grimstroke+doom、warlock+queen-of-pain、pangolier→jakiro、tidehunter←silencer、silencer←slark、storm-spirit→drow-ranger），只改 reason、保留 pair/relation/basis，改写为 646~650；全库最短 629→632、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变，未新增对位。补强：① 满级冰爆 CD 40 秒，不能一次掐死神谕；② 潮汐应留锚击接 Poof 落点；③ 地裂半魔法半物理，龙骑 25% 基础魔抗只作用魔法半段；④ 天界锤 CD 12~18 秒，虚空可趁空窗反打；⑤ 双目标末日禁疗压掉梅肯/卫士胫甲；⑥ 痛苦女王毒镖每跳触发致命连接；⑦ 窄地形滚球易撞墙；⑧ 海妖外壳能解遗言，两段沉默别叠放；⑨ 绿杖/微光可拖，推推对 400 拴绳无效；⑩ 卓尔引导多重射击时可被风暴切入。统计 n15/14/3/80/41/172/147/98/30/70 均保留原样本与反向/小样本 caveat。 第一百二十五轮 quality-audit：按 reason 长度取 632~633 字 10 条（pudge+faceless-void、clockwerk←silencer、grimstroke+lina、dragon-knight←disruptor、faceless-void+lich、disruptor→ember-spirit、ursa←viper、earthshaker→phantom-lancer、slark→sniper、drow-ranger→batrider），只改 reason、保留 pair/relation/basis，改写为 646~650；全库最短 632→634、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变，未新增对位。补强：① 时间结界 CD 155~135 秒，钩空别急着交；② 全球沉默蓝耗 600、易空蓝；③ 光击阵 CD 13~7 秒；④ 神龙摆尾 CD 16~10 秒；⑤ 冻结目标仍可被普攻/技能命中；⑥ 火焰壁垒 CD 32 秒、别空交；⑦ 蝮蛇移速 275 对熊战士 310；⑧ 神行百变 CD 22~10 秒；⑨ 拴绳只限位移、狙击手仍可手雷/普攻；⑩ 满级狂风 CD 12 秒、可二次沉默。统计 n44/54/52/204/40/237/73/17/33/21 均保留原样本与反向/小样本 caveat。"
     },
     {
       "file": "scripts/fetch_data.py",
