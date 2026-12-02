@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-02 17:25",
+    "updated_at": "2026-12-02 18:26",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。",
-    "next": "继续 quality-audit：下一批取 644 字 10 条（spirit-breaker→crystal-maiden、earth-spirit→sniper、sand-king→meepo、anti-mage→zeus、sven←outworld-destroyer、broodmother←leshrac、muerta←storm-spirit、chaos-knight←luna、morphling←doom、underlord→natures-prophet）；之后 644 余 10 条，再到 645 字 36 条。7.42a 数值回填后做全库一致性复审"
+    "next": "继续 quality-audit：下一批取 644 字余 10 条（dark-willow+enigma、enchantress+beastmaster、slardar→weaver、undying→centaur-warrunner、ogre-magi+juggernaut、alchemist→dragon-knight、pangolier→lion、lifestealer←slardar、lich←spirit-breaker、shadow-fiend←night-stalker）；之后最短 645 字 36 条。7.42a 数值回填后做全库一致性复审"
   },
   "queue": [
     {
@@ -1666,6 +1666,16 @@
       "status": "done",
       "desc": "queue 全部 done；继续按 reason 长度取 643 字 1 条与 644 字 9 条，逐条对照 ability_base、hero_base、talents 与 matchup_stats 复核机制、补足数值与反制窗口；保留原 pair/relation/basis，只改 reason。",
       "note": "第一百三十四轮 quality-audit：10 条 reason 643/644→783~800；全库最短 643→644（余 20 条）、最长 800；271 条/270 个唯一无序 pair，relation/basis 不变，未新增对位。修正 OD 的 BKB 口径：神智之蚀与奥术天球都不穿 BKB；补小鹿射程/Sproink/Little Friends、圣堂陷阱/Inner Peace/EMP、军团压倒性优势/勇气时刻、神谕命运终结、AA Bone Chill/寒霜之触、育母 Incapacitating Bite/Flame Cloak、修补匠 Eureka/冰女光环、沉默智慧之刃、TB 身位/Demon Zeal、OD Objurgation/Essence Flux。统计 caveat 原样保留。"
+    },
+    {
+      "id": "quality-audit-global-shortest-118",
+      "title": "质量审查：第一百三十五轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 全部 done；继续按 reason 长度取 644 字 10 条，逐条对照 ability_base、hero_base、talents 与 matchup_stats 复核机制、补足数值与反制窗口；保留原 pair/relation/basis，只改 reason。",
+      "note": "第一百三十五轮 quality-audit：按 reason 长度取 644 字 10 条（spirit-breaker→crystal-maiden、earth-spirit→sniper、sand-king→meepo、anti-mage→zeus、sven←outworld-destroyer、broodmother←leshrac、muerta←storm-spirit、chaos-knight←luna、morphling←doom、underlord→natures-prophet），只改 reason、保留 pair/relation/basis，改写为 781~800；全库最短 644→644（余 10 条）、最长 800；271 条/270 个唯一无序 pair，relation/basis 不变，未新增对位。补强：① 冰女 600/280 对裂魂人 170/295、克隆 150 血/碎裂 425 冰封、奥术光环/Glacial Guard/极寒领域；② 土猫 150/290 对狙击手 550/285、残岩 7 格/消耗 +7.5%、巨石冲击/翻滚、狙击手爆头/手雷缴械；③ 沙王掘地穿刺/毒刺挂 Caustic、沙尘暴隐身、20 段 8000 理论伤害与 26 段；④ 敌法/宙斯射程与法力损毁、Counterspell 只挡指向、Nimbus/跳跃；⑤ 斯温/OD 的 BKB 窗口、星体/Objurgation、风暴之锤/神之力量；⑥ 育母/拉席克蛛网、脉冲/闪电/裂地/敕令、蜘蛛群与咬；⑦ Muerta/风暴射程、残影/涡流/过载、BKB、Dead Shot/The Calling/Spectral Slug、球状闪电耗蓝；⑧ CK/露娜射程、Phantasm/Eclipse、现实裂隙、月轨、混沌一击；⑨ 变体/末日射程、Doom、Waveform、Ebb and Flow、Adaptive Strike、灼烧；⑩ 孽主/先知清召唤、火雨/深渊、深渊门通道改 3.5 秒、发芽/自然之怒。统计 caveat 原样保留。"
     }
   ],
   "completed": [],
@@ -3162,7 +3172,14 @@
       "result": "matchups 10 条 reason 643/644→783~800 字；全库最短 643→644（余 20 条）、最长 800；271 条/270 唯一无序 pair，relation/basis 分布不变；index 0.7.62；backlog 174→175 项全 done，run_log 202→203 条",
       "corrections": "修正 OD 的 BKB 口径：神智之蚀与奥术天球都不穿 BKB（旧文写反）；补小鹿射程/Sproink/Little Friends、圣堂陷阱/Inner Peace/EMP、军团压倒性优势/勇气时刻、神谕命运终结、AA Bone Chill/寒霜之触、育母 Incapacitating Bite/Flame Cloak、修补匠 Eureka/冰女光环、沉默智慧之刃、TB 身位/Demon Zeal、OD Objurgation/Essence Flux。统计样本保留 caveat。",
       "next": "继续 quality-audit：下一批取 644 字 10 条（spirit-breaker→crystal-maiden、earth-spirit→sniper、sand-king→meepo、anti-mage→zeus、sven←outworld-destroyer、broodmother←leshrac、muerta←storm-spirit、chaos-knight←luna、morphling←doom、underlord→natures-prophet）；之后 644 余 10 条，再到 645 字 36 条。7.42a 数值回填后做全库一致性复审"
+    },
+    {
+      "time": "2026-12-02 18:26",
+      "task": "质量审查：全库最短对位理由（第一百三十五轮）",
+      "result": "matchups 10 条 reason 644→781~800 字；全库最短 644→644（余 10 条）、最长 800；271 条/270 唯一无序 pair，relation/basis 分布不变；index 0.7.63；backlog 175→176 项全 done，run_log 203→204 条",
+      "corrections": "补冰女克隆/奥术光环/Glacial Guard/极寒、土猫残岩/巨石/翻滚、沙王毒刺/沙尘暴/8000 理论伤害与 26 段、敌法/宙斯指向法术与 Nimbus、斯温/OD BKB 窗口/星体/Objurgation、育母蛛网/蜘蛛群、Muerta/风暴射程/残影/BKB、CK/露娜月蚀/月轨、变体/末日 Ebb and Flow、孽主/先知清召唤；修正深渊门通道为 3.5 秒。统计 caveat 原样保留。",
+      "next": "继续 quality-audit：下一批取 644 字余 10 条（dark-willow+enigma、enchantress+beastmaster、slardar→weaver、undying→centaur-warrunner、ogre-magi+juggernaut、alchemist→dragon-knight、pangolier→lion、lifestealer←slardar、lich←spirit-breaker、shadow-fiend←night-stalker）；之后最短 645 字 36 条。7.42a 数值回填后做全库一致性复审"
     }
   ],
-  "next": "继续 quality-audit：下一批取 644 字 10 条（spirit-breaker→crystal-maiden、earth-spirit→sniper、sand-king→meepo、anti-mage→zeus、sven←outworld-destroyer、broodmother←leshrac、muerta←storm-spirit、chaos-knight←luna、morphling←doom、underlord→natures-prophet）；之后 644 余 10 条，再到 645 字 36 条。7.42a 数值回填后做全库一致性复审"
+  "next": "继续 quality-audit：下一批取 644 字余 10 条（dark-willow+enigma、enchantress+beastmaster、slardar→weaver、undying→centaur-warrunner、ogre-magi+juggernaut、alchemist→dragon-knight、pangolier→lion、lifestealer←slardar、lich←spirit-breaker、shadow-fiend←night-stalker）；之后最短 645 字 36 条。7.42a 数值回填后做全库一致性复审"
 }
