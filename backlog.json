@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-02 18:26",
+    "updated_at": "2026-12-02 19:29",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。",
-    "next": "继续 quality-audit：下一批取 644 字余 10 条（dark-willow+enigma、enchantress+beastmaster、slardar→weaver、undying→centaur-warrunner、ogre-magi+juggernaut、alchemist→dragon-knight、pangolier→lion、lifestealer←slardar、lich←spirit-breaker、shadow-fiend←night-stalker）；之后最短 645 字 36 条。7.42a 数值回填后做全库一致性复审"
+    "next": "继续 quality-audit：本轮已清空 644 字档，下一批取 645 字 36 条中的 alchemist←ancient-apparition、ancient-apparition→necrophos、anti-mage←wraith-king、arc-warden←natures-prophet、axe←meepo、axe←viper、bounty-hunter←slardar、chaos-knight←underlord、death-prophet→invoker、disruptor→meepo；全库最短 645。7.42a 数值回填后做全库一致性复审"
   },
   "queue": [
     {
@@ -1676,6 +1676,16 @@
       "status": "done",
       "desc": "queue 全部 done；继续按 reason 长度取 644 字 10 条，逐条对照 ability_base、hero_base、talents 与 matchup_stats 复核机制、补足数值与反制窗口；保留原 pair/relation/basis，只改 reason。",
       "note": "第一百三十五轮 quality-audit：按 reason 长度取 644 字 10 条（spirit-breaker→crystal-maiden、earth-spirit→sniper、sand-king→meepo、anti-mage→zeus、sven←outworld-destroyer、broodmother←leshrac、muerta←storm-spirit、chaos-knight←luna、morphling←doom、underlord→natures-prophet），只改 reason、保留 pair/relation/basis，改写为 781~800；全库最短 644→644（余 10 条）、最长 800；271 条/270 个唯一无序 pair，relation/basis 不变，未新增对位。补强：① 冰女 600/280 对裂魂人 170/295、克隆 150 血/碎裂 425 冰封、奥术光环/Glacial Guard/极寒领域；② 土猫 150/290 对狙击手 550/285、残岩 7 格/消耗 +7.5%、巨石冲击/翻滚、狙击手爆头/手雷缴械；③ 沙王掘地穿刺/毒刺挂 Caustic、沙尘暴隐身、20 段 8000 理论伤害与 26 段；④ 敌法/宙斯射程与法力损毁、Counterspell 只挡指向、Nimbus/跳跃；⑤ 斯温/OD 的 BKB 窗口、星体/Objurgation、风暴之锤/神之力量；⑥ 育母/拉席克蛛网、脉冲/闪电/裂地/敕令、蜘蛛群与咬；⑦ Muerta/风暴射程、残影/涡流/过载、BKB、Dead Shot/The Calling/Spectral Slug、球状闪电耗蓝；⑧ CK/露娜射程、Phantasm/Eclipse、现实裂隙、月轨、混沌一击；⑨ 变体/末日射程、Doom、Waveform、Ebb and Flow、Adaptive Strike、灼烧；⑩ 孽主/先知清召唤、火雨/深渊、深渊门通道改 3.5 秒、发芽/自然之怒。统计 caveat 原样保留。"
+    },
+    {
+      "id": "quality-audit-global-shortest-119",
+      "title": "质量审查：第一百三十六轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 全部 done；继续按 reason 长度取 644 字 10 条，逐条对照 ability_base、hero_base、talents 与 matchup_stats 复核机制、补足数值与反制窗口；保留原 pair/relation/basis，只改 reason。",
+      "note": "第一百三十六轮 quality-audit：按 reason 长度取 644 字 10 条（dark-willow+enigma、enchantress+beastmaster、slardar→weaver、undying→centaur-warrunner、ogre-magi+juggernaut、alchemist→dragon-knight、pangolier→lion、lifestealer←slardar、lich←spirit-breaker、shadow-fiend←night-stalker），只改 reason、保留 pair/relation/basis，改写为 783~800；全库最短 644→645（余 36 条）、最长 800；271 条/270 唯一无序 pair，relation/basis 不变，未新增对位。补强：① 邪影芳灵王冠 4 秒延迟/360 半径/1.5~2.4 秒眩晕、谜团蛊惑 3 段、芳灵 20/15/25 级天赋；② 小鹿自然之助 9 精灵 208 治疗、兽王雷兽 2200 血/90 攻与战鼓、20 级召唤物 +300 血/+30 攻、25 级咆哮 -20 秒；③ 斯拉达雾 5 秒 CD 换时间倒流 40 秒、15/20/25 级天赋与编织者 20/25 级虫群/连击；④ 墓碑 30 秒/1200 半径/80 秒 CD、僵尸 4~2.8 秒/34 攻、腐朽满级 4 秒与 25 级 +50% 血肉力量；⑤ 食人魔火盾 3 次 85%/反 160、嗜血术 30 秒与主宰 10/15/20/25 级天赋；⑥ 炼金 10/20/25 级与 DK 20/25 级、酸雾 21 秒 CD/15 秒持续/6 秒空窗；⑦ 石鳞/莱恩天赋与滚球撞墙反向，并修正 Swashbuckle 点地施法不能弹林肯；⑧ 噬魂鬼 20/25 级天赋、狂暴 6 秒/18 秒 CD、碎击 7 秒 CD 与 Infest 躲第二轮；⑨ 裂魂人冲锋 22~13 秒/80~110 蓝、幽冥一击 CD75~35、Bulldoze 40~70% 状态抗性、巫妖护盾每秒 18~60 伤害/21~30% 减速，并修正连环霜冻首跳 250/375/500、后续每跳 +20；⑩ 影魔影压层 6 秒、20/25 级 Feast 与夜魔 20/25 级天赋。统计 caveat 原样保留。"
     }
   ],
   "completed": [],
@@ -3179,7 +3189,14 @@
       "result": "matchups 10 条 reason 644→781~800 字；全库最短 644→644（余 10 条）、最长 800；271 条/270 唯一无序 pair，relation/basis 分布不变；index 0.7.63；backlog 175→176 项全 done，run_log 203→204 条",
       "corrections": "补冰女克隆/奥术光环/Glacial Guard/极寒、土猫残岩/巨石/翻滚、沙王毒刺/沙尘暴/8000 理论伤害与 26 段、敌法/宙斯指向法术与 Nimbus、斯温/OD BKB 窗口/星体/Objurgation、育母蛛网/蜘蛛群、Muerta/风暴射程/残影/BKB、CK/露娜月蚀/月轨、变体/末日 Ebb and Flow、孽主/先知清召唤；修正深渊门通道为 3.5 秒。统计 caveat 原样保留。",
       "next": "继续 quality-audit：下一批取 644 字余 10 条（dark-willow+enigma、enchantress+beastmaster、slardar→weaver、undying→centaur-warrunner、ogre-magi+juggernaut、alchemist→dragon-knight、pangolier→lion、lifestealer←slardar、lich←spirit-breaker、shadow-fiend←night-stalker）；之后最短 645 字 36 条。7.42a 数值回填后做全库一致性复审"
+    },
+    {
+      "time": "2026-12-02 19:29",
+      "task": "质量审查：全库最短对位理由（第一百三十六轮）",
+      "result": "matchups 10 条 reason 644→783~800 字；全库最短 644→645（余 36 条）、最长 800；271 条/270 唯一无序 pair，relation/basis 分布不变；index 0.7.64；backlog 176→177 项全 done，run_log 204→205 条",
+      "corrections": "补邪影芳灵王冠/蛊惑/天赋、小鹿自然之助/兽王雷兽、斯拉达时间倒流交换/天赋、尸王墓碑/腐朽、食人魔火盾/嗜血、炼金与龙骑天赋、石鳞/莱恩天赋、噬魂鬼狂暴窗口/天赋、裂魂人冲锋/重击/护盾减速、影魔影压层数与夜魔天赋；修正 Swashbuckle 点地施法不能弹林肯、连环霜冻首跳 250/375/500 后续每跳 +20。统计 caveat 原样保留；复核补正：兽王雷兽标神杖 7.42 面板 2200 血/90 攻（7.42a 降至 2100 待回填）、食人魔火盾标魔晶技能、谜团蛊惑改为黑洞前预挂。",
+      "next": "继续 quality-audit：本轮已清空 644 字档，下一批取 645 字 36 条中的 alchemist←ancient-apparition、ancient-apparition→necrophos、anti-mage←wraith-king、arc-warden←natures-prophet、axe←meepo、axe←viper、bounty-hunter←slardar、chaos-knight←underlord、death-prophet→invoker、disruptor→meepo；全库最短 645。7.42a 数值回填后做全库一致性复审"
     }
   ],
-  "next": "继续 quality-audit：下一批取 644 字余 10 条（dark-willow+enigma、enchantress+beastmaster、slardar→weaver、undying→centaur-warrunner、ogre-magi+juggernaut、alchemist→dragon-knight、pangolier→lion、lifestealer←slardar、lich←spirit-breaker、shadow-fiend←night-stalker）；之后最短 645 字 36 条。7.42a 数值回填后做全库一致性复审"
+  "next": "继续 quality-audit：本轮已清空 644 字档，下一批取 645 字 36 条中的 alchemist←ancient-apparition、ancient-apparition→necrophos、anti-mage←wraith-king、arc-warden←natures-prophet、axe←meepo、axe←viper、bounty-hunter←slardar、chaos-knight←underlord、death-prophet→invoker、disruptor→meepo；全库最短 645。7.42a 数值回填后做全库一致性复审"
 }
