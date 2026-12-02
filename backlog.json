@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-03 00:21",
+    "updated_at": "2026-12-03 01:22",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。",
-    "next": "继续 quality-audit：646 字档处理 14/25、剩 11 条，下一批从 juggernaut←axe、grimstroke+lina、pugna→sven、witch-doctor→chen、rubick+enigma、gyrocopter→templar-assassin、witch-doctor→phantom-lancer、abaddon→lina、bloodseeker→anti-mage、meepo←sven 取 10 条；全库最短 646、最长 800。7.42a 数值回填后做全库一致性复审"
+    "next": "继续 quality-audit：646 字档处理 24/25、剩 1 条（wraith-king←ancient-apparition）；下一批取该条 + 647 字档前 9 条（anti-mage←slardar 等）；全库最短 646、最长 800。7.42a 数值回填后做全库一致性复审"
   },
   "queue": [
     {
@@ -1736,6 +1736,16 @@
       "status": "done",
       "desc": "queue 全部 done；继续按 reason 长度取 646 字档前 10 条，逐条对照 ability_base、hero_base、talents 与 matchup_stats 复核机制、补足天赋窗口；保留原 pair/relation/basis，只改 reason。",
       "note": "第一百四十一轮 quality-audit：按 reason 长度取 646 字前 10 条（tidehunter←silencer、razor→sven、riki←slardar、bounty-hunter→riki、sven→phantom-lancer、winter-wyvern→huskar、silencer→puck、ringmaster→phantom-lancer、ringmaster←silencer、kez←axe），只改 reason、保留 pair/relation/basis，改写为 791~800；646 字档 21→11，全库最短 646、最长仍 800；271 条/270 个唯一无序 pair，relation/basis 不变。补强：① 沉默 15/20/25 级全球/遗言与潮汐 15/25 级毁灭/外壳；② 雷泽 15/20/25 级连接/雷暴与斯温 15/25 级神之力量；③ 斯拉达 15/25 级雾/护甲与力丸 15/20/25 级烟雾/闪烁/Tricks；④ 赏金 25 级追踪共享视野与力丸冷却；⑤ 斯温 15/25 级分裂/锤与 PL 15/25 级触发/Doppel；⑥ 寒冬飞龙 10/25 级极寒之拥/诅咒与哈斯卡 20/25 级牺牲；⑦ 沉默 15/25 与帕克 10/25 级新月/梦境；⑧ 百戏 20/25 级驯兽术/轮盘与 PL 15 级触发；⑨ 百戏 15 级引导减益免疫与沉默 15/20/25 级全球/遗言；⑩ 斧王 20/25 级螺旋/吼/淘汰与凯 15/25 级猛禽/回音。统计 caveat 原样保留。"
+    },
+    {
+      "id": "quality-audit-global-shortest-125",
+      "title": "质量审查：第一百四十二轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 全部 done；继续按 reason 长度取 646 字档剩余 10 条，逐条对照 ability_base、hero_base、talents 与 matchup_stats 复核机制、补足天赋窗口；保留原 pair/relation/basis，只改 reason。",
+      "note": "第一百四十二轮 quality-audit：按 reason 长度取 646 字档剩余 10 条（juggernaut←axe、grimstroke+lina、pugna→sven、witch-doctor→chen、rubick+enigma、gyrocopter→templar-assassin、witch-doctor→phantom-lancer、abaddon→lina、bloodseeker→anti-mage、meepo→sven），只改 reason、保留 pair/relation/basis，改写为 799~800；646 字档 11→1，全库最短 646、最长仍 800；271 条/270 个唯一无序 pair，relation/basis 不变。补强：① 斧王 15/20/25 级吼甲/螺旋/半径与主宰 15/20/25 级无敌斩/转 CD；② 墨客 15/20/25 级缚魂/命运之笔/墨涌与莉娜 15/20/25 级光击阵/神灭斩/灼烧；③ 帕格纳 20/25 级衰老/汲取/爆轰与斯温 20/25 级锤/神之力量；④ 巫医 15/20/25 级药剂/诅咒/守卫与陈 20/25 级野怪/上帝之手；⑤ 拉比克 15/20/25 级偷取/落点/法伤与谜团 10/20/25 级黑洞/凋零/Malefice；⑥ 直升机 20/25 级弹幕/高射与圣堂 15/20/25 级陷阱/隐匿/折光；⑦ 巫医 15/20/25 级药剂/诅咒/守卫与 PL 15/20/25 级并列/幻象/分身；⑧ 亚巴顿 15/20/25 级借魂/盾/攻速与莉娜 15/20/25 级光击阵/神灭斩/灼烧；⑨ 血魔 15/20/25 级血怒/割裂/血祭与 AM 20/25 级闪烁/法力虚空；⑩ 米波 10/15/20/25 级网/忽悠/Ransack/血量与斯温 15/20/25 级神之力量/锤。统计 caveat 原样保留。"
     }
   ],
   "completed": [],
@@ -3281,7 +3291,14 @@
       "result": "matchups 10 条 reason 646→791~800 字；646 字档 21→11，全库最短 646、最长仍 800；271 条/270 唯一无序 pair，relation/basis 分布不变；index 0.7.69；backlog 181→182 项全 done，run_log 209→210 条",
       "corrections": "第一百四十一轮 quality-audit：按 reason 长度取 646 字前 10 条（tidehunter←silencer、razor→sven、riki←slardar、bounty-hunter→riki、sven→phantom-lancer、winter-wyvern→huskar、silencer→puck、ringmaster→phantom-lancer、ringmaster←silencer、kez←axe），只改 reason、保留 pair/relation/basis，改写为 791~800；646 字档 21→11，全库最短 646、最长仍 800；271 条/270 个唯一无序 pair，relation/basis 不变。补强：① 沉默 15/20/25 级全球/遗言与潮汐 15/25 级毁灭/外壳；② 雷泽 15/20/25 级连接/雷暴与斯温 15/25 级神之力量；③ 斯拉达 15/25 级雾/护甲与力丸 15/20/25 级烟雾/闪烁/Tricks；④ 赏金 25 级追踪共享视野与力丸冷却；⑤ 斯温 15/25 级分裂/锤与 PL 15/25 级触发/Doppel；⑥ 寒冬飞龙 10/25 级极寒之拥/诅咒与哈斯卡 20/25 级牺牲；⑦ 沉默 15/25 与帕克 10/25 级新月/梦境；⑧ 百戏 20/25 级驯兽术/轮盘与 PL 15 级触发；⑨ 百戏 15 级引导减益免疫与沉默 15/20/25 级全球/遗言；⑩ 斧王 20/25 级螺旋/吼/淘汰与凯 15/25 级猛禽/回音。统计 caveat 原样保留。",
       "next": "继续 quality-audit：646 字档处理 14/25、剩 11 条，下一批从 juggernaut←axe、grimstroke+lina、pugna→sven、witch-doctor→chen、rubick+enigma、gyrocopter→templar-assassin、witch-doctor→phantom-lancer、abaddon→lina、bloodseeker→anti-mage、meepo←sven 取 10 条；全库最短 646、最长 800。7.42a 数值回填后做全库一致性复审"
+    },
+    {
+      "time": "2026-12-03 01:22",
+      "task": "质量审查：全库最短对位理由（第一百四十二轮）",
+      "result": "matchups 10 条 reason 646→799~800 字；646 字档 11→1，全库最短 646、最长仍 800；271 条/270 唯一无序 pair，relation/basis 分布不变；index 0.7.70；backlog 182→183 项全 done，run_log 210→211 条",
+      "corrections": "第一百四十二轮 quality-audit：按 reason 长度取 646 字档剩余 10 条（juggernaut←axe、grimstroke+lina、pugna→sven、witch-doctor→chen、rubick+enigma、gyrocopter→templar-assassin、witch-doctor→phantom-lancer、abaddon→lina、bloodseeker→anti-mage、meepo→sven），只改 reason、保留 pair/relation/basis，改写为 799~800；646 字档 11→1，全库最短 646、最长仍 800；271 条/270 个唯一无序 pair，relation/basis 不变。补强：① 斧王 15/20/25 级吼甲/螺旋/半径与主宰 15/20/25 级无敌斩/转 CD；② 墨客 15/20/25 级缚魂/命运之笔/墨涌与莉娜 15/20/25 级光击阵/神灭斩/灼烧；③ 帕格纳 20/25 级衰老/汲取/爆轰与斯温 20/25 级锤/神之力量；④ 巫医 15/20/25 级药剂/诅咒/守卫与陈 20/25 级野怪/上帝之手；⑤ 拉比克 15/20/25 级偷取/落点/法伤与谜团 10/20/25 级黑洞/凋零/Malefice；⑥ 直升机 20/25 级弹幕/高射与圣堂 15/20/25 级陷阱/隐匿/折光；⑦ 巫医 15/20/25 级药剂/诅咒/守卫与 PL 15/20/25 级并列/幻象/分身；⑧ 亚巴顿 15/20/25 级借魂/盾/攻速与莉娜 15/20/25 级光击阵/神灭斩/灼烧；⑨ 血魔 15/20/25 级血怒/割裂/血祭与 AM 20/25 级闪烁/法力虚空；⑩ 米波 10/15/20/25 级网/忽悠/Ransack/血量与斯温 15/20/25 级神之力量/锤。统计 caveat 原样保留。",
+      "next": "继续 quality-audit：646 字档处理 24/25、剩 1 条（wraith-king←ancient-apparition）；下一批取该条 + 647 字档前 9 条（anti-mage←slardar 等）；全库最短 646、最长 800。7.42a 数值回填后做全库一致性复审"
     }
   ],
-  "next": "继续 quality-audit：646 字档处理 14/25、剩 11 条，下一批从 juggernaut←axe、grimstroke+lina、pugna→sven、witch-doctor→chen、rubick+enigma、gyrocopter→templar-assassin、witch-doctor→phantom-lancer、abaddon→lina、bloodseeker→anti-mage、meepo←sven 取 10 条；全库最短 646、最长 800。7.42a 数值回填后做全库一致性复审"
+  "next": "继续 quality-audit：646 字档处理 24/25、剩 1 条（wraith-king←ancient-apparition）；下一批取该条 + 647 字档前 9 条（anti-mage←slardar 等）；全库最短 646、最长 800。7.42a 数值回填后做全库一致性复审"
 }
