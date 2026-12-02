@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-02 15:25",
+    "updated_at": "2026-12-02 16:26",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。",
-    "next": "继续 quality-audit：下一批取 642 字 5 条（storm-spirit←silencer、disruptor+faceless-void、jakiro→broodmother、muerta→phantom-assassin、mars→drow-ranger）与 643 字 5 条（slark+io、clockwerk→sniper、slark→shadow-shaman、nyx-assassin←bounty-hunter、centaur-warrunner←lifestealer）共 10 条；之后最短 643（余 1 条）、再到 644 字 29 条。7.42a 数值回填后做全库一致性复审"
+    "next": "继续 quality-audit：下一批取 643 字余 1 条（enchantress→phantom-lancer）与 644 字 9 条（templar-assassin→invoker、legion-commander→tinker、oracle→legion-commander、huskar←ancient-apparition、broodmother←lina、tinker→crystal-maiden、timbersaw←silencer、terrorblade←lion、outworld-destroyer→terrorblade）共 10 条；之后 644 字余 20 条、再到 645 字 36 条。7.42a 数值回填后做全库一致性复审"
   },
   "queue": [
     {
@@ -1646,6 +1646,16 @@
       "status": "done",
       "desc": "queue 全部 done；继续按 reason 长度取 640 字 2 条与 641 字 8 条，逐条对照 ability_base、talents 与 matchup_stats 复核机制、补足数值与反制窗口；保留原 pair/relation/basis，只改 reason。",
       "note": "第一百三十二轮 quality-audit：按 reason 长度取 640 字 2 条（weaver←bounty-hunter、windranger←zeus）与 641 字 8 条（anti-mage+io、templar-assassin+dark-seer、medusa←phantom-lancer、phantom-lancer←lina、leshrac→naga-siren、snapfire+sven、juggernaut→phoenix、clinkz→skywrath-mage），只改 reason、保留 pair/relation/basis，改写为 785~800；全库最短 640→642（余 5 条）、最长 792→800；271 条/270 个唯一无序 pair，relation/basis 不变，未新增对位。补强：① 命线 1.25 秒/700 拴线/6 秒 100% 减速/890 断线，追踪穿 BKB 且强驱散解不掉；② 宙斯 305 移速/雷云 8 耐久/2.5 秒雷击，Tailwind 叠 35% 移速但 Heavenly Jump 80% 减速；③ 过载 7 秒回复复制约 3.5%~5.6% 最大生命，法力虚空 1:1/400~500；④ 重拳 1100 距离/350 击退/1.25 秒眩晕/6 秒幻象，真空 CD 50~26；⑤ Illusory Armaments 新幻象 3 秒下限 17%、Mana Shield 对幻象少挡 60%、秘术异蛇偷 15% 总蓝；⑥ Slow Burn 64%/4 秒，神灭斩 CD 70~50；⑦ 大闪电风暴 550/4 秒/125 蓝缴械+基础驱散，海妖之歌 7 秒回 1%~3%/秒；⑧ 霰弹枪 5 发/-0.5 甲，Mortimer Kisses 8 发/5.5 秒/600 射程；⑨ 剑舞 35% 暴击/无敌斩 CD 120、太阳光束 1.5%~6%/秒、火精灵 -35~-140 攻速；⑩ 燃烧弹幕 6 箭/850/75%、Shield of the Scion 仅魔法、神秘之耀 170 半径英雄均分。统计样本与 caveat 原样保留。"
+    },
+    {
+      "id": "quality-audit-global-shortest-116",
+      "title": "质量审查：第一百三十三轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 全部 done；继续按 reason 长度取 642 字 5 条与 643 字 5 条，逐条对照 ability_base、hero_base、talents 与 matchup_stats 复核机制、补足数值与反制窗口；保留原 pair/relation/basis，只改 reason。",
+      "note": "第一百三十三轮 quality-audit：10 条 reason 642/643→787~800；全库最短 642→643（余 1 条）、最长 800；271 条/270 个唯一无序 pair，relation/basis 不变，未新增对位。修正 Nyx Burrow 不是隐身，只给 40% 减伤/施法距离/减 CD；补风暴 600/480 射程与残影/涡流、静态风暴 20 段每 0.3 秒、冰封路径 CD/蜘蛛网速、Muerta 两招 CD、竞技场内圈矛击、斯莱克/艾欧过载/降临、发条电池随机/钩爪挡单位、萨满妖术/枷锁、半人马马蹄前摇/Stampede CD。统计 caveat 原样保留。"
     }
   ],
   "completed": [],
@@ -3128,7 +3138,14 @@
       "result": "matchups 10 条 reason 640/641→785~800 字；全库最短 640→642（余 5 条）、最长 792→800；271 条/270 唯一无序 pair，relation/basis 分布不变；index 0.7.60；backlog 172→173 项全 done，run_log 200→201 条",
       "corrections": "命线/追踪穿BKB；宙斯雷云与移速；过载回复/法力虚空；重拳先手；幻象下限17%/魔法盾对幻象少挡60%/秘术异蛇；Slow Burn/神灭斩CD；大闪电风暴缴械+驱散；霰弹枪/火球引导；剑舞/太阳光束/火精灵；燃烧弹幕/法伤屏障/神秘之耀均分。统计样本保留 caveat。",
       "next": "继续 quality-audit：下一批取 642 字 5 条（storm-spirit←silencer、disruptor+faceless-void、jakiro→broodmother、muerta→phantom-assassin、mars→drow-ranger）与 643 字 5 条（slark+io、clockwerk→sniper、slark→shadow-shaman、nyx-assassin←bounty-hunter、centaur-warrunner←lifestealer）共 10 条；之后最短 643（余 1 条）、再到 644 字 29 条。7.42a 数值回填后做全库一致性复审"
+    },
+    {
+      "time": "2026-12-02 16:26",
+      "task": "质量审查：全库最短对位理由（第一百三十三轮）",
+      "result": "matchups 10 条 reason 642/643→787~800 字；全库最短 642→643（余 1 条）、最长 800；271 条/270 唯一无序 pair，relation/basis 分布不变；index 0.7.61；backlog 173→174 项全 done，run_log 201→202 条",
+      "corrections": "修正 Nyx Burrow 不是隐身（只给 40% 减伤/施法距离/减 CD）；补风暴 600/480 射程、残影/涡流蓝耗、静态风暴 20 段每 0.3 秒、冰封路径 CD/蜘蛛网速、Muerta The Calling/Dead Shot CD、竞技场内圈矛击、斯莱克/艾欧过载与降临、发条电池随机/钩爪挡单位、萨满妖术/枷锁、半人马马蹄前摇与 Stampede CD。统计样本保留 caveat。",
+      "next": "继续 quality-audit：下一批取 643 字余 1 条（enchantress→phantom-lancer）与 644 字 9 条（templar-assassin→invoker、legion-commander→tinker、oracle→legion-commander、huskar←ancient-apparition、broodmother←lina、tinker→crystal-maiden、timbersaw←silencer、terrorblade←lion、outworld-destroyer→terrorblade）共 10 条；之后 644 字余 20 条、再到 645 字 36 条。7.42a 数值回填后做全库一致性复审"
     }
   ],
-  "next": "继续 quality-audit：下一批取 642 字 5 条（storm-spirit←silencer、disruptor+faceless-void、jakiro→broodmother、muerta→phantom-assassin、mars→drow-ranger）与 643 字 5 条（slark+io、clockwerk→sniper、slark→shadow-shaman、nyx-assassin←bounty-hunter、centaur-warrunner←lifestealer）共 10 条；之后最短 643（余 1 条）、再到 644 字 29 条。7.42a 数值回填后做全库一致性复审"
+  "next": "继续 quality-audit：下一批取 643 字余 1 条（enchantress→phantom-lancer）与 644 字 9 条（templar-assassin→invoker、legion-commander→tinker、oracle→legion-commander、huskar←ancient-apparition、broodmother←lina、tinker→crystal-maiden、timbersaw←silencer、terrorblade←lion、outworld-destroyer→terrorblade）共 10 条；之后 644 字余 20 条、再到 645 字 36 条。7.42a 数值回填后做全库一致性复审"
 }
