@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-02 14:30",
+    "updated_at": "2026-12-02 15:25",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。",
-    "next": "继续 quality-audit：下一批取剩余 640 字 2 条（weaver←bounty-hunter、windranger←zeus）与 641 字 8 条（anti-mage+io、templar-assassin+dark-seer、medusa←phantom-lancer、phantom-lancer←lina、leshrac→naga-siren、snapfire+sven、juggernaut→phoenix、clinkz→skywrath-mage）共 10 条；之后最短为 645 字。7.42a 数值回填后做全库一致性复审"
+    "next": "继续 quality-audit：下一批取 642 字 5 条（storm-spirit←silencer、disruptor+faceless-void、jakiro→broodmother、muerta→phantom-assassin、mars→drow-ranger）与 643 字 5 条（slark+io、clockwerk→sniper、slark→shadow-shaman、nyx-assassin←bounty-hunter、centaur-warrunner←lifestealer）共 10 条；之后最短 643（余 1 条）、再到 644 字 29 条。7.42a 数值回填后做全库一致性复审"
   },
   "queue": [
     {
@@ -1636,6 +1636,16 @@
       "status": "done",
       "desc": "queue 全部 done；继续按 reason 长度取 640 字 10 条，逐条对照 ability_base、talents 与 matchup_stats 复核机制、补足数值与反制窗口；保留原 pair/relation/basis，只改 reason。",
       "note": "第一百三十一轮 quality-audit：按 reason 长度取 640 字 10 条（abaddon←ancient-apparition、axe→phantom-lancer、earthshaker→meepo、legion-commander←medusa、lycan→crystal-maiden、night-stalker→enigma、sniper→ursa、spectre→sniper、visage←gyrocopter、void-spirit←silencer）改写为 738~792；全库最短仍 640（余 2 条）、最长仍 792；271 条/270 个唯一无序 pair，relation/basis 不变，未新增对位。补强：① 冰涡 -10%~-25% 移速、寒足 4 秒/破距、护盾解寒足但解不掉冰爆；② 幻影冲锋闪避不挡反击螺旋、幻象仅 15% 攻击；③ 回音击/沟壑/余震不穿 BKB、米波共享 BKB 冷却；④ 法力护盾仅 2% 落血、冷血反蛇偷 15% 总蓝、石化凝视对脸；⑤ 变形 CD 105/95/85、结束 60~80 秒空窗、冰封定身有效；⑥ 虚空白天不晕断不了黑洞、黑暗飞升 CD 140~130；⑦ 狙击手移速 285、Keen Scope 1.5%/100、Enrage/Overpower 空窗；⑧ Dispersion 最大半径外无反伤、Haunt 幻象可清、手雷留 Reality；⑨ 佣兽 100 金/召唤 100~120 秒、Flak 剥斗篷、石像 11 秒 CD；⑩ 诅咒沉默暂停、Suffer 5%、Global 120 秒。统计样本保留原 caveat。"
+    },
+    {
+      "id": "quality-audit-global-shortest-115",
+      "title": "质量审查：第一百三十二轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 全部 done；继续按 reason 长度取 640 字 2 条与 641 字 8 条，逐条对照 ability_base、talents 与 matchup_stats 复核机制、补足数值与反制窗口；保留原 pair/relation/basis，只改 reason。",
+      "note": "第一百三十二轮 quality-audit：按 reason 长度取 640 字 2 条（weaver←bounty-hunter、windranger←zeus）与 641 字 8 条（anti-mage+io、templar-assassin+dark-seer、medusa←phantom-lancer、phantom-lancer←lina、leshrac→naga-siren、snapfire+sven、juggernaut→phoenix、clinkz→skywrath-mage），只改 reason、保留 pair/relation/basis，改写为 785~800；全库最短 640→642（余 5 条）、最长 792→800；271 条/270 个唯一无序 pair，relation/basis 不变，未新增对位。补强：① 命线 1.25 秒/700 拴线/6 秒 100% 减速/890 断线，追踪穿 BKB 且强驱散解不掉；② 宙斯 305 移速/雷云 8 耐久/2.5 秒雷击，Tailwind 叠 35% 移速但 Heavenly Jump 80% 减速；③ 过载 7 秒回复复制约 3.5%~5.6% 最大生命，法力虚空 1:1/400~500；④ 重拳 1100 距离/350 击退/1.25 秒眩晕/6 秒幻象，真空 CD 50~26；⑤ Illusory Armaments 新幻象 3 秒下限 17%、Mana Shield 对幻象少挡 60%、秘术异蛇偷 15% 总蓝；⑥ Slow Burn 64%/4 秒，神灭斩 CD 70~50；⑦ 大闪电风暴 550/4 秒/125 蓝缴械+基础驱散，海妖之歌 7 秒回 1%~3%/秒；⑧ 霰弹枪 5 发/-0.5 甲，Mortimer Kisses 8 发/5.5 秒/600 射程；⑨ 剑舞 35% 暴击/无敌斩 CD 120、太阳光束 1.5%~6%/秒、火精灵 -35~-140 攻速；⑩ 燃烧弹幕 6 箭/850/75%、Shield of the Scion 仅魔法、神秘之耀 170 半径英雄均分。统计样本与 caveat 原样保留。"
     }
   ],
   "completed": [],
@@ -3111,7 +3121,14 @@
       "result": "matchups 10 条 reason 640→738~792 字；全库最短仍 640、最长仍 792；271 条/270 唯一无序 pair，relation/basis 分布不变；index 0.7.59；backlog 171→172 项全 done，run_log 199→200 条",
       "corrections": "冰涡减速/寒足4秒破距/护盾解寒足但解不掉冰爆；幻影冲锋闪避不挡反击螺旋、幻象仅15%攻击；回音击/沟壑/余震不穿BKB、米波共享BKB冷却；法力护盾仅2%落血、冷血反蛇偷15%总蓝、石化凝视对脸；变形CD105/95/85、结束60~80秒空窗、冰封定身有效；虚空白天不晕断不了黑洞、黑暗飞升CD140~130；狙击手移速285、Keen Scope 1.5%/100、Enrage/Overpower空窗；Dispersion最大半径外无反伤、Haunt幻象可清、手雷留Reality；佣兽100金/召唤100~120秒、Flak剥斗篷、石像11秒CD；诅咒沉默暂停、Suffer 5%、Global 120秒。统计样本保留 caveat。",
       "next": "继续 quality-audit：下一批取剩余 640 字 2 条（weaver←bounty-hunter、windranger←zeus）与 641 字 8 条（anti-mage+io、templar-assassin+dark-seer、medusa←phantom-lancer、phantom-lancer←lina、leshrac→naga-siren、snapfire+sven、juggernaut→phoenix、clinkz→skywrath-mage）共 10 条；之后最短为 645 字。7.42a 数值回填后做全库一致性复审"
+    },
+    {
+      "time": "2026-12-02 15:25",
+      "task": "质量审查：全库最短对位理由（第一百三十二轮）",
+      "result": "matchups 10 条 reason 640/641→785~800 字；全库最短 640→642（余 5 条）、最长 792→800；271 条/270 唯一无序 pair，relation/basis 分布不变；index 0.7.60；backlog 172→173 项全 done，run_log 200→201 条",
+      "corrections": "命线/追踪穿BKB；宙斯雷云与移速；过载回复/法力虚空；重拳先手；幻象下限17%/魔法盾对幻象少挡60%/秘术异蛇；Slow Burn/神灭斩CD；大闪电风暴缴械+驱散；霰弹枪/火球引导；剑舞/太阳光束/火精灵；燃烧弹幕/法伤屏障/神秘之耀均分。统计样本保留 caveat。",
+      "next": "继续 quality-audit：下一批取 642 字 5 条（storm-spirit←silencer、disruptor+faceless-void、jakiro→broodmother、muerta→phantom-assassin、mars→drow-ranger）与 643 字 5 条（slark+io、clockwerk→sniper、slark→shadow-shaman、nyx-assassin←bounty-hunter、centaur-warrunner←lifestealer）共 10 条；之后最短 643（余 1 条）、再到 644 字 29 条。7.42a 数值回填后做全库一致性复审"
     }
   ],
-  "next": "继续 quality-audit：下一批取剩余 640 字 2 条（weaver←bounty-hunter、windranger←zeus）与 641 字 8 条（anti-mage+io、templar-assassin+dark-seer、medusa←phantom-lancer、phantom-lancer←lina、leshrac→naga-siren、snapfire+sven、juggernaut→phoenix、clinkz→skywrath-mage）共 10 条；之后最短为 645 字。7.42a 数值回填后做全库一致性复审"
+  "next": "继续 quality-audit：下一批取 642 字 5 条（storm-spirit←silencer、disruptor+faceless-void、jakiro→broodmother、muerta→phantom-assassin、mars→drow-ranger）与 643 字 5 条（slark+io、clockwerk→sniper、slark→shadow-shaman、nyx-assassin←bounty-hunter、centaur-warrunner←lifestealer）共 10 条；之后最短 643（余 1 条）、再到 644 字 29 条。7.42a 数值回填后做全库一致性复审"
 }
