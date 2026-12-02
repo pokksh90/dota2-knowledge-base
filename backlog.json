@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-02 16:26",
+    "updated_at": "2026-12-02 17:25",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。",
-    "next": "继续 quality-audit：下一批取 643 字余 1 条（enchantress→phantom-lancer）与 644 字 9 条（templar-assassin→invoker、legion-commander→tinker、oracle→legion-commander、huskar←ancient-apparition、broodmother←lina、tinker→crystal-maiden、timbersaw←silencer、terrorblade←lion、outworld-destroyer→terrorblade）共 10 条；之后 644 字余 20 条、再到 645 字 36 条。7.42a 数值回填后做全库一致性复审"
+    "next": "继续 quality-audit：下一批取 644 字 10 条（spirit-breaker→crystal-maiden、earth-spirit→sniper、sand-king→meepo、anti-mage→zeus、sven←outworld-destroyer、broodmother←leshrac、muerta←storm-spirit、chaos-knight←luna、morphling←doom、underlord→natures-prophet）；之后 644 余 10 条，再到 645 字 36 条。7.42a 数值回填后做全库一致性复审"
   },
   "queue": [
     {
@@ -1656,6 +1656,16 @@
       "status": "done",
       "desc": "queue 全部 done；继续按 reason 长度取 642 字 5 条与 643 字 5 条，逐条对照 ability_base、hero_base、talents 与 matchup_stats 复核机制、补足数值与反制窗口；保留原 pair/relation/basis，只改 reason。",
       "note": "第一百三十三轮 quality-audit：10 条 reason 642/643→787~800；全库最短 642→643（余 1 条）、最长 800；271 条/270 个唯一无序 pair，relation/basis 不变，未新增对位。修正 Nyx Burrow 不是隐身，只给 40% 减伤/施法距离/减 CD；补风暴 600/480 射程与残影/涡流、静态风暴 20 段每 0.3 秒、冰封路径 CD/蜘蛛网速、Muerta 两招 CD、竞技场内圈矛击、斯莱克/艾欧过载/降临、发条电池随机/钩爪挡单位、萨满妖术/枷锁、半人马马蹄前摇/Stampede CD。统计 caveat 原样保留。"
+    },
+    {
+      "id": "quality-audit-global-shortest-117",
+      "title": "质量审查：第一百三十四轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 全部 done；继续按 reason 长度取 643 字 1 条与 644 字 9 条，逐条对照 ability_base、hero_base、talents 与 matchup_stats 复核机制、补足数值与反制窗口；保留原 pair/relation/basis，只改 reason。",
+      "note": "第一百三十四轮 quality-audit：10 条 reason 643/644→783~800；全库最短 643→644（余 20 条）、最长 800；271 条/270 个唯一无序 pair，relation/basis 不变，未新增对位。修正 OD 的 BKB 口径：神智之蚀与奥术天球都不穿 BKB；补小鹿射程/Sproink/Little Friends、圣堂陷阱/Inner Peace/EMP、军团压倒性优势/勇气时刻、神谕命运终结、AA Bone Chill/寒霜之触、育母 Incapacitating Bite/Flame Cloak、修补匠 Eureka/冰女光环、沉默智慧之刃、TB 身位/Demon Zeal、OD Objurgation/Essence Flux。统计 caveat 原样保留。"
     }
   ],
   "completed": [],
@@ -3145,7 +3155,14 @@
       "result": "matchups 10 条 reason 642/643→787~800 字；全库最短 642→643（余 1 条）、最长 800；271 条/270 唯一无序 pair，relation/basis 分布不变；index 0.7.61；backlog 173→174 项全 done，run_log 201→202 条",
       "corrections": "修正 Nyx Burrow 不是隐身（只给 40% 减伤/施法距离/减 CD）；补风暴 600/480 射程、残影/涡流蓝耗、静态风暴 20 段每 0.3 秒、冰封路径 CD/蜘蛛网速、Muerta The Calling/Dead Shot CD、竞技场内圈矛击、斯莱克/艾欧过载与降临、发条电池随机/钩爪挡单位、萨满妖术/枷锁、半人马马蹄前摇与 Stampede CD。统计样本保留 caveat。",
       "next": "继续 quality-audit：下一批取 643 字余 1 条（enchantress→phantom-lancer）与 644 字 9 条（templar-assassin→invoker、legion-commander→tinker、oracle→legion-commander、huskar←ancient-apparition、broodmother←lina、tinker→crystal-maiden、timbersaw←silencer、terrorblade←lion、outworld-destroyer→terrorblade）共 10 条；之后 644 字余 20 条、再到 645 字 36 条。7.42a 数值回填后做全库一致性复审"
+    },
+    {
+      "time": "2026-12-02 17:25",
+      "task": "质量审查：全库最短对位理由（第一百三十四轮）",
+      "result": "matchups 10 条 reason 643/644→783~800 字；全库最短 643→644（余 20 条）、最长 800；271 条/270 唯一无序 pair，relation/basis 分布不变；index 0.7.62；backlog 174→175 项全 done，run_log 202→203 条",
+      "corrections": "修正 OD 的 BKB 口径：神智之蚀与奥术天球都不穿 BKB（旧文写反）；补小鹿射程/Sproink/Little Friends、圣堂陷阱/Inner Peace/EMP、军团压倒性优势/勇气时刻、神谕命运终结、AA Bone Chill/寒霜之触、育母 Incapacitating Bite/Flame Cloak、修补匠 Eureka/冰女光环、沉默智慧之刃、TB 身位/Demon Zeal、OD Objurgation/Essence Flux。统计样本保留 caveat。",
+      "next": "继续 quality-audit：下一批取 644 字 10 条（spirit-breaker→crystal-maiden、earth-spirit→sniper、sand-king→meepo、anti-mage→zeus、sven←outworld-destroyer、broodmother←leshrac、muerta←storm-spirit、chaos-knight←luna、morphling←doom、underlord→natures-prophet）；之后 644 余 10 条，再到 645 字 36 条。7.42a 数值回填后做全库一致性复审"
     }
   ],
-  "next": "继续 quality-audit：下一批取 643 字余 1 条（enchantress→phantom-lancer）与 644 字 9 条（templar-assassin→invoker、legion-commander→tinker、oracle→legion-commander、huskar←ancient-apparition、broodmother←lina、tinker→crystal-maiden、timbersaw←silencer、terrorblade←lion、outworld-destroyer→terrorblade）共 10 条；之后 644 字余 20 条、再到 645 字 36 条。7.42a 数值回填后做全库一致性复审"
+  "next": "继续 quality-audit：下一批取 644 字 10 条（spirit-breaker→crystal-maiden、earth-spirit→sniper、sand-king→meepo、anti-mage→zeus、sven←outworld-destroyer、broodmother←leshrac、muerta←storm-spirit、chaos-knight←luna、morphling←doom、underlord→natures-prophet）；之后 644 余 10 条，再到 645 字 36 条。7.42a 数值回填后做全库一致性复审"
 }
