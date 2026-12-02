@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 一键把知识库推送到你的 GitHub 并生成可在线读取的 raw URL。
 # 用法：
-#   GITHUB_TOKEN=ghp_xxx GITHUB_USER=yourname [REPO_NAME=dota2-knowledge-base] bash scripts/push_to_github.sh
+#   先在本地环境设置 GITHUB_TOKEN 与 GITHUB_USER，再执行：bash scripts/push_to_github.sh
 #
 # 说明：
 #   - GITHUB_TOKEN 需要 repo 权限（Personal Access Token, classic 需 repo 勾选；fine-grained 需 Repository contents: read/write）。
