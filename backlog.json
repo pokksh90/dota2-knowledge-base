@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-02 09:20",
+    "updated_at": "2026-12-02 10:19",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。",
-    "next": "继续 quality-audit：下一批取 635 字最短 reason（batrider→crystal-maiden、io←ancient-apparition、lone-druid←batrider、meepo←sven、witch-doctor→chen），并留意 636 的 anti-mage→medusa；7.42a 数值回填后做全库一致性复审"
+    "next": "继续 quality-audit：下一批取 636 字最短 reason（phoenix→razor、natures-prophet←broodmother）与 637 字 8 条（anti-mage←axe、slark→wraith-king、lion→storm-spirit、ursa←phantom-assassin、kez←axe、kunkka→phantom-lancer、tusk→ancient-apparition、puck→lycan）；7.42a 数值回填后做全库一致性复审"
   },
   "queue": [
     {
@@ -1586,6 +1586,16 @@
       "status": "done",
       "desc": "queue 全部 done；继续按 reason 长度取 634~635 字 10 条，逐条对照 ability_base、talents 与 matchup_stats 复核机制、补足数值与反制窗口；保留原 pair/relation/basis，只改 reason。",
       "note": "第一百二十六轮 quality-audit：按 reason 长度取 634~635 字 10 条（alchemist←ancient-apparition、beastmaster→broodmother、dawnbreaker→natures-prophet、doom→invoker、earthshaker→naga-siren、pangolier←axe、tidehunter→luna、brewmaster←sand-king、gyrocopter→templar-assassin、techies→bounty-hunter）改写为 645~650；全库最短 634→635、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变，未新增对位。补强：① 冰霜漩涡 CD 4~10 秒；② 野性之斧每把 45/85/125/165；③ 天界之锤火径 20/30/40/50 DPS；④ 地狱火刃灼烧按最大生命 0.5%~4.25%；⑤ 沟壑 1~1.6 秒眩晕；⑥ 反击螺旋 7/6/5/4 次触发、0.3 秒内置 CD；⑦ 锚击 CD 7/6/5/4 秒；⑧ 掘地穿刺 CD 14~11 秒；⑨ 高射火炮每发 50% 攻击力；⑩ 感应地雷埋设 CD 0.25 秒。统计 n19/15/98/110/11/140/162/42/88/27 均保留原样本与反向/小样本 caveat。"
+    },
+    {
+      "id": "quality-audit-global-shortest-110",
+      "title": "质量审查：第一百二十七轮最短对位理由",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 全部 done；继续按 reason 长度取 635~636 字 10 条，逐条对照 ability_base、talents 与 matchup_stats 复核机制、补足数值与反制窗口；保留原 pair/relation/basis，只改 reason。",
+      "note": "第一百二十七轮 quality-audit：按 reason 长度取 635~636 字 10 条（witch-doctor→chen、lone-druid←batrider、batrider→crystal-maiden、meepo←sven、io←ancient-apparition、anti-mage→medusa、faceless-void←disruptor、anti-mage→tinker、outworld-destroyer→dragon-knight、ringmaster→phantom-lancer）改写为 646~650；全库最短 635→636、最长仍 650；271 条/270 个唯一无序 pair，relation/basis 不变，未新增对位。补强：① Maledict CD 30~18 秒；② 熊灵重召 CD 120 秒；③ 冰封 CD 9~6 秒；④ 风暴之锤 CD 21~12 秒；⑤ 冰爆 CD 50~40 秒；⑥ 石化凝视 CD 90 秒/蓝 250；⑦ 静态风暴蓝 125~225；⑧ 激光 CD 19~16 秒；⑨ 古龙形态固定 CD 100 秒；⑩ 轮盘蓝 150~300。统计 n14/16/29/6/25/13/59/20/68/23 均保留原样本与反向/小样本 caveat。"
     }
   ],
   "completed": [],
@@ -3026,7 +3036,14 @@
       "result": "matchups 10 条 reason 634~635→645~650 字；全库最短 634→635、最长 650；271 条/270 唯一无序 pair，relation/basis 分布不变；index 0.7.54；backlog 166→167 项全 done，run_log 194→195 条",
       "corrections": "冰霜漩涡 CD 4~10 秒；野性之斧每把 45/85/125/165；天界之锤火径 20/30/40/50 DPS；地狱火刃灼烧按最大生命 0.5%~4.25%；沟壑 1~1.6 秒眩晕；反击螺旋 7/6/5/4 次触发、0.3 秒内置 CD；锚击 CD 7/6/5/4 秒；掘地穿刺 CD 14~11 秒；高射火炮每发 50% 攻击力；感应地雷埋设 CD 0.25 秒。统计 n19/15/98/110/11/140/162/42/88/27 保留 caveat。",
       "next": "继续 quality-audit：下一批取 635 字最短 reason（batrider→crystal-maiden、io←ancient-apparition、lone-druid←batrider、meepo←sven、witch-doctor→chen），并留意 636 的 anti-mage→medusa；7.42a 数值回填后做全库一致性复审"
+    },
+    {
+      "time": "2026-12-02 10:19",
+      "task": "质量审查：全库最短对位理由（第一百二十七轮）",
+      "result": "matchups 10 条 reason 635~636→646~650 字；全库最短 635→636、最长 650；271 条/270 唯一无序 pair，relation/basis 分布不变；index 0.7.55；backlog 167→168 项全 done，run_log 195→196 条",
+      "corrections": "Maledict CD 30~18 秒；熊灵重召 CD 120 秒；冰封 CD 9~6 秒；风暴之锤 CD 21~12 秒；冰爆 CD 50~40 秒；石化凝视 CD 90 秒/蓝 250；静态风暴蓝 125~225；激光 CD 19~16 秒；古龙形态固定 CD 100 秒；轮盘蓝 150~300。统计 n14/16/29/6/25/13/59/20/68/23 保留 caveat。",
+      "next": "继续 quality-audit：下一批取 636 字最短 reason（phoenix→razor、natures-prophet←broodmother）与 637 字 8 条（anti-mage←axe、slark→wraith-king、lion→storm-spirit、ursa←phantom-assassin、kez←axe、kunkka→phantom-lancer、tusk→ancient-apparition、puck→lycan）；7.42a 数值回填后做全库一致性复审"
     }
   ],
-  "next": "继续 quality-audit：下一批取 635 字最短 reason（batrider→crystal-maiden、io←ancient-apparition、lone-druid←batrider、meepo←sven、witch-doctor→chen），并留意 636 的 anti-mage→medusa；7.42a 数值回填后做全库一致性复审"
+  "next": "继续 quality-audit：下一批取 636 字最短 reason（phoenix→razor、natures-prophet←broodmother）与 637 字 8 条（anti-mage←axe、slark→wraith-king、lion→storm-spirit、ursa←phantom-assassin、kez←axe、kunkka→phantom-lancer、tusk→ancient-apparition、puck→lycan）；7.42a 数值回填后做全库一致性复审"
 }
