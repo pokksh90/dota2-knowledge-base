@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-03 20:29",
+    "updated_at": "2026-12-03 21:26",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。",
-    "next": "继续 quality-audit 885/892/895/897/897/902/903/904/905/908 字 10 条 synergy；counter_targets 随装备版本变更维护。"
+    "next": "继续 quality-audit 911/914/916/920/922/926/934/939/940/943 字 10 条 synergy；counter_targets 随装备版本变更维护。"
   },
   "queue": [
     {
@@ -1968,6 +1968,17 @@
       "desc": "按 reason 长度取 10 条最短 synergy，逐条对照 ability_base、talents、hero_base 与公开技能文本复核机制与数值，只改 reason，保留 pair/relation/basis。",
       "note": "第164轮：敌法/艾欧 840→1124、钢背/炼金 845→1026、术士/女王 847→1028、墨客/末日 852→1206、帕格纳/修补匠 856→1047、狼人/维萨吉 858→1161、裂魂/血魔 858→1125、帕吉/虚空 865→1036、幽鬼/冰魄 870→1102、半人马/编织者 885→1087；只改 reason，保留 pair/relation/basis；全库最短 647、synergy 最短 840→885、最长 1206；312 条/311 个唯一无序 pair，relation/basis 不变，未新增对位。",
       "next": "继续 quality-audit 885/892/895/897/897/902/903/904/905/908 字 10 条 synergy；counter_targets 随装备版本变更维护。"
+    },
+    {
+      "id": "quality-audit-synergy-low-10-885-908-r165",
+      "title": "质量审查：最短十条配合理由（885~908 档）",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "按 reason 长度取 10 条最短 synergy，只改 reason，保留 pair/relation/basis；补足协同顺序、BKB/反制边界与天赋窗口。",
+      "note": "第165轮 quality-audit：按最短优先取 10 条 synergy（885~908 字）只改 reason，扩写为 1032~1086 字（暗影恶魔/娜迦、潮汐/虚空、双头龙/潮汐、发条/工兵、美杜莎/冰女、卓尔/风行者、神谕/哈斯卡、末日/帕吉、复仇之魂/斧王、拉席克/谜团），补足核心协同+可执行顺序+BKB/反制边界+天赋窗口；全库最短 647、synergy 最短 885→911、最长 1206；312 条/311 个唯一无序 pair，relation/basis 不变，未新增对位。另修 BKB 跨层口径：不穿减益免疫的魔法约三成、纯伤归零；穿减益免疫的魔法按基础魔抗约七成半、纯伤全额；物理不受影响。帕吉/虚空旧文已纠正。",
+      "next": "继续 quality-audit 911/914/916/920/922/926/934/939/940/943 字 10 条 synergy；counter_targets 随装备版本变更维护。"
     }
   ],
   "completed": [],
@@ -3674,7 +3685,14 @@
       "result": "10 条 synergy reason 840~885→1026~1206；全库最短仍 647、synergy 最短 840→885、最长 1206；312 条/311 个唯一无序 pair，relation/basis 不变，未新增对位；index 0.7.91→0.7.92；backlog 队列 203→204、run_log 232→233",
       "corrections": "只改 reason，保留 pair/relation/basis；补足艾欧羁绊转回复/过载覆盖率、钢背鼻液 6 层与炼金酸雾叠甲、致命连接 6 目标与女王每跳触发、缚魂只复制单体指向与末日 25 级 Mute、虚化只放大魔法而激光纯粹、嚎叫减甲与野性驱动范围、冲锋/重击/割裂 BKB 分层、先钩后罩与腐烂持续、冰爆碎裂与鬼影节奏、Stampede 非硬控与虫群减甲。",
       "next": "继续 quality-audit 885/892/895/897/897/902/903/904/905/908 字 10 条 synergy；counter_targets 随装备版本变更维护。"
+    },
+    {
+      "time": "2026-12-03 21:26",
+      "task": "质量审查：最短十条配合理由（第165轮）",
+      "result": "10 条 synergy reason 885~908→1032~1086；全库最短仍 647、synergy 最短 885→911、最长 1206；312 条/311 个唯一无序 pair，relation/basis 不变，未新增对位；index 0.7.92→0.7.93；backlog 队列 204→205、run_log 233→234；BKB 跨层口径同步修正 4 个数据文件",
+      "corrections": "只改 reason，保留 pair/relation/basis；补足核心协同+可执行顺序+BKB/反制边界+天赋窗口；另修正 BKB 分层口径（不穿减益免疫魔法约三成/纯伤归零，穿透魔法约七成半/纯伤全额，物理不受影响），并纠正帕吉/虚空旧文。",
+      "next": "继续 quality-audit 911/914/916/920/922/926/934/939/940/943 字 10 条 synergy；counter_targets 随装备版本变更维护。"
     }
   ],
-  "next": "继续 quality-audit 840/845/847/852/856/858/858/865/870/885 字 10 条 synergy；counter_targets 随装备版本变更维护。"
+  "next": "继续 quality-audit 911/914/916/920/922/926/934/939/940/943 字 10 条 synergy；counter_targets 随装备版本变更维护。"
 }

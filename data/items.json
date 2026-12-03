@@ -3,7 +3,7 @@
     "title": "装备与出装",
     "description": "装备分类、用途、分位置核心出装思路。coach_note 供 LLM 消费：什么情况出、克制什么、给谁出。cost 为 dotaconstants 总价，已与 7.42 新道具价格交叉核对。",
     "source_note": "用途/克制为稳定常识(source=stable)；cost 取自 dotaconstants build/items.json 的 cost 字段(总价)，并用 7.42 新道具(bloodslinger 925 / caduceus 5400 / ristuls_devotion 3800 / sabatons 5950 / skypiercer 6000 / starforge 6000)对齐验证，确认该数据集已更新到 7.42。",
-    "last_updated": "2026-12-03 19:00",
+    "last_updated": "2026-12-03 21:26",
     "corrections": [
       "删除误录的「永恒战靴 Eon Boots」：7.42 道具全表(dotaconstants items.json 已含 7.42 全部新道具)无此条目，替换为实际存在的「永世之蔽 Eternal Shroud」。",
       {
@@ -47,6 +47,12 @@
         "item": "observer-ward / sentry-ward",
         "finding": "dotaconstants 的 ward_dispenser 仍保留旧价 observer 75 / sentry 100；rules.warding-basics 与 Liquipedia 7.42 口径为 observer 0 / sentry 50。",
         "action": "新增两件消耗品，价格按 rules 口径写入；旧 ward_dispenser 数值不采用。"
+      },
+      {
+        "time": "2026-12-03 21:20",
+        "item": "black-king-bar",
+        "finding": "Avatar 为减益免疫 + 额外 60% 魔抗；旧文把「纯粹伤害免疫」写成对所有纯伤成立、把「魔法三折」写成对所有魔法成立。官方 7.33 规则：不穿减益免疫的法术才吃减益免疫与 BKB 额外魔抗（魔法约三成、纯伤归零）；穿减益免疫的法术忽略 BKB 额外魔抗（魔法约七成半、纯伤全额）。",
+        "action": "purpose/coach_note 改为分层口径；同步修正 rules 的 damage-types/magic-resistance、inference 的 bkb-window-game/bkb-buys-tempo-not-immunity，以及 matchups 中相关条目"
       }
     ],
     "counter_targets_note": "items[].counter_targets 为装备→英雄克制（hero_id/relation/reason/basis/source），basis 沿用 matchups 的 8 类；只写公开机制与逻辑，不含胜率统计。"
@@ -57,8 +63,8 @@
       "name_zh": "黑皇杖",
       "name_en": "Black King Bar",
       "category": "defensive",
-      "purpose": "提供力量与攻击力；主动 Avatar：基础驱散 + 减益免疫 + 60% 额外魔抗（与其它魔抗源乘算，常规 25% 魔抗英雄开盾后总魔抗 70%）+ 纯粹伤害免疫（含刃甲等伤害反弹），固定 9→8→7 秒、CD 95、耗蓝 50。",
-      "coach_note": "核心保命装，切入型/站桩型英雄在对面法系控制多时必出，保证输出环境。四个可执行要点：(1) `spell_reduce 60` 已三源核实（官方 items.txt AbilityValues、dotaconstants Avatar 描述、Liquipedia）为「开盾期间额外 +60% 魔抗」，与基础及其它魔抗源乘算——常规 25% 魔抗英雄开 BKB 后是 70% 总魔抗，100 点魔法伤害实收 30，所以**它不是法术免疫，魔法伤害照打，只是被打三折**；(2) 它真正给的是「减益免疫 + 纯粹伤害免疫」：敌方技能的负面效果不生效，纯粹伤害（含刃甲反弹）整段免疫，这才是它值 4050 的地方；(3) 时长 9→8→7 秒递减且固定（7.41b 起不受增益时长延长影响），反复买新的不会重置递减（官方 notes 明写），窗口只会越来越短，别指望一路开到后期；(4) 开 BKB 前先想清楚这 7~9 秒要拿到什么（塔、人、肉山），窗口用空等于白花；对面物理爆发高时 BKB 不保命，仍需护甲与位移。",
+      "purpose": "提供力量与攻击力；主动 Avatar：基础驱散 + 减益免疫 + 60% 额外魔抗（与其它魔抗源乘算，常规 25% 魔抗英雄开盾后总魔抗 70%）+ 对不穿减益免疫的纯粹伤害免疫；固定 9→8→7 秒、CD 95、耗蓝 50。穿减益免疫的法术会忽略这 60% 额外魔抗，只按基础/其它魔抗结算。",
+      "coach_note": "核心保命装，切入型/站桩型英雄在对面法系控制多时必出，保证输出环境。四个可执行要点：(1) `spell_reduce 60` 已三源核实（官方 items.txt AbilityValues、dotaconstants Avatar 描述、Liquipedia）为「开盾期间额外 +60% 魔抗」，与基础及其它魔抗源乘算——常规 25% 魔抗英雄开 BKB 后是 70% 总魔抗。关键分层：不穿减益免疫的法术，魔法伤害实收约 30；穿减益免疫的法术会忽略这 60%，只按基础 25% 结算约 75%，且负面效果照常——不能把它当对所有魔法一律三折的法术免疫；(2) 它真正给的是「减益免疫 + 对非穿透法术的伤害折扣」：不穿减益免疫的负面不生效、纯伤归零（含刃甲反弹）；穿透技能的控/魔法伤害/纯伤照常，别把「纯粹免疫」当对所有纯伤都成立；(3) 时长 9→8→7 秒递减且固定（7.41b 起不受增益时长延长影响），反复买新的不会重置递减（官方 notes 明写），窗口只会越来越短，别指望一路开到后期；(4) 开 BKB 前先想清楚这 7~9 秒要拿到什么（塔、人、肉山），窗口用空等于白花；对面物理爆发高时 BKB 不保命，仍需护甲与位移。",
       "core_for": [
         1,
         2,
