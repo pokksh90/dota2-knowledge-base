@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-04 04:05",
+    "updated_at": "2026-12-04 05:24",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。",
-    "next": "继续 quality-audit 648 字档剩余 13 条；下轮优先 earthshaker→broodmother、phoenix→razor、phoenix←ursa、queen-of-pain→timbersaw、razor←lina、shadow-demon→weaver。"
+    "next": "继续 quality-audit 648 字档剩余 3 条（windranger←treant-protector、treant-protector→tusk、sniper←warlock）；之后转 649 字档最短 7 条（anti-mage→storm-spirit、phantom-assassin→drow-ranger、faceless-void→tinker、slark←zeus、dazzle←bounty-hunter、disruptor→storm-spirit、lina←spectre）。"
   },
   "queue": [
     {
@@ -2034,6 +2034,17 @@
       "desc": "按 reason 长度取 648 字档 10 条 counter/countered_by，只改 reason，保留 pair/relation/basis；补足数值/伤害类型/BKB/驱散/天赋窗口。",
       "note": "第170轮 quality-audit：10 条 648 字英雄克制理由改写为 828~1009 字（dawnbreaker→natures-prophet 906、dragon-knight←disruptor 854、batrider→monkey-king 1005、enigma→bristleback 884、legion-commander←wraith-king 938、leshrac→phantom-lancer 963、lina→meepo 828、marci→sniper 970、mars→sniper 920、monkey-king←timbersaw 1009）；matchups 仍 312 条/311 个唯一无序 pair，relation/basis 不变，未新增对位。修正/补强：破晓天光落地延迟与星破/火径清树人、先知传送 20 秒与发芽树环；干扰者静态风暴 20 段递增且非引导、力场/瞥视/雷霆数值；蝙蝠火焰飞行烧树与枷锁拖出大圣 Wukong Command；谜团午夜凋零穿减益免疫但只按基础魔抗结算、约七成半伤害、黑洞纯粹穿 BKB 与钢背 25 级阈值；军团决斗与 WK 重生/冥魂 4.25 秒结算、骨卫与 Moment of Courage；拉席克脉冲/闪电/赦令对幻象的单目标与多目标差异；莉娜共享死亡、Petrify、Slow Burn 与 Ransack；玛西借锚点 Rebound 与 Dispose 分工、狙击手 750 锚点距离；玛尔斯竞技场挡弹道、战矛 1200 与护盾只减物理；伐木机三套纯伤不穿 BKB、清树拆自己链锚。",
       "next": "继续 quality-audit 648 字档剩余 13 条；下轮优先 earthshaker→broodmother、phoenix→razor、phoenix←ursa、queen-of-pain→timbersaw、razor←lina、shadow-demon→weaver。"
+    },
+    {
+      "id": "quality-audit-counter-low-10-648-r171",
+      "title": "质量审查：648 字档第三批（第171轮）",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "按 reason 长度取 648 字档 10 条 counter/countered_by，只改 reason，保留 pair/relation/basis；补足数值/伤害类型/BKB/驱散/天赋窗口，648 字档收尾至 3 条。",
+      "note": "第171轮 quality-audit：10 条 648 字英雄克制理由改写为 935~1041 字（earthshaker→broodmother 986、phoenix→razor 1003、phoenix←ursa 1016、queen-of-pain→timbersaw 994、razor←lina 1041、shadow-demon→weaver 972、storm-spirit→sniper 970、tidehunter→luna 935、slark→sniper 961、winter-wyvern→meepo 1037）；matchups 仍 312 条/311 个唯一无序 pair，relation/basis 不变，未新增对位；648 字档 13→3。修正/补强：余震随每次施法触发且回音击也触发、蜘蛛乳汁 2.9%/0.5 秒、凤凰 Icarus Dive 弧线往返不是净位移、超新星按 pip 计数所以 Enrage 减伤对打蛋无效、QoP Succubus 纯伤法术吸血（17%~3% 近远）、莉娜先用龙破斩吃风暴涌动 2.5 秒内部 CD 再交光击阵/神灭、暗影恶魔先逼时光倒流再放逐、风暴残影/过载、露娜 Lucent Beam 与海妖阈值、斯拉克空跳/影舞回复、米波共享死亡/Petrify。统计 caveat 原样保留。",
+      "next": "继续 quality-audit 648 字档剩余 3 条（windranger←treant-protector、treant-protector→tusk、sniper←warlock）；之后转 649 字档最短 7 条（anti-mage→storm-spirit、phantom-assassin→drow-ranger、faceless-void→tinker、slark←zeus、dazzle←bounty-hunter、disruptor→storm-spirit、lina←spectre）。"
     }
   ],
   "completed": [],
@@ -3782,7 +3793,14 @@
       "result": "10 条 648 字 counter/countered_by reason 改写为 828~1009；matchups 仍 312 条/311 个唯一无序 pair；relation/basis 不变，未新增对位；648 字档剩 13 条。",
       "corrections": "修正/补强破晓落地延迟与树人清场、干扰者风暴非引导、蝙蝠枷锁拖出大圣大招、谜团凋零/黑洞 BKB 分层、军团对 WK 重生/冥魂结算、拉席克与莉娜的分身 AOE 差异、玛西借锚点位移、玛尔斯竞技场挡弹道、伐木机纯伤不穿 BKB；统计 caveat 原样保留。",
       "next": "继续 quality-audit 648 字档剩余 13 条；下轮优先 earthshaker→broodmother、phoenix→razor、phoenix←ursa、queen-of-pain→timbersaw、razor←lina、shadow-demon→weaver。"
+    },
+    {
+      "time": "2026-12-04 05:24",
+      "task": "质量审查：648 字档第三批（第171轮）",
+      "result": "10 条 648 字 counter/countered_by reason 改写为 935~1041；matchups 仍 312 条/311 个唯一无序 pair；relation/basis 不变，未新增对位；648 字档 13→3。",
+      "corrections": "修正/补强余震与回音击触发、蜘蛛乳汁、凤凰 Dive 往返与超新星 pip 计数、QoP Succubus 纯伤法术吸血、莉娜风暴涌动 2.5 秒窗口、暗影恶魔先逼时光倒流再放逐、风暴残影/过载、露娜 Lucent Beam 与海妖阈值、斯拉克空跳/影舞回复、米波共享死亡/Petrify；统计 caveat 原样保留。",
+      "next": "继续 quality-audit 648 字档剩余 3 条（windranger←treant-protector、treant-protector→tusk、sniper←warlock）；之后转 649 字档最短 7 条（anti-mage→storm-spirit、phantom-assassin→drow-ranger、faceless-void→tinker、slark←zeus、dazzle←bounty-hunter、disruptor→storm-spirit、lina←spectre）。"
     }
   ],
-  "next": "继续 quality-audit 648 字档剩余 13 条；下轮优先 earthshaker→broodmother、phoenix→razor、phoenix←ursa、queen-of-pain→timbersaw、razor←lina、shadow-demon→weaver。"
+  "next": "继续 quality-audit 648 字档剩余 3 条（windranger←treant-protector、treant-protector→tusk、sniper←warlock）；之后转 649 字档最短 7 条（anti-mage→storm-spirit、phantom-assassin→drow-ranger、faceless-void→tinker、slark←zeus、dazzle←bounty-hunter、disruptor→storm-spirit、lina←spectre）。"
 }
