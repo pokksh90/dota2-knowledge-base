@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-03 19:23",
+    "updated_at": "2026-12-03 20:26",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。",
-    "next": "继续 quality-audit 840/845/847/852/856/858/858/865/870/885 字 10 条 synergy；counter_targets 随装备版本变更维护。"
+    "next": "继续 quality-audit 885/892/895/897/897/902/903/904/905/908 字 10 条 synergy；counter_targets 随装备版本变更维护。"
   },
   "queue": [
     {
@@ -1957,6 +1957,17 @@
       "desc": "按 reason 长度取 10 条最短 synergy，只改 reason，保留 pair/relation/basis；补足机制窗口与反制边界。",
       "note": "第163轮：食人魔/主宰、戴泽/哈斯卡、莱恩/狙击手、食人魔/巨魔、雷泽/上古巨神、拉比克/谜团、电炎绝手/斯温、虚空/巫妖、暗夜/赏金、马格纳斯/斯温；799~838→1022~1125；全库最短 647、synergy 最短 799→840；312 条/311 个唯一无序 pair。",
       "next": "继续 quality-audit 840/845/847/852/856/858/858/865/870/885 字 10 条 synergy。"
+    },
+    {
+      "id": "quality-audit-synergy-low-10-840-885-r164",
+      "title": "质量审查：最短十条配合理由（840~885 档）",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "按 reason 长度取 10 条最短 synergy，逐条对照 ability_base、talents、hero_base 与公开技能文本复核机制与数值，只改 reason，保留 pair/relation/basis。",
+      "note": "第164轮：敌法/艾欧 840→1124、钢背/炼金 845→1004、术士/女王 847→1028、墨客/末日 852→1206、帕格纳/修补匠 856→1047、狼人/维萨吉 858→1161、裂魂/血魔 858→1125、帕吉/虚空 865→1036、幽鬼/冰魄 870→1102、半人马/编织者 885→1087；只改 reason，保留 pair/relation/basis；全库最短 647、synergy 最短 840→885、最长 1206；312 条/311 个唯一无序 pair，relation/basis 不变，未新增对位。",
+      "next": "继续 quality-audit 885/892/895/897/897/902/903/904/905/908 字 10 条 synergy；counter_targets 随装备版本变更维护。"
     }
   ],
   "completed": [],
@@ -3656,6 +3667,13 @@
       "result": "10 条 synergy reason 799~838→1022~1125；全库最短仍 647、synergy 最短 799→840、最长 1182；312 条/311 个唯一无序 pair，relation/basis 不变，未新增对位；index 0.7.90→0.7.91；backlog 队列 202→203、run_log 231→232",
       "corrections": "只改 reason，保留 pair/relation/basis；补足剑刃风暴减益免疫+80% 魔抗（与基础 25% 乘算约 85%）、薄葬禁疗边界与 Life Break 自损、莱恩三控/暗杀均不穿 BKB、巨魔战斗专注 6.5 秒窗口、自然秩序只削基础护甲/魔抗、黑洞引导与隔空取物 BKB 口径、饼干 425 位移不是无敌、时间结界+霜冻护盾/连环霜冻、追踪单体真视与黑暗 30 秒窗口、RP 穿 BKB 而风暴之锤不穿。",
       "next": "继续 quality-audit 840/845/847/852/856/858/858/865/870/885 字 10 条 synergy；counter_targets 随装备版本变更维护。"
+    },
+    {
+      "time": "2026-12-03 20:26",
+      "task": "质量审查：最短十条配合理由（第164轮）",
+      "result": "10 条 synergy reason 840~885→1004~1206；全库最短仍 647、synergy 最短 840→885、最长 1206；312 条/311 个唯一无序 pair，relation/basis 不变，未新增对位；index 0.7.91→0.7.92；backlog 队列 203→204、run_log 232→233",
+      "corrections": "只改 reason，保留 pair/relation/basis；补足艾欧羁绊转回复/过载覆盖率、钢背鼻液 6 层与炼金酸雾叠甲、致命连接 6 目标与女王每跳触发、缚魂只复制单体指向与末日 25 级 Mute、虚化只放大魔法而激光纯粹、嚎叫减甲与野性驱动范围、冲锋/重击/割裂 BKB 分层、先钩后罩与腐烂持续、冰爆碎裂与鬼影节奏、Stampede 非硬控与虫群减甲。",
+      "next": "继续 quality-audit 885/892/895/897/897/902/903/904/905/908 字 10 条 synergy；counter_targets 随装备版本变更维护。"
     }
   ],
   "next": "继续 quality-audit 840/845/847/852/856/858/858/865/870/885 字 10 条 synergy；counter_targets 随装备版本变更维护。"
