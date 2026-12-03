@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-03 19:00",
+    "updated_at": "2026-12-03 19:23",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。",
-    "next": "继续 quality-audit 799/800 档 10 条 synergy；新增 counter_targets 随装备版本变更维护。"
+    "next": "继续 quality-audit 840/845/847/852/856/858/858/865/870/885 字 10 条 synergy；counter_targets 随装备版本变更维护。"
   },
   "queue": [
     {
@@ -1946,6 +1946,17 @@
       "desc": "在 items[].counter_targets 增补装备→英雄克制 10 条，并在 matchups 增补英雄 counter 10 条；字段与既有结构对齐，机制可回溯，pair 去重。",
       "note": "第162轮：装备 10 条（灵魂之瓮/哈斯卡、灵魂之瓮/炼金术士、金箍棒/幻影刺客、金箍棒/风行者、天堂之戟/斯温、幽魂权杖/巨魔战将、阿托斯/风暴之灵、紫怨/痛苦女王、散失/美杜莎、烟斗/宙斯）；英雄 10 条（斧王/卓尔、斧王/狙击手、军团/女王、Nyx/修补匠、Nyx/水晶室女、沉默/马格纳斯、马格纳斯/米波、末日/风暴、巫妖/米波、潮汐/熊战士）。matchups 302→312、unique pair 301→311。",
       "next": "继续 quality-audit 799/800 档 10 条 synergy；counter_targets 随装备版本变更维护。"
+    },
+    {
+      "id": "quality-audit-synergy-low-10-799-838-r163",
+      "title": "质量审查：最短十条配合理由（799~838 档）",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "按 reason 长度取 10 条最短 synergy，只改 reason，保留 pair/relation/basis；补足机制窗口与反制边界。",
+      "note": "第163轮：食人魔/主宰、戴泽/哈斯卡、莱恩/狙击手、食人魔/巨魔、雷泽/上古巨神、拉比克/谜团、电炎绝手/斯温、虚空/巫妖、暗夜/赏金、马格纳斯/斯温；799~838→1022~1125；全库最短 647、synergy 最短 799→840；312 条/311 个唯一无序 pair。",
+      "next": "继续 quality-audit 840/845/847/852/856/858/858/865/870/885 字 10 条 synergy。"
     }
   ],
   "completed": [],
@@ -3638,7 +3649,14 @@
       "result": "items[].counter_targets 新增 10 条（8 件装备）；matchups 新增 10 条英雄 counter，302→312 条、counter 143→153、unique pair 301→311；JSON 合法；最小 reason 仍 647；index 0.7.89→0.7.90；backlog 队列 201→202、run_log 230→231。",
       "corrections": "装备侧：灵魂之瓮用 70% 治疗削减/8 秒 4% 当前生命+25 DPS；金箍棒 80% 穿闪避+70 魔法；天堂之戟 3 秒缴械；幽魂 4 秒物理免疫+30% 额外法伤；阿托斯 2 秒缠绕；紫怨 5 秒沉默+30% 延迟伤害；散失 40 蓝/击；烟斗 425 屏障+8% 光环。英雄侧：斧王吼 315/2.1~3 秒/bkb=Yes；军团决斗禁手但不 true strike；Nyx Mind Flare 20%~35% 最大魔法；全球沉默穿 BKB；RP 430/bkb=Yes；末日禁施法/禁治疗；连环霜冻 10 跳 550；海妖外壳 450~600 阈值强驱散。所有新 pair 均去重。",
       "next": "继续 quality-audit 799/800 档 10 条 synergy；counter_targets 随装备版本变更维护。"
+    },
+    {
+      "time": "2026-12-03 19:23",
+      "task": "质量审查：最短十条配合理由（第163轮）",
+      "result": "10 条 synergy reason 799~838→1022~1125；全库最短仍 647、synergy 最短 799→840、最长 1182；312 条/311 个唯一无序 pair，relation/basis 不变，未新增对位；index 0.7.90→0.7.91；backlog 队列 202→203、run_log 231→232",
+      "corrections": "只改 reason，保留 pair/relation/basis；补足剑刃风暴减益免疫+80% 魔抗（与基础 25% 乘算约 85%）、薄葬禁疗边界与 Life Break 自损、莱恩三控/暗杀均不穿 BKB、巨魔战斗专注 6.5 秒窗口、自然秩序只削基础护甲/魔抗、黑洞引导与隔空取物 BKB 口径、饼干 425 位移不是无敌、时间结界+霜冻护盾/连环霜冻、追踪单体真视与黑暗 30 秒窗口、RP 穿 BKB 而风暴之锤不穿。",
+      "next": "继续 quality-audit 840/845/847/852/856/858/858/865/870/885 字 10 条 synergy；counter_targets 随装备版本变更维护。"
     }
   ],
-  "next": "继续 quality-audit 799/800 档 10 条 synergy；新增 counter_targets 随装备版本变更维护。"
+  "next": "继续 quality-audit 840/845/847/852/856/858/858/865/870/885 字 10 条 synergy；counter_targets 随装备版本变更维护。"
 }
