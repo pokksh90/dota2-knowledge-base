@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-04 01:24",
+    "updated_at": "2026-12-04 02:26",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。",
-    "next": "继续 quality-audit 647 字档剩余 14 条 counter/countered_by；之后转 648 档。"
+    "next": "继续 quality-audit 647 字档剩余 4 条（invoker→ursa、chen→axe、io←ancient-apparition、dark-seer→phantom-lancer）；之后转 648 档。"
   },
   "queue": [
     {
@@ -2001,6 +2001,17 @@
       "desc": "按 reason 长度取 10 条 647 字 counter/countered_by，只改 reason，保留 pair/relation/basis；补足冷却/蓝耗/BKB/驱散/天赋窗口。",
       "note": "第167轮 quality-audit：10 条 647 字英雄克制理由改写为 729~912 字（slardar→clinkz、anti-mage→tinker、outworld-destroyer→dragon-knight、ursa→bristleback、zeus→riki、largo←ancient-apparition、brewmaster←sand-king、kunkka→phantom-lancer、lone-druid←batrider、troll-warlord←phoenix）；matchups 仍 312 条/311 个唯一无序 pair，relation/basis 不变，未新增对位。修正：怒意狂击伤害吃负甲、敌法 BKB 只免疫致盲不减纯粹激光、骨弓隐身技是 riki_backstab/Cloak and Dagger（Backstab 为 innate）、龙骑三级古龙减速是攻击附带而非自身加速。",
       "next": "继续 quality-audit 647 字档剩余 14 条 counter/countered_by；之后转 648 档。"
+    },
+    {
+      "id": "quality-audit-counter-low-10-647-r168",
+      "title": "质量审查：最短十条英雄克制理由（647 字档第168轮）",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "按 reason 长度取 10 条 647 字 counter/countered_by，只改 reason，保留 pair/relation/basis；补足数值/伤害类型/BKB/驱散/天赋窗口。",
+      "note": "第168轮 quality-audit：10 条 647 字英雄克制理由改写为 750~825 字（bane→medusa、tiny→meepo、faceless-void→dragon-knight、lifestealer→dragon-knight、tusk→ancient-apparition、pangolier→jakiro、marci←phoenix、puck→lycan、ember-spirit←doom、naga-siren→anti-mage）；matchups 仍 312 条/311 个唯一无序 pair，relation/basis 不变，未新增对位。修正：山崩 7.40 起整段 1.5 秒光环眩晕、单段伤害 18/36/54/72（整段 90/180/270/360）；龙族血统基础 2/2 且每级 +0.5，不是固定 2；时间结界内古龙形态/CD 暂停，不是逼出下个 100 秒空窗；海象神拳物理暴击不吃冰涡魔法加深；玛西 Rebound 需友军作锚点；海妖之歌/缠绕/Mana Void 不穿 BKB。",
+      "next": "继续 quality-audit 647 字档剩余 4 条（invoker→ursa、chen→axe、io←ancient-apparition、dark-seer→phantom-lancer）；之后转 648 档。"
     }
   ],
   "completed": [],
@@ -3728,7 +3739,14 @@
       "result": "10 条 647 字 counter/countered_by reason 改写为 729~912；matchups 仍 312 条/311 个唯一无序 pair；relation/basis 不变，未新增对位",
       "corrections": "补足冷却/蓝耗/BKB/驱散/天赋窗口；修正怒意狂击伤害吃负甲而非不被减甲放大、敌法 BKB 不减纯粹激光仅免疫致盲、骨弓隐身技命名（riki_backstab/Cloak and Dagger，Backstab 为 innate）、龙骑三级古龙减速归属；统计 caveat 原样保留。",
       "next": "继续 quality-audit 647 字档剩余 14 条 counter/countered_by；之后转 648 档。"
+    },
+    {
+      "time": "2026-12-04 02:26",
+      "task": "质量审查：最短十条英雄克制理由（第168轮）",
+      "result": "10 条 647 字 counter/countered_by reason 改写为 750~825；matchups 仍 312 条/311 个唯一无序 pair；relation/basis 不变，未新增对位",
+      "corrections": "补足数值/伤害类型/BKB/驱散/天赋窗口；修正山崩 7.40 整段 1.5 秒光环眩晕与单段 18/36/54/72、龙族血统 2+0.5/级、时间结界内形态/CD 暂停、海象神拳物理不吃冰涡魔法加深、玛西 Rebound 需友军锚点、海妖之歌/缠绕/Mana Void 不穿 BKB；统计 caveat 原样保留。",
+      "next": "继续 quality-audit 647 字档剩余 4 条（invoker→ursa、chen→axe、io←ancient-apparition、dark-seer→phantom-lancer）；之后转 648 档。"
     }
   ],
-  "next": "继续 quality-audit 647 字档剩余 14 条 counter/countered_by；之后转 648 档。"
+  "next": "继续 quality-audit 647 字档剩余 4 条（invoker→ursa、chen→axe、io←ancient-apparition、dark-seer→phantom-lancer）；之后转 648 档。"
 }
