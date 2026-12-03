@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-04 00:40",
+    "updated_at": "2026-12-04 01:24",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。",
-    "next": "继续 quality-audit 647 字 counter/countered_by 10 条（英雄间克制）；装备 counter_targets 已扩写，后续按版本维护。"
+    "next": "继续 quality-audit 647 字档剩余 14 条 counter/countered_by；之后转 648 档。"
   },
   "queue": [
     {
@@ -1990,6 +1990,17 @@
       "desc": "逐条扩写 items[].counter_targets 的 10 条 reason，对照 item_base/ability_base/7.42 文本，保留 hero_id/relation/basis/source。",
       "note": "第166轮 quality-audit：10 条装备→英雄 counter_targets 理由 227~382→512~572（金箍棒/幻刺、金箍棒/风行、烟斗/宙斯、幽魂/巨魔、紫怨/女王、阿托斯/风暴、天堂之戟/斯温、灵魂之瓮/哈斯卡、灵魂之瓮/炼金、散失/美杜莎）；items 仍 72；另修正 7.42 天堂之戟已移除闪避/缴械 3 秒/500 距离/不穿减益免疫、阿托斯 1100 投射物/2 秒定身/真视穿 BKB/定身不穿、金箍棒 80% 穿透非必中；index 0.7.93→0.7.94；backlog 队列 205→206、run_log 234→235。",
       "next": "继续 quality-audit 647 字 counter/countered_by 10 条（英雄间克制）；装备 counter_targets 已扩写，后续按版本维护。"
+    },
+    {
+      "id": "quality-audit-counter-low-10-647-r167",
+      "title": "质量审查：最短十条英雄克制理由（647 字档）",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "按 reason 长度取 10 条 647 字 counter/countered_by，只改 reason，保留 pair/relation/basis；补足冷却/蓝耗/BKB/驱散/天赋窗口。",
+      "note": "第167轮 quality-audit：10 条 647 字英雄克制理由改写为 729~912 字（slardar→clinkz、anti-mage→tinker、outworld-destroyer→dragon-knight、ursa→bristleback、zeus→riki、largo←ancient-apparition、brewmaster←sand-king、kunkka→phantom-lancer、lone-druid←batrider、troll-warlord←phoenix）；matchups 仍 312 条/311 个唯一无序 pair，relation/basis 不变，未新增对位。修正：怒意狂击伤害吃负甲、敌法 BKB 只免疫致盲不减纯粹激光、骨弓隐身技是 riki_backstab/Cloak and Dagger（Backstab 为 innate）、龙骑三级古龙减速是攻击附带而非自身加速。",
+      "next": "继续 quality-audit 647 字档剩余 14 条 counter/countered_by；之后转 648 档。"
     }
   ],
   "completed": [],
@@ -3710,7 +3721,14 @@
       "result": "10 条 items[].counter_targets reason 227~382→512~572；items 仍 72；MKB/天堂之戟/阿托斯 3 件 purpose/coach_note 同步修正；index 0.7.93→0.7.94；backlog 队列 205→206、run_log 234→235",
       "corrections": "逐条对照 item_base/ability_base 与 7.42 公开文本：天堂之戟 7.42 已移除闪避、缴械 3 秒/500/不穿减益免疫；阿托斯 1100 施法距离投射物、2 秒定身、真视穿 BKB 而定身不穿；金箍棒 80% 穿透非必中；BKB 额外 60% 魔抗把 70 附伤压到约 21。",
       "next": "继续 quality-audit 647 字 counter/countered_by 10 条（英雄间克制）；装备 counter_targets 已扩写，后续按版本维护。"
+    },
+    {
+      "time": "2026-12-04 01:24",
+      "task": "质量审查：最短十条英雄克制理由（第167轮）",
+      "result": "10 条 647 字 counter/countered_by reason 改写为 729~912；matchups 仍 312 条/311 个唯一无序 pair；relation/basis 不变，未新增对位",
+      "corrections": "补足冷却/蓝耗/BKB/驱散/天赋窗口；修正怒意狂击伤害吃负甲而非不被减甲放大、敌法 BKB 不减纯粹激光仅免疫致盲、骨弓隐身技命名（riki_backstab/Cloak and Dagger，Backstab 为 innate）、龙骑三级古龙减速归属；统计 caveat 原样保留。",
+      "next": "继续 quality-audit 647 字档剩余 14 条 counter/countered_by；之后转 648 档。"
     }
   ],
-  "next": "继续 quality-audit 647 字 counter/countered_by 10 条（英雄间克制）；装备 counter_targets 已扩写，后续按版本维护。"
+  "next": "继续 quality-audit 647 字档剩余 14 条 counter/countered_by；之后转 648 档。"
 }
