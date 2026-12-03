@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-04 06:27",
+    "updated_at": "2026-12-04 07:26",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。",
-    "next": "继续 quality-audit 649 字档剩余 24 条，优先 huskar→wraith-king、earthshaker→phantom-lancer、ursa←phantom-assassin、nyx-assassin→skywrath-mage、storm-spirit→drow-ranger、leshrac→meepo、sniper←tusk、crystal-maiden←slark、timbersaw→phantom-assassin、doom→medusa；按最短优先，每轮 10 条。"
+    "next": "继续 quality-audit 649 字档剩余 14 条，优先 ancient-apparition→treant-protector、beastmaster←batrider、earth-spirit→rubick、elder-titan→terrorblade、hoodwink←treant-protector、kez→crystal-maiden、natures-prophet←broodmother、pugna→skywrath-mage、techies→bounty-hunter、treant-protector→riki；按最短优先，每轮 10 条。"
   },
   "queue": [
     {
@@ -2056,6 +2056,17 @@
       "desc": "按 reason 长度取 648 字档剩余 3 条与 649 字档 7 条 counter/countered_by，只改 reason，保留 pair/relation/basis；补足数值/伤害类型/BKB/驱散/天赋窗口，648 字档清零，649 字档首批收尾。",
       "note": "第172轮 quality-audit：648 字档剩余 3 条与 649 字档 7 条共 10 条 counter/countered_by reason 改写为 907~1089 字（windranger←treant-protector 913、treant-protector→tusk 937、sniper←warlock 1089、anti-mage→storm-spirit 911、phantom-assassin→drow-ranger 936、faceless-void→tinker 1030、slark←zeus 987、dazzle←bounty-hunter 907、disruptor→storm-spirit 908、lina←spectre 945）；312 条/311 个唯一无序 pair，relation/basis 不变，未新增对位；648 字档 3→0、649 字档 31→24。修正/补强：① 风行 Focus Fire 自带 -18% 攻击伤害与 75% 道具效能，树精 Overgrowth 是定身+缴械；② 树精/图斯克雪球、冰片、活体护甲与天赋层；③ 术士致命连接 6 目标/18 秒与地狱火 60% 减速抗性、狙击手手雷自推；④ 敌法 Mana Break 按 1000 蓝实烧 43~85/击，法力虚空 BKB 只约三成；⑤ 卓尔多重射击 3×4、冰川 25% 高打低，PA 窒息匕首 34% 触发；⑥ 虚空结界与修补匠激光不穿 BKB/纯伤归零、炮台可放圈外；⑦ 宙斯雷击 5 秒真视 vs 影舞 4.5 秒、Depth Shroud 团队过真视；⑧ 赏金追踪/忍术与戴泽薄葬治疗增强、暗影波物理；⑨ 修正干扰者静态风暴非穿透魔法在 BKB 下约三成（旧文误写约七成）；⑩ 莉娜三招不穿 BKB、幽鬼荒芜与折射穿 BKB。统计 caveat 原样保留。",
       "next": "继续 quality-audit 649 字档剩余 24 条，优先 huskar→wraith-king、earthshaker→phantom-lancer、ursa←phantom-assassin、nyx-assassin→skywrath-mage、storm-spirit→drow-ranger、leshrac→meepo、sniper←tusk、crystal-maiden←slark、timbersaw→phantom-assassin、doom→medusa；按最短优先，每轮 10 条。"
+    },
+    {
+      "id": "quality-audit-counter-low-10-649-r173",
+      "title": "质量审查：649 字档第二批（第173轮）",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "按 reason 长度取 649 字档 10 条 counter/countered_by，只改 reason，保留 pair/relation/basis；补足技能数值、BKB/驱散/天赋窗口与实战操作，649 字档由 24 降至 14。",
+      "note": "第173轮 quality-audit：649 字档 10 条改写为 934~1187 字；huskar→wraith-king 1077、earthshaker→phantom-lancer 934、ursa←phantom-assassin 1082、nyx-assassin→skywrath-mage 1080、storm-spirit→drow-ranger 1070、leshrac→meepo 1050、sniper←tusk 1082、crystal-maiden←slark 1015、timbersaw→phantom-assassin 1187、doom→medusa 946；312 条/311 个唯一无序 pair，relation/basis 不变，未新增对位；649 字档 24→14。修正/补强：① 心炎文本口径改为击退+沉默（ability_base 字段待核）；② 幻影长矛手长矛/神行百变基础驱散与回音击回响数学；③ PA 致命专注 17% 获得、下一击必暴与幻影突袭/窒息匕首；④ 司夜摄魂/复仇破隐与天怒 625 射程；⑤ 风暴球状闪电蓝耗数学、过载需施法后普攻触发；⑥ 米波五只装备分摊 20%/忽悠 1.5 秒引导/A 杖 Dig；⑦ 狙击手 Take Aim 常驻 +160、海民 Tag Team/冰片；⑧ 冰女克隆只躲弹道、冰封禁移动+攻击；⑨ 伐木机火焰喷射/纯伤三件套；⑩ 末日对美杜莎魔法盾约 517 蓝、Gorgon’s Grasp 定身、20 级 Doom CD。统计 caveat 原样保留。",
+      "next": "继续 quality-audit 649 字档剩余 14 条，优先 ancient-apparition→treant-protector、beastmaster←batrider、earth-spirit→rubick、elder-titan→terrorblade、hoodwink←treant-protector、kez→crystal-maiden、natures-prophet←broodmother、pugna→skywrath-mage、techies→bounty-hunter、treant-protector→riki；按最短优先，每轮 10 条。"
     }
   ],
   "completed": [],
@@ -3818,7 +3829,14 @@
       "result": "10 条 648/649 字 counter/countered_by reason 改写为 907~1089；matchups 仍 312 条/311 个唯一无序 pair；relation/basis 不变，未新增对位；648 字档清零，649 字档 31→24。",
       "corrections": "修正/补强风行 Focus Fire -18% 攻击伤害/75% 道具效能、树精定身+缴械、图斯克雪球/冰片、术士地狱火 60% 减速抗性、敌法 Mana Break 实烧 43~85/击、卓尔多重射击 3×4/冰川 25% 高打低、虚空结界/修补匠激光 BKB 分层、宙斯雷击 5 秒真视 vs 影舞 4.5 秒、赏金追踪/忍术、戴泽薄葬治疗增强/暗影波、干扰者静态风暴 BKB 下约三成、莉娜三招不穿 BKB/幽鬼荒芜与折射穿 BKB；统计 caveat 原样保留。",
       "next": "继续 quality-audit 649 字档剩余 24 条，优先 huskar→wraith-king、earthshaker→phantom-lancer、ursa←phantom-assassin、nyx-assassin→skywrath-mage、storm-spirit→drow-ranger、leshrac→meepo、sniper←tusk、crystal-maiden←slark、timbersaw→phantom-assassin、doom→medusa；按最短优先，每轮 10 条。"
+    },
+    {
+      "time": "2026-12-04 07:26",
+      "task": "质量审查：649 字档第二批（第173轮）",
+      "result": "10 条 649 字 counter/countered_by reason 改写为 934~1187；matchups 仍 312 条/311 个唯一无序 pair；relation/basis 不变，未新增对位；649 字档 24→14。",
+      "corrections": "① 心炎文本口径改为击退+沉默（ability_base 字段待核）；② 幻影长矛手长矛/神行百变基础驱散与回音击回响数学；③ PA 致命专注 17% 获得、下一击必暴与幻影突袭/窒息匕首；④ 司夜摄魂/复仇破隐与天怒 625 射程；⑤ 风暴球状闪电蓝耗数学、过载需施法后普攻触发；⑥ 米波五只装备分摊 20%/忽悠 1.5 秒引导/A 杖 Dig；⑦ 狙击手 Take Aim 常驻 +160、海民 Tag Team/冰片；⑧ 冰女克隆只躲弹道、冰封禁移动+攻击；⑨ 伐木机火焰喷射/纯伤三件套；⑩ 末日对美杜莎魔法盾约 517 蓝、Gorgon’s Grasp 定身、20 级 Doom CD。统计 caveat 原样保留。",
+      "next": "继续 quality-audit 649 字档剩余 14 条，优先 ancient-apparition→treant-protector、beastmaster←batrider、earth-spirit→rubick、elder-titan→terrorblade、hoodwink←treant-protector、kez→crystal-maiden、natures-prophet←broodmother、pugna→skywrath-mage、techies→bounty-hunter、treant-protector→riki；按最短优先，每轮 10 条。"
     }
   ],
-  "next": "继续 quality-audit 649 字档剩余 24 条，优先 huskar→wraith-king、earthshaker→phantom-lancer、ursa←phantom-assassin、nyx-assassin→skywrath-mage、storm-spirit→drow-ranger、leshrac→meepo、sniper←tusk、crystal-maiden←slark、timbersaw→phantom-assassin、doom→medusa；按最短优先，每轮 10 条。"
+  "next": "继续 quality-audit 649 字档剩余 14 条，优先 ancient-apparition→treant-protector、beastmaster←batrider、earth-spirit→rubick、elder-titan→terrorblade、hoodwink←treant-protector、kez→crystal-maiden、natures-prophet←broodmother、pugna→skywrath-mage、techies→bounty-hunter、treant-protector→riki；按最短优先，每轮 10 条。"
 }
