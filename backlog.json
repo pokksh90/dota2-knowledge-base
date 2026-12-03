@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-04 02:26",
+    "updated_at": "2026-12-04 03:25",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。",
-    "next": "继续 quality-audit 647 字档剩余 4 条（invoker→ursa、chen→axe、io←ancient-apparition、dark-seer→phantom-lancer）；之后转 648 档。"
+    "next": "继续 quality-audit 648 字档剩余 23 条；下轮优先 dawnbreaker→natures-prophet、dragon-knight←disruptor、batrider→monkey-king、enigma→bristleback、legion-commander←wraith-king、leshrac→phantom-lancer。"
   },
   "queue": [
     {
@@ -2012,6 +2012,17 @@
       "desc": "按 reason 长度取 10 条 647 字 counter/countered_by，只改 reason，保留 pair/relation/basis；补足数值/伤害类型/BKB/驱散/天赋窗口。",
       "note": "第168轮 quality-audit：10 条 647 字英雄克制理由改写为 750~825 字（bane→medusa、tiny→meepo、faceless-void→dragon-knight、lifestealer→dragon-knight、tusk→ancient-apparition、pangolier→jakiro、marci←phoenix、puck→lycan、ember-spirit←doom、naga-siren→anti-mage）；matchups 仍 312 条/311 个唯一无序 pair，relation/basis 不变，未新增对位。修正：山崩 7.40 起整段 1.5 秒光环眩晕、单段伤害 18/36/54/72（整段 90/180/270/360）；龙族血统基础 2/2 且每级 +0.5，不是固定 2；时间结界内古龙形态/CD 暂停，不是逼出下个 100 秒空窗；海象神拳物理暴击不吃冰涡魔法加深；玛西 Rebound 需友军作锚点；海妖之歌/缠绕/Mana Void 不穿 BKB。",
       "next": "继续 quality-audit 647 字档剩余 4 条（invoker→ursa、chen→axe、io←ancient-apparition、dark-seer→phantom-lancer）；之后转 648 档。"
+    },
+    {
+      "id": "quality-audit-counter-low-10-647to648-r169",
+      "title": "质量审查：647 字档收尾与 648 字档首批（第169轮）",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "按 reason 长度取 647 字档剩余 4 条与 648 字档 6 条 counter/countered_by，只改 reason，保留 pair/relation/basis；补足数值/伤害类型/BKB/驱散/天赋窗口，647 字档清零。",
+      "note": "第169轮 quality-audit：10 条 647/648 字英雄克制理由改写为 814~1000 字（chen←axe 814、dark-seer→phantom-lancer 892、invoker→ursa 994、io←ancient-apparition 985、batrider→crystal-maiden 855、bristleback←zeus 879、doom→ursa 926、ringmaster→clinkz 853、skywrath-mage←invoker 1000、sven←phantom-assassin 962）；matchups 仍 312 条/311 个唯一无序 pair，relation/basis 不变，未新增对位。修正/补强：斧王吼加 12/13/14/15 甲与螺旋 0.3 秒内置 CD；陈赎罪给友军攻速而非陈自加速、神圣恩泽对陈施放 buff 全部野怪；真空/离子外壳不穿 BKB、复制之墙穿 BKB；祈求者龙卷/冰墙/EMP/强音/急速冷却不穿 BKB而阳炎穿、熊战士神杖可在控制中开激怒；艾欧羁绊同时转生命/魔法、冰爆禁疗不可被 Relocate 驱散；蝙蝠枷锁无弹道、冰女克隆不挡枷锁；宙斯弧形/雷击/静电场/大招均不穿 BKB、钢背 25 级阈值 245/220/195/170；末日纯粹 DoT 吃激怒 80% 减伤；百戏聚光灯/骨隐步/死亡契约；天怒蓝耗与 EMP 抽蓝；PA 神杖 Fan of Knives 30% 最大生命与 Break。",
+      "next": "继续 quality-audit 648 字档剩余 23 条；下轮优先 dawnbreaker→natures-prophet、dragon-knight←disruptor、batrider→monkey-king、enigma→bristleback、legion-commander←wraith-king、leshrac→phantom-lancer。"
     }
   ],
   "completed": [],
@@ -3746,7 +3757,14 @@
       "result": "10 条 647 字 counter/countered_by reason 改写为 750~825；matchups 仍 312 条/311 个唯一无序 pair；relation/basis 不变，未新增对位",
       "corrections": "补足数值/伤害类型/BKB/驱散/天赋窗口；修正山崩 7.40 整段 1.5 秒光环眩晕与单段 18/36/54/72、龙族血统 2+0.5/级、时间结界内形态/CD 暂停、海象神拳物理不吃冰涡魔法加深、玛西 Rebound 需友军锚点、海妖之歌/缠绕/Mana Void 不穿 BKB；统计 caveat 原样保留。",
       "next": "继续 quality-audit 647 字档剩余 4 条（invoker→ursa、chen→axe、io←ancient-apparition、dark-seer→phantom-lancer）；之后转 648 档。"
+    },
+    {
+      "time": "2026-12-04 03:25",
+      "task": "质量审查：647 字档收尾与 648 字档首批（第169轮）",
+      "result": "10 条 647/648 字 counter/countered_by reason 改写为 814~1000；matchups 仍 312 条/311 个唯一无序 pair；relation/basis 不变，未新增对位；647 字档清零，全库最短 648。",
+      "corrections": "修正/补强斧王吼甲与螺旋内置 CD、陈赎罪攻速归属、真空/外壳与复制墙 BKB 差异、祈求者控制链 BKB 与熊战士神杖激怒、艾欧羁绊转蓝/冰爆禁疗、蝙蝠枷锁无弹道、宙斯魔法 BKB 与钢背阈值、末日 DoT 吃激怒减伤、百戏/天怒/PA 神杖机制；统计 caveat 原样保留。",
+      "next": "继续 quality-audit 648 字档剩余 23 条；下轮优先 dawnbreaker→natures-prophet、dragon-knight←disruptor、batrider→monkey-king、enigma→bristleback、legion-commander←wraith-king、leshrac→phantom-lancer。"
     }
   ],
-  "next": "继续 quality-audit 647 字档剩余 4 条（invoker→ursa、chen→axe、io←ancient-apparition、dark-seer→phantom-lancer）；之后转 648 档。"
+  "next": "继续 quality-audit 648 字档剩余 23 条；下轮优先 dawnbreaker→natures-prophet、dragon-knight←disruptor、batrider→monkey-king、enigma→bristleback、legion-commander←wraith-king、leshrac→phantom-lancer。"
 }
