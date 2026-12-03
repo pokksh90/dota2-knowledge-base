@@ -172,6 +172,49 @@
       },
       "source": {
         "$ref": "#/definitions/source"
+      },
+      "counter_targets": {
+        "type": "array",
+        "description": "装备→英雄克制：hero_id/relation/reason/basis/source；basis 沿用 matchups 的 8 类",
+        "items": {
+          "type": "object",
+          "required": [
+            "hero_id",
+            "relation",
+            "reason",
+            "basis"
+          ],
+          "properties": {
+            "hero_id": {
+              "type": "string"
+            },
+            "relation": {
+              "type": "string",
+              "enum": [
+                "counter"
+              ]
+            },
+            "reason": {
+              "type": "string"
+            },
+            "basis": {
+              "type": "string",
+              "enum": [
+                "control",
+                "mobility",
+                "aoe",
+                "physical",
+                "sustain",
+                "damage-type",
+                "vision",
+                "resource"
+              ]
+            },
+            "source": {
+              "$ref": "#/definitions/source"
+            }
+          }
+        }
       }
     }
   },

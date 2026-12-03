@@ -3,7 +3,7 @@
     "title": "装备与出装",
     "description": "装备分类、用途、分位置核心出装思路。coach_note 供 LLM 消费：什么情况出、克制什么、给谁出。cost 为 dotaconstants 总价，已与 7.42 新道具价格交叉核对。",
     "source_note": "用途/克制为稳定常识(source=stable)；cost 取自 dotaconstants build/items.json 的 cost 字段(总价)，并用 7.42 新道具(bloodslinger 925 / caduceus 5400 / ristuls_devotion 3800 / sabatons 5950 / skypiercer 6000 / starforge 6000)对齐验证，确认该数据集已更新到 7.42。",
-    "last_updated": "2026-11-28 13:35",
+    "last_updated": "2026-12-03 19:00",
     "corrections": [
       "删除误录的「永恒战靴 Eon Boots」：7.42 道具全表(dotaconstants items.json 已含 7.42 全部新道具)无此条目，替换为实际存在的「永世之蔽 Eternal Shroud」。",
       {
@@ -48,7 +48,8 @@
         "finding": "dotaconstants 的 ward_dispenser 仍保留旧价 observer 75 / sentry 100；rules.warding-basics 与 Liquipedia 7.42 口径为 observer 0 / sentry 50。",
         "action": "新增两件消耗品，价格按 rules 口径写入；旧 ward_dispenser 数值不采用。"
       }
-    ]
+    ],
+    "counter_targets_note": "items[].counter_targets 为装备→英雄克制（hero_id/relation/reason/basis/source），basis 沿用 matchups 的 8 类；只写公开机制与逻辑，不含胜率统计。"
   },
   "items": [
     {
@@ -114,7 +115,23 @@
       ],
       "source": "stable",
       "cost": 5000,
-      "cost_source": "dotaconstants build/items.json (total cost, 与 7.42 新道具价格一致)"
+      "cost_source": "dotaconstants build/items.json (total cost, 与 7.42 新道具价格一致)",
+      "counter_targets": [
+        {
+          "hero_id": "phantom-assassin",
+          "relation": "counter",
+          "reason": "金箍棒每次攻击有 80% 概率穿透闪避并附加 70 点魔法伤害；幻影刺客的 Immaterial 提供 20%/30%/40%/50% 闪避，被 80% 穿透后残余落空约 4%~10%。注意 PA 的 Blur 是 600 半径隐身 +12% 移速，不是闪避，金箍棒不提供真视，别把打不到隐身当成闪避。PA 的 Coup de Grace 200%/325%/450% 暴击是物理，金箍棒的 70 魔法伤害不吃暴击；它解决的是闪避，不是 PA 的爆发。PA 可买 BKB，BKB 会把金箍棒的魔法附加伤害削减 60%，但 80% 穿透仍有效；真正要补的是真视/控制，别只堆金箍棒。",
+          "basis": "physical",
+          "source": "stable"
+        },
+        {
+          "hero_id": "windranger",
+          "relation": "counter",
+          "reason": "风行者 Windrun 提供 100% 闪避与 50% 移速，金箍棒 80% 概率穿透后仍有约 20% 的攻击落空，所以它是「把 100% 闪避打成 20% 漏刀」，不是完全免疫。Windrun 还带 50% 移速，MKB 不阻止她拉开；Focus Fire 350/425/500 攻速、20 秒、-18% 伤害，风行可边跑边输出。金箍棒的 70 魔法伤害会被 BKB 减 60%，风行买 BKB 后穿透仍在但附加伤害变小。要真正锁风行，还需控制/减速（如阿托斯/紫怨）或真视以外的定位，不要以为一把 MKB 就能单防 Windrun。",
+          "basis": "physical",
+          "source": "stable"
+        }
+      ]
     },
     {
       "id": "sange-and-yasha",
@@ -301,7 +318,16 @@
       ],
       "source": "stable",
       "cost": 3725,
-      "cost_source": "dotaconstants build/items.json (total cost, 与 7.42 新道具价格一致)"
+      "cost_source": "dotaconstants build/items.json (total cost, 与 7.42 新道具价格一致)",
+      "counter_targets": [
+        {
+          "hero_id": "zeus",
+          "relation": "counter",
+          "reason": "Pipe of Insight 主动给 1200 半径友军 425 点魔法屏障、持续 8 秒，CD50、蓝 150；被动给 1200 半径友军 8% 魔抗，自身 +20% 魔抗/14 回血。宙斯的 Arc Lightning 105~180、Lightning Bolt 140~380、Thundergod's Wrath 275/425/575 全是魔法，425 屏障能吸收一发闪电/大招的整段伤害，8% 光环再削持续消耗。宙斯的 Static Field 按当前生命百分比造成魔法伤害，屏障同样能吸收；但他技能 CD 短、可反复消耗，Pipe 8 秒/50 秒 CD 只能覆盖一波。Pipe 不挡宙斯的真视/视野，也不阻止他刷钱；它克制的是魔法爆发，不是宙斯本人。宙斯可等屏障结束再交大，Pipe 要在他开大/跳大前预开。",
+          "basis": "damage-type",
+          "source": "stable"
+        }
+      ]
     },
     {
       "id": "crimson-guard",
@@ -376,7 +402,16 @@
       ],
       "source": "stable",
       "cost": 1500,
-      "cost_source": "dotaconstants build/items.json (total cost, 与 7.42 新道具价格一致)"
+      "cost_source": "dotaconstants build/items.json (total cost, 与 7.42 新道具价格一致)",
+      "counter_targets": [
+        {
+          "hero_id": "troll-warlord",
+          "relation": "counter",
+          "reason": "Ghost Scepter 4 秒物理免疫且不可被攻击，代价是不能普攻、受到魔法伤害 +30%，CD22；巨魔的伤害几乎全是物理：Fervor 每层 15/20/25/30 攻速、10 层，Battle Trance +140/170/200 攻速与 40%/60%/80% 吸血，Berserker's Rage 近战。4 秒幽魂能直接删掉巨魔一轮输出，给辅助/法核反打窗口。但巨魔的 Whirling Axes 是魔法：远程 60~120 + 40% 减速，近战 75~210 + 60% 致盲 5 秒；幽魂期间吃这些会多受 30%，别在双斧 CD 好时开。巨魔可买 Nullifier 连续驱散幽魂，或等 4 秒结束；辅助要算 CD，不要把所有保命都押在幽魂上。",
+          "basis": "physical",
+          "source": "stable"
+        }
+      ]
     },
     {
       "id": "ethereal-blade",
@@ -421,7 +456,16 @@
       ],
       "source": "stable",
       "cost": 3275,
-      "cost_source": "dotaconstants build/items.json (total cost, 与 7.42 新道具价格一致)"
+      "cost_source": "dotaconstants build/items.json (total cost, 与 7.42 新道具价格一致)",
+      "counter_targets": [
+        {
+          "hero_id": "queen-of-pain",
+          "relation": "counter",
+          "reason": "Orchid Malevolence 单体沉默 5 秒，并在沉默结束时把期间受到伤害的 30% 作为额外魔法伤害结算；CD18、蓝 125，给 12 智力/35 攻速/20 攻击。痛苦女王的整套节奏都靠技能：Blink 12/10/8/6 秒、Scream 600 半径 90/175/260/345、Shadow Strike 初始 50/80/110/140 + 每跳 25/50/75/100、Sonic Wave 325/455/585 纯粹；5 秒沉默同时封掉 Blink 与爆发，QoP 只能走路。QoP 可买 Eul's 自解、BKB 挡沉默、Linken 挡第一次指向；Orchid 要在她交完 Blink 或 BKB 后给，别把 5 秒交给免疫窗口。Orchid 的 30% 延迟伤害对 QoP 的魔法爆发是乘算放大器，配合队友物理/魔法都有效。",
+          "basis": "control",
+          "source": "stable"
+        }
+      ]
     },
     {
       "id": "linkens-sphere",
@@ -566,7 +610,16 @@
       ],
       "source": "stable",
       "cost": 2250,
-      "cost_source": "dotaconstants build/items.json (total cost, 与 7.42 新道具价格一致)"
+      "cost_source": "dotaconstants build/items.json (total cost, 与 7.42 新道具价格一致)",
+      "counter_targets": [
+        {
+          "hero_id": "storm-spirit",
+          "relation": "counter",
+          "reason": "Rod of Atos 单体缠绕 2 秒、CD18、蓝 100，并给 15 智力/275 生命；风暴之灵的球状闪电是位移技能，启动费 25+7.5% 最大蓝、每 100 距离再 10+0.65%，被缠绕时无法启动，等于掐断他的逃生与切入。风暴没开 BKB 时，Atos 先手可让队友接 Impale/眩晕/爆发；Atos 的 2 秒足够把球状闪电的蓝预算拖成空窗。风暴可买 Eul's/分身/莲花解缠绕，或提前开 BKB；Atos 不穿 BKB 的具体边界按当前减益规则核实，最稳是等他交完球再套。Atos 不是硬控，别以为套住就能单杀，仍需爆发跟伤害。",
+          "basis": "control",
+          "source": "stable"
+        }
+      ]
     },
     {
       "id": "blade-mail",
@@ -707,7 +760,16 @@
       ],
       "source": "stable",
       "cost": 2400,
-      "cost_source": "dotaconstants build/items.json (total cost, 与 7.42 新道具价格一致)"
+      "cost_source": "dotaconstants build/items.json (total cost, 与 7.42 新道具价格一致)",
+      "counter_targets": [
+        {
+          "hero_id": "sven",
+          "relation": "counter",
+          "reason": "Heaven's Halberd 主动缴械 3 秒、CD15、蓝 50，直接禁止目标普攻；斯温的输出来自 God's Strength +110%/150%/190% 攻击力与 Great Cleave 60%/70%/80%/90% 顺劈，3 秒缴械等于删掉他一轮 right-click 窗口。Halberd 还给 12 力量/4.5 护甲/4.5 回血，劣单前排可站住。斯温可用 Storm Hammer 1~1.75 秒眩晕 + Warcry +5~14 甲反打，也能买 BKB；缴械是否穿透 BKB 按当前减益免疫规则核实，最稳是等 BKB 结束或先用队友逼盾。Halberd 不阻止风暴之锤/顺劈被动，但缴械期间没有普攻，顺劈也打不出来。",
+          "basis": "physical",
+          "source": "stable"
+        }
+      ]
     },
     {
       "id": "spirit-vessel",
@@ -722,7 +784,23 @@
       ],
       "source": "stable",
       "cost": 2725,
-      "cost_source": "dotaconstants build/items.json (total cost, 与 7.42 新道具价格一致)"
+      "cost_source": "dotaconstants build/items.json (total cost, 与 7.42 新道具价格一致)",
+      "counter_targets": [
+        {
+          "hero_id": "huskar",
+          "relation": "counter",
+          "reason": "灵魂之瓮对敌施放 8 秒：每秒扣 4% 当前生命并造成 25 点伤害，同时把目标的治疗效果压低 70%，CD10、集魂半径 1500、初始 2 充能。哈斯卡的续航核心是狂暴之血在低血量时最高 25%/40%/55%/70% 力量回血，以及吸血/治疗类装备；70% 治疗削减会直接抵消大部分回血，4% 当前生命的灼烧又让高血量成本更高。哈斯卡想用 Life Break 32%/38%/44% 当前生命换血反打时，先吃瓮会让回血跟不上；BKB 的减益免疫期间不能新上，等他 BKB 结束或先逼盾再给。瓮只压治疗，不阻止他普攻/Burning Spear 的持续伤害，他仍可靠高攻速和吸血对拼，别把瓮当硬控。",
+          "basis": "sustain",
+          "source": "stable"
+        },
+        {
+          "hero_id": "alchemist",
+          "relation": "counter",
+          "reason": "炼金术士 Chemical Rage 持续 30 秒，提供 50/85/120 生命恢复，CD60；他的坦度很大一部分来自这段高回血。灵魂之瓮 8 秒内压 70% 治疗，并每秒扣 4% 当前生命 +25 伤害，等于把大招的回血窗口砍掉；在 Chemical Rage 开启后给，别等他关大。炼金若先开 BKB，瓮在减益免疫期间上不去，等他 BKB 结束再给；他也能用酸雾/不稳定化合物反打，瓮不阻止这些技能。瓮不是硬控，别单靠它杀炼金，要配合爆发或减甲。",
+          "basis": "sustain",
+          "source": "stable"
+        }
+      ]
     },
     {
       "id": "solar-crest",
@@ -924,7 +1002,16 @@
       "source": "stable",
       "cost": 2500,
       "cost_source": "dotaconstants build/items.json (total cost, 与 7.42 新道具价格一致)",
-      "cost_note": "此价为一阶散失之刃总价；dotaconstants 另有 diffusal_blade_2 记 3850 的升级条目，语义未核实，故不写入"
+      "cost_note": "此价为一阶散失之刃总价；dotaconstants 另有 diffusal_blade_2 记 3850 的升级条目，语义未核实，故不写入",
+      "counter_targets": [
+        {
+          "hero_id": "medusa",
+          "relation": "counter",
+          "reason": "Diffusal Blade 每次攻击烧 40 点法力并造成等额物理伤害，主动减速 4 秒、对部分目标可定身 3 秒；美杜莎的 Mana Shield 用 1 点魔法吸收 2 点伤害，蓝就是第二血条。每次普攻先烧 40 蓝再按烧掉的蓝追加 40 物理，等于同时削盾与血量；但美杜莎蓝池厚、Split Shot 50%~80% 多目标、Mystic Snake 可回 15% 法力，单靠一把散失不能抽干她。散失的主动减速/定身可帮近战贴住美杜莎，配合高攻速英雄（幻刺/小骷髅/猴王）收益更高；美杜莎可买 BKB 挡主动减速，但普攻烧蓝仍生效。注意散失是压制工具，不是硬克制，别把 40 蓝/击当成能快速破盾。",
+          "basis": "resource",
+          "source": "stable"
+        }
+      ]
     },
     {
       "id": "silver-edge",
