@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-03 21:26",
+    "updated_at": "2026-12-04 00:40",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。",
-    "next": "继续 quality-audit 911/914/916/920/922/926/934/939/940/943 字 10 条 synergy；counter_targets 随装备版本变更维护。"
+    "next": "继续 quality-audit 647 字 counter/countered_by 10 条（英雄间克制）；装备 counter_targets 已扩写，后续按版本维护。"
   },
   "queue": [
     {
@@ -1979,6 +1979,17 @@
       "desc": "按 reason 长度取 10 条最短 synergy，只改 reason，保留 pair/relation/basis；补足协同顺序、BKB/反制边界与天赋窗口。",
       "note": "第165轮 quality-audit：按最短优先取 10 条 synergy（885~908 字）只改 reason，扩写为 1032~1086 字（暗影恶魔/娜迦、潮汐/虚空、双头龙/潮汐、发条/工兵、美杜莎/冰女、卓尔/风行者、神谕/哈斯卡、末日/帕吉、复仇之魂/斧王、拉席克/谜团），补足核心协同+可执行顺序+BKB/反制边界+天赋窗口；全库最短 647、synergy 最短 885→911、最长 1206；312 条/311 个唯一无序 pair，relation/basis 不变，未新增对位。另修 BKB 跨层口径：不穿减益免疫的魔法约三成、纯伤归零；穿减益免疫的魔法按基础魔抗约七成半、纯伤全额；物理不受影响。帕吉/虚空旧文已纠正。",
       "next": "继续 quality-audit 911/914/916/920/922/926/934/939/940/943 字 10 条 synergy；counter_targets 随装备版本变更维护。"
+    },
+    {
+      "id": "quality-audit-item-counters-10-r166",
+      "title": "质量审查：10 条装备→英雄克制理由",
+      "file": "data/items.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "逐条扩写 items[].counter_targets 的 10 条 reason，对照 item_base/ability_base/7.42 文本，保留 hero_id/relation/basis/source。",
+      "note": "第166轮 quality-audit：10 条装备→英雄 counter_targets 理由 227~382→512~572（金箍棒/幻刺、金箍棒/风行、烟斗/宙斯、幽魂/巨魔、紫怨/女王、阿托斯/风暴、天堂之戟/斯温、灵魂之瓮/哈斯卡、灵魂之瓮/炼金、散失/美杜莎）；items 仍 72；另修正 7.42 天堂之戟已移除闪避/缴械 3 秒/500 距离/不穿减益免疫、阿托斯 1100 投射物/2 秒定身/真视穿 BKB/定身不穿、金箍棒 80% 穿透非必中；index 0.7.93→0.7.94；backlog 队列 205→206、run_log 234→235。",
+      "next": "继续 quality-audit 647 字 counter/countered_by 10 条（英雄间克制）；装备 counter_targets 已扩写，后续按版本维护。"
     }
   ],
   "completed": [],
@@ -3692,7 +3703,14 @@
       "result": "10 条 synergy reason 885~908→1032~1086；全库最短仍 647、synergy 最短 885→911、最长 1206；312 条/311 个唯一无序 pair，relation/basis 不变，未新增对位；index 0.7.92→0.7.93；backlog 队列 204→205、run_log 233→234；BKB 跨层口径同步修正 4 个数据文件",
       "corrections": "只改 reason，保留 pair/relation/basis；补足核心协同+可执行顺序+BKB/反制边界+天赋窗口；另修正 BKB 分层口径（不穿减益免疫魔法约三成/纯伤归零，穿透魔法约七成半/纯伤全额，物理不受影响），并纠正帕吉/虚空旧文。",
       "next": "继续 quality-audit 911/914/916/920/922/926/934/939/940/943 字 10 条 synergy；counter_targets 随装备版本变更维护。"
+    },
+    {
+      "time": "2026-12-04 00:40",
+      "task": "质量审查：10 条装备→英雄克制理由（第166轮）",
+      "result": "10 条 items[].counter_targets reason 227~382→512~572；items 仍 72；MKB/天堂之戟/阿托斯 3 件 purpose/coach_note 同步修正；index 0.7.93→0.7.94；backlog 队列 205→206、run_log 234→235",
+      "corrections": "逐条对照 item_base/ability_base 与 7.42 公开文本：天堂之戟 7.42 已移除闪避、缴械 3 秒/500/不穿减益免疫；阿托斯 1100 施法距离投射物、2 秒定身、真视穿 BKB 而定身不穿；金箍棒 80% 穿透非必中；BKB 额外 60% 魔抗把 70 附伤压到约 21。",
+      "next": "继续 quality-audit 647 字 counter/countered_by 10 条（英雄间克制）；装备 counter_targets 已扩写，后续按版本维护。"
     }
   ],
-  "next": "继续 quality-audit 911/914/916/920/922/926/934/939/940/943 字 10 条 synergy；counter_targets 随装备版本变更维护。"
+  "next": "继续 quality-audit 647 字 counter/countered_by 10 条（英雄间克制）；装备 counter_targets 已扩写，后续按版本维护。"
 }

@@ -1,10 +1,10 @@
 {
   "meta": {
     "name": "Dota2 专业知识库（三层可回溯）",
-    "version": "0.7.93",
+    "version": "0.7.94",
     "status": "rules-inference-applied",
     "description": "供 LLM 应用消费的刀塔领域知识库，采用「规则(公理)→推理(定理)→应用(结论)」三层架构，结论可回溯、可自证；只含公开通用知识。",
-    "last_updated": "2026-12-03",
+    "last_updated": "2026-12-04",
     "schema": "schema/knowledge-schema.json",
     "architecture": {
       "layer1": "rules.json —— 底层规则/公理：伤害公式、护甲魔抗、攻速、经济、经验、地图资源、先手博弈",
@@ -12,7 +12,7 @@
       "layer3": "heroes/items/matchups/tactics/patch_stats —— 应用/结论：具体英雄/装备/克制/战术/当前版本公开胜率，应能回溯到上两层依据"
     },
     "quality": "data/quality_report.json（由 scripts/quality_audit.py 生成，0 error / 0 warning / 1 info）",
-    "updated_at": "2026-12-03 21:26",
+    "updated_at": "2026-12-04 00:40",
     "version_scope": {
       "mechanism": "7.42",
       "stats": "7.42a（最近 7 天滚动，7.42/7.42a 混合）",
@@ -46,7 +46,7 @@
       "title": "装备与出装",
       "count": 72,
       "status": "stable",
-      "note": "72 件（1 条 removed → 可推荐 71）；新增 observer-ward（0 金/1600 视野 360 秒/库存 2-4/补货 135 秒）与 sentry-ward（50 金/1050 真视 420 秒/无地面视野/库存 3-8/补货 70 秒）；dotaconstants 的 ward_dispenser 旧价 75/100 未采用，按 rules 7.42 口径；第162轮新增 10 条 item→hero 克制（items[].counter_targets：灵魂之瓮→哈斯卡/炼金术士、金箍棒→幻影刺客/风行者、天堂之戟→斯温、幽魂权杖→巨魔战将、阿托斯→风暴之灵、紫怨→痛苦女王、散失→美杜莎、烟斗→宙斯） 第165轮修正 black-king-bar 的 purpose/coach_note 为分层口径：非穿透魔法约三成、穿透魔法约七成半、纯粹归零/全额、物理照打；meta.corrections 留痕。"
+      "note": "72 件（1 条 removed → 可推荐 71）；新增 observer-ward（0 金/1600 视野 360 秒/库存 2-4/补货 135 秒）与 sentry-ward（50 金/1050 真视 420 秒/无地面视野/库存 3-8/补货 70 秒）；dotaconstants 的 ward_dispenser 旧价 75/100 未采用，按 rules 7.42 口径；第162轮新增 10 条 item→hero 克制（items[].counter_targets：灵魂之瓮→哈斯卡/炼金术士、金箍棒→幻影刺客/风行者、天堂之戟→斯温、幽魂权杖→巨魔战将、阿托斯→风暴之灵、紫怨→痛苦女王、散失→美杜莎、烟斗→宙斯） 第165轮修正 black-king-bar 的 purpose/coach_note 为分层口径：非穿透魔法约三成、穿透魔法约七成半、纯粹归零/全额、物理照打；meta.corrections 留痕。 第166轮把 items[].counter_targets 的 10 条装备→英雄理由从 227~382 字扩写到 512~572 字：逐条对照 item_base/ability_base/7.42 文本补足触发条件、可执行顺序、BKB/驱散边界与替代装；同步修正天堂之戟 7.42 已移除闪避且缴械 3 秒/500 距离/不穿减益免疫、阿托斯为 1100 距离投射物/2 秒定身/真视穿 BKB 而定身不穿、金箍棒为 80% 穿透而非必中。items 仍 72。"
     },
     {
       "file": "data/matchups.json",
