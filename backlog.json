@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-04 07:26",
+    "updated_at": "2026-12-04 08:23",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。",
-    "next": "继续 quality-audit 649 字档剩余 14 条，优先 ancient-apparition→treant-protector、beastmaster←batrider、earth-spirit→rubick、elder-titan→terrorblade、hoodwink←treant-protector、kez→crystal-maiden、natures-prophet←broodmother、pugna→skywrath-mage、techies→bounty-hunter、treant-protector→riki；按最短优先，每轮 10 条。"
+    "next": "继续 quality-audit 649 字档剩余 4 条，优先 warlock→meepo、undying←meepo、weaver←tiny、viper→huskar；下一轮收尾后按最短优先继续。"
   },
   "queue": [
     {
@@ -2067,6 +2067,17 @@
       "desc": "按 reason 长度取 649 字档 10 条 counter/countered_by，只改 reason，保留 pair/relation/basis；补足技能数值、BKB/驱散/天赋窗口与实战操作，649 字档由 24 降至 14。",
       "note": "第173轮 quality-audit：649 字档 10 条改写为 934~1187 字；huskar→wraith-king 1077、earthshaker→phantom-lancer 934、ursa←phantom-assassin 1082、nyx-assassin→skywrath-mage 1080、storm-spirit→drow-ranger 1070、leshrac→meepo 1050、sniper←tusk 1082、crystal-maiden←slark 1015、timbersaw→phantom-assassin 1187、doom→medusa 946；312 条/311 个唯一无序 pair，relation/basis 不变，未新增对位；649 字档 24→14。修正/补强：① 心炎文本口径改为击退+沉默（ability_base 字段待核）；② 幻影长矛手长矛/神行百变基础驱散与回音击回响数学；③ PA 致命专注 17% 获得、下一击必暴与幻影突袭/窒息匕首；④ 司夜摄魂/复仇破隐与天怒 625 射程；⑤ 风暴球状闪电蓝耗数学、过载需施法后普攻触发；⑥ 米波五只装备分摊 20%/忽悠 1.5 秒引导/A 杖 Dig；⑦ 狙击手 Take Aim 常驻 +160、海民 Tag Team/冰片；⑧ 冰女克隆只躲弹道、冰封禁移动+攻击；⑨ 伐木机火焰喷射/纯伤三件套；⑩ 末日对美杜莎魔法盾约 517 蓝、Gorgon’s Grasp 定身、20 级 Doom CD。统计 caveat 原样保留。",
       "next": "继续 quality-audit 649 字档剩余 14 条，优先 ancient-apparition→treant-protector、beastmaster←batrider、earth-spirit→rubick、elder-titan→terrorblade、hoodwink←treant-protector、kez→crystal-maiden、natures-prophet←broodmother、pugna→skywrath-mage、techies→bounty-hunter、treant-protector→riki；按最短优先，每轮 10 条。"
+    },
+    {
+      "id": "quality-audit-counter-low-10-649-r174",
+      "title": "质量审查：649 字档第三批（第174轮）",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "按 reason 长度取 649 字档 10 条 counter/countered_by，只改 reason，保留 pair/relation/basis；补足技能数值、BKB/驱散/天赋窗口与实战操作，649 字档由 14 降至 4。",
+      "note": "第174轮 quality-audit：649 字档 10 条 counter/countered_by reason 改写为 939~1298（ancient-apparition→treant-protector 1063、beastmaster←batrider 966、earth-spirit→rubick 1092、elder-titan→terrorblade 1220、hoodwink←treant-protector 1177、kez→crystal-maiden 1298、natures-prophet←broodmother 1180、pugna→skywrath-mage 1116、techies→bounty-hunter 939、treant-protector→riki 1056）；312 条/311 个唯一无序 pair，relation/basis 不变，未新增对位；649 字档 14→4。修正/补强：① 冰魂活体护甲按段拆、寒霜禁疗/骨寒；② 蝙蝠黏油 10 层、枷锁物品/传送边界、战鹰定身；③ 地灵磁化共享沉默、偷取残岩边界；④ ET 自然秩序白字甲、裂地半魔法、Sunder 25 级 10 秒；⑤ 森海 Acorn 物理与 BKB 边界；⑥ 凯沉默窗口/姿态切换/冰女克隆；⑦ 育母孵化先知树人、蛛网自增益；⑧ 帕格纳守卫反伤与拆守卫；⑨ 工兵地雷不吃真视、统计反向；⑩ 树精力丸 Blink Strike 穿 BKB、Tricks、树精之眼非真视。统计 caveat 原样保留。",
+      "next": "继续 quality-audit 649 字档剩余 4 条，优先 warlock→meepo、undying←meepo、weaver←tiny、viper→huskar；下一轮收尾后按最短优先继续。"
     }
   ],
   "completed": [],
@@ -3836,7 +3847,14 @@
       "result": "10 条 649 字 counter/countered_by reason 改写为 934~1187；matchups 仍 312 条/311 个唯一无序 pair；relation/basis 不变，未新增对位；649 字档 24→14。",
       "corrections": "① 心炎文本口径改为击退+沉默（ability_base 字段待核）；② 幻影长矛手长矛/神行百变基础驱散与回音击回响数学；③ PA 致命专注 17% 获得、下一击必暴与幻影突袭/窒息匕首；④ 司夜摄魂/复仇破隐与天怒 625 射程；⑤ 风暴球状闪电蓝耗数学、过载需施法后普攻触发；⑥ 米波五只装备分摊 20%/忽悠 1.5 秒引导/A 杖 Dig；⑦ 狙击手 Take Aim 常驻 +160、海民 Tag Team/冰片；⑧ 冰女克隆只躲弹道、冰封禁移动+攻击；⑨ 伐木机火焰喷射/纯伤三件套；⑩ 末日对美杜莎魔法盾约 517 蓝、Gorgon’s Grasp 定身、20 级 Doom CD。统计 caveat 原样保留。",
       "next": "继续 quality-audit 649 字档剩余 14 条，优先 ancient-apparition→treant-protector、beastmaster←batrider、earth-spirit→rubick、elder-titan→terrorblade、hoodwink←treant-protector、kez→crystal-maiden、natures-prophet←broodmother、pugna→skywrath-mage、techies→bounty-hunter、treant-protector→riki；按最短优先，每轮 10 条。"
+    },
+    {
+      "time": "2026-12-04 08:23",
+      "task": "质量审查：649 字档第三批（第174轮）",
+      "result": "10 条 649 字 counter/countered_by reason 改写为 939~1298；matchups 仍 312 条/311 个唯一无序 pair；relation/basis 不变，未新增对位；649 字档 14→4。",
+      "corrections": "① 冰魂活体护甲按段拆、寒霜禁疗/骨寒；② 蝙蝠黏油 10 层、枷锁物品/传送边界、战鹰定身；③ 地灵磁化共享沉默、偷取残岩边界；④ ET 自然秩序白字甲、裂地半魔法、Sunder 25 级 10 秒；⑤ 森海 Acorn 物理与 BKB 边界；⑥ 凯沉默窗口/姿态切换/冰女克隆；⑦ 育母孵化先知树人、蛛网自增益；⑧ 帕格纳守卫反伤与拆守卫；⑨ 工兵地雷不吃真视、统计反向；⑩ 树精力丸 Blink Strike 穿 BKB、Tricks、树精之眼非真视。统计 caveat 原样保留。",
+      "next": "继续 quality-audit 649 字档剩余 4 条，优先 warlock→meepo、undying←meepo、weaver←tiny、viper→huskar；下一轮收尾后按最短优先继续。"
     }
   ],
-  "next": "继续 quality-audit 649 字档剩余 14 条，优先 ancient-apparition→treant-protector、beastmaster←batrider、earth-spirit→rubick、elder-titan→terrorblade、hoodwink←treant-protector、kez→crystal-maiden、natures-prophet←broodmother、pugna→skywrath-mage、techies→bounty-hunter、treant-protector→riki；按最短优先，每轮 10 条。"
+  "next": "继续 quality-audit 649 字档剩余 4 条，优先 warlock→meepo、undying←meepo、weaver←tiny、viper→huskar；下一轮收尾后按最短优先继续。"
 }
