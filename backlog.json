@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-04 20:22",
+    "updated_at": "2026-12-04 21:17",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。",
-    "next": "766~782 档 10 条处理完，782 档 2→1；全库最短 766→782，剩余 165 条 <1000，下一轮从 782 字档（spectre→sniper）和 783 字档（alchemist→dragon-knight、gyrocopter→phantom-lancer、tinker→crystal-maiden）继续。"
+    "next": "782~787 字档 10 条处理完，全库最短 782→788，剩余 155 条 <1000，下一轮从 788 字档（sven←outworld-destroyer）和 789 字档（chaos-knight←luna、clinkz→skywrath-mage、mars→drow-ranger、weaver←bounty-hunter）继续。"
   },
   "queue": [
     {
@@ -2151,6 +2151,17 @@
       "desc": "按 reason 长度取 766~782 字档 10 条 counter/countered_by，只改 reason，保留 pair/relation/basis；逐条对照 ability_base 修正失准并补足 BKB/天赋/操作顺序，目标 10 条全部处理，782 档 2→1。",
       "note": "第一百八十一轮 quality-audit：按 reason 长度取 766~782 字档 10 条 counter/countered_by（void-spirit←silencer、queen-of-pain→dragon-knight、death-prophet→storm-spirit、legion-commander←medusa、bane→medusa、sniper→ursa、ursa→medusa、sand-king→meepo、earthshaker→meepo、oracle→legion-commander），只改 reason、保留 pair/relation/basis，改写为 1001~1063；766/768/770/775/776/777/777/781 字档清零，782 档 2→1，全库最短 766→782，最长仍 1459，<1000 由 175→165；312 条/311 个唯一无序 pair，relation/basis 不变，未新增对位。修正/补强：① 虚无/沉默：Resonant Pulse 物理盾不挡沉默魔法，Arcane Curse 在沉默期间暂停计时、Suffer 5% 增伤；② 女王/龙骑：超声冲击波穿减益免疫，BKB 仍吃满纯粹，龙血真龙 +50% 对纯粹无效，尖叫 25% 反射、Succubus 3%~17% 法术吸血；③ 死亡先知/风暴：沉默只封技能、不打断已起飞球状闪电，BKB 9/8/7 对沉默 11 秒；④ 军团/美杜莎：98% 魔法盾每蓝抵 2 伤、Cold Blooded 决斗触发 1 秒石化、石化凝视穿 BKB；⑤ 祸乱/美杜莎：魔爪按最大魔法每秒 5%，15/25 天赋叠加后 8.75 秒可抽干 1000 蓝，但 Cold Blooded 可 BKB 挡；⑥ 狙击/熊战士：Enrage 强驱散只清一次霰弹减速，手雷会自推，Take Aim 自减速 65%；⑦ 熊战士/美杜莎：Enrage 预开、50% 状态抗性把石化压到 1~1.2 秒；⑧ 沙王/米波：地震 20 段 5 只税前 8000，掘地只保一只，不能当团队免死；⑨ 撼地者/米波：BKB 不减少回音击计数，只把魔法伤害压到约三成，旧文「BKB 克隆不被命中」错误；⑩ 神谕/军团：虚妄延迟决斗伤害但不能解除决斗，命运敕令给军团只送 100% 魔抗。统计 n50/n155/n45/n16/n18/n98/n26/n4/n5/n9 均保留原样本与反向/小样本 caveat。",
       "next": "766~782 档 10 条处理完，782 档 2→1；全库最短 766→782，剩余 165 条 <1000，下一轮从 782 字档（spectre→sniper）和 783 字档（alchemist→dragon-knight、gyrocopter→phantom-lancer、tinker→crystal-maiden）继续。"
+    },
+    {
+      "id": "quality-audit-counter-782-787-r182",
+      "title": "质量审查：782~787 字档 10 条（第182轮）",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "按 reason 长度取 782~787 字档 10 条 counter/countered_by，只改 reason，保留 pair/relation/basis；逐条对照 ability_base/talents 补足天赋层与执行细节，并修正 BKB、Flak 分摊、Stampede CD 等表述，目标 10 条全部处理。",
+      "note": "第一百八十二轮 quality-audit：按 reason 长度取 782~787 字档 10 条 counter/countered_by（spectre→sniper、alchemist→dragon-knight、gyrocopter→phantom-lancer、tinker→crystal-maiden、marci←phoenix、terrorblade←lion、underlord→natures-prophet、visage←gyrocopter、centaur-warrunner←lifestealer、timbersaw←silencer），只改 reason、保留 pair/relation/basis，改写为 1051~1158；782/783/785/786/787 字档清零，全库最短 782→788，最长仍 1459，<1000 由 165→155；312 条/311 个唯一无序 pair，relation/basis 不变，未新增对位。补强/修正：① 幽鬼/狙击：Haunt 6 秒每敌一只、200% 承伤/35-65% 输出，Reality 25 蓝/1.5 秒，霰弹 475/10 秒/30-75 DPS，手雷 475 自推；② 炼金/龙骑：酸雾 21 秒 CD/15 秒持续/空窗 6 秒，火息减攻 20-32%/8-11 秒，BKB 挡眩晕不挡物理；③ 直升机/PL：Flak 4-7 发/1050/12 秒，PL 20 级 -70% 幻象承伤后优先打本体；④ 修补匠/冰女：激光纯伤 75-300/25 级 300 半径仍不穿 BKB；冰女 20 级冰甲转换到 50% 蓝耗，冰封留给再装填 1.25-2.75 秒；⑤ 玛西/凤凰：火精灵 4 只/200 半径/20-80 DPS/-35~-140 攻速/20 秒，分两批铺；Bodyguard 强驱散只解一次；⑥ TB/莱恩：TB 应提前 BKB 吃第一轮，等妖术/穿刺交完再 Sunder，25 级 Sunder CD 10 秒；⑦ 孽主/先知：25 级树人 3 倍血攻，火雨清不掉，需深渊定住；⑧ 维萨吉/直升机：Flak 每发同时命中本体与 3 佣兽、不分摊；灵魂超度 6 层 620 加基础；⑨ 半人马/噬魂鬼：Feast 4.25% 最大生命，5000 血每击 212；Rage 7 秒/CD18 空窗 11 秒；⑩ 伐木机/沉默：全球沉默 25 级 6.5-8 秒，封不住活性护甲但封主动；遗言 20 级 250 半径。统计样本 n16/n32/n10/n18/n99/n75/n59/n6/n157/n58 保留。",
+      "next": "782~787 字档 10 条处理完，全库最短 782→788，剩余 155 条 <1000，下一轮从 788 字档（sven←outworld-destroyer）和 789 字档（chaos-knight←luna、clinkz→skywrath-mage、mars→drow-ranger、weaver←bounty-hunter）继续。"
     }
   ],
   "completed": [],
@@ -3976,8 +3987,15 @@
       "result": "10 条 766~782 字 counter/countered_by reason 改写为 1001~1063；matchups 仍 312 条/311 个唯一无序 pair；766/768/770/775/776/777/777/781 字档清零，782 档 2→1，全库最短 766→782，<1000 由 175→165；relation/basis 不变，未新增对位。",
       "corrections": "第一百八十一轮 quality-audit：按 reason 长度取 766~782 字档 10 条 counter/countered_by（void-spirit←silencer、queen-of-pain→dragon-knight、death-prophet→storm-spirit、legion-commander←medusa、bane→medusa、sniper→ursa、ursa→medusa、sand-king→meepo、earthshaker→meepo、oracle→legion-commander），只改 reason、保留 pair/relation/basis，改写为 1001~1063；766/768/770/775/776/777/777/781 字档清零，782 档 2→1，全库最短 766→782，最长仍 1459，<1000 由 175→165；312 条/311 个唯一无序 pair，relation/basis 不变，未新增对位。修正/补强：① 虚无/沉默：Resonant Pulse 物理盾不挡沉默魔法，Arcane Curse 在沉默期间暂停计时、Suffer 5% 增伤；② 女王/龙骑：超声冲击波穿减益免疫，BKB 仍吃满纯粹，龙血真龙 +50% 对纯粹无效，尖叫 25% 反射、Succubus 3%~17% 法术吸血；③ 死亡先知/风暴：沉默只封技能、不打断已起飞球状闪电，BKB 9/8/7 对沉默 11 秒；④ 军团/美杜莎：98% 魔法盾每蓝抵 2 伤、Cold Blooded 决斗触发 1 秒石化、石化凝视穿 BKB；⑤ 祸乱/美杜莎：魔爪按最大魔法每秒 5%，15/25 天赋叠加后 8.75 秒可抽干 1000 蓝，但 Cold Blooded 可 BKB 挡；⑥ 狙击/熊战士：Enrage 强驱散只清一次霰弹减速，手雷会自推，Take Aim 自减速 65%；⑦ 熊战士/美杜莎：Enrage 预开、50% 状态抗性把石化压到 1~1.2 秒；⑧ 沙王/米波：地震 20 段 5 只税前 8000，掘地只保一只，不能当团队免死；⑨ 撼地者/米波：BKB 不减少回音击计数，只把魔法伤害压到约三成，旧文「BKB 克隆不被命中」错误；⑩ 神谕/军团：虚妄延迟决斗伤害但不能解除决斗，命运敕令给军团只送 100% 魔抗。统计 n50/n155/n45/n16/n18/n98/n26/n4/n5/n9 均保留原样本与反向/小样本 caveat。",
       "next": "766~782 档 10 条处理完，782 档 2→1；全库最短 766→782，剩余 165 条 <1000，下一轮从 782 字档（spectre→sniper）和 783 字档（alchemist→dragon-knight、gyrocopter→phantom-lancer、tinker→crystal-maiden）继续。"
+    },
+    {
+      "time": "2026-12-04 21:17",
+      "task": "质量审查：782~787 字档 10 条（第182轮）",
+      "result": "10 条 782~787 字 counter/countered_by reason 改写为 1051~1158；matchups 仍 312 条/311 个唯一无序 pair；782/783/785/786/787 字档清零，全库最短 782→788，<1000 由 165→155；relation/basis 不变，未新增对位。",
+      "corrections": "第一百八十二轮 quality-audit：按 reason 长度取 782~787 字档 10 条 counter/countered_by（spectre→sniper、alchemist→dragon-knight、gyrocopter→phantom-lancer、tinker→crystal-maiden、marci←phoenix、terrorblade←lion、underlord→natures-prophet、visage←gyrocopter、centaur-warrunner←lifestealer、timbersaw←silencer），只改 reason、保留 pair/relation/basis，改写为 1051~1158；782/783/785/786/787 字档清零，全库最短 782→788，最长仍 1459，<1000 由 165→155；312 条/311 个唯一无序 pair，relation/basis 不变，未新增对位。补强/修正：① 幽鬼/狙击：Haunt 6 秒每敌一只、200% 承伤/35-65% 输出，Reality 25 蓝/1.5 秒，霰弹 475/10 秒/30-75 DPS，手雷 475 自推；② 炼金/龙骑：酸雾 21 秒 CD/15 秒持续/空窗 6 秒，火息减攻 20-32%/8-11 秒，BKB 挡眩晕不挡物理；③ 直升机/PL：Flak 4-7 发/1050/12 秒，PL 20 级 -70% 幻象承伤后优先打本体；④ 修补匠/冰女：激光纯伤 75-300/25 级 300 半径仍不穿 BKB；冰女 20 级冰甲转换到 50% 蓝耗，冰封留给再装填 1.25-2.75 秒；⑤ 玛西/凤凰：火精灵 4 只/200 半径/20-80 DPS/-35~-140 攻速/20 秒，分两批铺；Bodyguard 强驱散只解一次；⑥ TB/莱恩：TB 应提前 BKB 吃第一轮，等妖术/穿刺交完再 Sunder，25 级 Sunder CD 10 秒；⑦ 孽主/先知：25 级树人 3 倍血攻，火雨清不掉，需深渊定住；⑧ 维萨吉/直升机：Flak 每发同时命中本体与 3 佣兽、不分摊；灵魂超度 6 层 620 加基础；⑨ 半人马/噬魂鬼：Feast 4.25% 最大生命，5000 血每击 212；Rage 7 秒/CD18 空窗 11 秒；⑩ 伐木机/沉默：全球沉默 25 级 6.5-8 秒，封不住活性护甲但封主动；遗言 20 级 250 半径。统计样本 n16/n32/n10/n18/n99/n75/n59/n6/n157/n58 保留。",
+      "next": "782~787 字档 10 条处理完，全库最短 782→788，剩余 155 条 <1000，下一轮从 788 字档（sven←outworld-destroyer）和 789 字档（chaos-knight←luna、clinkz→skywrath-mage、mars→drow-ranger、weaver←bounty-hunter）继续。"
     }
   ],
-  "next": "766~782 档 10 条处理完，782 档 2→1；全库最短 766→782，剩余 165 条 <1000，下一轮从 782 字档（spectre→sniper）和 783 字档（alchemist→dragon-knight、gyrocopter→phantom-lancer、tinker→crystal-maiden）继续。",
-  "updated_at": "2026-12-04 20:22"
+  "next": "782~787 字档 10 条处理完，全库最短 782→788，剩余 155 条 <1000，下一轮从 788 字档（sven←outworld-destroyer）和 789 字档（chaos-knight←luna、clinkz→skywrath-mage、mars→drow-ranger、weaver←bounty-hunter）继续。",
+  "updated_at": "2026-12-04 21:17"
 }
