@@ -1,0 +1,1564 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#070a0d">
+<title>刀塔2大师知识库 · Dota 2 教练手札</title>
+<link rel="preconnect" href="https://miaoda.feishu.cn">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Rajdhani:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;700;900&display=swap">
+<style>
+/* ===== 基础 ===== */
+:root{
+  --bg:#070a0d;
+  --bg-soft:#0a0e13;
+  --panel:#10161e;
+  --panel-2:#141b24;
+  --panel-3:#18212b;
+  --line:rgba(222,190,124,.15);
+  --line-strong:rgba(222,190,124,.30);
+  --gold:#d9b56f;
+  --gold-bright:#f2d79f;
+  --ink:#eee9dd;
+  --muted:#8d97a2;
+  --muted-2:#67717c;
+  --teal:#64d8c6;
+  --red:#e26a5d;
+  --green:#68cb91;
+  --blue:#6ba7e8;
+  --purple:#b58be8;
+  --radius:16px;
+  --radius-sm:10px;
+  --shadow:0 22px 60px rgba(0,0,0,.38);
+  --font-body:'Noto Sans SC',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --font-display:'Rajdhani','Noto Sans SC',sans-serif;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  min-width:320px;
+  color:var(--ink);
+  background:
+    radial-gradient(1000px 600px at 80% -10%,rgba(217,181,111,.10),transparent 62%),
+    radial-gradient(900px 700px at -10% 20%,rgba(100,216,198,.055),transparent 60%),
+    linear-gradient(180deg,#080b0f 0%,#070a0d 55%,#090c10 100%);
+  font-family:var(--font-body);
+  font-size:15px;
+  line-height:1.7;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(222,190,124,.035) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(222,190,124,.035) 1px,transparent 1px);
+  background-size:76px 76px;
+  mask-image:radial-gradient(circle at 50% 12%,rgba(0,0,0,.65),transparent 76%);
+}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit}
+button{cursor:pointer}
+img{max-width:100%}
+::selection{background:rgba(217,181,111,.28);color:#fff}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:#080c10}
+::-webkit-scrollbar-thumb{background:#26313c;border-radius:10px}
+::-webkit-scrollbar-thumb:hover{background:#364657}
+.container{width:min(1420px,calc(100% - 48px));margin:0 auto}
+.mono{font-family:var(--font-display);letter-spacing:.02em}
+.muted{color:var(--muted)}
+.dim{color:var(--muted-2)}
+.gold{color:var(--gold)}
+.tiny{font-size:11px}
+.small{font-size:12px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* ===== 顶栏 ===== */
+.topbar{
+  position:sticky;top:0;z-index:80;
+  background:rgba(7,10,13,.86);
+  border-bottom:1px solid var(--line);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+}
+.topbar-inner{
+  width:min(1420px,calc(100% - 36px));margin:0 auto;
+  min-height:72px;display:grid;grid-template-columns:auto minmax(0,1fr) 342px;align-items:center;gap:20px;
+}
+.brand{display:flex;align-items:center;gap:12px;min-width:220px}
+.brand-mark{
+  width:38px;height:38px;border:1px solid var(--line-strong);border-radius:11px;
+  display:grid;place-items:center;color:var(--gold);background:rgba(217,181,111,.06);
+  box-shadow:inset 0 0 24px rgba(217,181,111,.08);
+}
+.brand-mark svg{width:22px;height:22px}
+.brand-text{display:flex;flex-direction:column;line-height:1.15}
+.brand-kicker{font-family:var(--font-display);font-size:10px;letter-spacing:.22em;color:var(--muted);white-space:nowrap}
+.brand-title{font-size:19px;font-weight:900;letter-spacing:.02em;color:var(--ink);white-space:nowrap}
+.nav{display:flex;align-items:center;justify-content:center;gap:1px;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav a{
+  display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+  height:34px;padding:0 12px;border-radius:999px;border:1px solid transparent;
+  color:var(--muted);font-size:13px;white-space:nowrap;transition:.18s var(--ease);
+}
+.nav a:hover{color:var(--ink);background:rgba(255,255,255,.035)}
+.nav a.active{color:var(--gold-bright);background:rgba(217,181,111,.10);border-color:rgba(217,181,111,.22)}
+.global-search{
+  position:relative;display:flex;align-items:center;gap:8px;height:42px;padding:0 10px 0 14px;
+  border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.025);
+  transition:.2s var(--ease);
+}
+.global-search:focus-within{border-color:rgba(217,181,111,.42);background:rgba(217,181,111,.045);box-shadow:0 0 0 3px rgba(217,181,111,.06)}
+.global-search .search-glyph{color:var(--muted);display:grid;place-items:center;flex:0 0 auto}
+.global-search input{
+  width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);
+  font-size:13px;letter-spacing:.01em;
+}
+.global-search input::placeholder{color:#5f6974}
+.global-search kbd{
+  flex:0 0 auto;border:1px solid rgba(255,255,255,.08);border-bottom-color:rgba(255,255,255,.16);
+  border-radius:6px;padding:1px 6px;color:var(--muted-2);font-size:10px;font-family:var(--font-display);
+}
+.search-panel{
+  position:absolute;right:0;top:calc(100% + 10px);width:min(500px,calc(100vw - 30px));
+  max-height:min(66vh,560px);overflow:auto;display:none;z-index:100;
+  background:linear-gradient(180deg,#111821,#0c1118);border:1px solid var(--line-strong);
+  border-radius:16px;box-shadow:0 28px 80px rgba(0,0,0,.55);
+}
+.search-panel.open{display:block;animation:panel-in .18s var(--ease)}
+.search-panel-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.06)}
+.search-panel-head span{font-size:11px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+.search-panel-head a{font-size:12px;color:var(--gold)}
+.search-hit{display:grid;grid-template-columns:52px 1fr;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.05);transition:.15s}
+.search-hit:hover{background:rgba(217,181,111,.075)}
+.search-hit .hit-type{font-size:9px;letter-spacing:.08em;color:var(--gold);border:1px solid rgba(217,181,111,.25);border-radius:5px;padding:2px 5px;text-align:center}
+.search-hit .hit-main{display:flex;flex-direction:column;min-width:0;line-height:1.35}
+.search-hit .hit-title{font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.search-hit .hit-sub{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.search-empty{padding:18px 14px;color:var(--muted);font-size:12px}
+.search-tip{padding:14px;border-top:1px solid rgba(255,255,255,.05);font-size:11px;color:var(--muted-2);line-height:1.6}
+
+/* ===== 通用组件 ===== */
+main{padding:34px 0 92px;min-height:calc(100vh - 160px)}
+.view{animation:view-in .34s var(--ease)}
+.kicker{display:inline-flex;align-items:center;gap:9px;font-family:var(--font-display);font-size:11px;letter-spacing:.18em;color:var(--gold);text-transform:uppercase}
+.kicker .dot{width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 12px rgba(217,181,111,.55)}
+.display{font-family:var(--font-display);font-weight:700;letter-spacing:.01em}
+.page-head{margin-bottom:28px}
+.page-head h1{font-size:clamp(28px,4vw,46px);font-weight:900;line-height:1.15;letter-spacing:-.03em;margin:10px 0 10px}
+.page-head p{max-width:760px;color:var(--muted);font-size:14px;margin:0}
+.page-head .page-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.pill{
+  display:inline-flex;align-items:center;gap:6px;min-height:26px;padding:3px 9px;border-radius:999px;
+  border:1px solid rgba(255,255,255,.075);background:rgba(255,255,255,.025);color:var(--muted);font-size:11px;
+}
+.pill.gold{border-color:rgba(217,181,111,.28);background:rgba(217,181,111,.075);color:var(--gold-bright)}
+.pill.teal{border-color:rgba(100,216,198,.25);background:rgba(100,216,198,.06);color:var(--teal)}
+.pill.red{border-color:rgba(226,106,93,.25);background:rgba(226,106,93,.06);color:var(--red)}
+.pill.green{border-color:rgba(104,203,145,.25);background:rgba(104,203,145,.06);color:var(--green)}
+.panel{
+  position:relative;overflow:hidden;border:1px solid var(--line);border-radius:var(--radius);
+  background:linear-gradient(160deg,rgba(20,27,36,.92),rgba(11,16,22,.94));
+  box-shadow:var(--shadow);padding:24px;
+}
+.panel::before{content:'';position:absolute;inset:0 0 auto 0;height:1px;background:linear-gradient(90deg,transparent,rgba(217,181,111,.45),transparent);opacity:.5;pointer-events:none}
+.section{margin-top:48px}
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:18px}
+.section-head h2{font-size:clamp(20px,2.4vw,27px);font-weight:800;letter-spacing:-.02em;margin:4px 0 0;line-height:1.25}
+.section-head p{max-width:720px;color:var(--muted);font-size:13px;margin:0}
+.link-arrow{display:inline-flex;align-items:center;gap:7px;color:var(--gold);font-size:12px;white-space:nowrap}
+.link-arrow span{transition:.2s}
+.link-arrow:hover span{transform:translateX(3px)}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 18px;border-radius:10px;
+  border:1px solid var(--line-strong);background:rgba(255,255,255,.025);color:var(--ink);font-size:13px;font-weight:600;
+  transition:.2s var(--ease);white-space:nowrap;
+}
+.btn:hover{transform:translateY(-1px);border-color:rgba(217,181,111,.55);background:rgba(217,181,111,.07)}
+.btn.primary{background:linear-gradient(135deg,#e3c17d,#b78e46);border-color:#e3c17d;color:#16120a;box-shadow:0 10px 30px rgba(217,181,111,.18)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent}
+.btn.small{height:36px;padding:0 13px;font-size:12px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.filterbar{
+  display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 18px;padding:12px;
+  border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.018);
+}
+.field{display:flex;align-items:center;gap:8px;height:38px;padding:0 11px;border:1px solid rgba(255,255,255,.075);border-radius:9px;background:#0b1017;transition:.2s}
+.field:focus-within{border-color:rgba(217,181,111,.42);box-shadow:0 0 0 3px rgba(217,181,111,.05)}
+.field .field-label{font-size:10px;letter-spacing:.1em;color:var(--muted-2);text-transform:uppercase;white-space:nowrap}
+.field input,.field select{border:0;outline:0;background:transparent;color:var(--ink);min-width:150px;font-size:12px}
+.field input::placeholder{color:#5e6872}
+.field select option{background:#10161e;color:var(--ink)}
+.field.search{flex:1 1 250px}
+.field.search input{width:100%}
+.seg{display:inline-flex;align-items:center;gap:3px;padding:3px;border:1px solid rgba(255,255,255,.075);border-radius:9px;background:#0b1017}
+.seg button{border:0;background:transparent;color:var(--muted);border-radius:6px;padding:6px 10px;font-size:12px;transition:.15s}
+.seg button:hover{color:var(--ink)}
+.seg button.active{background:rgba(217,181,111,.14);color:var(--gold-bright)}
+.filter-count{margin-left:auto;color:var(--muted);font-size:11px;white-space:nowrap}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tabs a{display:inline-flex;align-items:center;height:36px;padding:0 13px;border-radius:9px;border:1px solid transparent;color:var(--muted);font-size:12px;transition:.18s}
+.tabs a:hover{background:rgba(255,255,255,.035);color:var(--ink)}
+.tabs a.active{background:rgba(217,181,111,.10);border-color:rgba(217,181,111,.26);color:var(--gold-bright)}
+.empty{padding:48px 20px;text-align:center;border:1px dashed rgba(255,255,255,.12);border-radius:14px;color:var(--muted);font-size:13px}
+.load-more{display:flex;justify-content:center;padding:22px 0 6px}
+.footer{border-top:1px solid var(--line);background:rgba(7,10,13,.65)}
+.footer-inner{width:min(1420px,calc(100% - 48px));margin:0 auto;min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:18px 0}
+.footer span{color:var(--muted-2);font-size:11px}
+.footer a{color:var(--muted);font-size:11px}
+.footer a:hover{color:var(--gold)}
+
+/* ===== 首页 ===== */
+.home-hero{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(320px,.78fr);gap:46px;align-items:center;padding:30px 0 20px}
+.home-title{font-size:clamp(38px,5.6vw,78px);font-weight:900;line-height:1.08;letter-spacing:-.045em;margin:16px 0 18px}
+.home-title .em{color:var(--gold-bright);font-style:normal;position:relative;white-space:nowrap}
+.home-title .em::after{content:'';position:absolute;left:0;right:0;bottom:4px;height:1px;background:linear-gradient(90deg,rgba(217,181,111,.7),transparent);opacity:.7}
+.home-lead{max-width:670px;color:var(--muted);font-size:15px;margin:0;line-height:1.85}
+.home-lead strong{color:var(--ink);font-weight:600}
+.home-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.home-side{position:relative}
+.layer-stack{display:grid;gap:9px}
+.layer-card{
+  display:grid;grid-template-columns:38px 1fr auto;gap:12px;align-items:center;
+  padding:16px;border:1px solid var(--line);border-radius:13px;background:linear-gradient(120deg,rgba(20,27,36,.9),rgba(11,16,22,.8));
+  transition:.2s var(--ease);position:relative;overflow:hidden;
+}
+.layer-card:hover{transform:translateX(4px);border-color:rgba(217,181,111,.4);background:linear-gradient(120deg,rgba(28,37,47,.92),rgba(12,18,24,.9))}
+.layer-card .layer-no{font-family:var(--font-display);font-size:12px;letter-spacing:.12em;color:var(--muted-2)}
+.layer-card .layer-body{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+.layer-card .layer-name{font-size:14px;font-weight:700;color:var(--ink)}
+.layer-card .layer-desc{font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.layer-card .layer-num{font-family:var(--font-display);font-size:28px;font-weight:600;color:var(--gold);line-height:1}
+.layer-card:nth-child(2){margin-left:15px}
+.layer-card:nth-child(3){margin-left:30px}
+.layer-card:nth-child(1) .layer-num{color:var(--gold)}
+.layer-card:nth-child(2) .layer-num{color:var(--teal)}
+.layer-card:nth-child(3) .layer-num{color:var(--blue)}
+.layer-stack::before{content:'';position:absolute;left:20px;top:26px;bottom:26px;width:1px;background:linear-gradient(180deg,rgba(217,181,111,.5),rgba(100,216,198,.35),transparent);pointer-events:none}
+.metric-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:30px 0 0}
+.metric{
+  display:flex;flex-direction:column;gap:2px;padding:17px 16px;border:1px solid var(--line);border-radius:12px;
+  background:rgba(255,255,255,.017);position:relative;overflow:hidden;
+}
+.metric::after{content:'';position:absolute;right:-20px;bottom:-28px;width:76px;height:76px;border:1px solid rgba(217,181,111,.12);border-radius:50%}
+.metric b{font-family:var(--font-display);font-size:32px;line-height:1;color:var(--gold-bright);font-weight:600}
+.metric .metric-label{font-size:12px;color:var(--ink);font-weight:600}
+.metric .metric-note{font-size:10px;color:var(--muted-2);letter-spacing:.04em}
+.home-grid{display:grid;grid-template-columns:1.35fr .65fr;gap:18px}
+.home-grid.two{grid-template-columns:1fr 1fr}
+.pipe{display:grid;grid-template-columns:1fr 28px 1fr 28px 1fr;align-items:stretch;gap:0;margin-top:18px}
+.pipe-node{padding:16px;border:1px solid rgba(255,255,255,.07);border-radius:12px;background:rgba(255,255,255,.018);min-width:0}
+.pipe-node .pipe-tag{font-size:10px;letter-spacing:.13em;color:var(--gold);font-family:var(--font-display)}
+.pipe-node strong{display:block;font-size:22px;line-height:1.2;margin-top:5px;color:var(--ink)}
+.pipe-node span{display:block;font-size:11px;color:var(--muted);line-height:1.5;margin-top:4px}
+.pipe-arrow{display:grid;place-items:center;color:rgba(217,181,111,.6);font-family:var(--font-display);font-size:22px}
+.bar-list{display:grid;gap:12px;margin-top:16px}
+.bar-row{display:grid;grid-template-columns:56px 1fr 34px;gap:10px;align-items:center}
+.bar-row .bar-label{font-size:12px;color:var(--muted)}
+.bar-track{height:8px;background:rgba(255,255,255,.055);border-radius:999px;overflow:hidden}
+.bar-track i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,rgba(217,181,111,.48),rgba(217,181,111,.95))}
+.bar-row .bar-val{font-family:var(--font-display);font-size:14px;color:var(--gold);text-align:right}
+.bar-track.teal i{background:linear-gradient(90deg,rgba(100,216,198,.38),rgba(100,216,198,.9))}
+.tier-mini{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+.tier-mini a{display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border:1px solid rgba(255,255,255,.07);border-radius:8px;background:rgba(255,255,255,.02);font-size:11px;color:var(--muted);transition:.16s}
+.tier-mini a:hover{color:var(--ink);border-color:rgba(217,181,111,.35);background:rgba(217,181,111,.06)}
+.tier-mini a b{font-family:var(--font-display);font-size:13px;color:var(--gold);font-weight:600}
+.quality-strip{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
+.quality-strip .q-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 12px rgba(104,203,145,.45)}
+.quality-strip span{font-size:11px;color:var(--muted)}
+.quick-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}
+.quick-card{display:flex;flex-direction:column;gap:3px;padding:15px;border:1px solid rgba(255,255,255,.07);border-radius:11px;background:rgba(255,255,255,.018);transition:.18s}
+.quick-card:hover{transform:translateY(-2px);border-color:rgba(217,181,111,.32);background:rgba(217,181,111,.045)}
+.quick-card b{font-size:13px;color:var(--ink)}
+.quick-card span{font-size:10px;color:var(--muted);line-height:1.45}
+
+/* ===== 英雄索引 ===== */
+.hero-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(222px,1fr));gap:13px}
+.hero-card{
+  --accent:#d9b56f;--accent-soft:rgba(217,181,111,.14);
+  display:flex;flex-direction:column;min-height:208px;padding:16px;border:1px solid rgba(255,255,255,.075);
+  border-radius:13px;background:linear-gradient(155deg,rgba(20,27,36,.94),rgba(10,15,20,.96));
+  position:relative;overflow:hidden;transition:.22s var(--ease);
+}
+.hero-card::before{content:'';position:absolute;inset:0 auto 0 0;width:2px;background:var(--accent);opacity:.7}
+.hero-card::after{content:'';position:absolute;right:-44px;top:-52px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,var(--accent-soft),transparent 68%);pointer-events:none}
+.hero-card:hover{transform:translateY(-4px);border-color:rgba(217,181,111,.33);box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.hero-card:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.hero-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;position:relative;z-index:1}
+.hero-mono{
+  width:48px;height:48px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.14);border-radius:10px;
+  color:var(--accent);font-family:var(--font-display);font-size:19px;font-weight:700;letter-spacing:.04em;
+  background:linear-gradient(145deg,rgba(255,255,255,.065),rgba(255,255,255,.012));box-shadow:inset 0 0 20px var(--accent-soft);
+}
+.pos-badge{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:24px;padding:0 7px;border:1px solid rgba(255,255,255,.12);border-radius:6px;color:var(--muted);font-size:10px;font-family:var(--font-display);letter-spacing:.08em}
+.hero-name{display:flex;flex-direction:column;line-height:1.18;margin-top:13px;position:relative;z-index:1}
+.hero-name .zh{font-size:20px;font-weight:800;letter-spacing:.01em;color:var(--ink)}
+.hero-name .en{font-family:var(--font-display);font-size:12px;letter-spacing:.06em;color:var(--muted);margin-top:3px}
+.hero-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px;position:relative;z-index:1}
+.hero-tags span{padding:2px 6px;border-radius:5px;background:rgba(255,255,255,.035);color:var(--muted);font-size:10px;line-height:1.6}
+.hero-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:13px;border-top:1px solid rgba(255,255,255,.055);position:relative;z-index:1}
+.hero-foot .win{font-size:10px;color:var(--muted-2)}
+.hero-foot .win b{font-family:var(--font-display);font-size:13px;font-weight:600;color:var(--accent)}
+.attr-str{--accent:#e26a5d;--accent-soft:rgba(226,106,93,.15)}
+.attr-agi{--accent:#68cb91;--accent-soft:rgba(104,203,145,.14)}
+.attr-int{--accent:#6ba7e8;--accent-soft:rgba(107,167,232,.14)}
+.attr-all{--accent:#b58be8;--accent-soft:rgba(181,139,232,.14)}
+
+/* ===== 详情页 ===== */
+.detail-hero{display:grid;grid-template-columns:126px minmax(0,1fr) 218px;gap:26px;align-items:stretch;padding:31px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,rgba(22,30,40,.95),rgba(10,15,20,.96));position:relative;overflow:hidden}
+.detail-hero::before{content:'';position:absolute;left:-80px;top:-120px;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,var(--accent-soft),transparent 68%);pointer-events:none}
+.detail-crest{
+  width:126px;height:126px;border:1px solid rgba(255,255,255,.15);border-radius:16px;display:grid;place-items:center;
+  color:var(--accent);font-family:var(--font-display);font-size:39px;font-weight:700;letter-spacing:.05em;
+  background:linear-gradient(150deg,rgba(255,255,255,.07),rgba(255,255,255,.015));box-shadow:inset 0 0 32px var(--accent-soft);
+}
+.detail-title{min-width:0}
+.detail-title .detail-en{font-family:var(--font-display);font-size:13px;letter-spacing:.15em;color:var(--muted);text-transform:uppercase}
+.detail-title h1{font-size:clamp(28px,3.6vw,46px);line-height:1.14;letter-spacing:-.035em;margin:5px 0 9px}
+.detail-title h1 .en{font-family:var(--font-display);font-size:.58em;font-weight:500;color:var(--muted);letter-spacing:.06em;margin-left:8px;white-space:nowrap}
+.detail-title .tag-row{display:flex;flex-wrap:wrap;gap:6px}
+.detail-lead{font-size:13px;color:var(--muted);line-height:1.8;margin:12px 0 0;max-width:760px}
+.patch-panel{display:flex;flex-direction:column;justify-content:center;gap:8px;padding:16px;border:1px solid rgba(255,255,255,.075);border-radius:13px;background:rgba(255,255,255,.025)}
+.patch-panel .tier-line{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.patch-panel .win-big{font-family:var(--font-display);font-size:40px;line-height:1;color:var(--gold-bright);font-weight:600}
+.patch-panel .win-label{font-size:10px;letter-spacing:.1em;color:var(--muted-2)}
+.patch-panel .patch-kv{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--muted)}
+.patch-panel .patch-kv b{font-family:var(--font-display);color:var(--ink);font-weight:500}
+.stat-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin-top:18px}
+.stat-cell{display:flex;flex-direction:column;gap:2px;padding:13px 12px;border:1px solid rgba(255,255,255,.07);border-radius:9px;background:rgba(255,255,255,.018)}
+.stat-cell .stat-label{font-size:10px;letter-spacing:.08em;color:var(--muted-2)}
+.stat-cell .stat-val{font-family:var(--font-display);font-size:18px;color:var(--ink);line-height:1.25}
+.detail-section{margin-top:38px}
+.detail-section-head{display:flex;align-items:baseline;gap:12px;margin-bottom:13px}
+.detail-section-head .sec-no{font-family:var(--font-display);font-size:11px;letter-spacing:.16em;color:var(--gold)}
+.detail-section-head h2{font-size:19px;font-weight:800;margin:0;letter-spacing:-.01em}
+.detail-section-head span{font-size:11px;color:var(--muted-2)}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.reading-panel{padding:20px;border:1px solid rgba(255,255,255,.075);border-radius:12px;background:rgba(255,255,255,.018)}
+.reading-panel h3{font-size:12px;letter-spacing:.08em;color:var(--gold);font-weight:600;margin:0 0 8px}
+.reading-panel p{font-size:13px;line-height:1.85;color:var(--muted);margin:0}
+.bullet-list{display:grid;gap:7px;margin:0;padding:0;list-style:none}
+.bullet-list li{position:relative;padding-left:14px;font-size:12px;line-height:1.7;color:var(--muted)}
+.bullet-list li::before{content:'';position:absolute;left:0;top:.55em;width:5px;height:5px;border-radius:50%;background:var(--gold);opacity:.7}
+.bullet-list li b{color:var(--ink);font-weight:600}
+.ability-list{display:grid;gap:11px}
+.ability-card{padding:18px;border:1px solid rgba(255,255,255,.075);border-radius:12px;background:linear-gradient(135deg,rgba(255,255,255,.025),rgba(255,255,255,.01))}
+.ability-head{display:flex;gap:13px;align-items:flex-start}
+.ability-index{flex:0 0 auto;width:34px;height:34px;display:grid;place-items:center;border:1px solid rgba(217,181,111,.28);border-radius:8px;color:var(--gold);font-family:var(--font-display);font-size:12px;background:rgba(217,181,111,.06)}
+.ability-main{min-width:0;flex:1}
+.ability-main h3{font-family:var(--font-display);font-size:17px;letter-spacing:.03em;margin:0;color:var(--ink);font-weight:600}
+.chip-line{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border:1px solid rgba(255,255,255,.085);border-radius:5px;background:rgba(255,255,255,.025);color:var(--muted);font-size:10px;line-height:1.7}
+.chip b{color:var(--ink);font-weight:500}
+.chip.gold{border-color:rgba(217,181,111,.25);color:var(--gold-bright);background:rgba(217,181,111,.06)}
+.chip.teal{border-color:rgba(100,216,198,.22);color:var(--teal);background:rgba(100,216,198,.055)}
+.chip.red{border-color:rgba(226,106,93,.22);color:var(--red);background:rgba(226,106,93,.055)}
+.ability-desc{font-size:12px;line-height:1.8;color:var(--muted);margin:13px 0 0}
+.attrib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:7px;margin-top:11px}
+.attrib-row{display:flex;flex-direction:column;gap:1px;padding:8px 9px;border:1px solid rgba(255,255,255,.055);border-radius:7px;background:rgba(255,255,255,.015)}
+.attrib-row .attrib-label{font-size:9px;letter-spacing:.02em;color:var(--muted-2);line-height:1.45;word-break:break-word}
+.attrib-row .attrib-val{font-family:var(--font-display);font-size:14px;color:var(--gold-bright);line-height:1.35}
+.talent-board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.talent-level{padding:13px;border:1px solid rgba(255,255,255,.075);border-radius:11px;background:rgba(255,255,255,.018)}
+.talent-level-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+.talent-level-head span{font-family:var(--font-display);font-size:11px;letter-spacing:.13em;color:var(--gold)}
+.talent-option{padding:10px;border:1px solid rgba(255,255,255,.06);border-radius:8px;background:rgba(255,255,255,.018);margin-top:7px}
+.talent-option .talent-text{display:block;font-size:11px;line-height:1.6;color:var(--muted);word-break:break-word}
+.talent-option .talent-value{display:inline-block;margin-top:5px;padding:1px 5px;border-radius:4px;background:rgba(217,181,111,.08);color:var(--gold-bright);font-family:var(--font-display);font-size:12px}
+.talent-option .talent-value.pending{background:rgba(226,106,93,.08);color:var(--red);font-family:var(--font-body);font-size:10px}
+.rel-grid{display:grid;gap:18px}
+.rel-group-head{display:flex;align-items:baseline;gap:9px;margin-bottom:9px}
+.rel-group-head h3{margin:0;font-size:15px;color:var(--ink)}
+.rel-group-head span{font-size:10px;color:var(--muted-2)}
+.rel-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:9px}
+.rel-card{padding:15px;border:1px solid rgba(255,255,255,.075);border-radius:11px;background:rgba(255,255,255,.019);transition:.18s}
+.rel-card:hover{border-color:rgba(217,181,111,.26);background:rgba(217,181,111,.035)}
+.rel-card-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.rel-badge{display:inline-flex;align-items:center;padding:1px 6px;border-radius:4px;font-size:9px;letter-spacing:.05em}
+.rel-counter{background:rgba(104,203,145,.10);color:var(--green);border:1px solid rgba(104,203,145,.22)}
+.rel-countered_by{background:rgba(226,106,93,.10);color:var(--red);border:1px solid rgba(226,106,93,.22)}
+.rel-synergy{background:rgba(100,216,198,.10);color:var(--teal);border:1px solid rgba(100,216,198,.22)}
+.rel-card .rel-other{font-size:12px;font-weight:600;color:var(--ink)}
+.rel-card .rel-basis{margin-left:auto;font-size:9px;color:var(--muted-2);border:1px solid rgba(255,255,255,.07);padding:1px 5px;border-radius:4px}
+.rel-preview{font-size:11px;line-height:1.7;color:var(--muted);margin:8px 0 0}
+.reason-details{margin-top:8px}
+.reason-details summary{cursor:pointer;font-size:10px;color:var(--gold);list-style:none;display:inline-flex;align-items:center;gap:5px}
+.reason-details summary::-webkit-details-marker{display:none}
+.reason-details summary::before{content:'+';display:inline-grid;place-items:center;width:13px;height:13px;border:1px solid rgba(217,181,111,.25);border-radius:3px;font-family:var(--font-display);line-height:1}
+.reason-details[open] summary::before{content:'−'}
+.reason-details p{font-size:11px;line-height:1.85;color:var(--muted);margin:10px 0 0;padding:10px;border-left:2px solid rgba(217,181,111,.25);background:rgba(0,0,0,.12)}
+.sample-line{display:block;margin-top:8px;font-size:9px;color:var(--muted-2)}
+.core-build{display:grid;gap:12px}
+.build-line{display:flex;flex-wrap:wrap;gap:5px}
+.item-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border:1px solid rgba(255,255,255,.075);border-radius:6px;background:rgba(255,255,255,.02);font-size:11px;color:var(--ink);transition:.15s}
+.item-chip:hover{border-color:rgba(217,181,111,.3);background:rgba(217,181,111,.05)}
+.item-chip span{font-size:9px;color:var(--muted-2);font-family:var(--font-display)}
+.build-note{font-size:11px;color:var(--muted);line-height:1.7;margin:0}
+
+/* ===== 列表卡片 ===== */
+.item-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(238px,1fr));gap:11px}
+.item-card{padding:15px;border:1px solid rgba(255,255,255,.075);border-radius:11px;background:rgba(255,255,255,.018);transition:.18s var(--ease);display:flex;flex-direction:column;min-height:180px}
+.item-card:hover{transform:translateY(-3px);border-color:rgba(217,181,111,.3);background:rgba(217,181,111,.035)}
+.item-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.item-glyph{width:38px;height:38px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.1);border-radius:8px;color:var(--gold);font-family:var(--font-display);font-size:11px;background:rgba(255,255,255,.03)}
+.item-cost{font-family:var(--font-display);font-size:14px;color:var(--gold-bright);white-space:nowrap}
+.item-card h3{font-size:17px;margin:10px 0 3px;font-weight:700;line-height:1.35}
+.item-card .item-en{font-family:var(--font-display);font-size:11px;letter-spacing:.05em;color:var(--muted);margin:0}
+.item-card p{font-size:11px;line-height:1.65;color:var(--muted);margin:8px 0 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.item-card-foot{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:auto;padding-top:11px}
+.rule-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:11px}
+.rule-card{display:flex;flex-direction:column;min-height:190px;padding:18px;border:1px solid rgba(255,255,255,.075);border-radius:11px;background:linear-gradient(150deg,rgba(255,255,255,.025),rgba(255,255,255,.01));transition:.18s}
+.rule-card:hover{transform:translateY(-3px);border-color:rgba(217,181,111,.32)}
+.rule-card .rule-meta{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.rule-card h3{font-size:16px;line-height:1.4;margin:10px 0 7px;font-weight:700}
+.rule-card p{font-size:11px;line-height:1.7;color:var(--muted);margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.rule-card .rule-impl{margin-top:auto;padding-top:10px;font-size:10px;color:var(--gold);line-height:1.55}
+.inf-list{display:grid;gap:9px}
+.inf-card{padding:18px;border:1px solid rgba(255,255,255,.075);border-radius:11px;background:rgba(255,255,255,.018);transition:.18s}
+.inf-card:hover{border-color:rgba(217,181,111,.28);background:rgba(217,181,111,.028)}
+.inf-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.inf-head h3{font-size:16px;line-height:1.4;margin:0;font-weight:700}
+.inf-title-link{transition:.15s}
+.inf-title-link:hover{color:var(--gold-bright)}
+.inf-head .inf-id{font-family:var(--font-display);font-size:9px;color:var(--muted-2);letter-spacing:.04em;white-space:nowrap}
+.inf-summary{font-size:12px;line-height:1.75;color:var(--muted);margin:9px 0 0}
+.premise-line{display:flex;flex-wrap:wrap;gap:4px;margin-top:9px}
+.premise-chip{display:inline-flex;align-items:center;padding:1px 6px;border:1px solid rgba(100,216,198,.18);border-radius:4px;background:rgba(100,216,198,.045);color:var(--teal);font-size:9px;font-family:var(--font-display);letter-spacing:.02em;transition:.15s}
+.premise-chip:hover{background:rgba(100,216,198,.12)}
+.premise-chip.missing{border-color:rgba(226,106,93,.22);color:var(--red)}
+.conf{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:4px;font-size:9px;letter-spacing:.04em;white-space:nowrap}
+.conf-verified{background:rgba(104,203,145,.1);border:1px solid rgba(104,203,145,.22);color:var(--green)}
+.conf-reasoned{background:rgba(107,167,232,.1);border:1px solid rgba(107,167,232,.22);color:var(--blue)}
+.conf-assumption{background:rgba(226,106,93,.1);border:1px solid rgba(226,106,93,.22);color:var(--red)}
+.tier-badge{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:4px;font-family:var(--font-display);font-size:11px;font-weight:600}
+.tier-S{background:rgba(226,106,93,.16);color:#ff9b86;border:1px solid rgba(226,106,93,.3)}
+.tier-A{background:rgba(217,181,111,.15);color:var(--gold-bright);border:1px solid rgba(217,181,111,.3)}
+.tier-B{background:rgba(100,216,198,.11);color:var(--teal);border:1px solid rgba(100,216,198,.24)}
+.tier-C{background:rgba(107,167,232,.10);color:var(--blue);border:1px solid rgba(107,167,232,.22)}
+.tier-D{background:rgba(255,255,255,.04);color:var(--muted);border:1px solid rgba(255,255,255,.09)}
+
+/* ===== 装备详情 ===== */
+.detail-lead-block{padding:20px;border:1px solid rgba(255,255,255,.075);border-radius:12px;background:rgba(255,255,255,.018)}
+.detail-lead-block p{font-size:13px;line-height:1.9;color:var(--muted);margin:0}
+.detail-lead-block p+p{margin-top:10px}
+.kv-wrap{display:grid;gap:5px}
+.kv-row{display:grid;grid-template-columns:minmax(120px,.28fr) 1fr;gap:14px;padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.05)}
+.kv-row .kv-key{font-family:var(--font-display);font-size:11px;color:var(--muted-2);word-break:break-word}
+.kv-row .kv-val{font-size:11px;line-height:1.65;color:var(--muted);word-break:break-word}
+.kv-val .kv-num{font-family:var(--font-display);color:var(--gold-bright)}
+.source-line{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+.source-line span{font-size:10px;color:var(--muted-2);padding:2px 6px;border:1px solid rgba(255,255,255,.07);border-radius:4px}
+
+/* ===== 战术 ===== */
+.toc{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+.toc button{border:1px solid rgba(255,255,255,.075);background:rgba(255,255,255,.02);color:var(--muted);border-radius:8px;padding:6px 10px;font-size:11px;transition:.15s}
+.toc button:hover{color:var(--gold-bright);border-color:rgba(217,181,111,.3)}
+.tactic-section{padding:24px;border:1px solid var(--line);border-radius:15px;background:rgba(255,255,255,.017);margin-bottom:14px}
+.tactic-section .tactic-title{display:flex;align-items:baseline;gap:12px;margin-bottom:16px}
+.tactic-section .tactic-title .num{font-family:var(--font-display);font-size:11px;letter-spacing:.15em;color:var(--gold)}
+.tactic-section .tactic-title h2{font-size:20px;margin:0;font-weight:800}
+.tactic-section .tactic-title span{font-size:11px;color:var(--muted-2)}
+.role-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.role-card{padding:15px;border:1px solid rgba(255,255,255,.065);border-radius:10px;background:rgba(255,255,255,.015)}
+.role-card h3{font-size:13px;margin:0 0 6px;color:var(--gold)}
+.role-card p{font-size:11px;line-height:1.75;color:var(--muted);margin:0}
+.timeline{display:grid;gap:0;margin-top:6px}
+.time-row{display:grid;grid-template-columns:124px 1fr;gap:15px;padding:13px 0;border-top:1px solid rgba(255,255,255,.06)}
+.time-row:first-child{border-top:0}
+.time-row .time-range{font-family:var(--font-display);font-size:13px;color:var(--gold);letter-spacing:.03em}
+.time-row p{font-size:12px;line-height:1.7;color:var(--muted);margin:0}
+.objective-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:9px}
+.objective-card{padding:14px;border:1px solid rgba(255,255,255,.065);border-radius:10px;background:rgba(255,255,255,.015)}
+.objective-card h3{font-size:13px;margin:0 0 5px;color:var(--ink)}
+.objective-card p{font-size:11px;line-height:1.7;color:var(--muted);margin:0}
+.principle-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.principle-card{padding:14px;border:1px solid rgba(255,255,255,.065);border-radius:10px;background:rgba(255,255,255,.015)}
+.principle-card h3{font-size:12px;margin:0 0 5px;color:var(--gold)}
+.principle-card p{font-size:11px;line-height:1.75;color:var(--muted);margin:0}
+.decision-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.decision-card{padding:15px;border:1px solid rgba(255,255,255,.065);border-radius:10px;background:rgba(255,255,255,.015)}
+.decision-card .state{display:inline-flex;padding:2px 7px;border-radius:4px;font-size:10px;color:var(--green);background:rgba(104,203,145,.08);border:1px solid rgba(104,203,145,.18)}
+.decision-card p{font-size:11px;line-height:1.7;color:var(--muted);margin:8px 0 0}
+.decision-card p b{color:var(--ink)}
+.rule-chip-line{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 12px}
+.note-line{font-size:11px;line-height:1.7;color:var(--muted-2);border-left:2px solid rgba(217,181,111,.3);padding-left:10px;margin-top:14px}
+
+/* ===== 版本 ===== */
+.version-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.v-card{padding:16px;border:1px solid rgba(255,255,255,.075);border-radius:11px;background:rgba(255,255,255,.018)}
+.v-card .v-label{font-size:10px;letter-spacing:.08em;color:var(--muted-2)}
+.v-card .v-value{display:block;font-family:var(--font-display);font-size:26px;line-height:1.2;color:var(--gold-bright);margin-top:3px}
+.v-card .v-sub{font-size:10px;color:var(--muted);margin-top:2px}
+.top-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.top-panel{padding:19px;border:1px solid rgba(255,255,255,.075);border-radius:12px;background:rgba(255,255,255,.018)}
+.top-panel h3{font-size:14px;margin:0 0 10px;color:var(--ink)}
+.top-row{display:grid;grid-template-columns:24px 1fr 66px 48px;gap:8px;align-items:center;padding:7px 0;border-top:1px solid rgba(255,255,255,.05);font-size:11px}
+.top-row:first-of-type{border-top:0}
+.top-row .rank{font-family:var(--font-display);font-size:11px;color:var(--muted-2)}
+.top-row a{color:var(--ink)}
+.top-row a:hover{color:var(--gold)}
+.top-row .rate{font-family:var(--font-display);text-align:right;color:var(--gold-bright)}
+.top-row .pick{font-family:var(--font-display);text-align:right;color:var(--muted)}
+.tier-board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.tier-col{padding:12px;border:1px solid rgba(255,255,255,.07);border-radius:10px;background:rgba(255,255,255,.015);min-width:0}
+.tier-col-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px}
+.tier-col-head .tier-badge{width:24px;height:24px;font-size:13px}
+.tier-col-head span{font-size:10px;color:var(--muted-2)}
+.tier-heroes{display:flex;flex-wrap:wrap;gap:4px}
+.tier-heroes a{display:inline-flex;align-items:center;gap:4px;padding:3px 6px;border-radius:5px;background:rgba(255,255,255,.025);font-size:10px;color:var(--muted);transition:.15s}
+.tier-heroes a:hover{background:rgba(217,181,111,.08);color:var(--gold-bright)}
+.tier-heroes a b{font-family:var(--font-display);font-size:10px;color:var(--ink);font-weight:500}
+.caveat-list{display:grid;gap:7px;margin-top:12px}
+.caveat-list li{font-size:11px;line-height:1.7;color:var(--muted)}
+.caveat-list li::marker{color:var(--gold)}
+
+/* ===== 关于 ===== */
+.about-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:16px}
+.module-list{display:grid;gap:6px}
+.module-row{display:grid;grid-template-columns:1fr 54px 86px;gap:10px;align-items:center;padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.055)}
+.module-row .module-name{display:flex;flex-direction:column;line-height:1.35}
+.module-row .module-name b{font-size:12px;color:var(--ink);font-weight:600}
+.module-row .module-name span{font-family:var(--font-display);font-size:9px;color:var(--muted-2)}
+.module-row .module-count{font-family:var(--font-display);font-size:14px;color:var(--gold);text-align:right}
+.module-row .module-status{font-size:9px;color:var(--muted);text-align:right}
+.notice{padding:14px;border:1px solid rgba(100,216,198,.18);border-radius:10px;background:rgba(100,216,198,.04);font-size:11px;line-height:1.8;color:var(--muted)}
+.notice b{color:var(--teal)}
+
+/* ===== 搜索页 ===== */
+.search-page-box{display:flex;align-items:center;gap:10px;padding:0 16px;height:56px;border:1px solid var(--line-strong);border-radius:12px;background:rgba(255,255,255,.025);margin:18px 0}
+.search-page-box svg{color:var(--gold)}
+.search-page-box input{width:100%;border:0;outline:0;background:transparent;color:var(--ink);font-size:16px}
+.search-page-box input::placeholder{color:#5d6873}
+.search-groups{display:grid;gap:18px;margin-top:24px}
+.search-group{padding:18px;border:1px solid rgba(255,255,255,.075);border-radius:12px;background:rgba(255,255,255,.018)}
+.search-group-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}
+.search-group-head h2{font-size:14px;margin:0;color:var(--ink)}
+.search-group-head span{font-size:10px;color:var(--muted-2)}
+.search-result-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 0;border-top:1px solid rgba(255,255,255,.05)}
+.search-result-row:first-of-type{border-top:0}
+.search-result-row .result-main{display:flex;flex-direction:column;min-width:0;line-height:1.35}
+.search-result-row .result-title{font-size:12px;color:var(--ink);font-weight:600}
+.search-result-row .result-sub{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.search-result-row .result-type{font-size:9px;color:var(--gold);border:1px solid rgba(217,181,111,.2);border-radius:4px;padding:1px 5px}
+.search-empty-page{padding:50px 20px;text-align:center;border:1px dashed rgba(255,255,255,.12);border-radius:12px}
+
+/* ===== 响应式 ===== */
+@media (max-width:1180px){
+  .topbar-inner{grid-template-columns:auto minmax(0,1fr) 290px;gap:12px}
+  .nav a{padding:0 9px;font-size:12px}
+  .brand{min-width:190px}
+  .home-grid,.home-grid.two{grid-template-columns:1fr}
+  .quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .home-hero{grid-template-columns:1fr;gap:28px}
+  .home-side{max-width:620px}
+  .metric-row{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .talent-board{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .version-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tier-board{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .decision-grid{grid-template-columns:1fr}
+}
+@media (max-width:900px){
+  .topbar-inner{grid-template-columns:1fr auto;grid-template-areas:'brand search' 'nav nav';height:auto;padding:10px 0 9px;gap:8px 10px}
+  .brand{grid-area:brand;min-width:0}
+  .nav{grid-area:nav;justify-content:flex-start;padding-top:2px}
+  .global-search{grid-area:search;width:min(260px,44vw)}
+  main{padding-top:24px}
+  .container{width:min(100% - 30px,1420px)}
+  .home-title{font-size:clamp(33px,8vw,56px)}
+  .metric-row{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .stat-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .detail-hero{grid-template-columns:96px 1fr;padding:20px}
+  .detail-crest{width:96px;height:96px;font-size:31px}
+  .patch-panel{grid-column:1/-1}
+  .two-col{grid-template-columns:1fr}
+  .role-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .principle-grid{grid-template-columns:1fr}
+  .top-grid{grid-template-columns:1fr}
+  .about-grid{grid-template-columns:1fr}
+  .pipe{grid-template-columns:1fr;gap:8px}
+  .pipe-arrow{transform:rotate(90deg);height:18px}
+  .layer-card:nth-child(2),.layer-card:nth-child(3){margin-left:0}
+  .layer-stack::before{display:none}
+}
+@media (max-width:680px){
+  .topbar-inner{grid-template-columns:1fr;grid-template-areas:'brand' 'search' 'nav'}
+  .global-search{width:100%;grid-area:search}
+  .brand-text{flex-direction:row;align-items:baseline;gap:8px}
+  .brand-kicker{display:none}
+  .brand-title{font-size:17px}
+  .brand-mark{width:32px;height:32px}
+  .nav a{height:31px;padding:0 9px;font-size:11px}
+  .home-hero{padding-top:12px}
+  .home-title{font-size:clamp(30px,9.5vw,45px);letter-spacing:-.035em}
+  .home-lead{font-size:13px}
+  .metric-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .quick-grid{grid-template-columns:1fr 1fr}
+  .hero-grid{grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:8px}
+  .hero-card{min-height:190px;padding:12px}
+  .hero-name .zh{font-size:17px}
+  .hero-mono{width:40px;height:40px;font-size:16px}
+  .tier-board{grid-template-columns:1fr}
+  .detail-hero{grid-template-columns:76px 1fr;gap:14px;padding:16px}
+  .detail-crest{width:76px;height:76px;font-size:25px}
+  .detail-title h1{font-size:27px}
+  .detail-title h1 .en{display:block;margin:2px 0 0;font-size:12px}
+  .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .talent-board{grid-template-columns:1fr}
+  .rel-cards{grid-template-columns:1fr}
+  .role-grid{grid-template-columns:1fr}
+  .time-row{grid-template-columns:1fr;gap:3px}
+  .version-cards{grid-template-columns:1fr 1fr}
+  .section-head{flex-direction:column;align-items:flex-start;gap:6px}
+  .section-head p{font-size:12px}
+  .footer-inner{flex-direction:column;align-items:flex-start;gap:6px;padding:16px 0}
+  .filterbar{padding:9px}
+  .field{flex:1 1 100%}
+  .field input,.field select{width:100%;min-width:0}
+  .filter-count{margin-left:0}
+  .search-hit{grid-template-columns:44px 1fr}
+  .search-panel{right:auto;left:0;width:100%}
+  .module-row{grid-template-columns:1fr 38px 64px;gap:6px}
+  .module-row .module-status{font-size:8px}
+  .detail-section{margin-top:30px}
+  .top-row{grid-template-columns:20px 1fr 56px 40px;gap:5px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+}
+@keyframes view-in{from{opacity:.01;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes panel-in{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#/home" aria-label="返回总览">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2.6 19 6.4v5.2c0 4.3-2.8 7.8-7 9.8-4.2-2-7-5.5-7-9.8V6.4L12 2.6Z"/>
+          <path d="M8.4 15.8 15.6 8.2M9 8.4l1.2 3.6M15 15.7l-1.2-3.6"/>
+        </svg>
+      </span>
+      <span class="brand-text"><span class="brand-kicker">DOTA 2 / COACH CODEX</span><span class="brand-title">刀塔2大师知识库</span></span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="#/home" data-nav="home">总览</a>
+      <a href="#/heroes" data-nav="heroes">英雄</a>
+      <a href="#/matchups" data-nav="matchups">对位</a>
+      <a href="#/items" data-nav="items">装备</a>
+      <a href="#/rules" data-nav="rules">规则</a>
+      <a href="#/inference" data-nav="inference">推理</a>
+      <a href="#/tactics" data-nav="tactics">战术</a>
+      <a href="#/version" data-nav="version">版本</a>
+    </nav>
+    <div class="global-search" role="search">
+      <span class="search-glyph" aria-hidden="true">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.2 4.2"/></svg>
+      </span>
+      <input id="globalSearch" type="search" autocomplete="off" placeholder="搜英雄、装备、规则、机制…" aria-label="全库搜索">
+      <kbd>/</kbd>
+      <div id="searchPanel" class="search-panel" aria-live="polite"></div>
+    </div>
+  </div>
+</header>
+<main id="app" class="container"></main>
+<footer class="footer">
+  <div class="footer-inner">
+    <span>刀塔2大师知识库 · 规则 → 推理 → 应用 · 只读公开 Dota 2 知识，不读取内存 / 不注入 / 不采集对手资料</span>
+    <span><a href="#/about">数据口径</a> · <a href="https://github.com/pokksh90/dota2-knowledge-base" target="_blank" rel="noopener">GitHub 源仓库</a></span>
+  </div>
+</footer>
+<script>
+const DATA = __DATA_JSON__;
+const HERO = Object.fromEntries(DATA.heroes.map(h => [h.id, h]));
+const ITEM = Object.fromEntries(DATA.items.map(i => [i.id, i]));
+const RULE = Object.fromEntries(DATA.rules.map(r => [r.id, r]));
+const INF = Object.fromEntries(DATA.inferences.map(n => [n.id, n]));
+const PATCH_HERO = Object.fromEntries((DATA.patch.heroes || []).map(h => [h.id, h]));
+const ATTR = {str:{label:'力量',short:'STR'},agi:{label:'敏捷',short:'AGI'},int:{label:'智力',short:'INT'},all:{label:'全属性',short:'ALL'}};
+const POS = {1:'一号位',2:'二号位',3:'三号位',4:'四号位',5:'五号位'};
+const LANE = {safe:'优势路',mid:'中路',off:'劣势路',support:'辅助',roam:'游走'};
+const ROLE = {carry:'核心',mid:'中单',offlane:'劣单',support:'辅助',ganker:'游走',roam:'游走'};
+const REL = {
+  counter:{label:'克制',cls:'rel-counter'},
+  countered_by:{label:'被克',cls:'rel-countered_by'},
+  synergy:{label:'协同',cls:'rel-synergy'}
+};
+const BASIS = {control:'控制',aoe:'团战/AOE',mobility:'机动',physical:'物理',sustain:'续航', 'damage-type':'伤害类型',vision:'视野',resource:'资源'};
+const CATEGORY = {offensive:'攻击',defensive:'防御',utility:'功能',mobility:'机动',magic:'法系',consumable:'消耗',support:'辅助',damage:'伤害'};
+const CATEGORY_GLYPH = {offensive:'ATK',defensive:'DEF',utility:'UTL',mobility:'MOB',magic:'MAG',consumable:'CON',support:'SUP',damage:'DMG'};
+const CONF = {verified:{label:'已验证',cls:'conf-verified'},stable:{label:'稳定',cls:'conf-reasoned'},reasoned:{label:'已推导',cls:'conf-reasoned'},assumption:{label:'假设',cls:'conf-assumption'}};
+const TYPE_LABEL = {hero:'英雄',item:'装备',rule:'规则',inference:'推理',matchup:'对位',tactic:'战术'};
+const app = document.getElementById('app');
+let searchOutsideBound = false;
+
+function esc(v){
+  return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function nl(v){ return esc(v).replace(/\n/g,'<br>'); }
+function fmt(n){ if(n == null || n === '') return '—'; return Number(n).toLocaleString('zh-CN'); }
+function pct(n){ if(n == null || n === '') return '—'; return Number(n).toFixed(1) + '%'; }
+function money(n){ if(n == null || n === '') return '—'; return fmt(n); }
+function initials(name){
+  const words = String(name || '').replace(/[^A-Za-z\s-]/g,' ').split(/\s+/).filter(Boolean);
+  if(words.length >= 2) return words.slice(0,2).map(w => w[0]).join('').toUpperCase();
+  return (words[0] || '?').slice(0,2).toUpperCase();
+}
+function truncate(s, n){
+  s = String(s || '');
+  return s.length > n ? s.slice(0, n) + '…' : s;
+}
+function valList(v){
+  if(v === false || v == null || v === '') return '';
+  if(Array.isArray(v)) return v.join(' / ');
+  return String(v);
+}
+function yt(v){ return v === true ? '是' : v === false ? '否' : esc(v ?? '—'); }
+function heroName(id){ return HERO[id] ? HERO[id].name_zh : id; }
+function itemName(id){ return ITEM[id] ? ITEM[id].name_zh : id; }
+function ruleHref(id){ return RULE[id] ? '#/rule/' + encodeURIComponent(id) : '#/rules'; }
+function safeHref(path){ return '#' + path; }
+
+function positionOf(h){ return POS[h.position] || ('位置 ' + (h.position ?? '—')); }
+function attrOf(h){ return (h.base_stats && h.base_stats.primary_attr) || 'all'; }
+function tierBadge(t){ return t ? `<span class="tier-badge tier-${esc(t)}">${esc(t)}</span>` : ''; }
+function tierChip(h){
+  if(!h.patch || !h.patch.tier) return '';
+  return `<span class="tier-badge tier-${esc(h.patch.tier)}">${esc(h.patch.tier)}</span>`;
+}
+function patchWin(h){
+  if(!h.patch || h.patch.win_rate == null) return '<span class="muted">—</span>';
+  return `<b>${pct(h.patch.win_rate)}</b>`;
+}
+function heroHref(id){ return '#/hero/' + encodeURIComponent(id); }
+function itemHref(id){ return '#/item/' + encodeURIComponent(id); }
+function premiseChips(ids){
+  if(!ids || !ids.length) return '';
+  return ids.map(id => RULE[id] ? `<a class="premise-chip" href="${ruleHref(id)}">${esc(id)}</a>` : `<span class="premise-chip missing">${esc(id)}</span>`).join('');
+}
+function sourceLine(parts){
+  return `<div class="source-line">${parts.filter(Boolean).map(p => `<span>${esc(p)}</span>`).join('')}</div>`;
+}
+function sampleLine(m){
+  if(!m || !m.sample || m.sample.games < 30) return '';
+  const s = m.sample;
+  return `<span class="sample-line">公开对位样本 ${fmt(s.games)} 局 · 胜率 ${pct(s.win_rate)}${s.baseline != null ? ' · 自身基线 ' + pct(s.baseline) : ''} · 弱证据</span>`;
+}
+
+/* ===== 搜索 ===== */
+function searchAll(query, limit = 80){
+  const q = String(query || '').trim().toLowerCase();
+  if(!q) return [];
+  const out = [];
+  const add = (type,title,sub,path,text,score) => {
+    const hay = (title + ' ' + sub + ' ' + text).toLowerCase();
+    if(!hay.includes(q)) return;
+    out.push({type,title,sub,path,score:score ?? 3});
+  };
+  DATA.heroes.forEach(h => {
+    const name = h.name_zh + ' ' + h.name_en;
+    const text = [h.aliases, h.tags, h.strengths, h.weaknesses, h.coach_note].flat().join(' ');
+    const s = name.toLowerCase().includes(q) ? (h.name_zh.toLowerCase() === q ? 0 : h.name_zh.toLowerCase().startsWith(q) ? 1 : 2) : 3;
+    add('hero', h.name_zh, h.name_en + ' · ' + positionOf(h), '#/hero/' + h.id, name + ' ' + text, s);
+  });
+  DATA.items.forEach(i => {
+    const name = i.name_zh + ' ' + i.name_en;
+    const text = [i.purpose, i.coach_note, CATEGORY[i.category] || i.category].join(' ');
+    const s = name.toLowerCase().includes(q) ? (i.name_zh.toLowerCase() === q ? 0 : i.name_zh.startsWith(q) ? 1 : 2) : 3;
+    add('item', i.name_zh, i.name_en + ' · ' + money(i.cost) + ' 金', '#/item/' + i.id, name + ' ' + text, s);
+  });
+  DATA.rules.forEach(r => {
+    const title = r.title || r.id;
+    const text = [r.statement, r.key_implication, r.detail, r.category].join(' ');
+    add('rule', title, r.category + ' · ' + (CONF[r.certainty]?.label || r.certainty || ''), '#/rule/' + r.id, title + ' ' + text, title.toLowerCase().includes(q) ? 2 : 3);
+  });
+  DATA.inferences.forEach(n => {
+    const title = n.title || n.id;
+    const text = [n.derivation, n.conclusion, n.application].join(' ') + ' ' + (n.premises || []).join(' ');
+    add('inference', title, (n.confidence || '') + ' · ' + (n.premises || []).join(' / '), '#/inference/' + n.id, title + ' ' + text, title.toLowerCase().includes(q) ? 2 : 3);
+  });
+  DATA.matchups.forEach(m => {
+    const h = heroName(m.hero_id), t = heroName(m.target_id);
+    const title = h + ' → ' + t;
+    const text = [h, t, m.reason, BASIS[m.basis] || m.basis].join(' ');
+    const s = (h + ' ' + t).toLowerCase().includes(q) ? 2 : 3;
+    add('matchup', title, (REL[m.relation]?.label || m.relation) + ' · ' + (BASIS[m.basis] || m.basis), '#/matchups?q=' + encodeURIComponent(h + ' ' + t), text, s);
+  });
+  const tactics = [
+    ['分线职责', JSON.stringify(DATA.tactics.laning || {}), '#/tactics'],
+    ['关键时间点', JSON.stringify(DATA.tactics.timings || []), '#/tactics'],
+    ['地图目标物', JSON.stringify(DATA.tactics.objectives || []), '#/tactics'],
+    ['团战原则', JSON.stringify(DATA.tactics.teamfight || {}), '#/tactics'],
+    ['BP 策略', JSON.stringify(DATA.tactics.draft || {}), '#/tactics'],
+    ['局势决策树', JSON.stringify(DATA.tactics.decisions || {}), '#/tactics'],
+    ['辅助视野', JSON.stringify(DATA.tactics.support_vision || {}), '#/tactics']
+  ];
+  tactics.forEach(([title,text,path]) => add('tactic', title, '战术与节奏', path, text, title.toLowerCase().includes(q) ? 2 : 3));
+  const seen = new Set();
+  const unique = [];
+  for(const r of out.sort((a,b) => a.score - b.score || a.title.localeCompare(b.title, 'zh'))){
+    const key = r.type + '|' + r.path + '|' + r.title;
+    if(seen.has(key)) continue;
+    seen.add(key);
+    unique.push(r);
+    if(unique.length >= limit) break;
+  }
+  return unique;
+}
+
+function searchResultRow(r){
+  return `<a class="search-hit" href="${r.path}"><span class="hit-type">${esc(TYPE_LABEL[r.type] || r.type)}</span><span class="hit-main"><span class="hit-title">${esc(r.title)}</span><span class="hit-sub">${esc(r.sub || '')}</span></span></a>`;
+}
+function renderSearchPanel(query){
+  const panel = document.getElementById('searchPanel');
+  if(!panel) return;
+  const q = String(query || '').trim();
+  if(!q){ panel.classList.remove('open'); panel.innerHTML = ''; return; }
+  const results = searchAll(q, 16);
+  panel.innerHTML = `<div class="search-panel-head"><span>SEARCH / ${esc(q)}</span><a href="#/search?q=${encodeURIComponent(q)}">全部结果</a></div>${results.length ? results.map(searchResultRow).join('') : '<div class="search-empty">没有找到匹配词条。试试英雄名、装备名或机制关键词。</div>'}<div class="search-tip">提示：可以搜「BKB」「护甲」「PA」「视野」「肉山」等机制词。</div>`;
+  panel.classList.add('open');
+}
+function bindGlobalSearch(){
+  const input = document.getElementById('globalSearch');
+  if(!input) return;
+  input.addEventListener('input', () => renderSearchPanel(input.value));
+  input.addEventListener('focus', () => { if(input.value.trim()) renderSearchPanel(input.value); });
+  input.addEventListener('keydown', e => {
+    if(e.key === 'Enter' && input.value.trim()){
+      location.hash = '#/search?q=' + encodeURIComponent(input.value.trim());
+      document.getElementById('searchPanel')?.classList.remove('open');
+      input.blur();
+    }
+    if(e.key === 'Escape'){ document.getElementById('searchPanel')?.classList.remove('open'); input.blur(); }
+  });
+  document.addEventListener('keydown', e => {
+    if(e.key === '/' && !['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)){
+      e.preventDefault(); input.focus(); input.select();
+    }
+  });
+  if(!searchOutsideBound){
+    searchOutsideBound = true;
+    document.addEventListener('click', e => {
+      if(!e.target.closest('.global-search')) document.getElementById('searchPanel')?.classList.remove('open');
+    });
+  }
+}
+
+/* ===== 路由 ===== */
+function routeInfo(){
+  const raw = location.hash.startsWith('#') ? location.hash.slice(1) : location.hash;
+  const [pathPart, query = ''] = raw.split('?');
+  return {path: pathPart || '/home', params: new URLSearchParams(query)};
+}
+function setTitle(text){ document.title = text + ' · 刀塔2大师知识库'; }
+function setActiveNav(key){
+  document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('active', a.dataset.nav === key));
+}
+function render(){
+  const r = routeInfo();
+  const parts = r.path.split('/').filter(Boolean);
+  const root = parts[0] || 'home';
+  let navKey = root;
+  let title = '总览';
+  if(root === 'home'){ title = '总览'; renderHome(); }
+  else if(root === 'hero'){ navKey = 'heroes'; title = heroName(parts[1]); renderHero(parts[1]); }
+  else if(root === 'heroes'){ title = '英雄索引'; renderHeroes(r.params); }
+  else if(root === 'matchups'){ title = '对位关系'; renderMatchups(r.params); }
+  else if(root === 'items'){ navKey = 'items'; title = parts[1] === 'neutral' ? '中立装备' : parts[1] === 'builds' ? '出装模板' : '装备图鉴'; renderItems(parts[1], r.params); }
+  else if(root === 'item'){ navKey = 'items'; title = itemName(parts[1]); renderItem(parts[1]); }
+  else if(root === 'rules'){ title = '底层规则'; renderRules(r.params); }
+  else if(root === 'rule'){ navKey = 'rules'; title = RULE[parts[1]]?.title || '规则'; renderRule(parts[1]); }
+  else if(root === 'inference'){
+    navKey = 'inference';
+    if(parts[1]){ title = INF[parts[1]]?.title || '推理'; renderInferenceDetail(parts[1]); }
+    else { title = '逻辑推理'; renderInference(r.params); }
+  }
+  else if(root === 'tactics'){ title = '战术与节奏'; renderTactics(); }
+  else if(root === 'version'){ title = '版本风向'; renderVersion(); }
+  else if(root === 'search'){ title = '全库检索'; renderSearchPage(r.params); }
+  else if(root === 'about'){ title = '数据口径'; renderAbout(); }
+  else { renderNotFound(); }
+  setActiveNav(navKey);
+  setTitle(title);
+  window.scrollTo(0, 0);
+}
+
+/* ===== 首页 ===== */
+function renderHome(){
+  const c = DATA.counts;
+  const p = DATA.patch;
+  const q = DATA.quality;
+  const topWin = (p.top?.by_winrate || []).slice(0, 5);
+  const topPick = (p.top?.by_pick_rate || []).slice(0, 5);
+  const sTier = (p.tiers?.S || []).slice(0, 8);
+  const basisEntries = Object.entries(c.basis || {}).sort((a,b) => b[1] - a[1]);
+  const posEntries = Object.entries(c.positions || {}).sort((a,b) => Number(a[0]) - Number(b[0]));
+  const maxPos = Math.max(...posEntries.map(x => x[1]), 1);
+  const maxBasis = Math.max(...basisEntries.map(x => x[1]), 1);
+  const moduleName = DATA.meta.modules.find(m => m.file === 'data/heroes.json')?.title || '英雄与定位';
+  app.innerHTML = `
+  <section class="view home">
+    <div class="home-hero">
+      <div>
+        <span class="kicker"><span class="dot"></span>${esc(p.meta?.title || '7.42a 公开对局')} · ${esc(DATA.meta.version)}</span>
+        <h1 class="home-title">把每一手判断，<br><span class="em">追到它的理由。</span></h1>
+        <p class="home-lead">这是「Dota2 大师」场外教练的知识底座：<strong>公理规则</strong> 推出 <strong>机制推理</strong>，再落到<strong>英雄、对位、装备与战术</strong>。每一条结论都能顺着引用链，回到底层依据。</p>
+        <div class="home-actions">
+          <a class="btn primary" href="#/heroes"><span>翻阅 ${fmt(c.heroes)} 位英雄</span><span>→</span></a>
+          <a class="btn ghost" href="#/matchups"><span>查一组对位</span><span>↗</span></a>
+          <a class="btn ghost" href="#/rules"><span>看底层规则</span></a>
+        </div>
+        <div class="metric-row">
+          <div class="metric"><b>${fmt(c.heroes)}</b><span class="metric-label">英雄档案</span><span class="metric-note">HERO FILES</span></div>
+          <div class="metric"><b>${fmt(c.matchups)}</b><span class="metric-label">对位记录</span><span class="metric-note">${fmt(c.pairs)} UNIQUE PAIRS</span></div>
+          <div class="metric"><b>${fmt(c.inferences)}</b><span class="metric-label">逻辑推理</span><span class="metric-note">THEOREMS</span></div>
+          <div class="metric"><b>${fmt(c.rules)}</b><span class="metric-label">底层规则</span><span class="metric-note">AXIOMS</span></div>
+          <div class="metric"><b>${fmt(c.items)}</b><span class="metric-label">装备条目</span><span class="metric-note">ITEMS</span></div>
+        </div>
+      </div>
+      <div class="home-side">
+        <div class="layer-stack">
+          <a class="layer-card" href="#/rules"><span class="layer-no">01</span><span class="layer-body"><span class="layer-name">规则 · 公理</span><span class="layer-desc">伤害、护甲、经济、地图、先手</span></span><span class="layer-num">${fmt(c.rules)}</span></a>
+          <a class="layer-card" href="#/inference"><span class="layer-no">02</span><span class="layer-body"><span class="layer-name">推理 · 定理</span><span class="layer-desc">前提 → 推导 → 结论 → 应用</span></span><span class="layer-num">${fmt(c.inferences)}</span></a>
+          <a class="layer-card" href="#/heroes"><span class="layer-no">03</span><span class="layer-body"><span class="layer-name">应用 · 结论</span><span class="layer-desc">${fmt(c.heroes)} 英雄 · ${fmt(c.matchups)} 对位 · ${fmt(c.items)} 装备</span></span><span class="layer-num">${fmt(c.heroes)}</span></a>
+        </div>
+        <div class="quality-strip"><span class="q-dot"></span><span>质量审查 ${q.error_count} error / ${q.warning_count} warning / ${q.info_count} info</span><span>·</span><span>更新于 ${esc(DATA.meta.updated_at)}</span></div>
+      </div>
+    </div>
+
+    <section class="section">
+      <div class="section-head"><div><span class="kicker">THE FLOW</span><h2>三层可回溯，不是一段孤立的话</h2></div><a class="link-arrow" href="#/inference"><span>从推理层开始</span><span>→</span></a></div>
+      <div class="home-grid">
+        <div class="panel">
+          <div class="pipe">
+            <div class="pipe-node"><span class="pipe-tag">AXIOMS</span><strong>${fmt(c.rules)}</strong><span>底层规则与数值口径</span></div>
+            <div class="pipe-arrow">→</div>
+            <div class="pipe-node"><span class="pipe-tag">THEOREMS</span><strong>${fmt(c.inferences)}</strong><span>带 premises 的逻辑推导</span></div>
+            <div class="pipe-arrow">→</div>
+            <div class="pipe-node"><span class="pipe-tag">APPLIED</span><strong>${fmt(c.heroes)}</strong><span>英雄、对位、装备、战术</span></div>
+          </div>
+          <div class="note-line">在英雄或推理页里点一个 <span class="premise-chip">rule-id</span>，就能看到这条结论引用了哪条底层规则。规则不是装饰，它是可审计的引用链。</div>
+        </div>
+        <div class="panel">
+          <span class="kicker">PATCH WIND</span>
+          <div class="section-head" style="margin:8px 0 0"><h2>${esc(p.meta?.patch || '7.42a')} 风向</h2><a class="link-arrow" href="#/version"><span>完整榜单</span><span>→</span></a></div>
+          <div class="tier-mini">${sTier.map(id => `<a href="${heroHref(id)}"><b>${esc(HERO[id]?.name_zh || id)}</b><span>${pct(PATCH_HERO[id]?.win_rate)}</span></a>`).join('')}</div>
+          <div class="quality-strip" style="margin-top:18px"><span class="q-dot"></span><span>${esc(p.meta?.window || '最近 7 天滚动')} · ${fmt(p.meta?.sample_matches)} 场公开对局</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><span class="kicker">EXPLORE</span><h2>按你此刻的问题进入</h2></div><span class="muted small">不按目录翻，按决策翻</span></div>
+      <div class="quick-grid">
+        <a class="quick-card" href="#/heroes"><b>英雄档案</b><span>定位、技能、天赋、出装、对位一次看完</span></a>
+        <a class="quick-card" href="#/matchups"><b>对位关系</b><span>按英雄 / 克制类型 / 机制类别筛选</span></a>
+        <a class="quick-card" href="#/items"><b>装备图鉴</b><span>价格、目的、教练注、克制目标</span></a>
+        <a class="quick-card" href="#/tactics"><b>战术与节奏</b><span>分线、时间点、目标、团战、BP、决策树</span></a>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="home-grid two">
+        <div class="panel">
+          <span class="kicker">DISTRIBUTION</span>
+          <div class="section-head" style="margin:8px 0 0"><h2>英雄位置分布</h2><span class="muted small">${fmt(c.heroes)} 位</span></div>
+          <div class="bar-list">${posEntries.map(([k,v]) => `<div class="bar-row"><span class="bar-label">${esc(POS[k] || k)}</span><span class="bar-track"><i style="width:${(v/maxPos*100).toFixed(1)}%"></i></span><span class="bar-val">${v}</span></div>`).join('')}</div>
+        </div>
+        <div class="panel">
+          <span class="kicker">RELATION MATRIX</span>
+          <div class="section-head" style="margin:8px 0 0"><h2>对位机制分布</h2><span class="muted small">${fmt(c.matchups)} 条</span></div>
+          <div class="bar-list">${basisEntries.map(([k,v]) => `<div class="bar-row"><span class="bar-label">${esc(BASIS[k] || k)}</span><span class="bar-track teal"><i style="width:${(v/maxBasis*100).toFixed(1)}%"></i></span><span class="bar-val">${v}</span></div>`).join('')}</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><span class="kicker">VERSION BOARD</span><h2>先看版本，再决定练什么</h2></div><a class="link-arrow" href="#/version"><span>全部 127 位</span><span>→</span></a></div>
+      <div class="top-grid">
+        <div class="top-panel"><h3>公开胜率前五</h3>${topWin.map((r,i) => `<div class="top-row"><span class="rank">${String(i+1).padStart(2,'0')}</span><a href="${heroHref(r.id)}">${esc(r.name_zh)}</a><span class="rate">${pct(r.win_rate)}</span><span class="pick">${pct(r.pick_rate)}</span></div>`).join('')}</div>
+        <div class="top-panel"><h3>出场率前五</h3>${topPick.map((r,i) => `<div class="top-row"><span class="rank">${String(i+1).padStart(2,'0')}</span><a href="${heroHref(r.id)}">${esc(r.name_zh)}</a><span class="rate">${pct(r.win_rate)}</span><span class="pick">${pct(r.pick_rate)}</span></div>`).join('')}</div>
+      </div>
+    </section>
+  </section>`;
+}
+
+/* ===== 英雄 ===== */
+function heroCard(h){
+  const p = h.patch || {};
+  return `<a class="hero-card attr-${attrOf(h)}" href="${heroHref(h.id)}">
+    <div class="hero-card-top"><span class="hero-mono">${esc(initials(h.name_en))}</span><span class="pos-badge">${esc(h.position ?? '—')}</span></div>
+    <div class="hero-name"><span class="zh">${esc(h.name_zh)}</span><span class="en">${esc(h.name_en)}</span></div>
+    <div class="hero-tags">${(h.tags || []).slice(0,3).map(t => `<span>${esc(t)}</span>`).join('')}</div>
+    <div class="hero-foot"><span class="win">胜率 ${patchWin(h)}</span>${tierChip(h)}</div>
+  </a>`;
+}
+function renderHeroes(params){
+  const initQ = params.get('q') || '';
+  const initPos = params.get('pos') || 'all';
+  const initAttr = params.get('attr') || 'all';
+  const initRole = params.get('role') || 'all';
+  app.innerHTML = `
+  <section class="view">
+    <div class="page-head"><span class="kicker"><span class="dot"></span>HERO INDEX</span><h1>英雄索引</h1><p>${fmt(DATA.counts.heroes)} 位英雄的定位、教练速读、技能、天赋与对位关系。按位置和属性筛选，点开就是一张完整的教练卡。</p>
+      <div class="page-meta"><span class="pill gold">${fmt(DATA.counts.abilities)} 条技能</span><span class="pill">${fmt(DATA.counts.talents)} 个天赋选项</span><span class="pill teal">${fmt(DATA.counts.matchups)} 条对位</span></div>
+    </div>
+    <div class="filterbar">
+      <label class="field search"><span class="field-label">搜索</span><input id="heroQ" type="search" placeholder="英雄名、别名、标签…" value="${esc(initQ)}"></label>
+      <label class="field"><span class="field-label">位置</span><select id="posFilter">
+        <option value="all">全部</option>${Object.entries(POS).map(([k,v]) => `<option value="${k}" ${initPos === k ? 'selected' : ''}>${v}</option>`).join('')}
+      </select></label>
+      <label class="field"><span class="field-label">属性</span><select id="attrFilter">
+        <option value="all">全部</option>${Object.entries(ATTR).map(([k,v]) => `<option value="${k}" ${initAttr === k ? 'selected' : ''}>${v.label}</option>`).join('')}
+      </select></label>
+      <label class="field"><span class="field-label">职责</span><select id="roleFilter">
+        <option value="all">全部</option>${Object.entries(ROLE).map(([k,v]) => `<option value="${k}" ${initRole === k ? 'selected' : ''}>${v}</option>`).join('')}
+      </select></label>
+      <span class="filter-count" id="heroCount"></span>
+    </div>
+    <div class="hero-grid" id="heroGrid"></div>
+  </section>`;
+  const state = {q:initQ,pos:initPos,attr:initAttr,role:initRole};
+  function list(){
+    const q = state.q.trim().toLowerCase();
+    return DATA.heroes.filter(h => {
+      if(state.pos !== 'all' && String(h.position) !== state.pos) return false;
+      if(state.attr !== 'all' && attrOf(h) !== state.attr) return false;
+      if(state.role !== 'all' && !(h.roles || []).includes(state.role)) return false;
+      if(!q) return true;
+      const hay = [h.name_zh,h.name_en,h.aliases,h.tags,h.strengths,h.weaknesses,h.coach_note].flat().join(' ').toLowerCase();
+      return hay.includes(q);
+    }).sort((a,b) => (a.position || 9) - (b.position || 9) || a.name_zh.localeCompare(b.name_zh,'zh'));
+  }
+  function sync(){
+    const q = new URLSearchParams();
+    if(state.q) q.set('q', state.q);
+    if(state.pos !== 'all') q.set('pos', state.pos);
+    if(state.attr !== 'all') q.set('attr', state.attr);
+    if(state.role !== 'all') q.set('role', state.role);
+    history.replaceState(null, '', '#/heroes' + (q.toString() ? '?' + q.toString() : ''));
+  }
+  function paint(){
+    const rows = list();
+    const grid = document.getElementById('heroGrid');
+    grid.innerHTML = rows.length ? rows.map(heroCard).join('') : '<div class="empty">没有匹配的英雄。试试别的关键词，或清空筛选。</div>';
+    document.getElementById('heroCount').textContent = `${rows.length} / ${DATA.counts.heroes} 位`;
+    sync();
+  }
+  let timer;
+  document.getElementById('heroQ').addEventListener('input', e => {
+    state.q = e.target.value;
+    clearTimeout(timer); timer = setTimeout(paint, 80);
+  });
+  document.getElementById('posFilter').addEventListener('change', e => { state.pos = e.target.value; paint(); });
+  document.getElementById('attrFilter').addEventListener('change', e => { state.attr = e.target.value; paint(); });
+  document.getElementById('roleFilter').addEventListener('change', e => { state.role = e.target.value; paint(); });
+  paint();
+}
+
+function heroAbilities(h){
+  if(!h.abilities || !h.abilities.length) return '<div class="empty">本库未收录该英雄的技能文本。</div>';
+  return `<div class="ability-list">${h.abilities.map((a,i) => {
+    const chips = [
+      a.behavior ? `<span class="chip"><b>行为</b>${esc(a.behavior)}</span>` : '',
+      a.dmg_type ? `<span class="chip"><b>伤害</b>${esc(a.dmg_type)}</span>` : '',
+      a.bkbpierce ? `<span class="chip ${a.bkbpierce === 'Yes' ? 'gold' : 'red'}"><b>BKB</b>${a.bkbpierce === 'Yes' ? '可穿透' : '不穿透'}</span>` : '',
+      a.mana_cost ? `<span class="chip"><b>蓝耗</b>${esc(valList(a.mana_cost))}</span>` : '',
+      a.cooldown ? `<span class="chip"><b>CD</b>${esc(valList(a.cooldown))}</span>` : ''
+    ].filter(Boolean).join('');
+    const attribs = (a.attrib || []).map(x => `<div class="attrib-row"><span class="attrib-label">${esc(x.header || x.key || '')}</span><span class="attrib-val">${esc(valList(x.value))}</span></div>`).join('');
+    return `<article class="ability-card">
+      <div class="ability-head"><span class="ability-index">${String(i+1).padStart(2,'0')}</span><div class="ability-main"><h3>${esc(a.name_en)}</h3><div class="chip-line">${chips}</div></div></div>
+      <p class="ability-desc">${nl(a.desc)}</p>
+      ${attribs ? `<div class="attrib-grid">${attribs}</div>` : ''}
+    </article>`;
+  }).join('')}</div>`;
+}
+function heroTalents(h){
+  const levels = h.talents || [];
+  if(!levels.length) return '<div class="empty">本库未收录该英雄的天赋树。</div>';
+  return `<div class="talent-board">${levels.map(lvl => `<div class="talent-level"><div class="talent-level-head"><span>LV ${esc(lvl.level)}</span><span class="tiny dim">二选一</span></div>${(lvl.options || []).map(o => `<div class="talent-option"><span class="talent-text">${esc(o.text || o.name)}</span>${o.special_bonus_value ? `<span class="talent-value">${esc(o.special_bonus_value)}</span>` : (o.value_pending ? '<span class="talent-value pending">数值待核</span>' : '')}</div>`).join('')}</div>`).join('')}</div>`;
+}
+function relativeOf(m, id){
+  const isSource = m.hero_id === id;
+  const other = isSource ? m.target_id : m.hero_id;
+  let relation;
+  if(m.relation === 'synergy') relation = 'synergy';
+  else if(m.relation === 'counter') relation = isSource ? 'counter' : 'countered_by';
+  else relation = isSource ? 'countered_by' : 'counter';
+  return {other, relation, isSource};
+}
+function relCard(m, id){
+  const r = relativeOf(m, id);
+  return `<div class="rel-card">
+    <div class="rel-card-head"><span class="rel-badge ${REL[r.relation].cls}">${REL[r.relation].label}</span><a class="rel-other" href="${heroHref(r.other)}">${esc(heroName(r.other))}</a><span class="rel-basis">${esc(BASIS[m.basis] || m.basis)}</span></div>
+    <p class="rel-preview">${esc(truncate(m.reason, 150))}</p>
+    <details class="reason-details"><summary>展开机制与数值</summary><p>${nl(m.reason)}</p></details>
+    ${r.isSource ? sampleLine(m) : ''}
+  </div>`;
+}
+function heroRelationships(id){
+  const groups = {counter:[],countered_by:[],synergy:[]};
+  DATA.matchups.forEach(m => {
+    if(m.hero_id !== id && m.target_id !== id) return;
+    const r = relativeOf(m, id);
+    (groups[r.relation] || groups.counter).push(m);
+  });
+  return `<div class="rel-grid">${Object.entries(groups).map(([rel, rows]) => rows.length ? `<div class="rel-group"><div class="rel-group-head"><h3>${rel === 'counter' ? '擅长克制' : rel === 'countered_by' ? '需要警惕' : '协同搭配'}</h3><span>${rows.length} 条 · ${rel === 'counter' ? '主动找机会' : rel === 'countered_by' ? '对面有这些英雄时改变打法' : '同队组合'}</span></div><div class="rel-cards">${rows.map(m => relCard(m, id)).join('')}</div></div>` : '').join('')}</div>`;
+}
+function itemChip(id){
+  return `<a class="item-chip" href="${itemHref(id)}">${esc(itemName(id))}<span>${esc((ITEM[id]?.category && CATEGORY[ITEM[id].category]) || '')}</span></a>`;
+}
+function heroBuild(h){
+  const b = DATA.builds.find(x => x.position === h.position) || DATA.builds[0];
+  if(!b) return '<div class="empty">本库暂无出装模板。</div>';
+  return `<div class="core-build"><div class="reading-panel"><h3>${esc(b.role_name)} · 通用位置模板</h3><p>${esc(b.coach_note)}</p><div class="build-line" style="margin-top:12px">${(b.core_items || []).map(itemChip).join('')}</div><div class="build-line" style="margin-top:6px">${(b.situational || []).map(itemChip).join('')}</div></div><div class="note-line">这是按位置给出的通用模板，不是该英雄的唯一出装。具体对局要结合敌方伤害类型、控制数量与节奏点调整。</div></div>`;
+}
+function renderHero(id){
+  const h = HERO[id];
+  if(!h){ renderNotFound(); return; }
+  const bs = h.base_stats || {};
+  const patch = h.patch;
+  const pos = positionOf(h);
+  const stats = [
+    ['生命', bs.base_health],['法力', bs.base_mana],['护甲', bs.base_armor],['魔抗', bs.base_mr == null ? '—' : bs.base_mr + '%'],['攻击', `${bs.base_attack_min ?? '—'}–${bs.base_attack_max ?? '—'}`],
+    ['攻击距离', bs.attack_range],['移速', bs.move_speed],['力量', `${bs.base_str ?? '—'} +${bs.str_gain ?? '—'}`],['敏捷', `${bs.base_agi ?? '—'} +${bs.agi_gain ?? '—'}`],['智力', `${bs.base_int ?? '—'} +${bs.int_gain ?? '—'}`]
+  ];
+  const statHtml = stats.map(([k,v]) => `<div class="stat-cell"><span class="stat-label">${k}</span><span class="stat-val">${esc(v)}</span></div>`).join('');
+  app.innerHTML = `
+  <section class="view attr-${attrOf(h)}">
+    <div class="page-head" style="margin-bottom:14px"><a class="link-arrow" href="#/heroes"><span>← 返回英雄索引</span></a></div>
+    <div class="detail-hero">
+      <div class="detail-crest">${esc(initials(h.name_en))}</div>
+      <div class="detail-title">
+        <span class="detail-en">${esc(positionOf(h))} · ${esc((h.roles || []).map(r => ROLE[r] || r).join(' / ') || '—')}</span>
+        <h1>${esc(h.name_zh)}<span class="en">${esc(h.name_en)}</span></h1>
+        <div class="tag-row">${(h.tags || []).map(t => `<span class="pill">${esc(t)}</span>`).join('')}</div>
+        <p class="detail-lead">${esc(h.coach_note)}</p>
+      </div>
+      <div class="patch-panel">
+        <div class="tier-line"><span class="win-big">${patch?.win_rate == null ? '—' : pct(patch.win_rate)}</span>${tierBadge(patch?.tier)}</div>
+        <span class="win-label">7.42a 公开对局胜率</span>
+        <div class="patch-kv"><span>出场率</span><b>${patch?.pick_rate == null ? '—' : pct(patch.pick_rate)}</b></div>
+        <div class="patch-kv"><span>排名</span><b>${patch?.rank == null ? '—' : '#' + patch.rank}</b></div>
+        <div class="patch-kv"><span>属性</span><b>${esc(ATTR[attrOf(h)]?.label || attrOf(h))}</b></div>
+      </div>
+    </div>
+
+    <div class="stat-grid">${statHtml}</div>
+
+    <section class="detail-section"><div class="detail-section-head"><span class="sec-no">01</span><h2>教练速读</h2><span>先看结论，再翻细节</span></div><div class="two-col">
+      <div class="reading-panel"><h3>这套英雄怎么赢</h3><p>${nl(h.coach_note)}</p></div>
+      <div class="reading-panel"><h3>强项 / 弱项</h3><ul class="bullet-list"><li><b>强项：</b>${esc((h.strengths || []).join(' · ') || '—')}</li><li><b>弱项：</b>${esc((h.weaknesses || []).join(' · ') || '—')}</li><li><b>定位：</b>${esc(positionOf(h))} · ${esc((h.roles || []).map(r => ROLE[r] || r).join(' / ') || '—')}</li></ul></div>
+    </div></section>
+
+    <section class="detail-section"><div class="detail-section-head"><span class="sec-no">02</span><h2>技能组</h2><span>${fmt(h.abilities?.length || 0)} 条 · 官方英文文本</span></div>${heroAbilities(h)}</section>
+
+    <section class="detail-section"><div class="detail-section-head"><span class="sec-no">03</span><h2>天赋树</h2><span>10 / 15 / 20 / 25 级二选一</span></div>${heroTalents(h)}</section>
+
+    <section class="detail-section"><div class="detail-section-head"><span class="sec-no">04</span><h2>对位关系</h2><span>记录可反向换算，理由可展开</span></div>${heroRelationships(id)}</section>
+
+    <section class="detail-section"><div class="detail-section-head"><span class="sec-no">05</span><h2>出装模板</h2><span>按位置通用模板，不是唯一答案</span></div>${heroBuild(h)}</section>
+  </section>`;
+}
+
+/* ===== 对位 ===== */
+function matchCard(m){
+  const h = HERO[m.hero_id], t = HERO[m.target_id];
+  return `<article class="rel-card">
+    <div class="rel-card-head"><span class="rel-badge ${REL[m.relation]?.cls || 'rel-synergy'}">${REL[m.relation]?.label || esc(m.relation)}</span><a class="rel-other" href="${heroHref(m.hero_id)}">${esc(h?.name_zh || m.hero_id)}</a><span class="muted tiny">→</span><a class="rel-other" href="${heroHref(m.target_id)}">${esc(t?.name_zh || m.target_id)}</a><span class="rel-basis">${esc(BASIS[m.basis] || m.basis)}</span></div>
+    <p class="rel-preview">${esc(truncate(m.reason, 180))}</p>
+    <details class="reason-details"><summary>展开完整机制</summary><p>${nl(m.reason)}</p></details>
+    ${sampleLine(m)}
+  </article>`;
+}
+function renderMatchups(params){
+  const initQ = params.get('q') || '';
+  const initRel = params.get('rel') || 'all';
+  const initBasis = params.get('basis') || 'all';
+  let limit = 40;
+  app.innerHTML = `
+  <section class="view">
+    <div class="page-head"><span class="kicker"><span class="dot"></span>MATCHUP ATLAS</span><h1>对位关系</h1><p>${fmt(DATA.counts.matchups)} 条记录，${fmt(DATA.counts.pairs)} 个唯一无序对。记录以「英雄 → 目标」方向展示；在英雄详情页里会自动换算成「他克我 / 我克他」。</p>
+      <div class="page-meta"><span class="pill green">克制 ${fmt(DATA.counts.relations.counter)}</span><span class="pill red">被克 ${fmt(DATA.counts.relations.countered_by)}</span><span class="pill teal">协同 ${fmt(DATA.counts.relations.synergy)}</span></div>
+    </div>
+    <div class="filterbar">
+      <label class="field search"><span class="field-label">搜索</span><input id="matchQ" type="search" placeholder="英雄名、别名或机制关键词…" value="${esc(initQ)}"></label>
+      <div class="seg" id="relSeg">
+        <button data-rel="all" class="${initRel === 'all' ? 'active' : ''}" type="button"><span>全部</span></button>
+        <button data-rel="counter" class="${initRel === 'counter' ? 'active' : ''}" type="button"><span>克制</span></button>
+        <button data-rel="countered_by" class="${initRel === 'countered_by' ? 'active' : ''}" type="button"><span>被克</span></button>
+        <button data-rel="synergy" class="${initRel === 'synergy' ? 'active' : ''}" type="button"><span>协同</span></button>
+      </div>
+      <label class="field"><span class="field-label">机制</span><select id="basisFilter"><option value="all">全部</option>${Object.entries(BASIS).map(([k,v]) => `<option value="${k}" ${initBasis === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+      <span class="filter-count" id="matchCount"></span>
+    </div>
+    <div class="rel-grid" id="matchList"></div>
+    <div class="load-more" id="matchMore"></div>
+    <div class="note-line">公开对位样本来自 OpenDota 聚合统计，样本量常见 50~150 局，只能当弱证据；机制结论仍以 rules / inference 的推导链为主。</div>
+  </section>`;
+  const state = {q:initQ,rel:initRel,basis:initBasis};
+  function rows(){
+    const q = state.q.trim().toLowerCase();
+    return DATA.matchups.filter(m => {
+      if(state.rel !== 'all' && m.relation !== state.rel) return false;
+      if(state.basis !== 'all' && m.basis !== state.basis) return false;
+      if(!q) return true;
+      const hay = [heroName(m.hero_id),heroName(m.target_id),m.reason,BASIS[m.basis],m.basis].join(' ').toLowerCase();
+      return hay.includes(q);
+    }).sort((a,b) => heroName(a.hero_id).localeCompare(heroName(b.hero_id),'zh') || heroName(a.target_id).localeCompare(heroName(b.target_id),'zh'));
+  }
+  function sync(){
+    const q = new URLSearchParams();
+    if(state.q) q.set('q', state.q);
+    if(state.rel !== 'all') q.set('rel', state.rel);
+    if(state.basis !== 'all') q.set('basis', state.basis);
+    history.replaceState(null, '', '#/matchups' + (q.toString() ? '?' + q.toString() : ''));
+  }
+  function paint(reset = true){
+    if(reset) limit = 40;
+    const all = rows();
+    document.getElementById('matchList').innerHTML = all.length ? all.slice(0, limit).map(matchCard).join('') : '<div class="empty">没有匹配的对位记录。换个英雄名或机制类别试试。</div>';
+    document.getElementById('matchCount').textContent = `${all.length} 条`;
+    document.getElementById('matchMore').innerHTML = all.length > limit ? `<button class="btn small" id="matchMoreBtn"><span>继续加载 ${Math.min(40, all.length - limit)} 条</span></button>` : '';
+    document.getElementById('matchMoreBtn')?.addEventListener('click', () => { limit += 40; paint(false); });
+    sync();
+  }
+  let timer;
+  document.getElementById('matchQ').addEventListener('input', e => { state.q = e.target.value; clearTimeout(timer); timer = setTimeout(() => paint(true), 80); });
+  document.getElementById('basisFilter').addEventListener('change', e => { state.basis = e.target.value; paint(true); });
+  document.querySelectorAll('#relSeg button').forEach(btn => btn.addEventListener('click', () => {
+    state.rel = btn.dataset.rel;
+    document.querySelectorAll('#relSeg button').forEach(b => b.classList.toggle('active', b === btn));
+    paint(true);
+  }));
+  paint(true);
+}
+
+/* ===== 装备 ===== */
+function itemCard(i){
+  const cat = CATEGORY[i.category] || i.category || '其他';
+  return `<a class="item-card" href="${itemHref(i.id)}">
+    <div class="item-top"><span class="item-glyph">${esc(CATEGORY_GLYPH[i.category] || 'ITM')}</span><span class="item-cost">${money(i.cost)}</span></div>
+    <h3>${esc(i.name_zh)}</h3><p class="item-en">${esc(i.name_en)}</p>
+    <p>${esc(truncate(i.purpose, 120))}</p>
+    <div class="item-card-foot"><span class="chip">${esc(cat)}</span>${(i.core_for || []).map(p => `<span class="chip">${esc(POS[p] || p)}</span>`).join('')}${i.status === 'removed' ? '<span class="chip red">已移除</span>' : ''}</div>
+  </a>`;
+}
+function renderItems(tab, params){
+  const q = params.get('q') || '';
+  const cat = params.get('cat') || 'all';
+  if(tab === 'neutral'){ renderNeutral(); return; }
+  if(tab === 'builds'){ renderBuilds(); return; }
+  app.innerHTML = `
+  <section class="view">
+    <div class="page-head"><span class="kicker"><span class="dot"></span>ITEM CODEX</span><h1>装备图鉴</h1><p>${fmt(DATA.counts.items)} 件装备的目的、教练注与克制目标。价格与机制来自公开数据；不确定的条目标注 pending，不猜。</p>
+      <div class="page-meta"><span class="pill gold">${fmt(DATA.counts.items)} 件</span><span class="pill">${fmt(DATA.counts.neutral)} 件中立装备</span><span class="pill teal">${DATA.builds.length} 套位置模板</span></div>
+    </div>
+    <div class="tabs"><a class="active" href="#/items">常规装备</a><a href="#/items/neutral">中立装备</a><a href="#/items/builds">出装模板</a></div>
+    <div class="filterbar">
+      <label class="field search"><span class="field-label">搜索</span><input id="itemQ" type="search" placeholder="装备名、用途、教练注…" value="${esc(q)}"></label>
+      <label class="field"><span class="field-label">类别</span><select id="catFilter"><option value="all">全部</option>${Object.entries(CATEGORY).map(([k,v]) => `<option value="${k}" ${cat === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+      <span class="filter-count" id="itemCount"></span>
+    </div>
+    <div class="item-grid" id="itemGrid"></div>
+  </section>`;
+  const state = {q,cat};
+  function list(){
+    const needle = state.q.trim().toLowerCase();
+    return DATA.items.filter(i => {
+      if(state.cat !== 'all' && i.category !== state.cat) return false;
+      if(!needle) return true;
+      return [i.name_zh,i.name_en,i.purpose,i.coach_note,CATEGORY[i.category]].join(' ').toLowerCase().includes(needle);
+    }).sort((a,b) => (b.cost || 0) - (a.cost || 0));
+  }
+  function paint(){
+    const rows = list();
+    document.getElementById('itemGrid').innerHTML = rows.length ? rows.map(itemCard).join('') : '<div class="empty">没有匹配的装备。</div>';
+    document.getElementById('itemCount').textContent = `${rows.length} / ${DATA.counts.items} 件`;
+    const p = new URLSearchParams();
+    if(state.q) p.set('q', state.q);
+    if(state.cat !== 'all') p.set('cat', state.cat);
+    history.replaceState(null, '', '#/items' + (p.toString() ? '?' + p.toString() : ''));
+  }
+  let timer;
+  document.getElementById('itemQ').addEventListener('input', e => { state.q = e.target.value; clearTimeout(timer); timer = setTimeout(paint, 80); });
+  document.getElementById('catFilter').addEventListener('change', e => { state.cat = e.target.value; paint(); });
+  paint();
+}
+function renderNeutral(){
+  const n = DATA.neutral;
+  const system = n.meta?.system || {};
+  const classes = n.classes || {};
+  app.innerHTML = `
+  <section class="view">
+    <div class="page-head"><span class="kicker"><span class="dot"></span>NEUTRAL ARCHIVE</span><h1>中立装备</h1><p>4 个档位、${fmt(DATA.counts.neutral)} 件装备。档位解锁时间、打造费用与附魔规则都按 7.42 口径展示。</p><div class="page-meta"><span class="pill gold">4 档</span><span class="pill">${fmt(DATA.counts.neutral)} 件</span><span class="pill teal">${esc(system.madstone_unlimited_after || '65:00')} 后疯狂石无上限</span></div></div>
+    <div class="tabs"><a href="#/items">常规装备</a><a class="active" href="#/items/neutral">中立装备</a><a href="#/items/builds">出装模板</a></div>
+    <div class="panel" style="margin-bottom:16px"><div class="section-head" style="margin:0"><div><span class="kicker">SYSTEM</span><h2 style="font-size:18px">打造与附魔</h2></div><span class="muted small">每级 4 组 × 3 件</span></div><div class="stat-grid" style="grid-template-columns:repeat(4,minmax(0,1fr))">${Object.entries(system.unlock || {}).map(([k,v]) => `<div class="stat-cell"><span class="stat-label">第 ${esc(k)} 档解锁</span><span class="stat-val">${esc(v)}</span></div>`).join('')}</div><div class="note-line">${esc(system.option_rule || '')}<br>${esc(system.enchantments?.rule || '')}</div><div class="chip-line" style="margin-top:12px">${Object.entries(system.enchantments || {}).filter(([k]) => k !== 'rule').map(([k,v]) => `<span class="chip gold"><b>${esc(k)}</b>${(v || []).join(' / ')}</span>`).join('')}</div></div>
+    ${Object.entries(classes).map(([cls, groups]) => `<section class="tactic-section"><div class="tactic-title"><span class="num">CLASS ${esc(cls)}</span><h2>第 ${esc(cls)} 档 · ${esc((system.unlock || {})[cls] || '')}</h2><span>${fmt((groups || []).length)} 组 × 3 件</span></div><div class="role-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">${(groups || []).map(g => `<div class="objective-card"><h3>组 ${esc(g.group)}</h3>${(g.options || []).map(o => `<div style="padding:9px 0;border-top:1px solid rgba(255,255,255,.05)"><span style="display:block;font-size:12px;color:var(--ink);font-weight:600">${esc(o.name_en)}</span><span class="chip-line" style="margin-top:5px">${(o.attrib || []).map(a => `<span class="chip"><b>${esc(a.key)}</b>${esc(valList(a.value))}</span>`).join('')}</span>${(o.abilities || []).map(a => `<p style="font-size:10px;line-height:1.6;color:var(--muted);margin:5px 0 0"><strong style="color:var(--gold)">${esc(a.title)}</strong> · ${esc(a.description)}</p>`).join('')}</div>`).join('')}</div>`).join('')}</div></section>`).join('')}
+    ${sourceLine(['来源: ' + (n.meta?.source || 'Valve / dotaconstants'), n.meta?.verification?.result])}
+  </section>`;
+}
+function renderBuilds(){
+  app.innerHTML = `
+  <section class="view">
+    <div class="page-head"><span class="kicker"><span class="dot"></span>BUILD TEMPLATES</span><h1>出装模板</h1><p>按位置的通用骨架，不是唯一答案。核心装解决「怎么启动」，情境装解决「这一局对面是什么」。</p><div class="page-meta"><span class="pill gold">${DATA.builds.length} 套模板</span><span class="pill">${fmt(DATA.counts.items)} 件装备</span></div></div>
+    <div class="tabs"><a href="#/items">常规装备</a><a href="#/items/neutral">中立装备</a><a class="active" href="#/items/builds">出装模板</a></div>
+    <div class="item-grid">${DATA.builds.map(b => `<article class="item-card" style="min-height:220px"><div class="item-top"><span class="item-glyph">${esc(String(b.position).padStart(2,'0'))}</span><span class="pill">${esc(POS[b.position] || '')}</span></div><h3>${esc(b.role_name)}</h3><p>${esc(b.coach_note)}</p><div class="build-line" style="margin-top:12px">${(b.core_items || []).map(itemChip).join('')}</div><div class="build-line" style="margin-top:5px">${(b.situational || []).map(itemChip).join('')}</div></article>`).join('')}</div>
+  </section>`;
+}
+function renderItem(id){
+  const i = ITEM[id];
+  if(!i){ renderNotFound(); return; }
+  const cat = CATEGORY[i.category] || i.category || '其他';
+  const targets = i.counter_targets || [];
+  const builds = DATA.builds.filter(b => (b.core_items || []).concat(b.situational || []).includes(id));
+  app.innerHTML = `
+  <section class="view">
+    <div class="page-head" style="margin-bottom:18px"><a class="link-arrow" href="#/items"><span>← 返回装备图鉴</span></a></div>
+    <div class="detail-hero" style="grid-template-columns:110px 1fr 190px">
+      <div class="detail-crest" style="width:110px;height:110px;font-size:15px;color:var(--gold)">${esc(CATEGORY_GLYPH[i.category] || 'ITM')}</div>
+      <div class="detail-title"><span class="detail-en">${esc(cat)} · ${i.status === 'removed' ? 'REMOVED' : 'ACTIVE'}</span><h1>${esc(i.name_zh)}<span class="en">${esc(i.name_en)}</span></h1><div class="tag-row">${(i.core_for || []).map(p => `<span class="pill">${esc(POS[p] || p)}</span>`).join('')}${i.status === 'removed' ? '<span class="pill red">已移除</span>' : ''}</div><p class="detail-lead">${esc(truncate(i.purpose, 230))}</p></div>
+      <div class="patch-panel"><div class="win-big">${money(i.cost)}</div><span class="win-label">总价 / 金币</span><div class="patch-kv"><span>类别</span><b>${esc(cat)}</b></div><div class="patch-kv"><span>来源</span><b>${esc(i.source || '—')}</b></div></div>
+    </div>
+    <section class="detail-section"><div class="detail-section-head"><span class="sec-no">01</span><h2>装备目的</h2><span>它解决什么问题</span></div><div class="detail-lead-block"><p>${nl(i.purpose)}</p></div></section>
+    <section class="detail-section"><div class="detail-section-head"><span class="sec-no">02</span><h2>教练注</h2><span>什么时候出、什么时候别出</span></div><div class="detail-lead-block"><p>${nl(i.coach_note)}</p></div>${i.cost_note ? `<div class="note-line">${esc(i.cost_note)}</div>` : ''}</section>
+    ${targets.length ? `<section class="detail-section"><div class="detail-section-head"><span class="sec-no">03</span><h2>克制目标</h2><span>${targets.length} 条装备→英雄关系</span></div><div class="rel-grid">${targets.map(t => `<article class="rel-card"><div class="rel-card-head"><span class="rel-badge ${REL[t.relation]?.cls || 'rel-counter'}">${REL[t.relation]?.label || esc(t.relation)}</span><a class="rel-other" href="${heroHref(t.hero_id)}">${esc(heroName(t.hero_id))}</a><span class="rel-basis">${esc(BASIS[t.basis] || t.basis)}</span></div><p class="rel-preview">${esc(truncate(t.reason, 170))}</p><details class="reason-details"><summary>展开完整机制</summary><p>${nl(t.reason)}</p></details></article>`).join('')}</div></section>` : ''}
+    <section class="detail-section"><div class="detail-section-head"><span class="sec-no">${targets.length ? '04' : '03'}</span><h2>出现在哪些模板</h2><span>不是在每个英雄身上都必出</span></div>${builds.length ? `<div class="build-line">${builds.map(b => `<a class="item-chip" href="#/heroes?pos=${b.position}">${esc(b.role_name)}</a>`).join('')}</div><div class="note-line">${esc(builds.map(b => b.coach_note).join(' '))}</div>` : '<div class="empty">当前没有位置模板引用这件装备。</div>'}</section>
+    ${sourceLine([i.source, i.patch_removed ? '移除版本: ' + i.patch_removed : '', i.replaced_by_hint ? '替代提示: ' + i.replaced_by_hint.join(' / ') : '', i.verified_note])}
+  </section>`;
+}
+
+/* ===== 规则 ===== */
+function ruleCard(r){
+  const c = CONF[r.certainty];
+  return `<a class="rule-card" href="#/rule/${encodeURIComponent(r.id)}">
+    <div class="rule-meta"><span class="chip gold">${esc(r.category || '未分类')}</span><span class="conf ${c?.cls || 'conf-reasoned'}">${esc(c?.label || r.certainty || '—')}</span><span class="chip">${esc(r.id)}</span></div>
+    <h3>${esc(r.title || r.id)}</h3><p>${esc(r.statement)}</p><div class="rule-impl">${esc(truncate(r.key_implication, 120))}</div>
+  </a>`;
+}
+function renderRules(params){
+  const q = params.get('q') || '';
+  const cat = params.get('cat') || 'all';
+  const cats = [...new Set(DATA.rules.map(r => r.category).filter(Boolean))].sort((a,b) => a.localeCompare(b,'zh'));
+  app.innerHTML = `
+  <section class="view">
+    <div class="page-head"><span class="kicker"><span class="dot"></span>AXIOM LAYER</span><h1>底层规则</h1><p>${fmt(DATA.counts.rules)} 条公理。伤害公式、护甲魔抗、攻速、经济、地图资源、先手博弈——它们是推理层的前提，也是本站所有结论的最终锚点。</p><div class="page-meta"><span class="pill gold">${fmt(DATA.counts.rules)} 条</span><span class="pill">${cats.length} 个分类</span><span class="pill teal">可被 inference 引用</span></div></div>
+    <div class="filterbar"><label class="field search"><span class="field-label">搜索</span><input id="ruleQ" type="search" placeholder="规则标题、结论、细节…" value="${esc(q)}"></label><label class="field"><span class="field-label">分类</span><select id="ruleCat"><option value="all">全部</option>${cats.map(c => `<option value="${esc(c)}" ${cat === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label><span class="filter-count" id="ruleCount"></span></div>
+    <div class="rule-grid" id="ruleGrid"></div>
+  </section>`;
+  const state = {q,cat};
+  function paint(){
+    const needle = state.q.trim().toLowerCase();
+    const rows = DATA.rules.filter(r => {
+      if(state.cat !== 'all' && r.category !== state.cat) return false;
+      if(!needle) return true;
+      return [r.title,r.statement,r.key_implication,r.detail,r.category,r.id].join(' ').toLowerCase().includes(needle);
+    }).sort((a,b) => (a.category || '').localeCompare(b.category || '', 'zh') || a.title.localeCompare(b.title, 'zh'));
+    document.getElementById('ruleGrid').innerHTML = rows.length ? rows.map(ruleCard).join('') : '<div class="empty">没有匹配的规则。</div>';
+    document.getElementById('ruleCount').textContent = `${rows.length} / ${DATA.counts.rules} 条`;
+    const p = new URLSearchParams();
+    if(state.q) p.set('q', state.q);
+    if(state.cat !== 'all') p.set('cat', state.cat);
+    history.replaceState(null, '', '#/rules' + (p.toString() ? '?' + p.toString() : ''));
+  }
+  let timer;
+  document.getElementById('ruleQ').addEventListener('input', e => { state.q = e.target.value; clearTimeout(timer); timer = setTimeout(paint, 80); });
+  document.getElementById('ruleCat').addEventListener('change', e => { state.cat = e.target.value; paint(); });
+  paint();
+}
+function valueView(v){
+  if(v == null || typeof v !== 'object') return `<span>${esc(v)}</span>`;
+  if(Array.isArray(v)) return `<div class="kv-wrap">${v.map((x,i) => `<div class="kv-row"><span class="kv-key">${String(i+1).padStart(2,'0')}</span><div class="kv-val">${valueView(x)}</div></div>`).join('')}</div>`;
+  return `<div class="kv-wrap">${Object.entries(v).map(([k,x]) => `<div class="kv-row"><span class="kv-key">${esc(k)}</span><div class="kv-val">${valueView(x)}</div></div>`).join('')}</div>`;
+}
+function renderRule(id){
+  const r = RULE[id];
+  if(!r){ renderNotFound(); return; }
+  const c = CONF[r.certainty];
+  app.innerHTML = `
+  <section class="view">
+    <div class="page-head" style="margin-bottom:18px"><a class="link-arrow" href="#/rules"><span>← 返回规则层</span></a></div>
+    <div class="page-head"><span class="kicker"><span class="dot"></span>${esc(r.category || 'RULE')}</span><h1>${esc(r.title || r.id)}</h1><div class="page-meta"><span class="pill gold">${esc(r.id)}</span><span class="conf ${c?.cls || 'conf-reasoned'}">${esc(c?.label || r.certainty || '—')}</span><span class="pill">${esc(r.patch || '—')}</span></div></div>
+    <div class="detail-lead-block"><p>${nl(r.statement)}</p></div>
+    <section class="detail-section"><div class="detail-section-head"><span class="sec-no">01</span><h2>关键含义</h2></div><div class="detail-lead-block"><p>${nl(r.key_implication)}</p></div></section>
+    <section class="detail-section"><div class="detail-section-head"><span class="sec-no">02</span><h2>完整细节</h2><span>公式、边界与例外</span></div><div class="detail-lead-block"><p>${nl(r.detail)}</p></div></section>
+    ${r.values ? `<section class="detail-section"><div class="detail-section-head"><span class="sec-no">03</span><h2>数值与结构</h2><span>规则自带的数据</span></div><div class="detail-lead-block">${valueView(r.values)}</div></section>` : ''}
+    ${sourceLine([r.source, r.patch ? '版本: ' + r.patch : '', r.verified_at ? '核验: ' + r.verified_at : ''])}
+  </section>`;
+}
+
+/* ===== 推理 ===== */
+function infCard(n){
+  const c = CONF[n.confidence];
+  return `<article class="inf-card"><div class="inf-head"><h3><a class="inf-title-link" href="#/inference/${encodeURIComponent(n.id)}">${esc(n.title || n.id)}</a></h3><span class="conf ${c?.cls || 'conf-reasoned'}">${esc(c?.label || n.confidence || '—')}</span></div><p class="inf-summary">${esc(truncate(n.conclusion, 200))}</p><div class="premise-line">${premiseChips(n.premises)}</div></article>`;
+}
+function renderInference(params){
+  const q = params.get('q') || '';
+  const conf = params.get('conf') || 'all';
+  let limit = 30;
+  app.innerHTML = `
+  <section class="view">
+    <div class="page-head"><span class="kicker"><span class="dot"></span>THEOREM LAYER</span><h1>逻辑推理</h1><p>${fmt(DATA.counts.inferences)} 条由底层规则推导出来的定理。每条都有 premises、derivation、conclusion、application；点开 premise 就能回到公理层。</p><div class="page-meta"><span class="pill green">已验证 ${fmt(DATA.inferences.filter(n => n.confidence === 'verified').length)}</span><span class="pill teal">已推导 ${fmt(DATA.inferences.filter(n => n.confidence === 'reasoned').length)}</span><span class="pill">${fmt(DATA.counts.rules)} 条规则支撑</span></div></div>
+    <div class="filterbar"><label class="field search"><span class="field-label">搜索</span><input id="infQ" type="search" placeholder="推理标题、结论、应用…" value="${esc(q)}"></label><div class="seg" id="confSeg"><button data-conf="all" class="${conf === 'all' ? 'active' : ''}" type="button"><span>全部</span></button><button data-conf="verified" class="${conf === 'verified' ? 'active' : ''}" type="button"><span>已验证</span></button><button data-conf="reasoned" class="${conf === 'reasoned' ? 'active' : ''}" type="button"><span>已推导</span></button></div><span class="filter-count" id="infCount"></span></div>
+    <div class="inf-list" id="infList"></div><div class="load-more" id="infMore"></div>
+  </section>`;
+  const state = {q,conf};
+  function rows(){
+    const needle = state.q.trim().toLowerCase();
+    return DATA.inferences.filter(n => {
+      if(state.conf !== 'all' && n.confidence !== state.conf) return false;
+      if(!needle) return true;
+      return [n.title,n.derivation,n.conclusion,n.application,(n.premises || []).join(' ')].join(' ').toLowerCase().includes(needle);
+    }).sort((a,b) => a.title.localeCompare(b.title,'zh'));
+  }
+  function paint(reset = true){
+    if(reset) limit = 30;
+    const all = rows();
+    document.getElementById('infList').innerHTML = all.length ? all.slice(0,limit).map(infCard).join('') : '<div class="empty">没有匹配的推理。</div>';
+    document.getElementById('infCount').textContent = `${all.length} 条`;
+    document.getElementById('infMore').innerHTML = all.length > limit ? `<button class="btn small" id="infMoreBtn"><span>继续加载 ${Math.min(30, all.length-limit)} 条</span></button>` : '';
+    document.getElementById('infMoreBtn')?.addEventListener('click', () => { limit += 30; paint(false); });
+    const p = new URLSearchParams();
+    if(state.q) p.set('q', state.q);
+    if(state.conf !== 'all') p.set('conf', state.conf);
+    history.replaceState(null, '', '#/inference' + (p.toString() ? '?' + p.toString() : ''));
+  }
+  let timer;
+  document.getElementById('infQ').addEventListener('input', e => { state.q = e.target.value; clearTimeout(timer); timer = setTimeout(() => paint(true), 80); });
+  document.querySelectorAll('#confSeg button').forEach(btn => btn.addEventListener('click', () => { state.conf = btn.dataset.conf; document.querySelectorAll('#confSeg button').forEach(b => b.classList.toggle('active', b === btn)); paint(true); }));
+  paint(true);
+}
+function renderInferenceDetail(id){
+  const n = INF[id];
+  if(!n){ renderNotFound(); return; }
+  const c = CONF[n.confidence];
+  app.innerHTML = `
+  <section class="view">
+    <div class="page-head" style="margin-bottom:18px"><a class="link-arrow" href="#/inference"><span>← 返回推理层</span></a></div>
+    <div class="page-head"><span class="kicker"><span class="dot"></span>THEOREM</span><h1>${esc(n.title || n.id)}</h1><div class="page-meta"><span class="pill gold">${esc(n.id)}</span><span class="conf ${c?.cls || 'conf-reasoned'}">${esc(c?.label || n.confidence || '—')}</span>${(n.premises || []).length ? `<span class="pill teal">${n.premises.length} 条前提</span>` : ''}</div></div>
+    <div class="panel"><div class="section-head" style="margin:0"><div><span class="kicker">PREMISES</span><h2 style="font-size:17px">引用链</h2></div><span class="muted small">点开即可回到规则</span></div><div class="premise-line">${premiseChips(n.premises)}</div></div>
+    <section class="detail-section"><div class="detail-section-head"><span class="sec-no">01</span><h2>推导</h2><span>从前提走到结论</span></div><div class="detail-lead-block"><p>${nl(n.derivation)}</p></div></section>
+    <section class="detail-section"><div class="detail-section-head"><span class="sec-no">02</span><h2>结论</h2></div><div class="detail-lead-block"><p>${nl(n.conclusion)}</p></div></section>
+    <section class="detail-section"><div class="detail-section-head"><span class="sec-no">03</span><h2>怎么用</h2><span>给教练和玩家的应用</span></div><div class="detail-lead-block"><p>${nl(n.application)}</p></div></section>
+    ${sourceLine(['confidence: ' + (n.confidence || '—'), 'premises: ' + (n.premises || []).join(' / ')])}
+  </section>`;
+}
+
+/* ===== 战术 ===== */
+function premiseLine(list){ return list && list.length ? `<div class="rule-chip-line">${premiseChips(list)}</div>` : ''; }
+function renderTactics(){
+  const t = DATA.tactics;
+  const roles = t.laning?.roles || {};
+  app.innerHTML = `
+  <section class="view">
+    <div class="page-head"><span class="kicker"><span class="dot"></span>TACTICS & TEMPO</span><h1>战术与节奏</h1><p>${esc(t.meta?.description || '')}</p><div class="page-meta"><span class="pill gold">${DATA.counts.tactics} 个板块</span><span class="pill">${fmt(t.timings?.length || 0)} 个时间点</span><span class="pill teal">premises 可回溯</span></div></div>
+    <div class="toc"><button data-scroll="tactic-laning"><span>分线职责</span></button><button data-scroll="tactic-timings"><span>时间轴</span></button><button data-scroll="tactic-objectives"><span>地图目标</span></button><button data-scroll="tactic-teamfight"><span>团战</span></button><button data-scroll="tactic-draft"><span>BP 策略</span></button><button data-scroll="tactic-decisions"><span>局势决策</span></button><button data-scroll="tactic-vision"><span>辅助视野</span></button></div>
+
+    <section class="tactic-section" id="tactic-laning"><div class="tactic-title"><span class="num">01</span><h2>分线职责</h2><span>先知道自己该干什么</span></div><div class="role-grid">${Object.entries(roles).map(([k,v]) => `<div class="role-card"><h3>${esc(LANE[k] || k)}</h3><p>${esc(v)}</p></div>`).join('')}</div><div class="note-line">${esc(t.laning?.note || '')}</div></section>
+
+    <section class="tactic-section" id="tactic-timings"><div class="tactic-title"><span class="num">02</span><h2>关键时间点</h2><span>地图在什么时候变重</span></div><div class="timeline">${(t.timings || []).map(x => `<div class="time-row"><span class="time-range">${esc(x.time_range)}</span><p>${esc(x.note)}</p></div>`).join('')}</div></section>
+
+    <section class="tactic-section" id="tactic-objectives"><div class="tactic-title"><span class="num">03</span><h2>地图目标物</h2><span>赢了这一波，能拿什么</span></div><div class="objective-grid">${(t.objectives || []).map(x => `<div class="objective-card"><h3>${esc(x.name)}</h3><p>${esc(x.note)}</p></div>`).join('')}</div></section>
+
+    <section class="tactic-section" id="tactic-teamfight"><div class="tactic-title"><span class="num">04</span><h2>团战原则</h2><span>先手、反手、BKB、集火、视野</span></div><div class="principle-grid">${(t.teamfight?.principles || []).map((x,i) => `<div class="principle-card"><h3>0${i+1}</h3><p>${esc(x)}</p></div>`).join('')}</div><div class="note-line">${esc(t.teamfight?.note || '')}</div></section>
+
+    <section class="tactic-section" id="tactic-draft"><div class="tactic-title"><span class="num">05</span><h2>BP 策略</h2><span>先定赢法，再选英雄</span></div>${premiseLine(t.draft?.premises)}<div class="principle-grid">${(t.draft?.principles || []).map(x => `<div class="principle-card"><h3>${esc(x.rule)}</h3><p>${esc(x.note)}</p></div>`).join('')}</div><div class="note-line">${esc(t.draft?.note || '')}</div></section>
+
+    <section class="tactic-section" id="tactic-decisions"><div class="tactic-title"><span class="num">06</span><h2>局势决策树</h2><span>顺风、均势、逆风，各做什么</span></div>${premiseLine(t.decisions?.premises)}<div class="decision-grid">${(t.decisions?.branches || []).map(x => `<div class="decision-card"><span class="state">${esc(x.state)}</span><p><b>动作：</b>${esc(x.action)}</p><p><b>理由：</b>${esc(x.reason)}</p></div>`).join('')}</div><div class="note-line">${esc(t.decisions?.note || '')}</div></section>
+
+    <section class="tactic-section" id="tactic-vision"><div class="tactic-title"><span class="num">07</span><h2>辅助视野执行清单</h2><span>每只眼只回答一个决策问题</span></div>${premiseLine(t.support_vision?.premises)}<div class="principle-grid">${(t.support_vision?.principles || []).map(x => `<div class="principle-card"><h3>${esc(x.rule)}</h3><p>${esc(x.note)}</p></div>`).join('')}</div><div class="note-line">${esc(t.support_vision?.note || '')}</div></section>
+    ${sourceLine([t.meta?.source_note, '更新: ' + (t.meta?.last_updated || DATA.meta.updated_at)])}
+  </section>`;
+  document.querySelectorAll('.toc button').forEach(btn => btn.addEventListener('click', () => {
+    document.getElementById(btn.dataset.scroll)?.scrollIntoView({behavior:'smooth', block:'start'});
+  }));
+}
+
+/* ===== 版本 ===== */
+function topRows(list){
+  return (list || []).slice(0,10).map((r,i) => `<div class="top-row"><span class="rank">${String(i+1).padStart(2,'0')}</span><a href="${heroHref(r.id)}">${esc(r.name_zh)}</a><span class="rate">${pct(r.win_rate)}</span><span class="pick">${pct(r.pick_rate)}</span></div>`).join('');
+}
+function renderVersion(){
+  const p = DATA.patch;
+  const meta = p.meta || {};
+  app.innerHTML = `
+  <section class="view">
+    <div class="page-head"><span class="kicker"><span class="dot"></span>PUBLIC STATS / ${esc(meta.patch || '7.42a')}</span><h1>版本风向</h1><p>${esc(meta.description || '')}</p><div class="page-meta"><span class="pill gold">${esc(meta.patch || '—')}</span><span class="pill">${esc(meta.window || '—')}</span><span class="pill teal">机制层 ${esc(meta.mechanism_patch || '—')}</span></div></div>
+    <div class="version-cards"><div class="v-card"><span class="v-label">样本对局</span><span class="v-value">${fmt(meta.sample_matches)}</span><span class="v-sub">公开对局 · 最近 7 天</span></div><div class="v-card"><span class="v-label">样本选人</span><span class="v-value">${fmt(meta.sample_picks)}</span><span class="v-sub">picks</span></div><div class="v-card"><span class="v-label">抓取时间</span><span class="v-value" style="font-size:20px">${esc(meta.fetched_at || '—')}</span><span class="v-sub">OpenDota 公开 API</span></div><div class="v-card"><span class="v-label">档位阈值</span><span class="v-value" style="font-size:20px">S ≥ ${pct(meta.tier_thresholds?.S)}</span><span class="v-sub">A ≥ ${pct(meta.tier_thresholds?.A)} · B ≥ ${pct(meta.tier_thresholds?.B)}</span></div></div>
+    <div class="source-line" style="margin:14px 0 0"><span>${esc(meta.patch_purity || '')}</span><span>${esc(meta.patch_note || '')}</span></div>
+    <section class="section"><div class="section-head"><div><span class="kicker">TOP LISTS</span><h2>胜率与出场率</h2></div><span class="muted small">全分段公开对局</span></div><div class="top-grid"><div class="top-panel"><h3>胜率前 10</h3>${topRows(p.top?.by_winrate)}</div><div class="top-panel"><h3>出场率前 10</h3>${topRows(p.top?.by_pick_rate)}</div></div></div>
+    <section class="section"><div class="section-head"><div><span class="kicker">TIER BOARD</span><h2>英雄分档</h2></div><span class="muted small">${fmt(DATA.counts.heroes)} 位</span></div><div class="tier-board">${Object.entries(p.tiers || {}).map(([tier, ids]) => `<div class="tier-col"><div class="tier-col-head"><span class="tier-badge tier-${esc(tier)}">${esc(tier)}</span><span>${ids.length} 位</span></div><div class="tier-heroes">${ids.map(id => `<a href="${heroHref(id)}"><b>${esc(heroName(id))}</b><span>${pct(PATCH_HERO[id]?.win_rate)}</span></a>`).join('')}</div></div>`).join('')}</div></section>
+    <section class="section"><div class="section-head"><div><span class="kicker">CAVEATS</span><h2>别把公开统计当成职业 BP</h2></div></div><ul class="caveat-list">${(meta.caveats || []).map(c => `<li>${esc(c)}</li>`).join('')}</ul>${meta.crosscheck ? `<div class="note-line">交叉核对：${esc(meta.crosscheck.source)} · 匹配 ${fmt(meta.crosscheck.matched_heroes)} 位 · 平均偏差 ${esc(meta.crosscheck.mean_abs_delta_pp)}pp · ${esc(meta.crosscheck.note)}</div>` : ''}</section>
+  </section>`;
+}
+
+/* ===== 搜索页 ===== */
+function renderSearchPage(params){
+  const q = params.get('q') || '';
+  app.innerHTML = `
+  <section class="view">
+    <div class="page-head"><span class="kicker"><span class="dot"></span>FULL TEXT SEARCH</span><h1>全库检索</h1><p>一次搜英雄、装备、规则、推理和对位。输入机制词也可以：BKB、护甲、视野、肉山、买活。</p></div>
+    <div class="search-page-box"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.2 4.2"/></svg><input id="pageSearch" type="search" autocomplete="off" placeholder="输入关键词…" value="${esc(q)}"></div>
+    <div id="pageSearchResults"></div>
+  </section>`;
+  const input = document.getElementById('pageSearch');
+  function paint(){
+    const val = input.value.trim();
+    const target = document.getElementById('pageSearchResults');
+    if(!val){ target.innerHTML = `<div class="search-empty-page"><span class="muted">输入一个英雄名、装备名或机制关键词开始检索。</span><div class="quick-grid" style="max-width:720px;margin:22px auto 0"><a class="quick-card" href="#/heroes"><b>英雄</b><span>127 张教练卡</span></a><a class="quick-card" href="#/matchups"><b>对位</b><span>312 条克制与协同</span></a><a class="quick-card" href="#/rules"><b>规则</b><span>64 条公理</span></a><a class="quick-card" href="#/inference"><b>推理</b><span>97 条定理</span></a></div></div>`; history.replaceState(null,'','#/search'); return; }
+    const rows = searchAll(val, 300);
+    const groups = {};
+    rows.forEach(r => { (groups[r.type] ||= []).push(r); });
+    target.innerHTML = rows.length ? `<div class="search-groups">${Object.entries(groups).map(([type,list]) => `<section class="search-group"><div class="search-group-head"><h2>${esc(TYPE_LABEL[type] || type)}</h2><span>${list.length} 条</span></div>${list.slice(0,20).map(r => `<a class="search-result-row" href="${r.path}"><span class="result-main"><span class="result-title">${esc(r.title)}</span><span class="result-sub">${esc(r.sub || '')}</span></span><span class="result-type">${esc(TYPE_LABEL[type] || type)}</span></a>`).join('')}${list.length > 20 ? `<div class="search-tip">本组只显示前 20 条，输入更具体的关键词可缩小范围。</div>` : ''}</section>`).join('')}</div>` : `<div class="search-empty-page"><span class="muted">没有匹配「${esc(val)}」的词条。</span></div>`;
+    history.replaceState(null,'','#/search?q=' + encodeURIComponent(val));
+  }
+  input.addEventListener('input', paint);
+  paint();
+}
+
+/* ===== 关于 ===== */
+function renderAbout(){
+  const meta = DATA.meta;
+  const modules = meta.modules || [];
+  const countByFile = {
+    'data/rules.json': DATA.counts.rules,
+    'data/inference.json': DATA.counts.inferences,
+    'data/heroes.json': DATA.counts.heroes,
+    'data/items.json': DATA.counts.items,
+    'data/matchups.json': DATA.counts.matchups,
+    'data/tactics.json': DATA.counts.tactics,
+    'data/patch_stats.json': DATA.patch.heroes?.length || 0,
+    'data/neutral_items.json': DATA.counts.neutral
+  };
+  app.innerHTML = `
+  <section class="view">
+    <div class="page-head"><span class="kicker"><span class="dot"></span>DATA NOTES</span><h1>数据口径</h1><p>本站由现有知识库文件只读生成，不修改知识库目录、文件名或字段结构。页面上看到的每一条结论，都保留原始 id、来源和版本标记。</p></div>
+    <div class="notice"><b>只读生成：</b>站点构建只读取 <span class="mono">data/*.json</span> 与根目录 <span class="mono">index.json</span>，没有写入、重命名或移动知识库文件。知识库仍是教练工具的唯一数据源。</div>
+    <div class="about-grid" style="margin-top:18px">
+      <div class="panel"><span class="kicker">VERSION</span><div class="section-head" style="margin:8px 0 0"><h2>${esc(meta.version)}</h2><span class="muted small">${esc(meta.updated_at)}</span></div><p class="muted small" style="line-height:1.8">${esc(meta.description)}</p><div class="source-line"><span>机制 ${esc(meta.version_scope?.mechanism || '—')}</span><span>统计 ${esc(meta.version_scope?.stats || '—')}</span><span>质量 ${esc(DATA.quality.error_count)}E / ${esc(DATA.quality.warning_count)}W / ${esc(DATA.quality.info_count)}I</span></div>${(DATA.quality.infos || []).length ? `<div class="note-line">质量提示：${esc(DATA.quality.infos.join('；'))}</div>` : ''}</div>
+      <div class="panel"><span class="kicker">ARCHITECTURE</span><div class="section-head" style="margin:8px 0 0"><h2 style="font-size:18px">三层引用链</h2></div><div class="bullet-list"><li><b>规则层:</b> ${fmt(DATA.counts.rules)} 条公理，含公式、数值、边界与来源。</li><li><b>推理层:</b> ${fmt(DATA.counts.inferences)} 条定理，premises 指回规则 id。</li><li><b>应用层:</b> ${fmt(DATA.counts.heroes)} 英雄 / ${fmt(DATA.counts.matchups)} 对位 / ${fmt(DATA.counts.items)} 装备 / ${fmt(DATA.counts.tactics)} 战术板块。</li></ul></div></div>
+    </div>
+    <section class="section"><div class="section-head"><div><span class="kicker">MODULES</span><h2>知识库模块</h2></div><span class="muted small">${modules.length} 个文件</span></div><div class="panel"><div class="module-list">${modules.map(m => `<div class="module-row"><span class="module-name"><b>${esc(m.title)}</b><span>${esc(m.file)}</span></span><span class="module-count">${fmt(countByFile[m.file] ?? m.count)}</span><span class="module-status">${esc(m.status || '')}</span></div>`).join('')}</div></div></section>
+    <section class="section"><div class="section-head"><div><span class="kicker">BOUNDARIES</span><h2>能信什么，不能信什么</h2></div></div><div class="two-col"><div class="reading-panel"><h3>可信</h3><ul class="bullet-list"><li>规则公式与版本内机制，尽量给出数值、边界和来源。</li><li>推理链：能从 rules id 逐条推导，confidence 标出可信级别。</li><li>英雄/装备/对位文本：公开通用知识与机制推导。</li></ul></div><div class="reading-panel"><h3>弱证据 / 待核</h3><ul class="bullet-list"><li>公开对局胜率：全分段、7.42a 混合样本，不代表职业 BP。</li><li>对位样本：常见 50~150 局，符号噪音大，只能作为弱证据。</li><li>未核实价格、版本数值或机制：页面标 pending / 留空，不编造。</li></ul></div></div></section>
+    <section class="section"><div class="section-head"><div><span class="kicker">SOURCES</span><h2>主要来源</h2></div></div><div class="reading-panel"><p>OpenDota 公开 API（英雄统计/对位聚合）、Valve 7.42 官方更新说明、dotaconstants、Liquipedia Dota 2 Wiki。具体来源与核验日期保留在各条目的 source / verified_at 字段里。</p><p>本工具只读 Dota2 官方 Game State Integration 的公开数据；此站不涉及读内存、注入、Hook 或对手资料采集。</p></div></section>
+    <div class="source-line" style="margin-top:16px"><span>生成于 ${esc(meta.generated_at)}</span><span>数据版本 ${esc(meta.version)}</span><span>${esc(meta.source)}</span></div>
+  </section>`;
+}
+
+/* ===== 404 ===== */
+function renderNotFound(){
+  app.innerHTML = `<section class="view"><div class="empty" style="margin-top:60px"><h2 style="font-size:22px;color:var(--ink)">没有找到这个页面</h2><p class="muted">链接可能指向了不存在的英雄、装备或词条。</p><a class="btn primary" href="#/home" style="margin-top:14px"><span>回总览</span><span>→</span></a></div></section>`;
+}
+
+/* ===== 启动 ===== */
+window.addEventListener('hashchange', render);
+bindGlobalSearch();
+render();
+</script>
+</body>
+</html>

@@ -25,6 +25,10 @@
 ├── README.md
 ├── index.json                # 元数据：版本、板块、条目数、数据源、状态
 ├── backlog.json              # 完善进度清单与运行记录
+├── docs/                     # 知识库静态站（GitHub Pages 可直接用 /docs）
+│   ├── index.html            # 单文件页面（由 build.py 生成）
+│   ├── build.py              # 只读 knowledge-base JSON 重建页面
+│   └── template.html         # 页面模板
 ├── schema/
 │   └── knowledge-schema.json # 各数据文件的字段契约（JSON Schema）
 ├── data/
@@ -177,6 +181,16 @@ bash scripts/push_to_github.sh   # 需先在本地环境设置 GITHUB_TOKEN
 **加载策略（务必缓存）**：启动时 `fetch` raw → 本地缓存 → 运行期间只读缓存（零网络依赖）→ 按更新周期或版本变化刷新 → 刷新失败回落缓存。
 
 > 请使用上面的 raw 地址作为数据源；带签名、短期过期的临时下载链接不适合长期引用。
+
+## 静态站
+
+`docs/index.html` 是知识库的单文件浏览站，由仓库数据只读生成；页面顶部会显示当前版本、更新时间与条目数，支持英雄、对位、装备、规则/推理、战术检索。
+
+```bash
+python3 docs/build.py   # 在仓库根目录执行，重新生成 docs/index.html
+```
+
+GitHub Pages：仓库 Settings → Pages → Source 选 `Deploy from a branch`，分支 `main`、目录 `/docs`。
 
 ## 版本与状态
 
