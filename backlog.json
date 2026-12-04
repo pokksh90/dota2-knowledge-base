@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-04 13:25",
+    "updated_at": "2026-12-04 14:25",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。",
-    "next": "696~748 字档 10→0，全库最短 696→749；剩余 185 条 <1000，下一轮从 749 字档（troll-warlord←phoenix）和 750 字档（pangolier→jakiro）继续。"
+    "next": "749~766 字档 10→0，全库最短 749→766；剩余 175 条 <1000，下一轮从 766 字档（void-spirit←silencer）和 768 字档（queen-of-pain→dragon-knight）继续。"
   },
   "queue": [
     {
@@ -2129,6 +2129,17 @@
       "desc": "按 reason 长度取 696~748 字档 10 条 counter/countered_by，只改 reason，保留 pair/relation/basis；补足技能数值、BKB 分层、天赋窗口与实战操作，696~748 字档清零。",
       "note": "第一百七十九轮 quality-audit：按 reason 长度取 696~748 字档 10 条 counter/countered_by（legion-commander→queen-of-pain、lich→meepo、magnus→meepo、nyx-assassin→tinker、venomancer←lina、anti-mage→tinker、abaddon←ancient-apparition、bounty-hunter→clinkz、axe←dazzle、nyx-assassin→crystal-maiden），只改 reason、保留 pair/relation/basis，改写为 1241~1459；696/696/707/723/728/729/738/742/748/748 字档清零，全库最短 696→749，最长 1350→1459，<1000 由 195→185；312 条/311 个唯一无序 pair，relation/basis 不变，未新增对位。修正/补强：① 军团/女王：决斗锁技能道具、军团决斗中可自奶/叠 OO、Scream/Sonic 数值与林肯破盾边界；② 巫妖/米波：霜盾只减攻击、Ransack/Poof 独立伤害、BKB 非穿透魔法约三成；③ 马格纳斯/米波：RP 无目标穿 BKB、Skewer/Shockwave 非穿透、地缚瞬发不是读条；④ Nyx/修补匠：Laser 纯伤 bkb=No 被 BKB 归零、Mind Flare/Impale 约三成、Vendetta 全额；⑤ 剧毒/莉娜：BKB 非穿透魔法约三成、Plague Ward 物理、Flame Cloak 魔抗乘算；⑥ 敌法/修补匠：修正“BKB 只免疫致盲、300 激光仍打脸”，Laser 归零、March 约三成、Mana Void 约三成；⑦ 亚巴顿/冰魂：冰爆 432/禁疗/碎裂、盾只吸伤害不抬血、20/25 天赋；⑧ 赏金/克林克兹：Track/Jinada 穿 BKB、Shuriken 不穿、弓手非英雄、射程账；⑨ 斧王/戴泽：25 级 +150 处决线 425/525/625、编织减甲不防 pure；⑩ Nyx/冰女：BKB 三成、Vendetta 全额、Break 关 Arcane Aura、CD/天赋。",
       "next": "696~748 字档 10→0，全库最短 696→749；剩余 185 条 <1000，下一轮从 749 字档（troll-warlord←phoenix）和 750 字档（pangolier→jakiro）继续。"
+    },
+    {
+      "id": "quality-audit-counter-749-766-r180",
+      "title": "质量审查：749~766 字档 10 条（第180轮）",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "按 reason 长度取 749~766 字档 10 条 counter/countered_by，只改 reason，保留 pair/relation/basis；补足技能数值、BKB 分层、天赋窗口与实战操作，749~766 字档清零。",
+      "note": "第一百八十轮 quality-audit：按 reason 长度取 749~766 字档 10 条 counter/countered_by（troll-warlord←phoenix、pangolier→jakiro、kunkka→phantom-lancer、tiny→meepo、ember-spirit←doom、lifestealer→dragon-knight、night-stalker→enigma、bristleback→razor、tusk→ancient-apparition、faceless-void→dragon-knight），只改 reason、保留 pair/relation/basis，改写为 1146~1297；749/750/752/756/758/759/759/763/764/766 字档清零，全库最短 749→766，最长仍 1459，<1000 由 185→175；312 条/311 个唯一无序 pair，relation/basis 不变，未新增对位。修正/补强：① 巨魔/凤凰：BKB 对烈火精灵/冲击约三成、超新星 6/8/10 点耐久与 25 级 +2、战斗专注 6.5 秒可单破 12 点（BAT 1.4、约 5.6 秒）；② 石鳞/杰奇洛：滚球 80% 额外魔抗乘算约 85%、冰封路径 50 点路径伤害约 7.5、盾冲屏障与 1.2 秒人形窗口；③ 昆卡/幻影长矛手：潮汐使者物理顺劈、X 后 1.3~1.4 秒洪流的回位时序、船 3.1 秒接不上 3 秒 X；④ 小小/米波：山崩 BKB 后约 540、投掷落点满级 710、树抓分裂与 20/25 天赋；⑤ 灰烬/末日：满级 1056 纯粹、20 级 CD、25 级 Mute 锁道具、灰烬 25 级双无影拳；⑥ 噬魂鬼/龙骑：Feast 3000 血每刀 97.5、Rage 约 85% 魔抗、古龙 4 级分裂/冰霜与 25 级龙血；⑦ 夜魔/谜团：虚空 BKB 后约三成、伤残恐惧 350 半径、黑暗飞升 CD 105/100/95、黑洞 160~180 秒与 Malefice 断跳；⑧ 钢背/雷泽：静电连接 bkb=Yes 最多抽 240、刺针/鼻液叠甲、风暴之眼物理与 25 级偷攻速；⑨ 海民/冰魂：雪球 BKB 后约三成、海象全额、冰片墙是地形、冰爆 25 级 16/17/18 斩杀线；⑩ 虚空/龙骑：时间锁定 bkb=Yes、时间漫游 2 秒回溯不解控、Chrono 625 半径与 155/145/135 对 100 秒。",
+      "next": "749~766 字档 10→0，全库最短 749→766；剩余 175 条 <1000，下一轮从 766 字档（void-spirit←silencer）和 768 字档（queen-of-pain→dragon-knight）继续。"
     }
   ],
   "completed": [],
@@ -3940,8 +3951,15 @@
       "result": "10 条 696~748 字 counter/countered_by reason 改写为 1241~1459；matchups 仍 312 条/311 个唯一无序 pair；696/696/707/723/728/729/738/742/748/748 字档清零，全库最短 696→749；relation/basis 不变，未新增对位。",
       "corrections": "① 军团/女王：决斗锁技能道具、军团决斗中可自奶/叠 OO、Scream/Sonic 数值与林肯破盾边界；② 巫妖/米波：霜盾只减攻击、Ransack/Poof 独立伤害、BKB 非穿透魔法约三成；③ 马格纳斯/米波：RP 无目标穿 BKB、Skewer/Shockwave 非穿透、地缚瞬发不是读条；④ Nyx/修补匠：Laser 纯伤 bkb=No 被 BKB 归零、Mind Flare/Impale 约三成、Vendetta 全额；⑤ 剧毒/莉娜：BKB 非穿透魔法约三成、Plague Ward 物理、Flame Cloak 魔抗乘算；⑥ 敌法/修补匠：修正“BKB 只免疫致盲、300 激光仍打脸”，Laser 归零、March 约三成、Mana Void 约三成；⑦ 亚巴顿/冰魂：冰爆 432/禁疗/碎裂、盾只吸伤害不抬血、20/25 天赋；⑧ 赏金/克林克兹：Track/Jinada 穿 BKB、Shuriken 不穿、弓手非英雄、射程账；⑨ 斧王/戴泽：25 级 +150 处决线 425/525/625、编织减甲不防 pure；⑩ Nyx/冰女：BKB 三成、Vendetta 全额、Break 关 Arcane Aura、CD/天赋。",
       "next": "696~748 字档 10→0，全库最短 696→749；剩余 185 条 <1000，下一轮从 749 字档（troll-warlord←phoenix）和 750 字档（pangolier→jakiro）继续。"
+    },
+    {
+      "time": "2026-12-04 14:25",
+      "task": "质量审查：749~766 字档 10 条（第180轮）",
+      "result": "10 条 749~766 字 counter/countered_by reason 改写为 1146~1297；matchups 仍 312 条/311 个唯一无序 pair；749/750/752/756/758/759/759/763/764/766 字档清零，全库最短 749→766；relation/basis 不变，未新增对位。",
+      "corrections": "① 巨魔/凤凰：BKB 对烈火精灵/冲击约三成、超新星 6/8/10 点耐久与 25 级 +2、战斗专注 6.5 秒可单破 12 点（BAT 1.4、约 5.6 秒）；② 石鳞/杰奇洛：滚球 80% 额外魔抗乘算约 85%、冰封路径 50 点路径伤害约 7.5、盾冲屏障与 1.2 秒人形窗口；③ 昆卡/幻影长矛手：潮汐使者物理顺劈、X 后 1.3~1.4 秒洪流的回位时序、船 3.1 秒接不上 3 秒 X；④ 小小/米波：山崩 BKB 后约 540、投掷落点满级 710、树抓分裂与 20/25 天赋；⑤ 灰烬/末日：满级 1056 纯粹、20 级 CD、25 级 Mute 锁道具、灰烬 25 级双无影拳；⑥ 噬魂鬼/龙骑：Feast 3000 血每刀 97.5、Rage 约 85% 魔抗、古龙 4 级分裂/冰霜与 25 级龙血；⑦ 夜魔/谜团：虚空 BKB 后约三成、伤残恐惧 350 半径、黑暗飞升 CD 105/100/95、黑洞 160~180 秒与 Malefice 断跳；⑧ 钢背/雷泽：静电连接 bkb=Yes 最多抽 240、刺针/鼻液叠甲、风暴之眼物理与 25 级偷攻速；⑨ 海民/冰魂：雪球 BKB 后约三成、海象全额、冰片墙是地形、冰爆 25 级 16/17/18 斩杀线；⑩ 虚空/龙骑：时间锁定 bkb=Yes、时间漫游 2 秒回溯不解控、Chrono 625 半径与 155/145/135 对 100 秒。",
+      "next": "749~766 字档 10→0，全库最短 749→766；剩余 175 条 <1000，下一轮从 766 字档（void-spirit←silencer）和 768 字档（queen-of-pain→dragon-knight）继续。"
     }
   ],
-  "next": "696~748 字档 10→0，全库最短 696→749；剩余 185 条 <1000，下一轮从 749 字档（troll-warlord←phoenix）和 750 字档（pangolier→jakiro）继续。",
-  "updated_at": "2026-12-04 13:25"
+  "next": "749~766 字档 10→0，全库最短 749→766；剩余 175 条 <1000，下一轮从 766 字档（void-spirit←silencer）和 768 字档（queen-of-pain→dragon-knight）继续。",
+  "updated_at": "2026-12-04 14:25"
 }
