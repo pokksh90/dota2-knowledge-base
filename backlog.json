@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-05 00:20",
+    "updated_at": "2026-12-05 01:20",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。",
-    "next": "792/793 字档清零，全库最短 792→794，剩余 126 条 <1000；下一轮从 794 字档（silencer←slark、omniknight←ancient-apparition、muerta→phantom-assassin、alchemist←ancient-apparition、arc-warden←natures-prophet、chaos-knight←underlord、juggernaut→phoenix、pangolier→lion）和 795 字档（anti-mage←axe、axe←viper、huskar←ancient-apparition、phantom-lancer←lina 等）继续。"
+    "next": "794 字档清零，795 档 7→5，全库最短 794→795，剩余 116 条 <1000；下一轮从 795 字档（huskar←ancient-apparition、phantom-lancer←lina、anti-mage←wraith-king、ringmaster→phantom-lancer、kez←axe）和 796 字档（faceless-void←disruptor、lion→storm-spirit、earthshaker→naga-siren、spirit-breaker→crystal-maiden、silencer→puck、hoodwink←bloodseeker）继续。"
   },
   "queue": [
     {
@@ -2192,6 +2192,16 @@
       "status": "done",
       "desc": "按 reason 长度取 792/793 字档 9 条 counter/countered_by，只改 reason，保留 pair/relation/basis；补足天赋层、BKB/驱散边界与执行顺序。",
       "note": "第一百八十五轮 quality-audit：792/793 字档 9 条 reason 改写为 1070~1155；792/793 字档清零、全库最短 792→794、<1000 由 135→126；312 条/311 个唯一无序 pair，relation/basis 不变，未新增对位。"
+    },
+    {
+      "id": "quality-audit-counter-794-795-r186",
+      "title": "质量审查：794 字档 8 条 + 795 字档 2 条（第186轮）",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "按 reason 长度取 794 字档 8 条 + 795 字档 2 条 counter/countered_by，只改 reason，保留 pair/relation/basis；补足天赋层、BKB/驱散边界与执行顺序。",
+      "note": "第一百八十六轮 quality-audit：10 条 reason 改写为 1085~1236；794 字档清零、795 档 7→5、全库最短 794→795、<1000 由 126→116；312 条/311 个唯一无序 pair，relation/basis 不变，未新增对位。"
     }
   ],
   "completed": [],
@@ -4045,6 +4055,13 @@
       "result": "9 条 792/793 字档 counter/countered_by reason 改写为 1070~1155；matchups 仍 312 条/311 个唯一无序 pair；792/793 字档清零、全库最短 792→794，<1000 由 135→126；relation/basis 不变，未新增对位。",
       "corrections": "第一百八十五轮 quality-audit：792/793 字档 9 条 reason 改写为 1070~1155；792/793 字档清零、全库最短 792→794、<1000 由 135→126；312 条/311 个唯一无序 pair，relation/basis 不变，未新增对位。",
       "next": "792/793 字档清零，全库最短 792→794，剩余 126 条 <1000；下一轮从 794 字档（silencer←slark、omniknight←ancient-apparition、muerta→phantom-assassin、alchemist←ancient-apparition、arc-warden←natures-prophet、chaos-knight←underlord、juggernaut→phoenix、pangolier→lion）和 795 字档（anti-mage←axe、axe←viper、huskar←ancient-apparition、phantom-lancer←lina 等）继续。"
+    },
+    {
+      "time": "2026-12-05 01:20",
+      "task": "质量审查：794 字档 8 条 + 795 字档 2 条（第186轮）",
+      "result": "10 条 794/795 字档 counter/countered_by reason 改写为 1085~1236；matchups 仍 312 条/311 个唯一无序 pair；794 字档清零、795 档 7→5、全库最短 794→795，<1000 由 126→116；relation/basis 不变，未新增对位。",
+      "corrections": "第一百八十六轮 quality-audit：10 条 reason 改写为 1085~1236；794 字档清零、795 档 7→5、全库最短 794→795、<1000 由 126→116；312 条/311 个唯一无序 pair，relation/basis 不变，未新增对位。",
+      "next": "794 字档清零，795 档 7→5，全库最短 794→795，剩余 116 条 <1000；下一轮从 795 字档（huskar←ancient-apparition、phantom-lancer←lina、anti-mage←wraith-king、ringmaster→phantom-lancer、kez←axe）和 796 字档（faceless-void←disruptor、lion→storm-spirit、earthshaker→naga-siren、spirit-breaker→crystal-maiden、silencer→puck、hoodwink←bloodseeker）继续。"
     }
   ],
   "next": "790/791 字档清零，全库最短 790→792，剩余 135 条 <1000；下一轮从 792 字档（templar-assassin→invoker、oracle←bounty-hunter、disruptor←spirit-breaker、lone-druid←batrider、lycan→crystal-maiden）和 793 字档（nyx-assassin←bounty-hunter、silencer→enigma、doom→huskar、shadow-shaman→natures-prophet）继续。",
