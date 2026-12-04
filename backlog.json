@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-04 14:25",
+    "updated_at": "2026-12-04 20:22",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。",
-    "next": "749~766 字档 10→0，全库最短 749→766；剩余 175 条 <1000，下一轮从 766 字档（void-spirit←silencer）和 768 字档（queen-of-pain→dragon-knight）继续。"
+    "next": "766~782 档 10 条处理完，782 档 2→1；全库最短 766→782，剩余 165 条 <1000，下一轮从 782 字档（spectre→sniper）和 783 字档（alchemist→dragon-knight、gyrocopter→phantom-lancer、tinker→crystal-maiden）继续。"
   },
   "queue": [
     {
@@ -2140,6 +2140,17 @@
       "desc": "按 reason 长度取 749~766 字档 10 条 counter/countered_by，只改 reason，保留 pair/relation/basis；补足技能数值、BKB 分层、天赋窗口与实战操作，749~766 字档清零。",
       "note": "第一百八十轮 quality-audit：按 reason 长度取 749~766 字档 10 条 counter/countered_by（troll-warlord←phoenix、pangolier→jakiro、kunkka→phantom-lancer、tiny→meepo、ember-spirit←doom、lifestealer→dragon-knight、night-stalker→enigma、bristleback→razor、tusk→ancient-apparition、faceless-void→dragon-knight），只改 reason、保留 pair/relation/basis，改写为 1146~1297；749/750/752/756/758/759/759/763/764/766 字档清零，全库最短 749→766，最长仍 1459，<1000 由 185→175；312 条/311 个唯一无序 pair，relation/basis 不变，未新增对位。修正/补强：① 巨魔/凤凰：BKB 对烈火精灵/冲击约三成、超新星 6/8/10 点耐久与 25 级 +2、战斗专注 6.5 秒可单破 12 点（BAT 1.4、约 5.6 秒）；② 石鳞/杰奇洛：滚球 80% 额外魔抗乘算约 85%、冰封路径 50 点路径伤害约 7.5、盾冲屏障与 1.2 秒人形窗口；③ 昆卡/幻影长矛手：潮汐使者物理顺劈、X 后 1.3~1.4 秒洪流的回位时序、船 3.1 秒接不上 3 秒 X；④ 小小/米波：山崩 BKB 后约 540、投掷落点满级 710、树抓分裂与 20/25 天赋；⑤ 灰烬/末日：满级 1056 纯粹、20 级 CD、25 级 Mute 锁道具、灰烬 25 级双无影拳；⑥ 噬魂鬼/龙骑：Feast 3000 血每刀 97.5、Rage 约 85% 魔抗、古龙 4 级分裂/冰霜与 25 级龙血；⑦ 夜魔/谜团：虚空 BKB 后约三成、伤残恐惧 350 半径、黑暗飞升 CD 105/100/95、黑洞 160~180 秒与 Malefice 断跳；⑧ 钢背/雷泽：静电连接 bkb=Yes 最多抽 240、刺针/鼻液叠甲、风暴之眼物理与 25 级偷攻速；⑨ 海民/冰魂：雪球 BKB 后约三成、海象全额、冰片墙是地形、冰爆 25 级 16/17/18 斩杀线；⑩ 虚空/龙骑：时间锁定 bkb=Yes、时间漫游 2 秒回溯不解控、Chrono 625 半径与 155/145/135 对 100 秒。",
       "next": "749~766 字档 10→0，全库最短 749→766；剩余 175 条 <1000，下一轮从 766 字档（void-spirit←silencer）和 768 字档（queen-of-pain→dragon-knight）继续。"
+    },
+    {
+      "id": "quality-audit-counter-766-782-r181",
+      "title": "质量审查：766~782 字档 10 条（第181轮）",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "按 reason 长度取 766~782 字档 10 条 counter/countered_by，只改 reason，保留 pair/relation/basis；逐条对照 ability_base 修正失准并补足 BKB/天赋/操作顺序，目标 10 条全部处理，782 档 2→1。",
+      "note": "第一百八十一轮 quality-audit：按 reason 长度取 766~782 字档 10 条 counter/countered_by（void-spirit←silencer、queen-of-pain→dragon-knight、death-prophet→storm-spirit、legion-commander←medusa、bane→medusa、sniper→ursa、ursa→medusa、sand-king→meepo、earthshaker→meepo、oracle→legion-commander），只改 reason、保留 pair/relation/basis，改写为 1001~1063；766/768/770/775/776/777/777/781 字档清零，782 档 2→1，全库最短 766→782，最长仍 1459，<1000 由 175→165；312 条/311 个唯一无序 pair，relation/basis 不变，未新增对位。修正/补强：① 虚无/沉默：Resonant Pulse 物理盾不挡沉默魔法，Arcane Curse 在沉默期间暂停计时、Suffer 5% 增伤；② 女王/龙骑：超声冲击波穿减益免疫，BKB 仍吃满纯粹，龙血真龙 +50% 对纯粹无效，尖叫 25% 反射、Succubus 3%~17% 法术吸血；③ 死亡先知/风暴：沉默只封技能、不打断已起飞球状闪电，BKB 9/8/7 对沉默 11 秒；④ 军团/美杜莎：98% 魔法盾每蓝抵 2 伤、Cold Blooded 决斗触发 1 秒石化、石化凝视穿 BKB；⑤ 祸乱/美杜莎：魔爪按最大魔法每秒 5%，15/25 天赋叠加后 8.75 秒可抽干 1000 蓝，但 Cold Blooded 可 BKB 挡；⑥ 狙击/熊战士：Enrage 强驱散只清一次霰弹减速，手雷会自推，Take Aim 自减速 65%；⑦ 熊战士/美杜莎：Enrage 预开、50% 状态抗性把石化压到 1~1.2 秒；⑧ 沙王/米波：地震 20 段 5 只税前 8000，掘地只保一只，不能当团队免死；⑨ 撼地者/米波：BKB 不减少回音击计数，只把魔法伤害压到约三成，旧文「BKB 克隆不被命中」错误；⑩ 神谕/军团：虚妄延迟决斗伤害但不能解除决斗，命运敕令给军团只送 100% 魔抗。统计 n50/n155/n45/n16/n18/n98/n26/n4/n5/n9 均保留原样本与反向/小样本 caveat。",
+      "next": "766~782 档 10 条处理完，782 档 2→1；全库最短 766→782，剩余 165 条 <1000，下一轮从 782 字档（spectre→sniper）和 783 字档（alchemist→dragon-knight、gyrocopter→phantom-lancer、tinker→crystal-maiden）继续。"
     }
   ],
   "completed": [],
@@ -3958,8 +3969,15 @@
       "result": "10 条 749~766 字 counter/countered_by reason 改写为 1146~1297；matchups 仍 312 条/311 个唯一无序 pair；749/750/752/756/758/759/759/763/764/766 字档清零，全库最短 749→766；relation/basis 不变，未新增对位。",
       "corrections": "① 巨魔/凤凰：BKB 对烈火精灵/冲击约三成、超新星 6/8/10 点耐久与 25 级 +2、战斗专注 6.5 秒可单破 12 点（BAT 1.4、约 5.6 秒）；② 石鳞/杰奇洛：滚球 80% 额外魔抗乘算约 85%、冰封路径 50 点路径伤害约 7.5、盾冲屏障与 1.2 秒人形窗口；③ 昆卡/幻影长矛手：潮汐使者物理顺劈、X 后 1.3~1.4 秒洪流的回位时序、船 3.1 秒接不上 3 秒 X；④ 小小/米波：山崩 BKB 后约 540、投掷落点满级 710、树抓分裂与 20/25 天赋；⑤ 灰烬/末日：满级 1056 纯粹、20 级 CD、25 级 Mute 锁道具、灰烬 25 级双无影拳；⑥ 噬魂鬼/龙骑：Feast 3000 血每刀 97.5、Rage 约 85% 魔抗、古龙 4 级分裂/冰霜与 25 级龙血；⑦ 夜魔/谜团：虚空 BKB 后约三成、伤残恐惧 350 半径、黑暗飞升 CD 105/100/95、黑洞 160~180 秒与 Malefice 断跳；⑧ 钢背/雷泽：静电连接 bkb=Yes 最多抽 240、刺针/鼻液叠甲、风暴之眼物理与 25 级偷攻速；⑨ 海民/冰魂：雪球 BKB 后约三成、海象全额、冰片墙是地形、冰爆 25 级 16/17/18 斩杀线；⑩ 虚空/龙骑：时间锁定 bkb=Yes、时间漫游 2 秒回溯不解控、Chrono 625 半径与 155/145/135 对 100 秒。",
       "next": "749~766 字档 10→0，全库最短 749→766；剩余 175 条 <1000，下一轮从 766 字档（void-spirit←silencer）和 768 字档（queen-of-pain→dragon-knight）继续。"
+    },
+    {
+      "time": "2026-12-04 20:22",
+      "task": "质量审查：766~782 字档 10 条（第181轮）",
+      "result": "10 条 766~782 字 counter/countered_by reason 改写为 1001~1063；matchups 仍 312 条/311 个唯一无序 pair；766/768/770/775/776/777/777/781 字档清零，782 档 2→1，全库最短 766→782，<1000 由 175→165；relation/basis 不变，未新增对位。",
+      "corrections": "第一百八十一轮 quality-audit：按 reason 长度取 766~782 字档 10 条 counter/countered_by（void-spirit←silencer、queen-of-pain→dragon-knight、death-prophet→storm-spirit、legion-commander←medusa、bane→medusa、sniper→ursa、ursa→medusa、sand-king→meepo、earthshaker→meepo、oracle→legion-commander），只改 reason、保留 pair/relation/basis，改写为 1001~1063；766/768/770/775/776/777/777/781 字档清零，782 档 2→1，全库最短 766→782，最长仍 1459，<1000 由 175→165；312 条/311 个唯一无序 pair，relation/basis 不变，未新增对位。修正/补强：① 虚无/沉默：Resonant Pulse 物理盾不挡沉默魔法，Arcane Curse 在沉默期间暂停计时、Suffer 5% 增伤；② 女王/龙骑：超声冲击波穿减益免疫，BKB 仍吃满纯粹，龙血真龙 +50% 对纯粹无效，尖叫 25% 反射、Succubus 3%~17% 法术吸血；③ 死亡先知/风暴：沉默只封技能、不打断已起飞球状闪电，BKB 9/8/7 对沉默 11 秒；④ 军团/美杜莎：98% 魔法盾每蓝抵 2 伤、Cold Blooded 决斗触发 1 秒石化、石化凝视穿 BKB；⑤ 祸乱/美杜莎：魔爪按最大魔法每秒 5%，15/25 天赋叠加后 8.75 秒可抽干 1000 蓝，但 Cold Blooded 可 BKB 挡；⑥ 狙击/熊战士：Enrage 强驱散只清一次霰弹减速，手雷会自推，Take Aim 自减速 65%；⑦ 熊战士/美杜莎：Enrage 预开、50% 状态抗性把石化压到 1~1.2 秒；⑧ 沙王/米波：地震 20 段 5 只税前 8000，掘地只保一只，不能当团队免死；⑨ 撼地者/米波：BKB 不减少回音击计数，只把魔法伤害压到约三成，旧文「BKB 克隆不被命中」错误；⑩ 神谕/军团：虚妄延迟决斗伤害但不能解除决斗，命运敕令给军团只送 100% 魔抗。统计 n50/n155/n45/n16/n18/n98/n26/n4/n5/n9 均保留原样本与反向/小样本 caveat。",
+      "next": "766~782 档 10 条处理完，782 档 2→1；全库最短 766→782，剩余 165 条 <1000，下一轮从 782 字档（spectre→sniper）和 783 字档（alchemist→dragon-knight、gyrocopter→phantom-lancer、tinker→crystal-maiden）继续。"
     }
   ],
-  "next": "749~766 字档 10→0，全库最短 749→766；剩余 175 条 <1000，下一轮从 766 字档（void-spirit←silencer）和 768 字档（queen-of-pain→dragon-knight）继续。",
-  "updated_at": "2026-12-04 14:25"
+  "next": "766~782 档 10 条处理完，782 档 2→1；全库最短 766→782，剩余 165 条 <1000，下一轮从 782 字档（spectre→sniper）和 783 字档（alchemist→dragon-knight、gyrocopter→phantom-lancer、tinker→crystal-maiden）继续。",
+  "updated_at": "2026-12-04 20:22"
 }
