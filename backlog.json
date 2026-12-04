@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-05 06:23",
+    "updated_at": "2026-12-05 07:24",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 的对位组合扩展项；若没有扩展项，再做 quality-audit。每轮5~10条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第192轮组合扩展到372/400（余28）。下一轮继续每轮5~10条，优先覆盖度仍为3的18位英雄（lich、necrophos、omniknight、winter-wyvern、ringmaster、kez、void-spirit、morphling、hoodwink、keeper-of-the-light、dawnbreaker、mirana、undying、pangolier、rubick、enchantress、lone-druid、ogre-magi）；必须能用 ability_base/rules 回溯机制，pair 任一方向去重，reason 只写机制与执行边界，不堆字数。"
+    "next": "第193轮组合扩展到382/400（余18）。下一轮继续每轮5~10条，优先覆盖度仍为3的5位英雄（dawnbreaker、enchantress、mirana、rubick、undying）；必须能用 ability_base/rules 回溯机制，pair 任一方向去重，reason 只写机制与执行边界，不堆字数。"
   },
   "queue": [
     {
@@ -2207,11 +2207,11 @@
       "id": "matchup-expansion-322-to-400",
       "title": "对位组合扩展：322→400（第187轮起）",
       "file": "data/matchups.json",
-      "current": 372,
+      "current": 382,
       "target": 400,
       "status": "pending",
       "desc": "按用户反馈，主目标从 reason 字数审查改为扩展真实机制对位组合；每轮5~10条，优先覆盖度最低英雄，pair 任一方向去重，reason 只写可回溯机制与执行顺序，不堆字数。",
-      "note": "第192轮新增10条，当前372/400，余28；累计第187~192轮新增60条。"
+      "note": "第193轮新增10条，当前382/400，余18；累计第187~193轮新增70条。"
     }
   ],
   "completed": [],
@@ -4114,8 +4114,15 @@
       "result": "新增10条真实机制 synergy，matchups 362→372（372条/371个唯一无序pair）；relation synergy +10；未改已有对位与 reason。",
       "corrections": "新增 kunkka↔shadow-demon、kunkka↔windranger、kunkka↔vengeful-spirit、kunkka↔earth-spirit、kunkka↔visage、centaur-warrunner↔grimstroke、brewmaster↔elder-titan、clockwerk↔grimstroke、monkey-king↔dark-willow、marci↔kunkka；10 synergy。",
       "next": "第192轮组合扩展到372/400（余28）。下一轮优先剩余18位3条档英雄；必须能用 ability_base/rules 回溯机制，pair 任一方向去重，reason 只写机制与执行边界，不堆字数。"
+    },
+    {
+      "time": "2026-12-05 07:24",
+      "task": "对位组合扩展：新增10条（第193轮）",
+      "result": "新增10条真实机制 synergy，matchups 372→382（382条/381个唯一无序 pair）；relation synergy +10；未改已有对位与 reason。",
+      "corrections": "新增 lich↔magnus、necrophos↔enigma、omniknight↔legion-commander、winter-wyvern↔dark-seer、ringmaster↔pangolier、kez↔ogre-magi、void-spirit↔dark-seer、morphling↔keeper-of-the-light、hoodwink↔kunkka、lone-druid↔magnus；10 synergy。",
+      "next": "第193轮组合扩展到382/400（余18）。下一轮继续每轮5~10条，优先覆盖度仍为3的5位英雄（dawnbreaker、enchantress、mirana、rubick、undying）；必须能用 ability_base/rules 回溯机制，pair 任一方向去重，reason 只写机制与执行边界，不堆字数。"
     }
   ],
-  "next": "第192轮组合扩展到372/400（余28）。下一轮继续每轮5~10条，优先覆盖度仍为3的18位英雄（lich、necrophos、omniknight、winter-wyvern、ringmaster、kez、void-spirit、morphling、hoodwink、keeper-of-the-light、dawnbreaker、mirana、undying、pangolier、rubick、enchantress、lone-druid、ogre-magi）；必须能用 ability_base/rules 回溯机制，pair 任一方向去重，reason 只写机制与执行边界，不堆字数。",
-  "updated_at": "2026-12-05 06:23"
+  "next": "第193轮组合扩展到382/400（余18）。下一轮继续每轮5~10条，优先覆盖度仍为3的5位英雄（dawnbreaker、enchantress、mirana、rubick、undying）；必须能用 ability_base/rules 回溯机制，pair 任一方向去重，reason 只写机制与执行边界，不堆字数。",
+  "updated_at": "2026-12-05 07:24"
 }
