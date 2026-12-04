@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-04 09:32",
+    "updated_at": "2026-12-04 10:25",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。",
-    "next": "649 字档已清零；全库最短 650，剩 19 条。下一轮按最短优先继续 650 字档，先处理 10 条。"
+    "next": "650 字档 19→9，全库最短仍 650；下一轮收尾剩余 9 条 650 字档，完成后全库最短抬到 1000+。"
   },
   "queue": [
     {
@@ -2088,6 +2088,16 @@
       "status": "done",
       "desc": "收尾 4 条 649 字档并扩写 6 条 650 字档；只改 reason，保留 pair/relation/basis；649 字档降到 0，650 字档剩 19 条。",
       "note": "第175轮 quality-audit：10 条 reason 改写为 1007~1350（anti-mage->medusa 1261、slark->wraith-king 1136、disruptor->ember-spirit 1033、doom->invoker 1151、ursa->viper 1205、silencer->tinker 1262、warlock->meepo 1249、undying->meepo 1054、weaver->tiny 1007、viper->huskar 1350）；312 条/311 个唯一无序 pair，relation/basis 不变，未新增对位；649 字档 4→0，650 字档 25→19。"
+    },
+    {
+      "id": "quality-audit-counter-650-r176",
+      "title": "质量审查：650 字档第一批（第176轮）",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "按 reason 长度取 10 条 650 字 counter/countered_by，只改 reason，保留 pair/relation/basis；补足技能数值、BKB/驱散/施法顺序，650 字档 19→9。",
+      "note": "第176轮 quality-audit：10 条 reason 改写为 1008~1085（ancient-apparition->oracle 1016、beastmaster->broodmother 1085、bounty-hunter->templar-assassin 1069、crystal-maiden->slardar 1017、dark-willow->phantom-assassin 1008、dawnbreaker<-faceless-void 1014、drow-ranger->batrider 1012、elder-titan->dragon-knight 1009、keeper-of-the-light->sniper 1046、necrophos->axe 1039）；312 条/311 个唯一无序 pair，relation/basis 不变，未新增对位；650 字档 19→9。修正/补强：① 冰爆二段/霜寒 10~12 秒禁疗/碎裂 12~14%、虚妄强驱散清不掉霜寒、命运敕令只挡魔法不挡碎死/寒足眩晕；② 野性之斧每把单次/最多 2 层、小蜘蛛 325 血两把满级斧 330 清、原始咆哮 300 宽/60% 减速、Rugged 16 点格挡；③ 追踪 25 秒真视不破隐、折光不挡标记、TA Meld 隐身被真视照出、灵能之刃纯粹溅射；④ 冰封定身绕减速抗性、斯拉达冲刺前 2.5 秒 100% 抗减速但不定身、BKB 分层约三成伤害、腐蚀之雾/深海重击穿 BKB；⑤ 迷宫 8 根/0.3 秒成型/根禁位移不禁普攻、PA 闪避不解除定身、王冠 4 秒延迟可 BKB；⑥ 时间结界 500/穿 BKB 打断天光、时间膨胀拖长 CD、时间锁定 0.5 秒打断、破晓大招 CD 短于结界；⑦ 狂风 250 宽/不穿 BKB、火焰飞行不取消、枷锁穿 BKB 只被传送/闪烁断、卓尔多重引导可被打断；⑧ 自然秩序只削基础 25% 魔抗/不碰龙血额外甲、地裂半魔法、回音睡眠被打醒阈值、古龙形态 60 秒 CD100；⑨ 光法致盲 45%/4 秒、Take Aim 1010、震荡手雷无缴械纠正、Spirit Form 治疗 60%；⑩ 斧王吼穿 BKB/螺旋 0.3 秒内 CD、Ghost Shroud 只挡攻击、Heartstopper 穿 BKB 按基础约 75%、淘汰处决穿 Ghost Shroud。"
     }
   ],
   "completed": [],
@@ -3871,7 +3881,14 @@
       "result": "10 条 649/650 字 counter/countered_by reason 改写为 1007~1350；matchups 仍 312 条/311 个唯一无序 pair；649 字档 4→0、650 字档 25→19；relation/basis 不变，未新增对位。",
       "corrections": "① 术士 Fatal Bonds 共享伤害按原始类型/减伤前结算、5 只米波 AoE 总伤约 9.8 倍、Dig 4 秒拖不过 18 秒；② 尸王墓碑 5/6/7/8 点被 5 只米波一轮打空、噬魂可治墓碑、腐朽叠 20 力量；③ 小小山崩 1.5 秒连续眩晕、7.42 投掷不再翻倍、BKB 分层；④ 蝮蛇大招穿 BKB 忽略额外 60% 魔抗、Life Break 60% 魔抗、Enrage 状态抗性；⑤ 美杜莎魔法盾护甲前吸收、法力损毁/分裂箭/寒血；⑥ 斯拉克能量转移穿 BKB、突袭不穿、契约预开、复活骨卫；⑦ 干扰者静电场 20 段、雷霆 100% 减速 1.75 秒、火焰壁垒按段扣；⑧ 卡尔 Ghost Walk 无法驱散、A杖末日 Break/350 半径；⑨ 熊战士怒意狂击 12/20/28/36、Maul 1.75%、Enrage 强驱散；⑩ 全球沉默打断引导但不清理已放技能、奥术诅咒暂停、Warp Flare 推离。",
       "next": "649 字档已清零；全库最短 650，剩 19 条。下一轮按最短优先继续 650 字档，先处理 10 条。"
+    },
+    {
+      "time": "2026-12-04 10:25",
+      "task": "质量审查：650 字档第一批（第176轮）",
+      "result": "10 条 650 字 counter/countered_by reason 改写为 1008~1085；matchups 仍 312 条/311 个唯一无序 pair；650 字档 19→9；relation/basis 不变，未新增对位。",
+      "corrections": "① 冰爆二段/霜寒 10~12 秒禁疗/碎裂 12~14%、虚妄强驱散清不掉霜寒、命运敕令只挡魔法不挡碎死/寒足眩晕；② 野性之斧每把单次/最多 2 层、小蜘蛛 325 血两把满级斧 330 清、原始咆哮 300 宽/60% 减速、Rugged 16 点格挡；③ 追踪 25 秒真视不破隐、折光不挡标记、TA Meld 隐身被真视照出、灵能之刃纯粹溅射；④ 冰封定身绕减速抗性、斯拉达冲刺前 2.5 秒 100% 抗减速但不定身、BKB 分层约三成伤害、腐蚀之雾/深海重击穿 BKB；⑤ 迷宫 8 根/0.3 秒成型/根禁位移不禁普攻、PA 闪避不解除定身、王冠 4 秒延迟可 BKB；⑥ 时间结界 500/穿 BKB 打断天光、时间膨胀拖长 CD、时间锁定 0.5 秒打断、破晓大招 CD 短于结界；⑦ 狂风 250 宽/不穿 BKB、火焰飞行不取消、枷锁穿 BKB 只被传送/闪烁断、卓尔多重引导可被打断；⑧ 自然秩序只削基础 25% 魔抗/不碰龙血额外甲、地裂半魔法、回音睡眠被打醒阈值、古龙形态 60 秒 CD100；⑨ 光法致盲 45%/4 秒、Take Aim 1010、震荡手雷无缴械纠正、Spirit Form 治疗 60%；⑩ 斧王吼穿 BKB/螺旋 0.3 秒内 CD、Ghost Shroud 只挡攻击、Heartstopper 穿 BKB 按基础约 75%、淘汰处决穿 Ghost Shroud。",
+      "next": "650 字档 19→9，全库最短仍 650；下一轮收尾剩余 9 条 650 字档，完成后全库最短抬到 1000+。"
     }
   ],
-  "next": "649 字档已清零；全库最短 650，剩 19 条。下一轮按最短优先继续 650 字档，先处理 10 条。"
+  "next": "650 字档 19→9，全库最短仍 650；下一轮收尾剩余 9 条 650 字档，完成后全库最短抬到 1000+。"
 }
