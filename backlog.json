@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-04 23:21",
+    "updated_at": "2026-12-05 00:20",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。",
-    "next": "790/791 字档清零，全库最短 790→792，剩余 135 条 <1000；下一轮从 792 字档（templar-assassin→invoker、oracle←bounty-hunter、disruptor←spirit-breaker、lone-druid←batrider、lycan→crystal-maiden）和 793 字档（nyx-assassin←bounty-hunter、silencer→enigma、doom→huskar、shadow-shaman→natures-prophet）继续。"
+    "next": "792/793 字档清零，全库最短 792→794，剩余 126 条 <1000；下一轮从 794 字档（silencer←slark、omniknight←ancient-apparition、muerta→phantom-assassin、alchemist←ancient-apparition、arc-warden←natures-prophet、chaos-knight←underlord、juggernaut→phoenix、pangolier→lion）和 795 字档（anti-mage←axe、axe←viper、huskar←ancient-apparition、phantom-lancer←lina 等）继续。"
   },
   "queue": [
     {
@@ -2182,6 +2182,16 @@
       "status": "done",
       "desc": "按 reason 长度取 790~792 字档 10 条 counter/countered_by，只改 reason，保留 pair/relation/basis；补足天赋层、BKB/驱散边界与执行顺序。",
       "note": "第一百八十四轮 quality-audit：按 reason 长度取 790~792 字档 10 条 counter/countered_by（templar-assassin←zeus、bounty-hunter→riki、keeper-of-the-light→phantom-assassin、legion-commander→tinker、leshrac→naga-siren、lion→tinker、luna←nyx-assassin、zeus→weaver、axe→phantom-lancer、clockwerk→sniper），只改 reason、保留 pair/relation/basis，改写为 1155~1242；790/791 字档清零，全库最短 790→792，<1000 由 145→135；312 条/311 个唯一无序 pair，relation/basis 不变，未新增对位。补强：① 折光按段结算/弧形闪电多跳磨层；② 追踪 25 秒真视不可被烟雾移除；③ 致盲+闪避乘算命中 7.5%/5.25%；④ 决斗锁道具、强攻解激光致盲；⑤ 脉冲 ×350% 幻象承伤、三只 1890/秒；⑥ 满级一套 560 蓝/抽蓝 600~825；⑦ Vendetta 4 秒破坏、BKB 不挡；⑧ 静电场按当前生命、时间倒流回满反放大；⑨ 螺旋 0.3 秒内部 CD；⑩ 电池组 13 秒/0.45 秒。统计样本 n84/n3/n27/n11/n22/n62/n61/n22/n35/n38 保留。"
+    },
+    {
+      "id": "quality-audit-counter-792-793-r185",
+      "title": "质量审查：792~793 字档 9 条（第185轮）",
+      "file": "data/matchups.json",
+      "current": 9,
+      "target": 9,
+      "status": "done",
+      "desc": "按 reason 长度取 792/793 字档 9 条 counter/countered_by，只改 reason，保留 pair/relation/basis；补足天赋层、BKB/驱散边界与执行顺序。",
+      "note": "第一百八十五轮 quality-audit：792/793 字档 9 条 reason 改写为 1070~1155；792/793 字档清零、全库最短 792→794、<1000 由 135→126；312 条/311 个唯一无序 pair，relation/basis 不变，未新增对位。"
     }
   ],
   "completed": [],
@@ -4028,6 +4038,13 @@
       "result": "10 条 790~792 字档 counter/countered_by reason 改写为 1155~1242；matchups 仍 312 条/311 个唯一无序 pair；790/791 字档清零、全库最短 790→792，最长仍 1604，<1000 由 145→135；relation/basis 不变，未新增对位。",
       "corrections": "第一百八十四轮 quality-audit：按 reason 长度取 790~792 字档 10 条 counter/countered_by（templar-assassin←zeus、bounty-hunter→riki、keeper-of-the-light→phantom-assassin、legion-commander→tinker、leshrac→naga-siren、lion→tinker、luna←nyx-assassin、zeus→weaver、axe→phantom-lancer、clockwerk→sniper），只改 reason、保留 pair/relation/basis，改写为 1155~1242；790/791 字档清零，全库最短 790→792，<1000 由 145→135；312 条/311 个唯一无序 pair，relation/basis 不变，未新增对位。补强：① 折光按段结算/弧形闪电多跳磨层；② 追踪 25 秒真视不可被烟雾移除；③ 致盲+闪避乘算命中 7.5%/5.25%；④ 决斗锁道具、强攻解激光致盲；⑤ 脉冲 ×350% 幻象承伤、三只 1890/秒；⑥ 满级一套 560 蓝/抽蓝 600~825；⑦ Vendetta 4 秒破坏、BKB 不挡；⑧ 静电场按当前生命、时间倒流回满反放大；⑨ 螺旋 0.3 秒内部 CD；⑩ 电池组 13 秒/0.45 秒。统计样本 n84/n3/n27/n11/n22/n62/n61/n22/n35/n38 保留。",
       "next": "790/791 字档清零，全库最短 790→792，剩余 135 条 <1000；下一轮从 792 字档（templar-assassin→invoker、oracle←bounty-hunter、disruptor←spirit-breaker、lone-druid←batrider、lycan→crystal-maiden）和 793 字档（nyx-assassin←bounty-hunter、silencer→enigma、doom→huskar、shadow-shaman→natures-prophet）继续。"
+    },
+    {
+      "time": "2026-12-05 00:20",
+      "task": "质量审查：792~793 字档 9 条（第185轮）",
+      "result": "9 条 792/793 字档 counter/countered_by reason 改写为 1070~1155；matchups 仍 312 条/311 个唯一无序 pair；792/793 字档清零、全库最短 792→794，<1000 由 135→126；relation/basis 不变，未新增对位。",
+      "corrections": "第一百八十五轮 quality-audit：792/793 字档 9 条 reason 改写为 1070~1155；792/793 字档清零、全库最短 792→794、<1000 由 135→126；312 条/311 个唯一无序 pair，relation/basis 不变，未新增对位。",
+      "next": "792/793 字档清零，全库最短 792→794，剩余 126 条 <1000；下一轮从 794 字档（silencer←slark、omniknight←ancient-apparition、muerta→phantom-assassin、alchemist←ancient-apparition、arc-warden←natures-prophet、chaos-knight←underlord、juggernaut→phoenix、pangolier→lion）和 795 字档（anti-mage←axe、axe←viper、huskar←ancient-apparition、phantom-lancer←lina 等）继续。"
     }
   ],
   "next": "790/791 字档清零，全库最短 790→792，剩余 135 条 <1000；下一轮从 792 字档（templar-assassin→invoker、oracle←bounty-hunter、disruptor←spirit-breaker、lone-druid←batrider、lycan→crystal-maiden）和 793 字档（nyx-assassin←bounty-hunter、silencer→enigma、doom→huskar、shadow-shaman→natures-prophet）继续。",
