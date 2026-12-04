@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-04 22:27",
+    "updated_at": "2026-12-04 23:21",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。",
-    "next": "788~790 字档 10 条处理完，全库最短 788→790，790 档 6→1，剩余 145 条 <1000；下一轮从 790 字档（templar-assassin←zeus）和 791 字档（bounty-hunter→riki、keeper-of-the-light→phantom-assassin、legion-commander→tinker、leshrac→naga-siren、lion→tinker、luna←nyx-assassin、zeus→weaver）继续。"
+    "next": "790/791 字档清零，全库最短 790→792，剩余 135 条 <1000；下一轮从 792 字档（templar-assassin→invoker、oracle←bounty-hunter、disruptor←spirit-breaker、lone-druid←batrider、lycan→crystal-maiden）和 793 字档（nyx-assassin←bounty-hunter、silencer→enigma、doom→huskar、shadow-shaman→natures-prophet）继续。"
   },
   "queue": [
     {
@@ -2172,6 +2172,16 @@
       "status": "done",
       "desc": "按 reason 长度取 788~790 字档 10 条 counter/countered_by，只改 reason，保留 pair/relation/basis；补足天赋层、BKB/驱散边界与执行顺序。",
       "note": "第一百八十三轮 quality-audit：按 reason 长度取 788~790 字档 10 条 counter/countered_by（sven←outworld-destroyer、chaos-knight←luna、clinkz→skywrath-mage、mars→drow-ranger、weaver←bounty-hunter、broodmother←leshrac、death-prophet→invoker、jakiro→broodmother、lion←phantom-assassin、morphling←doom），只改 reason、保留 pair/relation/basis，改写为 1346~1604；788/789 字档清零，790 档 6→1，全库最短 788→790，最长 1459→1604，<1000 由 155→145；312 条/311 个唯一无序 pair，relation/basis 不变，未新增对位。补强/修正：① 斯温/OD：神之力量 100/125/150 蓝、110/105/100 秒 CD，20 级锤 -25% CD/蓝、25 级 +50% 增伤；② CK/露娜：混沌之箭 90/120/150/180~155/240/325/410，25 级 -125% 幻象承伤，Ahead, Armageddon 越地形冲锋；③ 克林克兹/天怒：骷髅弓手只吃小兵/幻象 25% 伤害，燃烧弹幕只被沉默/眩晕/妖术断，震荡光弹/神秘之耀不能单独断引导；④ 马尔斯/卓尔：15 级 +75 射程叠冰川 900，10+25 多重 5 波×5 箭=25 箭，竞技场 550 外可输出；⑤ 编织者/赏金：手里剑 100% 减速 0.35 秒、时间倒流回蓝但不重置 CD、命线 890 断线；⑥ 育母/拉席克：恶魔敕令每次只打 1 目标、25 级额外命中 1 个，脉冲 25 级触发闪电；⑦ 死亡先知/卡尔：Ghost Walk 低 Wex 自减速 20%、BKB 解沉默但 Invoke CD 不转好；⑧ 双头龙/育母：15 级 575 射程、20 级 +0.4 冰封眩晕、25 级 +3.5% 最大生命；⑨ 莱恩/PA：幻影突袭 0.1 秒 CD 但蓝耗 35/40/45/50、抽蓝引导 5 秒 100/200/300/600；⑩ 变体/末日：Doom 满级 66×16=1056 纯粹、Infernal Blade 4.25% 最大生命、25 级 Mute 锁 BKB/撒旦。统计样本 n36/n75/n96/n53/n17/n18/n41/n36/n49/n28 保留。"
+    },
+    {
+      "id": "quality-audit-counter-790-792-r184",
+      "title": "质量审查：790~792 字档 10 条（第184轮）",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "按 reason 长度取 790~792 字档 10 条 counter/countered_by，只改 reason，保留 pair/relation/basis；补足天赋层、BKB/驱散边界与执行顺序。",
+      "note": "第一百八十四轮 quality-audit：按 reason 长度取 790~792 字档 10 条 counter/countered_by（templar-assassin←zeus、bounty-hunter→riki、keeper-of-the-light→phantom-assassin、legion-commander→tinker、leshrac→naga-siren、lion→tinker、luna←nyx-assassin、zeus→weaver、axe→phantom-lancer、clockwerk→sniper），只改 reason、保留 pair/relation/basis，改写为 1155~1242；790/791 字档清零，全库最短 790→792，<1000 由 145→135；312 条/311 个唯一无序 pair，relation/basis 不变，未新增对位。补强：① 折光按段结算/弧形闪电多跳磨层；② 追踪 25 秒真视不可被烟雾移除；③ 致盲+闪避乘算命中 7.5%/5.25%；④ 决斗锁道具、强攻解激光致盲；⑤ 脉冲 ×350% 幻象承伤、三只 1890/秒；⑥ 满级一套 560 蓝/抽蓝 600~825；⑦ Vendetta 4 秒破坏、BKB 不挡；⑧ 静电场按当前生命、时间倒流回满反放大；⑨ 螺旋 0.3 秒内部 CD；⑩ 电池组 13 秒/0.45 秒。统计样本 n84/n3/n27/n11/n22/n62/n61/n22/n35/n38 保留。"
     }
   ],
   "completed": [],
@@ -4011,8 +4021,15 @@
       "result": "10 条 788~790 字档 counter/countered_by reason 改写为 1346~1604；matchups 仍 312 条/311 个唯一无序 pair；788/789 字档清零、790 档 6→1，全库最短 788→790，最长 1459→1604，<1000 由 155→145；relation/basis 不变，未新增对位。",
       "corrections": "第一百八十三轮 quality-audit：按 reason 长度取 788~790 字档 10 条 counter/countered_by（sven←outworld-destroyer、chaos-knight←luna、clinkz→skywrath-mage、mars→drow-ranger、weaver←bounty-hunter、broodmother←leshrac、death-prophet→invoker、jakiro→broodmother、lion←phantom-assassin、morphling←doom），只改 reason、保留 pair/relation/basis，改写为 1346~1604；788/789 字档清零，790 档 6→1，全库最短 788→790，最长 1459→1604，<1000 由 155→145；312 条/311 个唯一无序 pair，relation/basis 不变，未新增对位。补强/修正：① 斯温/OD：神之力量 100/125/150 蓝、110/105/100 秒 CD，20 级锤 -25% CD/蓝、25 级 +50% 增伤；② CK/露娜：混沌之箭 90/120/150/180~155/240/325/410，25 级 -125% 幻象承伤，Ahead, Armageddon 越地形冲锋；③ 克林克兹/天怒：骷髅弓手只吃小兵/幻象 25% 伤害，燃烧弹幕只被沉默/眩晕/妖术断，震荡光弹/神秘之耀不能单独断引导；④ 马尔斯/卓尔：15 级 +75 射程叠冰川 900，10+25 多重 5 波×5 箭=25 箭，竞技场 550 外可输出；⑤ 编织者/赏金：手里剑 100% 减速 0.35 秒、时间倒流回蓝但不重置 CD、命线 890 断线；⑥ 育母/拉席克：恶魔敕令每次只打 1 目标、25 级额外命中 1 个，脉冲 25 级触发闪电；⑦ 死亡先知/卡尔：Ghost Walk 低 Wex 自减速 20%、BKB 解沉默但 Invoke CD 不转好；⑧ 双头龙/育母：15 级 575 射程、20 级 +0.4 冰封眩晕、25 级 +3.5% 最大生命；⑨ 莱恩/PA：幻影突袭 0.1 秒 CD 但蓝耗 35/40/45/50、抽蓝引导 5 秒 100/200/300/600；⑩ 变体/末日：Doom 满级 66×16=1056 纯粹、Infernal Blade 4.25% 最大生命、25 级 Mute 锁 BKB/撒旦。统计样本 n36/n75/n96/n53/n17/n18/n41/n36/n49/n28 保留。",
       "next": "788~790 字档 10 条处理完，全库最短 788→790，790 档 6→1，剩余 145 条 <1000；下一轮从 790 字档（templar-assassin←zeus）和 791 字档（bounty-hunter→riki、keeper-of-the-light→phantom-assassin、legion-commander→tinker、leshrac→naga-siren、lion→tinker、luna←nyx-assassin、zeus→weaver）继续。"
+    },
+    {
+      "time": "2026-12-04 23:21",
+      "task": "质量审查：790~792 字档 10 条（第184轮）",
+      "result": "10 条 790~792 字档 counter/countered_by reason 改写为 1155~1242；matchups 仍 312 条/311 个唯一无序 pair；790/791 字档清零、全库最短 790→792，最长仍 1604，<1000 由 145→135；relation/basis 不变，未新增对位。",
+      "corrections": "第一百八十四轮 quality-audit：按 reason 长度取 790~792 字档 10 条 counter/countered_by（templar-assassin←zeus、bounty-hunter→riki、keeper-of-the-light→phantom-assassin、legion-commander→tinker、leshrac→naga-siren、lion→tinker、luna←nyx-assassin、zeus→weaver、axe→phantom-lancer、clockwerk→sniper），只改 reason、保留 pair/relation/basis，改写为 1155~1242；790/791 字档清零，全库最短 790→792，<1000 由 145→135；312 条/311 个唯一无序 pair，relation/basis 不变，未新增对位。补强：① 折光按段结算/弧形闪电多跳磨层；② 追踪 25 秒真视不可被烟雾移除；③ 致盲+闪避乘算命中 7.5%/5.25%；④ 决斗锁道具、强攻解激光致盲；⑤ 脉冲 ×350% 幻象承伤、三只 1890/秒；⑥ 满级一套 560 蓝/抽蓝 600~825；⑦ Vendetta 4 秒破坏、BKB 不挡；⑧ 静电场按当前生命、时间倒流回满反放大；⑨ 螺旋 0.3 秒内部 CD；⑩ 电池组 13 秒/0.45 秒。统计样本 n84/n3/n27/n11/n22/n62/n61/n22/n35/n38 保留。",
+      "next": "790/791 字档清零，全库最短 790→792，剩余 135 条 <1000；下一轮从 792 字档（templar-assassin→invoker、oracle←bounty-hunter、disruptor←spirit-breaker、lone-druid←batrider、lycan→crystal-maiden）和 793 字档（nyx-assassin←bounty-hunter、silencer→enigma、doom→huskar、shadow-shaman→natures-prophet）继续。"
     }
   ],
-  "next": "788~790 字档 10 条处理完，全库最短 788→790，790 档 6→1，剩余 145 条 <1000；下一轮从 790 字档（templar-assassin←zeus）和 791 字档（bounty-hunter→riki、keeper-of-the-light→phantom-assassin、legion-commander→tinker、leshrac→naga-siren、lion→tinker、luna←nyx-assassin、zeus→weaver）继续。",
-  "updated_at": "2026-12-04 22:27"
+  "next": "790/791 字档清零，全库最短 790→792，剩余 135 条 <1000；下一轮从 792 字档（templar-assassin→invoker、oracle←bounty-hunter、disruptor←spirit-breaker、lone-druid←batrider、lycan→crystal-maiden）和 793 字档（nyx-assassin←bounty-hunter、silencer→enigma、doom→huskar、shadow-shaman→natures-prophet）继续。",
+  "updated_at": "2026-12-04 23:21"
 }
