@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-05 02:09",
+    "updated_at": "2026-12-05 02:22",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 的对位组合扩展项；若没有扩展项，再做 quality-audit。每轮5~10条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第187轮起按用户反馈调整方向：不再以 reason 字数为主目标，转为扩展对位组合，目标 322→400（余78）。优先补覆盖度最低的英雄（arc-warden、brewmaster、morphling、primal-beast、snapfire、vengeful-spirit、void-spirit、bane、chen、dark-seer、dark-willow、dawnbreaker 等），每轮5~10条，必须能用 ability_base/rules 回溯机制，pair 任一方向去重。"
+    "next": "第188轮组合扩展到332/400（余68）。下一轮继续每轮5~10条，优先覆盖度仍为2的英雄（arc-warden、brewmaster、morphling、snapfire、vengeful-spirit、void-spirit、dark-willow、dawnbreaker、enchantress、grimstroke、hoodwink、kez、kunkka、largo、lone-druid、marci、mars、mirana、monkey-king、muerta、ogre-magi、rubick、techies、winter-wyvern 等）；必须能用 ability_base/rules 回溯机制，pair 任一方向去重，reason 只写机制与执行边界，不堆字数。"
   },
   "queue": [
     {
@@ -2207,11 +2207,11 @@
       "id": "matchup-expansion-322-to-400",
       "title": "对位组合扩展：322→400（第187轮起）",
       "file": "data/matchups.json",
-      "current": 322,
+      "current": 332,
       "target": 400,
       "status": "pending",
       "desc": "按用户反馈，主目标从 reason 字数审查改为扩展真实机制对位组合；每轮5~10条，优先覆盖度最低英雄，pair 任一方向去重，reason 只写可回溯机制与执行顺序，不堆字数。",
-      "note": "第187轮已新增10条，当前322/400，余78；新增 basis：physical/resource/mobility/aoe/control/sustain/vision。"
+      "note": "第188轮已新增10条，当前332/400，余68；累计第187~188轮新增20条。"
     }
   ],
   "completed": [],
@@ -4079,8 +4079,15 @@
       "result": "新增10条真实机制对位，matchups 312→322（322条/321个唯一无序pair）；relation counter 153→158、countered_by 92→93、synergy 67→71；未改任何已有对位，未扩写旧 reason。",
       "corrections": "按用户反馈：停止以 reason 字数作为主目标，转为扩组合；新增 brewmaster→ursa、morphling←lion、primal-beast→crystal-maiden、snapfire↔faceless-void、vengeful-spirit↔magnus、void-spirit→tinker、bane→juggernaut、chen↔beastmaster、dark-seer↔faceless-void、spectre→arc-warden。",
       "next": "第187轮起按用户反馈调整方向：不再以 reason 字数为主目标，转为扩展对位组合，目标 322→400（余78）。优先补覆盖度最低的英雄（arc-warden、brewmaster、morphling、primal-beast、snapfire、vengeful-spirit、void-spirit、bane、chen、dark-seer、dark-willow、dawnbreaker 等），每轮5~10条，必须能用 ability_base/rules 回溯机制，pair 任一方向去重。"
+    },
+    {
+      "time": "2026-12-05 02:22",
+      "task": "对位组合扩展：新增10条（第188轮）",
+      "result": "新增10条真实机制对位，matchups 322→332（332条/331个唯一无序pair）；relation counter 158→164、countered_by 93、synergy 71→75；未改已有对位与 reason。",
+      "corrections": "新增 winter-wyvern→sven、marci→crystal-maiden、mars→phantom-lancer、grimstroke↔bane、vengeful-spirit↔faceless-void、primal-beast→sniper、dawnbreaker↔axe、snapfire→meepo、dark-willow↔kunkka、hoodwink→drow-ranger；6 counter + 4 synergy。",
+      "next": "第188轮组合扩展到332/400（余68）。下一轮继续每轮5~10条，优先覆盖度仍为2的英雄（arc-warden、brewmaster、morphling、snapfire、vengeful-spirit、void-spirit、dark-willow、dawnbreaker、enchantress、grimstroke、hoodwink、kez、kunkka、largo、lone-druid、marci、mars、mirana、monkey-king、muerta、ogre-magi、rubick、techies、winter-wyvern 等）；必须能用 ability_base/rules 回溯机制，pair 任一方向去重，reason 只写机制与执行边界，不堆字数。"
     }
   ],
-  "next": "第187轮起按用户反馈调整方向：不再以 reason 字数为主目标，转为扩展对位组合，目标 322→400（余78）。优先补覆盖度最低的英雄（arc-warden、brewmaster、morphling、primal-beast、snapfire、vengeful-spirit、void-spirit、bane、chen、dark-seer、dark-willow、dawnbreaker 等），每轮5~10条，必须能用 ability_base/rules 回溯机制，pair 任一方向去重。",
-  "updated_at": "2026-12-05 02:09"
+  "next": "第188轮组合扩展到332/400（余68）。下一轮继续每轮5~10条，优先覆盖度仍为2的英雄（arc-warden、brewmaster、morphling、snapfire、vengeful-spirit、void-spirit、dark-willow、dawnbreaker、enchantress、grimstroke、hoodwink、kez、kunkka、largo、lone-druid、marci、mars、mirana、monkey-king、muerta、ogre-magi、rubick、techies、winter-wyvern 等）；必须能用 ability_base/rules 回溯机制，pair 任一方向去重，reason 只写机制与执行边界，不堆字数。",
+  "updated_at": "2026-12-05 02:22"
 }
