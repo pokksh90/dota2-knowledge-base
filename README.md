@@ -36,7 +36,7 @@
 │   ├── inference.json        # ② 定理层：97 条可回溯推导
 │   ├── heroes.json           # ③ 英雄与定位（含 aliases 绰号）
 │   ├── items.json            # ③ 装备与出装（含 counter_targets 装备→英雄克制）
-│   ├── matchups.json         # ③ 克制与搭配（362 条）
+│   ├── matchups.json         # ③ 克制与搭配（372 条）
 │   ├── matchup_stats.json    # ③ 对位公开统计（校验克制结论的弱证据，patch pending）
 │   ├── patch_stats.json      # ③ 当前版本公开胜率/强度分档（127 英雄）
 │   ├── tactics.json          # ③ 战术与节奏
@@ -60,7 +60,7 @@
 | `inference.json` | 由公理推导的洞察（前提→推导→结论→应用） | 「为什么该这样打」的推理链 |
 | `heroes.json` | 英雄定位 1-5、主/副定位、玩法要点 | 选人、阵容分析 |
 | `items.json` | 装备分类、用途、分位置核心出装与情境选择；含 `counter_targets` 装备→英雄克制 | 出装建议、针对性出装 |
-| `matchups.json` | 362 条英雄 counter / synergy，每条带机制依据 `basis` | 对位与 BP 分析 |
+| `matchups.json` | 372 条英雄 counter / synergy，每条带机制依据 `basis` | 对位与 BP 分析 |
 | `matchup_stats.json` | 127 英雄对各对手的公开样本量/胜率/相对自身基线 delta；`patch=pending`，仅作弱证据 | 校验机制克制结论 |
 | `patch_stats.json` | 当前版本公开对局胜率/选取率与 S/A/B/C/D 分档；标注样本、窗口与补丁纯度 | 「这版本强不强 / 胜率多少」的统计参考 |
 | `tactics.json` | 分线职责、关键时间点、地图目标、团战决策、辅助视野宏观清单 | 战术节奏建议 |
@@ -194,4 +194,4 @@ GitHub Pages：仓库 Settings → Pages → Source 选 `Deploy from a branch`�
 
 ## 版本与状态
 
-当前版本 **`0.8.19`**（见 `index.json` 的 `meta`）。机制层按 **7.42**；统计层 `patch_stats.json` 为最近 7 天滚动窗口，覆盖 **7.42 / 7.42a 混合样本**（`patch_purity=mixed`），因此只能回答公开对局胜率与分档，不能当作纯 7.42a 排名。结构完整，基础数值已按公开常量库重建；逐项机制数值待 7.42a 改动回填，对位统计 `matchup_stats.json` 的补丁标记仍为 `pending`。完善进度见 `backlog.json`。
+当前版本 **`0.8.20`**（见 `index.json` 的 `meta`）。机制层按 **7.42**；统计层 `patch_stats.json` 为最近 7 天滚动窗口，覆盖 **7.42 / 7.42a 混合样本**（`patch_purity=mixed`），因此只能回答公开对局胜率与分档，不能当作纯 7.42a 排名。结构完整，基础数值已按公开常量库重建；逐项机制数值待 7.42a 改动回填，对位统计 `matchup_stats.json` 的补丁标记仍为 `pending`。完善进度见 `backlog.json`。
