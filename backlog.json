@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-04 08:23",
+    "updated_at": "2026-12-04 09:32",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。",
-    "next": "继续 quality-audit 649 字档剩余 4 条，优先 warlock→meepo、undying←meepo、weaver←tiny、viper→huskar；下一轮收尾后按最短优先继续。"
+    "next": "649 字档已清零；全库最短 650，剩 19 条。下一轮按最短优先继续 650 字档，先处理 10 条。"
   },
   "queue": [
     {
@@ -2078,6 +2078,16 @@
       "desc": "按 reason 长度取 649 字档 10 条 counter/countered_by，只改 reason，保留 pair/relation/basis；补足技能数值、BKB/驱散/天赋窗口与实战操作，649 字档由 14 降至 4。",
       "note": "第174轮 quality-audit：649 字档 10 条 counter/countered_by reason 改写为 939~1298（ancient-apparition→treant-protector 1063、beastmaster←batrider 966、earth-spirit→rubick 1092、elder-titan→terrorblade 1220、hoodwink←treant-protector 1177、kez→crystal-maiden 1298、natures-prophet←broodmother 1180、pugna→skywrath-mage 1116、techies→bounty-hunter 939、treant-protector→riki 1056）；312 条/311 个唯一无序 pair，relation/basis 不变，未新增对位；649 字档 14→4。修正/补强：① 冰魂活体护甲按段拆、寒霜禁疗/骨寒；② 蝙蝠黏油 10 层、枷锁物品/传送边界、战鹰定身；③ 地灵磁化共享沉默、偷取残岩边界；④ ET 自然秩序白字甲、裂地半魔法、Sunder 25 级 10 秒；⑤ 森海 Acorn 物理与 BKB 边界；⑥ 凯沉默窗口/姿态切换/冰女克隆；⑦ 育母孵化先知树人、蛛网自增益；⑧ 帕格纳守卫反伤与拆守卫；⑨ 工兵地雷不吃真视、统计反向；⑩ 树精力丸 Blink Strike 穿 BKB、Tricks、树精之眼非真视。统计 caveat 原样保留。",
       "next": "继续 quality-audit 649 字档剩余 4 条，优先 warlock→meepo、undying←meepo、weaver←tiny、viper→huskar；下一轮收尾后按最短优先继续。"
+    },
+    {
+      "id": "quality-audit-counter-649-clear-r175",
+      "title": "质量审查：649 字档清零（第175轮）",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "收尾 4 条 649 字档并扩写 6 条 650 字档；只改 reason，保留 pair/relation/basis；649 字档降到 0，650 字档剩 19 条。",
+      "note": "第175轮 quality-audit：10 条 reason 改写为 1007~1350（anti-mage->medusa 1261、slark->wraith-king 1136、disruptor->ember-spirit 1033、doom->invoker 1151、ursa->viper 1205、silencer->tinker 1262、warlock->meepo 1249、undying->meepo 1054、weaver->tiny 1007、viper->huskar 1350）；312 条/311 个唯一无序 pair，relation/basis 不变，未新增对位；649 字档 4→0，650 字档 25→19。"
     }
   ],
   "completed": [],
@@ -3854,7 +3864,14 @@
       "result": "10 条 649 字 counter/countered_by reason 改写为 939~1298；matchups 仍 312 条/311 个唯一无序 pair；relation/basis 不变，未新增对位；649 字档 14→4。",
       "corrections": "① 冰魂活体护甲按段拆、寒霜禁疗/骨寒；② 蝙蝠黏油 10 层、枷锁物品/传送边界、战鹰定身；③ 地灵磁化共享沉默、偷取残岩边界；④ ET 自然秩序白字甲、裂地半魔法、Sunder 25 级 10 秒；⑤ 森海 Acorn 物理与 BKB 边界；⑥ 凯沉默窗口/姿态切换/冰女克隆；⑦ 育母孵化先知树人、蛛网自增益；⑧ 帕格纳守卫反伤与拆守卫；⑨ 工兵地雷不吃真视、统计反向；⑩ 树精力丸 Blink Strike 穿 BKB、Tricks、树精之眼非真视。统计 caveat 原样保留。",
       "next": "继续 quality-audit 649 字档剩余 4 条，优先 warlock→meepo、undying←meepo、weaver←tiny、viper→huskar；下一轮收尾后按最短优先继续。"
+    },
+    {
+      "time": "2026-12-04 09:32",
+      "task": "质量审查：649 字档清零（第175轮）",
+      "result": "10 条 649/650 字 counter/countered_by reason 改写为 1007~1350；matchups 仍 312 条/311 个唯一无序 pair；649 字档 4→0、650 字档 25→19；relation/basis 不变，未新增对位。",
+      "corrections": "① 术士 Fatal Bonds 共享伤害按原始类型/减伤前结算、5 只米波 AoE 总伤约 9.8 倍、Dig 4 秒拖不过 18 秒；② 尸王墓碑 5/6/7/8 点被 5 只米波一轮打空、噬魂可治墓碑、腐朽叠 20 力量；③ 小小山崩 1.5 秒连续眩晕、7.42 投掷不再翻倍、BKB 分层；④ 蝮蛇大招穿 BKB 忽略额外 60% 魔抗、Life Break 60% 魔抗、Enrage 状态抗性；⑤ 美杜莎魔法盾护甲前吸收、法力损毁/分裂箭/寒血；⑥ 斯拉克能量转移穿 BKB、突袭不穿、契约预开、复活骨卫；⑦ 干扰者静电场 20 段、雷霆 100% 减速 1.75 秒、火焰壁垒按段扣；⑧ 卡尔 Ghost Walk 无法驱散、A杖末日 Break/350 半径；⑨ 熊战士怒意狂击 12/20/28/36、Maul 1.75%、Enrage 强驱散；⑩ 全球沉默打断引导但不清理已放技能、奥术诅咒暂停、Warp Flare 推离。",
+      "next": "649 字档已清零；全库最短 650，剩 19 条。下一轮按最短优先继续 650 字档，先处理 10 条。"
     }
   ],
-  "next": "继续 quality-audit 649 字档剩余 4 条，优先 warlock→meepo、undying←meepo、weaver←tiny、viper→huskar；下一轮收尾后按最短优先继续。"
+  "next": "649 字档已清零；全库最短 650，剩 19 条。下一轮按最短优先继续 650 字档，先处理 10 条。"
 }
