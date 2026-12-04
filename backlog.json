@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-05 03:22",
+    "updated_at": "2026-12-05 04:22",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 的对位组合扩展项；若没有扩展项，再做 quality-audit。每轮5~10条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第189轮组合扩展到342/400（余58）。下一轮继续每轮5~10条，优先覆盖度仍为2的英雄（morphling、void-spirit、mirana、rubick、monkey-king、arc-warden、lone-druid、ogre-magi、enchantress、brewmaster、techies、muerta、kez、largo 等）；必须能用 ability_base/rules 回溯机制，pair 任一方向去重，reason 只写机制与执行边界，不堆字数。"
+    "next": "第190轮组合扩展到352/400（余48）。下一轮继续每轮5~10条，优先覆盖度仍为3的英雄（abaddon、alchemist、brewmaster、centaur-warrunner、chaos-knight、clockwerk、dark-willow、dawnbreaker、dazzle、death-prophet 等）；必须能用 ability_base/rules 回溯机制，pair 任一方向去重，reason 只写机制与执行边界，不堆字数。"
   },
   "queue": [
     {
@@ -2207,11 +2207,11 @@
       "id": "matchup-expansion-322-to-400",
       "title": "对位组合扩展：322→400（第187轮起）",
       "file": "data/matchups.json",
-      "current": 342,
+      "current": 352,
       "target": 400,
       "status": "pending",
       "desc": "按用户反馈，主目标从 reason 字数审查改为扩展真实机制对位组合；每轮5~10条，优先覆盖度最低英雄，pair 任一方向去重，reason 只写可回溯机制与执行顺序，不堆字数。",
-      "note": "第189轮已新增10条，当前342/400，余58；累计第187~189轮新增30条。"
+      "note": "第190轮已新增10条，当前352/400，余48；累计第187~190轮新增40条。"
     }
   ],
   "completed": [],
@@ -4093,6 +4093,13 @@
       "result": "新增10条真实机制对位，matchups 332→342（342条/341个唯一无序pair）；relation counter +4、synergy +6；未改已有对位与 reason。",
       "corrections": "新增 mirana↔bane、monkey-king→sniper、enchantress↔chen、techies↔magnus、morphling↔io、rubick→brewmaster、void-spirit→drow-ranger、kez→drow-ranger、lone-druid↔lycan、ogre-magi↔ursa；4 counter + 6 synergy。",
       "next": "第189轮组合扩展到342/400（余58）。下一轮继续每轮5~10条，优先覆盖度仍为2的英雄（morphling、void-spirit、mirana、rubick、monkey-king、arc-warden、lone-druid、ogre-magi、enchantress、brewmaster、techies、muerta、kez、largo 等）；必须能用 ability_base/rules 回溯机制，pair 任一方向去重，reason 只写机制与执行边界，不堆字数。"
+    },
+    {
+      "time": "2026-12-05 04:22",
+      "task": "对位组合扩展：新增10条（第190轮）",
+      "result": "新增10条真实机制组合，matchups 342→352（352条/351个唯一无序pair）；relation synergy +7、countered_by +3；未改已有对位与 reason。",
+      "corrections": "新增 arc-warden↔dark-seer、arc-warden↔io、arc-warden↔magnus、arc-warden←axe、muerta←pugna、muerta↔earthshaker、muerta↔largo、largo↔storm-spirit、largo↔sand-king、largo←silencer；7 synergy + 3 countered_by。",
+      "next": "第190轮组合扩展到352/400（余48）。下一轮继续每轮5~10条，优先覆盖度仍为3的英雄（abaddon、alchemist、brewmaster、centaur-warrunner、chaos-knight、clockwerk、dark-willow、dawnbreaker、dazzle、death-prophet 等）；必须能用 ability_base/rules 回溯机制，pair 任一方向去重，reason 只写机制与执行边界，不堆字数。"
     }
   ],
   "next": "第189轮组合扩展到342/400（余58）。下一轮继续每轮5~10条，优先覆盖度仍为2的英雄（morphling、void-spirit、mirana、rubick、monkey-king、arc-warden、lone-druid、ogre-magi、enchantress、brewmaster、techies、muerta、kez、largo 等）；必须能用 ability_base/rules 回溯机制，pair 任一方向去重，reason 只写机制与执行边界，不堆字数。",
