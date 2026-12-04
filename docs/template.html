@@ -1510,7 +1510,7 @@ function renderSearchPage(params){
   function paint(){
     const val = input.value.trim();
     const target = document.getElementById('pageSearchResults');
-    if(!val){ target.innerHTML = `<div class="search-empty-page"><span class="muted">输入一个英雄名、装备名或机制关键词开始检索。</span><div class="quick-grid" style="max-width:720px;margin:22px auto 0"><a class="quick-card" href="#/heroes"><b>英雄</b><span>127 张教练卡</span></a><a class="quick-card" href="#/matchups"><b>对位</b><span>312 条克制与协同</span></a><a class="quick-card" href="#/rules"><b>规则</b><span>64 条公理</span></a><a class="quick-card" href="#/inference"><b>推理</b><span>97 条定理</span></a></div></div>`; history.replaceState(null,'','#/search'); return; }
+    if(!val){ target.innerHTML = `<div class="search-empty-page"><span class="muted">输入一个英雄名、装备名或机制关键词开始检索。</span><div class="quick-grid" style="max-width:720px;margin:22px auto 0"><a class="quick-card" href="#/heroes"><b>英雄</b><span>127 张教练卡</span></a><a class="quick-card" href="#/matchups"><b>对位</b><span>${DATA.matchups.length} 条克制与协同</span></a><a class="quick-card" href="#/rules"><b>规则</b><span>64 条公理</span></a><a class="quick-card" href="#/inference"><b>推理</b><span>97 条定理</span></a></div></div>`; history.replaceState(null,'','#/search'); return; }
     const rows = searchAll(val, 300);
     const groups = {};
     rows.forEach(r => { (groups[r.type] ||= []).push(r); });
