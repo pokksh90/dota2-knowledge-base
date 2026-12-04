@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-04 10:25",
+    "updated_at": "2026-12-04 11:27",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。",
-    "next": "650 字档 19→9，全库最短仍 650；下一轮收尾剩余 9 条 650 字档，完成后全库最短抬到 1000+。"
+    "next": "650 字档 9→0，全库最短 653；剩余 205 条 <1000，下一轮按长度从 653 档继续，优先 653~699 段。"
   },
   "queue": [
     {
@@ -2098,6 +2098,16 @@
       "status": "done",
       "desc": "按 reason 长度取 10 条 650 字 counter/countered_by，只改 reason，保留 pair/relation/basis；补足技能数值、BKB/驱散/施法顺序，650 字档 19→9。",
       "note": "第176轮 quality-audit：10 条 reason 改写为 1008~1085（ancient-apparition->oracle 1016、beastmaster->broodmother 1085、bounty-hunter->templar-assassin 1069、crystal-maiden->slardar 1017、dark-willow->phantom-assassin 1008、dawnbreaker<-faceless-void 1014、drow-ranger->batrider 1012、elder-titan->dragon-knight 1009、keeper-of-the-light->sniper 1046、necrophos->axe 1039）；312 条/311 个唯一无序 pair，relation/basis 不变，未新增对位；650 字档 19→9。修正/补强：① 冰爆二段/霜寒 10~12 秒禁疗/碎裂 12~14%、虚妄强驱散清不掉霜寒、命运敕令只挡魔法不挡碎死/寒足眩晕；② 野性之斧每把单次/最多 2 层、小蜘蛛 325 血两把满级斧 330 清、原始咆哮 300 宽/60% 减速、Rugged 16 点格挡；③ 追踪 25 秒真视不破隐、折光不挡标记、TA Meld 隐身被真视照出、灵能之刃纯粹溅射；④ 冰封定身绕减速抗性、斯拉达冲刺前 2.5 秒 100% 抗减速但不定身、BKB 分层约三成伤害、腐蚀之雾/深海重击穿 BKB；⑤ 迷宫 8 根/0.3 秒成型/根禁位移不禁普攻、PA 闪避不解除定身、王冠 4 秒延迟可 BKB；⑥ 时间结界 500/穿 BKB 打断天光、时间膨胀拖长 CD、时间锁定 0.5 秒打断、破晓大招 CD 短于结界；⑦ 狂风 250 宽/不穿 BKB、火焰飞行不取消、枷锁穿 BKB 只被传送/闪烁断、卓尔多重引导可被打断；⑧ 自然秩序只削基础 25% 魔抗/不碰龙血额外甲、地裂半魔法、回音睡眠被打醒阈值、古龙形态 60 秒 CD100；⑨ 光法致盲 45%/4 秒、Take Aim 1010、震荡手雷无缴械纠正、Spirit Form 治疗 60%；⑩ 斧王吼穿 BKB/螺旋 0.3 秒内 CD、Ghost Shroud 只挡攻击、Heartstopper 穿 BKB 按基础约 75%、淘汰处决穿 Ghost Shroud。"
+    },
+    {
+      "id": "quality-audit-counter-650-r177",
+      "title": "质量审查：650 字档清零（第177轮）",
+      "file": "data/matchups.json",
+      "current": 9,
+      "target": 9,
+      "status": "done",
+      "desc": "按 reason 长度取剩余 9 条 650 字 counter/countered_by，只改 reason，保留 pair/relation/basis；补足技能数值、BKB/驱散/施法顺序，650 字档 9→0。",
+      "note": "第177轮 quality-audit：9 条 reason 改写为 1017~1107（slark->drow-ranger 1040、spirit-breaker->shadow-fiend 1067、troll-warlord->phantom-assassin 1039、terrorblade<-lina 1058、sand-king->phantom-lancer 1027、pangolier<-axe 1107、tidehunter->meepo 1034、silencer->ember-spirit 1043、night-stalker->puck 1017）；312 条/311 个唯一无序 pair，relation/basis 不变，未新增对位；650 字档 9→0，全库最短 650→653。修正/补强：① 斯拉克：突袭拴绳锚点按落点、狂风击退不解拴、暗影契约预开解沉默、BKB 挡突袭/盐水刀不挡偷属性、多重引导单靠突袭断不了；② 裂魂人：暗影冲刺不穿 BKB、巨力重击/幽冥一击穿、Empowering Haste 眩晕后叠加、影魔死亡自动安魂、Presence 削魔抗放大重击；③ 巨魔：飞斧落空与 Immaterial 闪避叠乘、PA Blur 与闪避分开、Fan of Knives 附 Break、25 级飞斧穿技能免疫；④ 恐怖利刃：莉娜三技能加燃烧税前约 1886、Reflection 无敌倒影、Sunder/恐怖波不穿 BKB、莉娜 BKB 可挡；⑤ 沙王：Caustic Finale 幻象死亡连锁爆炸、Stinger 按物理攻击吃 600% 幻象承伤、地震 2 秒前摇；⑥ 石鳞剑士：狂战士之吼穿减益免疫、反击螺旋 100/120/140/160 纯粹、Roll Up 不挡吼、Battle Hunger 被滚动起手驱散；⑦ 潮汐：海妖外壳只挡物理、Ransack 纯粹偷血、死水锁一只米波、神杖 Dig 4 秒无敌、Poof 引导可被晕断；⑧ 沉默术士：全球沉默穿 BKB 但不锁道具/TP、残焰激活耗蓝、灰烬 BKB 不反全球沉默、锁链只定身；⑨ 夜魔：先伤残恐惧封相位再虚空、相位转移无敌不可选中、Puckish 躲指向弹道回 9%、帕克 BKB 可挡伤残恐惧/虚空。"
     }
   ],
   "completed": [],
@@ -3888,7 +3898,14 @@
       "result": "10 条 650 字 counter/countered_by reason 改写为 1008~1085；matchups 仍 312 条/311 个唯一无序 pair；650 字档 19→9；relation/basis 不变，未新增对位。",
       "corrections": "① 冰爆二段/霜寒 10~12 秒禁疗/碎裂 12~14%、虚妄强驱散清不掉霜寒、命运敕令只挡魔法不挡碎死/寒足眩晕；② 野性之斧每把单次/最多 2 层、小蜘蛛 325 血两把满级斧 330 清、原始咆哮 300 宽/60% 减速、Rugged 16 点格挡；③ 追踪 25 秒真视不破隐、折光不挡标记、TA Meld 隐身被真视照出、灵能之刃纯粹溅射；④ 冰封定身绕减速抗性、斯拉达冲刺前 2.5 秒 100% 抗减速但不定身、BKB 分层约三成伤害、腐蚀之雾/深海重击穿 BKB；⑤ 迷宫 8 根/0.3 秒成型/根禁位移不禁普攻、PA 闪避不解除定身、王冠 4 秒延迟可 BKB；⑥ 时间结界 500/穿 BKB 打断天光、时间膨胀拖长 CD、时间锁定 0.5 秒打断、破晓大招 CD 短于结界；⑦ 狂风 250 宽/不穿 BKB、火焰飞行不取消、枷锁穿 BKB 只被传送/闪烁断、卓尔多重引导可被打断；⑧ 自然秩序只削基础 25% 魔抗/不碰龙血额外甲、地裂半魔法、回音睡眠被打醒阈值、古龙形态 60 秒 CD100；⑨ 光法致盲 45%/4 秒、Take Aim 1010、震荡手雷无缴械纠正、Spirit Form 治疗 60%；⑩ 斧王吼穿 BKB/螺旋 0.3 秒内 CD、Ghost Shroud 只挡攻击、Heartstopper 穿 BKB 按基础约 75%、淘汰处决穿 Ghost Shroud。",
       "next": "650 字档 19→9，全库最短仍 650；下一轮收尾剩余 9 条 650 字档，完成后全库最短抬到 1000+。"
+    },
+    {
+      "time": "2026-12-04 11:27",
+      "task": "质量审查：650 字档清零（第177轮）",
+      "result": "9 条 650 字 counter/countered_by reason 改写为 1017~1107；matchups 仍 312 条/311 个唯一无序 pair；650 字档 9→0；relation/basis 不变，未新增对位；全库最短 653。",
+      "corrections": "① 斯拉克：突袭拴绳锚点按落点、狂风击退不解拴、暗影契约预开解沉默、BKB 挡突袭/盐水刀不挡偷属性、多重引导单靠突袭断不了；② 裂魂人：暗影冲刺不穿 BKB、巨力重击/幽冥一击穿、Empowering Haste 眩晕后叠加、影魔死亡自动安魂、Presence 削魔抗放大重击；③ 巨魔：飞斧落空与 Immaterial 闪避叠乘、PA Blur 与闪避分开、Fan of Knives 附 Break、25 级飞斧穿技能免疫；④ 恐怖利刃：莉娜三技能加燃烧税前约 1886、Reflection 无敌倒影、Sunder/恐怖波不穿 BKB、莉娜 BKB 可挡；⑤ 沙王：Caustic Finale 幻象死亡连锁爆炸、Stinger 按物理攻击吃 600% 幻象承伤、地震 2 秒前摇；⑥ 石鳞剑士：狂战士之吼穿减益免疫、反击螺旋 100/120/140/160 纯粹、Roll Up 不挡吼、Battle Hunger 被滚动起手驱散；⑦ 潮汐：海妖外壳只挡物理、Ransack 纯粹偷血、死水锁一只米波、神杖 Dig 4 秒无敌、Poof 引导可被晕断；⑧ 沉默术士：全球沉默穿 BKB 但不锁道具/TP、残焰激活耗蓝、灰烬 BKB 不反全球沉默、锁链只定身；⑨ 夜魔：先伤残恐惧封相位再虚空、相位转移无敌不可选中、Puckish 躲指向弹道回 9%、帕克 BKB 可挡伤残恐惧/虚空。",
+      "next": "650 字档 9→0，全库最短 653；剩余 205 条 <1000，下一轮按长度从 653 档继续，优先 653~699 段。"
     }
   ],
-  "next": "650 字档 19→9，全库最短仍 650；下一轮收尾剩余 9 条 650 字档，完成后全库最短抬到 1000+。"
+  "next": "650 字档 9→0，全库最短 653；剩余 205 条 <1000，下一轮按长度从 653 档继续，优先 653~699 段。"
 }
