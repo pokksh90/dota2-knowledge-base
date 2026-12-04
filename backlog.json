@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-04 12:26",
+    "updated_at": "2026-12-04 13:25",
     "how_to_use": "每轮开始先读本文件，从 queue 里选 status!=done 且当前最缺/最少的一项做 5~10 条高质量增量；做完把该项 progress 更新、必要时标 done；全 done 后转 quality-audit。",
-    "next": "653~686 字档 10→0，全库最短 653→696；剩余 195 条 <1000，下一轮从 696 字档（legion-commander→queen-of-pain、lich→meepo）继续。"
+    "next": "696~748 字档 10→0，全库最短 696→749；剩余 185 条 <1000，下一轮从 749 字档（troll-warlord←phoenix）和 750 字档（pangolier→jakiro）继续。"
   },
   "queue": [
     {
@@ -2118,6 +2118,17 @@
       "status": "done",
       "desc": "按 reason 长度取 653~686 字档 10 条 counter/countered_by，只改 reason，保留 pair/relation/basis；补足技能数值、BKB/驱散/天赋窗口，653/654/655/657/675/676/679/686 字档清零。",
       "note": "第178轮 quality-audit：653~686 字档 10 条 counter/countered_by reason 改写为 1006~1208（razor->ursa 1044、shadow-demon->terrorblade 1074、ursa<-drow-ranger 1037、axe->phantom-assassin 1006、templar-assassin<-slardar 1053、doom->storm-spirit 1107、axe->drow-ranger 1032、axe->sniper 1208、silencer->magnus 1039、tidehunter->ursa 1062）；312 条/311 个唯一无序 pair，relation/basis 不变，未新增对位；653/654/655/657/675/676/679/686 字档全部清零，全库最短 653→696。修正/补强：① 雷泽：静电链接只抽基础/装备攻击，不抽 Fury Swipes/Maul；② 暗影恶魔：崩裂幻象 300% 承伤、TB 必须预开 BKB、Sunder 不穿 BKB；③ 熊战士：卓尔冰箭/狂风/多重的距离账，BKB 只挡减速不挡多重箭伤；④ 斧王/PA：吼穿 BKB、Fan of Knives 的 Break 与 Blur/Immaterial 分层；⑤ 圣堂/斯拉达：腐蚀之雾真视、折光按伤害实例掉层、Psi Blades 纯溅射不吃甲；⑥ 末日/风暴：Scorched Earth 是无目标技能破不了林肯，必须用 Infernal Blade 破盾，Doom 穿 BKB 但 25 级才 Mute 道具；⑦ 斧王/卓尔：被吼中不能施法/用道具，狂风不能解场，多重射击穿 BKB；⑧ 斧王/狙击手：震荡手雷附缴械，BKB 只免缴械/击退不免普攻，修正狙击手天赋口径；⑨ 沉默/马格纳斯：全球沉默穿 BKB 但不锁道具，RP 115 秒与全球 120 秒的节奏差；⑩ 潮汐/熊战士：海妖外壳只挡物理，Enrage 不是减益免疫，Ravage 仍能晕但被状态抗性缩短。"
+    },
+    {
+      "id": "quality-audit-counter-696-748-r179",
+      "title": "质量审查：696~748 字档 10 条（第179轮）",
+      "file": "data/matchups.json",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "按 reason 长度取 696~748 字档 10 条 counter/countered_by，只改 reason，保留 pair/relation/basis；补足技能数值、BKB 分层、天赋窗口与实战操作，696~748 字档清零。",
+      "note": "第一百七十九轮 quality-audit：按 reason 长度取 696~748 字档 10 条 counter/countered_by（legion-commander→queen-of-pain、lich→meepo、magnus→meepo、nyx-assassin→tinker、venomancer←lina、anti-mage→tinker、abaddon←ancient-apparition、bounty-hunter→clinkz、axe←dazzle、nyx-assassin→crystal-maiden），只改 reason、保留 pair/relation/basis，改写为 1241~1459；696/696/707/723/728/729/738/742/748/748 字档清零，全库最短 696→749，最长 1350→1459，<1000 由 195→185；312 条/311 个唯一无序 pair，relation/basis 不变，未新增对位。修正/补强：① 军团/女王：决斗锁技能道具、军团决斗中可自奶/叠 OO、Scream/Sonic 数值与林肯破盾边界；② 巫妖/米波：霜盾只减攻击、Ransack/Poof 独立伤害、BKB 非穿透魔法约三成；③ 马格纳斯/米波：RP 无目标穿 BKB、Skewer/Shockwave 非穿透、地缚瞬发不是读条；④ Nyx/修补匠：Laser 纯伤 bkb=No 被 BKB 归零、Mind Flare/Impale 约三成、Vendetta 全额；⑤ 剧毒/莉娜：BKB 非穿透魔法约三成、Plague Ward 物理、Flame Cloak 魔抗乘算；⑥ 敌法/修补匠：修正“BKB 只免疫致盲、300 激光仍打脸”，Laser 归零、March 约三成、Mana Void 约三成；⑦ 亚巴顿/冰魂：冰爆 432/禁疗/碎裂、盾只吸伤害不抬血、20/25 天赋；⑧ 赏金/克林克兹：Track/Jinada 穿 BKB、Shuriken 不穿、弓手非英雄、射程账；⑨ 斧王/戴泽：25 级 +150 处决线 425/525/625、编织减甲不防 pure；⑩ Nyx/冰女：BKB 三成、Vendetta 全额、Break 关 Arcane Aura、CD/天赋。",
+      "next": "696~748 字档 10→0，全库最短 696→749；剩余 185 条 <1000，下一轮从 749 字档（troll-warlord←phoenix）和 750 字档（pangolier→jakiro）继续。"
     }
   ],
   "completed": [],
@@ -3922,8 +3933,15 @@
       "result": "10 条 counter/countered_by reason 改写为 1006~1208；matchups 仍 312 条/311 个唯一无序 pair；653/654/655/657/675/676/679/686 字档清零，全库最短 696；relation/basis 不变，未新增对位。",
       "corrections": "① 雷泽链接只抽基础/装备攻击，不抽 Fury Swipes/Maul；② 暗影恶魔崩裂幻象 300% 承伤、TB 必须预开 BKB、Sunder 不穿 BKB；③ 熊战士对卓尔的距离账与 BKB 分层；④ 斧王吼穿 BKB、PA Fan/Blur/Immaterial 分层；⑤ 斯拉达腐蚀之雾真视、折光按伤害实例掉层、Psi 纯溅射不吃甲；⑥ 末日 Scorched Earth 破不了林肯、必须 Infernal Blade 破盾、Doom 穿 BKB 但 25 级才 Mute 道具；⑦ 斧王对卓尔：被吼中不能施法/用道具、多重射击穿 BKB；⑧ 斧王对狙击手：震荡手雷附缴械、BKB 只免缴械/击退不免普攻，修正狙击手天赋口径；⑨ 全球沉默穿 BKB 但不锁道具，RP 115 秒与全球 120 秒节奏差；⑩ 潮汐外壳只挡物理、Enrage 非减益免疫、Ravage 仍晕但被状态抗性缩短。",
       "next": "653~686 字档 10→0，全库最短 653→696；剩余 195 条 <1000，下一轮从 696 字档（legion-commander→queen-of-pain、lich→meepo）继续。"
+    },
+    {
+      "time": "2026-12-04 13:25",
+      "task": "质量审查：696~748 字档 10 条（第179轮）",
+      "result": "10 条 696~748 字 counter/countered_by reason 改写为 1241~1459；matchups 仍 312 条/311 个唯一无序 pair；696/696/707/723/728/729/738/742/748/748 字档清零，全库最短 696→749；relation/basis 不变，未新增对位。",
+      "corrections": "① 军团/女王：决斗锁技能道具、军团决斗中可自奶/叠 OO、Scream/Sonic 数值与林肯破盾边界；② 巫妖/米波：霜盾只减攻击、Ransack/Poof 独立伤害、BKB 非穿透魔法约三成；③ 马格纳斯/米波：RP 无目标穿 BKB、Skewer/Shockwave 非穿透、地缚瞬发不是读条；④ Nyx/修补匠：Laser 纯伤 bkb=No 被 BKB 归零、Mind Flare/Impale 约三成、Vendetta 全额；⑤ 剧毒/莉娜：BKB 非穿透魔法约三成、Plague Ward 物理、Flame Cloak 魔抗乘算；⑥ 敌法/修补匠：修正“BKB 只免疫致盲、300 激光仍打脸”，Laser 归零、March 约三成、Mana Void 约三成；⑦ 亚巴顿/冰魂：冰爆 432/禁疗/碎裂、盾只吸伤害不抬血、20/25 天赋；⑧ 赏金/克林克兹：Track/Jinada 穿 BKB、Shuriken 不穿、弓手非英雄、射程账；⑨ 斧王/戴泽：25 级 +150 处决线 425/525/625、编织减甲不防 pure；⑩ Nyx/冰女：BKB 三成、Vendetta 全额、Break 关 Arcane Aura、CD/天赋。",
+      "next": "696~748 字档 10→0，全库最短 696→749；剩余 185 条 <1000，下一轮从 749 字档（troll-warlord←phoenix）和 750 字档（pangolier→jakiro）继续。"
     }
   ],
-  "next": "653~686 字档 10→0，全库最短 653→696；剩余 195 条 <1000，下一轮从 696 字档（legion-commander→queen-of-pain、lich→meepo）继续。",
-  "updated_at": "2026-12-04 12:26"
+  "next": "696~748 字档 10→0，全库最短 696→749；剩余 185 条 <1000，下一轮从 749 字档（troll-warlord←phoenix）和 750 字档（pangolier→jakiro）继续。",
+  "updated_at": "2026-12-04 13:25"
 }
