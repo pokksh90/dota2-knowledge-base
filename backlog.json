@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-05 07:24",
+    "updated_at": "2026-12-05 08:22",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 的对位组合扩展项；若没有扩展项，再做 quality-audit。每轮5~10条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第193轮组合扩展到382/400（余18）。下一轮继续每轮5~10条，优先覆盖度仍为3的5位英雄（dawnbreaker、enchantress、mirana、rubick、undying）；必须能用 ability_base/rules 回溯机制，pair 任一方向去重，reason 只写机制与执行边界，不堆字数。"
+    "next": "第194轮组合扩展到392/400（余8）。下一轮新增8条即可达标，优先覆盖度4的英雄（abaddon、alchemist、beastmaster、bloodseeker、brewmaster、centaur-warrunner、chaos-knight、chen）；必须能用 ability_base/rules 回溯机制，pair 任一方向去重，reason 只写机制与执行边界，不堆字数。"
   },
   "queue": [
     {
@@ -2207,11 +2207,11 @@
       "id": "matchup-expansion-322-to-400",
       "title": "对位组合扩展：322→400（第187轮起）",
       "file": "data/matchups.json",
-      "current": 382,
+      "current": 392,
       "target": 400,
       "status": "pending",
       "desc": "按用户反馈，主目标从 reason 字数审查改为扩展真实机制对位组合；每轮5~10条，优先覆盖度最低英雄，pair 任一方向去重，reason 只写可回溯机制与执行顺序，不堆字数。",
-      "note": "第193轮新增10条，当前382/400，余18；累计第187~193轮新增70条。"
+      "note": "第194轮新增10条，当前392/400，余8；累计第187~194轮新增80条。"
     }
   ],
   "completed": [],
@@ -4121,8 +4121,15 @@
       "result": "新增10条真实机制 synergy，matchups 372→382（382条/381个唯一无序 pair）；relation synergy +10；未改已有对位与 reason。",
       "corrections": "新增 lich↔magnus、necrophos↔enigma、omniknight↔legion-commander、winter-wyvern↔dark-seer、ringmaster↔pangolier、kez↔ogre-magi、void-spirit↔dark-seer、morphling↔keeper-of-the-light、hoodwink↔kunkka、lone-druid↔magnus；10 synergy。",
       "next": "第193轮组合扩展到382/400（余18）。下一轮继续每轮5~10条，优先覆盖度仍为3的5位英雄（dawnbreaker、enchantress、mirana、rubick、undying）；必须能用 ability_base/rules 回溯机制，pair 任一方向去重，reason 只写机制与执行边界，不堆字数。"
+    },
+    {
+      "time": "2026-12-05 08:22",
+      "task": "对位组合扩展：新增10条（第194轮）",
+      "result": "新增10条真实机制组合，matchups 382→392（392条/391个唯一无序 pair）；relation synergy +9、counter +1；未改已有对位与 reason。",
+      "corrections": "新增 dawnbreaker↔magnus、dawnbreaker↔mars、enchantress↔drow-ranger、enchantress↔lycan、mirana↔sand-king、mirana↔mars、rubick←magnus、rubick↔faceless-void、undying↔tidehunter、undying↔enigma；9 synergy + 1 counter。",
+      "next": "第194轮组合扩展到392/400（余8）。下一轮新增8条即可达标，优先覆盖度4的英雄（abaddon、alchemist、beastmaster、bloodseeker、brewmaster、centaur-warrunner、chaos-knight、chen）；必须能用 ability_base/rules 回溯机制，pair 任一方向去重，reason 只写机制与执行边界，不堆字数。"
     }
   ],
-  "next": "第193轮组合扩展到382/400（余18）。下一轮继续每轮5~10条，优先覆盖度仍为3的5位英雄（dawnbreaker、enchantress、mirana、rubick、undying）；必须能用 ability_base/rules 回溯机制，pair 任一方向去重，reason 只写机制与执行边界，不堆字数。",
-  "updated_at": "2026-12-05 07:24"
+  "next": "第194轮组合扩展到392/400（余8）。下一轮新增8条即可达标，优先覆盖度4的英雄（abaddon、alchemist、beastmaster、bloodseeker、brewmaster、centaur-warrunner、chaos-knight、chen）；必须能用 ability_base/rules 回溯机制，pair 任一方向去重，reason 只写机制与执行边界，不堆字数。",
+  "updated_at": "2026-12-05 08:22"
 }
