@@ -3,7 +3,7 @@
     "title": "装备与出装",
     "description": "装备分类、用途、分位置核心出装思路。coach_note 供 LLM 消费：什么情况出、克制什么、给谁出。cost 为 dotaconstants 总价，已与 7.42 新道具价格交叉核对。",
     "source_note": "用途/克制为稳定常识(source=stable)；cost 取自 dotaconstants build/items.json 的 cost 字段(总价)，并用 7.42 新道具(bloodslinger 925 / caduceus 5400 / ristuls_devotion 3800 / sabatons 5950 / skypiercer 6000 / starforge 6000)对齐验证，确认该数据集已更新到 7.42。",
-    "last_updated": "2026-12-06 02:24",
+    "last_updated": "2026-12-06 03:19",
     "corrections": [
       "删除误录的「永恒战靴 Eon Boots」：7.42 道具全表(dotaconstants items.json 已含 7.42 全部新道具)无此条目，替换为实际存在的「永世之蔽 Eternal Shroud」。",
       {
@@ -73,6 +73,16 @@
         "item": "items 7.42 新道具与装备口径",
         "finding": "第213轮扫描 7.42 新道具：6 件新装备已在库，缺痛苦魔方掉落的 Greater Horn of Battle；同时复核出 6 件装备说明缺精确数值或语义错误：血榴弹生命消耗仍写 75（7.42a 已为 100）、Caduceus 把推友军写成伤害/减速、Starforge 把被动触发写成任意控制、Ristuls 未写野怪惩罚与不叠 Buckler、Sabatons 未写 45/55 与减速抗性衰减、Aether Lens 未写 2100/+200/+50。",
         "action": "新增 greater-horn-of-battle（0 金、魔方掉落、三线高级士兵/超级士兵）；修正上述 6 条 purpose/coach_note；items 72→73，可推荐仍 72（1 条 removed）。"
+      },
+      {
+        "time": "2026-12-06 03:19",
+        "items": [
+          "mage-slayer",
+          "guardian-greaves",
+          "greater-horn-of-battle"
+        ],
+        "finding": "7.42a 复核：Mage Slayer 3100 与 item_base 一致，幻象只继承 20% 效能；Guardian Greaves 4350，团队治疗/回蓝但基础驱散只作用于自身；号角通常召 Super Creeps，只有全部 6 座敌方兵营被拆才 Mega。",
+        "action": "补齐两件装备的精确数值与作用域，并把号角兵营口径改为「三路共 6 座全部被拆」。"
       }
     ],
     "counter_targets_note": "items[].counter_targets 为装备→英雄克制（hero_id/relation/reason/basis/source），basis 沿用 matchups 的 8 类；只写公开机制与逻辑，不含胜率统计。"
@@ -374,8 +384,8 @@
       "name_zh": "卫士胫甲",
       "name_en": "Guardian Greaves",
       "category": "defensive",
-      "purpose": "团队治疗+净化",
-      "coach_note": "辅助/肉盾团队装，治疗+净化，克制控制与持续伤害。劣势局保团用。",
+      "purpose": "团队治疗/回蓝与自身基础驱散；不是团队解控",
+      "coach_note": "4350 金。属性 +55 移速、+5 护甲、+150 魔法、+1.0 魔法恢复；1200 半径卫士光环给友军 +2.5 生命恢复/+1.5 魔法恢复。主动 Mend：1200 半径为友军回复 325 生命 + 200 魔法，并对施法者自身施加基础驱散，CD 45 秒、无蓝耗。7.42 起不再给残血佩戴者额外 14.5/秒回血，总价 4450→4350。关键边界：治疗/回蓝是全队，驱散只清自己；不要把它写成「团队净化」，队友的沉默/眩晕/缠绕不会被清。",
       "core_for": [
         3,
         4,
@@ -761,8 +771,8 @@
       "name_zh": "法师克星",
       "name_en": "Mage Slayer",
       "category": "offensive",
-      "purpose": "攻击使目标施法伤害降低，削弱法核持续输出",
-      "coach_note": "价格 3100。对线期与中前期针对法核：风暴之灵、灰烬之灵、帕克、痛苦女王这类靠技能连打伤害的英雄。适合本身有攻速/普攻频率的近战核心（斯拉克、军团、巨魔），越早出越能压住对面中单的爆发窗口。",
+      "purpose": "攻击附加物理持续伤害并削弱目标施法伤害，针对法核的持续输出",
+      "coach_note": "3100 金（坚韧球 1400 + 抗魔斗篷 900 + 攻击之爪 450 + 毒液之球 350）。属性 +18% 魔法抗性、+12 攻击力、+5.5 生命恢复、+2.5 魔法恢复。被动：攻击给目标挂 3 秒 debuff，造成 35 物理/秒并使其技能伤害降低 40%；7.42 起幻象可继承，且这两个数值都受 Item Potency 缩放——幻象 20% 效能=7 物理/秒、技能伤害只降 8 个百分点，物理 DoT 还要过护甲。适合高攻速近战核心压制法核；不要把它当成「40% 全伤害减免」，它只削技能伤害，普攻/物理技能不受影响。",
       "core_for": [
         1,
         2,
@@ -1269,13 +1279,14 @@
       "name_en": "Greater Horn of Battle",
       "category": "consumable",
       "purpose": "魔方掉落的战略消耗品：三条线各召一波兵，把一次击杀直接转成三线同时施压",
-      "coach_note": "15:00 起痛苦魔方每次死亡必掉；使用后三条兵线各召一波「高级士兵（Super Creeps）」，三路敌方兵营全破后才升级为「超级士兵（Mega Creeps）」。全局施法、无蓝耗/无冷却、1 充能、不叠加、可从背包使用；小兵数量按当前兵线波次决定，但每线至少 1 只攻城车 + 1 只旗手。拿到后应立刻转线逼塔防/换外塔，不要囤。",
+      "coach_note": "15:00 起痛苦魔方每次死亡必掉（7.42a 修正描述）；使用后三条兵线各召一波「高级士兵（Super Creeps）」，只有三路共 6 座敌方兵营全部被拆后才升级为「超级士兵（Mega Creeps）」。全局施法、无蓝耗/无冷却、1 充能、不叠加、可从背包使用；小兵数量按当前兵线波次决定，但每线至少 1 只攻城车 + 1 只旗手。它不保证 Mega：0~5 座兵营时仍是高级士兵。拿到后应立刻转线逼塔防/换外塔，不要囤。",
       "core_for": [],
       "source": "stable",
       "cost": 0,
       "cost_source": "Tormentor 掉落，非卖品",
       "status": "active",
-      "patch_added": "7.42"
+      "patch_added": "7.42",
+      "patch_note": "7.42a 修正召唤兵种描述"
     }
   ],
   "builds": [

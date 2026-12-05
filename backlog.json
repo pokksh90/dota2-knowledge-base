@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-06 02:24",
+    "updated_at": "2026-12-06 03:19",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "queue 全 done；第213轮继续 quality-audit：扫描 7.42 新道具与英雄基础字段旧值，复核剩余版本差异，并重建静态站。"
+    "next": "queue 全 done；第215轮继续 quality-audit：复核 7.42a 其他装备与 item_base 字段差异（重点检查 Cost/Attrib 与 app 层说明），并重建静态站与在线发布。"
   },
   "queue": [
     {
@@ -2362,6 +2362,16 @@
       "status": "done",
       "desc": "queue 全 done，转 quality-audit；补 7.42 Item Potency 公理与幻象 on-hit 推理，新增魔方掉落的大战号角，并逐条修正 7 件 7.42 新装备的说明与精确数值。",
       "note": "10 项：①新增 item-potency-scales-on-hit（默认 100%、幻象 20%、Swashbuckle 60%、Flak Cannon 50%、Side Gunner 75%，多来源取最高）；②新增 item-potency-makes-illusion-on-hit-weak（幻象黯灭 6 甲→约 1.2）；③items 新增 greater-horn-of-battle（0 金/1 充能/可背包/三线高级士兵）；④bloodslinger 补 7.42a 生命消耗 100 与 30%→15% 减速；⑤caduceus 修正推友军=治疗 200/加速、推敌人=175/减速；⑥starforge 改为仅自身控制结束触发、队友控制不触发；⑦ristuls-devotion 补 12%/3.6% 野怪惩罚与不叠 Buckler；⑧sabatons-of-mordiggian 补 45/55 移速与满血 40%→0 血 0% 减速抗性；⑨skypiercer 补 2.25 秒/秒 CD 加速与约 6.7 秒；⑩aether-lens 补 2100/+200/+50。"
+    },
+    {
+      "id": "quality-audit-internal-r214",
+      "title": "7.42a 剩余装备回归与卫士胫甲驱散边界（第214轮）",
+      "file": "data/rules.json + data/inference.json + data/items.json + data/tactics.json + scripts/quality_audit.py + index.json + README.md",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 全 done，转 quality-audit；复核 7.42a 剩余装备与 item_base 一致性，补齐 Mage Slayer/Guardian Greaves 精确口径，统一号角 6 座兵营边界，并新增 3 条推理。",
+      "note": "10 组：①mage-slayer 补 3100/+18% 魔抗/+12 攻/+5.5 回血/+2.5 回蓝、35 物理 DPS + 40% 减技能伤害 3 秒、幻象 20% 效能=7/秒 + 8 个百分点；②guardian-greaves 补 4350/+55 移速/光环 2.5+1.5/325 生命+200 魔法/45 秒，明确基础驱散只作用于自身；③greater-horn-of-battle 改三路共 6 座兵营全部被拆才 Mega，并注 7.42a；④tormentor-cycle 同步 6 座口径；⑤tormentor-15min-priority 推理同步；⑥timings.early 同步；⑦objectives 魔方同步；⑧新增 guardian-greaves-dispel-is-self-only（premises dispel-tiers）；⑨新增 mage-slayer-scales-on-illusions（premises item-potency + armor-formula）；⑩新增 greater-horn-does-not-guarantee-mega-creeps（premises barracks-effect + building-gating）。另统一 combos 组内 2 处旧「三路兵营全破」表述。"
     }
   ],
   "completed": [],
@@ -4410,8 +4420,15 @@
       "result": "新增 1 条规则、1 条推理、1 件 7.42 掉落的战略消耗品，修正 7 条装备说明；未改文件名/结构；质量审查 0 error / 0 warning / 1 info。",
       "corrections": "①Item Potency 公理：默认 100%、幻象 20%、Swashbuckle 60%、Flak Cannon 50%、Side Gunner 75%，on-hit 减益取最高效能来源；②幻象黯灭/冰眼 only 20%，6 甲→约 1.2；③大战号角补进 items；④血榴弹生命消耗 100（7.42a）、减速 30%→15%；⑤Caduceus 推友军=治疗 200/20% 移速、推敌人=175/40% 减速；⑥Starforge 仅自身控制结束触发；⑦Ristuls 12%/3.6% 野怪、不叠 Buckler；⑧Sabatons 45/55 移速、40%→0% 减速抗性；⑨Skypiercer 2.25 秒/秒、约 6.7 秒 CD；⑩Aether Lens 2100/+200/+50。",
       "next": "queue 全 done；第214轮继续 quality-audit：扫描 7.42a 剩余道具数值（Mage Slayer / Guardian Greaves / Heaven's Halberd 等）与 item_base 的字段一致性，复核大战号角与魔方节奏，并重建静态站。"
+    },
+    {
+      "time": "2026-12-06 03:19",
+      "task": "7.42a 剩余装备回归与卫士胫甲驱散边界（第214轮）",
+      "result": "新增 3 条推理，补齐 Mage Slayer/Guardian Greaves 数值与作用域，统一号角 6 座兵营口径；质量审查 0 error / 0 warning / 1 info。",
+      "corrections": "①Mage Slayer 3100：+18% 魔抗/+12 攻/+5.5 回血/+2.5 回蓝；被动 35 物理/秒 + 40% 减技能伤害 3 秒，幻象 20% 效能=7/秒 + 8 个百分点；②Guardian Greaves 4350：+55 移速/5 甲/150 蓝；光环 1200 内 2.5 回血+1.5 回蓝；Mend 325 生命+200 魔法，基础驱散只对自身，CD45；③号角只有 6 座敌方兵营全破才 Mega，否则 Super Creeps；④新增 3 条推理并同步规则/战术旧表述。",
+      "next": "queue 全 done；第215轮继续扫 7.42a 其他装备与 item_base 一致性，并重建静态站。"
     }
   ],
-  "next": "queue 全 done；第214轮继续 quality-audit：扫描 7.42a 剩余道具数值与 item_base 字段一致性，复核大战号角与魔方节奏，并重建静态站。",
-  "updated_at": "2026-12-06 02:24"
+  "next": "queue 全 done；第215轮继续 quality-audit：复核 7.42a 其他装备与 item_base 字段差异（重点检查 Cost/Attrib 与 app 层说明），并重建静态站与在线发布。",
+  "updated_at": "2026-12-06 03:19"
 }

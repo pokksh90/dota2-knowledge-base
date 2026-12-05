@@ -932,6 +932,63 @@ def main():
         if "推队友=给队友 175 伤害/减速" in (_r213_items.get("caduceus", {}).get("coach_note") or ""):
             err("items.json: caduceus 仍写推队友=伤害/减速的错误口径")
 
+    # ---- 第214轮：7.42a 剩余装备与兵营口径 ----
+    if rules:
+        _r214_tormentor = next((x for x in rules.get("principles", []) if x.get("id") == "tormentor-cycle"), None)
+        if not _r214_tormentor:
+            err("rules.json: 缺少 tormentor-cycle")
+        elif "6 座" not in (_r214_tormentor.get("detail") or "") or "Mega Creeps" not in (_r214_tormentor.get("detail") or ""):
+            err("rules.json: tormentor-cycle 未写 6 座兵营/Mega Creeps 口径")
+    if inference:
+        _r214_inf = {x.get("id"): x for x in inference.get("inferences", [])}
+        _r214_cases = {
+            "guardian-greaves-dispel-is-self-only": (["dispel-tiers"], ["队友", "不能"]),
+            "mage-slayer-scales-on-illusions": (["item-potency-scales-on-hit", "armor-formula"], ["7 物理/秒", "8%"]),
+            "greater-horn-does-not-guarantee-mega-creeps": (["barracks-effect", "building-gating"], ["0~5", "6 座"]),
+        }
+        for iid, (premises, needles) in _r214_cases.items():
+            obj = _r214_inf.get(iid)
+            if not obj:
+                err(f"inference.json: 缺少第214轮推理 {iid}")
+                continue
+            for prem in premises:
+                if prem not in (obj.get("premises") or []):
+                    err(f"inference.json: {iid}.premises 未引用 {prem}")
+            text = (obj.get("derivation") or "") + (obj.get("conclusion") or "")
+            miss = [n for n in needles if n not in text]
+            if miss:
+                err(f"inference.json: {iid} 缺少关键口径 {miss}")
+        if "三路兵营全破" in json.dumps(inference, ensure_ascii=False):
+            err("inference.json: 仍有旧「三路兵营全破」表述")
+    if items:
+        _r214_items = {x.get("id"): x for x in items.get("items", [])}
+        _r214_notes = {
+            "mage-slayer": ["3100", "18%", "35", "40%", "8 个百分点", "幻象"],
+            "guardian-greaves": ["4350", "325", "200", "45 秒", "只清自己", "1200"],
+            "greater-horn-of-battle": ["6 座", "Super Creeps", "Mega Creeps", "7.42a"],
+        }
+        for iid, needles in _r214_notes.items():
+            note = (_r214_items.get(iid, {}).get("coach_note") or "")
+            miss = [n for n in needles if n not in note]
+            if miss:
+                err(f"items.json: {iid}.coach_note 缺少第214轮口径 {miss}")
+        if "团队净化" in (_r214_items.get("guardian-greaves", {}).get("purpose") or ""):
+            err("items.json: guardian-greaves 仍把「团队净化」当作主定位")
+        if "三路兵营全破" in json.dumps(items, ensure_ascii=False):
+            err("items.json: 仍有旧「三路兵营全破」表述")
+    if tactics:
+        _r214_text = json.dumps(tactics, ensure_ascii=False)
+        if "三路兵营全破" in _r214_text:
+            err("tactics.json: 仍有旧「三路兵营全破」表述")
+        _r214_early = next((x for x in tactics.get("timings", []) if x.get("phase") == "early"), None)
+        if not _r214_early or "6 座" not in (_r214_early.get("note") or ""):
+            err("tactics.json: timings.early 未写 6 座兵营口径")
+        _r214_obj = next((x for x in tactics.get("objectives", []) if "痛苦魔方" in (x.get("name") or "")), None)
+        if not _r214_obj or "6 座" not in (_r214_obj.get("note") or ""):
+            err("tactics.json: objectives 痛苦魔方未写 6 座兵营口径")
+        if _r214_text.count("6 座") < 4:
+            err("tactics.json: 6 座兵营口径覆盖不足（timings/objectives/combos 应至少 4 处）")
+
     # ---- 7.42a 基础属性 / 天赋 / 道具回归检查 ----
     if hero_base:
         hb = hero_base.get("heroes", {})

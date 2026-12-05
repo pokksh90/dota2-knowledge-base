@@ -1,7 +1,7 @@
 {
   "meta": {
     "name": "Dota2 专业知识库（三层可回溯）",
-    "version": "0.8.41",
+    "version": "0.8.42",
     "status": "rules-inference-applied",
     "description": "供 LLM 应用消费的刀塔领域知识库，采用「规则(公理)→推理(定理)→应用(结论)」三层架构，结论可回溯、可自证；只含公开通用知识。",
     "last_updated": "2026-12-06",
@@ -12,11 +12,11 @@
       "layer3": "heroes/items/matchups/tactics/patch_stats —— 应用/结论：具体英雄/装备/克制/战术/当前版本公开胜率，应能回溯到上两层依据"
     },
     "quality": "data/quality_report.json（由 scripts/quality_audit.py 生成，0 error / 0 warning / 1 info）",
-    "updated_at": "2026-12-06 02:24",
+    "updated_at": "2026-12-06 03:19",
     "version_scope": {
       "mechanism": "7.42 + 7.42a 关键修正",
       "stats": "7.42a（最近 7 天滚动，7.42/7.42a 混合）",
-      "note": "7.42a 于 2026-11-25 上线；第202轮已按官方 7.42a 回填号角兵种、美杜莎石化凝视、亚巴顿无光之盾 CD、斯温神之力量减速抗性；第203轮继续回填 9 英雄基础属性、14 技能、6 天赋、2 道具与相关对位理由；第204轮继续回填 10 条技能/12 字段（酒仙、暗影恶魔、暗影萨满、朗戈、直升机、瘟疫法师、力丸、凯、幻影长矛手、电炎绝手）并同步 5 条对位理由；第205轮回填 5 条技能/5 字段（冥魂大帝白骨护卫蓝耗、天涯墨客绝笔伤害/暗绘移速、电炎绝手霹雳铁手蓝耗、亚巴顿凋零迷雾公式）并修正米波分则能成经验惩罚描述；其余 7.42a 改动仍待逐项回填，patch_stats 仍是 7.42/7.42a 混合滚动样本 第206轮补充 9 条技能/14 字段（原始兽庞减速抗性、伐木机活性护甲未命中叠层、娜迦海妖鳗鱼皮范围与闪避公式、天涯墨客缚魂施法距离、斯温神之愤怒力量公式、维萨吉静如古墓冷却公式、混沌骑士天劫前进刷新规则、独行德鲁伊神杖转移冷却、戴泽虚无投影魔晶距离）及戴泽 10 级天赋 +100，并扩充审计回归断言。 第207轮补沙王掘地穿刺神杖（975/1050/1125/1200、尖刺延迟 0.8 秒、尾螫 70%）、尾螫内圈 120/140/160/180，变体精灵神杖回声 2 段/0.2 秒/50%与25%/450 范围及 7.42a 排除清单，安全泡泡幻象护盾按承伤系数放大，并同步 9 名英雄 heroes.json 内嵌 base_stats 的 12 个字段。 第208轮按官方 7.42/7.42a datafeed 补齐 Muerta 6 条技能描述与关键数值、补 Magnus 两极反转描述，并新增「虚无=伤害类型置换」推理。 第209轮按官方 7.42/7.42a datafeed 补齐 10 条核心/先天技能空描述（修补匠部署炮塔、剃刀不稳定电流、破晓熠熠生辉、食人魔傻福、陈狂热者、寒冬飞龙古龙诗集、不朽尸王挽歌犹唱、死亡先知巫术精研、昆卡统帅朗姆酒、潮汐利维坦的渔获），技能数仍 790，空描述由 26 条降至 16 条。 第210轮按官方 7.42/7.42a datafeed 回填 9 条技能空描述（拉席克大肆污染、暗夜魔王午夜盛宴、神谕者预言、天涯墨客暗绘、直升机侧翼机枪、米波摔扔、冥界亚龙掠食、育母蜘蛛蛛纱陷阱、森海飞霞林渊旅人），技能数仍 790，空描述由 16 条降至 7 条。 第211轮补剃刀不稳定电流 1%+1%/级（30级30%）、死亡先知巫术精研 0.5%/级（30级15%）、冥界亚龙掠食 0.24%+0.06%/级（1级0.30%、30级2.04%）的精确公式；并将剩余 7 条空描述逐项判定为 Hidden 子技能/旧版遗留/Tooltip 占位，玩家可见空描述归零。 第212轮按 7.42 官方 Muerta datafeed 更正越界魔晶口径（魔晶已改为幽魂子弹，旧 30% 技能吸血/2% 永久技能增强属 7.33 遗留），并核实决斗与林肯/莲花交互：林肯在施放时格挡决斗，莲花保留原决斗并反弹形成双向决斗；新增 2 条推理与 2 件防御装的精确说明。 第213轮新增 7.42「物品效能（Item Potency）」规则：默认 100%、幻象 20%、Swashbuckle 60%、Flak Cannon 50%、Side Gunner 75%，on-hit 减益取最高效能来源；新增「幻象 on-hit 装备只有 20% 效能」推理；补 Greater Horn of Battle 并修正 6 件 7.42 新装备说明。"
+      "note": "7.42a 于 2026-11-25 上线；第202轮已按官方 7.42a 回填号角兵种、美杜莎石化凝视、亚巴顿无光之盾 CD、斯温神之力量减速抗性；第203轮继续回填 9 英雄基础属性、14 技能、6 天赋、2 道具与相关对位理由；第204轮继续回填 10 条技能/12 字段（酒仙、暗影恶魔、暗影萨满、朗戈、直升机、瘟疫法师、力丸、凯、幻影长矛手、电炎绝手）并同步 5 条对位理由；第205轮回填 5 条技能/5 字段（冥魂大帝白骨护卫蓝耗、天涯墨客绝笔伤害/暗绘移速、电炎绝手霹雳铁手蓝耗、亚巴顿凋零迷雾公式）并修正米波分则能成经验惩罚描述；其余 7.42a 改动仍待逐项回填，patch_stats 仍是 7.42/7.42a 混合滚动样本 第206轮补充 9 条技能/14 字段（原始兽庞减速抗性、伐木机活性护甲未命中叠层、娜迦海妖鳗鱼皮范围与闪避公式、天涯墨客缚魂施法距离、斯温神之愤怒力量公式、维萨吉静如古墓冷却公式、混沌骑士天劫前进刷新规则、独行德鲁伊神杖转移冷却、戴泽虚无投影魔晶距离）及戴泽 10 级天赋 +100，并扩充审计回归断言。 第207轮补沙王掘地穿刺神杖（975/1050/1125/1200、尖刺延迟 0.8 秒、尾螫 70%）、尾螫内圈 120/140/160/180，变体精灵神杖回声 2 段/0.2 秒/50%与25%/450 范围及 7.42a 排除清单，安全泡泡幻象护盾按承伤系数放大，并同步 9 名英雄 heroes.json 内嵌 base_stats 的 12 个字段。 第208轮按官方 7.42/7.42a datafeed 补齐 Muerta 6 条技能描述与关键数值、补 Magnus 两极反转描述，并新增「虚无=伤害类型置换」推理。 第209轮按官方 7.42/7.42a datafeed 补齐 10 条核心/先天技能空描述（修补匠部署炮塔、剃刀不稳定电流、破晓熠熠生辉、食人魔傻福、陈狂热者、寒冬飞龙古龙诗集、不朽尸王挽歌犹唱、死亡先知巫术精研、昆卡统帅朗姆酒、潮汐利维坦的渔获），技能数仍 790，空描述由 26 条降至 16 条。 第210轮按官方 7.42/7.42a datafeed 回填 9 条技能空描述（拉席克大肆污染、暗夜魔王午夜盛宴、神谕者预言、天涯墨客暗绘、直升机侧翼机枪、米波摔扔、冥界亚龙掠食、育母蜘蛛蛛纱陷阱、森海飞霞林渊旅人），技能数仍 790，空描述由 16 条降至 7 条。 第211轮补剃刀不稳定电流 1%+1%/级（30级30%）、死亡先知巫术精研 0.5%/级（30级15%）、冥界亚龙掠食 0.24%+0.06%/级（1级0.30%、30级2.04%）的精确公式；并将剩余 7 条空描述逐项判定为 Hidden 子技能/旧版遗留/Tooltip 占位，玩家可见空描述归零。 第212轮按 7.42 官方 Muerta datafeed 更正越界魔晶口径（魔晶已改为幽魂子弹，旧 30% 技能吸血/2% 永久技能增强属 7.33 遗留），并核实决斗与林肯/莲花交互：林肯在施放时格挡决斗，莲花保留原决斗并反弹形成双向决斗；新增 2 条推理与 2 件防御装的精确说明。 第213轮新增 7.42「物品效能（Item Potency）」规则：默认 100%、幻象 20%、Swashbuckle 60%、Flak Cannon 50%、Side Gunner 75%，on-hit 减益取最高效能来源；新增「幻象 on-hit 装备只有 20% 效能」推理；补 Greater Horn of Battle 并修正 6 件 7.42 新装备说明。 第214轮完成 7.42a 装备回归：Mage Slayer 3100 与 item_base 一致并补幻象 20% 效能，Guardian Greaves 补团队治疗/自身基础驱散边界，号角统一为 6 座兵营口径；新增 3 条推理，推理 102→105。"
     }
   },
   "modules": [
@@ -25,14 +25,14 @@
       "title": "底层规则(公理层)",
       "count": 65,
       "status": "verified-partial",
-      "note": "65 条；新增 item-potency-scales-on-hit（Item Potency 默认 100%、幻象 20%、Swashbuckle 60%、Flak Cannon 50%、Side Gunner 75%；黯灭/冰眼等 on-hit 效果按效能折算，多来源取最高）；其余 7.42 数值口径不变。 历史：新增 smoke-detection（烟雾 50 金/1200 半径/50 秒/+25% 移速；隐身免疫真视，攻击或进入敌方英雄/塔 1025 内破雾）；修正 vision-information 中「观察者守卫视野 360」为「提供 1600 半径地面视野、持续 360 秒」；其余 7.42 数值口径不变；disable-taxonomy 的末日 Mute 天赋由 20 级修正为 25 级 第165轮修正 damage-types/magic-resistance 的 BKB 分层口径：不穿减益免疫的负面失效、魔法约三成、纯粹归零；穿减益免疫的负面照常、魔法约七成半、纯粹全额；物理不减免。 第202轮按 7.42a 回填 tormentor-cycle 的号角兵种：三线各召高级士兵（Super Creeps），三路兵营全破后才为超级士兵（Mega Creeps）；并把「直接换一塔」改为至少逼塔防/换外塔，rules 仍 64 条。"
+      "note": "65 条；新增 item-potency-scales-on-hit（Item Potency 默认 100%、幻象 20%、Swashbuckle 60%、Flak Cannon 50%、Side Gunner 75%；黯灭/冰眼等 on-hit 效果按效能折算，多来源取最高）；其余 7.42 数值口径不变。 历史：新增 smoke-detection（烟雾 50 金/1200 半径/50 秒/+25% 移速；隐身免疫真视，攻击或进入敌方英雄/塔 1025 内破雾）；修正 vision-information 中「观察者守卫视野 360」为「提供 1600 半径地面视野、持续 360 秒」；其余 7.42 数值口径不变；disable-taxonomy 的末日 Mute 天赋由 20 级修正为 25 级 第165轮修正 damage-types/magic-resistance 的 BKB 分层口径：不穿减益免疫的负面失效、魔法约三成、纯粹归零；穿减益免疫的负面照常、魔法约七成半、纯粹全额；物理不减免。 第202轮按 7.42a 回填 tormentor-cycle 的号角兵种：三线各召高级士兵（Super Creeps），三路兵营全破后才为超级士兵（Mega Creeps）；并把「直接换一塔」改为至少逼塔防/换外塔，rules 仍 64 条。 第214轮把号角兵种口径精确为「三路共 6 座敌方兵营全部被拆后才 Mega」。"
     },
     {
       "file": "data/inference.json",
       "title": "逻辑推理(定理层)",
-      "count": 102,
+      "count": 105,
       "status": "stable",
-      "note": "102 条；第213轮新增 item-potency-makes-illusion-on-hit-weak（幻象 on-hit 减甲/减速只有本体约 1/5，不能按面板估价）。 历史：在 6 条辅助视野推理基础上新增 vision-depth-follows-map-control（眼深跟塔线/安全区边界走，顺推均守逆收）与 vision-coverage-audit（用下一步决策审计缺眼/重复眼，输出「哪只眼该搬」）；原 detection-layers-and-scope 保留；doom-base-silences-not-mutes 同步修正 25 级 Mute 天赋 第165轮重写 bkb-window-game 与 bkb-buys-tempo-not-immunity：BKB=减益免疫+分层伤害减免，不是法术免疫；穿透法术只吃基础魔抗/纯伤全额。 第202轮同步 tormentor-15min-priority 的号角兵种与「至少逼塔防/换外塔」结论，推理仍 97 条。 第207轮新增 illusion-inherited-barrier-scaling（幻象继承护盾按承伤系数放大），推理 97→98。 第208轮新增 ethereal-trade-is-damage-type-swap（虚无是伤害类型置换），推理 98→99。 第212轮新增 spell-block-vs-reflection（林肯取消 vs 莲花反向复制）与 duel-is-a-forced-effective-hp-race（决斗=4~5 秒有效生命竞赛），推理 99→101。"
+      "note": "105 条；第213轮新增 item-potency-makes-illusion-on-hit-weak（幻象 on-hit 减甲/减速只有本体约 1/5，不能按面板估价）。 历史：在 6 条辅助视野推理基础上新增 vision-depth-follows-map-control（眼深跟塔线/安全区边界走，顺推均守逆收）与 vision-coverage-audit（用下一步决策审计缺眼/重复眼，输出「哪只眼该搬」）；原 detection-layers-and-scope 保留；doom-base-silences-not-mutes 同步修正 25 级 Mute 天赋 第165轮重写 bkb-window-game 与 bkb-buys-tempo-not-immunity：BKB=减益免疫+分层伤害减免，不是法术免疫；穿透法术只吃基础魔抗/纯伤全额。 第202轮同步 tormentor-15min-priority 的号角兵种与「至少逼塔防/换外塔」结论，推理仍 97 条。 第207轮新增 illusion-inherited-barrier-scaling（幻象继承护盾按承伤系数放大），推理 97→98。 第208轮新增 ethereal-trade-is-damage-type-swap（虚无是伤害类型置换），推理 98→99。 第212轮新增 spell-block-vs-reflection（林肯取消 vs 莲花反向复制）与 duel-is-a-forced-effective-hp-race（决斗=4~5 秒有效生命竞赛），推理 99→101。 第214轮新增 guardian-greaves-dispel-is-self-only、mage-slayer-scales-on-illusions、greater-horn-does-not-guarantee-mega-creeps，推理 102→105。"
     },
     {
       "file": "data/heroes.json",
@@ -46,7 +46,7 @@
       "title": "装备与出装",
       "count": 73,
       "status": "stable",
-      "note": "73 件（1 条 removed → 可推荐 72）；第213轮新增 greater-horn-of-battle（0 金/魔方掉落/三线各召一波高级士兵，三路兵营全破后超级士兵），并修正 bloodslinger（生命消耗 100）、caduceus（推友军治疗/加速）、starforge（仅自身控制触发）、ristuls-devotion（野怪 12%/3.6%、不叠 Buckler）、sabatons-of-mordiggian（45/55 移速与减速抗性衰减）、aether-lens（2100/+200/+50）。 历史：新增 observer-ward（0 金/1600 视野 360 秒/库存 2-4/补货 135 秒）与 sentry-ward（50 金/1050 真视 420 秒/无地面视野/库存 3-8/补货 70 秒）；dotaconstants 的 ward_dispenser 旧价 75/100 未采用，按 rules 7.42 口径；第162轮新增 10 条 item→hero 克制（items[].counter_targets：灵魂之瓮→哈斯卡/炼金术士、金箍棒→幻影刺客/风行者、天堂之戟→斯温、幽魂权杖→巨魔战将、阿托斯→风暴之灵、紫怨→痛苦女王、散失→美杜莎、烟斗→宙斯） 第165轮修正 black-king-bar 的 purpose/coach_note 为分层口径：非穿透魔法约三成、穿透魔法约七成半、纯粹归零/全额、物理照打；meta.corrections 留痕。 第166轮把 items[].counter_targets 的 10 条装备→英雄理由从 227~382 字扩写到 512~572 字：逐条对照 item_base/ability_base/7.42 文本补足触发条件、可执行顺序、BKB/驱散边界与替代装；同步修正天堂之戟 7.42 已移除闪避且缴械 3 秒/500 距离/不穿减益免疫、阿托斯为 1100 距离投射物/2 秒定身/真视穿 BKB 而定身不穿、金箍棒为 80% 穿透而非必中。items 仍 72。 第202轮按 7.42a 回填散失之刃 counter_targets 的石化凝视时长 4.5~5.5 秒；items 仍 72。 第203轮按 7.42a 把斯嘉蒂之眼 purpose 改为 +32 全属性，并同步灵魂之瓮→哈斯卡、幽魂权杖→巨魔两条 counter_targets 的 7.42a 数值；items 仍 72。 第212轮补 linkens-sphere/lotus-orb 的 7.42a 精确触发与决斗交互：林肯 14 秒格挡决斗；莲花 5 秒/15 秒 CD/900 距离/175 蓝，不取消原决斗而是反弹形成双向决斗；items 仍 72。"
+      "note": "73 件（1 条 removed → 可推荐 72）；第213轮新增 greater-horn-of-battle（0 金/魔方掉落/三线各召一波高级士兵，三路兵营全破后超级士兵），并修正 bloodslinger（生命消耗 100）、caduceus（推友军治疗/加速）、starforge（仅自身控制触发）、ristuls-devotion（野怪 12%/3.6%、不叠 Buckler）、sabatons-of-mordiggian（45/55 移速与减速抗性衰减）、aether-lens（2100/+200/+50）。 历史：新增 observer-ward（0 金/1600 视野 360 秒/库存 2-4/补货 135 秒）与 sentry-ward（50 金/1050 真视 420 秒/无地面视野/库存 3-8/补货 70 秒）；dotaconstants 的 ward_dispenser 旧价 75/100 未采用，按 rules 7.42 口径；第162轮新增 10 条 item→hero 克制（items[].counter_targets：灵魂之瓮→哈斯卡/炼金术士、金箍棒→幻影刺客/风行者、天堂之戟→斯温、幽魂权杖→巨魔战将、阿托斯→风暴之灵、紫怨→痛苦女王、散失→美杜莎、烟斗→宙斯） 第165轮修正 black-king-bar 的 purpose/coach_note 为分层口径：非穿透魔法约三成、穿透魔法约七成半、纯粹归零/全额、物理照打；meta.corrections 留痕。 第166轮把 items[].counter_targets 的 10 条装备→英雄理由从 227~382 字扩写到 512~572 字：逐条对照 item_base/ability_base/7.42 文本补足触发条件、可执行顺序、BKB/驱散边界与替代装；同步修正天堂之戟 7.42 已移除闪避且缴械 3 秒/500 距离/不穿减益免疫、阿托斯为 1100 距离投射物/2 秒定身/真视穿 BKB 而定身不穿、金箍棒为 80% 穿透而非必中。items 仍 72。 第202轮按 7.42a 回填散失之刃 counter_targets 的石化凝视时长 4.5~5.5 秒；items 仍 72。 第203轮按 7.42a 把斯嘉蒂之眼 purpose 改为 +32 全属性，并同步灵魂之瓮→哈斯卡、幽魂权杖→巨魔两条 counter_targets 的 7.42a 数值；items 仍 72。 第212轮补 linkens-sphere/lotus-orb 的 7.42a 精确触发与决斗交互：林肯 14 秒格挡决斗；莲花 5 秒/15 秒 CD/900 距离/175 蓝，不取消原决斗而是反弹形成双向决斗；items 仍 72。 第214轮补齐 mage-slayer 的 3100/+18% 魔抗/35 物理 DPS/40% 减技能伤害与幻象 20% 效能口径；guardian-greaves 补 4350/325/200/45 秒与「驱散只作用于自身」；号角改为 6 座兵营口径。"
     },
     {
       "file": "data/matchups.json",
