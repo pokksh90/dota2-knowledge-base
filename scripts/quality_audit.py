@@ -496,6 +496,84 @@ def main():
             elif needle not in (entry.get("desc") or ""):
                 err(f"ability_base.json: {key}.desc 未体现「{needle}」— {why}")
 
+        # ---- 第208轮：Muerta 空描述回填 + Magnus 大招描述回归 ----
+        _muerta_expected = [
+            ("muerta_dead_shot", "damage", ["100", "175", "250", "325"],
+             "弹无虚发伤害应为 100/175/250/325"),
+            ("muerta_dead_shot", "ricochet_distance_multiplier", "1.5x",
+             "弹无虚发跳弹距离应为施法距离 1.5 倍"),
+            ("muerta_dead_shot", "ricochet_fear_duration", ["0.8", "0.95", "1.1", "1.25"],
+             "弹无虚发跳弹恐惧应为 0.8/0.95/1.1/1.25 秒"),
+            ("muerta_dead_shot", "scepter_bonus_damage", "125",
+             "弹无虚发神杖伤害加成应为 125"),
+            ("muerta_dead_shot", "scepter_ricochet_radius_growth", "300/s",
+             "弹无虚发神杖跳弹半径增长应为 300/秒"),
+            ("muerta_the_calling", "num_revenants", "4",
+             "唤魂亡魂数量应为 4"),
+            ("muerta_the_calling", "damage", ["45", "90", "135", "180"],
+             "唤魂伤害应为 45/90/135/180"),
+            ("muerta_the_calling", "duration", ["5", "6", "7", "8"],
+             "唤魂持续时间应为 5/6/7/8 秒"),
+            ("muerta_the_calling", "aura_movespeed_slow", "-20%",
+             "唤魂区域减速应为 20%"),
+            ("muerta_gunslinger", "double_shot_chance", ["20%", "30%", "40%", "50%"],
+             "神枪在手触发几率应为 20/30/40/50%"),
+            ("muerta_gunslinger", "target_search_bonus_range", "175",
+             "神枪在手第二目标额外射程应为 175"),
+            ("muerta_spectral_slug", "damage", "125",
+             "幽魂子弹伤害应为 125"),
+            ("muerta_spectral_slug", "duration", "2.25",
+             "幽魂子弹虚无持续应为 2.25 秒"),
+            ("muerta_spectral_slug", "bonus_spell_damage_pct", "-20%",
+             "幽魂子弹魔法易伤应为 20%"),
+            ("muerta_spectral_slug", "max_charges", "2",
+             "幽魂子弹应为 2 充能"),
+            ("muerta_spectral_slug", "charge_restore_time", "12",
+             "幽魂子弹充能恢复应为 12 秒"),
+            ("muerta_pierce_the_veil", "duration", "8",
+             "越界持续应为 8 秒"),
+            ("muerta_pierce_the_veil", "base_damage_percent", ["70%", "85%", "100%"],
+             "越界基础攻击加成应为 70/85/100%"),
+            ("muerta_supernatural", "stack_collection_range", "925",
+             "超自然收集范围应为 925"),
+            ("muerta_supernatural", "spell_amp_per_stack", "1%",
+             "超自然每层技能增强应为 1%"),
+            ("muerta_supernatural", "max_stacks", "5",
+             "超自然最大层数应为 5"),
+        ]
+        for key, field, want, why in _muerta_expected:
+            entry = ability_base.get("abilities", {}).get(key)
+            if not entry:
+                err(f"ability_base.json: 缺少 Muerta 核对条目 {key}")
+                continue
+            got = _field(entry, field)
+            if got != want:
+                err(f"ability_base.json: {key}.{field}={got!r}，{why}（7.42a）")
+
+        _muerta_desc_checks = [
+            ("muerta_dead_shot", "ricochets", "弹无虚发描述应写明跳弹"),
+            ("muerta_the_calling", "4 revenants", "唤魂描述应写明 4 个亡魂"),
+            ("muerta_gunslinger", "20/30/40/50%", "神枪在手描述应写明触发几率"),
+            ("muerta_spectral_slug", "2.25 seconds", "幽魂子弹描述应写明虚无持续"),
+            ("muerta_pierce_the_veil", "70/85/100%", "越界描述应写明基础攻击加成"),
+            ("muerta_supernatural", "925 units", "超自然描述应写明 925 范围"),
+            ("magnataur_reverse_polarity", "430 radius", "Magnus 两极反转描述应写明 430 牵引半径"),
+        ]
+        for key, needle, why in _muerta_desc_checks:
+            entry = ability_base.get("abilities", {}).get(key)
+            if not entry:
+                err(f"ability_base.json: 缺少 Muerta/Magnus 描述核对条目 {key}")
+            elif needle not in (entry.get("desc") or ""):
+                err(f"ability_base.json: {key}.desc 未体现「{needle}」— {why}")
+        for key in ("muerta_dead_shot", "muerta_the_calling", "muerta_gunslinger",
+                    "muerta_spectral_slug", "muerta_pierce_the_veil", "muerta_supernatural",
+                    "magnataur_reverse_polarity"):
+            entry = ability_base.get("abilities", {}).get(key)
+            if not entry:
+                err(f"ability_base.json: 缺少空描述回填条目 {key}")
+            elif not (entry.get("desc") or "").strip():
+                err(f"ability_base.json: {key}.desc 仍为空")
+
     # ---- 7.42a 基础属性 / 天赋 / 道具回归检查 ----
     if hero_base:
         hb = hero_base.get("heroes", {})

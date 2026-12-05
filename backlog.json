@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-05 20:22",
+    "updated_at": "2026-12-05 21:20",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "queue 全 done；第208轮继续 quality-audit，优先扫描 7.42/7.42a 尚未落库的神杖交互（如水人复制技能边界、沙王尖刺路径判定）、Muerta 空描述技能，并继续检查基础层与 heroes.json 双份属性一致性。"
+    "next": "queue 全 done；第209轮继续 quality-audit，优先扫剩余 26 条空描述（修补匠 Deploy Turrets、剃刀 Unstable Current、破晓 Luminosity 等核心/先天技能），并继续按 7.42/7.42a 官方 datafeed 回填可核对字段。"
   },
   "queue": [
     {
@@ -2302,6 +2302,16 @@
       "status": "done",
       "desc": "queue 全 done，转 quality-audit；补沙王神杖、变体精灵神杖排除清单、安全泡泡幻象护盾，并修正 heroes.json 内嵌 base_stats 与 hero_base 的 7.42a 不一致。",
       "note": "6 条：①沙王掘地穿刺神杖 975/1050/1125/1200、尖刺延迟 0.8 秒、尾螫 70%；②沙王尾螫内圈 120/140/160/180、内圈 +40%；③变体精灵神杖回声 2 段/0.2 秒/50%与25%/450 范围 + 7.42a 七项排除清单；④安全泡泡幻象继承护盾按承伤系数放大；⑤新增幻象护盾推理 1 条；⑥同步 9 名英雄 heroes.json base_stats 的 12 个字段。审计新增 9 条字段断言、3 条描述断言、1 条排除清单断言、1 条中立装备断言、1 组属性一致性检查与 1 组旧值扫描；未新增/删除对位，未改文件名/结构；审计结果见 quality_report.json。"
+    },
+    {
+      "id": "quality-audit-muerta-r208",
+      "title": "Muerta 空描述回填与虚无推理（第208轮）",
+      "file": "data/ability_base.json + data/heroes.json + data/inference.json + scripts/quality_audit.py",
+      "current": 8,
+      "target": 8,
+      "status": "done",
+      "desc": "queue 全 done，转 quality-audit；按官方 7.42/7.42a datafeed 回填 Muerta 6 条技能空描述与数值、Magnus 两极反转描述，新增虚无伤害类型置换推理并同步 Muerta coach note。",
+      "note": "8 条：①弹无虚发 100/175/250/325、1.5 倍跳弹、恐惧 0.8/0.95/1.1/1.25 秒、神杖 +125/300 半径每秒；②唤魂 4 亡魂、45/90/135/180、5/6/7/8 秒、20% 减速、沉默 1.5/2/2.5/3；③神枪在手 20/30/40/50%、第二目标 +175；④幽魂子弹 125、2.25 秒虚无、击退 250/0.2、30% 减速、20% 魔法易伤、2 充能/12 秒、575 距离；⑤越界 8 秒、0.35 秒变身、70/85/100% 基础攻击、魔晶数值 pending；⑥超自然 925 范围、每层 1%、最多 5 层；⑦Magnus 两极反转 430 牵引/100/200/300/2.5/3/3.5 秒；⑧新增 ethereal-trade-is-damage-type-swap 推理并同步 Muerta coach_note。审计新增 21 条字段断言、7 条描述断言与 7 条空描述断言；未新增/删除对位，未改文件名/结构；审计结果见 quality_report.json。"
     }
   ],
   "completed": [],
@@ -4309,8 +4319,15 @@
       "result": "补 5 条机制/数值 + 1 条推理，另同步 9 名英雄内嵌属性 12 字段；新增 0 条对位、删除 0 条，未改文件名/结构。",
       "corrections": "①沙王掘地穿刺神杖：施法距离 975/1050/1125/1200、尖刺延迟 0.8 秒、尾螫伤害 70%；②沙王尾螫内圈半径 120/140/160/180、内圈额外 40%；③变体精灵神杖：2 段回声/0.2 秒间隔/50%与25%效果/450 搜索半径，7.42a 排除陈神圣劝化、魅惑魔女魅惑、PA 幻影突袭、电炎绝手血盆大口、裂魂人暗影冲刺与位面空洞、孽主恶魔之扉；④安全泡泡：幻象继承护盾所受伤害按幻象承伤系数放大；⑤新增推理 illusion-inherited-barrier-scaling；⑥同步力丸/全能/冥魂大帝/凯兹/米波/维萨吉/莉娜/戴泽/钢背兽 heroes.json base_stats 12 字段；⑦quality_audit 新增 9 字段断言、3 描述断言、1 排除清单断言、1 中立装备断言、1 属性一致性检查与 1 旧值扫描。",
       "next": "queue 全 done；第208轮继续 quality-audit，优先扫描 7.42/7.42a 尚未落库的神杖交互（如水人复制技能边界、沙王尖刺路径判定）、Muerta 空描述技能，并继续检查基础层双份属性一致性。"
+    },
+    {
+      "time": "2026-12-05 21:20",
+      "task": "Muerta 空描述回填、Magnus 大招描述与虚无推理（第208轮）",
+      "result": "补 6 条 Muerta 技能描述/数值 + 1 条 Magnus 大招描述 + 1 条推理；新增 0 条对位、删除 0 条，未改文件名/结构；质量审查 0 error / 0 warning / 1 info。",
+      "corrections": "①Muerta 弹无虚发/唤魂/神枪在手/幽魂子弹/越界/超自然 6 条技能从空描述补齐为官方 7.42/7.42a 文本与数值；②补 Magnus 两极反转描述；③Muerta coach_note 同步关键数值（7.42 幽魂子弹 2 充能/12 秒/2.25 秒/125 伤害、神枪在手 20/30/40/50% 等）；④新增推理 ethereal-trade-is-damage-type-swap；⑤quality_audit.py 新增 21 条字段断言、7 条描述断言与 7 条空描述断言；技能数仍 790、英雄数仍 127。",
+      "next": "queue 全 done；第209轮继续 quality-audit，优先扫剩余 26 条空描述（修补匠 Deploy Turrets、剃刀 Unstable Current、破晓 Luminosity 等核心/先天技能），并继续按 7.42/7.42a 官方 datafeed 回填可核对字段。"
     }
   ],
-  "next": "queue 全 done；下一轮继续 quality-audit，优先处理沙王神杖尾螫 70%、Morphling 神杖不再额外触发技能清单、安全泡泡幻象承伤系数，并继续扫描 7.42a 旧值。",
-  "updated_at": "2026-12-05 20:22"
+  "next": "queue 全 done；第209轮继续 quality-audit，优先扫剩余 26 条空描述（修补匠 Deploy Turrets、剃刀 Unstable Current、破晓 Luminosity 等核心/先天技能），并继续按 7.42/7.42a 官方 datafeed 回填可核对字段。",
+  "updated_at": "2026-12-05 21:20"
 }

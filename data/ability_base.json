@@ -57,9 +57,16 @@
         "sandking_burrowstrike: scepter_cast_range=975/1050/1125/1200, trail_delay=0.8, stinger_damage=70%",
         "sandking_scorpion_strike: inner_radius=120/140/160/180, inner_damage_bonus=40%",
         "morphling_replicate: echoes=2 @0.2s, 50%/25% effectiveness, search_radius=450, 7.42a exclusion list",
-        "safety_bubble: illusion-inherited barrier damage amplified by illusion damage-taken multiplier"
+        "safety_bubble: illusion-inherited barrier damage amplified by illusion damage-taken multiplier",
+        "muerta_dead_shot.desc/attrib = damage 100/175/250/325, 1.5x range, fear 0.8/0.95/1.1/1.25, scepter +125 & 300 radius/s",
+        "muerta_the_calling.desc/attrib = 4 revenants, 45/90/135/180, 5/6/7/8s, -20% slow, silence 1.5/2/2.5/3",
+        "muerta_gunslinger.desc/attrib = 20/30/40/50%, secondary range +175",
+        "muerta_spectral_slug.desc/attrib = 125, ethereal 2.25s, knockback 250/0.2, -30% slow, +20% magic vuln, 2 charges/12s, range 575",
+        "muerta_pierce_the_veil.desc/attrib = 8s, transform 0.35, base damage 70/85/100%, shard values pending",
+        "muerta_supernatural.desc/attrib = 925 range, 1%/stack, max 5 stacks/5%",
+        "magnataur_reverse_polarity.desc = 430 pull, 100/200/300 damage, 2.5/3/3.5s stun"
       ],
-      "note": "第202轮回填号角/石化/无光盾/神之力量；第203轮回填兽王雷兽、哈斯卡、育母、虚空、PA、力丸、巨魔、主宰、狼人、莉娜；第204轮继续回填酒仙、暗影恶魔、暗影萨满、朗戈、直升机、瘟疫法师、力丸经验、凯、幻影长矛手、电炎绝手；第205轮回填冥魂大帝白骨护卫蓝耗、天涯墨客绝笔伤害/暗绘移速、电炎绝手霹雳铁手蓝耗、亚巴顿凋零迷雾公式，并修正米波分则能成经验惩罚描述（5s→10s），其余技能仍为 dotaconstants/7.42 基线。第206轮继续回填原始兽「庞」减速抗性（0.75%/100 生命）、伐木机活性护甲未命中叠层、娜迦海妖鳗鱼皮范围 1200 与闪避公式、天涯墨客缚魂施法距离 800、斯温神之愤怒力量系数公式、维萨吉静如古墓冷却公式、混沌骑士天劫前进刷新规则、独行德鲁伊神杖转移 6 秒冷却、戴泽虚无投影魔晶距离，并同步戴泽 10 级天赋 +100。 第207轮补沙王掘地穿刺神杖（975~1200、尖刺延迟0.8秒、尾螫70%）、尾螫内圈120/140/160/180、变体精灵神杖回声2段/0.2秒/50%与25%/450范围及7.42a排除清单，并同步安全泡泡幻象护盾口径。"
+      "note": "第202轮回填号角/石化/无光盾/神之力量；第203轮回填兽王雷兽、哈斯卡、育母、虚空、PA、力丸、巨魔、主宰、狼人、莉娜；第204轮继续回填酒仙、暗影恶魔、暗影萨满、朗戈、直升机、瘟疫法师、力丸经验、凯、幻影长矛手、电炎绝手；第205轮回填冥魂大帝白骨护卫蓝耗、天涯墨客绝笔伤害/暗绘移速、电炎绝手霹雳铁手蓝耗、亚巴顿凋零迷雾公式，并修正米波分则能成经验惩罚描述（5s→10s），其余技能仍为 dotaconstants/7.42 基线。第206轮继续回填原始兽「庞」减速抗性（0.75%/100 生命）、伐木机活性护甲未命中叠层、娜迦海妖鳗鱼皮范围 1200 与闪避公式、天涯墨客缚魂施法距离 800、斯温神之愤怒力量系数公式、维萨吉静如古墓冷却公式、混沌骑士天劫前进刷新规则、独行德鲁伊神杖转移 6 秒冷却、戴泽虚无投影魔晶距离，并同步戴泽 10 级天赋 +100。 第207轮补沙王掘地穿刺神杖（975~1200、尖刺延迟0.8秒、尾螫70%）、尾螫内圈120/140/160/180、变体精灵神杖回声2段/0.2秒/50%与25%/450范围及7.42a排除清单，并同步安全泡泡幻象护盾口径。 第208轮按 7.42/7.42a 官方 datafeed 补齐 Muerta 6 条技能（弹无虚发/唤魂/神枪在手/幽魂子弹/越界/超自然）的描述与关键数值，并补 Magnus 两极反转描述；技能数仍 790。"
     }
   },
   "abilities": {
@@ -22943,7 +22950,7 @@
     "magnataur_reverse_polarity": {
       "key": "magnataur_reverse_polarity",
       "name_en": "Reverse Polarity",
-      "desc": "",
+      "desc": "Magnus changes the properties of matter, pulling all nearby enemies in front of him within a 430 radius and stunning them with a damaging slam. Deals 100/200/300 magical damage and stuns heroes for 2.5/3/3.5 seconds. Cast point 0.3 seconds; 115-second cooldown.",
       "behavior": "No Target",
       "dmg_type": "Magical",
       "bkbpierce": "Yes",
@@ -31323,7 +31330,7 @@
     "muerta_dead_shot": {
       "key": "muerta_dead_shot",
       "name_en": "Dead Shot",
-      "desc": "",
+      "desc": "Fires a ghostly trickshot at an enemy unit or tree. On impact it deals 100/175/250/325 magical damage and slows the target by 100% for 1 second, then ricochets in the targeted direction for 1.5x the 1000 cast range (1500 distance). The ricochet damages every unit it passes through, stops on the first enemy hero hit, and fears that hero for 0.8/0.95/1.1/1.25 seconds. Aghanim's Scepter: adds 125 damage, expands the ricochet radius by 300 per second, and lets the ricochet pierce enemy heroes as it fears them.",
       "behavior": "Unit Target",
       "dmg_type": "Magical",
       "bkbpierce": "No",
@@ -31339,12 +31346,68 @@
         "12",
         "10"
       ],
-      "attrib": []
+      "attrib": [
+        {
+          "key": "damage",
+          "header": "DAMAGE:",
+          "value": [
+            "100",
+            "175",
+            "250",
+            "325"
+          ]
+        },
+        {
+          "key": "cast_range",
+          "header": "CAST RANGE:",
+          "value": "1000"
+        },
+        {
+          "key": "ricochet_distance_multiplier",
+          "header": "RICOCHET DISTANCE:",
+          "value": "1.5x"
+        },
+        {
+          "key": "ricochet_fear_duration",
+          "header": "FEAR DURATION:",
+          "value": [
+            "0.8",
+            "0.95",
+            "1.1",
+            "1.25"
+          ]
+        },
+        {
+          "key": "impact_slow_percent",
+          "header": "IMPACT SLOW:",
+          "value": "-100%"
+        },
+        {
+          "key": "impact_slow_duration",
+          "header": "IMPACT SLOW DURATION:",
+          "value": "1"
+        },
+        {
+          "key": "scepter_bonus_damage",
+          "header": "SCEPTER BONUS DAMAGE:",
+          "value": "125"
+        },
+        {
+          "key": "scepter_ricochet_radius_growth",
+          "header": "SCEPTER RADIUS GROWTH:",
+          "value": "300/s"
+        },
+        {
+          "key": "scepter_pierces_heroes",
+          "header": "SCEPTER PIERCES HEROES:",
+          "value": "Yes"
+        }
+      ]
     },
     "muerta_the_calling": {
       "key": "muerta_the_calling",
       "name_en": "The Calling",
-      "desc": "",
+      "desc": "Summons 4 revenants that slowly circle the targeted area for 5/6/7/8 seconds. Enemies inside the area are slowed by 20%; revenants deal 45/90/135/180 magical damage and silence enemies for 1.5/2/2.5/3 seconds as they pass through them. Revenants hit in a 120 radius and circle around a 340 dead zone.",
       "behavior": [
         "Point Target",
         "AOE"
@@ -31363,12 +31426,68 @@
         "26",
         "24"
       ],
-      "attrib": []
+      "attrib": [
+        {
+          "key": "damage",
+          "header": "DAMAGE:",
+          "value": [
+            "45",
+            "90",
+            "135",
+            "180"
+          ]
+        },
+        {
+          "key": "duration",
+          "header": "DURATION:",
+          "value": [
+            "5",
+            "6",
+            "7",
+            "8"
+          ]
+        },
+        {
+          "key": "num_revenants",
+          "header": "REVENANTS:",
+          "value": "4"
+        },
+        {
+          "key": "aura_movespeed_slow",
+          "header": "MOVEMENT SLOW:",
+          "value": "-20%"
+        },
+        {
+          "key": "silence_duration",
+          "header": "SILENCE DURATION:",
+          "value": [
+            "1.5",
+            "2",
+            "2.5",
+            "3"
+          ]
+        },
+        {
+          "key": "hit_radius",
+          "header": "HIT RADIUS:",
+          "value": "120"
+        },
+        {
+          "key": "dead_zone_distance",
+          "header": "INNER DEAD ZONE:",
+          "value": "340"
+        },
+        {
+          "key": "cast_range",
+          "header": "CAST RANGE:",
+          "value": "600"
+        }
+      ]
     },
     "muerta_gunslinger": {
       "key": "muerta_gunslinger",
       "name_en": "Gunslinger",
-      "desc": "",
+      "desc": "Toggleable. When toggled on, Muerta's attacks have a 20/30/40/50% chance to fire a second shot at another target up to 175 range beyond her attack range. If no other unit is in range, both shots hit the original target. Secondary shots can trigger attack modifiers and prioritize heroes, then non-hero units, then buildings.",
       "behavior": [
         "No Target",
         "Instant Cast"
@@ -31377,23 +31496,85 @@
       "bkbpierce": null,
       "mana_cost": false,
       "cooldown": false,
-      "attrib": []
+      "attrib": [
+        {
+          "key": "double_shot_chance",
+          "header": "DOUBLE SHOT CHANCE:",
+          "value": [
+            "20%",
+            "30%",
+            "40%",
+            "50%"
+          ]
+        },
+        {
+          "key": "target_search_bonus_range",
+          "header": "SECONDARY TARGET RANGE:",
+          "value": "175"
+        }
+      ]
     },
     "muerta_spectral_slug": {
       "key": "muerta_spectral_slug",
       "name_en": "Spectral Slug",
-      "desc": "",
+      "desc": "Fires a spectral bullet at an enemy, dealing 125 magical damage, knocking it back up to 250 over 0.2 seconds, and turning it ethereal for 2.25 seconds. Ethereal targets are immune to physical damage and cannot attack; they are slowed by 30% and take 20% more magic damage. Enemies are not knocked out of Muerta's attack range. 2 charges with a 12-second restore time. Granted by Aghanim's Shard.",
       "behavior": "Unit Target",
       "dmg_type": "Magical",
       "bkbpierce": "No",
       "mana_cost": "75",
       "cooldown": "0",
-      "attrib": []
+      "attrib": [
+        {
+          "key": "damage",
+          "header": "DAMAGE:",
+          "value": "125"
+        },
+        {
+          "key": "duration",
+          "header": "ETHEREAL DURATION:",
+          "value": "2.25"
+        },
+        {
+          "key": "knockback_distance",
+          "header": "KNOCKBACK DISTANCE:",
+          "value": "250"
+        },
+        {
+          "key": "knockback_duration",
+          "header": "KNOCKBACK DURATION:",
+          "value": "0.2"
+        },
+        {
+          "key": "slow_pct",
+          "header": "MOVEMENT SLOW:",
+          "value": "-30%"
+        },
+        {
+          "key": "bonus_spell_damage_pct",
+          "header": "MAGIC DAMAGE VULNERABILITY:",
+          "value": "-20%"
+        },
+        {
+          "key": "max_charges",
+          "header": "MAX CHARGES:",
+          "value": "2"
+        },
+        {
+          "key": "charge_restore_time",
+          "header": "CHARGE RESTORE TIME:",
+          "value": "12"
+        },
+        {
+          "key": "cast_range",
+          "header": "CAST RANGE:",
+          "value": "575"
+        }
+      ]
     },
     "muerta_pierce_the_veil": {
       "key": "muerta_pierce_the_veil",
       "name_en": "Pierce the Veil",
-      "desc": "",
+      "desc": "Muerta transforms over 0.35 seconds, becoming ethereal for 8 seconds, gaining 70/85/100% bonus base damage and phased movement. Passively allows her to attack ethereal targets and to attack while ethereal; while either she or her target is ethereal, all of her attack damage is dealt as magical damage and her physical lifesteal is treated as spell lifesteal. Basic dispel. She dodges projectiles on transformation and cannot attack buildings while transformed. Aghanim's Shard: grants spell lifesteal during the effect and permanent spell amplification for kills or nearby deaths; exact percentages are pending official verification.",
       "behavior": "No Target",
       "dmg_type": "Magical",
       "bkbpierce": null,
@@ -31407,12 +31588,32 @@
         "60",
         "45"
       ],
-      "attrib": []
+      "attrib": [
+        {
+          "key": "duration",
+          "header": "DURATION:",
+          "value": "8"
+        },
+        {
+          "key": "transform_duration",
+          "header": "TRANSFORM TIME:",
+          "value": "0.35"
+        },
+        {
+          "key": "base_damage_percent",
+          "header": "BASE DAMAGE BONUS:",
+          "value": [
+            "70%",
+            "85%",
+            "100%"
+          ]
+        }
+      ]
     },
     "muerta_supernatural": {
       "key": "muerta_supernatural",
       "name_en": "Supernatural",
-      "desc": "",
+      "desc": "Innate passive. Whenever an enemy hero dies within 925 units of Muerta, she gains a stack of 1% spell amplification, up to 5 stacks (5% spell amplification). When Muerta dies she loses half the stacks, rounded down.",
       "behavior": [
         "Passive",
         "Hidden"
@@ -31421,7 +31622,28 @@
       "bkbpierce": null,
       "mana_cost": false,
       "cooldown": false,
-      "attrib": []
+      "attrib": [
+        {
+          "key": "stack_collection_range",
+          "header": "COLLECTION RANGE:",
+          "value": "925"
+        },
+        {
+          "key": "spell_amp_per_stack",
+          "header": "SPELL AMP PER STACK:",
+          "value": "1%"
+        },
+        {
+          "key": "max_stacks",
+          "header": "MAX STACKS:",
+          "value": "5"
+        },
+        {
+          "key": "max_spell_amp",
+          "header": "MAX SPELL AMP:",
+          "value": "5%"
+        }
+      ]
     },
     "kez_echo_slash": {
       "key": "kez_echo_slash",
