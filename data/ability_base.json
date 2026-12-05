@@ -64,9 +64,19 @@
         "muerta_spectral_slug.desc/attrib = 125, ethereal 2.25s, knockback 250/0.2, -30% slow, +20% magic vuln, 2 charges/12s, range 575",
         "muerta_pierce_the_veil.desc/attrib = 8s, transform 0.35, base damage 70/85/100%, shard values pending",
         "muerta_supernatural.desc/attrib = 925 range, 1%/stack, max 5 stacks/5%",
-        "magnataur_reverse_polarity.desc = 430 pull, 100/200/300 damage, 2.5/3/3.5s stun"
+        "magnataur_reverse_polarity.desc = 430 pull, 100/200/300 damage, 2.5/3/3.5s stun",
+        "tinker_deploy_turrets.desc/attrib = 3 turrets, impact 40/80/120/160, missile 20/40/60/80, hp 40/80/120/160, 4.5s, 1.5s interval, 50% splash, scepter 0.3s/+20% range/speed",
+        "razor_unstable_current.desc = innate movement speed; numeric value pending (datafeed 0% placeholder)",
+        "dawnbreaker_luminosity.desc/attrib = 3 attacks, 125/150/175/200% crit, 650 radius, 35/40/45/50% heal, 50% allied coefficient, scepter 2 attacks",
+        "ogre_magi_dumb_luck.desc = max Intelligence 0; 6 mana and 0.02 mana regen per Strength",
+        "chen_zealot.desc/attrib = 1 Anointed Zealot, 400 controlled health minimum, 5% move speed/base damage, 60s cooldown",
+        "winter_wyvern_eldwurms_edda.desc/attrib = Eldwurm's Edda, +1 basic ability level, +25% base Intelligence",
+        "undying_ceaseless_dirge.desc/attrib = instant fountain respawn, 480s cooldown, 2s respawn delay",
+        "death_prophet_witchcraft.desc/attrib = 15% attack damage spirit, 50% building damage, 50% heal, 700 radius, 20s",
+        "kunkka_admirals_rum.desc/attrib = 65% threshold, 18% delayed damage, 5s, 7.75% move speed",
+        "tidehunter_leviathans_catch.desc/attrib = +5 max health/+2 range/+1 damage block per fish, 30s fish"
       ],
-      "note": "第202轮回填号角/石化/无光盾/神之力量；第203轮回填兽王雷兽、哈斯卡、育母、虚空、PA、力丸、巨魔、主宰、狼人、莉娜；第204轮继续回填酒仙、暗影恶魔、暗影萨满、朗戈、直升机、瘟疫法师、力丸经验、凯、幻影长矛手、电炎绝手；第205轮回填冥魂大帝白骨护卫蓝耗、天涯墨客绝笔伤害/暗绘移速、电炎绝手霹雳铁手蓝耗、亚巴顿凋零迷雾公式，并修正米波分则能成经验惩罚描述（5s→10s），其余技能仍为 dotaconstants/7.42 基线。第206轮继续回填原始兽「庞」减速抗性（0.75%/100 生命）、伐木机活性护甲未命中叠层、娜迦海妖鳗鱼皮范围 1200 与闪避公式、天涯墨客缚魂施法距离 800、斯温神之愤怒力量系数公式、维萨吉静如古墓冷却公式、混沌骑士天劫前进刷新规则、独行德鲁伊神杖转移 6 秒冷却、戴泽虚无投影魔晶距离，并同步戴泽 10 级天赋 +100。 第207轮补沙王掘地穿刺神杖（975~1200、尖刺延迟0.8秒、尾螫70%）、尾螫内圈120/140/160/180、变体精灵神杖回声2段/0.2秒/50%与25%/450范围及7.42a排除清单，并同步安全泡泡幻象护盾口径。 第208轮按 7.42/7.42a 官方 datafeed 补齐 Muerta 6 条技能（弹无虚发/唤魂/神枪在手/幽魂子弹/越界/超自然）的描述与关键数值，并补 Magnus 两极反转描述；技能数仍 790。"
+      "note": "第202轮回填号角/石化/无光盾/神之力量；第203轮回填兽王雷兽、哈斯卡、育母、虚空、PA、力丸、巨魔、主宰、狼人、莉娜；第204轮继续回填酒仙、暗影恶魔、暗影萨满、朗戈、直升机、瘟疫法师、力丸经验、凯、幻影长矛手、电炎绝手；第205轮回填冥魂大帝白骨护卫蓝耗、天涯墨客绝笔伤害/暗绘移速、电炎绝手霹雳铁手蓝耗、亚巴顿凋零迷雾公式，并修正米波分则能成经验惩罚描述（5s→10s），其余技能仍为 dotaconstants/7.42 基线。第206轮继续回填原始兽「庞」减速抗性（0.75%/100 生命）、伐木机活性护甲未命中叠层、娜迦海妖鳗鱼皮范围 1200 与闪避公式、天涯墨客缚魂施法距离 800、斯温神之愤怒力量系数公式、维萨吉静如古墓冷却公式、混沌骑士天劫前进刷新规则、独行德鲁伊神杖转移 6 秒冷却、戴泽虚无投影魔晶距离，并同步戴泽 10 级天赋 +100。 第207轮补沙王掘地穿刺神杖（975~1200、尖刺延迟0.8秒、尾螫70%）、尾螫内圈120/140/160/180、变体精灵神杖回声2段/0.2秒/50%与25%/450范围及7.42a排除清单，并同步安全泡泡幻象护盾口径。 第208轮按 7.42/7.42a 官方 datafeed 补齐 Muerta 6 条技能（弹无虚发/唤魂/神枪在手/幽魂子弹/越界/超自然）的描述与关键数值，并补 Magnus 两极反转描述；技能数仍 790。 第209轮按官方 7.42/7.42a datafeed 补齐 10 条核心/先天技能空描述（修补匠部署炮塔、剃刀不稳定电流、破晓熠熠生辉、食人魔傻福、陈狂热者、寒冬飞龙古龙诗集、不朽尸王挽歌犹唱、死亡先知巫术精研、昆卡统帅朗姆酒、潮汐利维坦的渔获），并回填可核对字段；技能数仍 790。"
     }
   },
   "abilities": {
@@ -7252,13 +7262,34 @@
     "kunkka_admirals_rum": {
       "key": "kunkka_admirals_rum",
       "name_en": "Admiral's Rum",
-      "desc": "",
+      "desc": "Passive innate: damage from enemy heroes, buildings, or Roshan that would reduce Kunkka below 65% health causes him to gain Admiral's Rum: 7.75% bonus movement speed and an 18% delay on incoming damage for 5 seconds. Damage dealt after the Rum wears off is non-lethal and can never kill a hero. 50.5-second cooldown.",
       "behavior": "Passive",
       "dmg_type": null,
       "bkbpierce": null,
       "mana_cost": false,
       "cooldown": "50.5",
-      "attrib": []
+      "attrib": [
+        {
+          "key": "damage_threshold",
+          "header": "DAMAGE THRESHOLD:",
+          "value": "65%"
+        },
+        {
+          "key": "ghostship_absorb",
+          "header": "DELAYED DAMAGE:",
+          "value": "18%"
+        },
+        {
+          "key": "buff_duration",
+          "header": "DURATION:",
+          "value": "5"
+        },
+        {
+          "key": "movespeed_bonus",
+          "header": "BONUS MOVESPEED:",
+          "value": "7.75%"
+        }
+      ]
     },
     "kunkka_tidal_wave": {
       "key": "kunkka_tidal_wave",
@@ -8432,7 +8463,7 @@
     "tidehunter_leviathans_catch": {
       "key": "tidehunter_leviathans_catch",
       "name_en": "Leviathan's Catch",
-      "desc": "",
+      "desc": "Passive innate: whenever an enemy hero is killed by Tidehunter or dies while affected by his debuffs, a fish appears at their location. Tidehunter can eat the fish to permanently gain 5 maximum health, 2 attack range, and 1 bonus damage block; fish last 30 seconds and enemies can destroy them. Bonus damage block only applies if another source of damage block would affect the incoming physical attack. Tidehunter automatically eats a fish at every even hero level.",
       "behavior": [
         "Passive",
         "Hidden"
@@ -8441,7 +8472,33 @@
       "bkbpierce": null,
       "mana_cost": false,
       "cooldown": false,
-      "attrib": []
+      "attrib": [
+        {
+          "key": "fish_duration",
+          "header": "FISH DURATION:",
+          "value": "30"
+        },
+        {
+          "key": "fish_health_bonus",
+          "header": "MAX HEALTH PER FISH:",
+          "value": "5"
+        },
+        {
+          "key": "fish_attack_range",
+          "header": "ATTACK RANGE PER FISH:",
+          "value": "2"
+        },
+        {
+          "key": "fish_damage_block",
+          "header": "BONUS DAMAGE BLOCK PER FISH:",
+          "value": "1"
+        },
+        {
+          "key": "max_fish_spawn_distance",
+          "header": "MAX FISH SPAWN DISTANCE:",
+          "value": "200"
+        }
+      ]
     },
     "slardar_sprint": {
       "key": "slardar_sprint",
@@ -20973,7 +21030,7 @@
     "death_prophet_witchcraft": {
       "key": "death_prophet_witchcraft",
       "name_en": "Witchcraft",
-      "desc": "",
+      "desc": "Passive innate: whenever Death Prophet attacks an enemy, a spirit flies out, hits the target, and returns to heal her for 50% of the damage dealt. The spirit inherits 15% of Death Prophet's attack damage, deals 50% damage to buildings, lasts 20 seconds, has 650 speed, a 700 radius, and up to 2000 travel distance. Witchcraft also grants movement speed and spirit damage as Death Prophet's occult knowledge deepens with experience; the datafeed's 0% movement-speed placeholder leaves the exact movement-speed value pending.",
       "behavior": [
         "Passive",
         "Hidden"
@@ -20982,7 +21039,48 @@
       "bkbpierce": null,
       "mana_cost": false,
       "cooldown": false,
-      "attrib": []
+      "attrib": [
+        {
+          "key": "spirits",
+          "header": "SPIRITS:",
+          "value": "1"
+        },
+        {
+          "key": "radius",
+          "header": "RADIUS:",
+          "value": "700"
+        },
+        {
+          "key": "spirit_speed",
+          "header": "SPIRIT SPEED:",
+          "value": "650"
+        },
+        {
+          "key": "max_distance",
+          "header": "MAX DISTANCE:",
+          "value": "2000"
+        },
+        {
+          "key": "attack_damage_pct",
+          "header": "ATTACK DAMAGE:",
+          "value": "15%"
+        },
+        {
+          "key": "building_damage_pct",
+          "header": "BUILDING DAMAGE:",
+          "value": "50%"
+        },
+        {
+          "key": "heal_percent",
+          "header": "HEAL FROM DAMAGE:",
+          "value": "50%"
+        },
+        {
+          "key": "spirit_duration",
+          "header": "SPIRIT DURATION:",
+          "value": "20"
+        }
+      ]
     },
     "death_prophet_exorcism": {
       "key": "death_prophet_exorcism",
@@ -22034,7 +22132,7 @@
     "tinker_deploy_turrets": {
       "key": "tinker_deploy_turrets",
       "name_en": "Deploy Turrets",
-      "desc": "",
+      "desc": "Deploys 3 uncontrollable turrets at the target point. Enemies hit by the landing impact take 40/80/120/160 magical damage and are knocked 100 units away from the landing point; Tinker himself is knocked 400 units if hit. After deployment, the turrets fire missiles at the nearest enemy hero every 1.5 seconds, dealing 20/40/60/80 magical damage in a 200 radius (50% splash). Turrets last 4.5 seconds, have 40/80/120/160 health, and a 650/700/750/800 target range. Aghanim's Scepter reduces the missile attack interval to 0.3 seconds and increases missile range and speed by 20%.",
       "behavior": [
         "Point Target",
         "AOE"
@@ -22123,6 +22221,36 @@
           "key": "radius_explosion",
           "header": "MISSILE SPLASH RADIUS:",
           "value": "200"
+        },
+        {
+          "key": "drop_aoe_radius",
+          "header": "IMPACT RADIUS:",
+          "value": "250"
+        },
+        {
+          "key": "turret_placement_radius",
+          "header": "TURRET PLACEMENT RADIUS:",
+          "value": "70"
+        },
+        {
+          "key": "splash_pct",
+          "header": "MISSILE SPLASH DAMAGE:",
+          "value": "50%"
+        },
+        {
+          "key": "scepter_missile_spawn_interval",
+          "header": "SCEPTER ATTACK INTERVAL:",
+          "value": "0.3"
+        },
+        {
+          "key": "scepter_missile_range_pct",
+          "header": "SCEPTER MISSILE RANGE:",
+          "value": "20%"
+        },
+        {
+          "key": "scepter_missile_speed_pct",
+          "header": "SCEPTER MISSILE SPEED:",
+          "value": "20%"
         }
       ]
     },
@@ -23677,7 +23805,7 @@
     "razor_unstable_current": {
       "key": "razor_unstable_current",
       "name_en": "Unstable Current",
-      "desc": "",
+      "desc": "Passive innate: increases Razor's movement speed. The official datafeed currently exposes a 0% placeholder for the movement-speed value and no separate level scaling, so the exact bonus is pending current-version UI confirmation; do not quote a numeric value until verified.",
       "behavior": "Passive",
       "dmg_type": null,
       "bkbpierce": null,
@@ -24374,13 +24502,19 @@
     "undying_ceaseless_dirge": {
       "key": "undying_ceaseless_dirge",
       "name_en": "Ceaseless Dirge",
-      "desc": "",
+      "desc": "Passive innate: when Undying dies, he instantly respawns in the fountain. The ability begins the game on cooldown (480 seconds), cannot be refreshed, and is unaffected by cooldown reduction.",
       "behavior": "Passive",
       "dmg_type": null,
       "bkbpierce": null,
       "mana_cost": false,
       "cooldown": "480",
-      "attrib": []
+      "attrib": [
+        {
+          "key": "respawn_delay",
+          "header": "RESPAWN DELAY:",
+          "value": "2"
+        }
+      ]
     },
     "undying_flesh_golem": {
       "key": "undying_flesh_golem",
@@ -25486,13 +25620,59 @@
     "dawnbreaker_luminosity": {
       "key": "dawnbreaker_luminosity",
       "name_en": "Luminosity",
-      "desc": "",
+      "desc": "Passive: after 3 attacks, Dawnbreaker's next attack becomes a critical strike for 125/150/175/200% damage and heals all allied heroes within 650 radius for 35/40/45/50% of the attack damage dealt. Creeps and neutrals provide 40% less healing; allied healing coefficient is 50%. Healing is increased by health restoration amplification, and Break prevents gaining new stacks. Aghanim's Scepter grants 2 Luminosity attacks every time she powers up.",
       "behavior": "Passive",
       "dmg_type": null,
       "bkbpierce": "Yes",
       "mana_cost": false,
       "cooldown": false,
-      "attrib": []
+      "attrib": [
+        {
+          "key": "attack_count",
+          "header": "ATTACKS REQUIRED:",
+          "value": "3"
+        },
+        {
+          "key": "heal_radius",
+          "header": "HEAL RADIUS:",
+          "value": "650"
+        },
+        {
+          "key": "heal_pct",
+          "header": "HEALING FROM HEROES:",
+          "value": [
+            "35%",
+            "40%",
+            "45%",
+            "50%"
+          ]
+        },
+        {
+          "key": "heal_from_creeps",
+          "header": "CREEP HEAL PENALTY:",
+          "value": "-40%"
+        },
+        {
+          "key": "bonus_damage",
+          "header": "CRITICAL STRIKE DAMAGE:",
+          "value": [
+            "125%",
+            "150%",
+            "175%",
+            "200%"
+          ]
+        },
+        {
+          "key": "allied_healing_pct",
+          "header": "ALLIED HEALING:",
+          "value": "50%"
+        },
+        {
+          "key": "scepter_luminosity_attacks",
+          "header": "SCEPTER LUMINOSITY ATTACKS:",
+          "value": "2"
+        }
+      ]
     },
     "dawnbreaker_converge": {
       "key": "dawnbreaker_converge",
@@ -26104,7 +26284,7 @@
     "ogre_magi_dumb_luck": {
       "key": "ogre_magi_dumb_luck",
       "name_en": "Dumb Luck",
-      "desc": "",
+      "desc": "Passive innate: Ogre Magi's maximum Intelligence is 0. He instead gains maximum mana and mana regeneration from Strength: 6 maximum mana and 0.02 mana regeneration per point of Strength.",
       "behavior": [
         "Passive",
         "Hidden"
@@ -26620,13 +26800,34 @@
     "chen_zealot": {
       "key": "chen_zealot",
       "name_en": "Zealot",
-      "desc": "",
+      "desc": "Passive innate: grants bonus health, damage, and move speed to non-hero units Chen controls. Chen may Anoint one controlled unit into an Anointed Zealot, giving it bonus base damage and the Martyrdom ability; Anointed Zealots can no longer be killed by abilities that instantly kill creeps. Activating this ability respawns the current Anointed Zealot. Only one Zealot may exist at a time, and Chen begins the game with a melee lane creep as his Anointed Zealot. 60-second cooldown.",
       "behavior": "No Target",
       "dmg_type": null,
       "bkbpierce": null,
       "mana_cost": "0",
       "cooldown": "60",
-      "attrib": []
+      "attrib": [
+        {
+          "key": "zealots",
+          "header": "MAX ZEALOTS:",
+          "value": "1"
+        },
+        {
+          "key": "health_min",
+          "header": "CONTROLLED HEALTH MINIMUM:",
+          "value": "400"
+        },
+        {
+          "key": "movement_speed_bonus",
+          "header": "CONTROLLED MOVE SPEED BONUS:",
+          "value": "5%"
+        },
+        {
+          "key": "damage_bonus",
+          "header": "CONTROLLED BASE DAMAGE / SPELL AMP:",
+          "value": "5%"
+        }
+      ]
     },
     "chen_hand_of_god": {
       "key": "chen_hand_of_god",
@@ -27600,7 +27801,7 @@
     "winter_wyvern_eldwurms_edda": {
       "key": "winter_wyvern_eldwurms_edda",
       "name_en": "Eldwurm's Edda",
-      "desc": "",
+      "desc": "Passive innate: grants Winter Wyvern the item Eldwurm's Edda, which can be consumed to increase the current and maximum level of one basic ability by one and to increase Winter Wyvern's base Intelligence by 25% of its current value at the time of consumption.",
       "behavior": [
         "Passive",
         "Hidden"
@@ -27609,7 +27810,13 @@
       "bkbpierce": null,
       "mana_cost": false,
       "cooldown": false,
-      "attrib": []
+      "attrib": [
+        {
+          "key": "tooltip_int_pct",
+          "header": "BASE INTELLIGENCE GAIN:",
+          "value": "25%"
+        }
+      ]
     },
     "winter_wyvern_winters_curse": {
       "key": "winter_wyvern_winters_curse",

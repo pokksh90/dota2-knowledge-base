@@ -574,6 +574,124 @@ def main():
             elif not (entry.get("desc") or "").strip():
                 err(f"ability_base.json: {key}.desc 仍为空")
 
+        # ---- 第209轮：核心/先天技能空描述回填回归 ----
+        _innate_expected = [
+            ("tinker_deploy_turrets", "drop_damage", ["40", "80", "120", "160"],
+             "部署炮塔撞击伤害应为 40/80/120/160"),
+            ("tinker_deploy_turrets", "missile_damage", ["20", "40", "60", "80"],
+             "部署炮塔导弹伤害应为 20/40/60/80"),
+            ("tinker_deploy_turrets", "turret_hp", ["40", "80", "120", "160"],
+             "部署炮塔生命值应为 40/80/120/160"),
+            ("tinker_deploy_turrets", "missile_target_range", ["650", "700", "750", "800"],
+             "部署炮塔索敌距离应为 650/700/750/800"),
+            ("tinker_deploy_turrets", "turret_duration", "4.5",
+             "部署炮塔持续应为 4.5 秒"),
+            ("tinker_deploy_turrets", "missile_spawn_interval", "1.5",
+             "部署炮塔攻击间隔应为 1.5 秒"),
+            ("tinker_deploy_turrets", "splash_pct", "50%",
+             "部署炮塔导弹溅射应为 50%"),
+            ("tinker_deploy_turrets", "scepter_missile_spawn_interval", "0.3",
+             "部署炮塔神杖攻击间隔应为 0.3 秒"),
+            ("dawnbreaker_luminosity", "attack_count", "3",
+             "熠熠生辉需要 3 次攻击"),
+            ("dawnbreaker_luminosity", "heal_radius", "650",
+             "熠熠生辉治疗半径应为 650"),
+            ("dawnbreaker_luminosity", "heal_pct", ["35%", "40%", "45%", "50%"],
+             "熠熠生辉英雄治疗应为 35/40/45/50%"),
+            ("dawnbreaker_luminosity", "bonus_damage", ["125%", "150%", "175%", "200%"],
+             "熠熠生辉致命一击应为 125/150/175/200%"),
+            ("dawnbreaker_luminosity", "allied_healing_pct", "50%",
+             "熠熠生辉友军治疗系数应为 50%"),
+            ("dawnbreaker_luminosity", "scepter_luminosity_attacks", "2",
+             "熠熠生辉神杖应给 2 次强化攻击"),
+            ("ogre_magi_dumb_luck", "mana_per_str", "6",
+             "傻福每点力量最大魔法应为 6"),
+            ("ogre_magi_dumb_luck", "mana_regen_per_str", "0.02",
+             "傻福每点力量魔法恢复应为 0.02"),
+            ("chen_zealot", "zealots", "1",
+             "狂热者同时只能存在 1 个"),
+            ("chen_zealot", "movement_speed_bonus", "5%",
+             "狂热者控制单位移速加成应为 5%"),
+            ("chen_zealot", "damage_bonus", "5%",
+             "狂热者控制单位基础攻击/技能增强应为 5%"),
+            ("winter_wyvern_eldwurms_edda", "tooltip_int_pct", "25%",
+             "古龙诗集基础智力提升应为 25%"),
+            ("undying_ceaseless_dirge", "respawn_delay", "2",
+             "挽歌犹唱泉水复活延迟应为 2 秒"),
+            ("death_prophet_witchcraft", "attack_damage_pct", "15%",
+             "巫术精研恶灵攻击伤害应为 15%"),
+            ("death_prophet_witchcraft", "building_damage_pct", "50%",
+             "巫术精研恶灵建筑伤害应为 50%"),
+            ("death_prophet_witchcraft", "heal_percent", "50%",
+             "巫术精研恶灵治疗应为伤害的 50%"),
+            ("death_prophet_witchcraft", "spirit_duration", "20",
+             "巫术精研恶灵持续应为 20 秒"),
+            ("kunkka_admirals_rum", "damage_threshold", "65%",
+             "统帅朗姆酒触发阈值应为 65%"),
+            ("kunkka_admirals_rum", "ghostship_absorb", "18%",
+             "统帅朗姆酒延迟伤害应为 18%"),
+            ("kunkka_admirals_rum", "buff_duration", "5",
+             "统帅朗姆酒持续应为 5 秒"),
+            ("kunkka_admirals_rum", "movespeed_bonus", "7.75%",
+             "统帅朗姆酒移速加成应为 7.75%"),
+            ("tidehunter_leviathans_catch", "fish_health_bonus", "5",
+             "利维坦的渔获每条鱼最大生命应为 5"),
+            ("tidehunter_leviathans_catch", "fish_attack_range", "2",
+             "利维坦的渔获每条鱼攻击距离应为 2"),
+            ("tidehunter_leviathans_catch", "fish_damage_block", "1",
+             "利维坦的渔获每条鱼额外伤害格挡应为 1"),
+            ("tidehunter_leviathans_catch", "fish_duration", "30",
+             "利维坦的渔获鱼持续应为 30 秒"),
+        ]
+        for key, field, want, why in _innate_expected:
+            entry = ability_base.get("abilities", {}).get(key)
+            if not entry:
+                err(f"ability_base.json: 缺少第209轮核对条目 {key}")
+                continue
+            got = _field(entry, field)
+            if got != want:
+                err(f"ability_base.json: {key}.{field}={got!r}，{why}")
+
+        _innate_desc_checks = [
+            ("tinker_deploy_turrets", "3 uncontrollable turrets",
+             "部署炮塔描述应写明 3 个不可控炮塔"),
+            ("tinker_deploy_turrets", "0.3 seconds",
+             "部署炮塔描述应写明神杖攻击间隔 0.3 秒"),
+            ("razor_unstable_current", "pending",
+             "不稳定电流描述应标注移速数值 pending"),
+            ("dawnbreaker_luminosity", "125/150/175/200%",
+             "熠熠生辉描述应写明致命一击倍率"),
+            ("ogre_magi_dumb_luck", "maximum Intelligence is 0",
+             "傻福描述应写明智力上限为 0"),
+            ("chen_zealot", "Anointed Zealot",
+             "狂热者描述应写明祝圣狂热者"),
+            ("winter_wyvern_eldwurms_edda", "Eldwurm's Edda",
+             "古龙诗集描述应写明物品名"),
+            ("undying_ceaseless_dirge", "instantly respawns",
+             "挽歌犹唱描述应写明泉水复活"),
+            ("death_prophet_witchcraft", "50% of the damage dealt",
+             "巫术精研描述应写明治疗为伤害的 50%"),
+            ("kunkka_admirals_rum", "65% health",
+             "统帅朗姆酒描述应写明 65% 阈值"),
+            ("tidehunter_leviathans_catch", "permanently gain 5",
+             "利维坦的渔获描述应写明永久 +5 生命"),
+        ]
+        for key, needle, why in _innate_desc_checks:
+            entry = ability_base.get("abilities", {}).get(key)
+            if not entry:
+                err(f"ability_base.json: 缺少第209轮描述核对条目 {key}")
+            elif needle not in (entry.get("desc") or ""):
+                err(f"ability_base.json: {key}.desc 未体现「{needle}」— {why}")
+        for key in ("tinker_deploy_turrets", "razor_unstable_current", "dawnbreaker_luminosity",
+                    "ogre_magi_dumb_luck", "chen_zealot", "winter_wyvern_eldwurms_edda",
+                    "undying_ceaseless_dirge", "death_prophet_witchcraft",
+                    "kunkka_admirals_rum", "tidehunter_leviathans_catch"):
+            entry = ability_base.get("abilities", {}).get(key)
+            if not entry:
+                err(f"ability_base.json: 缺少第209轮空描述回填条目 {key}")
+            elif not (entry.get("desc") or "").strip():
+                err(f"ability_base.json: {key}.desc 仍为空")
+
     # ---- 7.42a 基础属性 / 天赋 / 道具回归检查 ----
     if hero_base:
         hb = hero_base.get("heroes", {})
