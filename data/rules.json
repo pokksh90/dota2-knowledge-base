@@ -3,11 +3,11 @@
     "title": "底层规则（公理层）",
     "description": "Dota2 最基础的机制与公式，作为逻辑推理的公理前提。每条的 certainty 标记：verified=机制确定；stable=通用稳定；versioned=数值随版本变动(仅作定性)。",
     "note": "只收录可查证的基础机制，不收录攻略结论。攻略结论应在 inference.json 中由本层推导得出。",
-    "patch": "7.42",
+    "patch": "7.42 + 7.42a 关键修正",
     "sources": [
       {
         "name": "Liquipedia Dota 2 Wiki",
-        "patch": "7.42",
+        "patch": "7.42 / 7.42a",
         "pages": [
           "Roshan",
           "Runes",
@@ -52,7 +52,8 @@
       }
     ],
     "precision_note": "标 verified 且带 values 的条目为「已按公开 wiki 数值核对」的精确规则；不带 values 的为逻辑规则。 本轮（2026-11-26）修正两处公式：负护甲增伤由「0.94 指数近似」改为现行绝对值公式的对称延伸；闪避条把「必中直接无视闪避」改为按准确率概率判定命中。 续轮补 6 条来源（Damage/Illusions/Death/Courier/Fountain/Buildings），并修正信使条「每队一只」为「每人一只」；幻象条补对建筑 40% 与 bonus 护甲/魔抗归零。 续轮补 6 条来源（Damage/Damage Block/Damage Manipulation/Gold/Lane_Creeps/Mana/Mana Break/Experience），并修正伤害链顺序（固定格挡在百分比减免之前）与生命移除口径（仍按伤害类型减免）。 再补 6 条来源（Roshan/Vision/Map/Game Modes/Buildings），肉山条改写为 8–11 分钟重生窗、盾 5 分钟、按死亡次数掉落的具体口径。 末轮补最后 6 条来源（经济/滚雪球/先手/站位/阶段/地图），rules-source-fill 收口：61/61 带 source。 质量审查轮修正背门保护：减伤由 75% 更正为 50%（自愈 180/s 不变），补判定半径 4000/900 与幻象 10%/召唤 2.5% 倍率。 2026-11-27：vision-information 补「免疫侦测类技能不吃真视」例外；tactics 的 BKB 时长由 10 秒更正为官方 9→8→7 秒。 2026-11-27：统一美杜莎「魔法盾」译名（原「法力护盾」）；damage-pipeline 与 damage-block-per-instance 同步。 2026-12-03：补 BKB 分层口径——不穿减益免疫的魔法按总魔抗约三成、纯伤归零；穿减益免疫的魔法忽略 BKB 额外 60%、纯伤全额。",
-    "last_updated": "2026-12-03 21:26"
+    "last_updated": "2026-12-05 15:24",
+    "patch_note": "第202轮按 7.42a 回填：大战号角兵种（高级士兵/超级士兵）、美杜莎石化凝视时长、亚巴顿无光之盾 CD、斯温神之力量减速抗性；其余 7.42a 改动仍待逐项回填。"
   },
   "principles": [
     {
@@ -1455,7 +1456,7 @@
       "title": "痛苦魔方（Tormentor）：时间、掉落与奖励",
       "certainty": "verified",
       "statement": "痛苦魔方 7.42 起 15:00 首次出现（原 20:00）；被击杀后每次复活护盾更高、反伤更强，且每次死亡都掉「大战号角（Greater Horn of Battle）」，第 2 次死亡起额外掉阿哈利姆魔晶。",
-      "detail": "护盾 4000（原 3000）；基础反伤 15%（原 30%），每次死亡 +5%，上限 30%；随时间仍会自然增强。团队赏金由固定 175 改为 125 + 每次死亡 +50。大战号角是消耗品，使用后在三条兵线各召一波超级兵 —— 这是 7.42 节奏变快的核心原因：一个魔方就能直接换掉一座一塔。",
+      "detail": "护盾 4000（原 3000）；基础反伤 15%（原 30%），每次死亡 +5%，上限 30%；随时间仍会自然增强。团队赏金由固定 175 改为 125 + 每次死亡 +50。大战号角是消耗品，使用后在三条兵线各召一波高级士兵（Super Creeps；三路敌方兵营全破后才升级为超级士兵 Mega Creeps）——这是 7.42 节奏变快的核心原因：三线同时受压，通常至少逼出塔防或换掉一座外塔，不能当成保证拆塔。",
       "values": {
         "first_spawn": "15:00",
         "shield": 4000,
@@ -1468,10 +1469,10 @@
           "from_2nd_death": "阿哈利姆魔晶"
         }
       },
-      "key_implication": "魔方从「20 分钟的可选目标」变成「15 分钟必须争夺的节奏点」：拿到号角等于免费获得一次三线超级兵推进，能直接兑换建筑；因此 15:00 前的视野与集结优先级要高于同时期的小规模团战。",
-      "source": "Liquipedia Dota 2 Wiki: Version 7.42 / Tormentor",
-      "patch": "7.42",
-      "verified_at": "2026-11-25"
+      "key_implication": "魔方从「20 分钟的可选目标」变成「15 分钟必须争夺的节奏点」：拿到号角等于免费获得一次三线高级士兵推进，通常至少逼出塔防或换掉一座外塔；因此 15:00 前的视野与集结优先级要高于同时期的小规模团战。",
+      "source": "Liquipedia Dota 2 Wiki: Version 7.42 / 7.42a / Tormentor",
+      "patch": "7.42 / 7.42a",
+      "verified_at": "2026-12-05"
     },
     {
       "id": "innate-abilities",

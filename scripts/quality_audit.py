@@ -302,6 +302,74 @@ def main():
     ability_base = load("ability_base.json")
     item_base = load("item_base.json")
     matchup_stats = load("matchup_stats.json")
+
+    # ---- 7.42a 已上线关键改动回归检查 ----
+    # 这些是官方 7.42a 明确改过的数值/描述；旧稿若残留会在教练端给出过时数字。
+    if ability_base:
+        def _attrib(entry, key):
+            for a in entry.get("attrib", []):
+                if a.get("key") == key:
+                    return a.get("value")
+            return None
+
+        _expected = [
+            ("medusa_stone_gaze", "duration", ["4.5", "5", "5.5"],
+             "美杜莎石化凝视持续应为 4.5/5/5.5 秒"),
+            ("sven_gods_strength", "bonus_slow_resistance", "30%",
+             "斯温神之力量减速抗性应为 30%"),
+        ]
+        for key, field, want, why in _expected:
+            entry = ability_base.get("abilities", {}).get(key)
+            if not entry:
+                err(f"ability_base.json: 缺少 7.42a 核对条目 {key}")
+                continue
+            got = _attrib(entry, field)
+            if got != want:
+                err(f"ability_base.json: {key}.{field}={got!r}，{why}（7.42a）")
+        aba = ability_base.get("abilities", {}).get("abaddon_aphotic_shield")
+        if not aba:
+            err("ability_base.json: 缺少 abaddon_aphotic_shield")
+        elif aba.get("cooldown") != ["13", "11", "9", "7"]:
+            err(f"ability_base.json: abaddon_aphotic_shield.cooldown={aba.get('cooldown')!r}，7.42a 应为 13/11/9/7")
+
+    def _iter_strings(obj, path=""):
+        if isinstance(obj, dict):
+            for k, v in obj.items():
+                yield from _iter_strings(v, f"{path}.{k}" if path else str(k))
+        elif isinstance(obj, list):
+            for i, v in enumerate(obj):
+                yield from _iter_strings(v, f"{path}[{i}]")
+        elif isinstance(obj, str):
+            yield path, obj
+
+    _corpora = []
+    if rules:
+        _corpora.append(("rules.json", rules.get("principles", [])))
+    if inference:
+        _corpora.append(("inference.json", inference.get("inferences", [])))
+    if matchups:
+        _corpora.append(("matchups.json", matchups.get("matchups", [])))
+    if items:
+        _corpora.append(("items.json", items.get("items", [])))
+        _corpora.append(("items.json", items.get("builds", [])))
+    if tactics:
+        _corpora.append(("tactics.json", [v for k, v in tactics.items() if k != "meta"]))
+
+    _stale_pairs = [
+        ("石化凝视", "5/5.5/6", "石化凝视 7.42a 已改为 4.5/5/5.5 秒，旧 5/5.5/6 残留"),
+        ("石化凝视", "5~6 秒", "石化凝视 7.42a 已改为 4.5~5.5 秒，旧 5~6 秒残留"),
+        ("无光之盾", "CD 12/10/8/6", "无光之盾 7.42a 已改为 13/11/9/7 秒，旧 CD 残留"),
+        ("神之力量", "40% 减速抗性", "神之力量 7.42a 减速抗性已改为 30%，旧 40% 残留"),
+        ("God's Strength", "40% 减速抗性", "God's Strength 7.42a 减速抗性已改为 30%，旧 40% 残留"),
+        ("神之力量", "（40→60%）", "神之力量减速抗性天赋 7.42a 应为 30→50%，旧 40→60 残留"),
+        ("大战号角", "超级兵", "大战号角 7.42a 召高级士兵；三路兵营全破后才是超级士兵，旧「超级兵」表述残留"),
+    ]
+    for fname, root in _corpora:
+        for path, text in _iter_strings(root):
+            for a, b, why in _stale_pairs:
+                if a in text and b in text:
+                    err(f"7.42a 回归: {fname}:{path} — {why}")
+
     if idx:
         talent_count = 0
         if talents and isinstance(talents.get("heroes"), dict):

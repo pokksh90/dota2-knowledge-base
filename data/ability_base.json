@@ -7,6 +7,16 @@
       "method": "790 条技能与 dotaconstants build/abilities.json 比对 desc/behavior/dmg_type/bkbpierce 文本，以及 attrib 中同名 key 的数值",
       "result": "desc 真实文本差异 0（139 条仅换行/标签格式差异）；behavior/dmg_type/bkbpierce 全部一致；attrib 交集键数值 0 差异",
       "note": "本库 attrib 为精简子集（只存与等级/数值相关的键），dotaconstants 每技能还含更多调试键，属预期差异而非缺失；未做补全，避免与 talent 层重复"
+    },
+    "patch_overrides": {
+      "checked_at": "2026-12-05",
+      "version": "7.42a",
+      "fields": [
+        "medusa_stone_gaze.attrib.duration = 4.5/5/5.5",
+        "abaddon_aphotic_shield.cooldown = 13/11/9/7",
+        "sven_gods_strength.attrib.bonus_slow_resistance = 30%"
+      ],
+      "note": "按官方 7.42a 更新日志手动回填这 3 项；其余技能仍为 dotaconstants/7.42 基线，未全量回填 7.42a。"
     }
   },
   "abilities": {
@@ -1249,9 +1259,9 @@
           "key": "duration",
           "header": "DURATION:",
           "value": [
+            "4.5",
             "5",
-            "5.5",
-            "6"
+            "5.5"
           ]
         },
         {
@@ -3115,7 +3125,7 @@
         {
           "key": "bonus_slow_resistance",
           "header": "SLOW RESISTANCE:",
-          "value": "40%"
+          "value": "30%"
         }
       ]
     },
@@ -23882,10 +23892,10 @@
         "140"
       ],
       "cooldown": [
-        "12",
-        "10",
-        "8",
-        "6"
+        "13",
+        "11",
+        "9",
+        "7"
       ],
       "attrib": [
         {
