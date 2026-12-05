@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-06 03:19",
+    "updated_at": "2026-12-06 04:20",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "queue 全 done；第215轮继续 quality-audit：复核 7.42a 其他装备与 item_base 字段差异（重点检查 Cost/Attrib 与 app 层说明），并重建静态站与在线发布。"
+    "next": "queue 全 done；第216轮继续 quality-audit：复核剩余装备与 item_base 的 cost/attrib 差异，并重建静态站与在线发布。"
   },
   "queue": [
     {
@@ -2372,6 +2372,16 @@
       "status": "done",
       "desc": "queue 全 done，转 quality-audit；复核 7.42a 剩余装备与 item_base 一致性，补齐 Mage Slayer/Guardian Greaves 精确口径，统一号角 6 座兵营边界，并新增 3 条推理。",
       "note": "10 组：①mage-slayer 补 3100/+18% 魔抗/+12 攻/+5.5 回血/+2.5 回蓝、35 物理 DPS + 40% 减技能伤害 3 秒、幻象 20% 效能=7/秒 + 8 个百分点；②guardian-greaves 补 4350/+55 移速/光环 2.5+1.5/325 生命+200 魔法/45 秒，明确基础驱散只作用于自身；③greater-horn-of-battle 改三路共 6 座兵营全部被拆才 Mega，并注 7.42a；④tormentor-cycle 同步 6 座口径；⑤tormentor-15min-priority 推理同步；⑥timings.early 同步；⑦objectives 魔方同步；⑧新增 guardian-greaves-dispel-is-self-only（premises dispel-tiers）；⑨新增 mage-slayer-scales-on-illusions（premises item-potency + armor-formula）；⑩新增 greater-horn-does-not-guarantee-mega-creeps（premises barracks-effect + building-gating）。另统一 combos 组内 2 处旧「三路兵营全破」表述。"
+    },
+    {
+      "id": "quality-audit-internal-r215",
+      "title": "7.42 装备数值回归与血棘旧口径修正（第215轮）",
+      "file": "data/items.json + scripts/quality_audit.py + index.json + README.md",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 全 done，转 quality-audit；按官方 7.42 与 item_base 复核 10 件装备的 cost/attrib，补齐刃甲/赤红甲/蝴蝶/深渊之刃/散夜对剑/巫术之刃/灵魂之瓮/血棘/铁盾/炎阳纹章的精确数值，并修正血棘旧暴击口径。",
+      "note": "10 组：①刃甲 2350/85%/5.5 秒/被动 10+15%；②赤红甲 3725/250 生命/9 回血/+5 甲/Guard 70+2% 最大生命/7 秒；③蝴蝶 5000/+30 敏/+30 攻速/+30 攻/+30% 闪避；④深渊之刃 6150/1.6 秒穿减益免疫/175 距离/被动近战 25%；⑤散夜对剑 4000/+16 力/+16 敏/+20 攻速/+10% 移速/+16% 状态抗性/+30% 减速抗性；⑥巫术之刃 2775/+40 攻速/+12 智/+5 甲/0.75 倍智力毒/25% 减速/9 秒；⑦灵魂之瓮 2725/70% 减治疗/4% 当前生命+25/40 友方治疗/850；⑧血棘 6250/60% 伤害结算/50+20 攻击附伤/5 秒沉默/必中/无暴击无穿刺；⑨铁盾 1250/250 物理盾/7 秒/16 秒；⑩炎阳纹章 2575/+60 攻速/+15% 移速/350 盾/自身 50%。"
     }
   ],
   "completed": [],
@@ -4427,8 +4437,15 @@
       "result": "新增 3 条推理，补齐 Mage Slayer/Guardian Greaves 数值与作用域，统一号角 6 座兵营口径；质量审查 0 error / 0 warning / 1 info。",
       "corrections": "①Mage Slayer 3100：+18% 魔抗/+12 攻/+5.5 回血/+2.5 回蓝；被动 35 物理/秒 + 40% 减技能伤害 3 秒，幻象 20% 效能=7/秒 + 8 个百分点；②Guardian Greaves 4350：+55 移速/5 甲/150 蓝；光环 1200 内 2.5 回血+1.5 回蓝；Mend 325 生命+200 魔法，基础驱散只对自身，CD45；③号角只有 6 座敌方兵营全破才 Mega，否则 Super Creeps；④新增 3 条推理并同步规则/战术旧表述。",
       "next": "queue 全 done；第215轮继续扫 7.42a 其他装备与 item_base 一致性，并重建静态站。"
+    },
+    {
+      "time": "2026-12-06 04:20",
+      "task": "7.42 装备数值回归与血棘旧口径修正（第215轮）",
+      "result": "按官方 7.42 与 item_base 复核 10 件装备，补齐精确数值与作用边界；质量审查 0 error / 0 warning / 1 info。",
+      "corrections": "①刃甲 2350：主动 5.5 秒/85% 反弹/CD25；被动 10+15% 攻击伤害。②赤红甲 3725：+250 生命/+9 回血/+5 甲；Guard 7 秒/70+2% 最大生命/1200；光环 +2 甲。③蝴蝶 5000：+30 敏/+30 攻速/+30 攻/+30% 闪避；移除 +20% 基础攻速。④深渊 6150：1.6 秒穿 BKB/175 距离；被动近战 25%。⑤散夜 4000：+16 力/+16 敏/+16% 状态抗性/+30% 减速抗性。⑥巫术 2775：0.75 倍智力毒/25% 减速/9 秒。⑦灵魂之瓮 2725：70% 减治疗/4% 当前生命+25/40 治疗。⑧血棘 6250：5 秒沉默/60% 结算/50+20 附伤/必中，无暴击无穿刺。⑨铁盾 1250：250 物理盾/7 秒。⑩炎阳 2575：+60 攻速/+15% 移速/350 盾/自身 50%。",
+      "next": "queue 全 done；第216轮继续 quality-audit：复核剩余装备与 item_base 的 cost/attrib 差异，并重建静态站与在线发布。"
     }
   ],
-  "next": "queue 全 done；第215轮继续 quality-audit：复核 7.42a 其他装备与 item_base 字段差异（重点检查 Cost/Attrib 与 app 层说明），并重建静态站与在线发布。",
-  "updated_at": "2026-12-06 03:19"
+  "next": "queue 全 done；第216轮继续 quality-audit：复核剩余装备与 item_base 的 cost/attrib 差异，并重建静态站与在线发布。",
+  "updated_at": "2026-12-06 04:20"
 }

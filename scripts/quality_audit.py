@@ -989,6 +989,52 @@ def main():
         if _r214_text.count("6 座") < 4:
             err("tactics.json: 6 座兵营口径覆盖不足（timings/objectives/combos 应至少 4 处）")
 
+    # ---- 第215轮：7.42 装备数值与 item_base 对齐 ----
+    if items:
+        _r215_items = {x.get("id"): x for x in items.get("items", [])}
+        _r215_notes = {
+            "blade-mail": ["2350", "85%", "5.5", "10 + 攻击伤害的 15%"],
+            "crimson-guard": ["3725", "250", "9", "+5 甲", "70 + 施法者最大生命 2%", "7 秒"],
+            "butterfly": ["5000", "+30 敏捷", "+30 攻速", "30%", "不再提供 +20% 基础攻速"],
+            "abyssal-blade": ["6150", "1.6 秒", "175", "2.3 秒", "25%", "10%"],
+            "sange-and-yasha": ["4000", "+16 力量", "+16 敏捷", "+16% 状态抗性", "+30% 减速抗性", "+20% 生命恢复"],
+            "witch-blade": ["2775", "0.75 倍智力", "25%", "9 秒"],
+            "spirit-vessel": ["2725", "70%", "4% 当前生命", "40 生命", "850"],
+            "bloodthorn": ["6250", "60%", "50（英雄）/20（非英雄）", "必中", "没有暴击、也没有穿刺", "900"],
+            "pavise": ["1250", "250", "7 秒", "CD16"],
+            "solar-crest": ["2575", "+60 攻速", "+15% 移速", "350", "50%"],
+        }
+        for iid, needles in _r215_notes.items():
+            obj = _r215_items.get(iid)
+            if not obj:
+                err(f"items.json: 缺少第215轮核对装备 {iid}")
+                continue
+            text = (obj.get("purpose") or "") + " " + (obj.get("coach_note") or "")
+            miss = [n for n in needles if n not in text]
+            if miss:
+                err(f"items.json: {iid} 缺少第215轮精确口径 {miss}")
+        if "暴击+必中" in (_r215_items.get("bloodthorn", {}).get("coach_note") or ""):
+            err("items.json: bloodthorn 仍保留旧「暴击+必中」口径")
+        _r215_base = item_base.get("items", {}) if item_base else {}
+        _r215_costs = {
+            "blade-mail": ("blade_mail", 2350),
+            "crimson-guard": ("crimson_guard", 3725),
+            "butterfly": ("butterfly", 5000),
+            "abyssal-blade": ("abyssal_blade", 6150),
+            "sange-and-yasha": ("sange_and_yasha", 4000),
+            "witch-blade": ("witch_blade", 2775),
+            "spirit-vessel": ("spirit_vessel", 2725),
+            "bloodthorn": ("bloodthorn", 6250),
+            "pavise": ("pavise", 1250),
+            "solar-crest": ("solar_crest", 2575),
+        }
+        for app_id, (base_id, want) in _r215_costs.items():
+            if _r215_items.get(app_id, {}).get("cost") != want:
+                err(f"items.json: {app_id}.cost 应为 {want}")
+            got = (_r215_base.get(base_id) or {}).get("cost")
+            if got != want:
+                err(f"item_base.json: {base_id}.cost={got!r}，应为 {want}")
+
     # ---- 7.42a 基础属性 / 天赋 / 道具回归检查 ----
     if hero_base:
         hb = hero_base.get("heroes", {})
