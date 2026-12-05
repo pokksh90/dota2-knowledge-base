@@ -71,7 +71,7 @@
       "checked_at": "2026-11-25",
       "method": "48 件逐件按 id 与 dotaconstants build/items.json 比对：存在性 + name_en + 技能标题/描述文本",
       "result": "48/48 全部命中；41 件文本完全一致，7 件仅换行被压平（stonefeather_satchel / mana_draught / ceremonial_robe / fallen_sky / flicker / minotaur_horn / heavy_blade），无任何数值或机制差异",
-      "note": "dotaconstants 未提供 neutral 的 tier 字段，档位归属仍以 Valve 7.42 说明为准，未做二次臆测"
+      "note": "dotaconstants 未提供 neutral 的 tier 字段，档位归属仍以 Valve 7.42 说明为准，未做二次臆测 第207轮按官方7.42a补充：幻象继承安全泡泡护盾时，护盾所受伤害按幻象承伤系数放大。"
     }
   },
   "classes": {
@@ -433,13 +433,17 @@
               {
                 "key": "restore_time",
                 "value": "8"
+              },
+              {
+                "key": "illusion_inherited_barrier_scaling",
+                "value": "amplified by illusion damage-taken multiplier"
               }
             ],
             "abilities": [
               {
                 "title": "Bubbled Up",
                 "type": "passive",
-                "description": "Equipped Hero has a 125 HP Barrier against enemy damage. Barrier fully regenerates after not receiving damage for 8 seconds. Self-inflicted damage bypasses the barrier."
+                "description": "Equipped Hero has a 125 HP Barrier against enemy damage. Barrier fully regenerates after not receiving damage for 8 seconds. Self-inflicted damage bypasses the barrier. If an illusion inherits the barrier, damage dealt to the barrier is amplified by that illusion's damage-taken multiplier."
               }
             ]
           },

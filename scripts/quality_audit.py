@@ -412,6 +412,24 @@ def main():
              "戴泽虚无投影 7.42a 总施法距离应为 650"),
             ("dazzle_nothl_projection", "shard_total_leash_distance", "2050",
              "戴泽虚无投影 7.42a 总束缚距离应为 2050"),
+            ("sandking_burrowstrike", "scepter_cast_range", ["975", "1050", "1125", "1200"],
+             "沙王掘地穿刺神杖施法距离应为 975/1050/1125/1200"),
+            ("sandking_burrowstrike", "scepter_trail_delay", "0.8",
+             "沙王掘地穿刺神杖尖刺延迟应为 0.8 秒"),
+            ("sandking_burrowstrike", "scepter_stinger_damage_pct", "70%",
+             "沙王掘地穿刺神杖尾螫伤害 7.42a 应为 70%"),
+            ("sandking_scorpion_strike", "inner_radius", ["120", "140", "160", "180"],
+             "沙王尾螫内圈半径应为 120/140/160/180"),
+            ("sandking_scorpion_strike", "inner_damage_bonus", "40%",
+             "沙王尾螫内圈额外伤害应为 40%"),
+            ("morphling_replicate", "scepter_echo_count", "2",
+             "变体精灵神杖回声数量应为 2"),
+            ("morphling_replicate", "scepter_echo_cast_delay", "0.2",
+             "变体精灵神杖回声间隔应为 0.2 秒"),
+            ("morphling_replicate", "scepter_echo_damage_outgoing_pct", "50% / 25%",
+             "变体精灵神杖两段回声效果应为 50%/25%"),
+            ("morphling_replicate", "scepter_echo_search_radius", "450",
+             "变体精灵神杖回声搜索半径应为 450"),
         ]
         for key, field, want, why in _expected:
             entry = ability_base.get("abilities", {}).get(key)
@@ -421,6 +439,33 @@ def main():
             got = _field(entry, field)
             if got != want:
                 err(f"ability_base.json: {key}.{field}={got!r}，{why}（7.42a）")
+
+        _morph = ability_base.get("abilities", {}).get("morphling_replicate")
+        if not _morph:
+            err("ability_base.json: 缺少 morphling_replicate")
+        else:
+            _excluded = _attrib(_morph, "scepter_echo_excluded_abilities")
+            if not isinstance(_excluded, list) or "Snapfire: Gobble Up" not in _excluded:
+                err("ability_base.json: morphling_replicate 神杖排除清单缺少 Snapfire: Gobble Up")
+            if not isinstance(_excluded, list) or len(_excluded) != 7:
+                err(f"ability_base.json: morphling_replicate 神杖排除清单应为 7 项，实际 {len(_excluded) if isinstance(_excluded, list) else _excluded!r}")
+
+        if neutral:
+            _sb = None
+            for groups in neutral.get("classes", {}).values():
+                for g in (groups if isinstance(groups, list) else groups.get("groups", [])):
+                    for o in g.get("options", []):
+                        if o.get("id") == "safety_bubble":
+                            _sb = o
+            if not _sb:
+                err("neutral_items.json: 缺少 safety_bubble")
+            else:
+                _sb_attr = _attrib(_sb, "illusion_inherited_barrier_scaling")
+                if _sb_attr != "amplified by illusion damage-taken multiplier":
+                    err(f"neutral_items.json: safety_bubble 幻象护盾承伤字段={_sb_attr!r}")
+                _sb_desc = (_sb.get("abilities") or [{}])[0].get("description", "")
+                if "amplified by that illusion's damage-taken multiplier" not in _sb_desc:
+                    err("neutral_items.json: safety_bubble 描述未说明幻象护盾伤害按承伤系数放大")
 
         _meepo = ability_base.get("abilities", {}).get("meepo_divided_we_stand")
         if not _meepo:
@@ -437,6 +482,12 @@ def main():
              "独行德鲁伊熊灵 7.42a 应说明神杖转移 6 秒冷却"),
             ("primal_beast_colossal", "0.75% slow resistance",
              "原始兽庞 7.42a 描述应写明 0.75% 减速抗性"),
+            ("sandking_burrowstrike", "70% of Stinger damage",
+             "沙王掘地穿刺 7.42a 神杖描述应写明尾螫 70% 伤害"),
+            ("morphling_replicate", "Snapfire Gobble Up",
+             "变体精灵神杖 7.42a 描述应包含排除清单"),
+            ("sandking_scorpion_strike", "120/140/160/180",
+             "沙王尾螫 7.42 描述应写明内圈半径 120/140/160/180"),
         ]
         for key, needle, why in _desc_checks:
             entry = ability_base.get("abilities", {}).get(key)
@@ -467,6 +518,25 @@ def main():
                 got = hb[hero].get(field)
                 if got != want:
                     err(f"hero_base.json: {hero}.{field}={got!r}，7.42a 应为 {want}")
+
+        # heroes.json 内嵌 base_stats 必须与 hero_base.json 同步，避免教练读到两份不同属性
+        if heroes:
+            _base_fields = [
+                "base_health", "base_health_regen", "base_mana", "base_mana_regen",
+                "base_armor", "base_mr", "base_attack_min", "base_attack_max",
+                "base_str", "base_agi", "base_int", "str_gain", "agi_gain", "int_gain",
+                "attack_range", "attack_rate", "base_attack_time", "move_speed",
+                "turn_rate", "day_vision", "night_vision",
+            ]
+            for h in heroes.get("heroes", []):
+                hid = h.get("id")
+                bs = h.get("base_stats")
+                hb_hero = hb.get(hid)
+                if not bs or not hb_hero:
+                    continue
+                for field in _base_fields:
+                    if field in bs and field in hb_hero and bs[field] != hb_hero[field]:
+                        err(f"heroes.json: {hid}.base_stats.{field}={bs[field]!r}，与 hero_base.json {hb_hero[field]!r} 不一致")
 
     if talents:
         th = talents.get("heroes", {})
@@ -570,6 +640,7 @@ def main():
         ("神之愤怒", "0.08", "斯温神之愤怒 7.42a 力量系数已改为 0.15 + 0.01 * 等级，旧 0.08 残留"),
         ("静如古墓", "45.75", "维萨吉静如古墓 7.42a 冷却已改为 45.5 - 0.5 * 等级，旧 45.75 残留"),
         ("虚无投影", "250/500", "戴泽虚无投影 7.42a 魔晶额外距离已改为 200/450，旧 250/500 残留"),
+        ("Stinger", "最内圈 120 额外", "沙王尾螫 7.42 内圈半径已改为 120/140/160/180，旧固定 120 残留"),
     ]
     for fname, root in _corpora:
         for path, text in _iter_strings(root):

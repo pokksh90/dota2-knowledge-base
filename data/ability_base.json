@@ -53,9 +53,13 @@
         "visage_silent_as_the_grave.cooldown=45.5 - 0.5 * 等级",
         "chaos_knight_armageddon.desc = Phantasm refresh, once per cast",
         "lone_druid_spirit_bear.desc = Aghanim transfer 6s cooldown",
-        "dazzle_nothl_projection: shard cast 650/extra 200, leash 2050/extra 450"
+        "dazzle_nothl_projection: shard cast 650/extra 200, leash 2050/extra 450",
+        "sandking_burrowstrike: scepter_cast_range=975/1050/1125/1200, trail_delay=0.8, stinger_damage=70%",
+        "sandking_scorpion_strike: inner_radius=120/140/160/180, inner_damage_bonus=40%",
+        "morphling_replicate: echoes=2 @0.2s, 50%/25% effectiveness, search_radius=450, 7.42a exclusion list",
+        "safety_bubble: illusion-inherited barrier damage amplified by illusion damage-taken multiplier"
       ],
-      "note": "第202轮回填号角/石化/无光盾/神之力量；第203轮回填兽王雷兽、哈斯卡、育母、虚空、PA、力丸、巨魔、主宰、狼人、莉娜；第204轮继续回填酒仙、暗影恶魔、暗影萨满、朗戈、直升机、瘟疫法师、力丸经验、凯、幻影长矛手、电炎绝手；第205轮回填冥魂大帝白骨护卫蓝耗、天涯墨客绝笔伤害/暗绘移速、电炎绝手霹雳铁手蓝耗、亚巴顿凋零迷雾公式，并修正米波分则能成经验惩罚描述（5s→10s），其余技能仍为 dotaconstants/7.42 基线。第206轮继续回填原始兽「庞」减速抗性（0.75%/100 生命）、伐木机活性护甲未命中叠层、娜迦海妖鳗鱼皮范围 1200 与闪避公式、天涯墨客缚魂施法距离 800、斯温神之愤怒力量系数公式、维萨吉静如古墓冷却公式、混沌骑士天劫前进刷新规则、独行德鲁伊神杖转移 6 秒冷却、戴泽虚无投影魔晶距离，并同步戴泽 10 级天赋 +100。"
+      "note": "第202轮回填号角/石化/无光盾/神之力量；第203轮回填兽王雷兽、哈斯卡、育母、虚空、PA、力丸、巨魔、主宰、狼人、莉娜；第204轮继续回填酒仙、暗影恶魔、暗影萨满、朗戈、直升机、瘟疫法师、力丸经验、凯、幻影长矛手、电炎绝手；第205轮回填冥魂大帝白骨护卫蓝耗、天涯墨客绝笔伤害/暗绘移速、电炎绝手霹雳铁手蓝耗、亚巴顿凋零迷雾公式，并修正米波分则能成经验惩罚描述（5s→10s），其余技能仍为 dotaconstants/7.42 基线。第206轮继续回填原始兽「庞」减速抗性（0.75%/100 生命）、伐木机活性护甲未命中叠层、娜迦海妖鳗鱼皮范围 1200 与闪避公式、天涯墨客缚魂施法距离 800、斯温神之愤怒力量系数公式、维萨吉静如古墓冷却公式、混沌骑士天劫前进刷新规则、独行德鲁伊神杖转移 6 秒冷却、戴泽虚无投影魔晶距离，并同步戴泽 10 级天赋 +100。 第207轮补沙王掘地穿刺神杖（975~1200、尖刺延迟0.8秒、尾螫70%）、尾螫内圈120/140/160/180、变体精灵神杖回声2段/0.2秒/50%与25%/450范围及7.42a排除清单，并同步安全泡泡幻象护盾口径。"
     }
   },
   "abilities": {
@@ -3783,7 +3787,7 @@
     "morphling_replicate": {
       "key": "morphling_replicate",
       "name_en": "Morph",
-      "desc": "Morphling changes his form to match the targeted enemy, gaining their basic abilities and changing his primary attribute based on his target. Can be toggled for the duration of the ability.",
+      "desc": "Morphling changes his form to match the targeted enemy, gaining their basic abilities and changing his primary attribute based on his target. Can be toggled for the duration of the ability. Aghanim's Scepter: while Morphed, every unit-targeted spell also spawns 2 lesser replicants 0.2s apart, recasting it at a random enemy within 450 of the target at 50% and 25% effectiveness. 7.42a excludes Chen Penitence, Enchantress Enchant, Phantom Assassin Phantom Strike, Snapfire Gobble Up, Spirit Breaker Charge of Darkness, Spirit Breaker Planar Pocket, and Underlord Fiend's Gate.",
       "behavior": "Unit Target",
       "dmg_type": null,
       "bkbpierce": "Yes",
@@ -3802,17 +3806,35 @@
         {
           "key": "scepter_echo_count",
           "header": "ECHOES:",
-          "value": "0"
+          "value": "2"
         },
         {
           "key": "scepter_echo_cast_delay",
           "header": "DELAY BETWEEN ECHOES:",
-          "value": "0"
+          "value": "0.2"
         },
         {
           "key": "scepter_echo_damage_outgoing_pct",
           "header": "FIRST ECHO EFFECT:",
-          "value": "0%"
+          "value": "50% / 25%"
+        },
+        {
+          "key": "scepter_echo_search_radius",
+          "header": "ECHO SEARCH RADIUS:",
+          "value": "450"
+        },
+        {
+          "key": "scepter_echo_excluded_abilities",
+          "header": "EXCLUDED FROM ECHO:",
+          "value": [
+            "Chen: Penitence",
+            "Enchantress: Enchant",
+            "Phantom Assassin: Phantom Strike",
+            "Snapfire: Gobble Up",
+            "Spirit Breaker: Charge of Darkness",
+            "Spirit Breaker: Planar Pocket",
+            "Underlord: Fiend’s Gate"
+          ]
         }
       ]
     },
@@ -10793,7 +10815,7 @@
     "sandking_burrowstrike": {
       "key": "sandking_burrowstrike",
       "name_en": "Burrowstrike",
-      "desc": "Sand King burrows into the ground and tunnels forward, damaging and stunning enemy units above him as he resurfaces. Adds Caustic Finale poison to heroes hit Can be put on alt-cast to immediately cast in the desired direction, without walking towards the targeted location.",
+      "desc": "Sand King burrows into the ground and tunnels forward, damaging and stunning enemy units above him as he resurfaces. Adds Caustic Finale poison to heroes hit Can be put on alt-cast to immediately cast in the desired direction, without walking towards the targeted location. Aghanim's Scepter: increases cast range by 425 (to 975/1050/1125/1200); after a 0.8s delay, leaves a trail of spines that create Stinger attack areas along the path, applying 70% of Stinger damage. Each Stinger attack uses the same bonus as the innermost area.",
       "behavior": "Point Target",
       "dmg_type": "Magical",
       "bkbpierce": "No",
@@ -10819,6 +10841,26 @@
             "1.6",
             "1.8"
           ]
+        },
+        {
+          "key": "scepter_cast_range",
+          "header": "神杖施法距离:",
+          "value": [
+            "975",
+            "1050",
+            "1125",
+            "1200"
+          ]
+        },
+        {
+          "key": "scepter_trail_delay",
+          "header": "神杖尖刺延迟:",
+          "value": "0.8"
+        },
+        {
+          "key": "scepter_stinger_damage_pct",
+          "header": "神杖尾螫伤害:",
+          "value": "70%"
         }
       ]
     },
@@ -10862,7 +10904,7 @@
     "sandking_scorpion_strike": {
       "key": "sandking_scorpion_strike",
       "name_en": "Stinger",
-      "desc": "Sand King strikes an area, performing an attack on all enemies in the area of effect, dealing extra damage to each. Attacks have decreased Item Potency. Enemies within an innermost radius of 120 take 40% extra damage. Applies Caustic Finale and a slow to all enemies hit.",
+      "desc": "Sand King strikes an area, performing an attack on all enemies in the area of effect, dealing extra damage to each. Attacks have decreased Item Potency. Enemies within an innermost radius of 120/140/160/180 take 40% extra damage. Applies Caustic Finale and a slow to all enemies hit.",
       "behavior": [
         "Point Target",
         "AOE"
@@ -10921,6 +10963,21 @@
           "key": "potency",
           "header": "ITEM POTENCY:",
           "value": "60%"
+        },
+        {
+          "key": "inner_radius",
+          "header": "INNER RADIUS:",
+          "value": [
+            "120",
+            "140",
+            "160",
+            "180"
+          ]
+        },
+        {
+          "key": "inner_damage_bonus",
+          "header": "INNER DAMAGE BONUS:",
+          "value": "40%"
         }
       ]
     },
