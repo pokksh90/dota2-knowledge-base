@@ -194,4 +194,4 @@ GitHub Pages：仓库 Settings → Pages → Source 选 `Deploy from a branch`�
 
 ## 版本与状态
 
-当前版本 **`0.8.27`**（见 `index.json` 的 `meta`）。机制层按 **7.42**；统计层 `patch_stats.json` 为最近 7 天滚动窗口，覆盖 **7.42 / 7.42a 混合样本**（`patch_purity=mixed`），因此只能回答公开对局胜率与分档，不能当作纯 7.42a 排名。结构完整，基础数值已按公开常量库重建；逐项机制数值待 7.42a 改动回填，对位统计 `matchup_stats.json` 的补丁标记仍为 `pending`。第196~198轮在 `tactics.draft.combos` 累计新增 20 套 3 人以上阵容连协（当前 20/20）；第199轮复核前 10 套，修正 13 处技能边界与表述，完善进度见 `backlog.json`。
+当前版本 **`0.8.28`**（见 `index.json` 的 `meta`）。机制层按 **7.42**；统计层 `patch_stats.json` 为最近 7 天滚动窗口，覆盖 **7.42 / 7.42a 混合样本**（`patch_purity=mixed`），因此只能回答公开对局胜率与分档，不能当作纯 7.42a 排名。结构完整，基础数值已按公开常量库重建；逐项机制数值待 7.42a 改动回填，对位统计 `matchup_stats.json` 的补丁标记仍为 `pending`。第196~198轮在 `tactics.draft.combos` 累计新增 20 套 3 人以上阵容连协（当前 20/20）；第199轮复核前 10 套、修正 13 处技能边界与表述，第200轮复核第 11~20 套、修正 10 套/26 字段，连协审计 20/20 完成，完善进度见 `backlog.json`。
