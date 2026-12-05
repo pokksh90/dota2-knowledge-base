@@ -3,7 +3,7 @@
     "title": "战术与节奏",
     "description": "分线职责、关键时间点、地图目标物、团战决策、BP 策略与 3 人以上阵容连协。note 供 LLM 消费。时间窗为通用节奏参考；凡带 premises 的条目，其依据可在 data/rules.json / data/inference.json 中逐条回溯。",
     "source_note": "战术节奏为稳定通用知识(source=stable)。",
-    "last_updated": "2026-12-05 10:10"
+    "last_updated": "2026-12-05 10:21"
   },
   "laning": {
     "roles": {
@@ -525,6 +525,301 @@
         "confidence": "reasoned",
         "source": "ability_base.json + rules/inference",
         "note": "数值：薄葬 4~5.5 秒、穿 BKB；虚妄之诺 7~10 秒、强驱散、治疗 +100%；狂战士之血最大 +170~320 攻速、+15%~30% 魔抗、+25%~70% 力量回复（10% 血时最大）。薄葬和虚妄都不是无敌：前者只锁死亡，后者只延迟结算；禁疗、破坏和斩杀要分别用 BKB、驱散或提前虚妄处理。"
+      },
+      {
+        "id": "combo-global-haunt-wrath-teleport",
+        "title": "全球视野 + 全球伤害：幽鬼 / 宙斯 / 先知",
+        "heroes": [
+          "spectre",
+          "zeus",
+          "natures-prophet"
+        ],
+        "type": "global",
+        "win_condition": "幽鬼鬼影重重先给全图视野和幻象压力，宙斯雷神之怒补全图魔法伤害与真视，先知用全图传送和自然之怒收割或带线；目标是在 20~35 分钟用全图信息差抓落单、逼买活，再把人数差转成肉山或塔。",
+        "execution": [
+          "幽鬼先开鬼影重重（6 秒、幻象 35%/50%/65% 输出、200% 承伤、穿 BKB），所有敌方英雄身边出现幻象；幽鬼可用现实传送切入落单目标。",
+          "宙斯接雷神之怒（275/425/575 魔法、全图、命中前给 600 半径真视 3 秒、不穿 BKB），把敌方血量压到危险区并暴露站位；不要等幽鬼幻象全死再交。",
+          "先知用自然之怒（基础 100/140/180、每次弹射 +10%、最多 16 个目标）在敌方有视野时弹射收割，再用传送落到残血目标或另一条线；传送不是逃生技，落点要先看对方控制 CD。",
+          "三人全图技能交完后，幽鬼和先知只追能杀的人；杀不到就转线带塔，别为了一个辅助把三个全球 CD 全烧掉。"
+        ],
+        "timing": "20-35min",
+        "key_items": [
+          "幽鬼：散失",
+          "宙斯：阿哈利姆神杖",
+          "先知：紫怨"
+        ],
+        "counters": [
+          "雷神之怒和自然之怒都不穿 BKB：对方 BKB 期间只剩幽鬼幻象物理与幽鬼现实切入。",
+          "全图技能 CD 长（鬼影 140~160、雷神 130、自然之怒 85）；一波交完没杀到人，接下来 1~2 分钟没有全球压力。",
+          "先知传送落点被真视或塔视野发现会被先手；带线前先确认对方回防人数。"
+        ],
+        "mechanism_tags": [
+          "vision",
+          "damage-type",
+          "mobility"
+        ],
+        "premises": [
+          "vision-information-leverage",
+          "first-move-damage-window",
+          "cooldown-is-the-real-permission",
+          "mobility-value-is-distance-plus-vision"
+        ],
+        "confidence": "reasoned",
+        "source": "ability_base.json + rules/inference",
+        "note": "数值：鬼影重重 6 秒、35%/50%/65% 幻象输出、200% 承伤、穿 BKB、CD 140/150/160；雷神之怒 275/425/575、真视 600/3 秒、不穿 BKB、CD 130；自然之怒 100/140/180 基础、每次弹射 +10%、最多 16 个目标、不穿 BKB、CD 85；传送为全图。"
+      },
+      {
+        "id": "combo-lasso-grip-flare",
+        "title": "套索 + 魔爪 + 神秘闪光：蝙蝠骑士 / 祸乱之源 / 天怒法师",
+        "heroes": [
+          "batrider",
+          "bane",
+          "skywrath-mage"
+        ],
+        "type": "pickoff",
+        "win_condition": "蝙蝠骑士跳刀套索把目标拖出阵型，祸乱之源魔爪接管长控，天怒法师在单目标身上放神秘闪光；目标是在 15~30 分钟抓掉对方核心或关键辅助，再用人数差拿塔或肉山。",
+        "execution": [
+          "蝙蝠骑士跳刀或火焰飞行接近，套索（2.25/2.75/3.25 秒、125/250/375 伤害、穿 BKB）拖走目标；目标被拖时不能移动、攻击、施法，闪烁或传送会断套索。",
+          "把目标拖到祸乱之源身边后，祸乱之源用魔爪（4.75/5.25/5.75 秒、持续纯粹伤害、穿 BKB）接管；魔爪是持续施法，祸乱不要再放其他技能。",
+          "天怒法师在魔爪期间对目标放神秘闪光（170 半径、2 秒、800/1125/1450 总伤害，范围内多个英雄会均摊；不穿 BKB）；只有单目标被按住时才能吃满。",
+          "三人组别追进塔：套索和魔爪的控制时间足够把目标拖到己方阵型；杀完立刻转塔或撤退，不要在对方高地前继续找下一个。"
+        ],
+        "timing": "15-30min",
+        "key_items": [
+          "跳刀",
+          "BKB",
+          "以太之镜"
+        ],
+        "counters": [
+          "神秘闪光不穿 BKB：目标开 BKB 时只剩套索和魔爪的物理/纯粹控制，天怒的爆发失效。",
+          "套索被闪烁或传送打断；魔爪是持续施法，祸乱被沉默或眩晕则控制链断。",
+          "神秘闪光伤害会被范围内多个英雄均摊，旁边站人会导致杀不死。"
+        ],
+        "mechanism_tags": [
+          "control",
+          "damage-type",
+          "mobility"
+        ],
+        "premises": [
+          "first-move-value",
+          "disable-taxonomy",
+          "cooldown-is-the-real-permission",
+          "bkb-buys-tempo-not-immunity"
+        ],
+        "confidence": "reasoned",
+        "source": "ability_base.json + rules/inference",
+        "note": "数值：套索 2.25/2.75/3.25 秒、125/250/375 伤害、穿 BKB；魔爪 4.75/5.25/5.75 秒、持续纯粹伤害、穿 BKB；神秘闪光 170 半径、2 秒、800/1125/1450 总伤害、均摊、不穿 BKB。套索先拖出阵型，魔爪再接长控，神秘闪光最后压单目标。"
+      },
+      {
+        "id": "combo-song-epicenter-ghostship",
+        "title": "海妖之歌 + 地震 + 幽灵船：娜迦海妖 / 沙王 / 昆卡",
+        "heroes": [
+          "naga-siren",
+          "sand-king",
+          "kunkka"
+        ],
+        "type": "teamfight",
+        "win_condition": "娜迦海妖唱海妖之歌把敌方整队定住 7 秒，沙王在歌声结束前 2 秒起地震，昆卡提前约 3.1 秒放幽灵船；三招同时落地，用地震的多段 AOE 与幽灵船眩晕打第一波，再转推进。",
+        "execution": [
+          "娜迦海妖跳刀或闪烁到敌方阵型中心开海妖之歌（900/1150/1400 半径、7 秒、敌人不能行动也不能被攻击、不穿 BKB）；队友先站位，不要提前交伤害。",
+          "沙王在歌声剩余约 2 秒时起地震（2 秒施法前摇、12/16/20 波、60/70/80 每波、半径从 450 起每波 +13、减速 30%~50%、不穿 BKB），让第一波在歌声结束时落地。",
+          "昆卡在歌声剩余约 3.1 秒时把幽灵船砸向人群（3.1 秒延迟、1.2 秒眩晕、不穿 BKB）；船可以提前放，但落点要覆盖沙王地震的中心。",
+          "歌声结束时地震和船同时到，敌人先吃眩晕和减速再被多段 AOE 打；娜迦用诱捕/镜像补控制，昆卡用洪流收落点。"
+        ],
+        "timing": "25-40min",
+        "key_items": [
+          "跳刀",
+          "BKB",
+          "刷新球(可选)"
+        ],
+        "counters": [
+          "海妖之歌、地震、幽灵船都不穿 BKB：对方提前开 BKB 时控制链断，只剩物理伤害。",
+          "海妖之歌期间敌人不能被攻击；队友提前交技能会浪费，必须等歌声结束或主动取消。",
+          "沙王地震有 2 秒前摇，昆卡船有 3.1 秒延迟；时机错开就会只打空气。"
+        ],
+        "mechanism_tags": [
+          "control",
+          "aoe",
+          "damage-type"
+        ],
+        "premises": [
+          "aoe-clump-value-is-setup-dependent",
+          "first-move-value",
+          "cooldown-is-the-real-permission",
+          "bkb-buys-tempo-not-immunity"
+        ],
+        "confidence": "reasoned",
+        "source": "ability_base.json + rules/inference",
+        "note": "数值：海妖之歌 900/1150/1400 半径、7 秒、不穿 BKB；地震 2 秒前摇、12/16/20 波、60/70/80 每波、基础半径 450 +13/波、减速 30%/40%/50%；幽灵船 3.1 秒延迟、1.2 秒眩晕、不穿 BKB。三招都是先布置、后落地，不是看到人就立刻交。"
+      },
+      {
+        "id": "combo-split-push-prophet-brood-lycan",
+        "title": "三路分带：先知 / 育母蜘蛛 / 狼人",
+        "heroes": [
+          "natures-prophet",
+          "broodmother",
+          "lycan"
+        ],
+        "type": "push",
+        "win_condition": "先知全图传送、育母蜘蛛织网带线、狼人双狼嚎叫各压一条线，逼对方分人；利用先知全球支援和狼人夜晚全球嚎叫打多打少，目标是在 15~30 分钟拔外塔或抢魔方，不接 5v5。",
+        "execution": [
+          "育母蜘蛛先在一条边线铺网（3/5/7/9 张、10%~40% 移速、自由穿越地形），用蜘蛛幼虫和兵线压塔；她的强项是占住一条线，不是跟团。",
+          "狼人带双狼去另一条线，开嚎叫（8 秒、-4~-7 甲、白天 2000 范围/夜晚全球）和变形（25 秒、550 移速、40% 暴击、不可被减速）拆塔；有人回防就换线。",
+          "先知用自然之怒清兵或收割，再用传送落到第三条线或残血目标；传送前先看对方控制 CD 和回防人数，落点不要选塔前。",
+          "三人不要挤同一路：分带的价值是逼对方分散；对方若抱团抓一路，另外两人立刻推另一路或抢魔方，别回救。"
+        ],
+        "timing": "15-30min",
+        "key_items": [
+          "祭品",
+          "强袭",
+          "紫怨"
+        ],
+        "counters": [
+          "强清线或 AOE（昆卡、沙王、露娜、谜团）能快速清掉蜘蛛、狼群和树精，分带节奏断。",
+          "对方抱团抓单：分带方必须提前布撤退视野；被抓死一路，另外两路要换目标而不是回救。",
+          "先知传送落点被真视或塔视野发现会被先手；没有视野的分带是送。"
+        ],
+        "mechanism_tags": [
+          "physical",
+          "mobility",
+          "vision"
+        ],
+        "premises": [
+          "map-control",
+          "clear-speed-sets-push-ceiling",
+          "tower-triple-compounding",
+          "mobility-value-is-distance-plus-vision",
+          "vision-information-leverage"
+        ],
+        "confidence": "reasoned",
+        "source": "ability_base.json + rules/inference",
+        "note": "数值：育母蜘蛛 3/5/7/9 张网、10%/20%/30%/40% 移速、蜘蛛幼虫 4/5/6 只、325 血、18.5/24.5/30.5 攻；狼人 2 狼、50 秒、325~575 血、22~72 攻，嚎叫 8 秒/-4~-7 甲（夜晚全球）、变形 25 秒/550 移速；先知自然之怒 100/140/180 基础 +10%/弹射、自然之召 2~5 树精、425~500 血。分带怕强清线和抓单，必须用视野换时间。"
+      },
+      {
+        "id": "combo-anti-physical-call-wall-angel",
+        "title": "反物理阵：斧王 / 黑暗贤者 / 全能骑士",
+        "heroes": [
+          "axe",
+          "dark-seer",
+          "omniknight"
+        ],
+        "type": "teamfight",
+        "win_condition": "对方以物理输出为主时，黑暗贤者铺复制墙，斧王跳刀狂战士之吼把敌人锁在墙边，全能骑士开守护天使让全队免疫物理；用嘲讽、复制幻象和物理免疫把对方最强的一波打空。",
+        "execution": [
+          "黑暗贤者在敌方必经之路铺复制墙（30 秒、70%/80%/90% 复制伤害、200% 承伤、穿 BKB），再用真空把敌人拉过墙（不穿 BKB）；先墙后真空，才能复制。",
+          "斧王跳刀狂战士之吼（315 半径、2.1~3 秒、+12~15 护甲、穿 BKB）把对方物理核心和辅助锁在身边；吼之前确认全能骑士能跟上。",
+          "全能骑士在斧王跳入后开守护天使（700 半径、4/4.75/5.5 秒、物理免疫、穿 BKB），让被嘲讽的敌人打不动斧王，也给己方核心物理免疫。",
+          "黑暗贤者给斧王离子外壳或加速，复制墙的敌方幻象会替我方打物理；对方魔法爆发仍能伤害斧王，别把守护天使当成魔法免疫。"
+        ],
+        "timing": "20-35min",
+        "key_items": [
+          "跳刀",
+          "BKB",
+          "刷新球(可选)"
+        ],
+        "counters": [
+          "魔法爆发或纯粹伤害：守护天使只挡物理，斧王被魔法集火仍会死。",
+          "全能骑士被沉默或眩晕：守护天使交不出，反物理阵只剩斧王自己的护甲。",
+          "对方不按嘲讽打：斧王吼空或只吼到 1 人，反物理阵的价值大幅下降。"
+        ],
+        "mechanism_tags": [
+          "control",
+          "physical",
+          "sustain"
+        ],
+        "premises": [
+          "ehp-balance-hp-armor",
+          "illusion-aoe-marginal-scales-with-count",
+          "first-move-value",
+          "bkb-buys-tempo-not-immunity"
+        ],
+        "confidence": "reasoned",
+        "source": "ability_base.json + rules/inference",
+        "note": "数值：狂战士之吼 315 半径、2.1/2.4/2.7/3 秒、+12/13/14/15 护甲、穿 BKB；复制墙 30 秒、70%/80%/90%、200% 承伤、穿 BKB；真空 325~550 半径、不穿 BKB；守护天使 700 半径、4/4.75/5.5 秒、物理免疫、穿 BKB。只反物理，不反魔法或纯粹；对方魔法爆发高时这套不能单独成立。"
+      },
+      {
+        "id": "combo-night-hunt-darkness-thirst-charge",
+        "title": "夜幕猎杀：暗夜魔王 / 血魔 / 裂魂人",
+        "heroes": [
+          "night-stalker",
+          "bloodseeker",
+          "spirit-breaker"
+        ],
+        "type": "global",
+        "win_condition": "暗夜魔王开黑暗飞升获得飞行视野和伤害，血魔用 thirst 找到低血或落单目标，裂魂人从全图冲锋接眩晕；目标是在夜晚或黑暗窗口抓掉落单核心，把人数差转成塔或肉山。",
+        "execution": [
+          "暗夜魔王在夜晚或开黑暗飞升（30 秒、+50/100/150 伤害、飞行与无阻碍视野）先找对方视野外的落单目标；黑暗飞升期间不要正面 5v5，优先抓带线或打野。",
+          "血魔用 thirst 的移速加成接近；敌方低于 25% 时会获得该目标的视野和真视，配合暗夜魔王的飞行视野锁定残血。",
+          "裂魂人从侧翼或全图冲锋（1.3/1.6/1.9/2.2 秒眩晕、不穿 BKB），撞到后接巨力重击；血魔用割裂和血之祭祀封路，别让目标跑回塔下。",
+          "抓死一人后立刻推塔或抢魔方；暗夜魔王大招 30 秒结束前必须撤出对方半场，避免黑暗结束被反打。"
+        ],
+        "timing": "10-25min",
+        "key_items": [
+          "相位鞋",
+          "BKB",
+          "紫怨"
+        ],
+        "counters": [
+          "裂魂人冲锋不穿 BKB：目标开 BKB 时只剩暗夜魔王和血魔的物理与割裂，控制链断。",
+          "塔视野或真视：冲锋路径会被看到；对方抱团或塔下蹲，猎杀变送。",
+          "暗夜魔王大招 CD 130~140 秒；黑暗结束后三人组抓人能力大幅下降。"
+        ],
+        "mechanism_tags": [
+          "vision",
+          "mobility",
+          "physical"
+        ],
+        "premises": [
+          "night-window-action-map",
+          "vision-information-leverage",
+          "mobility-value-is-distance-plus-vision",
+          "cooldown-is-the-real-permission"
+        ],
+        "confidence": "reasoned",
+        "source": "ability_base.json + rules/inference",
+        "note": "数值：黑暗飞升 30 秒、+50/100/150 伤害、CD 140/135/130；thirst 最高 +12%~36% 移速，敌方低于 25% 时给视野/真视；冲锋 1.3/1.6/1.9/2.2 秒眩晕、+275~425 移速、不穿 BKB。黑暗飞升不是无限视野，对方塔和真眼仍能看到冲锋路径。"
+      },
+      {
+        "id": "combo-track-haze-vendetta",
+        "title": "标记 + 腐蚀之雾 + 复仇：赏金猎人 / 斯拉达 / 司夜刺客",
+        "heroes": [
+          "bounty-hunter",
+          "slardar",
+          "nyx-assassin"
+        ],
+        "type": "pickoff",
+        "win_condition": "赏金猎人标记目标，斯拉达腐蚀之雾叠减甲和真视，司夜刺客复仇打出纯粹爆发与破坏；目标是在 15~30 分钟点名对方核心或隐身英雄，把视野和减甲转成击杀。",
+        "execution": [
+          "赏金猎人先标记（25 秒真视、受伤 +6%/10%/14%、穿 BKB、CD 4~6 秒），标记不破隐身；优先标对方核心或带线英雄。",
+          "斯拉达对同一目标放腐蚀之雾（-8/-14/-20 护甲、18 秒真视、穿 BKB、CD 5 秒），把物理伤害放大；守卫冲刺提供 10%~34% 移速和穿越单位。",
+          "司夜刺客开复仇（45~55 秒隐身、+16%~20% 移速、破隐一击 +300/380/460 纯粹、附加 4 秒破坏、穿 BKB），从侧翼打被标记和减甲的目标；破坏用来关被动。",
+          "赏金用飞镖收尾（对已标记单位弹射、100/170/240/310 魔法），斯拉达用巨力重击或深海重击留人；杀完利用标记赏金转塔。"
+        ],
+        "timing": "15-30min",
+        "key_items": [
+          "跳刀",
+          "减甲装",
+          "BKB"
+        ],
+        "counters": [
+          "标记和腐蚀之雾穿 BKB，但复仇的破隐一击包含物理普攻；高护甲或闪避会削普攻部分，纯粹附加伤害仍生效。",
+          "真视或反隐：赏金和司夜都怕真眼、塔；先破反隐或从视野外进。",
+          "司夜复仇 CD 60~80 秒；一波没杀掉，接下来 1 分钟缺少先手。"
+        ],
+        "mechanism_tags": [
+          "vision",
+          "physical",
+          "damage-type"
+        ],
+        "premises": [
+          "stealth-type-decides-counter-tool",
+          "vision-information-leverage",
+          "minus-armor-linear-scaling",
+          "cooldown-is-the-real-permission"
+        ],
+        "confidence": "reasoned",
+        "source": "ability_base.json + rules/inference",
+        "note": "数值：标记 25 秒、+6%/10%/14% 受伤、真视、穿 BKB、CD 4/5/6；腐蚀之雾 -8/-14/-20 甲、18 秒、真视、穿 BKB、CD 5；复仇 45/50/55 秒隐身、+16%/18%/20% 移速、破隐 +300/380/460 纯粹、4 秒破坏、穿 BKB、CD 60/70/80；飞镖 100/170/240/310、对已标记者弹射。"
       }
     ]
   },
