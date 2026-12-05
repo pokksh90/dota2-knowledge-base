@@ -74,9 +74,18 @@
         "undying_ceaseless_dirge.desc/attrib = instant fountain respawn, 480s cooldown, 2s respawn delay",
         "death_prophet_witchcraft.desc/attrib = 15% attack damage spirit, 50% building damage, 50% heal, 700 radius, 20s",
         "kunkka_admirals_rum.desc/attrib = 65% threshold, 18% delayed damage, 5s, 7.75% move speed",
-        "tidehunter_leviathans_catch.desc/attrib = +5 max health/+2 range/+1 damage block per fish, 30s fish"
+        "tidehunter_leviathans_catch.desc/attrib = +5 max health/+2 range/+1 damage block per fish, 30s fish",
+        "leshrac_defilement.desc/attrib = 0.6 AoE per Intelligence",
+        "night_stalker_midnight_feast.desc/attrib = 12/16/20/24% lifesteal, 12/16/20/24% max health restore, 10/12/14/16% max mana restore, 125 cast range, 39/36/33/30s cooldown",
+        "oracle_prognosticate.desc = next power rune location and Roshan respawn timer",
+        "grimstroke_dark_portrait.desc/attrib = 25s debuff-immune illusion, 90% magic resistance, +25% move speed, 125% outgoing, 275% taken, 50% item potency",
+        "gyrocopter_side_gunner_spawn_ability.desc/attrib = 700 radius, 1.3s interval, 75% item potency, attacks while disabled",
+        "meepo_fling_release.desc/attrib = 100/150/200/250 damage, 200 impact radius, 30/40/50/60% slow, 1.5/2/2.5/3s, 600/700/800/900 range, 5s hold",
+        "viper_predator.desc/attrib = physical damage scaled by missing health, 0.24 base factor, level scaling pending verification",
+        "broodmother_sticky_snare.desc/attrib = 5 web lines, 2 charges, 30s charge restore, 600 cast range, 3s root, 100 DPS",
+        "hoodwink_mistwoods_wayfarer.desc = 10% redirect within 275 radius, redirected tree destroyed"
       ],
-      "note": "第202轮回填号角/石化/无光盾/神之力量；第203轮回填兽王雷兽、哈斯卡、育母、虚空、PA、力丸、巨魔、主宰、狼人、莉娜；第204轮继续回填酒仙、暗影恶魔、暗影萨满、朗戈、直升机、瘟疫法师、力丸经验、凯、幻影长矛手、电炎绝手；第205轮回填冥魂大帝白骨护卫蓝耗、天涯墨客绝笔伤害/暗绘移速、电炎绝手霹雳铁手蓝耗、亚巴顿凋零迷雾公式，并修正米波分则能成经验惩罚描述（5s→10s），其余技能仍为 dotaconstants/7.42 基线。第206轮继续回填原始兽「庞」减速抗性（0.75%/100 生命）、伐木机活性护甲未命中叠层、娜迦海妖鳗鱼皮范围 1200 与闪避公式、天涯墨客缚魂施法距离 800、斯温神之愤怒力量系数公式、维萨吉静如古墓冷却公式、混沌骑士天劫前进刷新规则、独行德鲁伊神杖转移 6 秒冷却、戴泽虚无投影魔晶距离，并同步戴泽 10 级天赋 +100。 第207轮补沙王掘地穿刺神杖（975~1200、尖刺延迟0.8秒、尾螫70%）、尾螫内圈120/140/160/180、变体精灵神杖回声2段/0.2秒/50%与25%/450范围及7.42a排除清单，并同步安全泡泡幻象护盾口径。 第208轮按 7.42/7.42a 官方 datafeed 补齐 Muerta 6 条技能（弹无虚发/唤魂/神枪在手/幽魂子弹/越界/超自然）的描述与关键数值，并补 Magnus 两极反转描述；技能数仍 790。 第209轮按官方 7.42/7.42a datafeed 补齐 10 条核心/先天技能空描述（修补匠部署炮塔、剃刀不稳定电流、破晓熠熠生辉、食人魔傻福、陈狂热者、寒冬飞龙古龙诗集、不朽尸王挽歌犹唱、死亡先知巫术精研、昆卡统帅朗姆酒、潮汐利维坦的渔获），并回填可核对字段；技能数仍 790。"
+      "note": "第202轮回填号角/石化/无光盾/神之力量；第203轮回填兽王雷兽、哈斯卡、育母、虚空、PA、力丸、巨魔、主宰、狼人、莉娜；第204轮继续回填酒仙、暗影恶魔、暗影萨满、朗戈、直升机、瘟疫法师、力丸经验、凯、幻影长矛手、电炎绝手；第205轮回填冥魂大帝白骨护卫蓝耗、天涯墨客绝笔伤害/暗绘移速、电炎绝手霹雳铁手蓝耗、亚巴顿凋零迷雾公式，并修正米波分则能成经验惩罚描述（5s→10s），其余技能仍为 dotaconstants/7.42 基线。第206轮继续回填原始兽「庞」减速抗性（0.75%/100 生命）、伐木机活性护甲未命中叠层、娜迦海妖鳗鱼皮范围 1200 与闪避公式、天涯墨客缚魂施法距离 800、斯温神之愤怒力量系数公式、维萨吉静如古墓冷却公式、混沌骑士天劫前进刷新规则、独行德鲁伊神杖转移 6 秒冷却、戴泽虚无投影魔晶距离，并同步戴泽 10 级天赋 +100。 第207轮补沙王掘地穿刺神杖（975~1200、尖刺延迟0.8秒、尾螫70%）、尾螫内圈120/140/160/180、变体精灵神杖回声2段/0.2秒/50%与25%/450范围及7.42a排除清单，并同步安全泡泡幻象护盾口径。 第208轮按 7.42/7.42a 官方 datafeed 补齐 Muerta 6 条技能（弹无虚发/唤魂/神枪在手/幽魂子弹/越界/超自然）的描述与关键数值，并补 Magnus 两极反转描述；技能数仍 790。 第209轮按官方 7.42/7.42a datafeed 补齐 10 条核心/先天技能空描述（修补匠部署炮塔、剃刀不稳定电流、破晓熠熠生辉、食人魔傻福、陈狂热者、寒冬飞龙古龙诗集、不朽尸王挽歌犹唱、死亡先知巫术精研、昆卡统帅朗姆酒、潮汐利维坦的渔获），并回填可核对字段；技能数仍 790。 第210轮按官方 7.42/7.42a datafeed 回填 9 条技能空描述（拉席克大肆污染、暗夜魔王午夜盛宴、神谕者预言、天涯墨客暗绘、直升机侧翼机枪、米波摔扔、冥界亚龙掠食、育母蜘蛛蛛纱陷阱、森海飞霞林渊旅人），并补免疫/充能/半径/吸血等可核对字段；技能数仍 790，空描述 16→7。"
     }
   },
   "abilities": {
@@ -7559,13 +7568,19 @@
     "leshrac_defilement": {
       "key": "leshrac_defilement",
       "name_en": "Defilement",
-      "desc": "",
+      "desc": "Innate: Leshrac gains 0.6 bonus area of effect per point of Intelligence.",
       "behavior": "Passive",
       "dmg_type": null,
       "bkbpierce": null,
       "mana_cost": false,
       "cooldown": false,
-      "attrib": []
+      "attrib": [
+        {
+          "key": "aoe_per_int",
+          "header": "AREA OF EFFECT PER INTELLIGENCE:",
+          "value": "0.6"
+        }
+      ]
     },
     "leshrac_pulse_nova": {
       "key": "leshrac_pulse_nova",
@@ -10281,7 +10296,7 @@
     "night_stalker_midnight_feast": {
       "key": "night_stalker_midnight_feast",
       "name_en": "Midnight Feast",
-      "desc": "",
+      "desc": "Passive: Night Stalker heals for 12/16/20/24% lifesteal when attacking enemy units; healing from attacks is affected by health restoration and is reduced against non-hero targets. At night, can be activated on a non-ancient creep to instantly destroy it and restore 12/16/20/24% of maximum health and 10/12/14/16% of maximum mana. Cast range 125; cooldown 39/36/33/30.",
       "behavior": "Passive",
       "dmg_type": null,
       "bkbpierce": "No",
@@ -10292,7 +10307,38 @@
         "33",
         "30"
       ],
-      "attrib": []
+      "attrib": [
+        {
+          "key": "attack_heal",
+          "header": "LIFESTEAL:",
+          "value": [
+            "12%",
+            "16%",
+            "20%",
+            "24%"
+          ]
+        },
+        {
+          "key": "hp_restore",
+          "header": "MAX HEALTH RESTORE:",
+          "value": [
+            "12%",
+            "16%",
+            "20%",
+            "24%"
+          ]
+        },
+        {
+          "key": "mp_restore",
+          "header": "MAX MANA RESTORE:",
+          "value": [
+            "10%",
+            "12%",
+            "14%",
+            "16%"
+          ]
+        }
+      ]
     },
     "night_stalker_hunter_in_the_night": {
       "key": "night_stalker_hunter_in_the_night",
@@ -14849,7 +14895,7 @@
     "oracle_prognosticate": {
       "key": "oracle_prognosticate",
       "name_en": "Prognosticate",
-      "desc": "",
+      "desc": "Innate: Oracle predicts and announces to allies where the next power rune will spawn (top or bottom) and Roshan's exact respawn time.",
       "behavior": "Passive",
       "dmg_type": null,
       "bkbpierce": null,
@@ -16760,7 +16806,7 @@
     "grimstroke_dark_portrait": {
       "key": "grimstroke_dark_portrait",
       "name_en": "Dark Portrait",
-      "desc": "",
+      "desc": "Creates an ink illusion of the targeted enemy hero for 25 seconds. The illusion is debuff immune, has 90% magic resistance, gains 25% movement speed, deals 125% outgoing damage, and takes 275% damage. Illusion item potency is 50%.",
       "behavior": [
         "Unit Target",
         "Hidden"
@@ -16794,6 +16840,11 @@
           "key": "images_movespeed_bonus",
           "header": "ILLUSION MOVESPEED BONUS:",
           "value": "25%"
+        },
+        {
+          "key": "immunity_resist",
+          "header": "ILLUSION MAGIC RESISTANCE:",
+          "value": "90%"
         }
       ]
     },
@@ -18187,7 +18238,7 @@
     "gyrocopter_side_gunner_spawn_ability": {
       "key": "gyrocopter_side_gunner_spawn_ability",
       "name_en": "Side Gunner",
-      "desc": "",
+      "desc": "Passive: Gyrocopter gains a Side Gunner that attacks enemy units within 700 radius every 1.3 seconds using his attack. It prioritizes the furthest unit in range, uses 75% item potency, and can attack even while Gyrocopter is disabled.",
       "behavior": "Passive",
       "dmg_type": "Physical",
       "bkbpierce": "Yes",
@@ -18198,6 +18249,16 @@
           "key": "attack_effectiveness",
           "header": "ITEM POTENCY:",
           "value": "75%"
+        },
+        {
+          "key": "sidegunner_fire_rate",
+          "header": "SIDE GUNNER ATTACK INTERVAL:",
+          "value": "1.3"
+        },
+        {
+          "key": "radius",
+          "header": "SIDE GUNNER RADIUS:",
+          "value": "700"
         }
       ]
     },
@@ -19373,7 +19434,7 @@
     "meepo_fling_release": {
       "key": "meepo_fling_release",
       "name_en": "Fling",
-      "desc": "",
+      "desc": "Hidden: throws the Meepo or non-hero unit carried by Divided We Stand at the target point, dealing 100/150/200/250 magical damage in a 200 radius and slowing enemies by 30/40/50/60% for 1.5/2/2.5/3 seconds. Throwing range is 600/700/800/900. If the carried target is a Meepo, it shares damage with the carrier; the carried unit is dropped after 5 seconds. Does not trigger spell reflect.",
       "behavior": [
         "Point Target",
         "Unit Target",
@@ -19424,6 +19485,16 @@
             "800",
             "900"
           ]
+        },
+        {
+          "key": "impact_radius",
+          "header": "IMPACT RADIUS:",
+          "value": "200"
+        },
+        {
+          "key": "hold_duration",
+          "header": "HOLD DURATION:",
+          "value": "5"
         }
       ]
     },
@@ -20113,13 +20184,19 @@
     "viper_predator": {
       "key": "viper_predator",
       "name_en": "Predator",
-      "desc": "",
+      "desc": "Innate: Viper's attacks deal an additional instance of physical damage based on the target hero's missing health percentage. The official datafeed lists a 0.24 base health-loss factor; the factor increases with Viper's level, and the exact current-patch formula should be verified before use.",
       "behavior": "Passive",
       "dmg_type": "Physical",
       "bkbpierce": "No",
       "mana_cost": false,
       "cooldown": false,
-      "attrib": []
+      "attrib": [
+        {
+          "key": "health_loss_factor",
+          "header": "BASE HEALTH LOSS FACTOR:",
+          "value": "0.24"
+        }
+      ]
     },
     "viper_viper_strike": {
       "key": "viper_viper_strike",
@@ -21908,7 +21985,7 @@
     "broodmother_sticky_snare": {
       "key": "broodmother_sticky_snare",
       "name_en": "Spinner's Snare",
-      "desc": "",
+      "desc": "Creates up to 5 invisible web lines that must touch an existing web. Enemy heroes crossing a line trigger the trap: they are rooted for 3 seconds, revealed through fog, and take 100 damage per second. Multiple heroes can trigger the same line until it is destroyed; after the initial trigger, Broodmother's team is alerted on the minimap. Web lines form after 2 seconds and are 900 wide; the ability has 2 charges with a 30-second charge restore time.",
       "behavior": [
         "Point Target",
         "Hidden",
@@ -21938,6 +22015,26 @@
           "key": "width",
           "header": "WEB LINE WIDTH:",
           "value": "900"
+        },
+        {
+          "key": "count",
+          "header": "MAX WEB LINES:",
+          "value": "5"
+        },
+        {
+          "key": "charges",
+          "header": "CHARGES:",
+          "value": "2"
+        },
+        {
+          "key": "charge_restore_time",
+          "header": "CHARGE RESTORE TIME:",
+          "value": "30"
+        },
+        {
+          "key": "cast_range",
+          "header": "CAST RANGE:",
+          "value": "600"
         }
       ]
     },
@@ -30584,7 +30681,7 @@
     "hoodwink_mistwoods_wayfarer": {
       "key": "hoodwink_mistwoods_wayfarer",
       "name_en": "Mistwoods Wayfarer",
-      "desc": "",
+      "desc": "Innate: Hoodwink has a 10% chance to redirect an enemy attack to a nearby tree within 275 radius. Trees that take a redirected attack are destroyed.",
       "behavior": [
         "Passive",
         "Hidden"

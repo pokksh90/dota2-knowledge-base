@@ -692,6 +692,87 @@ def main():
             elif not (entry.get("desc") or "").strip():
                 err(f"ability_base.json: {key}.desc 仍为空")
 
+        # ---- 第210轮：第二批技能空描述回填回归 ----
+        _r210_expected = [
+            ("leshrac_defilement", "aoe_per_int", "0.6",
+             "大肆污染每点智力 AoE 加成应为 0.6"),
+            ("night_stalker_midnight_feast", "attack_heal", ["12%", "16%", "20%", "24%"],
+             "午夜盛宴吸血应为 12/16/20/24%"),
+            ("night_stalker_midnight_feast", "hp_restore", ["12%", "16%", "20%", "24%"],
+             "午夜盛宴最大生命回复应为 12/16/20/24%"),
+            ("night_stalker_midnight_feast", "mp_restore", ["10%", "12%", "14%", "16%"],
+             "午夜盛宴最大魔法回复应为 10/12/14/16%"),
+            ("grimstroke_dark_portrait", "immunity_resist", "90%",
+             "暗绘幻象魔抗应为 90%"),
+            ("gyrocopter_side_gunner_spawn_ability", "sidegunner_fire_rate", "1.3",
+             "侧翼机枪攻击间隔应为 1.3 秒"),
+            ("gyrocopter_side_gunner_spawn_ability", "radius", "700",
+             "侧翼机枪索敌半径应为 700"),
+            ("meepo_fling_release", "impact_radius", "200",
+             "米波摔扔命中半径应为 200"),
+            ("meepo_fling_release", "hold_duration", "5",
+             "米波摔扔抓取持续应为 5 秒"),
+            ("viper_predator", "health_loss_factor", "0.24",
+             "冥界亚龙掠食基础系数应为 0.24"),
+            ("broodmother_sticky_snare", "count", "5",
+             "蛛纱陷阱最多网线数应为 5"),
+            ("broodmother_sticky_snare", "charges", "2",
+             "蛛纱陷阱充能数应为 2"),
+            ("broodmother_sticky_snare", "charge_restore_time", "30",
+             "蛛纱陷阱充能恢复应为 30 秒"),
+            ("broodmother_sticky_snare", "cast_range", "600",
+             "蛛纱陷阱施法距离应为 600"),
+            ("hoodwink_mistwoods_wayfarer", "radius", "275",
+             "林渊旅人树木搜寻半径应为 275"),
+            ("hoodwink_mistwoods_wayfarer", "redirect_chance", "10%",
+             "林渊旅人转向几率应为 10%"),
+        ]
+        for key, field, want, why in _r210_expected:
+            entry = ability_base.get("abilities", {}).get(key)
+            if not entry:
+                err(f"ability_base.json: 缺少第210轮核对条目 {key}")
+                continue
+            got = _field(entry, field)
+            if got != want:
+                err(f"ability_base.json: {key}.{field}={got!r}，{why}")
+
+        _r210_desc_checks = [
+            ("leshrac_defilement", "0.6 bonus area of effect",
+             "大肆污染描述应写明每智力 0.6 AoE"),
+            ("night_stalker_midnight_feast", "12/16/20/24% lifesteal",
+             "午夜盛宴描述应写明吸血数值"),
+            ("oracle_prognosticate", "Roshan's exact respawn time",
+             "预言描述应写明肉山复活时间"),
+            ("grimstroke_dark_portrait", "90% magic resistance",
+             "暗绘描述应写明 90% 魔抗"),
+            ("gyrocopter_side_gunner_spawn_ability", "1.3 seconds",
+             "侧翼机枪描述应写明 1.3 秒间隔"),
+            ("meepo_fling_release", "200 radius",
+             "米波摔扔描述应写明 200 命中半径"),
+            ("viper_predator", "0.24 base health-loss factor",
+             "掠食描述应写明 0.24 基础系数"),
+            ("broodmother_sticky_snare", "up to 5 invisible web lines",
+             "蛛纱陷阱描述应写明最多 5 条隐形网线"),
+            ("hoodwink_mistwoods_wayfarer", "10% chance",
+             "林渊旅人描述应写明 10% 转向几率"),
+        ]
+        for key, needle, why in _r210_desc_checks:
+            entry = ability_base.get("abilities", {}).get(key)
+            if not entry:
+                err(f"ability_base.json: 缺少第210轮描述核对条目 {key}")
+            elif needle not in (entry.get("desc") or ""):
+                err(f"ability_base.json: {key}.desc 未体现「{needle}」— {why}")
+        for key in ("leshrac_defilement", "night_stalker_midnight_feast",
+                    "oracle_prognosticate", "grimstroke_dark_portrait",
+                    "gyrocopter_side_gunner_spawn_ability", "meepo_fling_release",
+                    "viper_predator", "broodmother_sticky_snare",
+                    "hoodwink_mistwoods_wayfarer"):
+            entry = ability_base.get("abilities", {}).get(key)
+            if not entry:
+                err(f"ability_base.json: 缺少第210轮空描述回填条目 {key}")
+            elif not (entry.get("desc") or "").strip():
+                err(f"ability_base.json: {key}.desc 仍为空")
+
     # ---- 7.42a 基础属性 / 天赋 / 道具回归检查 ----
     if hero_base:
         hb = hero_base.get("heroes", {})
