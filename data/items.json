@@ -2,8 +2,8 @@
   "meta": {
     "title": "装备与出装",
     "description": "装备分类、用途、分位置核心出装思路。coach_note 供 LLM 消费：什么情况出、克制什么、给谁出。cost 为 dotaconstants 总价，已与 7.42 新道具价格交叉核对。",
-    "source_note": "用途/克制为稳定常识(source=stable)；cost 取自 dotaconstants build/items.json 的 cost 字段(总价)，并用 7.42 新道具(bloodslinger 925 / caduceus 5400 / ristuls_devotion 3800 / sabatons 5950 / skypiercer 6000 / starforge 6000)对齐验证，确认该数据集已更新到 7.42。 第215轮以 item_base 的 7.42 基线核对 10 件装备的 cost/attrib；7.42a 仅对血腥投带/斯嘉蒂等少量道具做覆盖，其余按 7.42 基线。 第216轮按 item_base 的 7.42 基线复核 10 件基础装备（黯灭/代达罗斯/微光/原力/虚灵/狂战/飓风长戟/希瓦/魔棒/玲珑心）的 cost/attrib，并对齐 7.42 的幻象/物品效能、推力不可驱散、虚灵 +25 全属性/CD20、长戟推力、希瓦 +60 范围/840/30%、玲珑心 20% CDR 改动。 第217轮按 7.42a 当前口径复核 8 件常用装备（恐鳌之心/辉耀/强袭/撒旦/神杖/动力鞋/尤尔/羊刀）；恐鳌之心 5300 已确认是 7.41f 配方 700→800 后的当前价，早先 5100 属 7.40 旧条目。",
-    "last_updated": "2026-12-06 06:20",
+    "source_note": "用途/克制为稳定常识(source=stable)；cost 取自 dotaconstants build/items.json 的 cost 字段(总价)，并用 7.42 新道具(bloodslinger 925 / caduceus 5400 / ristuls_devotion 3800 / sabatons 5950 / skypiercer 6000 / starforge 6000)对齐验证，确认该数据集已更新到 7.42。 第215轮以 item_base 的 7.42 基线核对 10 件装备的 cost/attrib；7.42a 仅对血腥投带/斯嘉蒂等少量道具做覆盖，其余按 7.42 基线。 第216轮按 item_base 的 7.42 基线复核 10 件基础装备（黯灭/代达罗斯/微光/原力/虚灵/狂战/飓风长戟/希瓦/魔棒/玲珑心）的 cost/attrib，并对齐 7.42 的幻象/物品效能、推力不可驱散、虚灵 +25 全属性/CD20、长戟推力、希瓦 +60 范围/840/30%、玲珑心 20% CDR 改动。 第217轮按 7.42a 当前口径复核 8 件常用装备（恐鳌之心/辉耀/强袭/撒旦/神杖/动力鞋/尤尔/羊刀）；恐鳌之心 5300 已确认是 7.41f 配方 700→800 后的当前价，早先 5100 属 7.40 旧条目。 第218轮按 item_base 与官方 7.42/7.42a 资料复核 8 件短 purpose 装备（卫士胫甲/深渊之刃/赤红甲/散夜对剑/以太之镜/林肯法球/莲花/鱼叉）；修正以太之镜旧「+50 移速」、鱼叉「单方面把敌人拉向自己」与林肯/莲花的技能边界，items 仍 73。",
+    "last_updated": "2026-12-06 07:20",
     "corrections": [
       "删除误录的「永恒战靴 Eon Boots」：7.42 道具全表(dotaconstants items.json 已含 7.42 全部新道具)无此条目，替换为实际存在的「永世之蔽 Eternal Shroud」。",
       {
@@ -132,6 +132,12 @@
         ],
         "finding": "第217轮质量审计：8 件常用装备仍为短摘要，恐鳌之心还保留「脱战回血」旧机制；恐鳌之心 5300 与 Liquipedia 主条目的 5100 冲突，经 7.42a 当前资料核对，7.41f 已把配方 700 上调到 800，总价 5300 是当前价；撒旦 25% 被动/CD40 也是 7.41f 后的当前口径，不按旧页面的 30%/30 修改。",
         "action": "按 item_base 与 7.42a 当前资料补齐 8 件装备的 cost/attrib/作用边界，恐鳌之心改为常驻最大生命回复+残血额外回复，items 仍 73 条。"
+      },
+      {
+        "time": "2026-12-06 07:20",
+        "item": "guardian-greaves / abyssal-blade / crimson-guard / sange-and-yasha / aether-lens / linkens-sphere / lotus-orb / harpoon",
+        "finding": "8 件 purpose 过短或仍有旧机制残留：以太之镜误写 +50 移速（当前 item_base/Liquipedia 为 +300 魔法/+2.5 回蓝/+200 施法距离，无移速）；鱼叉把「双方相向拉扯」写成「把敌人拉向自己」且缺属性；赤红甲主动基础格挡为近战 70/远程 45，旧文只写 70；林肯转移会让自己进 CD；卫士胫甲有 44 秒治疗锁；深渊主动会触发 Bash 内置 CD。",
+        "action": "回填 8 件 purpose/coach_note，统一 cost_source 为 item_base + 7.42a 当前核对；items 仍 73，未增删。另修正 index.items 模块 note 中 aether-lens 的「+50」旧值。"
       }
     ],
     "counter_targets_note": "items[].counter_targets 为装备→英雄克制（hero_id/relation/reason/basis/source），basis 沿用 matchups 的 8 类；只写公开机制与逻辑，不含胜率统计。"
@@ -223,14 +229,14 @@
       "name_zh": "散夜对剑",
       "name_en": "Sange and Yasha",
       "category": "offensive",
-      "purpose": "力量/敏捷双修的抗控追击装（7.42：4000 金，+16 力 / +16 敏 / +20 攻速 / +10% 移速）",
+      "purpose": "力量/敏捷双修的抗控追击装（4000 金；+16 力/+16 敏/+20 攻速/+10% 移速/+16% 状态抗性）",
       "coach_note": "价格 4000。提供 +16 力量、+16 敏捷、+20 攻速、+10% 移速、+16% 状态抗性、+20% 生命恢复、+30% 减速抗性。7.42 总价从 4200 降到 4000，移速加成从 12% 降到 10%，生命恢复从 16% 升到 20%。要点：①它的价值在抗控+追击，不是纯输出；②适合需要贴脸、被减速/控制多的近战核心；③对面有大量减速时 30% 减速抗性比多一件输出装更能保证摸到人；④后期按对局转其他大件，不要为凑属性硬锁格子。",
       "core_for": [
         1
       ],
       "source": "stable",
       "cost": 4000,
-      "cost_source": "dotaconstants build/items.json (total cost, 与 7.42 新道具价格一致)"
+      "cost_source": "dotaconstants build/items.json + 7.42a 当前核对（与 item_base cost 交叉一致）"
     },
     {
       "id": "satanic",
@@ -265,14 +271,14 @@
       "name_zh": "深渊之刃",
       "name_en": "Abyssal Blade",
       "category": "offensive",
-      "purpose": "硬控与近战击晕（7.42：6150 金，+35 攻 / +30 力 / +15 敏 / +25 近战攻击距离）",
-      "coach_note": "价格 6150。主动 Overwhelm：175 施法距离、1.6 秒眩晕、穿减益免疫，蓝75、CD35；被动 Bash：近战 25%/远程 10% 概率击晕 1.2 秒并造成 120 物理伤害，内置 2.3 秒 CD，概率受 Item Potency 影响。7.42 配方改 Dragon Lance，不再提供 +16% 生命恢复与 +30% 减速抗性。要点：①主动是稳定穿 BKB 的点控，但 175 距离很短，必须跳刀/鱼叉/位移先贴身；②被动不是稳定控，别用它赌关键打断；③近战核心收益最高，远程只吃 10% 击晕。",
+      "purpose": "硬控与近战击晕（6150 金；+35 攻/+30 力/+15 敏/+25 近战射程，Overwhelm 1.6 秒穿减益免疫）",
+      "coach_note": "价格 6150。主动 Overwhelm：175 施法距离、1.6 秒眩晕、穿减益免疫，蓝75、CD35，并会同时触发 Bash 的 2.3 秒内置 CD；被动 Bash：近战 25%/远程 10% 概率击晕 1.2 秒并造成 120 物理伤害，内置 2.3 秒 CD，概率受 Item Potency 影响。7.42 配方改 Dragon Lance，不再提供 +16% 生命恢复与 +30% 减速抗性。要点：①主动是稳定穿 BKB 的点控，但 175 距离很短，必须跳刀/鱼叉/位移先贴身；②主动晕完不能立刻靠被动接晕，别把它当连续控制；③被动不是稳定控，别用它赌关键打断；④近战核心收益最高，远程只吃 10% 击晕。",
       "core_for": [
         1
       ],
       "source": "stable",
       "cost": 6150,
-      "cost_source": "dotaconstants build/items.json (total cost, 与 7.42 新道具价格一致)"
+      "cost_source": "dotaconstants build/items.json + 7.42a 当前核对（与 item_base cost 交叉一致）"
     },
     {
       "id": "eye-of-skadi",
@@ -419,22 +425,22 @@
       "name_zh": "赤红甲",
       "name_en": "Crimson Guard",
       "category": "defensive",
-      "purpose": "团队物理格挡（7.42：3725 金，+250 生命 / +9 回血 / +5 甲）",
-      "coach_note": "价格 3725，CD40、蓝75。主动 Guard 7 秒：1200 内友军与建筑 100% 格挡每次普攻 70 + 施法者最大生命 2%；被动 60% 概率格挡 75（近战）/50（远程）；自带 1200 光环 +2 甲，且与 Buckler 光环不叠加（同时存在时取赤红甲）。要点：①它挡的是每一次普攻，面对高攻速/多单位普攻很强，对单次高爆发技能无效；②开团/推塔前开，覆盖队友与建筑；③Guard 可被驱散，别在对方有强驱散时当唯一保命；④和 Buckler 一起出时只取赤红甲光环。",
+      "purpose": "团队物理格挡（3725 金；+250 生命/+9 回血/+5 甲；Guard 7 秒 70+2% 最大生命格挡）",
+      "coach_note": "价格 3725，CD40、蓝75。主动 Guard 7 秒：1200 内友军与建筑 100% 格挡每次普攻，近战基础 70 / 远程基础 45（item_base 远程惩罚 25），近战为 70 + 施法者最大生命 2%、远程为 45 + 施法者最大生命 2%；被动 60% 概率格挡 75（近战）/50（远程）；自带 1200 光环 +2 甲，且与 Buckler 光环不叠加（同时存在时取赤红甲）。要点：①它挡的是每一次普攻，面对高攻速/多单位普攻很强，对单次高爆发技能无效；②开团/推塔前开，覆盖队友与建筑；③Guard 可被驱散，别在对方有强驱散时当唯一保命；④和 Buckler 一起出时只取赤红甲光环。",
       "core_for": [
         3
       ],
       "source": "stable",
       "cost": 3725,
-      "cost_source": "dotaconstants build/items.json (total cost, 与 7.42 新道具价格一致)"
+      "cost_source": "dotaconstants build/items.json + 7.42a 当前核对（与 item_base cost 交叉一致）"
     },
     {
       "id": "guardian-greaves",
       "name_zh": "卫士胫甲",
       "name_en": "Guardian Greaves",
       "category": "defensive",
-      "purpose": "团队治疗/回蓝与自身基础驱散；不是团队解控",
-      "coach_note": "4350 金。属性 +55 移速、+5 护甲、+150 魔法、+1.0 魔法恢复；1200 半径卫士光环给友军 +2.5 生命恢复/+1.5 魔法恢复。主动 Mend：1200 半径为友军回复 325 生命 + 200 魔法，并对施法者自身施加基础驱散，CD 45 秒、无蓝耗。7.42 起不再给残血佩戴者额外 14.5/秒回血，总价 4450→4350。关键边界：治疗/回蓝是全队，驱散只清自己；不要把它写成「团队净化」，队友的沉默/眩晕/缠绕不会被清。",
+      "purpose": "团队治疗/回蓝与自身基础驱散（4350 金；Mend 325 生命+200 魔法、CD45；不是团队解控）",
+      "coach_note": "4350 金。属性 +55 移速、+5 护甲、+150 魔法、+1.0 魔法恢复；1200 半径卫士光环给友军 +2.5 生命恢复/+1.5 魔法恢复。主动 Mend：1200 半径为友军回复 325 生命 + 200 魔法，并对施法者自身施加基础驱散，CD 45 秒、无蓝耗、施放会打断自身持续施法。7.42 起不再给残血佩戴者额外 14.5/秒回血，总价 4450→4350、移速 +50→+55。关键边界：治疗/回蓝是全队，驱散只清自己；不要把它写成「团队净化」，队友的沉默/眩晕/缠绕不会被清。同一单位 44 秒内只能再吃一次 Mend 治疗（与梅肯 Restore 共享 49 秒治疗锁），但回蓝无此限制，别连续 Mend 刷治疗。",
       "core_for": [
         3,
         4,
@@ -442,7 +448,7 @@
       ],
       "source": "stable",
       "cost": 4350,
-      "cost_source": "dotaconstants build/items.json (total cost, 与 7.42 新道具价格一致)"
+      "cost_source": "dotaconstants build/items.json + 7.42a 当前核对（与 item_base cost 交叉一致）"
     },
     {
       "id": "force-staff",
@@ -557,15 +563,15 @@
       "name_zh": "林肯法球",
       "name_en": "Linken's Sphere",
       "category": "defensive",
-      "purpose": "抵挡一次指向性技能",
-      "coach_note": "4800 金，+17 全属性、+6.5 生命恢复、+4.25 魔法恢复；法术格挡每 14 秒挡一次单体指向，转移给友军持续 14 秒、施法距离 700。决斗是单体指向，会在施放时被格挡，整段决斗不会开始；军团自己没有可先手破盾的敌方单体技能，通常要队友用羊刀、紫怨、阿托斯或廉价单体技能先破。对末日、妖术、钩子同样按施法时取消结算，但挡不住点地/范围技能。",
+      "purpose": "抵挡一次单体指向技能（4800 金；+17 全属性；法术格挡 CD14）",
+      "coach_note": "4800 金，+17 全属性、+6.5 生命恢复、+4.25 魔法恢复；法术格挡每 14 秒挡一次单体指向。主动转移给友军持续 14 秒、施法距离 700；转移后自己立即进入 CD，被转移的格挡触发后还会再进一次 CD。决斗是单体指向，会在施放时被格挡，整段决斗不会开始；军团自己没有可先手破盾的敌方单体技能，通常要队友用羊刀、紫怨、阿托斯或廉价单体技能先破。对末日、妖术等单体指向同样按施放时取消结算，但挡不住点地/范围技能。",
       "core_for": [
         1,
         2
       ],
       "source": "stable",
       "cost": 4800,
-      "cost_source": "dotaconstants build/items.json (total cost, 与 7.42 新道具价格一致)"
+      "cost_source": "dotaconstants build/items.json + 7.42a 当前核对（与 item_base cost 交叉一致）"
     },
     {
       "id": "eternal-shroud",
@@ -671,8 +677,8 @@
       "name_zh": "以太之镜",
       "name_en": "Aether Lens",
       "category": "magic",
-      "purpose": "施法距离与续航",
-      "coach_note": "2100 金（7.42 配方由 775 降到 600）；+200 施法距离、+50 移速（旧 +225/+45 已过时），并提供回蓝/魔法续航。适合莱恩、天怒、宙斯这类需要站位安全的远程法辅；远程施法英雄的实用过渡装。",
+      "purpose": "施法距离与魔法续航（2100 金；+200 施法距离/+300 魔法/+2.5 回蓝）",
+      "coach_note": "2100 金（7.42 配方 775→600，总价 2275→2100）；+200 施法距离、+300 魔法、+2.5 魔法恢复。当前没有移速加成，旧 +225、+45、+50 的施法距离/移速口径均已过时。适合莱恩、天怒、宙斯这类需要站位安全的远程法辅；它加的是施法距离，不等于所有技能的作用范围都同比变大，矢量/全球技能按各自规则换算。",
       "core_for": [
         2,
         4,
@@ -680,7 +686,7 @@
       ],
       "source": "stable",
       "cost": 2100,
-      "cost_source": "dotaconstants build/items.json (total cost, 与 7.42 新道具价格一致)"
+      "cost_source": "dotaconstants build/items.json + 7.42a 当前核对（与 item_base cost 交叉一致）"
     },
     {
       "id": "rod-of-atos",
@@ -725,8 +731,8 @@
       "name_zh": "莲花",
       "name_en": "Lotus Orb",
       "category": "defensive",
-      "purpose": "反弹指向技能+解控",
-      "coach_note": "3850 金，+10 护甲、+6.5 生命恢复、+4 魔法恢复、+250 魔法；回声护罩 5 秒、CD 15、蓝 175、施法距离 900，施放时基础驱散。它不取消原技能：目标仍吃决斗、末日、妖术，只把同一单体技能反弹给施法者。对军团决斗会形成反向决斗，胜者结算 2 层决斗攻击力；因此莲花适合给能在互殴中赢的核心，不能当免控。",
+      "purpose": "反弹单体指向并解控（3850 金；Echo Shell 5 秒/CD15/蓝175，施法距离900）",
+      "coach_note": "3850 金，+10 护甲、+6.5 生命恢复、+4 魔法恢复、+250 魔法；回声护罩 5 秒、CD 15、蓝 175、施法距离 900，施放时对目标友军先基础驱散再套盾。它不取消原技能：目标仍吃决斗、末日、妖术，只把同一单体技能反弹给施法者；点地/范围技能不会反弹。对军团决斗会形成反向决斗，胜者结算 2 层决斗攻击力；因此莲花适合给能在互殴中赢的核心，不能当免控。",
       "core_for": [
         3,
         4,
@@ -734,7 +740,7 @@
       ],
       "source": "stable",
       "cost": 3850,
-      "cost_source": "dotaconstants build/items.json (total cost, 与 7.42 新道具价格一致)"
+      "cost_source": "dotaconstants build/items.json + 7.42a 当前核对（与 item_base cost 交叉一致）"
     },
     {
       "id": "refresher-orb",
@@ -923,15 +929,15 @@
       "name_zh": "鱼叉",
       "name_en": "Harpoon",
       "category": "mobility",
-      "purpose": "主动把敌人拉向自己，兼具力量与攻击力",
-      "coach_note": "价格 4700。解决「够不到人」的问题：给斯温、军团、斧王、斯拉达这类需要贴身的力量核心一个便宜的强制位移，配合跳刀可做双段先手。克制靠站位风筝的近战对位，但对有位移/闪烁的目标命中率下降。",
+      "purpose": "近战拉近与双次攻击（4700 金；+25 攻/+30 力/+15 敏/+25 近战射程）",
+      "coach_note": "4700 金，配方 回声战刃 + 魔龙枪。属性 +25 攻击、+30 力量、+15 敏捷、+2.5 魔法恢复、+25 近战攻击距离。主动 Draw Forth：施法距离 700、最短 100 / 最大拉扯 1000、CD19、蓝50；把施法者与目标相向拉近，近战会在近战距离会合，远程各拉 35%，可对树施放把自己拉过去；拉扯不打断施法、不阻止攻击，但目标减益免疫时只拉自己、不拉目标。被动 Echo Strike：近战下一次攻击获得一次快速二连击，首击 100% 减速 1 秒，内置 CD5；远程英雄无法使用，Echo Strike 仅近战可用。要点：①不是「把敌人单方面拉到身边」的硬位移，双方都会动；②配合跳刀可双段贴身；③对方有位移/闪烁时命中率下降；④只对近战核心有双次攻击收益。",
       "core_for": [
         1,
         3
       ],
       "source": "stable",
       "cost": 4700,
-      "cost_source": "dotaconstants build/items.json (total cost, 与 7.42 新道具价格一致)"
+      "cost_source": "dotaconstants build/items.json + 7.42a 当前核对（与 item_base cost 交叉一致）"
     },
     {
       "id": "witch-blade",

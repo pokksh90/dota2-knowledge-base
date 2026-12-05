@@ -922,7 +922,7 @@ def main():
             "ristuls-devotion": ["12%", "3.6%", "Buckler"],
             "sabatons-of-mordiggian": ["45", "55", "满血 40%", "0 血 0%"],
             "skypiercer": ["2.25", "6.7"],
-            "aether-lens": ["2100", "200", "50"],
+            "aether-lens": ["2100", "200", "300", "2.5"],
         }
         for iid, needles in _r213_notes.items():
             note = (_r213_items.get(iid, {}).get("coach_note") or "")
@@ -1142,6 +1142,60 @@ def main():
         }
         for iid, bads in _r217_forbidden.items():
             text = (_r217_items.get(iid, {}).get("purpose") or "") + " " + (_r217_items.get(iid, {}).get("coach_note") or "")
+            for bad in bads:
+                if bad in text:
+                    err(f"items.json: {iid} 仍含旧/错口径「{bad}」")
+
+    # ---- 第218轮：8 件短 purpose 装备与 7.42/7.42a 当前口径 ----
+    if items:
+        _r218_items = {x.get("id"): x for x in items.get("items", [])}
+        _r218_notes = {
+            "guardian-greaves": ["4350", "+55 移速", "+5 护甲", "+150 魔法", "+1.0 魔法恢复", "+2.5", "+1.5", "325 生命", "200 魔法", "CD 45", "44 秒", "只清自己", "1200"],
+            "abyssal-blade": ["6150", "+35 攻", "+30 力", "+15 敏", "+25 近战射程", "175", "1.6 秒", "减益免疫", "2.3 秒"],
+            "crimson-guard": ["3725", "+250 生命", "+9 回血", "+5 甲", "7 秒", "70", "45", "70 + 施法者最大生命 2%", "Buckler"],
+            "sange-and-yasha": ["4000", "+16 力量", "+16 敏捷", "+20 攻速", "+10% 移速", "+16% 状态抗性", "+20% 生命恢复", "+30% 减速抗性"],
+            "aether-lens": ["2100", "+200 施法距离", "+300 魔法", "+2.5 魔法恢复", "没有移速"],
+            "linkens-sphere": ["4800", "+17 全属性", "14 秒", "700", "立即进入 CD", "再进一次 CD"],
+            "lotus-orb": ["3850", "+10 护甲", "+250 魔法", "5 秒", "CD 15", "蓝 175", "900"],
+            "harpoon": ["4700", "+25 攻击", "+30 力量", "+15 敏捷", "+2.5 魔法恢复", "+25 近战", "双方", "35%", "Echo Strike", "仅近战"],
+        }
+        for iid, needles in _r218_notes.items():
+            obj = _r218_items.get(iid)
+            if not obj:
+                err(f"items.json: 缺少第218轮核对装备 {iid}")
+                continue
+            text = (obj.get("purpose") or "") + " " + (obj.get("coach_note") or "")
+            miss = [n for n in needles if n not in text]
+            if miss:
+                err(f"items.json: {iid} 缺少第218轮精确口径 {miss}")
+            if len((obj.get("purpose") or "")) < 30:
+                err(f"items.json: {iid}.purpose 仍为短摘要")
+        _r218_base = item_base.get("items", {}) if item_base else {}
+        _r218_costs = {
+            "guardian-greaves": ("guardian_greaves", 4350),
+            "abyssal-blade": ("abyssal_blade", 6150),
+            "crimson-guard": ("crimson_guard", 3725),
+            "sange-and-yasha": ("sange_and_yasha", 4000),
+            "aether-lens": ("aether_lens", 2100),
+            "linkens-sphere": ("sphere", 4800),
+            "lotus-orb": ("lotus_orb", 3850),
+            "harpoon": ("harpoon", 4700),
+        }
+        for app_id, (base_id, want) in _r218_costs.items():
+            if _r218_items.get(app_id, {}).get("cost") != want:
+                err(f"items.json: {app_id}.cost 应为 {want}")
+            got = (_r218_base.get(base_id) or {}).get("cost")
+            if got != want:
+                err(f"item_base.json: {base_id}.cost={got!r}，应为 {want}")
+        _r218_forbidden = {
+            "aether-lens": ["+50 移速", "+45 移速", "+225 施法距离"],
+            "crimson-guard": ["2.2%"],
+            "linkens-sphere": ["+16 全属性"],
+            "lotus-orb": ["6 秒"],
+            "harpoon": ["把敌人拉向自己", "远程英雄也能使用"],
+        }
+        for iid, bads in _r218_forbidden.items():
+            text = (_r218_items.get(iid, {}).get("purpose") or "") + " " + (_r218_items.get(iid, {}).get("coach_note") or "")
             for bad in bads:
                 if bad in text:
                     err(f"items.json: {iid} 仍含旧/错口径「{bad}」")
