@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-05 08:22",
+    "updated_at": "2026-12-05 09:25",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 的对位组合扩展项；若没有扩展项，再做 quality-audit。每轮5~10条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第194轮组合扩展到392/400（余8）。下一轮新增8条即可达标，优先覆盖度4的英雄（abaddon、alchemist、beastmaster、bloodseeker、brewmaster、centaur-warrunner、chaos-knight、chen）；必须能用 ability_base/rules 回溯机制，pair 任一方向去重，reason 只写机制与执行边界，不堆字数。"
+    "next": "第195轮已达400/400，对位扩展目标完成；下一轮转 quality-audit，复核新增8条与全库英雄/pair引用，再决定是否开启新目标（扩到440或补 coverage 5 英雄）。"
   },
   "queue": [
     {
@@ -2207,11 +2207,11 @@
       "id": "matchup-expansion-322-to-400",
       "title": "对位组合扩展：322→400（第187轮起）",
       "file": "data/matchups.json",
-      "current": 392,
+      "current": 400,
       "target": 400,
-      "status": "pending",
+      "status": "done",
       "desc": "按用户反馈，主目标从 reason 字数审查改为扩展真实机制对位组合；每轮5~10条，优先覆盖度最低英雄，pair 任一方向去重，reason 只写可回溯机制与执行顺序，不堆字数。",
-      "note": "第194轮新增10条，当前392/400，余8；累计第187~194轮新增80条。"
+      "note": "第195轮新增8条，当前400/400，达标；累计第187~195轮新增88条。"
     }
   ],
   "completed": [],
@@ -4128,8 +4128,15 @@
       "result": "新增10条真实机制组合，matchups 382→392（392条/391个唯一无序 pair）；relation synergy +9、counter +1；未改已有对位与 reason。",
       "corrections": "新增 dawnbreaker↔magnus、dawnbreaker↔mars、enchantress↔drow-ranger、enchantress↔lycan、mirana↔sand-king、mirana↔mars、rubick←magnus、rubick↔faceless-void、undying↔tidehunter、undying↔enigma；9 synergy + 1 counter。",
       "next": "第194轮组合扩展到392/400（余8）。下一轮新增8条即可达标，优先覆盖度4的英雄（abaddon、alchemist、beastmaster、bloodseeker、brewmaster、centaur-warrunner、chaos-knight、chen）；必须能用 ability_base/rules 回溯机制，pair 任一方向去重，reason 只写机制与执行边界，不堆字数。"
+    },
+    {
+      "time": "2026-12-05 09:25",
+      "task": "对位组合扩展：新增8条达标（第195轮）",
+      "result": "新增8条真实机制组合，matchups 392→400（400条/399个唯一无序 pair）；relation synergy +7、counter +1；未改已有对位与 reason。",
+      "corrections": "新增 abaddon+legion-commander、alchemist+ogre-magi、beastmaster+magnus、bloodseeker→slardar、brewmaster+warlock、centaur-warrunner+tidehunter、chaos-knight+dazzle、chen+visage；7 synergy + 1 counter。",
+      "next": "第195轮已达400/400，对位扩展目标完成；下一轮转 quality-audit，复核新增8条与全库英雄/pair引用，再决定是否开启新目标（扩到440或补 coverage 5 英雄）。"
     }
   ],
-  "next": "第194轮组合扩展到392/400（余8）。下一轮新增8条即可达标，优先覆盖度4的英雄（abaddon、alchemist、beastmaster、bloodseeker、brewmaster、centaur-warrunner、chaos-knight、chen）；必须能用 ability_base/rules 回溯机制，pair 任一方向去重，reason 只写机制与执行边界，不堆字数。",
-  "updated_at": "2026-12-05 08:22"
+  "next": "第195轮已达400/400，对位扩展目标完成；下一轮转 quality-audit，复核新增8条与全库英雄/pair引用，再决定是否开启新目标（扩到440或补 coverage 5 英雄）。",
+  "updated_at": "2026-12-05 09:25"
 }
