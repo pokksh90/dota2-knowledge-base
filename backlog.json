@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-05 11:21",
+    "updated_at": "2026-12-05 12:21",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第198轮阵容连协到20/20，lineup-combo-expand 已 done。下一轮转 quality-audit：逐套复核20套连协的 hero id、premises 引用、技能数值与 BKB/驱散边界，并检查是否有同质化或机制误写。"
+    "next": "第199轮完成前10套连协复核，lineup-combo-audit 进度10/20。下一轮优先继续复核第11~20套：逐项核对 hero id、premises、技能数值与 BKB/驱散边界，重点查同质化与机制误写。"
   },
   "queue": [
     {
@@ -2222,6 +2222,16 @@
       "status": "done",
       "desc": "按用户反馈，除两两对位外补充队友阵容级连协：每套 3 人以上，写清启动顺序、时间窗、关键装、BKB/驱散边界与反制；heroes 必须引用 heroes.json 现有 id，premises 必须引用 rules/inference 现有 id。重质不贪多，每轮 5~10 套。",
       "note": "第196轮新增8套、第197轮新增7套、第198轮新增5套，当前20/20达标；第198轮新增：潮汐+光法+神谕（毁灭+致盲+虚妄反手）、美杜莎+戴泽+亚巴顿（蓝量血条+双层保命）、工程师+修补匠+狙击手（高地雷区+机器行军+暗杀）、干扰者+军团+沉默（恶念瞥视+静态风暴+全球沉默+决斗）、不朽尸王+兽王+陈（墓碑+召唤物推进）。"
+    },
+    {
+      "id": "lineup-combo-audit",
+      "title": "阵容连协质量复核：20套（第199轮起）",
+      "file": "data/tactics.json#draft.combos",
+      "current": 10,
+      "target": 20,
+      "status": "pending",
+      "desc": "逐套复核 20 套阵容连协的 heroes/premises 引用、技能数值、BKB/驱散边界、启动顺序与反制；只改错漏与边界，不新增连协、不改文件名/结构。",
+      "note": "第199轮复核第1~10套：修正 13 处文本（10 项机制），涉及 RP+真空+顺劈、黑洞+墙+月蚀、Relocate+投掷、召唤物推进、致命连接+超新星、全球幽鬼、套索+魔爪+闪光；第11~20套待第200轮。"
     }
   ],
   "completed": [],
@@ -4166,8 +4176,15 @@
       "result": "在 data/tactics.json 的 draft.combos 下由15套扩到20套；新增5套3人以上阵容连协，类型覆盖团战2、续航1、抓人1、推进1；未改已有15套，未改文件名/结构。",
       "corrections": "新增：tidehunter+keeper-of-the-light+oracle（毁灭/致盲之光/虚妄之诺反手防守）、medusa+dazzle+abaddon（魔法盾/薄葬/无光之盾双保命）、techies+tinker+sniper（高地雷区/机器行军/暗杀守高）、disruptor+legion-commander+silencer（恶念瞥视/静态风暴/全球沉默/决斗抓单）、undying+beastmaster+chen（墓碑/召唤物/上帝之手推进）。全部 hero id 已核对 heroes.json，premises 已核对 rules.json/inference.json；关键数值取自 ability_base.json。",
       "next": "第198轮阵容连协到20/20，lineup-combo-expand 已 done。下一轮转 quality-audit：逐套复核20套连协的 hero id、premises 引用、技能数值与 BKB/驱散边界，并检查是否有同质化或机制误写。"
+    },
+    {
+      "time": "2026-12-05 12:21",
+      "task": "阵容连协质量复核：第1~10套（第199轮）",
+      "result": "复核 draft.combos 前10套，修改7套共13处文本（10项机制修正）；未新增连协、未改文件名/结构；tactics/index/backlog 均通过 json.load。",
+      "corrections": "① 复制墙幻象归黑暗贤者控制并只复制敌方英雄；② 斯温风暴之拳不穿 BKB；③ 小小投掷不能自由选择抛飞方向；④ Relocate 落地后沉默/眩晕不取消12秒自动回程；⑤ 删除「魔方三条线各一波超级兵」的错误表述；⑥ 致命连接施放需视野、连上后隐身/烟雾不解除且不提供真视；⑦ 鬼影重重 CD 按 160/150/140 修正；⑧ 套索为魔法伤害，不是物理/纯粹控制；⑨ 其余 BKB 与驱散边界措辞统一。",
+      "next": "第199轮 10/20；第200轮复核第11~20套，重点核对潮汐/美杜莎/工程师/干扰者/尸王五套的数值与 BKB 边界。"
     }
   ],
-  "next": "第198轮阵容连协到20/20，lineup-combo-expand 已 done。下一轮转 quality-audit：逐套复核20套连协的 hero id、premises 引用、技能数值与 BKB/驱散边界，并检查是否有同质化或机制误写。",
-  "updated_at": "2026-12-05 11:21"
+  "next": "第199轮完成前10套连协复核，lineup-combo-audit 进度10/20。下一轮优先继续复核第11~20套：逐项核对 hero id、premises、技能数值与 BKB/驱散边界，重点查同质化与机制误写。",
+  "updated_at": "2026-12-05 12:21"
 }
