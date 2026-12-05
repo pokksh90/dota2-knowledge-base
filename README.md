@@ -39,7 +39,7 @@
 │   ├── matchups.json         # ③ 克制与搭配（400 条）
 │   ├── matchup_stats.json    # ③ 对位公开统计（校验克制结论的弱证据，patch pending）
 │   ├── patch_stats.json      # ③ 当前版本公开胜率/强度分档（127 英雄）
-│   ├── tactics.json          # ③ 战术与节奏
+│   ├── tactics.json          # ③ 战术与节奏（含 3 人以上阵容连协）
 │   ├── hero_base.json        # 基础数据层：英雄属性 + 技能索引
 │   ├── ability_base.json     # 基础数据层：790 条技能明细
 │   ├── item_base.json        # 基础数据层：303 件道具价格与属性
@@ -63,7 +63,7 @@
 | `matchups.json` | 400 条英雄 counter / synergy，每条带机制依据 `basis` | 对位与 BP 分析 |
 | `matchup_stats.json` | 127 英雄对各对手的公开样本量/胜率/相对自身基线 delta；`patch=pending`，仅作弱证据 | 校验机制克制结论 |
 | `patch_stats.json` | 当前版本公开对局胜率/选取率与 S/A/B/C/D 分档；标注样本、窗口与补丁纯度 | 「这版本强不强 / 胜率多少」的统计参考 |
-| `tactics.json` | 分线职责、关键时间点、地图目标、团战决策、辅助视野宏观清单 | 战术节奏建议 |
+| `tactics.json` | 分线职责、关键时间点、地图目标、团战决策、辅助视野；`draft.combos` 含 3 人以上阵容连协（启动顺序、时间窗、BKB 边界与反制） | 战术节奏与阵容连协建议 |
 | `hero_base.json` | 英雄基础属性（三围/血量/护甲/移速/视野）+ 技能 key 索引 | 数值查询、对线强度估算 |
 | `ability_base.json` | 每个技能的伤害类型、蓝耗、冷却、是否穿透 BKB、关键数值 | 「这招能不能被 BKB/驱散挡」 |
 | `item_base.json` | 道具价格、合成件、属性、主动效果 | 出装成本与属性对比 |
@@ -194,4 +194,4 @@ GitHub Pages：仓库 Settings → Pages → Source 选 `Deploy from a branch`�
 
 ## 版本与状态
 
-当前版本 **`0.8.23`**（见 `index.json` 的 `meta`）。机制层按 **7.42**；统计层 `patch_stats.json` 为最近 7 天滚动窗口，覆盖 **7.42 / 7.42a 混合样本**（`patch_purity=mixed`），因此只能回答公开对局胜率与分档，不能当作纯 7.42a 排名。结构完整，基础数值已按公开常量库重建；逐项机制数值待 7.42a 改动回填，对位统计 `matchup_stats.json` 的补丁标记仍为 `pending`。完善进度见 `backlog.json`。
+当前版本 **`0.8.24`**（见 `index.json` 的 `meta`）。机制层按 **7.42**；统计层 `patch_stats.json` 为最近 7 天滚动窗口，覆盖 **7.42 / 7.42a 混合样本**（`patch_purity=mixed`），因此只能回答公开对局胜率与分档，不能当作纯 7.42a 排名。结构完整，基础数值已按公开常量库重建；逐项机制数值待 7.42a 改动回填，对位统计 `matchup_stats.json` 的补丁标记仍为 `pending`。第196轮在 `tactics.draft.combos` 新增 8 套 3 人以上阵容连协（当前 8/20），完善进度见 `backlog.json`。

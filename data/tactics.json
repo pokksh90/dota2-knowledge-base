@@ -1,9 +1,9 @@
 {
   "meta": {
     "title": "战术与节奏",
-    "description": "分线职责、关键时间点、地图目标物、团战决策。note 供 LLM 消费。时间窗为通用节奏参考；凡带 premises 的条目，其依据可在 data/rules.json 中逐条回溯。",
+    "description": "分线职责、关键时间点、地图目标物、团战决策、BP 策略与 3 人以上阵容连协。note 供 LLM 消费。时间窗为通用节奏参考；凡带 premises 的条目，其依据可在 data/rules.json / data/inference.json 中逐条回溯。",
     "source_note": "战术节奏为稳定通用知识(source=stable)。",
-    "last_updated": "2026-11-28 13:35"
+    "last_updated": "2026-12-05 10:10"
   },
   "laning": {
     "roles": {
@@ -186,7 +186,347 @@
         "note": "同一个英雄能打两个位置时，把它放在靠前的选人位，可以迫使对方在信息不全的情况下做克制位；这是低风险的信息优势。"
       }
     ],
-    "note": "BP 输出给教练的形式应是「结论 + 依据」：这手为什么选/禁，对应哪条规则或克制关系。"
+    "note": "BP 输出给教练的形式应是「结论 + 依据」：这手为什么选/禁，对应哪条规则或克制关系。combos 是 3 人以上的阵容连协套路，按启动顺序、时间窗、BKB 边界与反制检索，不替代 matchups.json 的两两对位。",
+    "combos": [
+      {
+        "id": "combo-rp-vacuum-cleave",
+        "title": "两极反转 + 真空 + 顺劈：马格纳斯 / 黑暗贤者 / 斯温",
+        "heroes": [
+          "magnus",
+          "dark-seer",
+          "sven"
+        ],
+        "type": "teamfight",
+        "win_condition": "马格纳斯跳刀两极反转抓住 2 人以上，黑暗贤者先铺复制墙再用真空把边缘目标拉过墙，斯温开神之力量与 BKB 用顺劈把聚团伤害打满；目标是在 20~35 分钟用一波团战拿肉山或高地。",
+        "execution": [
+          "马格纳斯先手前确认对方救人位和关键控制的位置；跳刀两极反转至少命中核心加 1 名辅助，430 半径内目标会被拉向中心。",
+          "黑暗贤者先在 RP 中心与敌群之间铺复制墙，再对 RP 中心放真空，把被眩晕但仍在边缘的目标拉过墙；顺序不要反，先真空再铺墙会让敌人已经在墙内侧，不产生复制。",
+          "斯温在 RP 剩余约 2 秒时开神之力量（+110%/150%/190% 攻击，30 秒）和 BKB，从中排切入，用 400~700 距离、60%~90% 顺劈覆盖聚团；风暴之拳留作二次打断。",
+          "黑暗贤者给斯温离子外壳或加速，复制墙产生的敌方幻象会继续攻击原主；追击败退时优先清掉高输出幻象。"
+        ],
+        "timing": "20-35min",
+        "key_items": [
+          "跳刀",
+          "BKB",
+          "神杖(可选)"
+        ],
+        "counters": [
+          "对方提前开 BKB：RP 穿 BKB，但真空不穿，聚团效果下降；斯温顺劈仍可打。",
+          "救人/免死：RP 结束后目标可能被薄葬、虚妄之诺等保命技救走；先逼出保命技再交 RP。",
+          "高机动核心：RP 空掉后三人组缺少第二先手，容易被反开。"
+        ],
+        "mechanism_tags": [
+          "control",
+          "aoe",
+          "physical"
+        ],
+        "premises": [
+          "first-move-value",
+          "aoe-clump-value-is-setup-dependent",
+          "bkb-window-game",
+          "illusion-aoe-marginal-scales-with-count"
+        ],
+        "confidence": "reasoned",
+        "source": "ability_base.json + rules/inference",
+        "note": "数值：RP 430 半径、2.5/3/3.5 秒、穿 BKB；真空 325~550 半径、不穿 BKB；复制墙 30 秒、70%/80%/90% 复制伤害、200% 承伤；斯温顺劈 400~700、60%~90%。这套的伤害前提是敌人被固定在同一个 430 半径内，RP 空或只抓 1 人时不要交墙和神之力量。"
+      },
+      {
+        "id": "combo-chrono-eclipse-meteor",
+        "title": "时间结界 + 月蚀 + 混沌陨石：虚空 / 露娜 / 卡尔",
+        "heroes": [
+          "faceless-void",
+          "luna",
+          "invoker"
+        ],
+        "type": "teamfight",
+        "win_condition": "虚空时间结界圈住 2 人以上，露娜在圈外开月蚀，卡尔在圈内放混沌陨石或对单目标用天火；利用时间结界穿 BKB 的硬控，把随机弹射与范围持续伤害灌满。",
+        "execution": [
+          "虚空先手前确认对方 BKB 和救人位；时间结界 500 半径、3.75/4.25/4.75 秒、穿 BKB，尽量圈核心加辅助，不要把己方近战核心关在外面。",
+          "露娜站在时间结界边缘外开月蚀（675 半径，6/9/12 道光束，单目标最多 5 道）；圈内敌人越多，随机光束越容易覆盖多个目标。",
+          "卡尔在时间结界中心放混沌陨石（1.3 秒落地、275 半径，之后向前滚），或对单目标用天火（1.7 秒延迟、175 半径、纯粹、穿 BKB）；多目标时天火伤害会被分摊，不要指望它秒掉被圈住的整队。",
+          "虚空在结界内优先打被月蚀或陨石削血的核心；结界结束前留时间漫游撤退，避免被反手控。"
+        ],
+        "timing": "20-35min",
+        "key_items": [
+          "BKB",
+          "跳刀",
+          "阿哈利姆神杖(卡尔可选)"
+        ],
+        "counters": [
+          "时间结界也困住友军：露娜和卡尔必须站圈外或远程施法。",
+          "月蚀和陨石都不穿 BKB：对方提前开 BKB 时主要魔法伤害被削，需要先骗 BKB。",
+          "高魔抗或多个目标分摊：月蚀随机弹射会被多个目标摊薄，不能只靠露娜收尾。"
+        ],
+        "mechanism_tags": [
+          "control",
+          "aoe",
+          "damage-type"
+        ],
+        "premises": [
+          "first-move-value",
+          "aoe-clump-value-is-setup-dependent",
+          "bkb-buys-tempo-not-immunity",
+          "bkb-window-game"
+        ],
+        "confidence": "reasoned",
+        "source": "ability_base.json + rules/inference",
+        "note": "数值：时间结界 500 半径、3.75/4.25/4.75 秒、穿 BKB；月蚀 675 半径、6/9/12 道、每目标最多 5 道、魔法不穿 BKB；混沌陨石 1.3 秒落地、275 半径、魔法不穿 BKB；天火 1.7 秒延迟、175 半径、纯粹穿 BKB，但伤害由范围内所有敌人均摊。"
+      },
+      {
+        "id": "combo-blackhole-wall-eclipse",
+        "title": "黑洞 + 复制墙 + 月蚀：谜团 / 黑暗贤者 / 露娜",
+        "heroes": [
+          "enigma",
+          "dark-seer",
+          "luna"
+        ],
+        "type": "teamfight",
+        "win_condition": "黑暗贤者先铺墙，真空把敌群拉过墙，谜团黑洞接住，露娜月蚀在圈外覆盖；黑洞和墙都穿 BKB，月蚀不穿，靠黑洞纯粹伤害与复制墙物理伤害兜底。",
+        "execution": [
+          "黑暗贤者在敌方阵型侧面铺复制墙（30 秒、70%/80%/90% 复制伤害、200% 承伤），再用真空（325~550 半径）把敌人拉过墙，制造敌方核心幻象。",
+          "谜团跳刀黑洞（420 半径、4 秒、90/135/180 每秒纯粹、穿 BKB）接住被拉过墙的 2 人以上；黑洞是持续施法，谜团不要再放其他技能。",
+          "露娜在黑洞边缘外开月蚀（675 半径，6/9/12 道，单目标最多 5 道）；黑洞固定住目标后，随机光束更容易重复命中同一批人。",
+          "黑洞结束后用复制墙幻象和月蚀残余输出收尾；若第一波没杀死，立刻退，等黑洞 160~180 秒 CD，不要用肉身追。"
+        ],
+        "timing": "25-40min",
+        "key_items": [
+          "跳刀",
+          "BKB",
+          "刷新球(谜团可选)"
+        ],
+        "counters": [
+          "黑洞引导可被眩晕、沉默或位移打断；谜团必须等对方打断技交掉或开 BKB。",
+          "月蚀不穿 BKB：对方 BKB 期间主要靠黑洞纯粹伤害和复制墙物理。",
+          "墙和真空顺序错则没有复制：先把墙铺在敌人与中心之间，再拉过去。"
+        ],
+        "mechanism_tags": [
+          "control",
+          "aoe",
+          "damage-type"
+        ],
+        "premises": [
+          "first-move-value",
+          "aoe-clump-value-is-setup-dependent",
+          "bkb-buys-tempo-not-immunity",
+          "illusion-aoe-marginal-scales-with-count",
+          "cooldown-is-the-real-permission"
+        ],
+        "confidence": "reasoned",
+        "source": "ability_base.json + rules/inference",
+        "note": "数值：黑洞 420 半径、4 秒、90/135/180 每秒纯粹、穿 BKB，CD 160~180 秒；复制墙 30 秒、70%/80%/90%、200% 承伤、穿 BKB；真空 325~550 半径、不穿 BKB；月蚀 675 半径、6/9/12 道、每目标最多 5 道、不穿 BKB。黑洞期间谜团不能动，露娜必须从圈外补输出。"
+      },
+      {
+        "id": "combo-roar-arrow-torrent",
+        "title": "原始咆哮 + 月神之箭 + 洪流：兽王 / 米拉娜 / 昆卡",
+        "heroes": [
+          "beastmaster",
+          "mirana",
+          "kunkka"
+        ],
+        "type": "pickoff",
+        "win_condition": "兽王原始咆哮先手锁人，米拉娜远距离箭接上，昆卡预判落点洪流；目标是在雾里抓掉对方核心，再把控制时间转成推塔或肉山。",
+        "execution": [
+          "兽王从雾或树林先手，原始咆哮优先对方带线核心或关键辅助；咆哮穿 BKB，路径上的单位会被推开并减速。",
+          "米拉娜提前在侧翼蓄力月神箭，箭飞行距离决定眩晕（最高 5 秒）；不要在咆哮后才从近处射，近箭只有 0.01 秒。",
+          "昆卡在咆哮目标脚下预放洪流（1.6 秒延迟），等箭或咆哮控制快结束时接 1.4 秒眩晕；洪流不穿 BKB，只用来接被控目标。",
+          "控制链打完后，兽王野性之斧和豪猪继续留人；能杀就推塔，杀不掉就撤，别在对方塔下追。"
+        ],
+        "timing": "10-25min",
+        "key_items": [
+          "跳刀",
+          "以太之镜",
+          "BKB"
+        ],
+        "counters": [
+          "箭和洪流都不穿 BKB：对方 BKB 只吃咆哮，后续控制链断。",
+          "箭只命中第一个单位，分身、召唤物和小兵可以挡箭；先清挡箭单位再射。",
+          "需要视野和预判；空箭后三人组失去先手，容易被反开雾抓。"
+        ],
+        "mechanism_tags": [
+          "control",
+          "mobility",
+          "vision"
+        ],
+        "premises": [
+          "first-move-value",
+          "disable-taxonomy",
+          "informed-first-move-positive-expectation",
+          "smoke-is-a-path-not-a-buff"
+        ],
+        "confidence": "reasoned",
+        "source": "ability_base.json + rules/inference",
+        "note": "数值：原始咆哮 3/3.5/4 秒、穿 BKB；月神之箭最高 5 秒、不穿 BKB、只命中第一个单位；洪流 1.6 秒延迟、1.4 秒眩晕、不穿 BKB。控制链理论值约 9~10 秒，但箭的命中距离与洪流预判使实际成功率高度依赖视野和地形。"
+      },
+      {
+        "id": "combo-relocate-toss-ball",
+        "title": "Relocate + 投掷 + 球状闪电：IO / 小小 / 风暴之灵",
+        "heroes": [
+          "io",
+          "tiny",
+          "storm-spirit"
+        ],
+        "type": "global",
+        "win_condition": "IO 把小小 Relocate 到敌方后排，小小山崩加投掷打爆发，风暴之灵用球状闪电跟进收割；利用 IO 的全球传送在对方带线或落单时形成 3 打 1，再在 12 秒回程前撤出。",
+        "execution": [
+          "IO 先 Tether 小小（最大 1000 距离），开过载（+35~110 攻速、+8%~14% 法强、7 秒、按最大生命回复）再 Relocate（3.5/3.25/3 秒施法、12 秒后返回）。",
+          "落点选对方后排或带线核心，避开塔和真视；小小落地后山崩（325~370 半径、1.5 秒多段眩晕）接投掷（275 半径、90~360 魔法），优先把目标扔向 IO 或队友方向。",
+          "风暴之灵在 IO 传送开始时蓄蓝，落点确认后用球状闪电（200 半径、1400~2300 速度）切入，过载和残影补伤害；蓝量按距离消耗，别为追一个辅助烧干。",
+          "击杀后 IO 用 Relocate 回程或带小小撤退；如果 12 秒内没杀掉，立刻放弃，别让 IO 加小小被留在对方半场。"
+        ],
+        "timing": "15-30min",
+        "key_items": [
+          "跳刀",
+          "BKB",
+          "蓝量装"
+        ],
+        "counters": [
+          "落点被真视或塔视野发现：IO 传送有 3~3.5 秒施法，容易被提前站位。",
+          "对方强救人或薄葬：爆发不够时杀不死，回程前会被反打。",
+          "IO 传送后 12 秒回程，失败会被关门；沉默或眩晕打断 IO 或小小落地也会断链。"
+        ],
+        "mechanism_tags": [
+          "mobility",
+          "physical",
+          "control"
+        ],
+        "premises": [
+          "mobility-value-is-distance-plus-vision",
+          "first-move-value",
+          "cooldown-is-the-real-permission",
+          "informed-first-move-positive-expectation"
+        ],
+        "confidence": "reasoned",
+        "source": "ability_base.json + rules/inference",
+        "note": "数值：Relocate 施法 3.5/3.25/3 秒、12 秒回程、CD 90/80/70；Tether 最大 1000；过载 7 秒；投掷 275 半径、90~360；球状闪电 200 半径、1400~2300 速度，蓝量按距离消耗。IO 的传送不是无风险全球技能，落点必须先用视野确认对方站位。"
+      },
+      {
+        "id": "combo-zoo-push",
+        "title": "召唤物三线推进：陈 / 维萨吉 / 狼人",
+        "heroes": [
+          "chen",
+          "visage",
+          "lycan"
+        ],
+        "type": "push",
+        "win_condition": "陈劝化野怪、维萨吉佣兽、狼人双狼加嚎叫组成物理召唤物大军，15 分钟抢魔方、20 分钟前拔掉外塔；用嚎叫减甲和赎罪攻速把召唤物输出集中到塔或肉山。",
+        "execution": [
+          "陈用神圣劝化控制 1~4 只野怪（最高 6 级），把野怪当肉盾和输出；维萨吉召 2 只佣兽（450~750 血、25~75 攻、430 移速），狼人召 2 只狼（持续 50 秒）。",
+          "推进前狼人开嚎叫（8 秒、-4~-7 甲、-25%~-40% 攻击）覆盖敌方守塔单位；陈对塔或目标用赎罪（+20~80 攻速给所有攻击者、-12%~-30% 移速），让召唤物和核心集火同一目标。",
+          "15:00 魔方出现后，三人组带召唤物先抢魔方（三条线各一波超级兵），再转塔；维萨吉佣兽用石像形态落地眩晕打断守塔。",
+          "不要分三路各推各的：召唤物没有英雄保护会被清；集中一路逼塔，逼出对方回防后立刻转另一路或肉山。"
+        ],
+        "timing": "10-25min",
+        "key_items": [
+          "祭品",
+          "强袭",
+          "梅肯"
+        ],
+        "counters": [
+          "AOE 清召唤物（狂战、电锤、谜团、沙王）会直接废掉推进。",
+          "塔防和回防：15 分钟魔方与塔防能量决定推进窗口，别在塔防交掉后硬撞。",
+          "召唤物赏金高，送掉会给对方经济；没有英雄保护的召唤物不要单独摸塔。"
+        ],
+        "mechanism_tags": [
+          "physical",
+          "aoe",
+          "resource"
+        ],
+        "premises": [
+          "clear-speed-sets-push-ceiling",
+          "tower-triple-compounding",
+          "tormentor-15min-priority",
+          "barracks-is-the-only-permanent-yield",
+          "glyph-energy-defines-push-window"
+        ],
+        "confidence": "reasoned",
+        "source": "ability_base.json + rules/inference",
+        "note": "数值：陈 1~4 只、野怪最高 6 级、传送延迟 6~3 秒；维萨吉 2 只佣兽、450~750 血、25~75 攻、430 速；狼人 2 只狼、50 秒、325~575 血、22~72 攻，嚎叫 8 秒、-4~-7 甲（白天 2000 范围，夜晚全球）。召唤物怕 AOE，推进必须带反手或保护。"
+      },
+      {
+        "id": "combo-fatal-bonds-supernova",
+        "title": "致命连接 + 超新星 + 狂战士之吼：术士 / 凤凰 / 斧王",
+        "heroes": [
+          "warlock",
+          "phoenix",
+          "axe"
+        ],
+        "type": "teamfight",
+        "win_condition": "斧王跳刀狂战士之吼把 2~3 人聚到身边，术士致命连接把最多 6 个敌人串起来，凤凰超新星在人群中心引爆；利用连接把每一段 AOE 伤害复制给其他被连单位，打出乘法伤害。",
+        "execution": [
+          "斧王跳刀先手，狂战士之吼（315 半径、2.1~3 秒、穿 BKB）把对方核心和辅助拉到一起；优先吼没有 BKB 的核心。",
+          "术士在吼住后对人群放致命连接（700 半径、最多 6 人、18 秒、15%~24% 伤害共享）；连接只对可见敌人生效，必须先有视野。",
+          "凤凰在人群中心开超新星（1200 半径、6 秒、50/80/110 每秒、1.8~2.4 秒眩晕、穿 BKB）；开之前确认对方没有能快速打掉凤凰蛋的集火。",
+          "斧王在超新星期间用反击螺旋和淘汰之刃收残血；术士用暗言术或剧变补持续伤害，别把致命连接交给只有 1 人的目标。"
+        ],
+        "timing": "20-35min",
+        "key_items": [
+          "跳刀",
+          "BKB",
+          "刷新球(术士可选)"
+        ],
+        "counters": [
+          "致命连接不穿 BKB：对方开 BKB 后无法再被连接；先骗 BKB 再连，别把连接交给已开 BKB 的人。",
+          "超新星可被集火打蛋；需要斧王吼或队友控制保护。",
+          "连接只连可见单位，烟雾或隐身会断；先手前必须确认视野。"
+        ],
+        "mechanism_tags": [
+          "control",
+          "aoe",
+          "damage-type"
+        ],
+        "premises": [
+          "aoe-clump-value-is-setup-dependent",
+          "first-move-value",
+          "bkb-buys-tempo-not-immunity",
+          "damage-pipeline"
+        ],
+        "confidence": "reasoned",
+        "source": "ability_base.json + rules/inference",
+        "note": "数值：致命连接 700 半径、最多 6 人、18 秒、15%~24%，不穿 BKB；超新星 1200 半径、6 秒、50/80/110 每秒、1.8~2.4 秒眩晕、穿 BKB；狂战士之吼 315 半径、2.1~3 秒、穿 BKB。致命连接是伤害放大和复制，不是把同一段伤害分摊给所有人；先连后打，连接期间每段 AOE 都会给其他连接目标结算一次。"
+      },
+      {
+        "id": "combo-grave-false-promise-huskar",
+        "title": "薄葬 + 虚妄之诺 + 狂战士之血：戴泽 / 神谕 / 哈斯卡",
+        "heroes": [
+          "dazzle",
+          "oracle",
+          "huskar"
+        ],
+        "type": "sustain",
+        "win_condition": "哈斯卡低血量进入狂战士之血的高攻速、高魔抗和高力量回复，戴泽薄葬保证 4~5.5 秒不死，神谕虚妄之诺把伤害延后并在结束时双倍结算治疗；目标是在 20~35 分钟用这个核心强拆或强打肉山，逼对方在杀不死与集火辅助之间二选一。",
+        "execution": [
+          "哈斯卡先手跳或切入，主动掉到低血量（但不要低于 10% 太多），用狂战士之血获得最高 170~320 攻速、15%~30% 魔抗、25%~70% 力量回复；开 BKB 防控制，破坏要靠站位和驱散处理，不能只指望 BKB。",
+          "戴泽在哈斯卡即将被集火时给薄葬（4~5.5 秒、穿 BKB），薄葬只防死亡、不防伤害；同时用暗影波和编织补治疗与护甲。",
+          "神谕在薄葬前或后给虚妄之诺（7~10 秒、强驱散、延迟伤害与治疗、结束治疗 +100%），把爆发伤害记账；虚妄结束前用涤罪之焰或治疗法术把血线拉出斩杀区。",
+          "双救人不能同时交：先薄葬，薄葬快结束再虚妄；两个都进 CD 时哈斯卡必须退，不要用肉身拖。"
+        ],
+        "timing": "20-35min",
+        "key_items": [
+          "BKB",
+          "臂章",
+          "微光/推推"
+        ],
+        "counters": [
+          "禁疗直接打掉回复项：薄葬只防死不防掉血，虚妄结束仍要结算伤害；冰魂、末日、瘟疫法师是重点。",
+          "破坏或沉默辅助：戴泽和神谕被控则整条救生链断，哈斯卡不能独自承伤。",
+          "斩杀型技能和死亡结算不完全按普通伤害走，虚妄要提前覆盖，不要等血条见底。"
+        ],
+        "mechanism_tags": [
+          "sustain",
+          "damage-type"
+        ],
+        "premises": [
+          "anti-heal-targets-recovery-not-hp",
+          "save-effect-scope-is-not-absolute",
+          "ehp-balance-hp-armor",
+          "trigger-items-must-be-precommitted",
+          "bkb-buys-tempo-not-immunity"
+        ],
+        "confidence": "reasoned",
+        "source": "ability_base.json + rules/inference",
+        "note": "数值：薄葬 4~5.5 秒、穿 BKB；虚妄之诺 7~10 秒、强驱散、治疗 +100%；狂战士之血最大 +170~320 攻速、+15%~30% 魔抗、+25%~70% 力量回复（10% 血时最大）。薄葬和虚妄都不是无敌：前者只锁死亡，后者只延迟结算；禁疗、破坏和斩杀要分别用 BKB、驱散或提前虚妄处理。"
+      }
+    ]
   },
   "decisions": {
     "title": "局势决策树",

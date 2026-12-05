@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-05 09:25",
-    "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 的对位组合扩展项；若没有扩展项，再做 quality-audit。每轮5~10条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第195轮已达400/400，对位扩展目标完成；下一轮转 quality-audit，复核新增8条与全库英雄/pair引用，再决定是否开启新目标（扩到440或补 coverage 5 英雄）。"
+    "updated_at": "2026-12-05 10:10",
+    "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
+    "next": "第196轮已新增8套阵容连协，当前8/20；下一轮继续补5~8套不同赢法的3人以上连协（优先冷门英雄与反制链），全部 premises 指向现有 rules/inference，随后再做 quality-audit。"
   },
   "queue": [
     {
@@ -2212,6 +2212,16 @@
       "status": "done",
       "desc": "按用户反馈，主目标从 reason 字数审查改为扩展真实机制对位组合；每轮5~10条，优先覆盖度最低英雄，pair 任一方向去重，reason 只写可回溯机制与执行顺序，不堆字数。",
       "note": "第195轮新增8条，当前400/400，达标；累计第187~195轮新增88条。"
+    },
+    {
+      "id": "lineup-combo-expand",
+      "title": "阵容连协扩展：3人以上套路（第196轮起）",
+      "file": "data/tactics.json#draft.combos",
+      "current": 8,
+      "target": 20,
+      "status": "in_progress",
+      "desc": "按用户反馈，除两两对位外补充队友阵容级连协：每套 3 人以上，写清启动顺序、时间窗、关键装、BKB/驱散边界与反制；heroes 必须引用 heroes.json 现有 id，premises 必须引用 rules/inference 现有 id。重质不贪多，每轮 5~10 套。",
+      "note": "第196轮新增8套：RP+真空+顺劈、时间结界+月蚀+陨石、黑洞+复制墙+月蚀、咆哮+箭+洪流、Relocate+投掷+球状闪电、召唤物三线推进、致命连接+超新星+吼、薄葬+虚妄+哈斯卡；当前8/20。"
     }
   ],
   "completed": [],
@@ -4135,8 +4145,15 @@
       "result": "新增8条真实机制组合，matchups 392→400（400条/399个唯一无序 pair）；relation synergy +7、counter +1；未改已有对位与 reason。",
       "corrections": "新增 abaddon+legion-commander、alchemist+ogre-magi、beastmaster+magnus、bloodseeker→slardar、brewmaster+warlock、centaur-warrunner+tidehunter、chaos-knight+dazzle、chen+visage；7 synergy + 1 counter。",
       "next": "第195轮已达400/400，对位扩展目标完成；下一轮转 quality-audit，复核新增8条与全库英雄/pair引用，再决定是否开启新目标（扩到440或补 coverage 5 英雄）。"
+    },
+    {
+      "time": "2026-12-05 10:10",
+      "task": "阵容连协扩展：新增8套（第196轮）",
+      "result": "在 data/tactics.json 的 draft.combos 下新增8套3人以上阵容连协；不改已有对位、不改文件名/结构；每套含 heroes/type/win_condition/execution/timing/key_items/counters/mechanism_tags/premises/confidence/note。",
+      "corrections": "新增：magnus+dark-seer+sven（RP+真空+顺劈）、faceless-void+luna+invoker（时间结界+月蚀+陨石）、enigma+dark-seer+luna（黑洞+复制墙+月蚀）、beastmaster+mirana+kunkka（咆哮+箭+洪流）、io+tiny+storm-spirit（Relocate+投掷+球状闪电）、chen+visage+lycan（召唤物推进）、warlock+phoenix+axe（致命连接+超新星+吼）、dazzle+oracle+huskar（薄葬+虚妄+狂战士之血）。全部 hero id 已核对 heroes.json；premises 已核对 rules.json/inference.json。",
+      "next": "第196轮 8/20；下一轮继续补5~8套，优先不同赢法、冷门英雄与可执行反制，避免与现有8套同质化；之后转 quality-audit 复核阵容连协 premises 与技能数值。"
     }
   ],
-  "next": "第195轮已达400/400，对位扩展目标完成；下一轮转 quality-audit，复核新增8条与全库英雄/pair引用，再决定是否开启新目标（扩到440或补 coverage 5 英雄）。",
-  "updated_at": "2026-12-05 09:25"
+  "next": "第196轮已新增8套阵容连协，当前8/20；下一轮继续补5~8套不同赢法的3人以上连协（优先冷门英雄与反制链），全部 premises 指向现有 rules/inference，随后再做 quality-audit。",
+  "updated_at": "2026-12-05 10:10"
 }

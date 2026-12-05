@@ -793,7 +793,8 @@ function searchAll(query, limit = 80){
     ['关键时间点', JSON.stringify(DATA.tactics.timings || []), '#/tactics'],
     ['地图目标物', JSON.stringify(DATA.tactics.objectives || []), '#/tactics'],
     ['团战原则', JSON.stringify(DATA.tactics.teamfight || {}), '#/tactics'],
-    ['BP 策略', JSON.stringify(DATA.tactics.draft || {}), '#/tactics'],
+    ['BP 策略', JSON.stringify({ ...(DATA.tactics.draft || {}), combos: undefined }), '#/tactics'],
+    ['阵容连协', JSON.stringify(DATA.tactics.draft?.combos || []), '#/tactics'],
     ['局势决策树', JSON.stringify(DATA.tactics.decisions || {}), '#/tactics'],
     ['辅助视野', JSON.stringify(DATA.tactics.support_vision || {}), '#/tactics']
   ];
@@ -1451,12 +1452,27 @@ function renderInferenceDetail(id){
 
 /* ===== 战术 ===== */
 function premiseLine(list){ return list && list.length ? `<div class="rule-chip-line">${premiseChips(list)}</div>` : ''; }
+function renderCombos(combos){
+  const labels = {teamfight:'团战',pickoff:'抓人',push:'推进',global:'全球',sustain:'续航'};
+  return `<div class="objective-grid" style="grid-template-columns:1fr">${(combos || []).map(c => `
+    <article class="objective-card" style="padding:16px">
+      <div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline"><h3 style="font-size:14px;color:var(--gold)">${esc(c.title)}</h3><span class="pill gold" style="font-size:10px">${esc(labels[c.type] || c.type)}</span></div>
+      <p style="margin-top:6px"><b>英雄：</b>${(c.heroes || []).map(h => `<a href="${heroHref(h)}" style="color:var(--teal)">${esc(heroName(h))}</a>`).join(' · ')}</p>
+      <p><b>赢法：</b>${esc(c.win_condition)}</p>
+      <p style="margin:6px 0 2px"><b>执行顺序：</b></p><ol style="margin:0 0 8px 16px;padding:0;color:var(--muted);font-size:11px;line-height:1.75">${(c.execution || []).map(x => `<li>${esc(x)}</li>`).join('')}</ol>
+      <p><b>时间窗：</b>${esc(c.timing || '—')} · <b>关键装：</b>${esc((c.key_items || []).join(' / ') || '—')}</p>
+      <p><b>反制：</b>${(c.counters || []).map(x => esc(x)).join('；')}</p>
+      <p><b>边界：</b>${esc(c.note || '')}</p>
+      <span class="chip-line" style="margin-top:8px">${(c.mechanism_tags || []).map(x => `<span class="chip">${esc(x)}</span>`).join('')}</span>
+      ${premiseLine(c.premises)}
+    </article>`).join('')}</div>`;
+}
 function renderTactics(){
   const t = DATA.tactics;
   const roles = t.laning?.roles || {};
   app.innerHTML = `
   <section class="view">
-    <div class="page-head"><span class="kicker"><span class="dot"></span>TACTICS & TEMPO</span><h1>战术与节奏</h1><p>${esc(t.meta?.description || '')}</p><div class="page-meta"><span class="pill gold">${DATA.counts.tactics} 个板块</span><span class="pill">${fmt(t.timings?.length || 0)} 个时间点</span><span class="pill teal">premises 可回溯</span></div></div>
+    <div class="page-head"><span class="kicker"><span class="dot"></span>TACTICS & TEMPO</span><h1>战术与节奏</h1><p>${esc(t.meta?.description || '')}</p><div class="page-meta"><span class="pill gold">${DATA.counts.tactics} 个板块</span><span class="pill">${fmt(t.timings?.length || 0)} 个时间点</span><span class="pill teal">${fmt(t.draft?.combos?.length || 0)} 套阵容连协</span><span class="pill teal">premises 可回溯</span></div></div>
     <div class="toc"><button data-scroll="tactic-laning"><span>分线职责</span></button><button data-scroll="tactic-timings"><span>时间轴</span></button><button data-scroll="tactic-objectives"><span>地图目标</span></button><button data-scroll="tactic-teamfight"><span>团战</span></button><button data-scroll="tactic-draft"><span>BP 策略</span></button><button data-scroll="tactic-decisions"><span>局势决策</span></button><button data-scroll="tactic-vision"><span>辅助视野</span></button></div>
 
     <section class="tactic-section" id="tactic-laning"><div class="tactic-title"><span class="num">01</span><h2>分线职责</h2><span>先知道自己该干什么</span></div><div class="role-grid">${Object.entries(roles).map(([k,v]) => `<div class="role-card"><h3>${esc(LANE[k] || k)}</h3><p>${esc(v)}</p></div>`).join('')}</div><div class="note-line">${esc(t.laning?.note || '')}</div></section>
@@ -1467,7 +1483,7 @@ function renderTactics(){
 
     <section class="tactic-section" id="tactic-teamfight"><div class="tactic-title"><span class="num">04</span><h2>团战原则</h2><span>先手、反手、BKB、集火、视野</span></div><div class="principle-grid">${(t.teamfight?.principles || []).map((x,i) => `<div class="principle-card"><h3>0${i+1}</h3><p>${esc(x)}</p></div>`).join('')}</div><div class="note-line">${esc(t.teamfight?.note || '')}</div></section>
 
-    <section class="tactic-section" id="tactic-draft"><div class="tactic-title"><span class="num">05</span><h2>BP 策略</h2><span>先定赢法，再选英雄</span></div>${premiseLine(t.draft?.premises)}<div class="principle-grid">${(t.draft?.principles || []).map(x => `<div class="principle-card"><h3>${esc(x.rule)}</h3><p>${esc(x.note)}</p></div>`).join('')}</div><div class="note-line">${esc(t.draft?.note || '')}</div></section>
+    <section class="tactic-section" id="tactic-draft"><div class="tactic-title"><span class="num">05</span><h2>BP 策略</h2><span>先定赢法，再选英雄；阵容连协看启动顺序</span></div>${premiseLine(t.draft?.premises)}<div class="principle-grid">${(t.draft?.principles || []).map(x => `<div class="principle-card"><h3>${esc(x.rule)}</h3><p>${esc(x.note)}</p></div>`).join('')}</div><div class="section-head" style="margin:20px 0 10px"><div><span class="kicker">LINEUP COMBOS</span><h2 style="font-size:16px">阵容连协 · 3 人以上</h2></div><span class="muted small">${fmt(t.draft?.combos?.length || 0)} 套</span></div>${renderCombos(t.draft?.combos)}<div class="note-line">${esc(t.draft?.note || '')}</div></section>
 
     <section class="tactic-section" id="tactic-decisions"><div class="tactic-title"><span class="num">06</span><h2>局势决策树</h2><span>顺风、均势、逆风，各做什么</span></div>${premiseLine(t.decisions?.premises)}<div class="decision-grid">${(t.decisions?.branches || []).map(x => `<div class="decision-card"><span class="state">${esc(x.state)}</span><p><b>动作：</b>${esc(x.action)}</p><p><b>理由：</b>${esc(x.reason)}</p></div>`).join('')}</div><div class="note-line">${esc(t.decisions?.note || '')}</div></section>
 
