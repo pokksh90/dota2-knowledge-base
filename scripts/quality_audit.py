@@ -382,6 +382,16 @@ def main():
              "幻影长矛手灵幻兵械 7.42a 最低输出应为 15%"),
             ("snapfire_firesnap_cookie", "cooldown", ["17", "16", "15", "14"],
              "电炎绝手龙炎饼干 7.42a CD 应为 17/16/15/14"),
+            ("skeleton_king_bone_guard", "mana_cost", ["70", "85", "100", "115"],
+             "冥魂大帝白骨护卫 7.42a 蓝耗应为 70/85/100/115"),
+            ("grimstroke_dark_artistry", "damage", ["110", "160", "210", "260"],
+             "天涯墨客绝笔 7.42a 伤害应为 110/160/210/260"),
+            ("grimstroke_dark_portrait", "images_movespeed_bonus", "25%",
+             "天涯墨客暗绘 7.42a 幻象移速加成应为 25%"),
+            ("snapfire_lil_shredder", "mana_cost", ["60", "65", "70", "75"],
+             "电炎绝手霹雳铁手 7.42a 蓝耗应为 60/65/70/75"),
+            ("abaddon_withering_mist", "max_heal_reduction_pct", "35% + 1% * 等级",
+             "亚巴顿凋零迷雾 7.42a 最大生命回复减少应为 35% + 1% * 等级"),
         ]
         for key, field, want, why in _expected:
             entry = ability_base.get("abilities", {}).get(key)
@@ -391,6 +401,12 @@ def main():
             got = _field(entry, field)
             if got != want:
                 err(f"ability_base.json: {key}.{field}={got!r}，{why}（7.42a）")
+
+        _meepo = ability_base.get("abilities", {}).get("meepo_divided_we_stand")
+        if not _meepo:
+            err("ability_base.json: 缺少 meepo_divided_we_stand")
+        elif "last 10s" not in (_meepo.get("desc") or ""):
+            err("ability_base.json: meepo_divided_we_stand.desc 未体现 7.42a 经验惩罚窗口 10 秒")
 
     # ---- 7.42a 基础属性 / 天赋 / 道具回归检查 ----
     if hero_base:
@@ -503,6 +519,13 @@ def main():
         ("灵幻兵械", "17%", "幻影长矛手灵幻兵械 7.42a 最低输出已改为 15%，旧 17% 残留"),
         ("龙炎饼干", "18/17/16/15", "电炎绝手龙炎饼干 7.42a CD 已改为 17/16/15/14，旧值残留"),
         ("雷霆一击", "15%/30%/45%/60%", "酒仙雷霆一击 7.42a 移速减速已改为 20/30/40/50%，旧值残留"),
+        ("绝笔", "100/160/220/280", "天涯墨客绝笔 7.42a 伤害已改为 110/160/210/260，旧值残留"),
+        ("Stroke of Fate", "100/160/220/280", "天涯墨客绝笔 7.42a 伤害已改为 110/160/210/260，旧值残留"),
+        ("暗绘", "30%", "天涯墨客暗绘 7.42a 幻象移速加成已改为 25%，旧 30% 残留"),
+        ("白骨护卫", "70/80/90/100", "冥魂大帝白骨护卫 7.42a 蓝耗已改为 70/85/100/115，旧值残留"),
+        ("霹雳铁手", "70/80/90/100", "电炎绝手霹雳铁手 7.42a 蓝耗已改为 60/65/70/75，旧值残留"),
+        ("凋零迷雾", "40% + 1%", "亚巴顿凋零迷雾 7.42a 已改为 35% + 1% * 等级，旧 40% 残留"),
+        ("暗影萨满枷锁", "14/13/12/11", "暗影萨满枷锁 7.42a CD 已改为 15/14/13/12，旧值残留"),
     ]
     for fname, root in _corpora:
         for path, text in _iter_strings(root):

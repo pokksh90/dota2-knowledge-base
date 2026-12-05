@@ -38,9 +38,15 @@
         "riki_backstab.bonus_xp_kill=100/200/300, bonus_xp_assist=50",
         "kez_talon_toss.damage=80/140/200/260",
         "phantom_lancer_illusory_armaments.outgoing_floor=15%",
-        "snapfire_firesnap_cookie.cooldown=17/16/15/14"
+        "snapfire_firesnap_cookie.cooldown=17/16/15/14",
+        "skeleton_king_bone_guard.mana_cost=70/85/100/115",
+        "grimstroke_dark_artistry.attrib.damage=110/160/210/260",
+        "grimstroke_dark_portrait.attrib.images_movespeed_bonus=25%",
+        "snapfire_lil_shredder.mana_cost=60/65/70/75",
+        "abaddon_withering_mist.attrib.max_heal_reduction_pct=35% + 1% * 等级",
+        "meepo_divided_we_stand.desc=经验惩罚窗口 5s→10s"
       ],
-      "note": "第202轮回填号角/石化/无光盾/神之力量；第203轮回填兽王雷兽、哈斯卡、育母、虚空、PA、力丸、巨魔、主宰、狼人、莉娜；第204轮继续回填酒仙、暗影恶魔、暗影萨满、朗戈、直升机、瘟疫法师、力丸经验、凯、幻影长矛手、电炎绝手，其余技能仍为 dotaconstants/7.42 基线。"
+      "note": "第202轮回填号角/石化/无光盾/神之力量；第203轮回填兽王雷兽、哈斯卡、育母、虚空、PA、力丸、巨魔、主宰、狼人、莉娜；第204轮继续回填酒仙、暗影恶魔、暗影萨满、朗戈、直升机、瘟疫法师、力丸经验、凯、幻影长矛手、电炎绝手；第205轮回填冥魂大帝白骨护卫蓝耗、天涯墨客绝笔伤害/暗绘移速、电炎绝手霹雳铁手蓝耗、亚巴顿凋零迷雾公式，并修正米波分则能成经验惩罚描述（5s→10s），其余技能仍为 dotaconstants/7.42 基线。"
     }
   },
   "abilities": {
@@ -1389,9 +1395,9 @@
       "bkbpierce": "Yes",
       "mana_cost": [
         "70",
-        "80",
-        "90",
-        "100"
+        "85",
+        "100",
+        "115"
       ],
       "cooldown": "45",
       "attrib": [
@@ -16424,10 +16430,10 @@
           "key": "damage",
           "header": "BASE DAMAGE:",
           "value": [
-            "100",
+            "110",
             "160",
-            "220",
-            "280"
+            "210",
+            "260"
           ]
         },
         {
@@ -16632,7 +16638,7 @@
         {
           "key": "images_movespeed_bonus",
           "header": "ILLUSION MOVESPEED BONUS:",
-          "value": "30%"
+          "value": "25%"
         }
       ]
     },
@@ -19185,7 +19191,7 @@
     "meepo_divided_we_stand": {
       "key": "meepo_divided_we_stand",
       "name_en": "Divided We Stand",
-      "desc": "Meepo summons another Meepo, which levels up and shares items with the main Meepo. Ability cooldowns are independent, but items share cooldowns between Meepos, except Teleport Scrolls. Damage, attack speed, health, mana, regeneration, mana burn, and proc chance bonuses from items are distributed equally among the amount of Meepos, making them 50% less effective. If any Meepo dies, they all die. Experience gained by any Meepo is decreased proportionally by the number of Meepos that have gained experience in the last 5s.",
+      "desc": "Meepo summons another Meepo, which levels up and shares items with the main Meepo. Ability cooldowns are independent, but items share cooldowns between Meepos, except Teleport Scrolls. Damage, attack speed, health, mana, regeneration, mana burn, and proc chance bonuses from items are distributed equally among the amount of Meepos, making them 50% less effective. If any Meepo dies, they all die. Experience gained by any Meepo is decreased proportionally by the number of Meepos that have gained experience in the last 10s.",
       "behavior": "Passive",
       "dmg_type": null,
       "bkbpierce": null,
@@ -24036,7 +24042,7 @@
         {
           "key": "max_heal_reduction_pct",
           "header": "MAX HEALTH RESTORATION REDUCTION:",
-          "value": "40%"
+          "value": "35% + 1% * 等级"
         }
       ]
     },
@@ -24769,10 +24775,10 @@
       "dmg_type": "Physical",
       "bkbpierce": null,
       "mana_cost": [
+        "60",
+        "65",
         "70",
-        "80",
-        "90",
-        "100"
+        "75"
       ],
       "cooldown": [
         "21",
