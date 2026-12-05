@@ -150,30 +150,91 @@ def main():
     # ---- 装备层 ----
     if items:
         cats = set()
+        item_ids = set()
         allowed_extra = {"mobility", "consumable", "magic"}
         for it in items.get("items", []):
             for f in ("id", "name_zh", "name_en", "category", "purpose", "coach_note", "source"):
                 if not it.get(f):
                     err(f"items.json: {it.get('id')} 缺少字段 {f}")
+            if it.get("id"):
+                item_ids.add(it["id"])
             cats.add(it.get("category"))
             for p in it.get("core_for", []):
                 if not isinstance(p, int) or not 1 <= p <= 5:
                     err(f"items.json: {it.get('id')} core_for 值非法 {p}")
+            seen_targets = set()
+            for ct in it.get("counter_targets", []) or []:
+                tid = ct.get("hero_id")
+                for f in ("hero_id", "relation", "reason"):
+                    if not ct.get(f):
+                        err(f"items.json: {it.get('id')} counter_targets 缺少 {f}")
+                if ct.get("relation") not in ("counter", "countered_by", "synergy"):
+                    err(f"items.json: {it.get('id')} counter_targets relation 非法 {ct.get('relation')}")
+                if hero_ids and tid not in hero_ids:
+                    err(f"items.json: {it.get('id')} counter_targets 英雄不存在 {tid}")
+                if tid in seen_targets:
+                    err(f"items.json: {it.get('id')} counter_targets 重复目标 {tid}")
+                seen_targets.add(tid)
         dup = [k for k, v in Counter(x["id"] for x in items["items"]).items() if v > 1]
         if dup:
             err(f"items.json: 重复 id {dup}")
         unknown = cats - allowed_extra - {"defensive", "utility", "support", "damage", "offensive"}
         if unknown:
             warn(f"items.json: 未登记的 category {unknown}")
+        for b in items.get("builds", []):
+            for field in ("core_items", "situational"):
+                for iid in b.get(field, []) or []:
+                    if item_ids and iid not in item_ids:
+                        err(f"items.json: builds[{b.get('position')}] {field} 引用不存在装备 {iid}")
 
     # ---- 战术层 ----
     if tactics:
-        tids = set(tactics)
         for sec in ("draft", "decisions"):
             if sec in tactics:
-                for p in tactics[sec].get("premises", []):
+                for p in (tactics[sec].get("premises") or []):
                     if p not in rule_ids and p not in inf_ids:
                         err(f"tactics.json: {sec} premise 引用不存在 {p}")
+
+        # 阵容连协：字段完整、英雄/前提引用、id 与英雄组合去重
+        combos = tactics.get("draft", {}).get("combos", [])
+        if not isinstance(combos, list):
+            err("tactics.json: draft.combos 不是数组")
+        else:
+            combo_ids = set()
+            combo_sets = set()
+            required = ("id", "title", "heroes", "type", "win_condition", "execution",
+                        "timing", "key_items", "counters", "mechanism_tags", "premises",
+                        "confidence", "source", "note")
+            for c in combos:
+                cid = c.get("id") or "<missing>"
+                if c.get("id"):
+                    if cid in combo_ids:
+                        err(f"tactics.json: combo id 重复 {cid}")
+                    combo_ids.add(cid)
+                for f in required:
+                    if not c.get(f):
+                        err(f"tactics.json: combo {cid} 缺少字段 {f}")
+                if c.get("type") not in ("teamfight", "pickoff", "push", "global", "sustain"):
+                    err(f"tactics.json: combo {cid} type 非法 {c.get('type')}")
+                if c.get("confidence") not in ("verified", "reasoned", "assumption"):
+                    err(f"tactics.json: combo {cid} confidence 非法 {c.get('confidence')}")
+                hs = c.get("heroes", [])
+                if not isinstance(hs, list) or len(hs) < 3:
+                    err(f"tactics.json: combo {cid} 英雄数不足 3")
+                else:
+                    if len(set(hs)) != len(hs):
+                        err(f"tactics.json: combo {cid} 英雄重复 {hs}")
+                    if hero_ids and set(hs) - hero_ids:
+                        err(f"tactics.json: combo {cid} 引用不存在英雄 {sorted(set(hs) - hero_ids)}")
+                    key = tuple(sorted(hs))
+                    if key in combo_sets:
+                        err(f"tactics.json: combo 英雄组合重复 {hs}")
+                    combo_sets.add(key)
+                if not isinstance(c.get("execution"), list):
+                    err(f"tactics.json: combo {cid} execution 不是数组")
+                for p in (c.get("premises") or []):
+                    if p not in rule_ids and p not in inf_ids:
+                        err(f"tactics.json: combo {cid} premise 引用不存在 {p}")
 
     # ---- 天赋 / 中立 ----
     if talents:
@@ -193,9 +254,12 @@ def main():
     if neutral:
         cls = neutral.get("classes", {})
         for k, v in cls.items():
-            n = sum(len(g.get("items", g)) if isinstance(g, dict) else len(g) for g in v.get("groups", [])) if isinstance(v, dict) else 0
-            if isinstance(v, dict) and len(v.get("groups", [])) != 4:
-                err(f"neutral_items.json: class {k} 组数 {len(v.get('groups', []))} != 4")
+            groups = v if isinstance(v, list) else v.get("groups", [])
+            if len(groups) != 4:
+                err(f"neutral_items.json: class {k} 组数 {len(groups)} != 4")
+            for g in groups:
+                if not isinstance(g, dict) or len(g.get("options", [])) != 3:
+                    err(f"neutral_items.json: class {k} 有分组不是 3 件选项")
     if patch_stats:
         ps = patch_stats.get("heroes", [])
         if not isinstance(ps, list):
@@ -234,7 +298,21 @@ def main():
 
     # ---- index 计数同步 ----
     idx = json.loads((Path(ROOT) / "index.json").read_text(encoding="utf-8")) if os.path.exists(os.path.join(ROOT, "index.json")) else None
+    hero_base = load("hero_base.json")
+    ability_base = load("ability_base.json")
+    item_base = load("item_base.json")
+    matchup_stats = load("matchup_stats.json")
     if idx:
+        talent_count = 0
+        if talents and isinstance(talents.get("heroes"), dict):
+            talent_count = sum(len(L.get("options", [])) for v in talents["heroes"].values() for L in v.get("levels", []))
+        neutral_count = 0
+        if neutral and isinstance(neutral.get("classes"), dict):
+            neutral_count = sum(
+            len(g.get("options", []))
+            for v in neutral["classes"].values()
+            for g in (v if isinstance(v, list) else v.get("groups", []))
+        )
         actual = {
             "data/heroes.json": len(heroes.get("heroes", [])) if heroes else 0,
             "data/rules.json": len(rules.get("principles", [])) if rules else 0,
@@ -243,6 +321,12 @@ def main():
             "data/items.json": len(items.get("items", [])) if items else 0,
             "data/tactics.json": len([k for k in tactics if k != "meta"]) if tactics else 0,
             "data/patch_stats.json": len(patch_stats.get("heroes", [])) if patch_stats else 0,
+            "data/hero_base.json": len(hero_base.get("heroes", {})) if hero_base else 0,
+            "data/ability_base.json": len(ability_base.get("abilities", {})) if ability_base else 0,
+            "data/item_base.json": len(item_base.get("items", {})) if item_base else 0,
+            "data/talents.json": talent_count,
+            "data/neutral_items.json": neutral_count,
+            "data/matchup_stats.json": len(matchup_stats.get("heroes", {})) if matchup_stats else 0,
         }
         for mod in idx.get("modules", []):
             f = mod.get("file")

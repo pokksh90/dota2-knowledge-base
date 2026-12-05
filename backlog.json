@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-05 13:30",
+    "updated_at": "2026-12-05 14:26",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "连协审计20/20完成，queue 无 pending；下一轮转 quality-audit 全库审查，重点抽查本轮10套连协与既有条目是否一致。"
+    "next": "第201轮全库审查完成，queue 仍无 pending；下一轮继续 quality-audit，优先抽查本轮6套/8字段改动与 rules/inference 的一致性，并验证新审计器覆盖 combos/装备/索引计数。"
   },
   "queue": [
     {
@@ -2232,6 +2232,16 @@
       "status": "done",
       "desc": "逐套复核 20 套阵容连协的 heroes/premises 引用、技能数值、BKB/驱散边界、启动顺序与反制；只改错漏与边界，不新增连协、不改文件名/结构。",
       "note": "第199轮复核第1~10套：修正 13 处文本（10 项机制），涉及 RP+真空+顺劈、黑洞+墙+月蚀、Relocate+投掷、召唤物推进、致命连接+超新星、全球幽鬼、套索+魔爪+闪光；第200轮复核第11~20套：修改10套/26字段，修正海妖之歌诱捕作用范围、狼人嚎叫/变形数值、复制墙只复制英雄、裂魂冲锋与重击 BKB 分层、追踪/复仇 CD 顺序、毁灭圆心、禁疗/破坏拆分、石化物理增伤、感应地雷边缘衰减/雷区标记主动效果/暗杀魔法不穿 BKB、决斗胜者与全球沉默不封道具、墓碑刷怪间隔；20/20 done。"
+    },
+    {
+      "id": "quality-audit-crosslayer-r201",
+      "title": "全库质量审查：跨层口径一致性（第201轮）",
+      "file": "data/tactics.json + scripts/quality_audit.py",
+      "current": 8,
+      "target": 8,
+      "status": "done",
+      "desc": "全库审查；重点复核第200轮第11~20套连协与 rules/inference 的口径一致性，修正错漏；扩展质量审计器覆盖 combos、装备 counter_targets/builds 引用与 index 扩展计数。",
+      "note": "修改6套/8字段：① RP+真空：墙铺在聚团点与真空落点之间，真空点墙外侧；补复制墙只复制敌方英雄；② 黑洞+墙+月蚀：note补复制墙只复制敌方英雄；③ 陈+维萨吉+狼人：魔方奖励大战号角三条线各召一波超级兵，先逼塔防再转塔；④ 潮汐+光法+神谕：基础末日沉默+禁疗、不锁物品，25级天赋才Mute；⑤ 工程师+修补匠+狙击手：雷区标记+15%只对有雷的地雷生效，同一时间只能有一个（冷却与持续同为240秒）；⑥ 先知+育母+狼人：大战号角是分带组逼塔防资源，抢魔方要三人齐。quality_audit.py 新增 combos 字段/英雄/前提/去重校验、装备 counter_targets 与 builds 引用校验、index 扩展计数校验（talents/neutral/hero_base/ability_base/item_base/matchup_stats）。"
     }
   ],
   "completed": [],
@@ -4190,8 +4200,15 @@
       "result": "复核 draft.combos 第11~20套，修改10套共26个字段；未新增/删除连协、未改文件名/结构；tactics/index/backlog 均通过 json.load；质量审查 0 error / 0 warning / 1 info。",
       "corrections": "① 海妖之歌期间诱捕仍可作用于被歌影响单位，镜像不是控制；② 狼人嚎叫补 -25%~-40% 攻击力、变形补 40% 暴击率与 160%~240% 暴伤；③ 复制墙只复制敌方英雄、幻象归黑暗贤者控制；④ 裂魂冲锋锁定不穿 BKB、撞人那一下按巨力重击口径穿 BKB；⑤ 追踪/复仇 CD 顺序修正，复仇破隐加成为纯粹且闪避/致盲会让整次攻击落空，斯拉达改为鱼人碎击；⑥ 毁灭以潮汐为圆心、不能点地选圆心；禁疗（冰魂）、破坏（银影/复仇）、末日沉默拆开；⑦ 石化目标额外承受 +35%/45%/55% 物理攻击伤害；⑧ 感应地雷中心 150 满伤/边缘 50%、雷区标记 200 触发主动雷区、暗杀为魔法伤害不穿 BKB；⑨ 恶念瞥视补最低 25/距离百分比，全球沉默不封推推/莲花，决斗胜者可能是敌方，林肯/莲花拦截决斗按版本确认；⑩ 墓碑刷怪间隔按 4/3.6/3.2/2.8 修正，腐朽/僵尸减速不穿 BKB 但僵尸物理攻击仍打 BKB 目标。",
       "next": "连协审计完成，20/20；下一轮转 quality-audit 全库审查。"
+    },
+    {
+      "time": "2026-12-05 14:26",
+      "task": "全库质量审查：跨层口径一致性（第201轮）",
+      "result": "queue 229 项全 done，转 quality-audit；修改 data/tactics.json 6套/8字段，未新增/删除连协、未改文件名/结构；scripts/quality_audit.py 新增连协、装备引用与索引扩展计数校验；tactics/index/backlog/README 均通过校验，质量审查 0 error / 0 warning / 1 info。",
+      "corrections": "① RP+真空：复制墙只复制敌方英雄，墙应铺在聚团点与真空落点之间、真空点墙外侧，避免对 RP 中心放真空只把目标往中心收；② 黑洞+墙+月蚀 note 补“只复制敌方英雄”；③ 陈+维萨吉+狼人：15:00 魔方奖励大战号角，三条线各召一波超级兵，先让超级兵顶塔逼塔防再转塔；④ 潮汐+光法+神谕：基础末日是沉默+禁疗、不锁物品（25 级天赋才 Mute），纠正“末日沉默+禁物品”；⑤ 工程师+修补匠+狙击手：雷区标记的 +15% 只对有雷的地雷生效，同一时间只能有一个（冷却与持续同为 240 秒）；⑥ 先知+育母+狼人：大战号角可作分带组逼塔防资源，但抢魔方要三人齐，别让单带位丢线。审计器新增：combos 必填字段/type/confidence/3人以上/英雄存在/id与英雄组合去重/premises；items counter_targets 引用与 builds 装备引用；index 的 talents/neutral/hero_base/ability_base/item_base/matchup_stats 计数。",
+      "next": "queue 无 pending；下一轮继续 quality-audit，抽查本轮6套/8字段与 rules/inference 一致性，并验证新审计器。"
     }
   ],
   "next": "连协审计20/20完成，queue 无 pending；下一轮转 quality-audit 全库审查，重点抽查本轮10套连协与既有条目是否一致。",
-  "updated_at": "2026-12-05 13:30"
+  "updated_at": "2026-12-05 14:26"
 }
