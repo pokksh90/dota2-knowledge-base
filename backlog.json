@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-05 10:21",
+    "updated_at": "2026-12-05 11:21",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第197轮阵容连协到15/20；下一轮再补5套达标（优先补反手/防守、双辅助保人、冷门英雄），随后转 quality-audit 复核全部15套的 hero/premise/技能数值与 BKB 边界。"
+    "next": "第198轮阵容连协到20/20，lineup-combo-expand 已 done。下一轮转 quality-audit：逐套复核20套连协的 hero id、premises 引用、技能数值与 BKB/驱散边界，并检查是否有同质化或机制误写。"
   },
   "queue": [
     {
@@ -2217,11 +2217,11 @@
       "id": "lineup-combo-expand",
       "title": "阵容连协扩展：3人以上套路（第196轮起）",
       "file": "data/tactics.json#draft.combos",
-      "current": 15,
+      "current": 20,
       "target": 20,
-      "status": "in_progress",
+      "status": "done",
       "desc": "按用户反馈，除两两对位外补充队友阵容级连协：每套 3 人以上，写清启动顺序、时间窗、关键装、BKB/驱散边界与反制；heroes 必须引用 heroes.json 现有 id，premises 必须引用 rules/inference 现有 id。重质不贪多，每轮 5~10 套。",
-      "note": "第196轮新增8套、第197轮新增7套，当前15/20；新增本轮：全球鬼影+雷神+自然之怒、套索+魔爪+闪光、海妖之歌+地震+幽灵船、先知/蜘蛛/狼人三路分带、斧王+黑暗贤者+全能反物理、暗夜魔王+血魔+裂魂人夜猎、赏金标记+斯拉达减甲+司夜复仇；剩余5套。"
+      "note": "第196轮新增8套、第197轮新增7套、第198轮新增5套，当前20/20达标；第198轮新增：潮汐+光法+神谕（毁灭+致盲+虚妄反手）、美杜莎+戴泽+亚巴顿（蓝量血条+双层保命）、工程师+修补匠+狙击手（高地雷区+机器行军+暗杀）、干扰者+军团+沉默（恶念瞥视+静态风暴+全球沉默+决斗）、不朽尸王+兽王+陈（墓碑+召唤物推进）。"
     }
   ],
   "completed": [],
@@ -4159,8 +4159,15 @@
       "result": "在 data/tactics.json 的 draft.combos 下由8套扩到15套；新增7套3人以上阵容连协，类型覆盖全球2、抓人2、团战2、推进1；未改已有8套，未改文件名/结构。",
       "corrections": "新增：spectre+zeus+natures-prophet（全球视野/全球伤害）、batrider+bane+skywrath-mage（套索/魔爪/闪光单点锁死）、naga-siren+sand-king+kunkka（海妖之歌/地震/幽灵船）、natures-prophet+broodmother+lycan（三路分带）、axe+dark-seer+omniknight（反物理阵）、night-stalker+bloodseeker+spirit-breaker（夜幕猎杀）、bounty-hunter+slardar+nyx-assassin（标记/减甲/复仇）。全部 hero id 已核对 heroes.json，premises 已核对 rules/inference。",
       "next": "第197轮 15/20；下一轮补5套达标，优先反手/防守、双辅助保人、冷门英雄，避免与前15套同质化；之后转 quality-audit 复核技能数值与 BKB 边界。"
+    },
+    {
+      "time": "2026-12-05 11:21",
+      "task": "阵容连协扩展：新增5套达标（第198轮）",
+      "result": "在 data/tactics.json 的 draft.combos 下由15套扩到20套；新增5套3人以上阵容连协，类型覆盖团战2、续航1、抓人1、推进1；未改已有15套，未改文件名/结构。",
+      "corrections": "新增：tidehunter+keeper-of-the-light+oracle（毁灭/致盲之光/虚妄之诺反手防守）、medusa+dazzle+abaddon（魔法盾/薄葬/无光之盾双保命）、techies+tinker+sniper（高地雷区/机器行军/暗杀守高）、disruptor+legion-commander+silencer（恶念瞥视/静态风暴/全球沉默/决斗抓单）、undying+beastmaster+chen（墓碑/召唤物/上帝之手推进）。全部 hero id 已核对 heroes.json，premises 已核对 rules.json/inference.json；关键数值取自 ability_base.json。",
+      "next": "第198轮阵容连协到20/20，lineup-combo-expand 已 done。下一轮转 quality-audit：逐套复核20套连协的 hero id、premises 引用、技能数值与 BKB/驱散边界，并检查是否有同质化或机制误写。"
     }
   ],
-  "next": "第197轮阵容连协到15/20；下一轮再补5套达标（优先补反手/防守、双辅助保人、冷门英雄），随后转 quality-audit 复核全部15套的 hero/premise/技能数值与 BKB 边界。",
-  "updated_at": "2026-12-05 10:21"
+  "next": "第198轮阵容连协到20/20，lineup-combo-expand 已 done。下一轮转 quality-audit：逐套复核20套连协的 hero id、premises 引用、技能数值与 BKB/驱散边界，并检查是否有同质化或机制误写。",
+  "updated_at": "2026-12-05 11:21"
 }
