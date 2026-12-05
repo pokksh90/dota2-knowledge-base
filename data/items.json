@@ -2,8 +2,8 @@
   "meta": {
     "title": "装备与出装",
     "description": "装备分类、用途、分位置核心出装思路。coach_note 供 LLM 消费：什么情况出、克制什么、给谁出。cost 为 dotaconstants 总价，已与 7.42 新道具价格交叉核对。",
-    "source_note": "用途/克制为稳定常识(source=stable)；cost 取自 dotaconstants build/items.json 的 cost 字段(总价)，并用 7.42 新道具(bloodslinger 925 / caduceus 5400 / ristuls_devotion 3800 / sabatons 5950 / skypiercer 6000 / starforge 6000)对齐验证，确认该数据集已更新到 7.42。 第215轮以 item_base 的 7.42 基线核对 10 件装备的 cost/attrib；7.42a 仅对血腥投带/斯嘉蒂等少量道具做覆盖，其余按 7.42 基线。",
-    "last_updated": "2026-12-06 04:20",
+    "source_note": "用途/克制为稳定常识(source=stable)；cost 取自 dotaconstants build/items.json 的 cost 字段(总价)，并用 7.42 新道具(bloodslinger 925 / caduceus 5400 / ristuls_devotion 3800 / sabatons 5950 / skypiercer 6000 / starforge 6000)对齐验证，确认该数据集已更新到 7.42。 第215轮以 item_base 的 7.42 基线核对 10 件装备的 cost/attrib；7.42a 仅对血腥投带/斯嘉蒂等少量道具做覆盖，其余按 7.42 基线。 第216轮按 item_base 的 7.42 基线复核 10 件基础装备（黯灭/代达罗斯/微光/原力/虚灵/狂战/飓风长戟/希瓦/魔棒/玲珑心）的 cost/attrib，并对齐 7.42 的幻象/物品效能、推力不可驱散、虚灵 +25 全属性/CD20、长戟推力、希瓦 +60 范围/840/30%、玲珑心 20% CDR 改动。",
+    "last_updated": "2026-12-06 05:20",
     "corrections": [
       "删除误录的「永恒战靴 Eon Boots」：7.42 道具全表(dotaconstants items.json 已含 7.42 全部新道具)无此条目，替换为实际存在的「永世之蔽 Eternal Shroud」。",
       {
@@ -100,6 +100,23 @@
         ],
         "finding": "第215轮按官方7.42与item_base逐项复核10件装备：刃甲/赤红甲/蝴蝶/深渊之刃/散夜对剑/巫术之刃/灵魂之瓮/血棘/铁盾/炎阳纹章的应用层说明缺少精确数值，其中血棘仍保留旧暴击口径（7.42已移除Pierce，无暴击）。",
         "action": "按item_base的cost/attrib补全10件装备的精确数值与作用边界；血棘改为沉默+60%伤害结算+50/20攻击附伤+必中，不再写暴击/穿刺；items仍73。"
+      },
+      {
+        "time": "2026-12-06 05:20",
+        "items": [
+          "desolator",
+          "daedalus",
+          "glimmer-cape",
+          "force-staff",
+          "ethereal-blade",
+          "battle-fury",
+          "hurricane-pike",
+          "shivas-guard",
+          "magic-wand",
+          "octarine-core"
+        ],
+        "finding": "第216轮质量审计：10 件基础装备的 purpose/coach_note 仍只有 2~11 字摘要，缺 cost/attrib、触发边界与适用场景；其中黯灭未写 7.42 幻象/Item Potency、原力与飓风长戟未写推力不可驱散、虚灵未写 +25 全属性/CD20、希瓦未写 +60 范围/840/30%、玲珑心未写 20% CDR。",
+        "action": "按 item_base 逐项补齐 10 件装备的 cost/attrib 与作用边界，保持 items 73 条不增删；未改动已有正确的 counter_targets 与 builds。"
       }
     ],
     "counter_targets_note": "items[].counter_targets 为装备→英雄克制（hero_id/relation/reason/basis/source），basis 沿用 matchups 的 8 类；只写公开机制与逻辑，不含胜率统计。"
@@ -262,29 +279,29 @@
       "name_zh": "代达罗斯之殇",
       "name_en": "Daedalus",
       "category": "offensive",
-      "purpose": "高额暴击",
-      "coach_note": "物理核心爆发装，提升暴击率与暴伤。幻刺、火枪、小黑等物理核心后期输出装。",
+      "purpose": "7.42：5200 金，+88 攻击；30% 概率造成 225% 暴击，期望把普攻物理输出放大约 37.5%。",
+      "coach_note": "纯物理后期输出装，适合已有攻速/攻击力基础的远程或近战核心（火枪、小黑、幻刺）。边界：①只放大攻击，不放大技能伤害；②30% 触发有方差，攻速越高越稳定，低攻速裸出收益差；③不提供攻速、保命或属性，逆风先补 BKB/生存；④对面闪避/缴械多时先解决命中与输出环境，别只堆暴击。",
       "core_for": [
         1,
         2
       ],
       "source": "stable",
       "cost": 5200,
-      "cost_source": "dotaconstants build/items.json (total cost, 与 7.42 新道具价格一致)"
+      "cost_source": "item_base.json 7.42 基线（dotaconstants build/items.json 交叉）"
     },
     {
       "id": "battle-fury",
       "name_zh": "狂战斧",
       "name_en": "Battle Fury",
       "category": "offensive",
-      "purpose": "溅射+回蓝清线",
-      "coach_note": "近战核心刷钱装，溅射提升清线刷野效率。敌法、主宰、斯温等近战核心发育常用。",
+      "purpose": "7.42：3900 金，+50 攻击/+7.5 生命恢复/+2.75 魔法恢复；近战专属「狂战斧」溅射：对英雄 60%、对小兵 40%，锥形 650 距离；Quell 对非英雄 +10（远程 +5）。",
+      "coach_note": "近战核心刷钱装，适合敌法、主宰、斯温等需要清线/刷野提速的 1 号位。边界：①Cleave 只对近战生效，远程买了没有溅射；②对单体目标不产生溅射收益，打 Roshan/单塔时只剩属性；③主要价值是刷钱速度，不提供护甲/魔抗/保命；④40% 对小兵、60% 对英雄，别把清兵效率按满额算；⑤先有基础攻击力再出，攻击力太低时溅射也清不动。",
       "core_for": [
         1
       ],
       "source": "stable",
       "cost": 3900,
-      "cost_source": "dotaconstants build/items.json (total cost, 与 7.42 新道具价格一致)"
+      "cost_source": "item_base.json 7.42 基线（dotaconstants build/items.json 交叉）"
     },
     {
       "id": "manta-style",
@@ -305,30 +322,30 @@
       "name_zh": "黯灭",
       "name_en": "Desolator",
       "category": "offensive",
-      "purpose": "减甲",
-      "coach_note": "减甲装，配合高物理输出快速拆塔/秒人。幻刺、主宰等物理核心前中期滚雪球用。",
+      "purpose": "7.42：3500 金，+55 攻击；攻击施加「腐蚀」-6 护甲/7 秒，目标带腐蚀死亡时 +2 攻击（上限 +30）；腐蚀可作用于幻象并按 Item Potency 缩放。",
+      "coach_note": "物理核心的减甲/推进装，适合前中期有输出窗口的 1/2 号位（幻刺、主宰、斯温）。边界：①只由攻击触发，技能不施加腐蚀；②同名腐蚀不叠加，只刷新；与 Orb of Blight 等弱减甲同源不叠，和 Stygian Desolator 是可叠加的例外；③幻象默认 20% 效能，只减 1.2 甲；④Soul Stealer 只在敌方英雄死亡时仍带腐蚀才 +2 攻击，上限 +30；⑤不提升技能伤害，纯法核别出。",
       "core_for": [
         1,
         2
       ],
       "source": "stable",
       "cost": 3500,
-      "cost_source": "dotaconstants build/items.json (total cost, 与 7.42 新道具价格一致)"
+      "cost_source": "item_base.json 7.42 基线（dotaconstants build/items.json 交叉）"
     },
     {
       "id": "hurricane-pike",
       "name_zh": "飓风长戟",
       "name_en": "Hurricane Pike",
       "category": "utility",
-      "purpose": "射程+推离",
-      "coach_note": "远程核心保命+追击装，推离近身敌人、提升射程。小黑、火枪等脆皮远程核心关键装。",
+      "purpose": "7.42：4550 金，+15 智力/+200 生命/+20 敏捷/+15 力量，远程 +130 攻击距离；主动对敌把双方各推 425，随后 5 秒内 5 次攻击不受射程限制且 +100 攻速；对己方/友军改为推 600；CD19/蓝150。",
+      "coach_note": "远程核心的保命/追击装，适合小黑、火枪、美杜莎等怕近身的远程 1 号位。边界：①对敌施放会把自己和敌人拉开，追击时反着用可能送走目标；②额外 5 次攻击只有 5 秒窗口，错过就只剩位移；③7.42 推力不可驱散，但额外攻击可被驱散；④对自己/友军是 600 推进，可用于救人或调整站位；⑤价格 4550，逆风局先补 BKB/生存更稳。",
       "core_for": [
         1,
         2
       ],
       "source": "stable",
       "cost": 4550,
-      "cost_source": "dotaconstants build/items.json (total cost, 与 7.42 新道具价格一致)"
+      "cost_source": "item_base.json 7.42 基线（dotaconstants build/items.json 交叉）"
     },
     {
       "id": "heart-of-tarrasque",
@@ -349,14 +366,14 @@
       "name_zh": "希瓦的守护",
       "name_en": "Shiva's Guard",
       "category": "defensive",
-      "purpose": "护甲+AOE减速",
-      "coach_note": "法系肉盾装，高护甲+冰霜AOE减速，克制攻速/物理阵容。潮汐、人马等前排常用。",
+      "purpose": "7.42：4500 金，+17 护甲/+60 范围；被动「冰霜光环」1200 范围内敌人 -40 攻速；主动「寒冰冲击」840 范围 225 魔法伤害、-30% 移速 4 秒，CD27/蓝75。",
+      "coach_note": "前排/法系肉盾装，适合潮汐、人马、钢背等需要护甲与团队减攻速的 3 号位。边界：①光环只减攻速，不减移速，别当减速光环；②主动是 225 魔法伤害，主要价值是 30% 减速与留人，不是爆发；③+60 范围只放大主动，不改变光环半径；④不提供魔抗/生命，面对法系爆发仍要补 Pipe/BKB；⑤护甲对物理核收益高，对纯法阵容优先级下降。",
       "core_for": [
         3
       ],
       "source": "stable",
       "cost": 4500,
-      "cost_source": "dotaconstants build/items.json (total cost, 与 7.42 新道具价格一致)"
+      "cost_source": "item_base.json 7.42 基线（dotaconstants build/items.json 交叉）"
     },
     {
       "id": "pipe-of-insight",
@@ -417,30 +434,30 @@
       "name_zh": "原力法杖",
       "name_en": "Force Staff",
       "category": "utility",
-      "purpose": "推离/位移(可推队友)",
-      "coach_note": "辅助保人装，推离敌人救队友、自身逃生。克制近身切入，辅助常用。",
+      "purpose": "7.42：2200 金，+10 智力/+175 生命；主动「原力」把目标沿其面朝方向推 600，敌方施法距离 850，CD19/蓝150；7.42 推力不可驱散。",
+      "coach_note": "辅助保人/逃生装。边界：①推动方向由目标面朝决定，不是从你到目标的直线，救人前先看朝向；②7.42 推力不可驱散，但目标仍可能被其它控制/地形留住；③可对己方、友军或敌人施放；④CD19 较长，不能当无限位移；⑤推敌人可调整阵型/救队友，方向推错会救对手。",
       "core_for": [
         4,
         5
       ],
       "source": "stable",
       "cost": 2200,
-      "cost_source": "dotaconstants build/items.json (total cost, 与 7.42 新道具价格一致)"
+      "cost_source": "item_base.json 7.42 基线（dotaconstants build/items.json 交叉）"
     },
     {
       "id": "glimmer-cape",
       "name_zh": "微光披风",
       "name_en": "Glimmer Cape",
       "category": "defensive",
-      "purpose": "隐身+魔抗(可给队友)",
-      "coach_note": "辅助保人装，隐身+魔抗保护队友逃生。克制法系爆发，辅助常用。",
+      "purpose": "7.42：2150 金；+20% 魔法抗性；主动「微光」0.5 秒渐隐，隐身 5 秒并给 +20 移速、375 魔法伤害护盾，CD15/蓝125，可对友军施放。",
+      "coach_note": "辅助保人装，适合 4/5 号位和需要救人的阵容。边界：①护盾只吸魔法伤害，物理/纯粹伤害照打；②0.5 秒渐隐，先手瞬间给晚了救不到；③隐身不等于无敌，真眼/粉/范围技能仍能留人；④可给队友，别只当自保；⑤20% 魔抗是被动常驻，不是开了才有的额外魔抗。",
       "core_for": [
         4,
         5
       ],
       "source": "stable",
       "cost": 2150,
-      "cost_source": "dotaconstants build/items.json (total cost, 与 7.42 新道具价格一致)"
+      "cost_source": "item_base.json 7.42 基线（dotaconstants build/items.json 交叉）"
     },
     {
       "id": "ghost-scepter",
@@ -471,15 +488,15 @@
       "name_zh": "虚灵之刃",
       "name_en": "Ethereal Blade",
       "category": "offensive",
-      "purpose": "虚化+法伤增幅",
-      "coach_note": "法系爆发装，虚化使目标受法伤增加，配合法系爆发秒人。天怒、莉娜等法核用。",
+      "purpose": "7.42：5200 金，+25 全属性；主动「虚灵冲击」使目标虚化 4 秒：免疫物理、不能攻击、受到魔法伤害 +30%；对敌还附带 80% 减速与 1×全属性+50 魔法伤害，CD20/蓝100。",
+      "coach_note": "法系爆发/救人两用。边界：①虚化不是魔免，目标受魔法伤害反而 +30%；②对敌施放才有 80% 减速和伤害，对友军只是虚化保护；③友军虚化后不能普攻，别在己方物理核心输出时乱给；④可救被物理集火的目标，也会让己方暂时少一个普攻输出；⑤CD20/蓝100，先手/反手只能选一个窗口。",
       "core_for": [
         2,
         4
       ],
       "source": "stable",
       "cost": 5200,
-      "cost_source": "dotaconstants build/items.json (total cost, 与 7.42 新道具价格一致)"
+      "cost_source": "item_base.json 7.42 基线（dotaconstants build/items.json 交叉）"
     },
     {
       "id": "scythe-of-vyse",
@@ -562,8 +579,8 @@
       "name_zh": "魔棒",
       "name_en": "Magic Wand",
       "category": "consumable",
-      "purpose": "攒能量回血蓝",
-      "coach_note": "对线期性价比装，积累敌人技能使用次数回血蓝，前期续航与反杀关键。几乎所有位置前期可出。",
+      "purpose": "7.42：460 金，+3 全属性；最多 20 能量，每点能量瞬间回复 15 生命+15 魔法；1200 内可见敌人施法积 1 点，CD15、无耗蓝。",
+      "coach_note": "对线期性价比装，几乎所有位置都可在前期补。边界：①只对 1200 内可见敌人的施法充能，隐身/战争迷雾中施法不积；②满 20 点等于 300 生命+300 魔法，早用早回，别捏到死；③3 全属性也补补刀/血量，但后期格子上限低；④CD15，不能连续救急；⑤对面频繁甩技能时收益最高，纯发育对线收益下降。",
       "core_for": [
         1,
         2,
@@ -573,7 +590,7 @@
       ],
       "source": "stable",
       "cost": 460,
-      "cost_source": "dotaconstants build/items.json (total cost, 与 7.42 新道具价格一致)"
+      "cost_source": "item_base.json 7.42 基线（dotaconstants build/items.json 交叉）"
     },
     {
       "id": "boots-of-travel",
@@ -1087,8 +1104,8 @@
       "name_zh": "玲珑心",
       "name_en": "Octarine Core",
       "category": "utility",
-      "purpose": "冷却缩减 20%，+450 生命、+450 法力、+6 法力恢复。",
-      "coach_note": "把「技能循环」变成持续输出的道具：宙斯、巫医、莱恩、潮汐、谜团这类靠大招/长 CD 技能吃饭的英雄出玲珑心后，一轮团战能多放一轮技能。20% 冷却缩减对短 CD 技能收益有限，别给纯普攻核心。",
+      "purpose": "7.42：5100 金，+450 生命/+450 魔法/+6 魔法恢复；+20% 冷却缩减（7.42 由 25% 下调）。",
+      "coach_note": "把技能循环变快的功能装，适合宙斯、巫医、莱恩、潮汐、谜团等靠大招/长 CD 技能吃饭的英雄。边界：①20% 冷却缩减对短 CD 小技能收益有限，纯普攻核心别出；②不提供护甲/魔抗/保命，生存压力大时先补防御装；③多个冷却缩减来源按游戏内面板结算，不要简单相加估算；④5100 金，节奏局优先关键大招质变。",
       "core_for": [
         2,
         4,
@@ -1096,7 +1113,7 @@
       ],
       "source": "stable",
       "cost": 5100,
-      "cost_source": "dotaconstants build/items.json (total cost, 与 7.42 新道具价格一致)"
+      "cost_source": "item_base.json 7.42 基线（dotaconstants build/items.json 交叉）"
     },
     {
       "id": "overwhelming-blink",

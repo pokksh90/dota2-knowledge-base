@@ -1035,6 +1035,63 @@ def main():
             if got != want:
                 err(f"item_base.json: {base_id}.cost={got!r}，应为 {want}")
 
+    # ---- 第216轮：10 件基础装备 cost/attrib 与 item_base 对齐 ----
+    if items:
+        _r216_items = {x.get("id"): x for x in items.get("items", [])}
+        _r216_notes = {
+            "desolator": ["3500", "+55", "-6", "7 秒", "20% 效能"],
+            "daedalus": ["5200", "+88", "30%", "225%"],
+            "glimmer-cape": ["2150", "20% 魔法抗性", "375", "0.5 秒", "CD15/蓝125"],
+            "force-staff": ["2200", "+10 智力", "+175 生命", "600", "850", "推力不可驱散"],
+            "ethereal-blade": ["5200", "+25 全属性", "4 秒", "30%", "CD20/蓝100"],
+            "battle-fury": ["3900", "+50", "+7.5", "+2.75", "60%", "40%", "近战"],
+            "hurricane-pike": ["4550", "+130 攻击距离", "425", "5 次", "+100 攻速", "600"],
+            "shivas-guard": ["4500", "+17 护甲", "+60 范围", "840", "30%", "225"],
+            "magic-wand": ["460", "+3 全属性", "20 能量", "15 生命+15 魔法", "1200"],
+            "octarine-core": ["5100", "+450 生命", "+450 魔法", "+6 魔法恢复", "20% 冷却缩减"],
+        }
+        for iid, needles in _r216_notes.items():
+            obj = _r216_items.get(iid)
+            if not obj:
+                err(f"items.json: 缺少第216轮核对装备 {iid}")
+                continue
+            text = (obj.get("purpose") or "") + " " + (obj.get("coach_note") or "")
+            miss = [n for n in needles if n not in text]
+            if miss:
+                err(f"items.json: {iid} 缺少第216轮精确口径 {miss}")
+            if len((obj.get("purpose") or "")) < 30:
+                err(f"items.json: {iid}.purpose 仍为短摘要")
+        _r216_base = item_base.get("items", {}) if item_base else {}
+        _r216_costs = {
+            "desolator": ("desolator", 3500),
+            "daedalus": ("greater_crit", 5200),
+            "glimmer-cape": ("glimmer_cape", 2150),
+            "force-staff": ("force_staff", 2200),
+            "ethereal-blade": ("ethereal_blade", 5200),
+            "battle-fury": ("bfury", 3900),
+            "hurricane-pike": ("hurricane_pike", 4550),
+            "shivas-guard": ("shivas_guard", 4500),
+            "magic-wand": ("magic_wand", 460),
+            "octarine-core": ("octarine_core", 5100),
+        }
+        for app_id, (base_id, want) in _r216_costs.items():
+            if _r216_items.get(app_id, {}).get("cost") != want:
+                err(f"items.json: {app_id}.cost 应为 {want}")
+            got = (_r216_base.get(base_id) or {}).get("cost")
+            if got != want:
+                err(f"item_base.json: {base_id}.cost={got!r}，应为 {want}")
+        _r216_forbidden = {
+            "force-staff": ["推力可被驱散"],
+            "hurricane-pike": ["推力可被驱散"],
+            "ethereal-blade": ["虚化=魔免", "魔法免疫"],
+            "octarine-core": ["25% 冷却缩减"],
+        }
+        for iid, bads in _r216_forbidden.items():
+            text = (_r216_items.get(iid, {}).get("purpose") or "") + " " + (_r216_items.get(iid, {}).get("coach_note") or "")
+            for bad in bads:
+                if bad in text:
+                    err(f"items.json: {iid} 仍含旧/错口径「{bad}」")
+
     # ---- 7.42a 基础属性 / 天赋 / 道具回归检查 ----
     if hero_base:
         hb = hero_base.get("heroes", {})
