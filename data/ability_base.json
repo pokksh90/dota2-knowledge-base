@@ -28,9 +28,19 @@
         "juggernaut_healing_ward.mana_cost=110",
         "juggernaut_bladeform.max_stacks=12",
         "lycan_pack_hunter.mark_radius=1200, dispellable",
-        "lina_flame_cloak.duration=8, magic_resistance=40%"
+        "lina_flame_cloak.duration=8, magic_resistance=40%",
+        "brewmaster_thunder_clap.movement_slow=20%/30%/40%/50%, attack_speed_slow=20/30/40/50",
+        "shadow_demon_disruption.illusion_flat_damage=15/30/45/60",
+        "shadow_shaman_shackles.cooldown=15/14/13/12",
+        "largo_amphibian_rhapsody.max_stacks=4/5/6",
+        "gyrocopter_flak_cannon.cooldown=24",
+        "necrolyte_reapers_scythe.cooldown=95",
+        "riki_backstab.bonus_xp_kill=100/200/300, bonus_xp_assist=50",
+        "kez_talon_toss.damage=80/140/200/260",
+        "phantom_lancer_illusory_armaments.outgoing_floor=15%",
+        "snapfire_firesnap_cookie.cooldown=17/16/15/14"
       ],
-      "note": "第202轮回填号角/石化/无光盾/神之力量；第203轮继续回填兽王雷兽、哈斯卡、育母、虚空、PA、力丸、巨魔、主宰、狼人、莉娜；其余技能仍为 dotaconstants/7.42 基线。"
+      "note": "第202轮回填号角/石化/无光盾/神之力量；第203轮回填兽王雷兽、哈斯卡、育母、虚空、PA、力丸、巨魔、主宰、狼人、莉娜；第204轮继续回填酒仙、暗影恶魔、暗影萨满、朗戈、直升机、瘟疫法师、力丸经验、凯、幻影长矛手、电炎绝手，其余技能仍为 dotaconstants/7.42 基线。"
     }
   },
   "abilities": {
@@ -14777,10 +14787,10 @@
         "170"
       ],
       "cooldown": [
+        "15",
         "14",
         "13",
-        "12",
-        "11"
+        "12"
       ],
       "attrib": [
         {
@@ -16861,7 +16871,7 @@
         {
           "key": "outgoing_floor",
           "header": "MIN DAMAGE:",
-          "value": "17%"
+          "value": "15%"
         }
       ]
     },
@@ -17949,7 +17959,7 @@
         "70",
         "80"
       ],
-      "cooldown": "25",
+      "cooldown": "24",
       "attrib": [
         {
           "key": "radius",
@@ -18548,15 +18558,15 @@
           "key": "bonus_xp_kill",
           "header": "BONUS XP HERO KILL:",
           "value": [
-            "130",
-            "260",
-            "390"
+            "100",
+            "200",
+            "300"
           ]
         },
         {
           "key": "bonus_xp_assist",
           "header": "BONUS XP ASSIST:",
-          "value": "100"
+          "value": "50"
         }
       ]
     },
@@ -22563,7 +22573,7 @@
         "375",
         "500"
       ],
-      "cooldown": "100",
+      "cooldown": "95",
       "attrib": [
         {
           "key": "damage_per_health",
@@ -24708,10 +24718,10 @@
       "bkbpierce": null,
       "mana_cost": "105",
       "cooldown": [
-        "18",
         "17",
         "16",
-        "15"
+        "15",
+        "14"
       ],
       "attrib": [
         {
@@ -28606,20 +28616,20 @@
           "key": "movement_slow",
           "header": "MOVEMENT SLOW:",
           "value": [
-            "15%",
+            "20%",
             "30%",
-            "45%",
-            "60%"
+            "40%",
+            "50%"
           ]
         },
         {
           "key": "attack_speed_slow",
           "header": "ATTACK SLOW:",
           "value": [
-            "15",
+            "20",
             "30",
-            "45",
-            "60"
+            "40",
+            "50"
           ]
         },
         {
@@ -29269,10 +29279,10 @@
           "key": "illusion_flat_damage",
           "header": "BONUS BASE DAMAGE:",
           "value": [
-            "20",
-            "35",
-            "50",
-            "65"
+            "15",
+            "30",
+            "45",
+            "60"
           ]
         },
         {
@@ -31664,10 +31674,10 @@
           "key": "damage",
           "header": "DAMAGE:",
           "value": [
-            "60",
-            "120",
-            "180",
-            "240"
+            "80",
+            "140",
+            "200",
+            "260"
           ]
         },
         {
@@ -32034,7 +32044,11 @@
         {
           "key": "max_stacks",
           "header": "MAX STACKS:",
-          "value": "5"
+          "value": [
+            "4",
+            "5",
+            "6"
+          ]
         },
         {
           "key": "armor_per_stack",
