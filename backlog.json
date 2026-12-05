@@ -1,7 +1,7 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-06 02:48",
+    "updated_at": "2026-12-06 02:24",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
     "next": "queue 全 done；第213轮继续 quality-audit：扫描 7.42 新道具与英雄基础字段旧值，复核剩余版本差异，并重建静态站。"
   },
@@ -4405,7 +4405,7 @@
       "next": "queue 全 done；第213轮继续 quality-audit：扫描 7.42 新道具与英雄基础字段旧值，复核剩余版本差异，并重建静态站。"
     },
     {
-      "time": "2026-12-06 02:48",
+      "time": "2026-12-06 02:24",
       "task": "物品效能规则、大战号角与 7.42 装备口径复核（第213轮）",
       "result": "新增 1 条规则、1 条推理、1 件 7.42 掉落的战略消耗品，修正 7 条装备说明；未改文件名/结构；质量审查 0 error / 0 warning / 1 info。",
       "corrections": "①Item Potency 公理：默认 100%、幻象 20%、Swashbuckle 60%、Flak Cannon 50%、Side Gunner 75%，on-hit 减益取最高效能来源；②幻象黯灭/冰眼 only 20%，6 甲→约 1.2；③大战号角补进 items；④血榴弹生命消耗 100（7.42a）、减速 30%→15%；⑤Caduceus 推友军=治疗 200/20% 移速、推敌人=175/40% 减速；⑥Starforge 仅自身控制结束触发；⑦Ristuls 12%/3.6% 野怪、不叠 Buckler；⑧Sabatons 45/55 移速、40%→0% 减速抗性；⑨Skypiercer 2.25 秒/秒、约 6.7 秒 CD；⑩Aether Lens 2100/+200/+50。",
@@ -4413,5 +4413,5 @@
     }
   ],
   "next": "queue 全 done；第214轮继续 quality-audit：扫描 7.42a 剩余道具数值与 item_base 字段一致性，复核大战号角与魔方节奏，并重建静态站。",
-  "updated_at": "2026-12-06 02:48"
+  "updated_at": "2026-12-06 02:24"
 }

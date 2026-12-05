@@ -52,7 +52,7 @@
       }
     ],
     "precision_note": "标 verified 且带 values 的条目为「已按公开 wiki 数值核对」的精确规则；不带 values 的为逻辑规则。 本轮（2026-11-26）修正两处公式：负护甲增伤由「0.94 指数近似」改为现行绝对值公式的对称延伸；闪避条把「必中直接无视闪避」改为按准确率概率判定命中。 续轮补 6 条来源（Damage/Illusions/Death/Courier/Fountain/Buildings），并修正信使条「每队一只」为「每人一只」；幻象条补对建筑 40% 与 bonus 护甲/魔抗归零。 续轮补 6 条来源（Damage/Damage Block/Damage Manipulation/Gold/Lane_Creeps/Mana/Mana Break/Experience），并修正伤害链顺序（固定格挡在百分比减免之前）与生命移除口径（仍按伤害类型减免）。 再补 6 条来源（Roshan/Vision/Map/Game Modes/Buildings），肉山条改写为 8–11 分钟重生窗、盾 5 分钟、按死亡次数掉落的具体口径。 末轮补最后 6 条来源（经济/滚雪球/先手/站位/阶段/地图），rules-source-fill 收口：61/61 带 source。 质量审查轮修正背门保护：减伤由 75% 更正为 50%（自愈 180/s 不变），补判定半径 4000/900 与幻象 10%/召唤 2.5% 倍率。 2026-11-27：vision-information 补「免疫侦测类技能不吃真视」例外；tactics 的 BKB 时长由 10 秒更正为官方 9→8→7 秒。 2026-11-27：统一美杜莎「魔法盾」译名（原「法力护盾」）；damage-pipeline 与 damage-block-per-instance 同步。 2026-12-03：补 BKB 分层口径——不穿减益免疫的魔法按总魔抗约三成、纯伤归零；穿减益免疫的魔法忽略 BKB 额外 60%、纯伤全额。",
-    "last_updated": "2026-12-06 02:35",
+    "last_updated": "2026-12-06 02:24",
     "patch_note": "第213轮新增 item-potency-scales-on-hit（物品效能：默认 100%、幻象 20%、Swashbuckle 60%、Flak Cannon 50%、Side Gunner 75%；on-hit 减益取最高效能来源）；其余 7.42/7.42a 改动继续逐项回填。"
   },
   "principles": [
