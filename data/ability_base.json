@@ -14,9 +14,23 @@
       "fields": [
         "medusa_stone_gaze.attrib.duration = 4.5/5/5.5",
         "abaddon_aphotic_shield.cooldown = 13/11/9/7",
-        "sven_gods_strength.attrib.bonus_slow_resistance = 30%"
+        "sven_gods_strength.attrib.bonus_slow_resistance = 30%",
+        "beastmaster_summon_thunderhide.health=2100, MR=30%, slam_slow=2s",
+        "huskar_burning_spear.burn_damage_max_pct=0.6%",
+        "huskar_life_break.cooldown=15/13/11, jump_mr=80%",
+        "broodmother_spawn_spiderlings.mana_cost=100/125/150",
+        "faceless_void_time_dilation.damage_per_stack=9/10/11/12",
+        "phantom_assassin_stifling_dagger.attack_factor=25/40/55/70%",
+        "phantom_assassin_phantom_strike.bonus_attack_speed=75/100/125/150",
+        "riki_smoke_screen.cooldown=16/15/14/13",
+        "troll_warlord_berserkers_rage.bonus_move_speed=15/20/25/30",
+        "troll_warlord_battle_trance.movement_speed=30%",
+        "juggernaut_healing_ward.mana_cost=110",
+        "juggernaut_bladeform.max_stacks=12",
+        "lycan_pack_hunter.mark_radius=1200, dispellable",
+        "lina_flame_cloak.duration=8, magic_resistance=40%"
       ],
-      "note": "按官方 7.42a 更新日志手动回填这 3 项；其余技能仍为 dotaconstants/7.42 基线，未全量回填 7.42a。"
+      "note": "第202轮回填号角/石化/无光盾/神之力量；第203轮继续回填兽王雷兽、哈斯卡、育母、虚空、PA、力丸、巨魔、主宰、狼人、莉娜；其余技能仍为 dotaconstants/7.42 基线。"
     }
   },
   "abilities": {
@@ -206,7 +220,7 @@
     "phantom_assassin_stifling_dagger": {
       "key": "phantom_assassin_stifling_dagger",
       "name_en": "Stifling Dagger",
-      "desc": "Throws a dagger slowing the enemy unit's movement speed, dealing 65+30% of Phantom Assassin's attack damage as physical damage and applying attack effects from items and abilities.",
+      "desc": "Throws a dagger slowing the enemy unit's movement speed, dealing 65+25% of Phantom Assassin's attack damage as physical damage and applying attack effects from items and abilities.",
       "behavior": "Unit Target",
       "dmg_type": "Physical",
       "bkbpierce": null,
@@ -242,10 +256,10 @@
           "key": "attack_factor_tooltip",
           "header": "ATTACK DAMAGE:",
           "value": [
-            "30%",
-            "45%",
-            "60%",
-            "75%"
+            "25%",
+            "40%",
+            "55%",
+            "70%"
           ]
         }
       ]
@@ -269,10 +283,10 @@
           "key": "bonus_attack_speed",
           "header": "BONUS ATTACK SPEED:",
           "value": [
-            "80",
-            "120",
-            "160",
-            "200"
+            "75",
+            "100",
+            "125",
+            "150"
           ]
         },
         {
@@ -491,7 +505,7 @@
       ],
       "dmg_type": null,
       "bkbpierce": "Yes",
-      "mana_cost": "120",
+      "mana_cost": "110",
       "cooldown": "60",
       "attrib": [
         {
@@ -556,7 +570,7 @@
         {
           "key": "max_stacks",
           "header": "MAX STACKS:",
-          "value": "10"
+          "value": "12"
         },
         {
           "key": "agi_bonus_pct_per_stack",
@@ -720,9 +734,9 @@
           "key": "damage_per_stack",
           "header": "BONUS DPS PER STACK:",
           "value": [
-            "6",
-            "8",
+            "9",
             "10",
+            "11",
             "12"
           ]
         },
@@ -3489,9 +3503,9 @@
           "header": "BONUS MOVE SPEED:",
           "value": [
             "15",
+            "20",
             "25",
-            "35",
-            "45"
+            "30"
           ]
         },
         {
@@ -3596,7 +3610,7 @@
         {
           "key": "movement_speed",
           "header": "MOVEMENT SPEED:",
-          "value": "35%"
+          "value": "30%"
         },
         {
           "key": "status_resistance",
@@ -6064,12 +6078,12 @@
         {
           "key": "flame_cloak_duration",
           "header": "DURATION:",
-          "value": "7"
+          "value": "8"
         },
         {
           "key": "magic_resistance",
           "header": "MAGIC RESISTANCE:",
-          "value": "35%"
+          "value": "40%"
         },
         {
           "key": "spell_amp",
@@ -10422,7 +10436,7 @@
         {
           "key": "thunderhide_base_max_health",
           "header": "THUNDERHIDE BASE HEALTH:",
-          "value": "2200"
+          "value": "2100"
         },
         {
           "key": "thunderhide_total_damage_tooltip",
@@ -10438,6 +10452,16 @@
           "key": "thunderhide_base_movespeed",
           "header": "THUNDERHIDE MOVE SPEED:",
           "value": "355"
+        },
+        {
+          "key": "thunderhide_base_magic_resistance",
+          "header": "THUNDERHIDE BASE MAGIC RESISTANCE:",
+          "value": "30%"
+        },
+        {
+          "key": "thunderhide_slam_slow_duration",
+          "header": "THUNDERHIDE SLAM SLOW DURATION:",
+          "value": "2"
         }
       ]
     },
@@ -18350,10 +18374,10 @@
       "bkbpierce": "No",
       "mana_cost": "75",
       "cooldown": [
+        "16",
         "15",
         "14",
-        "13",
-        "12"
+        "13"
       ],
       "attrib": [
         {
@@ -19619,7 +19643,7 @@
     "lycan_pack_hunter": {
       "key": "lycan_pack_hunter",
       "name_en": "Pack Hunter",
-      "desc": "Lycan and units under his control mark units on attack for 6 seconds. When Lycan or a unit under his control attacks a marked unit, it deals bonus damage equal to 5% of its attack damage per stack, and heals the attacker for 3% of its attack damage per stack.",
+      "desc": "Lycan and units under his control can only apply the mark when within 1200 of Lycan; attacks on already marked units from outside that radius still gain the bonus. The mark is dispellable. When Lycan or a unit under his control attacks a marked unit, it deals bonus damage equal to 5% of its attack damage per stack, and heals the attacker for 3% of its attack damage per stack.",
       "behavior": "Passive",
       "dmg_type": "Physical",
       "bkbpierce": "No",
@@ -19640,6 +19664,11 @@
           "key": "lifesteal",
           "header": "LIFESTEAL PER STACK:",
           "value": "3%"
+        },
+        {
+          "key": "mark_radius",
+          "header": "MARK RADIUS:",
+          "value": "1200"
         }
       ]
     },
@@ -21727,7 +21756,11 @@
       "behavior": "Unit Target",
       "dmg_type": "Magical",
       "bkbpierce": "No",
-      "mana_cost": "100",
+      "mana_cost": [
+        "100",
+        "125",
+        "150"
+      ],
       "cooldown": [
         "9",
         "8",
@@ -22176,7 +22209,7 @@
         {
           "key": "burn_damage_max_pct",
           "header": "MAX HEALTH BURN:",
-          "value": "0.5%"
+          "value": "0.6%"
         },
         {
           "key": "duration",
@@ -22266,15 +22299,15 @@
     "huskar_life_break": {
       "key": "huskar_life_break",
       "name_en": "Life Break",
-      "desc": "Huskar draws upon his health to break an enemy's life, leaping at a target to shatter a percentage of that hero's current health and slow both their movement and attack speed. While leaping, Huskar is Debuff Immune with 60% magic resistance. DISPEL TYPE: Basic Dispel",
+      "desc": "Huskar draws upon his health to break an enemy's life, leaping at a target to shatter a percentage of that hero's current health and slow both their movement and attack speed. While leaping, Huskar is Debuff Immune with 80% magic resistance. DISPEL TYPE: Basic Dispel",
       "behavior": "Unit Target",
       "dmg_type": "Magical",
       "bkbpierce": "Yes",
       "mana_cost": "0",
       "cooldown": [
-        "16",
-        "14",
-        "12"
+        "15",
+        "13",
+        "11"
       ],
       "attrib": [
         {
@@ -22337,6 +22370,11 @@
           "key": "life_break_heal_radius",
           "header": "HEAL RADIUS:",
           "value": "0"
+        },
+        {
+          "key": "jump_magic_resistance",
+          "header": "JUMP MAGIC RESISTANCE:",
+          "value": "80%"
         }
       ]
     },

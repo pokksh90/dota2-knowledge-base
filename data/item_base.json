@@ -2,7 +2,16 @@
   "meta": {
     "source": "dotaconstants",
     "count": 303,
-    "note": "价格/属性为公开版本基础值"
+    "note": "价格/属性为公开版本基础值",
+    "patch_overrides": {
+      "checked_at": "2026-12-05",
+      "version": "7.42a",
+      "fields": [
+        "skadi.bonus_all_stats = 32",
+        "blood_grenade.attrib.health_cost = 100"
+      ],
+      "note": "按官方 7.42a 回填斯嘉蒂之眼全属性与血腥投带生命消耗；其余道具仍为 7.42 基线。"
+    }
   },
   "items": {
     "blink": {
@@ -1425,6 +1434,11 @@
           "key": "debuff_duration",
           "header": "",
           "value": "5"
+        },
+        {
+          "key": "health_cost",
+          "header": "HEALTH COST:",
+          "value": "100"
         }
       ],
       "abilities": [
@@ -7677,7 +7691,7 @@
         {
           "key": "bonus_all_stats",
           "header": "+ {value} All Attributes",
-          "value": "35"
+          "value": "32"
         },
         {
           "key": "cold_slow_melee",

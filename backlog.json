@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-05 15:24",
+    "updated_at": "2026-12-05 16:40",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第202轮完成 7.42a 关键改动回填与审计器扩展；queue 无 pending；下一轮继续 quality-audit，优先回填其余 7.42a 改动并抽查 matchups 的版本数值。"
+    "next": "第203轮完成 7.42a 基础属性/技能/天赋/道具与对位理由回填；queue 无 pending；下一轮继续 quality-audit，优先回填酒仙雷霆一击、沙王神杖尾刺、影魔/暗影恶魔等剩余 7.42a 条目。"
   },
   "queue": [
     {
@@ -2252,6 +2252,16 @@
       "status": "done",
       "desc": "按官方 7.42a 更新日志做全库回归：核对已上线改动在 rules/inference/tactics/items/matchups/ability_base 中的残留旧值，修正后给 quality_audit.py 加回归检查。",
       "note": "修正 5 类/32 处：①大战号角召高级士兵（Super Creeps），三路兵营全破后才超级士兵（Mega Creeps）；②美杜莎石化凝视 4.5/5/5.5 秒；③亚巴顿无光之盾 CD 13/11/9/7；④斯温神之力量减速抗性 30%、10级天赋 30→50；⑤审计器新增这 4 类旧值扫描与 ability_base 三项断言。未新增/删除条目，未改文件名/结构。"
+    },
+    {
+      "id": "quality-audit-742a-r203",
+      "title": "7.42a 基础属性/技能/天赋/道具回填（第203轮）",
+      "file": "data/hero_base.json + data/ability_base.json + data/talents.json + data/item_base.json + data/items.json + data/matchups.json + scripts/quality_audit.py",
+      "current": 6,
+      "target": 6,
+      "status": "done",
+      "desc": "queue 无 pending，转 quality-audit；按官方 7.42a 继续回填此前未覆盖的基础属性、技能、天赋、道具与对位理由旧值，并扩展回归审计器。",
+      "note": "6 类：①hero_base 9 英雄/12 字段（力丸敏捷 26、全能/冥魂敏捷成长 1.5、凯兹智力 18/成长 1.9、米波移速 305/敏捷成长 2.0、维萨吉智力成长 2.6、莉娜力量 21/敏捷成长 2.6、戴泽智力 23、钢背智力 15）；②ability_base 14 条/18 字段（兽王雷兽、哈斯卡、育母、虚空、PA、力丸、巨魔、主宰、狼人、莉娜）；③talents 6 项（半人马 2、谜团、先知、钢背、亚巴顿）；④item_base 2 项+items 3 条（斯嘉蒂 32、血腥投带 100、灵魂之瓮/幽魂权杖理由）；⑤matchups 40 条 reason 同步；⑥quality_audit.py 新增上述回归断言与旧值扫描。未新增/删除条目，未改文件名/结构；审计 0 error/0 warning/1 info。"
     }
   ],
   "completed": [],
@@ -4224,6 +4234,13 @@
       "result": "按官方 7.42a 修正 5 类/32 处，新增 0 条、删除 0 条、未改文件名/结构；修正 rules/inference/tactics/items/matchups/ability_base 的旧数值；quality_audit.py 新增 7.42a 旧值扫描与 ability_base 三项断言；质量审查 0 error / 0 warning / 1 info。",
       "corrections": "①大战号角：rules/inference/tactics 5 处改为高级士兵（Super Creeps），三路兵营全破后才超级士兵（Mega Creeps），并把“直接换一塔”改为至少逼塔防/换外塔；②美杜莎石化凝视：tactics 2 处、items 1 处、matchups 5 条、ability_base 1 项改为 4.5/5/5.5 秒；③亚巴顿无光之盾：tactics 1 处、matchups 3 条、ability_base 1 项改为 CD 13/11/9/7；④斯温神之力量：matchups 6 条、ability_base 1 项改为 30% 减速抗性，OD 对位天赋改为 30→50；⑤审计器新增 7.42a 回归检查。",
       "next": "queue 无 pending；下一轮继续 quality-audit，优先回填其余 7.42a 改动（兽王雷肤兽、哈斯卡、育母蜘蛛、虚空假面等）并核对 matchups 中的版本数值。"
+    },
+    {
+      "time": "2026-12-05 16:40",
+      "task": "7.42a 基础属性/技能/天赋/道具回填与回归审计（第203轮）",
+      "result": "按官方 7.42a 修正 6 类：hero_base 9 英雄/12 字段、ability_base 14 技能/18 字段、talents 6 项、item_base 2 项+items 3 条、matchups 40 条 reason、quality_audit.py 回归检查扩展；新增 0 条、删除 0 条，未改文件名/结构；质量审查 0 error / 0 warning / 1 info。",
+      "corrections": "①基础属性：力丸敏捷 30→26、全能/冥魂敏捷成长 1.7→1.5、凯兹智力 20→18/成长 1.7→1.9、米波移速 310→305/敏捷成长 2.1→2.0、维萨吉智力成长 2.9→2.6、莉娜力量 20→21/敏捷成长 2.4→2.6、戴泽智力 25→23、钢背智力 14→15；②技能：雷肤兽 2200→2100 血/30% 魔抗/Slam 减速 2 秒、沸血 0.5→0.6%、牺牲 16/14/12→15/13/11 与跳跃魔抗 60→80%、孵化蜘蛛蓝耗 100→100/125/150、时间膨胀 6/8/10/12→9/10/11/12、窒息之刃 30/45/60/75→25/40/55/70%、幻影突袭 80/120/160/200→75/100/125/150、烟幕 15/14/13/12→16/15/14/13、狂战士之怒 15/25/35/45→15/20/25/30、战斗专注 35→30%、治疗守卫 120→110、剑心犹在 10→12、狼群猎手 1200 可驱散、烈焰斗篷 7 秒/35%→8 秒/40%；③天赋 6 项；④斯嘉蒂 35→32 全属性、血腥投带生命消耗 75→100；⑤对位 40 条同步；⑥审计器新增断言与旧值扫描。",
+      "next": "queue 无 pending；下一轮继续 quality-audit，优先回填 7.42a 剩余条目（酒仙雷霆一击、莉娜/钢背等天赋已回填后仍缺的技能、影魔/暗影恶魔/沙王等），并继续抽查 items/matchups 的版本数值。"
     }
   ],
   "next": "第202轮完成 7.42a 关键改动回填与审计器扩展；queue 无 pending；下一轮继续 quality-audit，优先回填其余 7.42a 改动并抽查 matchups 的版本数值。",

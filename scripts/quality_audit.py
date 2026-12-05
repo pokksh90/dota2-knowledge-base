@@ -312,20 +312,115 @@ def main():
                     return a.get("value")
             return None
 
+        def _field(entry, key):
+            if key in entry:
+                return entry[key]
+            return _attrib(entry, key)
+
         _expected = [
             ("medusa_stone_gaze", "duration", ["4.5", "5", "5.5"],
              "美杜莎石化凝视持续应为 4.5/5/5.5 秒"),
             ("sven_gods_strength", "bonus_slow_resistance", "30%",
              "斯温神之力量减速抗性应为 30%"),
+            ("beastmaster_summon_thunderhide", "thunderhide_base_max_health", "2100",
+             "兽王雷肤兽 7.42a 基础生命应为 2100"),
+            ("beastmaster_summon_thunderhide", "thunderhide_base_magic_resistance", "30%",
+             "兽王雷肤兽 7.42a 基础魔抗应为 30%"),
+            ("beastmaster_summon_thunderhide", "thunderhide_slam_slow_duration", "2",
+             "兽王雷肤兽 Slam 减速 7.42a 应为 2 秒"),
+            ("huskar_burning_spear", "burn_damage_max_pct", "0.6%",
+             "哈斯卡沸血之矛 7.42a 最大生命燃烧应为 0.6%"),
+            ("huskar_life_break", "cooldown", ["15", "13", "11"],
+             "哈斯卡牺牲 7.42a CD 应为 15/13/11"),
+            ("huskar_life_break", "jump_magic_resistance", "80%",
+             "哈斯卡牺牲跳跃魔抗 7.42a 应为 80%"),
+            ("broodmother_spawn_spiderlings", "mana_cost", ["100", "125", "150"],
+             "育母蜘蛛孵化蜘蛛 7.42a 蓝耗应为 100/125/150"),
+            ("faceless_void_time_dilation", "damage_per_stack", ["9", "10", "11", "12"],
+             "虚空时间膨胀 7.42a 每层 DPS 应为 9/10/11/12"),
+            ("phantom_assassin_stifling_dagger", "attack_factor_tooltip", ["25%", "40%", "55%", "70%"],
+             "幻影刺客窒息之刃 7.42a 攻击系数应为 25/40/55/70%"),
+            ("phantom_assassin_phantom_strike", "bonus_attack_speed", ["75", "100", "125", "150"],
+             "幻影刺客幻影突袭 7.42a 攻速应为 75/100/125/150"),
+            ("riki_smoke_screen", "cooldown", ["16", "15", "14", "13"],
+             "力丸烟幕 7.42a CD 应为 16/15/14/13"),
+            ("troll_warlord_berserkers_rage", "bonus_move_speed", ["15", "20", "25", "30"],
+             "巨魔狂战士之怒 7.42a 移速应为 15/20/25/30"),
+            ("troll_warlord_battle_trance", "movement_speed", "30%",
+             "巨魔战斗专注 7.42a 移速应为 30%"),
+            ("juggernaut_healing_ward", "mana_cost", "110",
+             "主宰治疗守卫 7.42a 蓝耗应为 110"),
+            ("juggernaut_bladeform", "max_stacks", "12",
+             "主宰剑心犹在 7.42a 最大层数应为 12"),
+            ("lycan_pack_hunter", "mark_radius", "1200",
+             "狼人狼群猎手 7.42a 标记范围应为 1200"),
+            ("lina_flame_cloak", "flame_cloak_duration", "8",
+             "莉娜烈焰斗篷 7.42a 持续应为 8 秒"),
+            ("lina_flame_cloak", "magic_resistance", "40%",
+             "莉娜烈焰斗篷 7.42a 魔抗应为 40%"),
         ]
         for key, field, want, why in _expected:
             entry = ability_base.get("abilities", {}).get(key)
             if not entry:
                 err(f"ability_base.json: 缺少 7.42a 核对条目 {key}")
                 continue
-            got = _attrib(entry, field)
+            got = _field(entry, field)
             if got != want:
                 err(f"ability_base.json: {key}.{field}={got!r}，{why}（7.42a）")
+
+    # ---- 7.42a 基础属性 / 天赋 / 道具回归检查 ----
+    if hero_base:
+        hb = hero_base.get("heroes", {})
+        hb_expected = {
+            "riki": {"base_agi": 26},
+            "omniknight": {"agi_gain": 1.5},
+            "wraith-king": {"agi_gain": 1.5},
+            "kez": {"base_int": 18, "int_gain": 1.9},
+            "meepo": {"move_speed": 305, "agi_gain": 2.0},
+            "visage": {"int_gain": 2.6},
+            "lina": {"base_str": 21, "agi_gain": 2.6},
+            "dazzle": {"base_int": 23},
+            "bristleback": {"base_int": 15},
+        }
+        for hero, fields in hb_expected.items():
+            if hero not in hb:
+                err(f"hero_base.json: 缺少 7.42a 核对英雄 {hero}")
+                continue
+            for field, want in fields.items():
+                got = hb[hero].get(field)
+                if got != want:
+                    err(f"hero_base.json: {hero}.{field}={got!r}，7.42a 应为 {want}")
+
+    if talents:
+        th = talents.get("heroes", {})
+        talent_expected = [
+            ("centaur-warrunner", 10, "special_bonus_hp_regen_4", "+4.5 Health Regen", "+4.5"),
+            ("centaur-warrunner", 20, "special_bonus_unique_centaur_5", "-30s Stampede Cooldown", "-30"),
+            ("enigma", 20, "special_bonus_unique_enigma_3", "+25 Eidolon Damage", "+25"),
+            ("natures-prophet", 10, "special_bonus_unique_furion_5", "+30 Wrath of Nature Base Damage", "+30"),
+            ("bristleback", 25, "special_bonus_unique_bristleback", "-35 Bristleback Damage Threshold", "-35"),
+            ("abaddon", 10, "special_bonus_unique_abaddon_5", "+20 Curse of Avernus DPS", "+20"),
+        ]
+        for hero, level, name, text, value in talent_expected:
+            options = [o for L in th.get(hero, {}).get("levels", []) if L.get("level") == level
+                       for o in L.get("options", []) if o.get("name") == name]
+            if not options:
+                err(f"talents.json: 缺少 7.42a 核对天赋 {hero}/{level}/{name}")
+                continue
+            opt = options[0]
+            if opt.get("text") != text or opt.get("special_bonus_value") != value:
+                err(f"talents.json: {hero}/{level}/{name} text/value={opt.get('text')!r}/{opt.get('special_bonus_value')!r}，7.42a 应为 {text!r}/{value!r}")
+
+    if item_base:
+        ib = item_base.get("items", {})
+        skadi = ib.get("skadi", {})
+        skadi_stats = next((a.get("value") for a in skadi.get("attrib", []) if a.get("key") == "bonus_all_stats"), None)
+        if skadi_stats != "32":
+            err(f"item_base.json: skadi.bonus_all_stats={skadi_stats!r}，7.42a 应为 32")
+        bg = ib.get("blood_grenade", {})
+        bg_cost = next((a.get("value") for a in bg.get("attrib", []) if a.get("key") == "health_cost"), None)
+        if bg_cost != "100":
+            err(f"item_base.json: blood_grenade.health_cost={bg_cost!r}，7.42a 应为 100")
         aba = ability_base.get("abilities", {}).get("abaddon_aphotic_shield")
         if not aba:
             err("ability_base.json: 缺少 abaddon_aphotic_shield")
@@ -363,6 +458,20 @@ def main():
         ("God's Strength", "40% 减速抗性", "God's Strength 7.42a 减速抗性已改为 30%，旧 40% 残留"),
         ("神之力量", "（40→60%）", "神之力量减速抗性天赋 7.42a 应为 30→50%，旧 40→60 残留"),
         ("大战号角", "超级兵", "大战号角 7.42a 召高级士兵；三路兵营全破后才是超级士兵，旧「超级兵」表述残留"),
+        ("雷兽", "2200 血", "兽王雷肤兽 7.42a 已改为 2100 血，旧 2200 血残留"),
+        ("沸血之矛", "0.5%", "哈斯卡沸血之矛 7.42a 已改为 0.6% 最大生命，旧 0.5% 残留"),
+        ("Life Break", "16/14/12", "哈斯卡牺牲 7.42a CD 已改为 15/13/11，旧 16/14/12 残留"),
+        ("孵化蜘蛛", "蓝 100/CD", "育母蜘蛛孵化蜘蛛 7.42a 蓝耗已改为 100/125/150，旧 100 残留"),
+        ("时间膨胀", "6/8/10/12", "虚空时间膨胀 7.42a 每层 DPS 已改为 9/10/11/12，旧值残留"),
+        ("幻影突袭", "80/120/160/200", "幻影突袭 7.42a 攻速已改为 75/100/125/150，旧值残留"),
+        ("窒息之刃", "30%/45%/60%/75%", "窒息之刃 7.42a 攻击系数已改为 25/40/55/70%，旧值残留"),
+        ("烟幕", "CD 15/14/13/12", "力丸烟幕 7.42a CD 已改为 16/15/14/13，旧值残留"),
+        ("战斗专注", "35% 移速", "巨魔战斗专注 7.42a 移速已改为 30%，旧 35% 残留"),
+        ("治疗守卫", "蓝 120", "主宰治疗守卫 7.42a 蓝耗已改为 110，旧 120 残留"),
+        ("剑形被动", "10 层", "主宰剑心犹在 7.42a 最大层数已改为 12，旧 10 层残留"),
+        ("烈焰斗篷 7 秒", "", "莉娜烈焰斗篷 7.42a 持续已改为 8 秒，旧「烈焰斗篷 7 秒」残留"),
+        ("Flame Cloak 7 秒", "", "莉娜烈焰斗篷 7.42a 持续已改为 8 秒，旧「Flame Cloak 7 秒」残留"),
+        ("斯嘉蒂", "35 全属性", "斯嘉蒂之眼 7.42a 已改为 +32 全属性，旧 35 残留"),
     ]
     for fname, root in _corpora:
         for path, text in _iter_strings(root):

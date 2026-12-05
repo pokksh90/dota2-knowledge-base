@@ -14,7 +14,20 @@
       "pending": 77,
       "text_pending": 0
     },
-    "text_source": "dotaconstants abilities.json 的 dname（官方 tooltip 成品文案）；special_bonus_value 取自英雄脚本 AbilityValues"
+    "text_source": "dotaconstants abilities.json 的 dname（官方 tooltip 成品文案）；special_bonus_value 取自英雄脚本 AbilityValues",
+    "patch_overrides": {
+      "checked_at": "2026-12-05",
+      "version": "7.42a",
+      "fields": [
+        "centaur-warrunner 10 +4.5 HP regen",
+        "centaur-warrunner 20 -30s Stampede",
+        "enigma 20 +25 Eidolon damage",
+        "natures-prophet 10 +30 Wrath base",
+        "bristleback 25 -35 threshold",
+        "abaddon 10 +20 Curse DPS"
+      ],
+      "note": "按官方 7.42a 回填 6 个天赋数值；其余 1010 项仍为 dotaconstants/7.42 基线。"
+    }
   },
   "heroes": {
     "anti-mage": {
@@ -2584,10 +2597,10 @@
           "options": [
             {
               "name": "special_bonus_hp_regen_4",
-              "text": "+4 Health Regen",
+              "text": "+4.5 Health Regen",
               "text_raw": "+{s:value} Health Regen",
               "value_pending": false,
-              "special_bonus_value": "+4"
+              "special_bonus_value": "+4.5"
             },
             {
               "name": "special_bonus_movement_speed_15",
@@ -2629,10 +2642,10 @@
             },
             {
               "name": "special_bonus_unique_centaur_5",
-              "text": "-25s Stampede Cooldown",
+              "text": "-30s Stampede Cooldown",
               "text_raw": "-{s:bonus_AbilityCooldown}s Stampede Cooldown",
               "value_pending": false,
-              "special_bonus_value": "-25"
+              "special_bonus_value": "-30"
             }
           ]
         },
@@ -3041,10 +3054,10 @@
           "options": [
             {
               "name": "special_bonus_unique_bristleback",
-              "text": "-30 Bristleback Damage Threshold",
+              "text": "-35 Bristleback Damage Threshold",
               "text_raw": "-{s:bonus_quill_release_threshold} Bristleback Damage Threshold",
               "value_pending": false,
-              "special_bonus_value": "-30"
+              "special_bonus_value": "-35"
             },
             {
               "name": "special_bonus_unique_bristleback_3",
@@ -3669,10 +3682,10 @@
             },
             {
               "name": "special_bonus_unique_enigma_3",
-              "text": "+30 Eidolon Damage",
+              "text": "+25 Eidolon Damage",
               "text_raw": "+{s:bonus_eidolon_bonus_damage} Eidolon Damage",
               "value_pending": false,
-              "special_bonus_value": "+30"
+              "special_bonus_value": "+25"
             }
           ]
         },
@@ -6911,10 +6924,10 @@
             },
             {
               "name": "special_bonus_unique_furion_5",
-              "text": "+25 Wrath of Nature Base Damage",
+              "text": "+30 Wrath of Nature Base Damage",
               "text_raw": "+{s:bonus_damage} Wrath of Nature Base Damage",
               "value_pending": false,
-              "special_bonus_value": "+25"
+              "special_bonus_value": "+30"
             }
           ]
         },
@@ -7784,10 +7797,10 @@
           "options": [
             {
               "name": "special_bonus_unique_abaddon_5",
-              "text": "+25 Curse of Avernus DPS",
+              "text": "+20 Curse of Avernus DPS",
               "text_raw": "+{s:bonus_curse_dps} Curse of Avernus DPS",
               "value_pending": false,
-              "special_bonus_value": "+25"
+              "special_bonus_value": "+20"
             },
             {
               "name": "special_bonus_unique_abaddon_7",
