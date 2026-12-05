@@ -882,6 +882,56 @@ def main():
             if "5 秒" not in _lotus_note or "反向决斗" not in _lotus_note:
                 err("items.json: lotus-orb.coach_note 未写 5 秒护罩/反向决斗")
 
+    # ---- 第213轮：物品效能与 7.42 新道具 ----
+    if rules:
+        _r213_rule = next((x for x in rules.get("principles", []) if x.get("id") == "item-potency-scales-on-hit"), None)
+        if not _r213_rule:
+            err("rules.json: 缺少第213轮规则 item-potency-scales-on-hit")
+        else:
+            _r213_vals = _r213_rule.get("values") or {}
+            if _r213_vals.get("default_pct") != 100 or _r213_vals.get("illusion_default_pct") != 20:
+                err("rules.json: item-potency 默认 100/幻象 20 口径缺失")
+            if "最高" not in (_r213_rule.get("detail") or ""):
+                err("rules.json: item-potency 未写多来源取最高效能")
+            if "20%" not in (_r213_rule.get("statement") or "") and "20%" not in (_r213_rule.get("detail") or ""):
+                err("rules.json: item-potency 未写幻象 20%")
+    if inference:
+        _r213_inf = next((x for x in inference.get("inferences", []) if x.get("id") == "item-potency-makes-illusion-on-hit-weak"), None)
+        if not _r213_inf:
+            err("inference.json: 缺少第213轮推理 item-potency-makes-illusion-on-hit-weak")
+        else:
+            if "item-potency-scales-on-hit" not in (_r213_inf.get("premises") or []) or "illusion-rules" not in (_r213_inf.get("premises") or []):
+                err("inference.json: 第213轮推理 premises 未引用 item-potency/illusion-rules")
+            if "20%" not in (_r213_inf.get("derivation") or "") or "1.2" not in (_r213_inf.get("derivation") or ""):
+                err("inference.json: 第213轮推理未写幻象 20% 与黯灭 1.2 点减甲")
+    if items:
+        _r213_items = {x.get("id"): x for x in items.get("items", [])}
+        _r213_horn = _r213_items.get("greater-horn-of-battle")
+        if not _r213_horn:
+            err("items.json: 缺少 7.42 大战号角 greater-horn-of-battle")
+        else:
+            _horn_note = _r213_horn.get("coach_note") or ""
+            if "高级士兵" not in _horn_note or "超级士兵" not in _horn_note:
+                err("items.json: greater-horn-of-battle 未写高级士兵/超级士兵口径")
+            if "1 充能" not in _horn_note or "背包" not in _horn_note:
+                err("items.json: greater-horn-of-battle 未写 1 充能/背包使用")
+        _r213_notes = {
+            "bloodslinger": ["100", "30%", "15%"],
+            "caduceus": ["推敌人=额外 175", "推友军=治疗 200"],
+            "starforge": ["自身造成的控制", "队友的控制不触发"],
+            "ristuls-devotion": ["12%", "3.6%", "Buckler"],
+            "sabatons-of-mordiggian": ["45", "55", "满血 40%", "0 血 0%"],
+            "skypiercer": ["2.25", "6.7"],
+            "aether-lens": ["2100", "200", "50"],
+        }
+        for iid, needles in _r213_notes.items():
+            note = (_r213_items.get(iid, {}).get("coach_note") or "")
+            miss = [n for n in needles if n not in note]
+            if miss:
+                err(f"items.json: {iid}.coach_note 缺少第213轮口径 {miss}")
+        if "推队友=给队友 175 伤害/减速" in (_r213_items.get("caduceus", {}).get("coach_note") or ""):
+            err("items.json: caduceus 仍写推队友=伤害/减速的错误口径")
+
     # ---- 7.42a 基础属性 / 天赋 / 道具回归检查 ----
     if hero_base:
         hb = hero_base.get("heroes", {})

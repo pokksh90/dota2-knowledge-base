@@ -1,7 +1,7 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-06 01:25",
+    "updated_at": "2026-12-06 02:48",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
     "next": "queue 全 done；第213轮继续 quality-audit：扫描 7.42 新道具与英雄基础字段旧值，复核剩余版本差异，并重建静态站。"
   },
@@ -2352,6 +2352,16 @@
       "status": "done",
       "desc": "queue 全 done，转 quality-audit；按 7.42/7.42a 官方数据更正 Muerta 越界魔晶旧口径，核实林肯/莲花与决斗的交互，并补 2 条推理与 2 件防御装说明。",
       "note": "9 项：①越界描述删除旧 7.33 魔晶 30% 技能吸血/2% 永久技能增强，标明 7.42 魔晶已改为幽魂子弹；②Muerta patch_overrides 旧 pending 摘要改为 7.42 口径；③清理剃刀旧 pending 摘要；④新增 spell-block-vs-reflection；⑤新增 duel-is-a-forced-effective-hp-race；⑥林肯 coach_note 补 14 秒格挡与决斗交互；⑦莲花 coach_note 补 5 秒/15 秒 CD/900 距离/175 蓝与反向决斗；⑧combo-glimpse-storm-global-duel 的 counters 写清林肯格挡、莲花反弹；⑨note 补决斗施法距离 200/蓝 80/100/120。审计新增 9 组断言，质量审查 0 error / 0 warning / 1 info。"
+    },
+    {
+      "id": "quality-audit-internal-r213",
+      "title": "物品效能规则、大战号角与 7.42 装备口径复核（第213轮）",
+      "file": "data/rules.json + data/inference.json + data/items.json + scripts/quality_audit.py + index.json + README.md",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 全 done，转 quality-audit；补 7.42 Item Potency 公理与幻象 on-hit 推理，新增魔方掉落的大战号角，并逐条修正 7 件 7.42 新装备的说明与精确数值。",
+      "note": "10 项：①新增 item-potency-scales-on-hit（默认 100%、幻象 20%、Swashbuckle 60%、Flak Cannon 50%、Side Gunner 75%，多来源取最高）；②新增 item-potency-makes-illusion-on-hit-weak（幻象黯灭 6 甲→约 1.2）；③items 新增 greater-horn-of-battle（0 金/1 充能/可背包/三线高级士兵）；④bloodslinger 补 7.42a 生命消耗 100 与 30%→15% 减速；⑤caduceus 修正推友军=治疗 200/加速、推敌人=175/减速；⑥starforge 改为仅自身控制结束触发、队友控制不触发；⑦ristuls-devotion 补 12%/3.6% 野怪惩罚与不叠 Buckler；⑧sabatons-of-mordiggian 补 45/55 移速与满血 40%→0 血 0% 减速抗性；⑨skypiercer 补 2.25 秒/秒 CD 加速与约 6.7 秒；⑩aether-lens 补 2100/+200/+50。"
     }
   ],
   "completed": [],
@@ -4393,8 +4403,15 @@
       "result": "更正 1 条技能旧魔晶口径/2 个旧 pending 摘要，新增 2 条推理、2 条装备说明、2 处战术交互，未改文件名/结构；质量审查 0 error / 0 warning / 1 info。",
       "corrections": "①Muerta 越界：7.42 魔晶不再升级越界，魔晶提供幽魂子弹；旧 30% 技能吸血/2% 永久技能增强为 7.33 遗留，不得套用；②林肯 14 秒格挡单体指向，决斗在施放时被整体格挡；③莲花 5 秒/15 秒 CD/900 距离/175 蓝，不取消原决斗，反弹形成双向决斗，胜者结算 2 层攻击力；④新增 spell-block-vs-reflection 与 duel-is-a-forced-effective-hp-race；⑤审计器加入第212轮 9 组断言。",
       "next": "queue 全 done；第213轮继续 quality-audit：扫描 7.42 新道具与英雄基础字段旧值，复核剩余版本差异，并重建静态站。"
+    },
+    {
+      "time": "2026-12-06 02:48",
+      "task": "物品效能规则、大战号角与 7.42 装备口径复核（第213轮）",
+      "result": "新增 1 条规则、1 条推理、1 件 7.42 掉落的战略消耗品，修正 7 条装备说明；未改文件名/结构；质量审查 0 error / 0 warning / 1 info。",
+      "corrections": "①Item Potency 公理：默认 100%、幻象 20%、Swashbuckle 60%、Flak Cannon 50%、Side Gunner 75%，on-hit 减益取最高效能来源；②幻象黯灭/冰眼 only 20%，6 甲→约 1.2；③大战号角补进 items；④血榴弹生命消耗 100（7.42a）、减速 30%→15%；⑤Caduceus 推友军=治疗 200/20% 移速、推敌人=175/40% 减速；⑥Starforge 仅自身控制结束触发；⑦Ristuls 12%/3.6% 野怪、不叠 Buckler；⑧Sabatons 45/55 移速、40%→0% 减速抗性；⑨Skypiercer 2.25 秒/秒、约 6.7 秒 CD；⑩Aether Lens 2100/+200/+50。",
+      "next": "queue 全 done；第214轮继续 quality-audit：扫描 7.42a 剩余道具数值（Mage Slayer / Guardian Greaves / Heaven's Halberd 等）与 item_base 的字段一致性，复核大战号角与魔方节奏，并重建静态站。"
     }
   ],
-  "next": "queue 全 done；第213轮继续 quality-audit：扫描 7.42 新道具与英雄基础字段旧值，复核剩余版本差异，并重建静态站。",
-  "updated_at": "2026-12-06 01:25"
+  "next": "queue 全 done；第214轮继续 quality-audit：扫描 7.42a 剩余道具数值与 item_base 字段一致性，复核大战号角与魔方节奏，并重建静态站。",
+  "updated_at": "2026-12-06 02:48"
 }
