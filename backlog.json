@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-06 00:21",
+    "updated_at": "2026-12-06 01:25",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "queue 全 done；第212轮继续 quality-audit：复核 Muerta 越界魔晶吸血/永久技能增强、combo-glimpse-storm-global-duel 的林肯/莲花交互，并做一次全库旧值扫描与静态站自检。"
+    "next": "queue 全 done；第213轮继续 quality-audit：扫描 7.42 新道具与英雄基础字段旧值，复核剩余版本差异，并重建静态站。"
   },
   "queue": [
     {
@@ -2342,6 +2342,16 @@
       "status": "done",
       "desc": "queue 全 done，转 quality-audit；回填剃刀/死亡先知/冥界亚龙 3 条精确公式，并把剩余 7 条空描述分类为非玩家可见占位。",
       "note": "10 项：①Razor Unstable Current 1% + 1%/级（1级1%、30级30%）；②Death Prophet Witchcraft 0.5%/级（30级15%）；③Viper Predator 0.24% + 0.06%/级（1级0.30%、30级2.04%）；④~⑩将 rubick_hidden1/2、oracle_diviners_deck、chaos_knight_armageddons_flank_end、monkey_king_primal_spring_early、batrider_sticky_napalm_application_damage、dawnbreaker_land 共 7 条判为 Hidden 子技能/旧版遗留/Tooltip 占位，写入 meta.non_player_facing，不补猜测描述；玩家可见空描述 0。"
+    },
+    {
+      "id": "quality-audit-internal-r212",
+      "title": "Muerta 魔晶口径更正与决斗交互复核（第212轮）",
+      "file": "data/ability_base.json + data/inference.json + data/items.json + data/tactics.json + scripts/quality_audit.py",
+      "current": 9,
+      "target": 9,
+      "status": "done",
+      "desc": "queue 全 done，转 quality-audit；按 7.42/7.42a 官方数据更正 Muerta 越界魔晶旧口径，核实林肯/莲花与决斗的交互，并补 2 条推理与 2 件防御装说明。",
+      "note": "9 项：①越界描述删除旧 7.33 魔晶 30% 技能吸血/2% 永久技能增强，标明 7.42 魔晶已改为幽魂子弹；②Muerta patch_overrides 旧 pending 摘要改为 7.42 口径；③清理剃刀旧 pending 摘要；④新增 spell-block-vs-reflection；⑤新增 duel-is-a-forced-effective-hp-race；⑥林肯 coach_note 补 14 秒格挡与决斗交互；⑦莲花 coach_note 补 5 秒/15 秒 CD/900 距离/175 蓝与反向决斗；⑧combo-glimpse-storm-global-duel 的 counters 写清林肯格挡、莲花反弹；⑨note 补决斗施法距离 200/蓝 80/100/120。审计新增 9 组断言，质量审查 0 error / 0 warning / 1 info。"
     }
   ],
   "completed": [],
@@ -4376,8 +4386,15 @@
       "result": "回填 3 条技能精确公式/8 个字段，分类 7 条非玩家可见占位，新增 0 条对位、删除 0 条，未改文件名/结构；质量审查 0 error / 0 warning / 1 info。",
       "corrections": "①Razor Unstable Current 改为 CurrentMS × (1% + 1% × (Hero Level - 1))，1级1%、30级30%；②Death Prophet Witchcraft 改为 0.5%/级、30级15%，并记录 7.42 移除旧额外移速与冷却缩减；③Viper Predator 改为 0.24% + 0.06%/级、1级0.30%、30级2.04%；④剩余 7 条空描述按官方 datafeed 与 behavior=Hidden 分类为 meta.non_player_facing；⑤审计器新增 8 条字段断言、3 条公式描述断言、7 条分类断言与玩家可见空描述零断言。",
       "next": "queue 全 done；第212轮继续 quality-audit：复核 Muerta 越界魔晶吸血/永久技能增强、combo-glimpse-storm-global-duel 的林肯/莲花交互，并做一次全库旧值扫描与静态站自检。"
+    },
+    {
+      "time": "2026-12-06 01:25",
+      "task": "Muerta 魔晶口径更正与决斗交互复核（第212轮）",
+      "result": "更正 1 条技能旧魔晶口径/2 个旧 pending 摘要，新增 2 条推理、2 条装备说明、2 处战术交互，未改文件名/结构；质量审查 0 error / 0 warning / 1 info。",
+      "corrections": "①Muerta 越界：7.42 魔晶不再升级越界，魔晶提供幽魂子弹；旧 30% 技能吸血/2% 永久技能增强为 7.33 遗留，不得套用；②林肯 14 秒格挡单体指向，决斗在施放时被整体格挡；③莲花 5 秒/15 秒 CD/900 距离/175 蓝，不取消原决斗，反弹形成双向决斗，胜者结算 2 层攻击力；④新增 spell-block-vs-reflection 与 duel-is-a-forced-effective-hp-race；⑤审计器加入第212轮 9 组断言。",
+      "next": "queue 全 done；第213轮继续 quality-audit：扫描 7.42 新道具与英雄基础字段旧值，复核剩余版本差异，并重建静态站。"
     }
   ],
-  "next": "queue 全 done；第212轮继续 quality-audit：复核 Muerta 越界魔晶吸血/永久技能增强、combo-glimpse-storm-global-duel 的林肯/莲花交互，并做一次全库旧值扫描与静态站自检。",
-  "updated_at": "2026-12-06 00:21"
+  "next": "queue 全 done；第213轮继续 quality-audit：扫描 7.42 新道具与英雄基础字段旧值，复核剩余版本差异，并重建静态站。",
+  "updated_at": "2026-12-06 01:25"
 }

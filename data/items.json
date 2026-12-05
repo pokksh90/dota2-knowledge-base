@@ -3,7 +3,7 @@
     "title": "装备与出装",
     "description": "装备分类、用途、分位置核心出装思路。coach_note 供 LLM 消费：什么情况出、克制什么、给谁出。cost 为 dotaconstants 总价，已与 7.42 新道具价格交叉核对。",
     "source_note": "用途/克制为稳定常识(source=stable)；cost 取自 dotaconstants build/items.json 的 cost 字段(总价)，并用 7.42 新道具(bloodslinger 925 / caduceus 5400 / ristuls_devotion 3800 / sabatons 5950 / skypiercer 6000 / starforge 6000)对齐验证，确认该数据集已更新到 7.42。",
-    "last_updated": "2026-12-05 16:40",
+    "last_updated": "2026-12-06 01:21",
     "corrections": [
       "删除误录的「永恒战靴 Eon Boots」：7.42 道具全表(dotaconstants items.json 已含 7.42 全部新道具)无此条目，替换为实际存在的「永世之蔽 Eternal Shroud」。",
       {
@@ -61,7 +61,13 @@
         "action": "10 条 counter_targets reason 扩写为 512~572 字；items 仍 72；purpose/coach_note 同步修正；meta.last_updated 更新。"
       },
       "第202轮：散失之刃→美杜莎的 counter_targets 理由按 7.42a 回填石化凝视时长 4.5~5.5 秒（原 5~6 秒）；其余内容不变。",
-      "第203轮：斯嘉蒂之眼 purpose 的 +35 全属性改为 7.42a 的 +32；未新增/删除装备。"
+      "第203轮：斯嘉蒂之眼 purpose 的 +35 全属性改为 7.42a 的 +32；未新增/删除装备。",
+      {
+        "time": "2026-12-06 01:21",
+        "item": "linkens-sphere / lotus-orb",
+        "finding": "复核 7.42a：林肯 14 秒格挡单体指向；莲花 5 秒/15 秒 CD/900 距离/175 蓝，且不取消原技能。决斗施放时被林肯整体格挡；莲花则保留原决斗并把决斗反弹给军团，胜者结算 2 层攻击力。",
+        "action": "补精确触发/冷却/决斗交互，修正把莲花当免控的旧口径；items 仍 72"
+      }
     ],
     "counter_targets_note": "items[].counter_targets 为装备→英雄克制（hero_id/relation/reason/basis/source），basis 沿用 matchups 的 8 类；只写公开机制与逻辑，不含胜率统计。"
   },
@@ -487,7 +493,7 @@
       "name_en": "Linken's Sphere",
       "category": "defensive",
       "purpose": "抵挡一次指向性技能",
-      "coach_note": "克制指向性先手技能，抵挡关键单点控制。核心面对末日、屠夫钩等指向技能时出。",
+      "coach_note": "4800 金，+17 全属性、+6.5 生命恢复、+4.25 魔法恢复；法术格挡每 14 秒挡一次单体指向，转移给友军持续 14 秒、施法距离 700。决斗是单体指向，会在施放时被格挡，整段决斗不会开始；军团自己没有可先手破盾的敌方单体技能，通常要队友用羊刀、紫怨、阿托斯或廉价单体技能先破。对末日、妖术、钩子同样按施法时取消结算，但挡不住点地/范围技能。",
       "core_for": [
         1,
         2
@@ -655,7 +661,7 @@
       "name_en": "Lotus Orb",
       "category": "defensive",
       "purpose": "反弹指向技能+解控",
-      "coach_note": "反弹指向性技能+解控，保核心/克制单点控制(末日、莱恩变羊)。辅助/前排保人用。",
+      "coach_note": "3850 金，+10 护甲、+6.5 生命恢复、+4 魔法恢复、+250 魔法；回声护罩 5 秒、CD 15、蓝 175、施法距离 900，施放时基础驱散。它不取消原技能：目标仍吃决斗、末日、妖术，只把同一单体技能反弹给施法者。对军团决斗会形成反向决斗，胜者结算 2 层决斗攻击力；因此莲花适合给能在互殴中赢的核心，不能当免控。",
       "core_for": [
         3,
         4,

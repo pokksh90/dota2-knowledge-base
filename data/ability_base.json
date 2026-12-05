@@ -6,7 +6,7 @@
       "checked_at": "2026-11-25",
       "method": "790 条技能与 dotaconstants build/abilities.json 比对 desc/behavior/dmg_type/bkbpierce 文本，以及 attrib 中同名 key 的数值",
       "result": "desc 真实文本差异 0（139 条仅换行/标签格式差异）；behavior/dmg_type/bkbpierce 全部一致；attrib 交集键数值 0 差异",
-      "note": "本库 attrib 为精简子集（只存与等级/数值相关的键），dotaconstants 每技能还含更多调试键，属预期差异而非缺失；未做补全，避免与 talent 层重复 2026-11-25 的 dotaconstants 比对为基线快照；此后按 7.42/7.42a 手动回填的描述与数值以 meta.patch_overrides 为准。"
+      "note": "本库 attrib 为精简子集（只存与等级/数值相关的键），dotaconstants 每技能还含更多调试键，属预期差异而非缺失；未做补全，避免与 talent 层重复 2026-11-25 的 dotaconstants 比对为基线快照；此后按 7.42/7.42a 手动回填的描述与数值以 meta.patch_overrides 为准。 第212轮按 7.42 官方 Muerta datafeed 更正越界：魔晶升级已改为幽魂子弹，旧 30% 技能吸血/2% 永久技能增强属 7.33 遗留，不得套用到 7.42；同时清理剃刀旧 pending 摘要。"
     },
     "patch_overrides": {
       "checked_at": "2026-12-06",
@@ -62,11 +62,11 @@
         "muerta_the_calling.desc/attrib = 4 revenants, 45/90/135/180, 5/6/7/8s, -20% slow, silence 1.5/2/2.5/3",
         "muerta_gunslinger.desc/attrib = 20/30/40/50%, secondary range +175",
         "muerta_spectral_slug.desc/attrib = 125, ethereal 2.25s, knockback 250/0.2, -30% slow, +20% magic vuln, 2 charges/12s, range 575",
-        "muerta_pierce_the_veil.desc/attrib = 8s, transform 0.35, base damage 70/85/100%, shard values pending",
+        "muerta_pierce_the_veil.desc/attrib = 8s, transform 0.35, base damage 70/85/100%; 7.42 Shard no longer upgrades this ability (Shard grants Spectral Slug); old 30% spell lifesteal / 2% permanent spell amp are legacy 7.33 values",
         "muerta_supernatural.desc/attrib = 925 range, 1%/stack, max 5 stacks/5%",
         "magnataur_reverse_polarity.desc = 430 pull, 100/200/300 damage, 2.5/3/3.5s stun",
         "tinker_deploy_turrets.desc/attrib = 3 turrets, impact 40/80/120/160, missile 20/40/60/80, hp 40/80/120/160, 4.5s, 1.5s interval, 50% splash, scepter 0.3s/+20% range/speed",
-        "razor_unstable_current.desc = innate movement speed; numeric value pending (datafeed 0% placeholder)",
+        "razor_unstable_current.desc/attrib = innate movement speed, CurrentMS × (1% + 1% × (Hero Level - 1)), 1% at level 1 / 30% at level 30",
         "dawnbreaker_luminosity.desc/attrib = 3 attacks, 125/150/175/200% crit, 650 radius, 35/40/45/50% heal, 50% allied coefficient, scepter 2 attacks",
         "ogre_magi_dumb_luck.desc = max Intelligence 0; 6 mana and 0.02 mana regen per Strength",
         "chen_zealot.desc/attrib = 1 Anointed Zealot, 400 controlled health minimum, 5% move speed/base damage, 60s cooldown",
@@ -31976,7 +31976,7 @@
     "muerta_pierce_the_veil": {
       "key": "muerta_pierce_the_veil",
       "name_en": "Pierce the Veil",
-      "desc": "Muerta transforms over 0.35 seconds, becoming ethereal for 8 seconds, gaining 70/85/100% bonus base damage and phased movement. Passively allows her to attack ethereal targets and to attack while ethereal; while either she or her target is ethereal, all of her attack damage is dealt as magical damage and her physical lifesteal is treated as spell lifesteal. Basic dispel. She dodges projectiles on transformation and cannot attack buildings while transformed. Aghanim's Shard: grants spell lifesteal during the effect and permanent spell amplification for kills or nearby deaths; exact percentages are pending official verification.",
+      "desc": "Muerta transforms over 0.35 seconds, becoming ethereal for 8 seconds, gaining 70/85/100% bonus base damage and phased movement. Passively allows her to attack ethereal targets and to attack while ethereal; while either she or her target is ethereal, all of her attack damage is dealt as magical damage and her physical lifesteal is treated as spell lifesteal. Basic dispel. She dodges projectiles on transformation and cannot attack buildings while transformed. Aghanim's Shard now grants Spectral Slug instead; Pierce the Veil has no Shard upgrade in 7.42. The old 30% spell lifesteal and 2% permanent spell amplification are legacy 7.33 Shard values and must not be applied to 7.42.",
       "behavior": "No Target",
       "dmg_type": "Magical",
       "bkbpierce": null,

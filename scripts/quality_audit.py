@@ -846,6 +846,42 @@ def main():
         if _player_empty:
             err(f"ability_base.json: 玩家可见技能仍有空描述 {_player_empty[:5]}")
 
+        # ---- 第212轮：Muerta 魔晶口径更正 + 决斗/林肯/莲花交互 ----
+        _muerta_veil = ability_base.get("abilities", {}).get("muerta_pierce_the_veil", {})
+        _veil_desc = _muerta_veil.get("desc") or ""
+        if "legacy 7.33 Shard values" not in _veil_desc or "no Shard upgrade in 7.42" not in _veil_desc:
+            err("ability_base.json: muerta_pierce_the_veil.desc 未标明 7.42 魔晶不再升级越界、旧 7.33 数值作废")
+        if "Aghanim's Shard: grants spell lifesteal" in _veil_desc or "exact percentages are pending" in _veil_desc:
+            err("ability_base.json: muerta_pierce_the_veil.desc 仍在沿用旧魔晶吸血/永久增强口径")
+        _r212_fields = ability_base.get("meta", {}).get("patch_overrides", {}).get("fields", [])
+        _r212_stale = [s for s in _r212_fields if ("muerta_pierce_the_veil" in s or "razor_unstable_current" in s) and "pending" in s.lower()]
+        if _r212_stale:
+            err(f"ability_base.json: patch_overrides 仍有技能 pending 字段 {_r212_stale}")
+        _r212_infs = {"spell-block-vs-reflection", "duel-is-a-forced-effective-hp-race"}
+        if inference:
+            _r212_inf_ids = {x.get("id") for x in inference.get("inferences", [])}
+            _r212_missing = _r212_infs - _r212_inf_ids
+            if _r212_missing:
+                err(f"inference.json: 缺少第212轮推理 {sorted(_r212_missing)}")
+        _r212_combo = None
+        if tactics:
+            _r212_combo = next((c for c in tactics.get("draft", {}).get("combos", []) if c.get("id") == "combo-glimpse-storm-global-duel"), None)
+        if not _r212_combo:
+            err("tactics.json: 缺少 combo-glimpse-storm-global-duel")
+        else:
+            _r212_c0 = _r212_combo.get("counters", [""])[0]
+            if "林肯会在施放时" not in _r212_c0 or "莲花不取消原决斗" not in _r212_c0 or "2 层决斗攻击力" not in _r212_c0:
+                err("tactics.json: combo-glimpse-storm-global-duel 未写清林肯格挡/莲花反弹决斗")
+            if "施法距离 200" not in (_r212_combo.get("note") or ""):
+                err("tactics.json: combo-glimpse-storm-global-duel.note 未写决斗施法距离 200")
+        if items:
+            _r212_items = {x.get("id"): x for x in items.get("items", [])}
+            if "14 秒" not in (_r212_items.get("linkens-sphere", {}).get("coach_note") or ""):
+                err("items.json: linkens-sphere.coach_note 未写 14 秒格挡")
+            _lotus_note = _r212_items.get("lotus-orb", {}).get("coach_note") or ""
+            if "5 秒" not in _lotus_note or "反向决斗" not in _lotus_note:
+                err("items.json: lotus-orb.coach_note 未写 5 秒护罩/反向决斗")
+
     # ---- 7.42a 基础属性 / 天赋 / 道具回归检查 ----
     if hero_base:
         hb = hero_base.get("heroes", {})
