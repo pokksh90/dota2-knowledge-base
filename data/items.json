@@ -2,8 +2,8 @@
   "meta": {
     "title": "装备与出装",
     "description": "装备分类、用途、分位置核心出装思路。coach_note 供 LLM 消费：什么情况出、克制什么、给谁出。cost 为 dotaconstants 总价，已与 7.42 新道具价格交叉核对。",
-    "source_note": "用途/克制为稳定常识(source=stable)；cost 取自 dotaconstants build/items.json 的 cost 字段(总价)，并用 7.42 新道具(bloodslinger 925 / caduceus 5400 / ristuls_devotion 3800 / sabatons 5950 / skypiercer 6000 / starforge 6000)对齐验证，确认该数据集已更新到 7.42。 第215轮以 item_base 的 7.42 基线核对 10 件装备的 cost/attrib；7.42a 仅对血腥投带/斯嘉蒂等少量道具做覆盖，其余按 7.42 基线。 第216轮按 item_base 的 7.42 基线复核 10 件基础装备（黯灭/代达罗斯/微光/原力/虚灵/狂战/飓风长戟/希瓦/魔棒/玲珑心）的 cost/attrib，并对齐 7.42 的幻象/物品效能、推力不可驱散、虚灵 +25 全属性/CD20、长戟推力、希瓦 +60 范围/840/30%、玲珑心 20% CDR 改动。",
-    "last_updated": "2026-12-06 05:20",
+    "source_note": "用途/克制为稳定常识(source=stable)；cost 取自 dotaconstants build/items.json 的 cost 字段(总价)，并用 7.42 新道具(bloodslinger 925 / caduceus 5400 / ristuls_devotion 3800 / sabatons 5950 / skypiercer 6000 / starforge 6000)对齐验证，确认该数据集已更新到 7.42。 第215轮以 item_base 的 7.42 基线核对 10 件装备的 cost/attrib；7.42a 仅对血腥投带/斯嘉蒂等少量道具做覆盖，其余按 7.42 基线。 第216轮按 item_base 的 7.42 基线复核 10 件基础装备（黯灭/代达罗斯/微光/原力/虚灵/狂战/飓风长戟/希瓦/魔棒/玲珑心）的 cost/attrib，并对齐 7.42 的幻象/物品效能、推力不可驱散、虚灵 +25 全属性/CD20、长戟推力、希瓦 +60 范围/840/30%、玲珑心 20% CDR 改动。 第217轮按 7.42a 当前口径复核 8 件常用装备（恐鳌之心/辉耀/强袭/撒旦/神杖/动力鞋/尤尔/羊刀）；恐鳌之心 5300 已确认是 7.41f 配方 700→800 后的当前价，早先 5100 属 7.40 旧条目。",
+    "last_updated": "2026-12-06 06:20",
     "corrections": [
       "删除误录的「永恒战靴 Eon Boots」：7.42 道具全表(dotaconstants items.json 已含 7.42 全部新道具)无此条目，替换为实际存在的「永世之蔽 Eternal Shroud」。",
       {
@@ -117,6 +117,21 @@
         ],
         "finding": "第216轮质量审计：10 件基础装备的 purpose/coach_note 仍只有 2~11 字摘要，缺 cost/attrib、触发边界与适用场景；其中黯灭未写 7.42 幻象/Item Potency、原力与飓风长戟未写推力不可驱散、虚灵未写 +25 全属性/CD20、希瓦未写 +60 范围/840/30%、玲珑心未写 20% CDR。",
         "action": "按 item_base 逐项补齐 10 件装备的 cost/attrib 与作用边界，保持 items 73 条不增删；未改动已有正确的 counter_targets 与 builds。"
+      },
+      {
+        "time": "2026-12-06 06:20",
+        "items": [
+          "heart-of-tarrasque",
+          "radiance",
+          "assault-cuirass",
+          "satanic",
+          "aghanims-scepter",
+          "power-treads",
+          "euls-scepter",
+          "scythe-of-vyse"
+        ],
+        "finding": "第217轮质量审计：8 件常用装备仍为短摘要，恐鳌之心还保留「脱战回血」旧机制；恐鳌之心 5300 与 Liquipedia 主条目的 5100 冲突，经 7.42a 当前资料核对，7.41f 已把配方 700 上调到 800，总价 5300 是当前价；撒旦 25% 被动/CD40 也是 7.41f 后的当前口径，不按旧页面的 30%/30 修改。",
+        "action": "按 item_base 与 7.42a 当前资料补齐 8 件装备的 cost/attrib/作用边界，恐鳌之心改为常驻最大生命回复+残血额外回复，items 仍 73 条。"
       }
     ],
     "counter_targets_note": "items[].counter_targets 为装备→英雄克制（hero_id/relation/reason/basis/source），basis 沿用 matchups 的 8 类；只写公开机制与逻辑，不含胜率统计。"
@@ -159,8 +174,8 @@
       "name_zh": "阿哈利姆神杖",
       "name_en": "Aghanim's Scepter",
       "category": "utility",
-      "purpose": "强化大招/新增技能",
-      "coach_note": "提升英雄关键技能强度，很多英雄靠神杖质变。是否出取决于该英雄神杖收益，需按英雄判断。",
+      "purpose": "4200 金；+10 全属性/+175 生命/+175 魔法；强化大招或新增技能",
+      "coach_note": "4200 金，+10 全属性、+175 生命、+175 魔法；被动升级该英雄的大招及部分小技能，具体收益按英雄查，不是通用数值装。直接买神杖保留属性；合成 5800 的「Aghanim's Blessing」会吃掉神杖，只留永久技能升级、失去属性，因此是否吞要看格子和属性价值。只加数值、不改机制的神杖优先级通常低于 BKB/跳刀/保命装；辅助一般把它当奢侈件。",
       "core_for": [
         1,
         2,
@@ -170,7 +185,7 @@
       ],
       "source": "stable",
       "cost": 4200,
-      "cost_source": "dotaconstants build/items.json (total cost, 与 7.42 新道具价格一致)"
+      "cost_source": "dotaconstants build/items.json + 7.42a 当前核对（与 item_base cost 交叉一致）"
     },
     {
       "id": "monkey-king-bar",
@@ -222,14 +237,14 @@
       "name_zh": "撒旦之邪力",
       "name_en": "Satanic",
       "category": "offensive",
-      "purpose": "高额吸血(主动)",
-      "coach_note": "后期站桩核心续航装，主动高吸血保证团战持续作战。斯温、露娜、小狗等站桩核心后期常用。",
+      "purpose": "5050 金；+25 力量/+25 攻击、25% 吸血；主动 175%/6 秒",
+      "coach_note": "5050 金，+25 力量、+25 攻击、25% 被动吸血；主动「Unholy Rage」先基础驱散自身，再把吸血提到 175% 持续 6 秒，CD40、无蓝耗，施放会打断持续施法。吸血只按物理普攻伤害结算，打高护甲/减伤目标或 Miss 时不回血；对兵只有 60% 吸血系数。适合斯温、露娜、小狗等站桩核心在残血时开，配合 BKB 避免被控；不要满血先交，也不要把它当技能吸血。",
       "core_for": [
         1
       ],
       "source": "stable",
       "cost": 5050,
-      "cost_source": "dotaconstants build/items.json (total cost, 与 7.42 新道具价格一致)"
+      "cost_source": "dotaconstants build/items.json + 7.42a 当前核对（与 item_base cost 交叉一致）"
     },
     {
       "id": "butterfly",
@@ -352,14 +367,14 @@
       "name_zh": "恐鳌之心",
       "name_en": "Heart of Tarrasque",
       "category": "defensive",
-      "purpose": "高额血量+回复",
-      "coach_note": "肉盾续航装，高血量+脱战回血。斧王、人马、钢背兽等肉盾后期扛伤装。",
+      "purpose": "5300 金；+40 力量、+1% 最大生命/秒回复、残血额外 +1.5%/秒（7.40 起无脱战限制）",
+      "coach_note": "5300 金（7.41f 配方由 700 上调到 800）；+40 力量，常驻每秒回复 1% 最大生命，并靠「Behemoth's Blood」按已损失生命追加 1.5%/秒。7.40 起不再有脱战限制，残血时总回复反而更高；多件只叠 +1% 最大生命回复，不叠残血回复。适合斧王、人马、钢背兽等需要持续扛线的肉盾，以及高力量核心；它不是抗爆发装，面对高爆发/减疗要先补护甲、魔抗或 BKB。",
       "core_for": [
         3
       ],
       "source": "stable",
       "cost": 5300,
-      "cost_source": "dotaconstants build/items.json (total cost, 与 7.42 新道具价格一致)"
+      "cost_source": "dotaconstants build/items.json + 7.42a 当前核对（与 item_base cost 交叉一致）"
     },
     {
       "id": "shivas-guard",
@@ -503,8 +518,8 @@
       "name_zh": "邪恶镰刀",
       "name_en": "Scythe of Vyse",
       "category": "utility",
-      "purpose": "变羊硬控（官方 attrib：变羊 2.8 秒，目标移速被压到 140；+30 智力 / +8.5 回蓝）",
-      "coach_note": "最强单体控制装：2.8 秒变羊让目标无法行动，且移速被压到 140 意味着队友能稳定跟上。要注意「2.8 秒」短于多数控制链的期望值，所以它更适合**打断关键技能的起手**（跳大、引导、救人），而不是当长控用；对免控/减益免疫目标无效，先确认对方 BKB 窗口。",
+      "purpose": "5200 金；+30 智力/+8.5 回蓝；变羊 2.8 秒、CD20/蓝250",
+      "coach_note": "5200 金，+30 智力、+8.5 魔法恢复；主动「Hex」施法距离 800、CD20、蓝250，把敌方变成无害小动物 2.8 秒：沉默、锁物品、缴械，基础移速设为 140，并瞬间秒杀幻象。它既能先手也能打断跳大/引导，但 2.8 秒不算长控，队友要立刻接技能；BKB/减益免疫期间打不上，先逼盾或等盾结束。",
       "core_for": [
         2,
         4,
@@ -512,7 +527,7 @@
       ],
       "source": "stable",
       "cost": 5200,
-      "cost_source": "dotaconstants build/items.json (total cost, 与 7.42 新道具价格一致)"
+      "cost_source": "dotaconstants build/items.json + 7.42a 当前核对（与 item_base cost 交叉一致）"
     },
     {
       "id": "orchid-malevolence",
@@ -612,29 +627,29 @@
       "name_zh": "辉耀",
       "name_en": "Radiance",
       "category": "offensive",
-      "purpose": "灼烧AOE+闪避",
-      "coach_note": "灼烧光环持续伤害+闪避，后期刷钱与团战AOE装。适合站桩/肉核carry(幻影长矛手、幽鬼、恐怖利刃)。",
+      "purpose": "4700 金；+55 攻击、25% 闪避；灼烧 60/秒（幻象 35），650 半径",
+      "coach_note": "4700 金，+55 攻击、+25% 闪避；开启后 650 半径每秒 60 魔法灼烧，幻象只按 35/秒结算，Roshan 不受灼烧。多个辉耀光环不叠加，只取第一个生效实例；幻象会复制当前开关状态。25% 闪避对物理普攻的有效生命提升约 33%，但会被金箍棒 80% 穿透、无视闪避技能与魔法爆发稀释。适合幽鬼、幻影长矛手、恐怖利刃等能站桩刷钱/带线的核心；劣势局不要硬憋圣者遗物，先判断自己能不能安全刷出。",
       "core_for": [
         1
       ],
       "source": "stable",
       "cost": 4700,
-      "cost_source": "dotaconstants build/items.json (total cost, 与 7.42 新道具价格一致)"
+      "cost_source": "dotaconstants build/items.json + 7.42a 当前核对（与 item_base cost 交叉一致）"
     },
     {
       "id": "assault-cuirass",
       "name_zh": "强袭",
       "name_en": "Assault Cuirass",
       "category": "defensive",
-      "purpose": "攻速光环+减甲光环",
-      "coach_note": "攻速+减甲光环，团队物理增益+自身护甲。适合前排/物理核心(斯温、虚空、狼人)，减甲光环放大全队物理输出。",
+      "purpose": "5125 金；自身 +10 甲/+30 攻速；1200 光环友军 +5 甲/+30 攻速、敌军 -5 甲",
+      "coach_note": "5125 金，自身 +10 护甲、+30 攻速；1200 半径光环给友军和建筑 +5 护甲、+30 攻速，并削敌军和建筑 5 护甲。自身受光环加成后合计 +15 甲、+60 攻速。7.42 起不再与 Buckler 光环叠加；同名强袭光环也不叠。它把全队物理输出和推塔速度一起放大，适合斯温、虚空、狼人这类前排/物理核心；对面法系爆发高时，强袭的护甲不替代 BKB/笛子。",
       "core_for": [
         1,
         3
       ],
       "source": "stable",
       "cost": 5125,
-      "cost_source": "dotaconstants build/items.json (total cost, 与 7.42 新道具价格一致)"
+      "cost_source": "dotaconstants build/items.json + 7.42a 当前核对（与 item_base cost 交叉一致）"
     },
     {
       "id": "bloodthorn",
@@ -742,8 +757,8 @@
       "name_zh": "动力鞋",
       "name_en": "Power Treads",
       "category": "mobility",
-      "purpose": "攻速+属性切换",
-      "coach_note": "攻速与属性切换，物理核心/近战基础鞋。1-3号位前期几乎通用，属性切换影响补刀与生存。",
+      "purpose": "1400 金；+55 近战/+45 远程移速、+25 攻速、+10 可切换属性",
+      "coach_note": "1400 金，+25 攻速，近战 +55/远程 +45 移速，并给 +10 力量/敏捷/智力中任选一项，可自由切换；切属性会打断持续施法，也不改变当前生命/法力百分比。切力量撑最大生命，切敏捷补护甲/攻速，切智力撑蓝量，适合需要频繁放技能或补刀的 1~3 号位；不要和其它鞋类移速叠加，取更高值。",
       "core_for": [
         1,
         2,
@@ -751,15 +766,15 @@
       ],
       "source": "stable",
       "cost": 1400,
-      "cost_source": "dotaconstants build/items.json (total cost, 与 7.42 新道具价格一致)"
+      "cost_source": "dotaconstants build/items.json + 7.42a 当前核对（与 item_base cost 交叉一致）"
     },
     {
       "id": "euls-scepter",
       "name_zh": "尤尔权杖",
       "name_en": "Eul's Scepter",
       "category": "utility",
-      "purpose": "吹风解控+位移",
-      "coach_note": "吹风解控+位移，辅助/法核解负面、躲技能、先手(吹起接控制)。克制持续伤害与追身英雄。",
+      "purpose": "2600 金；+10 智力/+2.5 回蓝/+20 移速；吹风 2.5 秒、CD23",
+      "coach_note": "2600 金，+10 智力、+2.5 魔法恢复、+20 移速；主动「Cyclone」施法距离 550、CD23、蓝175，先基础驱散再把目标吹起 2.5 秒，期间无敌且不能行动，敌方落地再吃 50 魔法伤害。只能吹敌人、自己或自己的幻象，不能吹队友；救队友要靠微光/推推/莲花。自吹可解沉默/减速等基础负面并躲弹道，吹敌人是为队友定位，但 2.5 秒无敌会吞掉队友爆发，别吹起后立刻交大招。",
       "core_for": [
         2,
         4,
@@ -767,7 +782,7 @@
       ],
       "source": "stable",
       "cost": 2600,
-      "cost_source": "dotaconstants build/items.json（条目 cyclone，dname \"Eul's Scepter of Divinity\" 总价）"
+      "cost_source": "dotaconstants build/items.json + 7.42a 当前核对（与 item_base cost 交叉一致）"
     },
     {
       "id": "aeon-disk",

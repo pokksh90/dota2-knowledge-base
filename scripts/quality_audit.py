@@ -1092,6 +1092,60 @@ def main():
                 if bad in text:
                     err(f"items.json: {iid} 仍含旧/错口径「{bad}」")
 
+    # ---- 第217轮：8 件常用装备 cost/attrib 与 7.42a 当前口径 ----
+    if items:
+        _r217_items = {x.get("id"): x for x in items.get("items", [])}
+        _r217_notes = {
+            "heart-of-tarrasque": ["5300", "+40 力量", "1% 最大生命", "1.5%", "无脱战限制"],
+            "radiance": ["4700", "+55", "25% 闪避", "60", "35", "650"],
+            "assault-cuirass": ["5125", "+10", "+30", "1200", "+5", "-5", "Buckler"],
+            "satanic": ["5050", "+25 力量", "+25 攻击", "25%", "175%", "6 秒", "CD40"],
+            "aghanims-scepter": ["4200", "+10 全属性", "+175 生命", "+175 魔法", "5800"],
+            "power-treads": ["1400", "+25 攻速", "+55", "+45", "+10", "打断持续施法"],
+            "euls-scepter": ["2600", "+10 智力", "+2.5", "+20", "2.5 秒", "CD23", "不能吹队友"],
+            "scythe-of-vyse": ["5200", "+30 智力", "+8.5", "2.8 秒", "CD20", "140", "幻象"],
+        }
+        for iid, needles in _r217_notes.items():
+            obj = _r217_items.get(iid)
+            if not obj:
+                err(f"items.json: 缺少第217轮核对装备 {iid}")
+                continue
+            text = (obj.get("purpose") or "") + " " + (obj.get("coach_note") or "")
+            miss = [n for n in needles if n not in text]
+            if miss:
+                err(f"items.json: {iid} 缺少第217轮精确口径 {miss}")
+            if len((obj.get("purpose") or "")) < 30:
+                err(f"items.json: {iid}.purpose 仍为短摘要")
+        _r217_base = item_base.get("items", {}) if item_base else {}
+        _r217_costs = {
+            "heart-of-tarrasque": ("heart", 5300),
+            "radiance": ("radiance", 4700),
+            "assault-cuirass": ("assault", 5125),
+            "satanic": ("satanic", 5050),
+            "aghanims-scepter": ("ultimate_scepter", 4200),
+            "power-treads": ("power_treads", 1400),
+            "euls-scepter": ("cyclone", 2600),
+            "scythe-of-vyse": ("sheepstick", 5200),
+        }
+        for app_id, (base_id, want) in _r217_costs.items():
+            if _r217_items.get(app_id, {}).get("cost") != want:
+                err(f"items.json: {app_id}.cost 应为 {want}")
+            got = (_r217_base.get(base_id) or {}).get("cost")
+            if got != want:
+                err(f"item_base.json: {base_id}.cost={got!r}，应为 {want}")
+        _r217_forbidden = {
+            "heart-of-tarrasque": ["脱战回血", "脱战后回血"],
+            "radiance": ["15% 闪避", "致盲"],
+            "satanic": ["30% 被动", "CD30"],
+            "euls-scepter": ["可以吹队友", "可对友军"],
+            "scythe-of-vyse": ["3.5 秒"],
+        }
+        for iid, bads in _r217_forbidden.items():
+            text = (_r217_items.get(iid, {}).get("purpose") or "") + " " + (_r217_items.get(iid, {}).get("coach_note") or "")
+            for bad in bads:
+                if bad in text:
+                    err(f"items.json: {iid} 仍含旧/错口径「{bad}」")
+
     # ---- 7.42a 基础属性 / 天赋 / 道具回归检查 ----
     if hero_base:
         hb = hero_base.get("heroes", {})
