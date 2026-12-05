@@ -4444,10 +4444,10 @@
             },
             {
               "name": "special_bonus_unique_dazzle_shadow_wave_cast_range",
-              "text": "+125 Shadow Wave Cast Range",
+              "text": "+100 Shadow Wave Cast Range",
               "text_raw": "+{s:bonus_AbilityCastRange} Shadow Wave Cast Range",
               "value_pending": false,
-              "special_bonus_value": "+125"
+              "special_bonus_value": "+100"
             }
           ]
         },

@@ -44,9 +44,18 @@
         "grimstroke_dark_portrait.attrib.images_movespeed_bonus=25%",
         "snapfire_lil_shredder.mana_cost=60/65/70/75",
         "abaddon_withering_mist.attrib.max_heal_reduction_pct=35% + 1% * 等级",
-        "meepo_divided_we_stand.desc=经验惩罚窗口 5s→10s"
+        "meepo_divided_we_stand.desc=经验惩罚窗口 5s→10s",
+        "primal_beast_colossal: desc + slow_resistance_per_100_max_health=0.75%",
+        "shredder_reactive_armor.desc = missed attacks still grant Reactive Armor stacks",
+        "naga_siren_eelskin: radius=1200, evasion=4% + 0.1% * 等级",
+        "grimstroke_soul_chain.attrib.cast_range=800",
+        "sven_wrath_of_god.bonus_damage_per_str=0.15 + 0.01 * 等级",
+        "visage_silent_as_the_grave.cooldown=45.5 - 0.5 * 等级",
+        "chaos_knight_armageddon.desc = Phantasm refresh, once per cast",
+        "lone_druid_spirit_bear.desc = Aghanim transfer 6s cooldown",
+        "dazzle_nothl_projection: shard cast 650/extra 200, leash 2050/extra 450"
       ],
-      "note": "第202轮回填号角/石化/无光盾/神之力量；第203轮回填兽王雷兽、哈斯卡、育母、虚空、PA、力丸、巨魔、主宰、狼人、莉娜；第204轮继续回填酒仙、暗影恶魔、暗影萨满、朗戈、直升机、瘟疫法师、力丸经验、凯、幻影长矛手、电炎绝手；第205轮回填冥魂大帝白骨护卫蓝耗、天涯墨客绝笔伤害/暗绘移速、电炎绝手霹雳铁手蓝耗、亚巴顿凋零迷雾公式，并修正米波分则能成经验惩罚描述（5s→10s），其余技能仍为 dotaconstants/7.42 基线。"
+      "note": "第202轮回填号角/石化/无光盾/神之力量；第203轮回填兽王雷兽、哈斯卡、育母、虚空、PA、力丸、巨魔、主宰、狼人、莉娜；第204轮继续回填酒仙、暗影恶魔、暗影萨满、朗戈、直升机、瘟疫法师、力丸经验、凯、幻影长矛手、电炎绝手；第205轮回填冥魂大帝白骨护卫蓝耗、天涯墨客绝笔伤害/暗绘移速、电炎绝手霹雳铁手蓝耗、亚巴顿凋零迷雾公式，并修正米波分则能成经验惩罚描述（5s→10s），其余技能仍为 dotaconstants/7.42 基线。第206轮继续回填原始兽「庞」减速抗性（0.75%/100 生命）、伐木机活性护甲未命中叠层、娜迦海妖鳗鱼皮范围 1200 与闪避公式、天涯墨客缚魂施法距离 800、斯温神之愤怒力量系数公式、维萨吉静如古墓冷却公式、混沌骑士天劫前进刷新规则、独行德鲁伊神杖转移 6 秒冷却、戴泽虚无投影魔晶距离，并同步戴泽 10 级天赋 +100。"
     }
   },
   "abilities": {
@@ -3175,7 +3184,7 @@
         {
           "key": "bonus_damage_per_str",
           "header": "DAMAGE PER STRENGTH:",
-          "value": "0.08"
+          "value": "0.15 + 0.01 * 等级"
         }
       ]
     },
@@ -3307,7 +3316,7 @@
     "naga_siren_eelskin": {
       "key": "naga_siren_eelskin",
       "name_en": "Eelskin",
-      "desc": "Naga Siren has bonus evasion, increased per every other Naga Siren within 900 radius.",
+      "desc": "Naga Siren has bonus evasion, increased per every other Naga Siren within 1200 radius.",
       "behavior": "Passive",
       "dmg_type": [],
       "bkbpierce": null,
@@ -3317,7 +3326,12 @@
         {
           "key": "evasion_per_naga",
           "header": "EVASION PER NAGA:",
-          "value": "4%"
+          "value": "4% + 0.1% * 等级"
+        },
+        {
+          "key": "radius",
+          "header": "RADIUS:",
+          "value": "1200"
         }
       ]
     },
@@ -9398,7 +9412,7 @@
     "shredder_reactive_armor": {
       "key": "shredder_reactive_armor",
       "name_en": "Reactive Armor",
-      "desc": "Each time Timbersaw is attacked, he gains increased health regen and armor. Hero attacks are counted as 4x the amount.",
+      "desc": "Each time Timbersaw is attacked, he gains increased health regen and armor. Hero attacks are counted as 4x the amount. Attacks that miss because of evasion, blind, or uphill disadvantage still grant a stack.",
       "behavior": "Passive",
       "dmg_type": "Magical",
       "bkbpierce": null,
@@ -13717,6 +13731,26 @@
             "40%",
             "50%"
           ]
+        },
+        {
+          "key": "shard_cast_range_bonus",
+          "header": "AGHANIM'S SHARD EXTRA CAST RANGE:",
+          "value": "200"
+        },
+        {
+          "key": "shard_leash_distance_bonus",
+          "header": "AGHANIM'S SHARD EXTRA LEASH DISTANCE:",
+          "value": "450"
+        },
+        {
+          "key": "shard_total_cast_range",
+          "header": "AGHANIM'S SHARD TOTAL CAST RANGE:",
+          "value": "650"
+        },
+        {
+          "key": "shard_total_leash_distance",
+          "header": "AGHANIM'S SHARD TOTAL LEASH DISTANCE:",
+          "value": "2050"
         }
       ]
     },
@@ -16664,6 +16698,11 @@
       ],
       "attrib": [
         {
+          "key": "cast_range",
+          "header": "CAST RANGE:",
+          "value": "800"
+        },
+        {
           "key": "chain_duration",
           "header": "DURATION:",
           "value": [
@@ -17080,7 +17119,7 @@
     "chaos_knight_armageddon": {
       "key": "chaos_knight_armageddon",
       "name_en": "Ahead, Armageddon",
-      "desc": "For each second Chaos Knight keeps moving without stopping or attacking, Armageddon gains bonus movement speed. The bonus drains away while stopping, and lost when attacking. While at least one of Chaos Knight's phantasms is alive, Ahead, Armageddon can be activated to charge over terrain, building up to a max speed before releasing. Chaos Knight and the illusions will attack units they charge over.",
+      "desc": "For each second Chaos Knight keeps moving without stopping or attacking, Armageddon gains bonus movement speed. The bonus drains away while stopping, and lost when attacking. While at least one of Chaos Knight's phantasms is alive, Ahead, Armageddon can be activated to charge over terrain, building up to a max speed before releasing. Chaos Knight and the illusions will attack units they charge over. Casting Phantasm refreshes Ahead, Armageddon, but it can only be used once per Phantasm cast.",
       "behavior": "Point Target",
       "dmg_type": "Physical",
       "bkbpierce": "Yes",
@@ -19399,7 +19438,7 @@
     "lone_druid_spirit_bear": {
       "key": "lone_druid_spirit_bear",
       "name_en": "Summon Spirit Bear",
-      "desc": "Summons a powerful Spirit Bear companion that can equip items. If the bear moves too far away from the Lone Druid, it cannot attack. Lone Druid suffers 20% of his max health as backlash damage if the Spirit Bear dies. Spirit Bear has Demolish, Return, Entangling Claws, Savage Roar, and Spirit Link abilities.",
+      "desc": "Summons a powerful Spirit Bear companion that can equip items. If the bear moves too far away from the Lone Druid, it cannot attack. Lone Druid suffers 20% of his max health as backlash damage if the Spirit Bear dies. Spirit Bear has Demolish, Return, Entangling Claws, Savage Roar, and Spirit Link abilities. Aghanim's Scepter transferred between Lone Druid and the Spirit Bear enters a 6-second cooldown and is inactive during that time.",
       "behavior": "No Target",
       "dmg_type": null,
       "bkbpierce": null,
@@ -21423,7 +21462,7 @@
       "dmg_type": null,
       "bkbpierce": "No",
       "mana_cost": "50",
-      "cooldown": "45.75",
+      "cooldown": "45.5 - 0.5 * 等级",
       "attrib": [
         {
           "key": "flight_duration",
@@ -25242,13 +25281,19 @@
     "primal_beast_colossal": {
       "key": "primal_beast_colossal",
       "name_en": "Colossal",
-      "desc": "",
+      "desc": "Primal Beast gains 0.75% slow resistance per 100 maximum health.",
       "behavior": "Passive",
       "dmg_type": null,
       "bkbpierce": null,
       "mana_cost": false,
       "cooldown": false,
-      "attrib": []
+      "attrib": [
+        {
+          "key": "slow_resistance_per_100_max_health",
+          "header": "SLOW RESISTANCE PER 100 MAX HP:",
+          "value": "0.75%"
+        }
+      ]
     },
     "dawnbreaker_fire_wreath": {
       "key": "dawnbreaker_fire_wreath",

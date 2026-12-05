@@ -392,6 +392,26 @@ def main():
              "电炎绝手霹雳铁手 7.42a 蓝耗应为 60/65/70/75"),
             ("abaddon_withering_mist", "max_heal_reduction_pct", "35% + 1% * 等级",
              "亚巴顿凋零迷雾 7.42a 最大生命回复减少应为 35% + 1% * 等级"),
+            ("primal_beast_colossal", "slow_resistance_per_100_max_health", "0.75%",
+             "原始兽庞 7.42a 每 100 最大生命减速抗性应为 0.75%"),
+            ("naga_siren_eelskin", "evasion_per_naga", "4% + 0.1% * 等级",
+             "娜迦海妖鳗鱼皮 7.42a 闪避应为 4% + 0.1% * 等级"),
+            ("naga_siren_eelskin", "radius", "1200",
+             "娜迦海妖鳗鱼皮 7.42a 范围应为 1200"),
+            ("grimstroke_soul_chain", "cast_range", "800",
+             "天涯墨客缚魂 7.42a 施法距离应为 800"),
+            ("sven_wrath_of_god", "bonus_damage_per_str", "0.15 + 0.01 * 等级",
+             "斯温神之愤怒 7.42a 每点力量系数应为 0.15 + 0.01 * 等级"),
+            ("visage_silent_as_the_grave", "cooldown", "45.5 - 0.5 * 等级",
+             "维萨吉静如古墓 7.42a 冷却应为 45.5 - 0.5 * 等级"),
+            ("dazzle_nothl_projection", "shard_cast_range_bonus", "200",
+             "戴泽虚无投影 7.42a 魔晶额外施法距离应为 200"),
+            ("dazzle_nothl_projection", "shard_leash_distance_bonus", "450",
+             "戴泽虚无投影 7.42a 魔晶额外束缚距离应为 450"),
+            ("dazzle_nothl_projection", "shard_total_cast_range", "650",
+             "戴泽虚无投影 7.42a 总施法距离应为 650"),
+            ("dazzle_nothl_projection", "shard_total_leash_distance", "2050",
+             "戴泽虚无投影 7.42a 总束缚距离应为 2050"),
         ]
         for key, field, want, why in _expected:
             entry = ability_base.get("abilities", {}).get(key)
@@ -407,6 +427,23 @@ def main():
             err("ability_base.json: 缺少 meepo_divided_we_stand")
         elif "last 10s" not in (_meepo.get("desc") or ""):
             err("ability_base.json: meepo_divided_we_stand.desc 未体现 7.42a 经验惩罚窗口 10 秒")
+
+        _desc_checks = [
+            ("shredder_reactive_armor", "still grant a stack",
+             "伐木机活性护甲 7.42a 应说明未命中（闪避/致盲/上坡劣势）也叠层"),
+            ("chaos_knight_armageddon", "once per Phantasm cast",
+             "混沌骑士天劫前进 7.42a 应说明混沌之军刷新且每次仅一次"),
+            ("lone_druid_spirit_bear", "6-second cooldown",
+             "独行德鲁伊熊灵 7.42a 应说明神杖转移 6 秒冷却"),
+            ("primal_beast_colossal", "0.75% slow resistance",
+             "原始兽庞 7.42a 描述应写明 0.75% 减速抗性"),
+        ]
+        for key, needle, why in _desc_checks:
+            entry = ability_base.get("abilities", {}).get(key)
+            if not entry:
+                err(f"ability_base.json: 缺少 7.42a 描述核对条目 {key}")
+            elif needle not in (entry.get("desc") or ""):
+                err(f"ability_base.json: {key}.desc 未体现「{needle}」— {why}")
 
     # ---- 7.42a 基础属性 / 天赋 / 道具回归检查 ----
     if hero_base:
@@ -440,6 +477,7 @@ def main():
             ("natures-prophet", 10, "special_bonus_unique_furion_5", "+30 Wrath of Nature Base Damage", "+30"),
             ("bristleback", 25, "special_bonus_unique_bristleback", "-35 Bristleback Damage Threshold", "-35"),
             ("abaddon", 10, "special_bonus_unique_abaddon_5", "+20 Curse of Avernus DPS", "+20"),
+            ("dazzle", 10, "special_bonus_unique_dazzle_shadow_wave_cast_range", "+100 Shadow Wave Cast Range", "+100"),
         ]
         for hero, level, name, text, value in talent_expected:
             options = [o for L in th.get(hero, {}).get("levels", []) if L.get("level") == level
@@ -526,6 +564,12 @@ def main():
         ("霹雳铁手", "70/80/90/100", "电炎绝手霹雳铁手 7.42a 蓝耗已改为 60/65/70/75，旧值残留"),
         ("凋零迷雾", "40% + 1%", "亚巴顿凋零迷雾 7.42a 已改为 35% + 1% * 等级，旧 40% 残留"),
         ("暗影萨满枷锁", "14/13/12/11", "暗影萨满枷锁 7.42a CD 已改为 15/14/13/12，旧值残留"),
+        ("鳗鱼皮", "900 半径", "娜迦海妖鳗鱼皮 7.42a 范围已改为 1200，旧 900 半径残留"),
+        ("鳗鱼皮", "900 radius", "娜迦海妖鳗鱼皮 7.42a 范围已改为 1200，旧 900 radius 残留"),
+        ("缚魂", "700/800/900", "天涯墨客缚魂 7.42a 施法距离已改为 800，旧 700/800/900 残留"),
+        ("神之愤怒", "0.08", "斯温神之愤怒 7.42a 力量系数已改为 0.15 + 0.01 * 等级，旧 0.08 残留"),
+        ("静如古墓", "45.75", "维萨吉静如古墓 7.42a 冷却已改为 45.5 - 0.5 * 等级，旧 45.75 残留"),
+        ("虚无投影", "250/500", "戴泽虚无投影 7.42a 魔晶额外距离已改为 200/450，旧 250/500 残留"),
     ]
     for fname, root in _corpora:
         for path, text in _iter_strings(root):
