@@ -619,7 +619,9 @@ def main():
             ("undying_ceaseless_dirge", "respawn_delay", "2",
              "挽歌犹唱泉水复活延迟应为 2 秒"),
             ("death_prophet_witchcraft", "attack_damage_pct", "15%",
-             "巫术精研恶灵攻击伤害应为 15%"),
+             "巫术精研恶灵基础攻击伤害应为 15%"),
+            ("death_prophet_witchcraft", "attack_damage_per_level", "1%",
+             "巫术精研恶灵每级攻击伤害增量应为 1%"),
             ("death_prophet_witchcraft", "building_damage_pct", "50%",
              "巫术精研恶灵建筑伤害应为 50%"),
             ("death_prophet_witchcraft", "heal_percent", "50%",
@@ -657,8 +659,8 @@ def main():
              "部署炮塔描述应写明 3 个不可控炮塔"),
             ("tinker_deploy_turrets", "0.3 seconds",
              "部署炮塔描述应写明神杖攻击间隔 0.3 秒"),
-            ("razor_unstable_current", "pending",
-             "不稳定电流描述应标注移速数值 pending"),
+            ("razor_unstable_current", "1% at level 1",
+             "不稳定电流描述应写明 1 级移速加成为 1%"),
             ("dawnbreaker_luminosity", "125/150/175/200%",
              "熠熠生辉描述应写明致命一击倍率"),
             ("ogre_magi_dumb_luck", "maximum Intelligence is 0",
@@ -772,6 +774,77 @@ def main():
                 err(f"ability_base.json: 缺少第210轮空描述回填条目 {key}")
             elif not (entry.get("desc") or "").strip():
                 err(f"ability_base.json: {key}.desc 仍为空")
+
+        # ---- 第211轮：公式回填 + 非玩家可见条目分类 ----
+        _r211_expected = [
+            ("razor_unstable_current", "move_speed_base", "1%",
+             "剃刀不稳定电流 1 级移速加成应为 1%"),
+            ("razor_unstable_current", "move_speed_per_level", "1%",
+             "剃刀不稳定电流每级移速加成应为 1%"),
+            ("razor_unstable_current", "move_speed_max", "30%",
+             "剃刀不稳定电流 30 级移速加成应为 30%"),
+            ("death_prophet_witchcraft", "move_speed_per_level", "0.5%",
+             "死亡先知巫术精研每级移速加成应为 0.5%"),
+            ("death_prophet_witchcraft", "move_speed_max", "15%",
+             "死亡先知巫术精研 30 级移速加成应为 15%"),
+            ("viper_predator", "health_loss_per_level", "0.06%",
+             "冥界亚龙掠食每级系数增量应为 0.06%"),
+            ("viper_predator", "health_loss_factor_min", "0.30%",
+             "冥界亚龙掠食 1 级系数应为 0.30%"),
+            ("viper_predator", "health_loss_factor_max", "2.04%",
+             "冥界亚龙掠食 30 级系数应为 2.04%"),
+        ]
+        for key, field, want, why in _r211_expected:
+            entry = ability_base.get("abilities", {}).get(key)
+            if not entry:
+                err(f"ability_base.json: 缺少第211轮核对条目 {key}")
+                continue
+            got = _field(entry, field)
+            if got != want:
+                err(f"ability_base.json: {key}.{field}={got!r}，{why}")
+
+        _r211_desc_checks = [
+            ("razor_unstable_current", "1% + 1% × (Hero Level - 1)",
+             "不稳定电流描述应写明 1% + 1%/级公式"),
+            ("death_prophet_witchcraft", "0.5% movement speed per hero level",
+             "巫术精研描述应写明每级 0.5% 移速"),
+            ("viper_predator", "0.24% + 0.06% per Viper level",
+             "掠食描述应写明 7.42 的 0.24% + 0.06%/级公式"),
+        ]
+        for key, needle, why in _r211_desc_checks:
+            entry = ability_base.get("abilities", {}).get(key)
+            if not entry:
+                err(f"ability_base.json: 缺少第211轮描述核对条目 {key}")
+            elif needle not in (entry.get("desc") or ""):
+                err(f"ability_base.json: {key}.desc 未体现「{needle}」— {why}")
+
+        _npf = ability_base.get("meta", {}).get("non_player_facing", {})
+        _npf_items = _npf.get("keys", []) if isinstance(_npf, dict) else []
+        _npf_expected = {
+            "rubick_hidden1", "rubick_hidden2", "oracle_diviners_deck",
+            "chaos_knight_armageddons_flank_end", "monkey_king_primal_spring_early",
+            "batrider_sticky_napalm_application_damage", "dawnbreaker_land",
+        }
+        _npf_names = {x.get("key") for x in _npf_items if isinstance(x, dict)}
+        if not isinstance(_npf, dict):
+            err("ability_base.json: 缺少 meta.non_player_facing 分类")
+        elif _npf.get("count") != 7 or len(_npf_items) != 7 or _npf_names != _npf_expected:
+            err(f"ability_base.json: non_player_facing 应为 7 条，实际 count={_npf.get('count')!r} entries={len(_npf_items)}")
+        for key in _npf_expected:
+            entry = ability_base.get("abilities", {}).get(key)
+            if not entry:
+                err(f"ability_base.json: 非玩家可见分类引用了不存在的条目 {key}")
+                continue
+            if key not in _npf_names:
+                err(f"ability_base.json: 第211轮未分类空描述条目 {key}")
+            if (entry.get("desc") or "").strip():
+                err(f"ability_base.json: 非玩家可见条目 {key} 不应有玩家描述文本")
+        _player_empty = [
+            key for key, entry in ability_base.get("abilities", {}).items()
+            if not (entry.get("desc") or "").strip() and key not in _npf_expected
+        ]
+        if _player_empty:
+            err(f"ability_base.json: 玩家可见技能仍有空描述 {_player_empty[:5]}")
 
     # ---- 7.42a 基础属性 / 天赋 / 道具回归检查 ----
     if hero_base:
