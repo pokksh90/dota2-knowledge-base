@@ -2591,6 +2591,137 @@ def main():
             err("items.json: eternal-shroud.status 应为 removed")
         if _r232_eternal.get("patch_removed") != "7.41":
             err("items.json: eternal-shroud.patch_removed 应为 7.41")
+    # ---- 第233轮：8 件短 purpose 装备与 item_base 当前口径 ----
+    if items:
+        _r233_items = {x.get("id"): x for x in items.get("items", [])}
+        _r233_notes = {
+            "orchid-malevolence": ["3275", "+12 智", "+35 攻速", "+20 攻", "+2.5 回蓝", "900", "5 秒", "30%", "CD18", "蓝125", "自然结束", "刷新", "HP Removal"],
+            "sabatons-of-mordiggian": ["5950", "+45/55", "+40 攻", "+30 攻速", "+10 甲", "+5 回血", "45 血", "+30 力", "+5 甲", "20%", "10%", "40%", "不会致死", "隐身"],
+            "force-staff": ["2200", "+10 智", "+175", "600", "0.5", "550", "850", "CD19", "蓝150", "不可驱散", "缠绕", "黑洞", "决斗", "地形", "100 半径", "引导"],
+            "glimmer-cape": ["2150", "+20% 魔法抗性", "600", "0.5", "5 秒", "20 移速", "375", "CD15", "蓝125", "英雄", "幻象", "creep-hero", "引导", "驱散"],
+            "eye-of-skadi": ["5900", "+32", "-20%", "-40%", "-25", "-50%", "3 秒", "20% 物品效能", "穿减益免疫", "建筑", "守卫"],
+            "daedalus": ["5200", "+88", "30%", "225%", "37.5%", "最高倍率", "必中", "总伤害"],
+            "crimson-guard": ["3725", "+250 生命", "+9 回血", "+5 甲", "60%", "75", "50", "7 秒", "1200", "70", "45", "2%", "39 秒", "可驱散", "creep-hero", "Buckler Aura", "2 甲"],
+            "assault-cuirass": ["5125", "+10 甲", "+30 攻速", "+5 甲", "-5 甲", "1200", "0.5 秒", "+15 甲", "+60 攻速", "Buckler", "赤红甲", "减益免疫", "隐藏"],
+        }
+        for iid, needles in _r233_notes.items():
+            obj = _r233_items.get(iid)
+            if not obj:
+                err(f"items.json: 缺少第233轮核对装备 {iid}")
+                continue
+            text = (obj.get("purpose") or "") + " " + (obj.get("coach_note") or "")
+            miss = [n for n in needles if n not in text]
+            if miss:
+                err(f"items.json: {iid} 缺少第233轮精确口径 {miss}")
+            if len((obj.get("purpose") or "")) < 130:
+                err(f"items.json: {iid}.purpose 仍不足 130 字")
+        _r233_base = item_base.get("items", {}) if item_base else {}
+        _r233_costs = {
+            "orchid-malevolence": ("orchid", 3275),
+            "sabatons-of-mordiggian": ("berserkers_sabatons", 5950),
+            "force-staff": ("force_staff", 2200),
+            "glimmer-cape": ("glimmer_cape", 2150),
+            "eye-of-skadi": ("skadi", 5900),
+            "daedalus": ("greater_crit", 5200),
+            "crimson-guard": ("crimson_guard", 3725),
+            "assault-cuirass": ("assault", 5125),
+        }
+        for app_id, (base_id, want) in _r233_costs.items():
+            if _r233_items.get(app_id, {}).get("cost") != want:
+                err(f"items.json: {app_id}.cost 应为 {want}")
+            got = (_r233_base.get(base_id) or {}).get("cost")
+            if got != want:
+                err(f"item_base.json: {base_id}.cost={got!r}，第233轮应为 {want}")
+        _r233_attrs = {
+            "orchid": {
+                "bonus_intellect": "12", "bonus_damage": "20", "bonus_attack_speed": "35",
+                "bonus_mana_regen": "2.5", "silence_damage_percent": "30", "silence_duration": "5",
+            },
+            "berserkers_sabatons": {
+                "bonus_movement_speed_ranged": "45", "bonus_movement_speed_melee": "55",
+                "bonus_damage": "40", "bonus_attack_speed": "30", "bonus_armor": "10",
+                "bonus_health_regen": "5", "phase_movement_speed": "20",
+                "phase_movement_speed_range": "10", "unholy_bonus_damage": "40",
+                "unholy_bonus_strength": "30", "unholy_bonus_armor": "5",
+                "unholy_bonus_slow_resistance": "40",
+            },
+            "force_staff": {
+                "bonus_intellect": "10", "bonus_health": "175", "push_length": "600",
+                "enemy_cast_range": "850", "push_time": "0.5",
+            },
+            "glimmer_cape": {
+                "initial_fade_delay": "0.5", "secondary_fade_delay": "0.5",
+                "active_movement_speed": "20", "duration": "5",
+                "bonus_magical_armor": "20", "barrier_block": "375",
+            },
+            "skadi": {
+                "bonus_all_stats": "32", "cold_slow_melee": "-20", "cold_attack_slow_melee": "-25",
+                "cold_slow_ranged": "-40", "cold_attack_slow_ranged": "-25",
+                "cold_duration": "3.0", "restoration_reduction": "50",
+            },
+            "greater_crit": {
+                "bonus_damage": "88", "crit_chance": "30", "crit_multiplier": "225",
+            },
+            "crimson_guard": {
+                "bonus_health": "250", "bonus_health_regen": "9", "bonus_armor": "5",
+                "block_damage_melee": "75", "block_damage_ranged": "50", "block_chance": "60",
+                "duration": "7", "bonus_aoe_radius": "1200", "block_damage_active": "70",
+                "block_penalty_ranged": "25", "max_hp_pct": "2.0",
+            },
+            "assault": {
+                "bonus_attack_speed": "30", "bonus_armor": "10", "aura_radius": "1200",
+                "aura_attack_speed": "30", "aura_positive_armor": "5", "aura_negative_armor": "-5",
+            },
+        }
+        for base_id, wants in _r233_attrs.items():
+            obj = _r233_base.get(base_id) or {}
+            attrs = {a.get("key"): str(a.get("value")) for a in (obj.get("attrib") or [])}
+            for key, want in wants.items():
+                if attrs.get(key) != want:
+                    err(f"item_base.json: {base_id}.{key}={attrs.get(key)!r}，第233轮应为 {want}")
+        _r233_cds = {
+            "orchid-malevolence": ("orchid", 18, 125),
+            "sabatons-of-mordiggian": ("berserkers_sabatons", False, False),
+            "force-staff": ("force_staff", 19, 150),
+            "glimmer-cape": ("glimmer_cape", 15, 125),
+            "eye-of-skadi": ("skadi", False, False),
+            "daedalus": ("greater_crit", False, False),
+            "crimson-guard": ("crimson_guard", 40, 75),
+            "assault-cuirass": ("assault", False, False),
+        }
+        for app_id, (base_id, want_cd, want_mc) in _r233_cds.items():
+            obj = _r233_base.get(base_id) or {}
+            got_cd = obj.get("cd") if obj.get("cd") is not None else False
+            got_mc = obj.get("mc") if obj.get("mc") is not None else False
+            if want_cd is False:
+                if got_cd is not None and got_cd is not False:
+                    err(f"item_base.json: {base_id}.cd={got_cd!r}，第233轮应为无冷却")
+            elif got_cd is None or got_cd is False or str(got_cd) != str(want_cd):
+                err(f"item_base.json: {base_id}.cd={got_cd!r}，第233轮应为 {want_cd}")
+            if want_mc is False:
+                if got_mc is not None and got_mc is not False:
+                    err(f"item_base.json: {base_id}.mc={got_mc!r}，第233轮应为无耗蓝")
+            elif got_mc is None or got_mc is False or str(got_mc) != str(want_mc):
+                err(f"item_base.json: {base_id}.mc={got_mc!r}，第233轮应为 {want_mc}")
+        _r233_cg = _r233_base.get("crimson_guard") or {}
+        if not any(a.get("title") == "Buckler Aura" for a in (_r233_cg.get("abilities") or [])):
+            err("item_base.json: crimson_guard 缺少 7.42 Buckler Aura")
+        _r233_forbidden = {
+            "orchid-malevolence": ["当作即时易伤", "沉默结束前结算", "可连续沉默两人", "与血棘不共享"],
+            "sabatons-of-mordiggian": ["扣血会致死", "所有力量核心必出", "叠加鞋速"],
+            "force-staff": ["沿你到目标的直线", "可以推缠绕", "推推解控"],
+            "glimmer-cape": ["可对友方小兵", "可对建筑", "主动带驱散", "物理护盾"],
+            "eye-of-skadi": ["35 全属性", "对建筑生效", "幻象完整效果", "25%/50%"],
+            "daedalus": ["造成额外 +225%", "技能暴击", "暴击提供必中"],
+            "crimson-guard": ["会影响 creep-hero", "不可驱散", "44 秒"],
+            "assault-cuirass": ["赤红甲的 +甲会被强袭顶掉", "赤红甲被顶掉", "与赤红甲不叠"],
+        }
+        for iid, bads in _r233_forbidden.items():
+            text = (_r233_items.get(iid, {}).get("purpose") or "") + " " + (_r233_items.get(iid, {}).get("coach_note") or "")
+            for bad in bads:
+                if bad in text:
+                    err(f"items.json: {iid} 仍含旧/错口径「{bad}」")
+
     _stale_pairs = [
         ("石化凝视", "5/5.5/6", "石化凝视 7.42a 已改为 4.5/5/5.5 秒，旧 5/5.5/6 残留"),
         ("石化凝视", "5~6 秒", "石化凝视 7.42a 已改为 4.5~5.5 秒，旧 5~6 秒残留"),
