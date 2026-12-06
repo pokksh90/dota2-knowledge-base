@@ -1869,6 +1869,104 @@ def main():
                 if bad in text:
                     err(f"items.json: {iid} 仍含旧/错口径「{bad}」")
 
+    # ---- 第227轮：8 件最短 purpose 装备与 item_base 当前口径 ----
+    if items:
+        _r227_items = {x.get("id"): x for x in items.get("items", [])}
+        _r227_notes = {
+            "ristuls-devotion": ["3800", "+8 护甲", "+1 魔法恢复", "1200", "+20% 吸血", "+18% 法术吸血", "+18% 伤害", "+2 护甲", "12%", "3.6%", "Buckler", "攻击力", "非英雄单位"],
+            "echo-sabre": ["2700", "+20 攻击", "+15 力量", "+1.75 魔法恢复", "仅近战", "490", "100%", "0.8 秒", "第二击不再减速", "CD 5 秒", "鱼叉", "存", "幻象"],
+            "harpoon": ["4700", "+25 攻击", "+30 力量", "+15 敏捷", "+2.5", "+25 近战", "700", "2000 弹速", "1000", "35%", "0.3 秒", "490", "首击 100%", "第二击不减速", "CD5", "不可被刷新", "Roshan", "对树"],
+            "octarine-core": ["5100", "+450 生命", "+450 魔法", "+6 魔法恢复", "+20% 冷却缩减", "25%", "不含法术吸血", "60 秒大招→48 秒", "乘算", "固定减 CD", "物品"],
+            "assault-cuirass": ["5125", "+10 甲", "+30 攻速", "1200", "+5 甲", "-5 甲", "+15 甲", "+60 攻速", "Buckler", "0.5 秒", "建筑", "玄冥盾牌"],
+            "refresher-orb": ["5000", "+14 回血", "+7 回蓝", "CD180", "蓝325", "不再刷新物品冷却", "主背包", "刷新碎片", "不再刷新 BKB", "打断自身持续施法", "充能"],
+            "desolator": ["3500", "+55", "-6", "7 秒", "20% 效能", "1.2 甲", "助攻 +1", "上限 +30", "建筑", "Stygian", "第一把"],
+            "heavens-halberd": ["2400", "+12 力量", "+4.5 护甲", "+4.5 生命恢复", "500 距离", "3 秒", "CD15", "蓝50", "强驱散", "减益免疫", "共享冷却", "Riposte", "移除 +25% 闪避", "3300→2400", "750→500", "25→50"],
+        }
+        for iid, needles in _r227_notes.items():
+            obj = _r227_items.get(iid)
+            if not obj:
+                err(f"items.json: 缺少第227轮核对装备 {iid}")
+                continue
+            text = (obj.get("purpose") or "") + " " + (obj.get("coach_note") or "")
+            miss = [n for n in needles if n not in text]
+            if miss:
+                err(f"items.json: {iid} 缺少第227轮精确口径 {miss}")
+            if len((obj.get("purpose") or "")) < 100:
+                err(f"items.json: {iid}.purpose 仍不足 100 字")
+        _r227_base = item_base.get("items", {}) if item_base else {}
+        _r227_costs = {
+            "ristuls-devotion": ("ristuls_devotion", 3800),
+            "echo-sabre": ("echo_sabre", 2700),
+            "harpoon": ("harpoon", 4700),
+            "octarine-core": ("octarine_core", 5100),
+            "assault-cuirass": ("assault", 5125),
+            "refresher-orb": ("refresher", 5000),
+            "desolator": ("desolator", 3500),
+            "heavens-halberd": ("heavens_halberd", 2400),
+        }
+        for app_id, (base_id, want) in _r227_costs.items():
+            if _r227_items.get(app_id, {}).get("cost") != want:
+                err(f"items.json: {app_id}.cost 应为 {want}")
+            got = (_r227_base.get(base_id) or {}).get("cost")
+            if got != want:
+                err(f"item_base.json: {base_id}.cost={got!r}，第227轮应为 {want}")
+        _r227_attrs = {
+            "ristuls-devotion": {"armor": "8", "mana_regen": "1", "armor_aura": "2", "mana_regen_aura": "1", "lifesteal_aura": "20", "spell_lifesteal_aura": "18", "damage_aura": "18", "aura_radius": "1200", "lifesteal_creeps_tooltip": "12"},
+            "echo-sabre": {"bonus_damage": "20", "bonus_strength": "15", "bonus_mana_regen": "1.75", "movement_slow": "100", "slow_duration": "0.8"},
+            "harpoon": {"bonus_damage": "25", "bonus_strength": "30", "bonus_agility": "15", "base_attack_range_melee": "25", "bonus_mana_regen": "2.5", "passive_cooldown": "5", "movement_slow": "100", "slow_duration": "1.0", "pull_duration": "0.3", "pull_distance_pct": "35", "min_distance": "100", "max_distance": "1000"},
+            "octarine-core": {"bonus_health": "450", "bonus_mana": "450", "bonus_cooldown": "20", "bonus_mana_regen": "6"},
+            "assault-cuirass": {"bonus_attack_speed": "30", "bonus_armor": "10", "aura_radius": "1200", "aura_attack_speed": "30", "aura_positive_armor": "5", "aura_negative_armor": "-5"},
+            "refresher-orb": {"bonus_health_regen": "14", "bonus_mana_regen": "7.0", "cooldown_duration": "180"},
+            "desolator": {"bonus_damage": "55", "corruption_armor": "-6", "corruption_duration": "7.0", "bonus_damage_per_kill": "2", "bonus_damage_per_assist": "1", "max_damage": "30"},
+            "heavens-halberd": {"bonus_strength": "12", "bonus_armor": "4.5", "bonus_health_regen": "4.5", "disarm_range": "3.0", "disarm_melee": "3.0"},
+        }
+        for app_id, wants in _r227_attrs.items():
+            base_id = _r227_costs[app_id][0]
+            obj = _r227_base.get(base_id) or {}
+            attrs = {a.get("key"): str(a.get("value")) for a in (obj.get("attrib") or [])}
+            for key, want in wants.items():
+                if attrs.get(key) != want:
+                    err(f"item_base.json: {base_id}.{key}={attrs.get(key)!r}，第227轮应为 {want}")
+        _r227_cds = {
+            "ristuls-devotion": ("ristuls_devotion", False, False),
+            "echo-sabre": ("echo_sabre", 5, False),
+            "harpoon": ("harpoon", 19, 50),
+            "octarine-core": ("octarine_core", False, False),
+            "assault-cuirass": ("assault", False, False),
+            "refresher-orb": ("refresher", 180, 325),
+            "desolator": ("desolator", False, False),
+            "heavens-halberd": ("heavens_halberd", 15, 50),
+        }
+        for app_id, (base_id, want_cd, want_mc) in _r227_cds.items():
+            obj = _r227_base.get(base_id) or {}
+            got_cd = obj.get("cd") if obj.get("cd") not in (None, False) else False
+            got_mc = obj.get("mc") if obj.get("mc") not in (None, False) else False
+            if want_cd is False:
+                if got_cd is not False:
+                    err(f"item_base.json: {base_id}.cd={got_cd!r}，第227轮应为无冷却")
+            elif str(got_cd) != str(want_cd):
+                err(f"item_base.json: {base_id}.cd={got_cd!r}，第227轮应为 {want_cd}")
+            if want_mc is False:
+                if got_mc is not False:
+                    err(f"item_base.json: {base_id}.mc={got_mc!r}，第227轮应为无耗蓝")
+            elif str(got_mc) != str(want_mc):
+                err(f"item_base.json: {base_id}.mc={got_mc!r}，第227轮应为 {want_mc}")
+        _r227_forbidden = {
+            "ristuls-devotion": ["与 Buckler 叠加", "野怪 20%", "+18% 技能伤害"],
+            "echo-sabre": ["远程也能触发", "远程可用", "首击和次击都减速"],
+            "harpoon": ["把敌人拉向自己", "远程英雄也能使用", "拉扯打断引导", "+10 智力"],
+            "octarine-core": ["25% 冷却缩减", "自带法术吸血"],
+            "assault-cuirass": ["900 光环", "Buckler 叠加"],
+            "refresher-orb": ["刷新全部技能与物品冷却", "CD 200", "蓝400"],
+            "desolator": ["幻象无法施加", "幻象不能继承"],
+            "heavens-halberd": ["仍有闪避", "依旧提供闪避", "7.42 仍提供闪避", "Riposte 会加速天堂之戟"],
+        }
+        for iid, bads in _r227_forbidden.items():
+            text = (_r227_items.get(iid, {}).get("purpose") or "") + " " + (_r227_items.get(iid, {}).get("coach_note") or "")
+            for bad in bads:
+                if bad in text:
+                    err(f"items.json: {iid} 仍含旧/错口径「{bad}」")
+
     # ---- 7.42a 基础属性 / 天赋 / 道具回归检查 ----
     if hero_base:
         hb = hero_base.get("heroes", {})
