@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-06 11:20",
+    "updated_at": "2026-12-06 12:20",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "queue 全 done；第223轮继续 quality-audit：优先复核 witch-blade、lotus-orb、butterfly、heart-of-tarrasque、assault-cuirass、aeon-disk、spirit-vessel、guardian-greaves 等剩余最短 purpose 条目，并重建静态站与在线发布。"
+    "next": "queue 全 done；第224轮继续 quality-audit：优先复核 daedalus、skypiercer、crimson-guard、refresher-orb、sange-and-yasha、solar-crest、octarine-core、tranquil-boots 等剩余最短 purpose 条目，并重建静态站与在线发布。"
   },
   "queue": [
     {
@@ -2452,6 +2452,16 @@
       "status": "done",
       "desc": "queue 全 done，继续 quality-audit；按 item_base 与官方 7.42/7.42a 资料回填阿托斯/尤尔/以太之镜/铁盾/闪烁匕首/鱼叉/双蛇杖/血鞭/瑞斯托的虔诚 9 件最短 purpose 装备，补齐精确数值与作用边界。",
       "note": "9 组：①阿托斯 2250/+15 智/+275 生命，Cripple 1100/1900 弹速/2 秒定身+真视/CD18/蓝100，真视穿 BKB 而定身不穿，与缚灵索共享 CD；②尤尔 2600/+10 智/+2.5 回蓝/+20 移速，Cyclone 550/2.5 秒/CD23/蓝175/落地 50，只可吹敌人/自己/己方幻象，不能吹队友，吹起中断引导且有 24 路径阻挡；③以太 2100/+200 施法距离/+300 魔法/+2.5 回蓝，7.42 配方 775→600，只加施法距离不加效果范围；④铁盾 1250/+3 甲/+175 蓝/+175 生命，Protect 1000/250 物理屏障/7 秒/CD16/蓝60，只挡物理，连续施放刷新容量；⑤闪烁匕首 2250/1200/CD15，受伤后 3 秒固定禁用且不可重置，不是只剩 960；⑥鱼叉 4700/+25 攻/+30 力/+15 敏/+2.5 回蓝/+25 近战射程，Draw Forth 700/2000 弹速/1000 最大/35% 远程/0.3 秒/CD19/蓝50，Echo Strike 仅近战 490 攻速/CD5/第二击不减速；⑦双蛇杖 5400/+8 力/+8 敏/+20 智/+175 生命/+6 回血/+3 回蓝，Force 600/蓝150/CD19，Empower 对敌 175+40%/对友 200+20%，主动 Force 必定附加且不消耗内部 8 秒 CD；⑧血鞭 925/+100 生命/+8 智/+1.25 回蓝，Sling Grenade 1200/1400/300/50 冲击+75 持续/30→15% 减速/CD30/耗 100 生命；⑨瑞斯托 3800/自身 +8 甲/+1 回蓝，1200 光环 +20% 吸血/+18% 法吸/+18% 伤害/+1 回蓝/+2 甲，野怪 12%/3.6%、不叠 Buckler。"
+    },
+    {
+      "id": "quality-audit-internal-r223",
+      "title": "8 件最短 purpose 装备精确回填（第223轮）",
+      "file": "data/items.json + scripts/quality_audit.py + index.json + backlog.json + README.md + docs/index.html",
+      "current": 8,
+      "target": 8,
+      "status": "done",
+      "desc": "queue 全 done，继续 quality-audit；按 item_base 与官方 7.42/7.42a 资料回填巫术之刃/莲花/蝴蝶/恐鳌之心/强袭/永恒之盘/灵魂之瓮/卫士胫甲 8 件最短 purpose 装备，补齐精确数值与作用边界。",
+      "note": "8 组：①巫术之刃 2775/+40 攻速/+12 智/+1.5 回蓝/+5 甲/+300 弹速，被动 4 秒毒/25% 减速/0.75×智力每秒/该击必中/CD9，7.42 去掉 Orb of Venom 但总价不变，幻象不施加、与 Parasma 共享 CD、重复刷新不叠加；②莲花 3850/+10 甲/+6.5 回血/+4 回蓝/+250 魔法，Echo Shell 5 秒/CD15/蓝175/900，基础驱散且不取消原技能，只能给友方英雄/精神熊/creep-hero（后者不反弹），反弹判定先于法术格挡；③蝴蝶 5000/+30 敏捷/+30 攻速/+30 攻击/+30% 闪避，7.42 短棍配方、5450→5000、闪避 35%→30% 且与其他闪避递减，30% 对物理有效生命约 +42.86%；④恐鳌之心 5300/+40 力量/+1% 最大生命每秒/缺失生命额外 1.5%/秒，无脱战限制，多件只叠 1%，幻象不继承 Behemoth's Blood；⑤强袭 5125/自身 +10 甲/+30 攻速，1200 光环友军/建筑 +5 甲/+30 攻速、敌军/建筑 -5 甲，自身合计 +15/+60，7.42 不再与 Buckler 叠加；⑥永恒之盘 3000/+250 生命/+300 魔法，受到玩家来源伤害且跌破 70% 时强驱散，2.5 秒自身造成/承受伤害归零 +75% 状态抗性，CD105/125/145/165、初始 6 秒，自伤/HP Removal/瞬杀不触发；⑦灵魂之瓮 2725/+10 全属性/+1.75 回蓝/+2 甲，Soul Release 850/8 秒，敌方 4% 当前生命+25/秒且 -70% 治疗，友方 +40/秒，CD10、初始 2 充能、8 跳、与影之灵龛共享 CD；⑧卫士胫甲 4350/+55 移速/+5 甲/+150 魔法/+1.0 回蓝，1200 光环 +2.5 回血/+1.5 回蓝，Mend 325 生命+200 魔法/CD45，基础驱散只清自身，44 秒内不会被第二次 Mend 治疗且与梅肯 49 秒锁共享。"
     }
   ],
   "completed": [],
@@ -4563,8 +4573,15 @@
       "result": "按 item_base 与官方 7.42/7.42a 资料回填 9 件最短 purpose 装备，修正阿托斯弹速、闪烁匕首受伤禁用、双蛇杖 Empower 三处实质口径；质量审查 0 error / 0 warning / 1 info。",
       "corrections": "①阿托斯 2250/+15 智/+275 生命，Cripple 1100/1900 弹速（1500 为 7.29 前旧值）/2 秒定身+真视/CD18/蓝100，真视穿 BKB 而定身不穿，与缚灵索共享 CD、重复命中刷新 2 秒；②尤尔 2600/+10 智/+2.5 回蓝/+20 移速，Cyclone 550/2.5 秒/CD23/蓝175/落地 50，只可吹敌人/自己/己方幻象，不能吹队友，吹起中断引导且 24 路径阻挡；③以太 2100/+200 施法距离/+300 魔法/+2.5 回蓝，7.42 配方 775→600；④铁盾 1250/+3 甲/+175 蓝/+175 生命，Protect 1000/250 物理/7 秒/CD16/蓝60；⑤闪烁匕首 2250/1200/CD15，受伤后 3 秒固定禁用、不可重置，不是只剩 960；⑥鱼叉 4700/+25 攻/+30 力/+15 敏/+2.5 回蓝/+25 近战射程，Draw Forth 700/2000/1000/35%/0.3 秒/CD19/蓝50，Echo Strike 490 攻速/CD5；⑦双蛇杖 5400，Force 600/蓝150/CD19，Empower 对敌 175+40%/对友 200+20%，主动 Force 必定附加且不消耗内部 CD；⑧血鞭 925，Sling Grenade 1200/1400/300/50+75/30→15%/CD30/耗 100 生命；⑨瑞斯托 3800，1200 光环 +20% 吸血/+18% 法吸/+18% 伤害/+2 甲，野怪 12%/3.6%、不叠 Buckler。",
       "next": "queue 全 done；第223轮继续 quality-audit：优先复核 witch-blade、lotus-orb、butterfly、heart-of-tarrasque、assault-cuirass、aeon-disk、spirit-vessel、guardian-greaves 等剩余最短 purpose 条目，并重建静态站与在线发布。"
+    },
+    {
+      "time": "2026-12-06 12:20",
+      "task": "8 件最短 purpose 装备精确回填（第223轮）",
+      "result": "按 item_base 与官方 7.42/7.42a 资料回填 8 件最短 purpose 装备，修正莲花基础驱散口径、蝴蝶闪避遗漏、卫士胫甲 44 秒治疗锁歧义、永恒之盘触发来源四处实质表述；质量审查 0 error / 0 warning / 1 info。",
+      "corrections": "①巫术之刃 2775/+40 攻速/+12 智/+1.5 回蓝/+5 甲/+300 弹速，被动 4 秒毒/25% 减速/0.75×智力每秒/该击必中/CD9，7.42 去掉 Orb of Venom 但总价不变，幻象不施加、与 Parasma 共享 CD；②莲花 3850/+10 甲/+6.5 回血/+4 回蓝/+250 魔法，5 秒/CD15/蓝175/900，基础驱散且不取消原技能，只能给友方英雄/精神熊/creep-hero（后者不反弹），反弹先于法术格挡；③蝴蝶 5000/+30 敏/+30 攻速/+30 攻/+30% 闪避，7.42 5450→5000、闪避 35%→30% 且递减；④恐鳌之心 5300/+40 力/+1% 最大生命每秒/缺失生命额外 1.5%/秒，无脱战限制、多件只叠 1%；⑤强袭 5125/1200 光环，友军/建筑 +5 甲/+30 攻速、敌军/建筑 -5 甲，自身合计 +15/+60，不叠 Buckler；⑥永恒之盘 3000/+250 生命/+300 魔法，玩家来源伤害跌破 70% 强驱散，2.5 秒双向伤害归零 +75% 状态抗性，CD105/125/145/165、初始 6 秒，自伤/HP Removal/瞬杀不触发；⑦灵魂之瓮 2725/+10 全属性/+1.75 回蓝/+2 甲，850/8 秒，敌方 4% 当前生命+25/秒且 -70% 治疗，友方 +40/秒，8 跳、初始 2 充能、与影之灵龛共享 CD；⑧卫士胫甲 4350/+55 移速/+5 甲/+150 魔法/+1.0 回蓝，Mend 325+200/CD45，基础驱散只清自身，44 秒内不会二次治疗且与梅肯 49 秒锁共享。",
+      "next": "queue 全 done；第224轮继续 quality-audit：优先复核 daedalus、skypiercer、crimson-guard、refresher-orb、sange-and-yasha、solar-crest、octarine-core、tranquil-boots 等剩余最短 purpose 条目，并重建静态站与在线发布。"
     }
   ],
-  "next": "queue 全 done；第223轮继续 quality-audit：优先复核 witch-blade、lotus-orb、butterfly、heart-of-tarrasque、assault-cuirass、aeon-disk、spirit-vessel、guardian-greaves 等剩余最短 purpose 条目，并重建静态站与在线发布。",
-  "updated_at": "2026-12-06 11:20"
+  "next": "queue 全 done；第224轮继续 quality-audit：优先复核 daedalus、skypiercer、crimson-guard、refresher-orb、sange-and-yasha、solar-crest、octarine-core、tranquil-boots 等剩余最短 purpose 条目，并重建静态站与在线发布。",
+  "updated_at": "2026-12-06 12:20"
 }

@@ -1492,6 +1492,95 @@ def main():
                 if bad in text:
                     err(f"items.json: {iid} 仍含旧/错口径「{bad}」")
 
+    # ---- 第223轮：8 件最短 purpose 装备与 item_base 当前口径 ----
+    if items:
+        _r223_items = {x.get("id"): x for x in items.get("items", [])}
+        _r223_notes = {
+            "witch-blade": ["2775", "+40", "+12", "+1.5", "+5 护甲", "+300", "4 秒", "0.75 倍智力", "25%", "CD9", "Orb of Venom", "幻象", "Parasma", "3 倍"],
+            "lotus-orb": ["3850", "+10 护甲", "+6.5", "+4 魔法恢复", "+250 魔法", "5 秒", "CD 15", "蓝 175", "900", "基础驱散", "不取消原技能", "creep-hero", "反弹判定先于法术格挡", "不能当免控"],
+            "butterfly": ["5000", "+30 敏捷", "+30 攻速", "+30 攻击", "+30% 闪避", "5450→5000", "递减", "42.86%", "不替代 BKB"],
+            "heart-of-tarrasque": ["5300", "+40 力量", "1% 最大生命", "1.5%", "无脱战限制", "Behemoth's Blood", "幻象", "减疗"],
+            "assault-cuirass": ["5125", "+10 甲", "+30 攻速", "1200", "+5 甲", "-5 甲", "+15 甲", "+60 攻速", "Buckler", "0.5 秒", "建筑"],
+            "aeon-disk": ["3000", "+250 生命", "+300 魔法", "70%", "玩家来源", "强驱散", "2.5 秒", "归零", "+75% 状态抗性", "105", "125", "145", "165", "6 秒初始 CD", "HP Removal", "瞬杀", "召唤物"],
+            "spirit-vessel": ["2725", "+10 全属性", "+1.75", "+2 甲", "850", "8 秒", "4% 当前生命", "25", "70%", "40", "CD10", "2 充能", "8 跳", "320", "共享冷却", "基础驱散", "法术格挡"],
+            "guardian-greaves": ["4350", "+55 移速", "+5 护甲", "+150 魔法", "+1.0 魔法恢复", "+2.5", "+1.5", "325 生命", "200 魔法", "CD 45", "44 秒", "只清自己", "1200", "49 秒", "不会被第二次"],
+        }
+        for iid, needles in _r223_notes.items():
+            obj = _r223_items.get(iid)
+            if not obj:
+                err(f"items.json: 缺少第223轮核对装备 {iid}")
+                continue
+            text = (obj.get("purpose") or "") + " " + (obj.get("coach_note") or "")
+            miss = [n for n in needles if n not in text]
+            if miss:
+                err(f"items.json: {iid} 缺少第223轮精确口径 {miss}")
+            if len((obj.get("purpose") or "")) < 80:
+                err(f"items.json: {iid}.purpose 仍为短摘要")
+        _r223_base = item_base.get("items", {}) if item_base else {}
+        _r223_costs = {
+            "witch-blade": ("witch_blade", 2775),
+            "lotus-orb": ("lotus_orb", 3850),
+            "butterfly": ("butterfly", 5000),
+            "heart-of-tarrasque": ("heart", 5300),
+            "assault-cuirass": ("assault", 5125),
+            "aeon-disk": ("aeon_disk", 3000),
+            "spirit-vessel": ("spirit_vessel", 2725),
+            "guardian-greaves": ("guardian_greaves", 4350),
+        }
+        for app_id, (base_id, want) in _r223_costs.items():
+            if _r223_items.get(app_id, {}).get("cost") != want:
+                err(f"items.json: {app_id}.cost 应为 {want}")
+            got = (_r223_base.get(base_id) or {}).get("cost")
+            if got != want:
+                err(f"item_base.json: {base_id}.cost={got!r}，应为 {want}")
+        _r223_attrs = {
+            "witch-blade": {"bonus_attack_speed": "40", "bonus_intellect": "12", "bonus_mana_regen": "1.5", "bonus_armor": "5", "int_damage_multiplier": "0.75", "slow": "25", "slow_duration": "4", "projectile_speed": "300"},
+            "lotus-orb": {"bonus_armor": "10", "bonus_health_regen": "6.5", "bonus_mana_regen": "4.0", "bonus_mana": "250", "active_duration": "5"},
+            "butterfly": {"bonus_agility": "30", "bonus_evasion": "30", "bonus_attack_speed": "30", "bonus_damage": "30"},
+            "heart-of-tarrasque": {"bonus_strength": "40", "hp_regen": "1", "missing_health_regen": "1.5"},
+            "assault-cuirass": {"bonus_attack_speed": "30", "bonus_armor": "10", "aura_radius": "1200", "aura_attack_speed": "30", "aura_positive_armor": "5", "aura_negative_armor": "-5"},
+            "aeon-disk": {"bonus_health": "250", "bonus_mana": "300", "health_threshold_pct": "70", "status_resistance": "75", "buff_duration": "2.5", "cooldown_duration": "105.0 / 125.0 / 145.0 / 165.0", "initial_cooldown": "6"},
+            "spirit-vessel": {"bonus_mana_regen": "1.75", "bonus_all_stats": "10", "bonus_armor": "2", "soul_radius": "1500", "soul_initial_charge": "2", "soul_heal_amount": "40", "soul_damage_amount": "25", "duration": "8.0", "restoration_reduction_enemy": "70", "enemy_hp_drain": "4"},
+            "guardian-greaves": {"bonus_movement": "55", "bonus_armor": "5", "bonus_mana": "150", "mana_regen": "1.0", "aura_health_regen": "2.5", "aura_mana_regen": "1.5", "aura_radius": "1200", "replenish_health": "325", "replenish_mana": "200", "add_nostack_debuff": "1"},
+        }
+        for app_id, wants in _r223_attrs.items():
+            base_id = _r223_costs[app_id][0]
+            obj = _r223_base.get(base_id) or {}
+            attrs = {a.get("key"): str(a.get("value")) for a in (obj.get("attrib") or [])}
+            for key, want in wants.items():
+                if attrs.get(key) != want:
+                    err(f"item_base.json: {base_id}.{key}={attrs.get(key)!r}，第223轮应为 {want}")
+        _r223_cds = {
+            "witch-blade": ("witch_blade", 9, False),
+            "lotus-orb": ("lotus_orb", 15, 175),
+            "aeon-disk": ("aeon_disk", 105, False),
+            "spirit-vessel": ("spirit_vessel", 10, False),
+            "guardian-greaves": ("guardian_greaves", 45, False),
+        }
+        for app_id, (base_id, want_cd, want_mc) in _r223_cds.items():
+            obj = _r223_base.get(base_id) or {}
+            got_cd = obj.get("cd") if obj.get("cd") is not None else False
+            got_mc = obj.get("mc") if obj.get("mc") is not None else False
+            if got_cd is not None and got_cd is not False and str(got_cd) != str(want_cd):
+                err(f"item_base.json: {base_id}.cd={got_cd!r}，第223轮应为 {want_cd}")
+            if got_mc is not None and got_mc is not False and str(got_mc) != str(want_mc):
+                err(f"item_base.json: {base_id}.mc={got_mc!r}，第223轮应为 {want_mc}")
+        _r223_forbidden = {
+            "witch-blade": ["100% 智力", "5 秒毒", "35 攻速"],
+            "lotus-orb": ["6 秒", "可以清眩晕", "免疫单体技能"],
+            "butterfly": ["35% 闪避", "+35 敏捷", "+25 攻击", "5450 金"],
+            "heart-of-tarrasque": ["脱战回血", "5100 金", "1.5% 最大生命/秒"],
+            "assault-cuirass": ["900 光环", "Buckler 叠加"],
+            "aeon-disk": ["任何伤害都会触发", "CD 固定 105", "无初始 CD"],
+            "spirit-vessel": ["45%", "35 伤害", "950", "7 秒", "7 跳"],
+            "guardian-greaves": ["全队驱散", "只能再吃一次", "14.5 给队友", "4450 金"],
+        }
+        for iid, bads in _r223_forbidden.items():
+            text = (_r223_items.get(iid, {}).get("purpose") or "") + " " + (_r223_items.get(iid, {}).get("coach_note") or "")
+            for bad in bads:
+                if bad in text:
+                    err(f"items.json: {iid} 仍含旧/错口径「{bad}」")
+
     # ---- 7.42a 基础属性 / 天赋 / 道具回归检查 ----
     if hero_base:
         hb = hero_base.get("heroes", {})
