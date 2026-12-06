@@ -1200,6 +1200,59 @@ def main():
                 if bad in text:
                     err(f"items.json: {iid} 仍含旧/错口径「{bad}」")
 
+    # ---- 第219轮：8 件短 purpose 装备与 item_base 当前口径 ----
+    if items:
+        _r219_items = {x.get("id"): x for x in items.get("items", [])}
+        _r219_notes = {
+            "skypiercer": ["6000", "+35 力量", "+5 护甲", "+5 回血", "+25% 减速抗性", "+20% 治疗增强", "+25% 闪避", "3 秒", "500 施法距离", "50 蓝", "15 秒 CD", "强驱散", "不穿减益免疫", "125%", "6.7 秒"],
+            "echo-sabre": ["2700", "+20 攻击", "+15 力量", "+1.75 魔法恢复", "仅近战", "100%", "0.8 秒", "第二击不再减速", "CD 5 秒", "鱼叉"],
+            "rod-of-atos": ["2250", "+15 智力", "+275 生命", "1100", "2 秒", "真视", "CD18", "蓝100", "1500", "+12 回到 +15"],
+            "aeon-disk": ["3000", "+250 生命", "+300 魔法", "70%", "强驱散", "2.5 秒", "归零", "+75% 状态抗性", "105", "125", "145", "165", "6 秒初始 CD"],
+            "bloodslinger": ["925", "+100 生命", "+8 智力", "+1.25 魔法恢复", "1200", "1400", "300", "50", "15", "30%", "15%", "100 生命", "共享冷却"],
+            "caduceus": ["5400", "+8 力量", "+8 敏捷", "+20 智力", "+175 生命", "+6 回血", "+3 魔法恢复", "600", "蓝150", "CD19", "175", "40%", "200", "20%", "8 秒独立 CD"],
+            "ristuls-devotion": ["3800", "+8 护甲", "+1 魔法恢复", "1200", "+20% 吸血", "+18% 法术吸血", "+18% 伤害", "+2 护甲", "12%", "3.6%", "Buckler"],
+            "monkey-king-bar": ["5000", "+55 攻击", "+50 攻速", "80%", "70 魔法", "30", "不是必中", "20%", "约 21", "BKB"],
+        }
+        for iid, needles in _r219_notes.items():
+            obj = _r219_items.get(iid)
+            if not obj:
+                err(f"items.json: 缺少第219轮核对装备 {iid}")
+                continue
+            text = (obj.get("purpose") or "") + " " + (obj.get("coach_note") or "")
+            miss = [n for n in needles if n not in text]
+            if miss:
+                err(f"items.json: {iid} 缺少第219轮精确口径 {miss}")
+            if len((obj.get("purpose") or "")) < 35:
+                err(f"items.json: {iid}.purpose 仍为短摘要")
+        _r219_base = item_base.get("items", {}) if item_base else {}
+        _r219_costs = {
+            "skypiercer": ("skypiercer", 6000),
+            "echo-sabre": ("echo_sabre", 2700),
+            "rod-of-atos": ("rod_of_atos", 2250),
+            "aeon-disk": ("aeon_disk", 3000),
+            "bloodslinger": ("bloodslinger", 925),
+            "caduceus": ("caduceus", 5400),
+            "ristuls-devotion": ("ristuls_devotion", 3800),
+            "monkey-king-bar": ("monkey_king_bar", 5000),
+        }
+        for app_id, (base_id, want) in _r219_costs.items():
+            if _r219_items.get(app_id, {}).get("cost") != want:
+                err(f"items.json: {app_id}.cost 应为 {want}")
+            got = (_r219_base.get(base_id) or {}).get("cost")
+            if got != want:
+                err(f"item_base.json: {base_id}.cost={got!r}，应为 {want}")
+        _r219_forbidden = {
+            "echo-sabre": ["远程也能触发", "远程可用"],
+            "aeon-disk": ["115 秒", "CD 115"],
+            "caduceus": ["治疗敌人", "对敌治疗"],
+            "ristuls-devotion": ["+18% 护甲"],
+        }
+        for iid, bads in _r219_forbidden.items():
+            text = (_r219_items.get(iid, {}).get("purpose") or "") + " " + (_r219_items.get(iid, {}).get("coach_note") or "")
+            for bad in bads:
+                if bad in text:
+                    err(f"items.json: {iid} 仍含旧/错口径「{bad}」")
+
     # ---- 7.42a 基础属性 / 天赋 / 道具回归检查 ----
     if hero_base:
         hb = hero_base.get("heroes", {})

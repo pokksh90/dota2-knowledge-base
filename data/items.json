@@ -2,8 +2,8 @@
   "meta": {
     "title": "装备与出装",
     "description": "装备分类、用途、分位置核心出装思路。coach_note 供 LLM 消费：什么情况出、克制什么、给谁出。cost 为 dotaconstants 总价，已与 7.42 新道具价格交叉核对。",
-    "source_note": "用途/克制为稳定常识(source=stable)；cost 取自 dotaconstants build/items.json 的 cost 字段(总价)，并用 7.42 新道具(bloodslinger 925 / caduceus 5400 / ristuls_devotion 3800 / sabatons 5950 / skypiercer 6000 / starforge 6000)对齐验证，确认该数据集已更新到 7.42。 第215轮以 item_base 的 7.42 基线核对 10 件装备的 cost/attrib；7.42a 仅对血腥投带/斯嘉蒂等少量道具做覆盖，其余按 7.42 基线。 第216轮按 item_base 的 7.42 基线复核 10 件基础装备（黯灭/代达罗斯/微光/原力/虚灵/狂战/飓风长戟/希瓦/魔棒/玲珑心）的 cost/attrib，并对齐 7.42 的幻象/物品效能、推力不可驱散、虚灵 +25 全属性/CD20、长戟推力、希瓦 +60 范围/840/30%、玲珑心 20% CDR 改动。 第217轮按 7.42a 当前口径复核 8 件常用装备（恐鳌之心/辉耀/强袭/撒旦/神杖/动力鞋/尤尔/羊刀）；恐鳌之心 5300 已确认是 7.41f 配方 700→800 后的当前价，早先 5100 属 7.40 旧条目。 第218轮按 item_base 与官方 7.42/7.42a 资料复核 8 件短 purpose 装备（卫士胫甲/深渊之刃/赤红甲/散夜对剑/以太之镜/林肯法球/莲花/鱼叉）；修正以太之镜旧「+50 移速」、鱼叉「单方面把敌人拉向自己」与林肯/莲花的技能边界，items 仍 73。",
-    "last_updated": "2026-12-06 07:20",
+    "source_note": "用途/克制为稳定常识(source=stable)；cost 取自 dotaconstants build/items.json 的 cost 字段(总价)，并用 7.42 新道具(bloodslinger 925 / caduceus 5400 / ristuls_devotion 3800 / sabatons 5950 / skypiercer 6000 / starforge 6000)对齐验证，确认该数据集已更新到 7.42。 第215轮以 item_base 的 7.42 基线核对 10 件装备的 cost/attrib；7.42a 仅对血腥投带/斯嘉蒂等少量道具做覆盖，其余按 7.42 基线。 第216轮按 item_base 的 7.42 基线复核 10 件基础装备（黯灭/代达罗斯/微光/原力/虚灵/狂战/飓风长戟/希瓦/魔棒/玲珑心）的 cost/attrib，并对齐 7.42 的幻象/物品效能、推力不可驱散、虚灵 +25 全属性/CD20、长戟推力、希瓦 +60 范围/840/30%、玲珑心 20% CDR 改动。 第217轮按 7.42a 当前口径复核 8 件常用装备（恐鳌之心/辉耀/强袭/撒旦/神杖/动力鞋/尤尔/羊刀）；恐鳌之心 5300 已确认是 7.41f 配方 700→800 后的当前价，早先 5100 属 7.40 旧条目。 第218轮按 item_base 与官方 7.42/7.42a 资料复核 8 件短 purpose 装备（卫士胫甲/深渊之刃/赤红甲/散夜对剑/以太之镜/林肯法球/莲花/鱼叉）；修正以太之镜旧「+50 移速」、鱼叉「单方面把敌人拉向自己」与林肯/莲花的技能边界，items 仍 73。 第219轮按 item_base 与官方 7.42/7.42a 资料复核 8 件短 purpose 装备（破天/回音战刃/阿托斯之杖/永恒之盘/血鞭/双蛇杖/瑞斯托的虔诚/金箍棒）；明确阿托斯 7.42 智力 +12→+15、永恒之盘 CD 逐次递增、回音战刃仅近战、血鞭生命消耗 100、金箍棒 80% 穿透非必中。items 仍 73。",
+    "last_updated": "2026-12-06 08:20",
     "corrections": [
       "删除误录的「永恒战靴 Eon Boots」：7.42 道具全表(dotaconstants items.json 已含 7.42 全部新道具)无此条目，替换为实际存在的「永世之蔽 Eternal Shroud」。",
       {
@@ -138,6 +138,12 @@
         "item": "guardian-greaves / abyssal-blade / crimson-guard / sange-and-yasha / aether-lens / linkens-sphere / lotus-orb / harpoon",
         "finding": "8 件 purpose 过短或仍有旧机制残留：以太之镜误写 +50 移速（当前 item_base/Liquipedia 为 +300 魔法/+2.5 回蓝/+200 施法距离，无移速）；鱼叉把「双方相向拉扯」写成「把敌人拉向自己」且缺属性；赤红甲主动基础格挡为近战 70/远程 45，旧文只写 70；林肯转移会让自己进 CD；卫士胫甲有 44 秒治疗锁；深渊主动会触发 Bash 内置 CD。",
         "action": "回填 8 件 purpose/coach_note，统一 cost_source 为 item_base + 7.42a 当前核对；items 仍 73，未增删。另修正 index.items 模块 note 中 aether-lens 的「+50」旧值。"
+      },
+      {
+        "time": "2026-12-06 08:20",
+        "item": "skypiercer / echo-sabre / rod-of-atos / aeon-disk / bloodslinger / caduceus / ristuls-devotion / monkey-king-bar",
+        "finding": "8 件 purpose 仍偏短或缺少 item_base 精确属性：回音战刃未写仅近战/二连击第二击不减速；阿托斯未写 CD/蓝耗且 Liquipedia 主条目仍显示 7.39 的 +12 智力；永恒之盘未写“造成伤害也归零”与 105/125/145/165 递增 CD；血鞭未写总持续伤害与生命消耗；双蛇杖/瑞斯托的虔诚缺自身属性；金箍棒未写 80% 非必中。",
+        "action": "逐项对齐 item_base cost/attrib 与官方 7.42/7.42a，回填 8 件 purpose/coach_note，统一 cost_source；items 仍 73，未增删。"
       }
     ],
     "counter_targets_note": "items[].counter_targets 为装备→英雄克制（hero_id/relation/reason/basis/source），basis 沿用 matchups 的 8 类；只写公开机制与逻辑，不含胜率统计。"
@@ -198,15 +204,15 @@
       "name_zh": "金箍棒",
       "name_en": "Monkey King Bar",
       "category": "offensive",
-      "purpose": "80% 概率穿透闪避并附加魔法伤害；克制高闪避，但不是必中",
-      "coach_note": "对高闪避核心（幻影刺客/风行者/蝴蝶）优先级高；对「模糊」这类隐身无效，需粉/真眼/宝石；BKB 只压 70 点附伤，不关 80% 穿透。",
+      "purpose": "5000 金：+55 攻/+50 攻速，80% 概率穿透闪避并附加 70 魔法伤害",
+      "coach_note": "5000 金，+55 攻击/+50 攻速。被动 Pierce：每次攻击 80% 概率穿透闪避并附加 70 魔法伤害（幻象 30）；不是必中，剩余 20% 仍会被闪避。对高闪避核心（幻影刺客/风行者/蝴蝶）优先，对「模糊」这类隐身无效，需粉/真眼/宝石；BKB 只把 70 附伤压到约 21，不关 80% 穿透。",
       "core_for": [
         1,
         2
       ],
       "source": "stable",
       "cost": 5000,
-      "cost_source": "dotaconstants build/items.json (total cost, 与 7.42 新道具价格一致)",
+      "cost_source": "dotaconstants build/items.json + 7.42/7.42a 当前核对（与 item_base cost 交叉一致）",
       "counter_targets": [
         {
           "hero_id": "phantom-assassin",
@@ -693,15 +699,15 @@
       "name_zh": "阿托斯之杖",
       "name_en": "Rod of Atos",
       "category": "utility",
-      "purpose": "远程定身：1100 施法距离、2 秒定身与真视",
-      "coach_note": "2250 金，+15 智力/+275 生命。抓风暴/女王/灰烬等高机动核心；投射物可被闪烁/相位转移/球状闪电躲，定身不穿 BKB、真视穿；不是稳定硬控，要预判落点并接队友控制。",
+      "purpose": "2250 金远程定身：1100 距离、2 秒定身+真视，+15 智力/+275 生命",
+      "coach_note": "2250 金，+15 智力/+275 生命；Cripple 发射 1500 速度投射物，1100 施法距离、2 秒定身并给目标真视，CD18、蓝100。定身不穿减益免疫、真视穿；投射物可被闪烁/相位转移/球状闪电等反应性位移躲开，不是稳定硬控，要预判落点并接队友控制。7.42 智力加成从 +12 回到 +15；不是旧版的 +12。",
       "core_for": [
         2,
         4
       ],
       "source": "stable",
       "cost": 2250,
-      "cost_source": "dotaconstants build/items.json (total cost, 与 7.42 新道具价格一致)",
+      "cost_source": "dotaconstants build/items.json + 7.42/7.42a 当前核对（与 item_base cost 交叉一致）",
       "counter_targets": [
         {
           "hero_id": "storm-spirit",
@@ -795,8 +801,8 @@
       "name_zh": "永恒之盘",
       "name_en": "Aeon Disk",
       "category": "defensive",
-      "purpose": "血量低于阈值时触发，短暂免疫所有伤害并解除负面效果",
-      "coach_note": "价格 3000（见 item_base）。针对「爆发一波带走」的阵容：斧王跳刀狂战士之吼、莱恩穿刺+死亡之指、莉娜神灭斩等单点强控+爆发的组合。适合被针对的辅助或需要站住第二时间输出的人；但它触发一次有较长冷却，不能替代主动走位。",
+      "purpose": "3000 金：生命低于 70% 时强驱散并 2.5 秒伤害归零，CD 105/125/145/165 秒",
+      "coach_note": "3000 金（活力之球 1200 + 能量之球 1200 + 配方 600），+250 生命/+300 魔法。被动 Combo Breaker：受到玩家来源伤害且生命降到 70% 以下时触发强驱散，随后 2.5 秒内自身造成与承受的伤害都归零，并获得 +75% 状态抗性；只挡伤害、不阻止新控制，别当无敌。首次触发 CD105 秒，之后每次 +20 秒（125/145/165 封顶），CD 绑定英雄、卖店重买也不重置；刚合成有 6 秒初始 CD。",
       "core_for": [
         3,
         4,
@@ -804,7 +810,7 @@
       ],
       "source": "stable",
       "cost": 3000,
-      "cost_source": "dotaconstants build/items.json (total cost, 与 7.42 新道具价格一致)"
+      "cost_source": "dotaconstants build/items.json + 7.42/7.42a 当前核对（与 item_base cost 交叉一致）"
     },
     {
       "id": "nullifier",
@@ -914,15 +920,15 @@
       "name_zh": "回音战刃",
       "name_en": "Echo Sabre",
       "category": "offensive",
-      "purpose": "攻击后短时间内下一次攻击触发双次攻击并减速",
-      "coach_note": "价格 2700。给「单次普攻价值高」的力量近战（斯温、军团、斧王、大鱼人）提供爆发与小控制；不适合靠持续攻速的核心（它占一个装备位但收益低于狂战/蝴蝶）。",
+      "purpose": "2700 金近战双击：下一次攻击触发二连击，首击 100% 减速 0.8 秒",
+      "coach_note": "2700 金（食人魔之斧 1000 + 阔剑 1000 + 虚无宝石 700），+20 攻击/+15 力量/+1.75 魔法恢复。被动 Echo Strike：仅近战可用，下一次攻击快速打出二连击；首击附带 100% 移速减速 0.8 秒，第二击不再减速，内置 CD 5 秒。触发后获得一次极高攻速的单次攻击窗口，第二击仍按正常攻击流程结算，不是瞬发伤害；适合斯温、军团、斧王、大鱼人等单次普攻价值高的力量近战，也作为鱼叉组件。",
       "core_for": [
         1,
         3
       ],
       "source": "stable",
       "cost": 2700,
-      "cost_source": "dotaconstants build/items.json (total cost, 与 7.42 新道具价格一致)"
+      "cost_source": "dotaconstants build/items.json + 7.42/7.42a 当前核对（与 item_base cost 交叉一致）"
     },
     {
       "id": "harpoon",
@@ -974,8 +980,8 @@
       "name_zh": "血鞭",
       "name_en": "Bloodslinger",
       "category": "utility",
-      "purpose": "血榴弹的升级版：远程投雷，造成冲击、减速与持续伤害",
-      "coach_note": "925 金（贤者之戒 175 + 2×智力斗篷 280 + 血榴弹 50 + 配方 420），+100 血/+8 智/+1.25 回蓝。主动 Sling Grenade：1200 施法/1400 弹速/300 半径，50 冲击 + 5 秒内每秒 15 魔法伤害，减速从 30% 降到 15%，CD 30 秒，生命消耗 100（7.42a 由 75 上调）。前期游走/辅助的小爆发+减速，后期属性价值低。",
+      "purpose": "925 金：1200 距离投掷血榴弹，50 冲击 + 5 秒持续伤害与 30%→15% 减速",
+      "coach_note": "925 金（贤者之戒 175 + 2×智力斗篷 280 + 血榴弹 50 + 配方 420），+100 生命/+8 智力/+1.25 魔法恢复。主动 Sling Grenade：1200 施法距离/1400 弹速/300 半径，落点 50 冲击伤害，随后 5 秒内每秒 15 魔法伤害（合计 75），移速减速从 30% 逐渐衰减到 15%，CD30 秒，消耗 100 生命而非魔法（7.42a 由 75 上调）。和血榴弹共享冷却；前期游走/辅助的小爆发+减速，后期属性价值低。",
       "core_for": [
         3,
         4,
@@ -983,15 +989,15 @@
       ],
       "source": "stable",
       "cost": 925,
-      "cost_source": "dotaconstants build/items.json (total cost, 与 7.42 新道具价格一致)"
+      "cost_source": "dotaconstants build/items.json + 7.42/7.42a 当前核对（与 item_base cost 交叉一致）"
     },
     {
       "id": "caduceus",
       "name_zh": "双蛇杖",
       "name_en": "Caduceus",
       "category": "utility",
-      "purpose": "原力法杖与护符的合成：推人同时给目标附加一次强化法术",
-      "coach_note": "5400 金（原力法杖 2200 + 护符 2600 + 配方 600）。主动 Force 与原力法杖相同；Force 命中时必定附带 Empower Spell：推敌人=额外 175 伤害 + 40% 减速 2 秒；推友军=治疗 200 + 20% 移速 2 秒。被动自身施放的单体指向法术也会触发，但对敌/对友分别有 8 秒独立冷却；主动 Force 不触发也不占用这两个冷却。注意：推队友只触发治疗/加速，伤害/减速只在对敌时生效。",
+      "purpose": "5400 金：原力法杖+护符，Force 推 600 并附带 175 伤害或 200 治疗",
+      "coach_note": "5400 金（原力法杖 2200 + 护符 2600 + 配方 600），+8 力量/+8 敏捷/+20 智力/+175 生命/+6 回血/+3 魔法恢复。主动 Force：推任意单位 600 距离，蓝150/CD19；命中时必定附带 Empower Spell：推敌人=额外 175 伤害+40% 减速 2 秒，推友军=治疗 200+20% 移速 2 秒。被动 Empower Spell：下一个单体指向敌方法术附加 175 伤害+40% 减速 2 秒；对友军则治疗 200+20% 移速 2 秒；对敌/对友两个效果各有 8 秒独立 CD。主动 Force 不触发也不占用这两个 CD；推队友只给治疗/加速，伤害/减速只在对敌时生效。",
       "core_for": [
         3,
         4,
@@ -999,15 +1005,15 @@
       ],
       "source": "stable",
       "cost": 5400,
-      "cost_source": "dotaconstants build/items.json (total cost, 与 7.42 新道具价格一致)"
+      "cost_source": "dotaconstants build/items.json + 7.42/7.42a 当前核对（与 item_base cost 交叉一致）"
     },
     {
       "id": "ristuls-devotion",
       "name_zh": "瑞斯托的虔诚",
       "name_en": "Ristul's Devotion",
       "category": "support",
-      "purpose": "光环：附近友军获得吸血、法术吸血、伤害加成、回蓝与护甲",
-      "coach_note": "3800 金（弗拉迪米尔的祭品 2200 + 板甲 950 + 巫毒面具 650）。1200 半径光环给友军 +20% 吸血、+18% 法术吸血、+18% 伤害、+1 回蓝、+2 护甲；对野怪/小兵的吸血降到 12%、法术吸血降到 3.6%。光环不叠 Buckler 的 Buckler Aura；多件也不叠。团队型物理/混合阵容的增幅器，单核时不如直接给核心买输出装。",
+      "purpose": "3800 金团队光环：1200 内 +20% 吸血/+18% 法吸/+18% 伤害/+2 甲",
+      "coach_note": "3800 金（弗拉迪米尔的祭品 2200 + 板甲 950 + 巫毒面具 650），自身 +8 护甲/+1 魔法恢复。1200 半径光环给友军 +20% 吸血、+18% 法术吸血、+18% 伤害、+1 回蓝、+2 护甲；对野怪/小兵的吸血降到 12%、法术吸血降到 3.6%。光环不叠 Buckler 的 Buckler Aura；多件也不叠。团队型物理/混合阵容的增幅器，单核时不如直接给核心买输出装。",
       "core_for": [
         3,
         4,
@@ -1015,7 +1021,7 @@
       ],
       "source": "stable",
       "cost": 3800,
-      "cost_source": "dotaconstants build/items.json (total cost, 与 7.42 新道具价格一致)"
+      "cost_source": "dotaconstants build/items.json + 7.42/7.42a 当前核对（与 item_base cost 交叉一致）"
     },
     {
       "id": "sabatons-of-mordiggian",
@@ -1037,8 +1043,8 @@
       "name_zh": "破天",
       "name_en": "Skypiercer",
       "category": "offensive",
-      "purpose": "天堂之戟升级：贴身时缴械冷却大幅加速",
-      "coach_note": "6000 金（天堂之戟 2400 + 散华 2000 + 闪避护符 1300 + 配方 300），+35 力/+5 甲/+5 回血/+25% 减速抗性/+20% 治疗增强/+25% 闪避。主动缴械：3 秒、500 距离、50 蓝、15 秒 CD，仅强驱散可解，不穿减益免疫，和天堂之戟共享 CD。被动 Riposte：500 内存在敌方英雄时，每 1 秒减 2.25 秒缴械 CD（125% 加速），15 秒约压到 6.7 秒；敌方幻象和雾中英雄也会触发，隐身英雄不触发。",
+      "purpose": "6000 金天堂之戟升级：+35 力/+5 甲/+25% 闪避；Disarm 3 秒，近敌使冷却加速 125%",
+      "coach_note": "6000 金（天堂之戟 2400 + 散华 2000 + 闪避护符 1300 + 配方 300），+35 力量/+5 护甲/+5 回血/+25% 减速抗性/+20% 治疗增强/+25% 闪避。主动 Disarm：3 秒、500 施法距离、50 蓝、15 秒 CD，仅强驱散可解，不穿减益免疫，和天堂之戟共享 CD。被动 Riposte：500 内存在敌方英雄时，Disarm 冷却加速 125%（每过 1 秒实际减 2.25 秒），15 秒约压到 6.7 秒；敌方幻象和雾中英雄也会触发，隐身英雄不触发。",
       "core_for": [
         1,
         2,
@@ -1046,7 +1052,7 @@
       ],
       "source": "stable",
       "cost": 6000,
-      "cost_source": "dotaconstants build/items.json (total cost, 与 7.42 新道具价格一致)"
+      "cost_source": "dotaconstants build/items.json + 7.42/7.42a 当前核对（与 item_base cost 交叉一致）"
     },
     {
       "id": "starforge",
