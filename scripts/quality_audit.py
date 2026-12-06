@@ -1771,6 +1771,104 @@ def main():
         if "7.07 前旧版" not in note or "不采用" not in note:
             err("items.json: diffusal-blade.cost_note 未说明旧版 diffusal_blade_2 不采用")
 
+    # ---- 第226轮：8 件最短 purpose 装备与 item_base 当前口径 ----
+    if items:
+        _r226_items = {x.get("id"): x for x in items.get("items", [])}
+        _r226_notes = {
+            "glimmer-cape": ["2150", "+20% 魔法抗性", "600", "0.5 秒", "隐身 5 秒", "+20 移速", "375", "CD15/蓝125", "引导", "不带驱散"],
+            "force-staff": ["2200", "+10 智力", "+175 生命", "600", "0.5 秒", "550", "850", "CD19", "蓝150", "推力不可驱散", "Roshan"],
+            "aether-lens": ["2100", "775→600", "2275→2100", "+200", "+300", "+2.5", "没有移速", "不增加技能作用范围", "全球技能"],
+            "blink-dagger": ["2250", "1200", "CD15", "3 秒", "不能使用", "不可重置", "960", "HP Removal", "7.39", "跳满 1200", "0 施法前摇"],
+            "radiance": ["4700", "+55", "25% 闪避", "650", "60", "35", "Roshan", "不叠加", "0.5 秒", "不打断引导", "1 秒间隔", "技能吸血"],
+            "euls-scepter": ["2600", "+10 智力", "+2.5", "+20 移速", "550", "2.5 秒", "CD23", "蓝175", "50", "不能吹队友", "24 半径", "Roshan", "幻象"],
+            "monkey-king-bar": ["5000", "+55 攻击", "+50 攻速", "80%", "70 魔法", "30", "20% 物品效能", "约 16%", "短棍", "不再提供近战 +50 攻击距离", "不是必中", "不提供真视", "约 21"],
+            "overwhelming-blink": ["6800", "+25 力量", "1200", "CD15", "800", "100 + 50% 力量", "100% 力量", "4.5 秒", "35%", "70", "3 秒", "不可重置", "960", "跳满 1200"],
+        }
+        for iid, needles in _r226_notes.items():
+            obj = _r226_items.get(iid)
+            if not obj:
+                err(f"items.json: 缺少第226轮核对装备 {iid}")
+                continue
+            text = (obj.get("purpose") or "") + " " + (obj.get("coach_note") or "")
+            miss = [n for n in needles if n not in text]
+            if miss:
+                err(f"items.json: {iid} 缺少第226轮精确口径 {miss}")
+            if len((obj.get("purpose") or "")) < 100:
+                err(f"items.json: {iid}.purpose 仍不足 100 字")
+        _r226_base = item_base.get("items", {}) if item_base else {}
+        _r226_costs = {
+            "glimmer-cape": ("glimmer_cape", 2150),
+            "force-staff": ("force_staff", 2200),
+            "aether-lens": ("aether_lens", 2100),
+            "blink-dagger": ("blink", 2250),
+            "radiance": ("radiance", 4700),
+            "euls-scepter": ("cyclone", 2600),
+            "monkey-king-bar": ("monkey_king_bar", 5000),
+            "overwhelming-blink": ("overwhelming_blink", 6800),
+        }
+        for app_id, (base_id, want) in _r226_costs.items():
+            if _r226_items.get(app_id, {}).get("cost") != want:
+                err(f"items.json: {app_id}.cost 应为 {want}")
+            got = (_r226_base.get(base_id) or {}).get("cost")
+            if got != want:
+                err(f"item_base.json: {base_id}.cost={got!r}，第226轮应为 {want}")
+        _r226_attrs = {
+            "glimmer-cape": {"bonus_magical_armor": "20", "barrier_block": "375", "duration": "5", "active_movement_speed": "20", "initial_fade_delay": "0.5"},
+            "force-staff": {"bonus_intellect": "10", "bonus_health": "175", "push_length": "600", "enemy_cast_range": "850", "push_time": "0.5"},
+            "aether-lens": {"bonus_mana": "300", "bonus_mana_regen": "2.5", "cast_range_bonus": "200"},
+            "blink-dagger": {"blink_range": "1200", "blink_damage_cooldown": "3.0", "blink_range_clamp": "960"},
+            "radiance": {"bonus_damage": "55", "aura_damage": "60", "aura_damage_illusions": "35", "aura_radius": "650", "evasion": "25"},
+            "euls-scepter": {"bonus_intellect": "10", "bonus_mana_regen": "2.5", "bonus_movement_speed": "20", "cyclone_duration": "2.5", "tooltip_drop_damage": "50"},
+            "monkey-king-bar": {"bonus_damage": "55", "bonus_attack_speed": "50", "bonus_chance": "80", "bonus_chance_damage": "70", "bonus_chance_damage_illu": "30"},
+            "overwhelming-blink": {"blink_range": "1200", "blink_damage_cooldown": "3.0", "bonus_strength": "25", "radius": "800", "movement_slow": "35", "attack_slow": "70", "duration": "4.5", "damage_base": "100", "damage_pct_instant": "50", "damage_pct_over_time": "100"},
+        }
+        for app_id, wants in _r226_attrs.items():
+            base_id = _r226_costs[app_id][0]
+            obj = _r226_base.get(base_id) or {}
+            attrs = {a.get("key"): str(a.get("value")) for a in (obj.get("attrib") or [])}
+            for key, want in wants.items():
+                if attrs.get(key) != want:
+                    err(f"item_base.json: {base_id}.{key}={attrs.get(key)!r}，第226轮应为 {want}")
+        _r226_cds = {
+            "glimmer-cape": ("glimmer_cape", 15, 125),
+            "force-staff": ("force_staff", 19, 150),
+            "aether-lens": ("aether_lens", False, False),
+            "blink-dagger": ("blink", 15, False),
+            "radiance": ("radiance", False, False),
+            "euls-scepter": ("cyclone", 23, 175),
+            "monkey-king-bar": ("monkey_king_bar", False, False),
+            "overwhelming-blink": ("overwhelming_blink", 15, False),
+        }
+        for app_id, (base_id, want_cd, want_mc) in _r226_cds.items():
+            obj = _r226_base.get(base_id) or {}
+            got_cd = obj.get("cd") if obj.get("cd") not in (None, False) else False
+            got_mc = obj.get("mc") if obj.get("mc") not in (None, False) else False
+            if want_cd is False:
+                if got_cd is not False:
+                    err(f"item_base.json: {base_id}.cd={got_cd!r}，第226轮应为无冷却")
+            elif str(got_cd) != str(want_cd):
+                err(f"item_base.json: {base_id}.cd={got_cd!r}，第226轮应为 {want_cd}")
+            if want_mc is False:
+                if got_mc is not False:
+                    err(f"item_base.json: {base_id}.mc={got_mc!r}，第226轮应为无耗蓝")
+            elif str(got_mc) != str(want_mc):
+                err(f"item_base.json: {base_id}.mc={got_mc!r}，第226轮应为 {want_mc}")
+        _r226_forbidden = {
+            "glimmer-cape": ["可以解控", "提供驱散", "+30 移速"],
+            "force-staff": ["推力可被驱散", "可以推动 Roshan", "推动方向由你到目标"],
+            "aether-lens": ["+225 施法距离", "+45 移速", "+50 移速", "所有技能作用范围 +200"],
+            "blink-dagger": ["只剩 960", "缩短到 960", "距离降到 960", "受伤后 3 秒内仍可跳"],
+            "radiance": ["15% 闪避", "致盲", "叠加灼烧"],
+            "euls-scepter": ["可以吹队友", "可对友军", "可以吹起 Roshan"],
+            "monkey-king-bar": ["100% 穿透", "自带真视", "完全必中", "仍提供近战攻击距离"],
+            "overwhelming-blink": ["缩短至 960", "只剩 960", "距离降到 960", "3 秒内仍可跳"],
+        }
+        for iid, bads in _r226_forbidden.items():
+            text = (_r226_items.get(iid, {}).get("purpose") or "") + " " + (_r226_items.get(iid, {}).get("coach_note") or "")
+            for bad in bads:
+                if bad in text:
+                    err(f"items.json: {iid} 仍含旧/错口径「{bad}」")
+
     # ---- 7.42a 基础属性 / 天赋 / 道具回归检查 ----
     if hero_base:
         hb = hero_base.get("heroes", {})
