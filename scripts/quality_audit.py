@@ -2466,6 +2466,131 @@ def main():
                 if bad in text:
                     err(f"items.json: {iid} 仍含旧/错口径「{bad}」")
 
+    # ---- 第232轮：8 件短 purpose 装备与 item_base 当前口径 ----
+    if items:
+        _r232_items = {x.get("id"): x for x in items.get("items", [])}
+        _r232_notes = {
+            "sentry-ward": ["50 金", "1050", "420", "500", "150", "2 下", "10 下", "满血", "300"],
+            "manta-style": ["4550", "300%", "35% 物品效能", "0.1 秒", "CD34", "125", "33%", "25%"],
+            "sange-and-yasha": ["4000", "320 生命", "1.6 回血", "2.67 甲", "+36 攻速", "16% 状态抗性", "30% 减速抗性", "20% 治疗"],
+            "mjollnir": ["5500", "25%", "180", "650", "12", "必中", "12 秒", "20%", "225", "4 个额外", "CD35", "蓝50"],
+            "mask-of-madness": ["1800", "22% 吸血", "100 攻速", "12%", "6%", "-7 护甲", "沉默", "CD16", "蓝25"],
+            "helm-of-the-dominator": ["2550", "700", "蓝50", "CD45", "线上小兵", "召唤物", "creep-hero", "1000", "370", "50%", "100 金"],
+            "meteor-hammer": ["2750", "+22 智", "150", "0.75", "60", "15%", "75%", "CD24", "蓝75"],
+            "eternal-shroud": ["7.41", "移除", "不可购买", "3800"],
+        }
+        for iid, needles in _r232_notes.items():
+            obj = _r232_items.get(iid)
+            if not obj:
+                err(f"items.json: 缺少第232轮核对装备 {iid}")
+                continue
+            text = (obj.get("purpose") or "") + " " + (obj.get("coach_note") or "")
+            miss = [n for n in needles if n not in text]
+            if miss:
+                err(f"items.json: {iid} 缺少第232轮精确口径 {miss}")
+            if len((obj.get("purpose") or "")) < 120:
+                err(f"items.json: {iid}.purpose 仍不足 120 字")
+        _r232_base = item_base.get("items", {}) if item_base else {}
+        _r232_costs = {
+            "sentry-ward": ("ward_sentry", 50),
+            "manta-style": ("manta", 4550),
+            "sange-and-yasha": ("sange_and_yasha", 4000),
+            "mjollnir": ("mjollnir", 5500),
+            "mask-of-madness": ("mask_of_madness", 1800),
+            "helm-of-the-dominator": ("helm_of_the_dominator", 2550),
+            "meteor-hammer": ("meteor_hammer", 2750),
+        }
+        for app_id, (base_id, want) in _r232_costs.items():
+            if _r232_items.get(app_id, {}).get("cost") != want:
+                err(f"items.json: {app_id}.cost 应为 {want}")
+            got = (_r232_base.get(base_id) or {}).get("cost")
+            if got != want:
+                err(f"item_base.json: {base_id}.cost={got!r}，第232轮应为 {want}")
+        _r232_attrs = {
+            "manta": {
+                "bonus_agility": "26", "bonus_strength": "10", "bonus_intellect": "10",
+                "bonus_attack_speed": "15", "bonus_movement_speed": "6",
+                "images_count": "2", "illusion_effectiveness": "35", "illusion_duration": "18",
+                "images_take_damage_percent": "200", "tooltip_damage_incoming_total_pct": "300",
+            },
+            "sange_and_yasha": {
+                "bonus_strength": "16", "bonus_agility": "16", "bonus_attack_speed": "20",
+                "status_resistance": "16", "slow_resistance": "30", "hp_regen_amp": "20",
+                "movement_speed_percent_bonus": "10", "movement_speed_percent_bonus_melee": "10",
+            },
+            "mjollnir": {
+                "bonus_damage": "25", "bonus_attack_speed": "90", "chain_chance": "25",
+                "chain_damage": "180", "static_duration": "12.0", "static_chance": "20",
+                "static_strikes": "4", "static_damage": "225", "static_cooldown": "1.0",
+            },
+            "mask_of_madness": {
+                "bonus_damage": "15", "bonus_attack_speed": "10", "lifesteal_percent": "22",
+                "berserk_bonus_attack_speed": "100", "berserk_bonus_movement_speed_melee": "12",
+                "berserk_bonus_movement_speed": "6", "berserk_armor_reduction": "7",
+                "berserk_slow_resist_melee": "30", "berserk_slow_resist": "15", "berserk_duration": "6.0",
+            },
+            "helm_of_the_dominator": {
+                "bonus_stats": "6", "bonus_armor": "6", "bonus_regen": "6", "health_min": "1000",
+                "speed_base": "370", "bounty_gold": "100", "creep_bonus_damage": "25",
+                "creep_bonus_hp_regen": "12", "creep_bonus_mp_regen": "4", "creep_bonus_armor": "4",
+                "count_limit": "1", "creep_damage_taken_cooldown": "3",
+            },
+            "meteor_hammer": {
+                "bonus_strength": "6", "bonus_agility": "6", "bonus_intellect": "22",
+                "spell_amp": "6", "mana_regen_multiplier": "20", "burn_dps_units": "60",
+                "burn_slow": "15", "burn_duration": "6", "stun_duration": "0.75",
+                "land_time": ".5", "impact_radius": "400",
+            },
+            "ward_sentry": {"lifetime": "420", "true_sight_range": "1050", "health": "200"},
+        }
+        for base_id, wants in _r232_attrs.items():
+            obj = _r232_base.get(base_id) or {}
+            attrs = {a.get("key"): str(a.get("value")) for a in (obj.get("attrib") or [])}
+            for key, want in wants.items():
+                if attrs.get(key) != want:
+                    err(f"item_base.json: {base_id}.{key}={attrs.get(key)!r}，第232轮应为 {want}")
+        _r232_cds = {
+            "sentry-ward": ("ward_sentry", 1, False),
+            "manta-style": ("manta", 34, 125),
+            "sange-and-yasha": ("sange_and_yasha", False, False),
+            "mjollnir": ("mjollnir", 35, 50),
+            "mask-of-madness": ("mask_of_madness", 16, 25),
+            "helm-of-the-dominator": ("helm_of_the_dominator", 45, 50),
+            "meteor-hammer": ("meteor_hammer", 24, 75),
+            "eternal-shroud": ("eternal_shroud", False, False),
+        }
+        for app_id, (base_id, want_cd, want_mc) in _r232_cds.items():
+            obj = _r232_base.get(base_id) or {}
+            got_cd = obj.get("cd") if obj.get("cd") is not None else False
+            got_mc = obj.get("mc") if obj.get("mc") is not None else False
+            if want_cd is False:
+                if got_cd is not None and got_cd is not False:
+                    err(f"item_base.json: {base_id}.cd={got_cd!r}，第232轮应为无冷却")
+            elif got_cd is None or got_cd is False or str(got_cd) != str(want_cd):
+                err(f"item_base.json: {base_id}.cd={got_cd!r}，第232轮应为 {want_cd}")
+            if want_mc is False:
+                if got_mc is not None and got_mc is not False:
+                    err(f"item_base.json: {base_id}.mc={got_mc!r}，第232轮应为无耗蓝")
+            elif got_mc is None or got_mc is False or str(got_mc) != str(want_mc):
+                err(f"item_base.json: {base_id}.mc={got_mc!r}，第232轮应为 {want_mc}")
+        _r232_forbidden = {
+            "manta-style": ["受到 200% 伤害", "20% 物品效能", "幻象受到 200%"],
+            "sange-and-yasha": ["4200 金", "移速加成 12%", "+12% 移速"],
+            "mjollnir": ["最多 4 次", "4 次反弹"],
+            "mask-of-madness": ["不沉默", "110 攻速", "8% 移速"],
+            "meteor-hammer": ["2850", "130 伤害", "50/秒"],
+            "eternal-shroud": ["当前可购买", "仍然可出"],
+        }
+        for iid, bads in _r232_forbidden.items():
+            text = (_r232_items.get(iid, {}).get("purpose") or "")
+            for bad in bads:
+                if bad in text:
+                    err(f"items.json: {iid} 仍含旧/错口径「{bad}」")
+        _r232_eternal = _r232_items.get("eternal-shroud", {})
+        if _r232_eternal.get("status") != "removed":
+            err("items.json: eternal-shroud.status 应为 removed")
+        if _r232_eternal.get("patch_removed") != "7.41":
+            err("items.json: eternal-shroud.patch_removed 应为 7.41")
     _stale_pairs = [
         ("石化凝视", "5/5.5/6", "石化凝视 7.42a 已改为 4.5/5/5.5 秒，旧 5/5.5/6 残留"),
         ("石化凝视", "5~6 秒", "石化凝视 7.42a 已改为 4.5~5.5 秒，旧 5~6 秒残留"),
