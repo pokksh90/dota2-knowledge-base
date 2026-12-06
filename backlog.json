@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-07 03:20",
+    "updated_at": "2026-12-07 04:21",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "queue 全 done；第239轮继续 quality-audit：按 coach_note 长度复核剩余最短英雄（drow-ranger、grimstroke、jakiro、outworld-destroyer、shadow-shaman、tinker、viper、arc-warden、dazzle、meepo 等），核对 ability_base 与官方 7.42/7.42a；并继续重建静态站与在线发布。"
+    "next": "queue 全 done；第240轮继续 quality-audit：按 coach_note 长度复核剩余最短英雄（mirana、spirit-breaker、terrorblade、troll-warlord、visage、alchemist、bristleback、elder-titan、enigma、lina 等），核对 ability_base 与官方 7.42/7.42a；并继续重建静态站与在线发布。"
   },
   "queue": [
     {
@@ -2612,6 +2612,16 @@
       "status": "done",
       "desc": "queue 全 done，继续 quality-audit；第237轮后仍有 9 条 44~45 字与 1 条 46 字 coach_note，只有定位与泛化强弱，按 ability_base 7.42a 回填技能数值、CD/蓝耗、穿减益免疫与强弱窗口。",
       "note": "10 组：①寒冬飞龙 450 射程/Arctic Burn 7~10 秒/寒冬诅咒基础 2 秒、上限 6 秒；②混沌骑士 325 移速/Chaos Bolt 1.25~3.25 秒/幻象 3 个、承伤 350%；③陈 650 射程/神圣劝化 1~4 个/上帝之手 200~400+20~40/秒；④邪影芳灵 475 射程/花环 1~2.5 秒/王冠 1.5~2.4 秒/恐怖 2.8~3.2 秒；⑤撼地者 315 移速/沟壑 6.5~8 秒/回音击 60~100 回响；⑥先知 600 射程/召树 2~5 个 425~500 血/自然之怒 +10% 最多 16 次；⑦沉默术士 600 射程/奥术诅咒 -16~-25%/全球沉默 4.5~6 秒穿减益免疫；⑧小小 275 移速/山崩投掷 90~360/树抓 +30~60% 建筑；⑨编织者 425 射程/虫群 12 只每次 -1 甲/缩地 550 移速；⑩血魔 290 移速/血怒 +55~130 攻速/割裂 45~55% 移动转纯粹。全部以 ability_base（7.42a）回溯，未改 id/定位/基础属性。"
+    },
+    {
+      "id": "quality-audit-internal-r239",
+      "title": "10 条 46~47 字英雄 coach_note 精确回填（第239轮）",
+      "file": "data/heroes.json + scripts/quality_audit.py + index.json + backlog.json + README.md + docs/index.html",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 全 done，继续 quality-audit；第238轮后仍有 7 条 46 字与 3 条 47 字 coach_note，只有定位与泛化强弱，按 ability_base 7.42a 回填技能数值、CD/蓝耗、穿减益免疫与强弱窗口。",
+      "note": "10 组：①卓尔游侠 625 射程/冰箭 -15~-45%/劲风沉默 3~6 秒/多重射击 3 波×4 箭/神射手 300 内失效；②墨客 600 射程/绝笔 110~260/幻影拥抱 120~360/墨涌 1.6~2.8 秒/缚魂 6~8 秒；③杰奇洛 400 射程/双息 -25~-40%/冰封路径 1.25~2 秒/液态火 75% 建筑/宏巨焰 100~180 每秒；④殁境神蚀者 450 射程/奥术球 9~12% 法力/星体囚禁 1.75~4 秒/神智之蚀 0.35×法力差；⑤暗影萨满 285 移速/妖术 2~2.9 秒/枷锁 2.4~4.2 秒/群蛇守卫 10 根 45 秒；⑥修补匠 500 射程/激光 100% 致盲/炮塔 1.5 秒/重装 2.75/2/1.25 秒；⑦冥界亚龙 575 射程/毒刺 6 层/幽冥毒素 35~125 每秒/掠食 2.04%@30；⑧天穹守望者 625 射程/磁场 100% 闪避/风暴双雄 18/21/24 秒；⑨戴泽 575 射程/薄葬 4~5.5 秒/暗影波 475/虚无投影 1.4~1.8 秒变羊；⑩米波 150 近战/地缚 2 秒/掘地 4 秒/分则能成 1~4 只。全部以 ability_base（7.42a）回溯，未改 id/定位/基础属性。"
     }
   ],
   "completed": [],
@@ -4835,8 +4845,14 @@
       "result": "复核寒冬飞龙/混沌骑士/陈/邪影芳灵/撼地者/先知/沉默术士/小小/编织者/血魔 10 条最短英雄说明；按 ability_base 7.42a 补齐关键技能数值、CD/蓝耗、穿减益免疫与强弱窗口，并同步 strengths/weaknesses；质量审查 0 error / 0 warning / 1 info，英雄数仍 127。",
       "corrections": "①寒冬飞龙：450/285/1 甲、Arctic Burn 7~10 秒/+250~325/4~10% 灼烧、Cold Embrace 1.5~4.5% 最大生命、Winters Curse 2~6 秒/+1.5 秒；②混沌骑士：325 移速/Chaos Bolt 1.25~3.25 秒、Reality Rift 300~450/-4~7 甲、Phantasm 3 个/350% 承伤、Armageddon +5/秒最多 +20；③陈：650/305/-1 甲、Penitence 60~240、Holy Persuasion 1~4 个/延迟 6~3 秒、Hand of God 200~400+20~40/秒、Zealot 60 秒；④邪影芳灵：475/290/0 甲、Bramble 1~2.5 秒/50~65、Crown 1.5~2.4 秒、Shadow Realm 5 秒/+600 射程、Terrorize 2.8~3.2 秒；⑤撼地者：315 移速、Fissure 6.5~8 秒/1~1.6 秒、Aftershock 65~140、Echo Slam 100/140/180+60/80/100；⑥先知：600/295/0 甲、Sprout 2.5~4 秒、召树 2~5 个/50 秒/425~500 血、Wrath 100/140/180+10%/16 次；⑦沉默术士：600/300/0 甲、Arcane Curse -16~-25%/16~40、Glaives 2~5 智力、Global Silence 4.5/5.25/6 穿减益免疫；⑧小小：275 移速、Avalanche/Toss 90~360、Tree Grab 5~8 次/+30~60% 建筑、Grow -35% 攻速；⑨编织者：425/275/1 甲、Swarm 12 只/18~33/-1 甲、Shukuchi 4 秒/550、Time Lapse 70/55/40；⑩血魔：290 移速、Bloodrage +55~130/1.2%、Blood Rite 100~265/3~6 秒、Thirst 12~36%、Rupture 45/50/55%。",
       "next": "queue 全 done；第239轮继续 quality-audit：按 coach_note 长度复核剩余最短英雄（drow-ranger、grimstroke、jakiro、outworld-destroyer、shadow-shaman、tinker、viper、arc-warden、dazzle、meepo 等），核对 ability_base 与官方 7.42/7.42a；并继续重建静态站与在线发布。"
+    },
+    {
+      "time": "2026-12-07 04:21",
+      "task": "10 条 46~47 字英雄 coach_note 精确回填（第239轮）",
+      "result": "复核卓尔游侠/墨客/杰奇洛/殁境神蚀者/暗影萨满/修补匠/冥界亚龙/天穹守望者/戴泽/米波 10 条最短英雄说明；按 ability_base 7.42a 补齐关键技能数值、CD/蓝耗、穿减益免疫与强弱窗口，并同步 strengths/weaknesses；质量审查 0 error / 0 warning / 1 info，英雄数仍 127。",
+      "corrections": "①卓尔游侠：625/310/0 甲、冰箭 1.5 秒/-15~-45%、劲风 3~6 秒、多重射击 3 波×4 箭/80~140%、冰川 +200 射程；②墨客：600/290/0 甲、绝笔 110~260/+20~80、幻影拥抱 5 秒/120~360、墨涌 1.6~2.8 秒、缚魂 6~8 秒、暗绘 275% 承伤；③杰奇洛：400/290/1 甲、双息 20~80/-25~-40%、冰封路径 1.25~2 秒、液态火 75%、宏巨焰 100/140/180；④殁境神蚀者：450/315/0 甲、奥术球 9~12%/耗蓝 20%、星体囚禁 1.75~4 秒/偷 16~25%、神智之蚀 0.35×；⑤暗影萨满：400/285/2 甲、妖术 2~2.9 秒、枷锁 2.4~4.2 秒、群蛇守卫 10 根/45 秒；⑥修补匠：500/305/2 甲、激光 100% 致盲、炮塔 1.5 秒/0.3 秒神杖、重装 2.75/2/1.25 秒；⑦冥界亚龙：575/275/-2 甲、毒刺 6 层、幽冥毒素 35~125、腐蚀皮肤 +10~25% 魔抗、掠食 2.04%@30；⑧天穹守望者：625/300/0 甲、磁场 100% 闪避/4~7 秒、风暴双雄 18/21/24 秒/35% 劣化；⑨戴泽：575/305/0 甲、薄葬 4~5.5 秒/3~9%、暗影波 475/4~7 目标、虚无投影 1.4~1.8 秒；⑩米波：150/305/3 甲、地缚 2 秒、掘地 4 秒/50% 最大生命、分则能成 1~4 只/任一分身死全死。"
     }
   ],
-  "next": "queue 全 done；第239轮继续 quality-audit：按 coach_note 长度复核剩余最短英雄（drow-ranger、grimstroke、jakiro、outworld-destroyer、shadow-shaman、tinker、viper、arc-warden、dazzle、meepo 等），核对 ability_base 与官方 7.42/7.42a；并继续重建静态站与在线发布。",
-  "updated_at": "2026-12-07 03:20"
+  "next": "queue 全 done；第240轮继续 quality-audit：按 coach_note 长度复核剩余最短英雄（mirana、spirit-breaker、terrorblade、troll-warlord、visage、alchemist、bristleback、elder-titan、enigma、lina 等），核对 ability_base 与官方 7.42/7.42a；并继续重建静态站与在线发布。",
+  "updated_at": "2026-12-07 04:21"
 }
