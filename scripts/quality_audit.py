@@ -2369,6 +2369,103 @@ def main():
     if tactics:
         _corpora.append(("tactics.json", [v for k, v in tactics.items() if k != "meta"]))
 
+
+    # ---- 第231轮：8 件最短 purpose 装备与 item_base 当前口径 ----
+    if items:
+        _r231_items = {x.get("id"): x for x in items.get("items", [])}
+        _r231_notes = {
+            "satanic": ["5050", "+25 力量", "+25 攻击", "25% 被动", "175%", "CD40", "60%", "加法叠加", "物理攻击", "建筑/守卫/信使"],
+            "butterfly": ["5000", "+30 敏捷", "+30 攻速", "+30 攻击", "+30% 闪避", "30 敏捷", "5.0 护甲", "合计约 +60 攻速", "42.86%"],
+            "magic-wand": ["460", "+3 全属性", "20 能量", "300/300", "1200", "固定 +1", "死亡不会清空", "CD15"],
+            "radiance": ["4700", "+55 攻击", "+25% 闪避", "650", "60 魔法", "35/秒", "建筑无效", "不提供视野", "打断/禁用敌方跳刀"],
+            "spirit-vessel": ["2725", "+10 全属性", "+1.75", "+2 甲", "850", "4% 当前生命", "25", "70%", "40", "CD10", "空瓶时", "补 2", "非空补 1", "主背包", "幻象/creep-hero", "8 跳", "320"],
+            "witch-blade": ["2775", "+40 攻速", "+12 智", "+1.5 回蓝", "+5 甲", "+300 弹速", "0.75×智力", "25% 减速", "CD9", "不作用于建筑/守卫/友军", "先挂毒", "3 倍智力"],
+            "power-treads": ["1400", "+25 攻速", "近战 +55", "远程 +45", "+10 力量", "200 生命", "1.7 甲", "120 蓝", "1.25% 魔抗", "打断持续施法", "属性加成可分别叠加"],
+            "bottle": ["675", "3 格", "2.7 秒", "110 生命", "60 魔法", "90 秒", "赏金/水符", "2 格", "Ctrl", "打断持续施法"],
+        }
+        for iid, needles in _r231_notes.items():
+            obj = _r231_items.get(iid)
+            if not obj:
+                err(f"items.json: 缺少第231轮核对装备 {iid}")
+                continue
+            text = (obj.get("purpose") or "") + " " + (obj.get("coach_note") or "")
+            miss = [n for n in needles if n not in text]
+            if miss:
+                err(f"items.json: {iid} 缺少第231轮精确口径 {miss}")
+            if len((obj.get("purpose") or "")) < 120:
+                err(f"items.json: {iid}.purpose 仍不足 120 字")
+        _r231_base = item_base.get("items", {}) if item_base else {}
+        _r231_costs = {
+            "satanic": ("satanic", 5050),
+            "butterfly": ("butterfly", 5000),
+            "magic-wand": ("magic_wand", 460),
+            "radiance": ("radiance", 4700),
+            "spirit-vessel": ("spirit_vessel", 2725),
+            "witch-blade": ("witch_blade", 2775),
+            "power-treads": ("power_treads", 1400),
+            "bottle": ("bottle", 675),
+        }
+        for app_id, (base_id, want) in _r231_costs.items():
+            if _r231_items.get(app_id, {}).get("cost") != want:
+                err(f"items.json: {app_id}.cost 应为 {want}")
+            got = (_r231_base.get(base_id) or {}).get("cost")
+            if got != want:
+                err(f"item_base.json: {base_id}.cost={got!r}，第231轮应为 {want}")
+        _r231_attrs = {
+            "satanic": {"bonus_strength": "25", "bonus_damage": "25", "lifesteal_percent": "25", "unholy_lifesteal_total_tooltip": "175", "unholy_duration": "6.0"},
+            "butterfly": {"bonus_agility": "30", "bonus_evasion": "30", "bonus_attack_speed": "30", "bonus_damage": "30"},
+            "magic-wand": {"max_charges": "20", "charge_radius": "1200", "bonus_all_stats": "3", "restore_per_charge": "15"},
+            "radiance": {"bonus_damage": "55", "aura_damage": "60", "aura_damage_illusions": "35", "evasion": "25", "aura_radius": "650"},
+            "spirit-vessel": {"bonus_mana_regen": "1.75", "bonus_all_stats": "10", "bonus_armor": "2", "soul_radius": "1500", "soul_initial_charge": "2", "soul_additional_charges": "1", "soul_heal_amount": "40", "soul_damage_amount": "25", "duration": "8.0", "restoration_reduction_enemy": "70", "enemy_hp_drain": "4"},
+            "witch-blade": {"bonus_attack_speed": "40", "bonus_intellect": "12", "bonus_mana_regen": "1.5", "bonus_armor": "5", "int_damage_multiplier": "0.75", "slow": "25", "slow_duration": "4", "projectile_speed": "300"},
+            "power-treads": {"bonus_movement_speed_ranged": "45", "bonus_movement_speed_melee": "55", "bonus_stat": "10", "bonus_attack_speed": "25"},
+            "bottle": {"health_restore": "110", "mana_restore": "60", "restore_time": "2.7", "max_charges": "3", "break_on_hero_damage": "1", "rune_expire_time": "90.0"},
+        }
+        for app_id, wants in _r231_attrs.items():
+            base_id = _r231_costs[app_id][0]
+            obj = _r231_base.get(base_id) or {}
+            attrs = {a.get("key"): str(a.get("value")) for a in (obj.get("attrib") or [])}
+            for key, want in wants.items():
+                if attrs.get(key) != want:
+                    err(f"item_base.json: {base_id}.{key}={attrs.get(key)!r}，第231轮应为 {want}")
+        _r231_cds = {
+            "satanic": ("satanic", 40, False),
+            "butterfly": ("butterfly", False, False),
+            "magic-wand": ("magic_wand", 15, False),
+            "radiance": ("radiance", False, False),
+            "spirit-vessel": ("spirit_vessel", 10, False),
+            "witch-blade": ("witch_blade", 9, False),
+            "power-treads": ("power_treads", False, False),
+            "bottle": ("bottle", False, False),
+        }
+        for app_id, (base_id, want_cd, want_mc) in _r231_cds.items():
+            obj = _r231_base.get(base_id) or {}
+            got_cd = obj.get("cd") if obj.get("cd") is not None else False
+            got_mc = obj.get("mc") if obj.get("mc") is not None else False
+            if want_cd is False:
+                if got_cd is not None and got_cd is not False:
+                    err(f"item_base.json: {base_id}.cd={got_cd!r}，第231轮应为无冷却")
+            elif got_cd is None or got_cd is False or str(got_cd) != str(want_cd):
+                err(f"item_base.json: {base_id}.cd={got_cd!r}，第231轮应为 {want_cd}")
+            if want_mc is False:
+                if got_mc is not None and got_mc is not False:
+                    err(f"item_base.json: {base_id}.mc={got_mc!r}，第231轮应为无耗蓝")
+        _r231_forbidden = {
+            "satanic": ["30% 被动", "CD30", "不能与其它吸血叠加"],
+            "butterfly": ["35% 闪避", "+35 敏捷", "总计 5450", "只对魔法有效"],
+            "magic-wand": ["17 点", "上限 17", "死亡会清空充能"],
+            "radiance": ["对建筑有效", "提供真视", "15% 闪避", "不打断跳刀"],
+            "spirit-vessel": ["自身死亡各加 1", "450 范围", "45%", "35 伤害"],
+            "witch-blade": ["对建筑生效", "5 秒毒", "35 攻速"],
+            "power-treads": ["10 力量=250 生命", "切属性不会打断", "鞋类移速叠加"],
+            "bottle": ["90 分钟", "瞬间回满", "瓶中有符可掉落", "不打断持续施法"],
+        }
+        for iid, bads in _r231_forbidden.items():
+            text = (_r231_items.get(iid, {}).get("purpose") or "") + " " + (_r231_items.get(iid, {}).get("coach_note") or "")
+            for bad in bads:
+                if bad in text:
+                    err(f"items.json: {iid} 仍含旧/错口径「{bad}」")
+
     _stale_pairs = [
         ("石化凝视", "5/5.5/6", "石化凝视 7.42a 已改为 4.5/5/5.5 秒，旧 5/5.5/6 残留"),
         ("石化凝视", "5~6 秒", "石化凝视 7.42a 已改为 4.5~5.5 秒，旧 5~6 秒残留"),
