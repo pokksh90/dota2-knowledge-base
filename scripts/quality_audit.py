@@ -2064,6 +2064,106 @@ def main():
                 if bad in text:
                     err(f"items.json: {iid} 仍含旧/错口径「{bad}」")
 
+    # ---- 第229轮：8 件最短 purpose 装备与 item_base 当前口径 ----
+    if items:
+        _r229_items = {x.get("id"): x for x in items.get("items", [])}
+        _r229_notes = {
+            "tranquil-boots": ["900", "+65 移速", "+14 回血", "Respite", "13 秒", "+40", "+2", "打非英雄单位不触发", "未命中", "被闪避", "幻象始终", "拆解", "回血可叠", "移速不叠"],
+            "lotus-orb": ["3850", "+10 护甲", "+6.5", "+4 回蓝", "+250 魔法", "900", "5 秒", "CD 15", "蓝 175", "基础驱散", "不取消原技能", "克隆体", "幻象", "精神熊", "creep-hero", "creep-hero 只套盾、不反弹", "反弹判定先于法术格挡", "不能当免控"],
+            "daedalus": ["5200", "+88", "30%", "225%", "37.5%", "最高倍率", "不提供必中", "水晶剑", "被闪避时不结算"],
+            "boots-of-travel": ["2500", "+90 移速", "40 秒", "不消耗卷轴", "友方单位", "2000", "4500", "+110 移速", "友方英雄", "2 秒", "建筑", "前哨"],
+            "shivas-guard": ["4500", "+17 护甲", "+60 范围", "840", "实际约 900", "225", "30%", "4 秒", "CD27", "蓝75", "-40 攻速", "不叠加", "穿减益免疫", "光环半径 1200"],
+            "bloodslinger": ["925", "+100 生命", "+8 智力", "+1.25 魔法恢复", "1200", "1400", "300", "50", "15", "5 秒", "合计 125", "30%", "15%", "CD30", "100 生命", "共享冷却"],
+            "ethereal-blade": ["5200", "+25 全属性", "800", "1400", "4 秒", "物理免疫", "不可被攻击", "不能攻击", "魔法伤害 +30%", "80% 减速", "1×全属性+50", "CD20/蓝100", "幽魂权杖", "减益免疫时虚化不生效"],
+            "scythe-of-vyse": ["5200", "+30 智力", "+8.5", "800", "2.8 秒", "CD20", "蓝250", "140", "普通幻象", "强幻象", "不施加 break", "强驱散"],
+        }
+        for iid, needles in _r229_notes.items():
+            obj = _r229_items.get(iid)
+            if not obj:
+                err(f"items.json: 缺少第229轮核对装备 {iid}")
+                continue
+            text = (obj.get("purpose") or "") + " " + (obj.get("coach_note") or "")
+            miss = [n for n in needles if n not in text]
+            if miss:
+                err(f"items.json: {iid} 缺少第229轮精确口径 {miss}")
+            if len((obj.get("purpose") or "")) < 100:
+                err(f"items.json: {iid}.purpose 仍不足 100 字")
+        _r229_base = item_base.get("items", {}) if item_base else {}
+        _r229_costs = {
+            "tranquil-boots": ("tranquil_boots", 900),
+            "lotus-orb": ("lotus_orb", 3850),
+            "daedalus": ("greater_crit", 5200),
+            "boots-of-travel": ("travel_boots", 2500),
+            "shivas-guard": ("shivas_guard", 4500),
+            "bloodslinger": ("bloodslinger", 925),
+            "ethereal-blade": ("ethereal_blade", 5200),
+            "scythe-of-vyse": ("sheepstick", 5200),
+        }
+        for app_id, (base_id, want) in _r229_costs.items():
+            if _r229_items.get(app_id, {}).get("cost") != want:
+                err(f"items.json: {app_id}.cost 应为 {want}")
+            got = (_r229_base.get(base_id) or {}).get("cost")
+            if got != want:
+                err(f"item_base.json: {base_id}.cost={got!r}，第229轮应为 {want}")
+        if (_r229_base.get("travel_boots_2") or {}).get("cost") != 4500:
+            err("item_base.json: travel_boots_2.cost 应为 4500")
+        _r229_attrs = {
+            "tranquil-boots": {"bonus_movement_speed": "65", "bonus_health_regen": "14", "break_time": "13", "broken_movement_speed": "40", "broken_health_regen": "2"},
+            "lotus-orb": {"bonus_armor": "10", "bonus_health_regen": "6.5", "bonus_mana_regen": "4.0", "bonus_mana": "250", "active_duration": "5"},
+            "daedalus": {"bonus_damage": "88", "crit_chance": "30", "crit_multiplier": "225"},
+            "boots-of-travel": {"bonus_movement_speed": "90", "maximum_distance": "800", "vision_radius": "200", "tp_cooldown": "40"},
+            "shivas-guard": {"bonus_armor": "17", "bonus_aoe": "60", "aura_radius": "1200", "aura_attack_speed": "-40", "blast_damage": "225", "blast_movement_speed": "-30", "blast_debuff_duration": "4.0", "blast_radius": "840", "blast_speed": "400"},
+            "bloodslinger": {"speed": "1400", "radius": "300", "movespeed_slow_min": "-15", "movespeed_slow_max": "-30", "bonus_health": "100", "bonus_mana_regen": "1.25", "bonus_intellect": "8", "damage_over_time": "15", "impact_damage": "50", "tick_rate": "1", "debuff_duration": "5"},
+            "ethereal-blade": {"bonus_agility": "25", "bonus_strength": "25", "bonus_intellect": "25", "blast_movement_slow": "-80", "duration": "4.0", "blast_stat_multiplier": "1.0", "blast_damage_base": "50", "projectile_speed": "1400"},
+            "scythe-of-vyse": {"bonus_intellect": "30", "bonus_mana_regen": "8.5", "sheep_duration": "2.8", "sheep_movement_speed": "140"},
+        }
+        for app_id, wants in _r229_attrs.items():
+            base_id = _r229_costs[app_id][0]
+            obj = _r229_base.get(base_id) or {}
+            attrs = {a.get("key"): str(a.get("value")) for a in (obj.get("attrib") or [])}
+            for key, want in wants.items():
+                if attrs.get(key) != want:
+                    err(f"item_base.json: {base_id}.{key}={attrs.get(key)!r}，第229轮应为 {want}")
+        _r229_cds = {
+            "tranquil-boots": ("tranquil_boots", 13, False),
+            "lotus-orb": ("lotus_orb", 15, 175),
+            "daedalus": ("greater_crit", False, False),
+            "boots-of-travel": ("travel_boots", False, False),
+            "shivas-guard": ("shivas_guard", 27, 75),
+            "bloodslinger": ("bloodslinger", 30, False),
+            "ethereal-blade": ("ethereal_blade", 20, 100),
+            "scythe-of-vyse": ("sheepstick", 20, 250),
+        }
+        for app_id, (base_id, want_cd, want_mc) in _r229_cds.items():
+            obj = _r229_base.get(base_id) or {}
+            got_cd = obj.get("cd") if obj.get("cd") not in (None, False) else False
+            got_mc = obj.get("mc") if obj.get("mc") not in (None, False) else False
+            if want_cd is False:
+                if got_cd is not False:
+                    err(f"item_base.json: {base_id}.cd={got_cd!r}，第229轮应为无冷却")
+            elif str(got_cd) != str(want_cd):
+                err(f"item_base.json: {base_id}.cd={got_cd!r}，第229轮应为 {want_cd}")
+            if want_mc is False:
+                if got_mc is not False:
+                    err(f"item_base.json: {base_id}.mc={got_mc!r}，第229轮应为无耗蓝")
+            elif str(got_mc) != str(want_mc):
+                err(f"item_base.json: {base_id}.mc={got_mc!r}，第229轮应为 {want_mc}")
+        _r229_forbidden = {
+            "tranquil-boots": ["累计受击超过 20 点伤害", "250 点治疗", "提供护甲", "提供回蓝"],
+            "lotus-orb": ["6 秒", "可以清眩晕", "免疫单体技能", "只能给友方英雄"],
+            "daedalus": ["40% 暴击", "+80 攻击", "自带必中", "同时放大技能伤害"],
+            "boots-of-travel": ["仍消耗卷轴", "1 级可传友方英雄", "2 级仍 3 秒引导"],
+            "shivas-guard": ["900 光环", "光环半径 900", "光环只减移速", "光环叠加", "Buckler 叠加", "主动半径只有 840"],
+            "bloodslinger": ["生命消耗 75", "耗蓝", "总伤害 75", "减速 15%→30%"],
+            "ethereal-blade": ["虚化=魔免", "魔法免疫", "只保护友军不受魔法", "不增加魔法易伤", "CD22"],
+            "scythe-of-vyse": ["3.5 秒", "秒杀所有幻象", "会施加 break", "可穿减益免疫", "可被基础驱散"],
+        }
+        for iid, bads in _r229_forbidden.items():
+            text = (_r229_items.get(iid, {}).get("purpose") or "") + " " + (_r229_items.get(iid, {}).get("coach_note") or "")
+            for bad in bads:
+                if bad in text:
+                    err(f"items.json: {iid} 仍含旧/错口径「{bad}」")
+
     # ---- 7.42a 基础属性 / 天赋 / 道具回归检查 ----
     if hero_base:
         hb = hero_base.get("heroes", {})
