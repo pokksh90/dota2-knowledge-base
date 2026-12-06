@@ -1206,7 +1206,7 @@ def main():
         _r219_notes = {
             "skypiercer": ["6000", "+35 力量", "+5 护甲", "+5 回血", "+25% 减速抗性", "+20% 治疗增强", "+25% 闪避", "3 秒", "500 施法距离", "50 蓝", "15 秒 CD", "强驱散", "不穿减益免疫", "125%", "6.7 秒"],
             "echo-sabre": ["2700", "+20 攻击", "+15 力量", "+1.75 魔法恢复", "仅近战", "100%", "0.8 秒", "第二击不再减速", "CD 5 秒", "鱼叉"],
-            "rod-of-atos": ["2250", "+15 智力", "+275 生命", "1100", "2 秒", "真视", "CD18", "蓝100", "1500", "+12 回到 +15"],
+            "rod-of-atos": ["2250", "+15 智力", "+275 生命", "1100", "2 秒", "真视", "CD18", "蓝100", "1900", "+12 回到 +15"],
             "aeon-disk": ["3000", "+250 生命", "+300 魔法", "70%", "强驱散", "2.5 秒", "归零", "+75% 状态抗性", "105", "125", "145", "165", "6 秒初始 CD"],
             "bloodslinger": ["925", "+100 生命", "+8 智力", "+1.25 魔法恢复", "1200", "1400", "300", "50", "15", "30%", "15%", "100 生命", "共享冷却"],
             "caduceus": ["5400", "+8 力量", "+8 敏捷", "+20 智力", "+175 生命", "+6 回血", "+3 魔法恢复", "600", "蓝150", "CD19", "175", "40%", "200", "20%", "8 秒独立 CD"],
@@ -1393,6 +1393,101 @@ def main():
         }
         for iid, bads in _r221_forbidden.items():
             text = (_r221_items.get(iid, {}).get("purpose") or "") + " " + (_r221_items.get(iid, {}).get("coach_note") or "")
+            for bad in bads:
+                if bad in text:
+                    err(f"items.json: {iid} 仍含旧/错口径「{bad}」")
+
+    # ---- 第222轮：9 件最短 purpose 装备与 item_base 当前口径 ----
+    if items:
+        _r222_items = {x.get("id"): x for x in items.get("items", [])}
+        _r222_notes = {
+            "rod-of-atos": ["2250", "+15 智力", "+275 生命", "1100", "1900", "2 秒", "真视", "CD18", "蓝100", "不穿减益免疫", "共享冷却", "刷新 2 秒", "不叠加"],
+            "euls-scepter": ["2600", "+10 智力", "+2.5", "+20", "550", "2.5 秒", "CD23", "蓝175", "50 魔法", "不能吹队友", "24 半径"],
+            "aether-lens": ["2100", "+200", "+300", "+2.5", "775→600", "2275→2100", "无移速", "不加作用范围"],
+            "pavise": ["1250", "+3 甲", "+175 蓝", "+175 生命", "1000", "250", "7 秒", "CD16", "蓝60", "只挡物理", "刷新"],
+            "blink-dagger": ["2250", "1200", "CD15", "3 秒", "不能使用", "不可重置", "960", "HP Removal"],
+            "harpoon": ["4700", "+25 攻击", "+30 力量", "+15 敏捷", "+2.5", "+25 近战", "700", "2000 弹速", "1000", "35%", "0.3 秒", "490", "首击 100%", "第二击不减速", "CD5", "不可被刷新"],
+            "caduceus": ["5400", "+8 力量", "+8 敏捷", "+20 智力", "+175 生命", "+6 回血", "+3 魔法恢复", "600", "蓝150", "CD19", "175", "40%", "200", "20%", "8 秒", "无视且不会触发"],
+            "bloodslinger": ["925", "+100 生命", "+8 智力", "+1.25", "1200", "1400", "300", "50", "15", "5 秒", "30%", "15%", "CD30", "100 生命"],
+            "ristuls-devotion": ["3800", "+8 甲", "+1 魔法恢复", "1200", "+20% 吸血", "+18% 法术吸血", "+18% 伤害", "+1 回蓝", "+2 护甲", "12%", "3.6%", "Buckler"],
+        }
+        for iid, needles in _r222_notes.items():
+            obj = _r222_items.get(iid)
+            if not obj:
+                err(f"items.json: 缺少第222轮核对装备 {iid}")
+                continue
+            text = (obj.get("purpose") or "") + " " + (obj.get("coach_note") or "")
+            miss = [n for n in needles if n not in text]
+            if miss:
+                err(f"items.json: {iid} 缺少第222轮精确口径 {miss}")
+            if len((obj.get("purpose") or "")) < 80:
+                err(f"items.json: {iid}.purpose 仍为短摘要")
+        _r222_base = item_base.get("items", {}) if item_base else {}
+        _r222_costs = {
+            "rod-of-atos": ("rod_of_atos", 2250),
+            "euls-scepter": ("cyclone", 2600),
+            "aether-lens": ("aether_lens", 2100),
+            "pavise": ("pavise", 1250),
+            "blink-dagger": ("blink", 2250),
+            "harpoon": ("harpoon", 4700),
+            "caduceus": ("caduceus", 5400),
+            "bloodslinger": ("bloodslinger", 925),
+            "ristuls-devotion": ("ristuls_devotion", 3800),
+        }
+        for app_id, (base_id, want) in _r222_costs.items():
+            if _r222_items.get(app_id, {}).get("cost") != want:
+                err(f"items.json: {app_id}.cost 应为 {want}")
+            got = (_r222_base.get(base_id) or {}).get("cost")
+            if got != want:
+                err(f"item_base.json: {base_id}.cost={got!r}，应为 {want}")
+        _r222_attrs = {
+            "rod-of-atos": {"bonus_intellect": "15", "bonus_hp": "275", "duration": "2.0"},
+            "euls-scepter": {"bonus_intellect": "10", "bonus_mana_regen": "2.5", "bonus_movement_speed": "20", "cyclone_duration": "2.5", "tooltip_drop_damage": "50"},
+            "aether-lens": {"bonus_mana": "300", "bonus_mana_regen": "2.5", "cast_range_bonus": "200"},
+            "pavise": {"bonus_armor": "3", "bonus_mana": "175", "bonus_health": "175", "duration": "7", "absorb_amount": "250"},
+            "blink-dagger": {"blink_range": "1200", "blink_damage_cooldown": "3.0", "blink_range_clamp": "960"},
+            "harpoon": {"bonus_damage": "25", "bonus_strength": "30", "bonus_agility": "15", "base_attack_range_melee": "25", "bonus_mana_regen": "2.5", "passive_cooldown": "5", "movement_slow": "100", "slow_duration": "1.0", "pull_duration": "0.3", "pull_distance_pct": "35", "min_distance": "100", "max_distance": "1000"},
+            "caduceus": {"bonus_strength": "8", "bonus_agility": "8", "bonus_intellect": "20", "bonus_health": "175", "bonus_health_regen": "6", "bonus_mana_regen": "3", "bonus_spell_damage": "175", "slow": "40", "slow_duration": "2", "bonus_heal": "200", "haste": "20", "haste_duration": "2"},
+            "bloodslinger": {"speed": "1400", "radius": "300", "movespeed_slow_min": "-15", "movespeed_slow_max": "-30", "bonus_health": "100", "bonus_mana_regen": "1.25", "bonus_intellect": "8", "damage_over_time": "15", "impact_damage": "50", "tick_rate": "1", "debuff_duration": "5"},
+            "ristuls-devotion": {"armor": "8", "mana_regen": "1", "armor_aura": "2", "mana_regen_aura": "1", "lifesteal_aura": "20", "spell_lifesteal_aura": "18", "damage_aura": "18", "aura_radius": "1200", "lifesteal_creeps_tooltip": "12"},
+        }
+        for app_id, wants in _r222_attrs.items():
+            base_id = _r222_costs[app_id][0]
+            obj = _r222_base.get(base_id) or {}
+            attrs = {a.get("key"): str(a.get("value")) for a in (obj.get("attrib") or [])}
+            for key, want in wants.items():
+                if attrs.get(key) != want:
+                    err(f"item_base.json: {base_id}.{key}={attrs.get(key)!r}，第222轮应为 {want}")
+        _r222_cds = {
+            "rod-of-atos": ("rod_of_atos", 18, 100),
+            "euls-scepter": ("cyclone", 23, 175),
+            "pavise": ("pavise", 16, 60),
+            "blink-dagger": ("blink", 15, False),
+            "harpoon": ("harpoon", 19, 50),
+            "caduceus": ("caduceus", 19, 150),
+            "bloodslinger": ("bloodslinger", 30, False),
+        }
+        for app_id, (base_id, want_cd, want_mc) in _r222_cds.items():
+            obj = _r222_base.get(base_id) or {}
+            got_cd = obj.get("cd") if obj.get("cd") is not None else False
+            got_mc = obj.get("mc") if obj.get("mc") is not None else False
+            if got_cd is not None and got_cd is not False and str(got_cd) != str(want_cd):
+                err(f"item_base.json: {base_id}.cd={got_cd!r}，第222轮应为 {want_cd}")
+            if got_mc is not None and got_mc is not False and str(got_mc) != str(want_mc):
+                err(f"item_base.json: {base_id}.mc={got_mc!r}，第222轮应为 {want_mc}")
+        _r222_forbidden = {
+            "rod-of-atos": ["1500 弹速", "1500 速度", "定身穿减益免疫"],
+            "euls-scepter": ["可以吹队友", "可对友军"],
+            "aether-lens": ["+225 施法距离", "+45 移速", "+50 移速"],
+            "pavise": ["挡住魔法", "魔法屏障"],
+            "blink-dagger": ["只剩 960", "缩短到 960", "距离降到 960"],
+            "harpoon": ["+10 智力", "远程英雄也能使用", "拉扯打断引导"],
+            "caduceus": ["主动 Force 不触发", "不占用这两个 CD", "推队友=给队友 175 伤害/减速"],
+            "bloodslinger": ["生命消耗 75"],
+            "ristuls-devotion": ["与 Buckler 叠加", "野怪 20%"],
+        }
+        for iid, bads in _r222_forbidden.items():
+            text = (_r222_items.get(iid, {}).get("purpose") or "") + " " + (_r222_items.get(iid, {}).get("coach_note") or "")
             for bad in bads:
                 if bad in text:
                     err(f"items.json: {iid} 仍含旧/错口径「{bad}」")

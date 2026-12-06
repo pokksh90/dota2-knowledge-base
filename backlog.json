@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-06 10:20",
+    "updated_at": "2026-12-06 11:20",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "queue 全 done；第222轮继续 quality-audit：优先复核 euls-scepter、rod-of-atos、aether-lens、pavise、blink-dagger 等剩余最短 purpose 条目，并重建静态站与在线发布。"
+    "next": "queue 全 done；第223轮继续 quality-audit：优先复核 witch-blade、lotus-orb、butterfly、heart-of-tarrasque、assault-cuirass、aeon-disk、spirit-vessel、guardian-greaves 等剩余最短 purpose 条目，并重建静态站与在线发布。"
   },
   "queue": [
     {
@@ -2442,6 +2442,16 @@
       "status": "done",
       "desc": "queue 全 done，继续 quality-audit；按 item_base 与官方 7.42 资料回填撒旦/动力鞋/神杖/羊刀/辉耀/林肯/回音战刃/金箍棒 8 件 purpose 最短的装备，补齐精确数值与作用边界。",
       "note": "8 组：①撒旦 5050/+25力/+25攻/25%被动/打兵60%/主动175%6秒/CD40/无蓝耗/基础驱散自身/打断引导/建筑守卫信使不回血；②动力鞋 1400/+25攻速/+45远程/+55近战/+10属性切换/切属性打断引导/不改变当前生命法力百分比/多双属性可叠；③神杖 4200/+10全属性/+175生命/+175魔法/祝福5800吃掉后失去属性且不占格；④羊刀 5200/+30智/+8.5回蓝/800/2.8秒/CD20/蓝250/移速140/强驱散可解/不施加break/不驱散其它状态；⑤辉耀 4700/+55攻/25%闪避/650半径60灼烧/幻象35/Roshan免疫/不叠加/光环延迟0.5秒/切换不打断引导；⑥林肯 4800/+17全属性/+6.5回血/+4.25回蓝/14秒格挡/700转移14秒/转移即进CD/触发再进CD/弹道命中判定；⑦回音战刃 2700/+20攻/+15力/+1.75回蓝/仅近战双击/首击100%减速0.8秒/第二击不减速/CD5/鱼叉组件；⑧金箍棒 5000/+55攻/+50攻速/80%穿透+70魔法（幻象30）/非必中/不提供真视/PA Immaterial闪避与Blur隐身分开。"
+    },
+    {
+      "id": "quality-audit-internal-r222",
+      "title": "9 件最短 purpose 装备精确回填（第222轮）",
+      "file": "data/items.json + scripts/quality_audit.py + index.json + backlog.json + README.md + docs/index.html",
+      "current": 9,
+      "target": 9,
+      "status": "done",
+      "desc": "queue 全 done，继续 quality-audit；按 item_base 与官方 7.42/7.42a 资料回填阿托斯/尤尔/以太之镜/铁盾/闪烁匕首/鱼叉/双蛇杖/血鞭/瑞斯托的虔诚 9 件最短 purpose 装备，补齐精确数值与作用边界。",
+      "note": "9 组：①阿托斯 2250/+15 智/+275 生命，Cripple 1100/1900 弹速/2 秒定身+真视/CD18/蓝100，真视穿 BKB 而定身不穿，与缚灵索共享 CD；②尤尔 2600/+10 智/+2.5 回蓝/+20 移速，Cyclone 550/2.5 秒/CD23/蓝175/落地 50，只可吹敌人/自己/己方幻象，不能吹队友，吹起中断引导且有 24 路径阻挡；③以太 2100/+200 施法距离/+300 魔法/+2.5 回蓝，7.42 配方 775→600，只加施法距离不加效果范围；④铁盾 1250/+3 甲/+175 蓝/+175 生命，Protect 1000/250 物理屏障/7 秒/CD16/蓝60，只挡物理，连续施放刷新容量；⑤闪烁匕首 2250/1200/CD15，受伤后 3 秒固定禁用且不可重置，不是只剩 960；⑥鱼叉 4700/+25 攻/+30 力/+15 敏/+2.5 回蓝/+25 近战射程，Draw Forth 700/2000 弹速/1000 最大/35% 远程/0.3 秒/CD19/蓝50，Echo Strike 仅近战 490 攻速/CD5/第二击不减速；⑦双蛇杖 5400/+8 力/+8 敏/+20 智/+175 生命/+6 回血/+3 回蓝，Force 600/蓝150/CD19，Empower 对敌 175+40%/对友 200+20%，主动 Force 必定附加且不消耗内部 8 秒 CD；⑧血鞭 925/+100 生命/+8 智/+1.25 回蓝，Sling Grenade 1200/1400/300/50 冲击+75 持续/30→15% 减速/CD30/耗 100 生命；⑨瑞斯托 3800/自身 +8 甲/+1 回蓝，1200 光环 +20% 吸血/+18% 法吸/+18% 伤害/+1 回蓝/+2 甲，野怪 12%/3.6%、不叠 Buckler。"
     }
   ],
   "completed": [],
@@ -4546,8 +4556,15 @@
       "result": "按 item_base 与官方 7.42/7.41f 资料回填 8 件最短 purpose 装备，补齐精确数值与作用边界；质量审查 0 error / 0 warning / 1 info。",
       "corrections": "①撒旦 5050：+25 力/+25 攻/25% 被动吸血；主动 Unholy Rage 基础驱散自身并把吸血提到 175% 持续 6 秒，CD40、无蓝耗，施放打断引导；打兵 60%，建筑/守卫/信使不回血。7.41f 将被动 30%/18% 降至 25%/15%，7.41e 将 CD 30→40；Liquipedia 主条目 30% 是旧值。②动力鞋 1400：+25 攻速、+45 远程/+55 近战、+10 任选属性；切属性打断引导、不改变当前生命/法力百分比；鞋类移速不叠加，多双动力鞋属性可分别叠加。③神杖 4200：+10 全属性/+175 生命/+175 魔法；Blessing 5800 消耗神杖，只留永久技能升级、失去属性且不占格。④羊刀 5200：+30 智/+8.5 回蓝；Hex 800/2.8 秒/CD20/蓝250/移速140/秒杀幻象；强驱散可解，不施加 break，不驱散其它状态。⑤辉耀 4700：+55 攻/25% 闪避；650 半径 60 魔法灼烧（幻象35），Roshan 免疫，多个不叠加，光环延迟 0.5 秒，切换不打断引导/隐身。⑥林肯 4800：+17 全属性/+6.5 回血/+4.25 回蓝；14 秒格挡，700 转移 14 秒，转移即进 CD、触发再进 CD；7.42 全属性 +16→+17。⑦回音战刃 2700：+20 攻/+15 力/+1.75 回蓝；仅近战双击，首击 100% 减速 0.8 秒、第二击不减速、CD5。⑧金箍棒 5000：+55 攻/+50 攻速；80% 穿透闪避+70 魔法（幻象30），非必中、不提供真视；PA 的 Immaterial 闪避与 Blur 隐身要分开处理。",
       "next": "queue 全 done；第222轮继续 quality-audit：优先复核 euls-scepter、rod-of-atos、aether-lens、pavise、blink-dagger 等剩余最短 purpose 条目，并重建静态站与在线发布。"
+    },
+    {
+      "time": "2026-12-06 11:20",
+      "task": "9 件最短 purpose 装备精确回填（第222轮）",
+      "result": "按 item_base 与官方 7.42/7.42a 资料回填 9 件最短 purpose 装备，修正阿托斯弹速、闪烁匕首受伤禁用、双蛇杖 Empower 三处实质口径；质量审查 0 error / 0 warning / 1 info。",
+      "corrections": "①阿托斯 2250/+15 智/+275 生命，Cripple 1100/1900 弹速（1500 为 7.29 前旧值）/2 秒定身+真视/CD18/蓝100，真视穿 BKB 而定身不穿，与缚灵索共享 CD、重复命中刷新 2 秒；②尤尔 2600/+10 智/+2.5 回蓝/+20 移速，Cyclone 550/2.5 秒/CD23/蓝175/落地 50，只可吹敌人/自己/己方幻象，不能吹队友，吹起中断引导且 24 路径阻挡；③以太 2100/+200 施法距离/+300 魔法/+2.5 回蓝，7.42 配方 775→600；④铁盾 1250/+3 甲/+175 蓝/+175 生命，Protect 1000/250 物理/7 秒/CD16/蓝60；⑤闪烁匕首 2250/1200/CD15，受伤后 3 秒固定禁用、不可重置，不是只剩 960；⑥鱼叉 4700/+25 攻/+30 力/+15 敏/+2.5 回蓝/+25 近战射程，Draw Forth 700/2000/1000/35%/0.3 秒/CD19/蓝50，Echo Strike 490 攻速/CD5；⑦双蛇杖 5400，Force 600/蓝150/CD19，Empower 对敌 175+40%/对友 200+20%，主动 Force 必定附加且不消耗内部 CD；⑧血鞭 925，Sling Grenade 1200/1400/300/50+75/30→15%/CD30/耗 100 生命；⑨瑞斯托 3800，1200 光环 +20% 吸血/+18% 法吸/+18% 伤害/+2 甲，野怪 12%/3.6%、不叠 Buckler。",
+      "next": "queue 全 done；第223轮继续 quality-audit：优先复核 witch-blade、lotus-orb、butterfly、heart-of-tarrasque、assault-cuirass、aeon-disk、spirit-vessel、guardian-greaves 等剩余最短 purpose 条目，并重建静态站与在线发布。"
     }
   ],
-  "next": "queue 全 done；第222轮继续 quality-audit：优先复核 euls-scepter、rod-of-atos、aether-lens、pavise、blink-dagger 等剩余最短 purpose 条目，并重建静态站与在线发布。",
-  "updated_at": "2026-12-06 10:20"
+  "next": "queue 全 done；第223轮继续 quality-audit：优先复核 witch-blade、lotus-orb、butterfly、heart-of-tarrasque、assault-cuirass、aeon-disk、spirit-vessel、guardian-greaves 等剩余最短 purpose 条目，并重建静态站与在线发布。",
+  "updated_at": "2026-12-06 11:20"
 }
