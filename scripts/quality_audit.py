@@ -1261,7 +1261,7 @@ def main():
             "boots-of-travel": ["2500", "+90 移速", "40 秒", "不消耗卷轴", "友方单位", "2000", "4500", "+110 移速", "友方英雄", "2 秒"],
             "starforge": ["6000", "+24 力", "+24 敏", "+40 智", "+6% 法伤", "+20% 回蓝", "400", "0.75", "150", "15% 最大生命", "60 每秒", "CD24", "蓝175", "3 秒", "15% 减速"],
             "heavens-halberd": ["2400", "+12 力量", "+4.5 护甲", "+4.5 生命恢复", "500 距离", "3 秒", "CD15", "蓝50", "强驱散", "减益免疫", "共享冷却", "Riposte"],
-            "mage-slayer": ["3100", "+18% 魔抗", "+12 攻击", "+5.5 回血", "+2.5 回蓝", "35 物理/秒", "-40%", "幻象", "基本驱散", "建筑/守卫", "HP removal"],
+            "mage-slayer": ["3100", "+18% 魔抗", "+15 攻击", "+5.5 生命恢复", "+2.5 魔法恢复", "40 物理/秒", "-40%", "幻象", "基本驱散", "建筑/守卫", "HP removal"],
             "sabatons-of-mordiggian": ["5950", "+45/55", "+40 攻", "+30 攻速", "+10 甲", "+5 回血", "45 血", "+40 攻", "+30 力", "+5 甲", "20%/10%", "40%"],
             "greater-horn-of-battle": ["0 金", "15:00", "Super Creeps", "Mega Creeps", "6 座", "全地图", "无蓝耗", "无冷却", "1 充能", "不叠加", "背包"],
             "blade-mail": ["2350", "+15 攻击", "+7 护甲", "5.5 秒", "85%", "CD25", "蓝25", "10", "15%", "HP removal", "不叠加", "不打断引导"],
@@ -2160,6 +2160,109 @@ def main():
         }
         for iid, bads in _r229_forbidden.items():
             text = (_r229_items.get(iid, {}).get("purpose") or "") + " " + (_r229_items.get(iid, {}).get("coach_note") or "")
+            for bad in bads:
+                if bad in text:
+                    err(f"items.json: {iid} 仍含旧/错口径「{bad}」")
+
+    # ---- 第230轮：8 件最短 purpose 装备与 item_base 当前口径 ----
+    if items:
+        _r230_items = {x.get("id"): x for x in items.get("items", [])}
+        _r230_notes = {
+            "linkens-sphere": ["4800", "+17 全属性", "+6.5 生命恢复", "+4.25 魔法恢复", "每 14 秒", "700", "14 秒", "转移即进 CD", "再进一次 CD", "克隆体", "creep-hero", "幻象", "不挡友军", "点地/范围", "弹道"],
+            "blade-mail": ["2350", "+15 攻击", "+7 护甲", "10 + 攻击伤害 15%", "5.5 秒", "85%", "10 + 100% 攻击伤害", "CD25/蓝25", "HP removal", "No-Reflection", "多件刃甲不叠加", "不打断引导"],
+            "battle-fury": ["3900", "+50 攻击", "+7.5", "+2.75", "60%", "40%", "650", "Quell", "+10/+5", "Chop Tree CD3", "不伤害建筑、守卫与信使", "远程买了没有溅射"],
+            "octarine-core": ["5100", "+450 生命", "+450 魔法", "+6 魔法恢复", "+20%", "25%", "乘算", "技能与物品", "不含法术吸血"],
+            "mage-slayer": ["3100", "+18%", "+15 攻击", "+5.5", "+2.5", "3 秒", "40 物理/秒", "40%", "7.42", "幻象可继承", "Item Potency", "20% 效能", "8 个百分点", "基本驱散", "建筑/守卫", "HP removal"],
+            "guardian-greaves": ["4350", "+55", "+5 护甲", "+150", "+1 回蓝", "1200", "+2.5", "+1.5", "325", "200", "CD 45", "基础驱散", "只清自身", "44 秒", "49 秒", "残血"],
+            "caduceus": ["5400", "2200", "2600", "600", "+8 力", "+8 敏", "+20 智", "+175", "+6", "+3", "Force", "600", "850", "CD19", "蓝150", "175", "40%", "200", "20%", "8 秒独立 CD", "不触发"],
+            "observer-ward": ["0 金", "初始 2", "上限 4", "135 秒", "1600", "360 秒", "500", "英雄 2 下", "非英雄 8 下", "70 金/100 经验", "+4 金/+8 经验", "任意血量反补", "pip"],
+        }
+        for iid, needles in _r230_notes.items():
+            obj = _r230_items.get(iid)
+            if not obj:
+                err(f"items.json: 缺少第230轮核对装备 {iid}")
+                continue
+            text = (obj.get("purpose") or "") + " " + (obj.get("coach_note") or "")
+            miss = [n for n in needles if n not in text]
+            if miss:
+                err(f"items.json: {iid} 缺少第230轮精确口径 {miss}")
+            if len((obj.get("purpose") or "")) < 100:
+                err(f"items.json: {iid}.purpose 仍不足 100 字")
+        _r230_base = item_base.get("items", {}) if item_base else {}
+        _r230_costs = {
+            "linkens-sphere": ("sphere", 4800),
+            "blade-mail": ("blade_mail", 2350),
+            "battle-fury": ("bfury", 3900),
+            "octarine-core": ("octarine_core", 5100),
+            "mage-slayer": ("mage_slayer", 3100),
+            "guardian-greaves": ("guardian_greaves", 4350),
+            "caduceus": ("caduceus", 5400),
+            "observer-ward": (None, 0),
+        }
+        for app_id, (base_id, want) in _r230_costs.items():
+            if _r230_items.get(app_id, {}).get("cost") != want:
+                err(f"items.json: {app_id}.cost 应为 {want}")
+            if base_id is None:
+                continue
+            got = (_r230_base.get(base_id) or {}).get("cost")
+            if got != want:
+                err(f"item_base.json: {base_id}.cost={got!r}，第230轮应为 {want}")
+        _r230_attrs = {
+            "linkens-sphere": {"bonus_all_stats": "17", "block_cooldown": "14.0", "upgrade_absorb_duration": "14.0"},
+            "blade-mail": {"bonus_damage": "15", "bonus_armor": "7", "duration": "5.5", "active_reflection_pct": "85", "passive_reflection_constant": "10", "passive_reflection_pct": "15"},
+            "battle-fury": {"bonus_damage": "50", "bonus_health_regen": "7.5", "bonus_mana_regen": "2.75", "cleave_damage_percent": "60", "cleave_damage_percent_creep": "40", "quelling_bonus": "10", "quelling_bonus_ranged": "5"},
+            "octarine-core": {"bonus_health": "450", "bonus_mana": "450", "bonus_cooldown": "20", "bonus_mana_regen": "6"},
+            "mage-slayer": {"bonus_magical_armor": "18", "bonus_damage": "15", "bonus_health_regen": "5.5", "bonus_mana_regen": "2.5", "duration": "3", "dps": "40", "spell_amp_debuff": "40"},
+            "guardian-greaves": {"bonus_movement": "55", "bonus_armor": "5", "bonus_mana": "150", "mana_regen": "1.0", "aura_health_regen": "2.5", "aura_mana_regen": "1.5", "aura_radius": "1200", "replenish_health": "325", "replenish_mana": "200"},
+            "caduceus": {"bonus_strength": "8", "bonus_agility": "8", "bonus_intellect": "20", "bonus_health": "175", "bonus_health_regen": "6", "bonus_mana_regen": "3", "bonus_spell_damage": "175", "slow": "40", "slow_duration": "2", "bonus_heal": "200", "haste": "20", "haste_duration": "2"},
+        }
+        for app_id, wants in _r230_attrs.items():
+            base_id = _r230_costs[app_id][0]
+            obj = _r230_base.get(base_id) or {}
+            attrs = {a.get("key"): str(a.get("value")) for a in (obj.get("attrib") or [])}
+            for key, want in wants.items():
+                if attrs.get(key) != want:
+                    err(f"item_base.json: {base_id}.{key}={attrs.get(key)!r}，第230轮应为 {want}")
+        if any(a.get("key") == "damage_absorb" for a in (_r230_base.get("sphere", {}).get("attrib") or [])):
+            err("item_base.json: sphere.damage_absorb 300 为旧版遗留，应移除")
+        _r230_cds = {
+            "linkens-sphere": ("sphere", 14, False),
+            "blade-mail": ("blade_mail", 25, 25),
+            "battle-fury": ("bfury", 3, False),
+            "octarine-core": ("octarine_core", False, False),
+            "mage-slayer": ("mage_slayer", False, False),
+            "guardian-greaves": ("guardian_greaves", 45, False),
+            "caduceus": ("caduceus", 19, 150),
+            "observer-ward": (None, False, False),
+        }
+        for app_id, (base_id, want_cd, want_mc) in _r230_cds.items():
+            if base_id is None:
+                continue
+            obj = _r230_base.get(base_id) or {}
+            got_cd = obj.get("cd") if obj.get("cd") not in (None, False) else False
+            got_mc = obj.get("mc") if obj.get("mc") not in (None, False) else False
+            if want_cd is False:
+                if got_cd is not False:
+                    err(f"item_base.json: {base_id}.cd={got_cd!r}，第230轮应为无冷却")
+            elif str(got_cd) != str(want_cd):
+                err(f"item_base.json: {base_id}.cd={got_cd!r}，第230轮应为 {want_cd}")
+            if want_mc is False:
+                if got_mc is not False:
+                    err(f"item_base.json: {base_id}.mc={got_mc!r}，第230轮应为无耗蓝")
+            elif str(got_mc) != str(want_mc):
+                err(f"item_base.json: {base_id}.mc={got_mc!r}，第230轮应为 {want_mc}")
+        _r230_forbidden = {
+            "linkens-sphere": ["+16 全属性", "转移 10 秒", "给友军后自己仍保留格挡", "幻象可获得格挡", "挡范围技能", "能挡友军技能"],
+            "blade-mail": ["反弹 100%", "主动期间被动仍 15%", "多件叠加", "反射伤害吃技能吸血", "主动会打断引导"],
+            "battle-fury": ["远程可溅射", "对建筑溅射", "Quell 8/4", "CD4", "单目标也溅射", "对英雄 40%"],
+            "octarine-core": ["25% 冷却缩减", "不含技能冷却", "加法叠加", "提供法术吸血", "刷新物品"],
+            "mage-slayer": ["+12 攻击", "35 物理/秒", "是 40% 全伤害减免", "不可驱散", "建筑有效"],
+            "guardian-greaves": ["当前总价 4450", "+50 移速", "是团队净化", "对队友驱散", "Mend 可重复治疗"],
+            "caduceus": ["Force 会消耗内部 CD", "推友军造成伤害", "点地技能触发 Empower", "敌我共用一个 8 秒 CD", "CD8"],
+            "observer-ward": ["英雄 10 下", "非英雄 10 下", "初始 4", "上限 2", "持续 300 秒", "放置 600", "每分钟 +10 金"],
+        }
+        for iid, bads in _r230_forbidden.items():
+            text = (_r230_items.get(iid, {}).get("purpose") or "") + " " + (_r230_items.get(iid, {}).get("coach_note") or "")
             for bad in bads:
                 if bad in text:
                     err(f"items.json: {iid} 仍含旧/错口径「{bad}」")
