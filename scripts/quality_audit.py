@@ -3014,6 +3014,69 @@ def main():
                 if bad in text:
                     err(f"heroes.json: {hid} 仍含旧/错口径「{bad}」")
 
+    # ---- 第237轮：10 条 43~44 字 hero coach_note 精确回填 ----
+    if heroes:
+        _r237_heroes = {x.get("id"): x for x in heroes.get("heroes", [])}
+        _r237_notes = {
+            "ancient-apparition": ["675 射程", "285 移速", "725~800", "1.8~3 秒", "-14~-20%", "12/13/14%", "穿减益免疫"],
+            "dragon-knight": ["150 近战", "310 移速", "80~320", "1.8~2.4 秒", "10~40 魔法", "+350 射程", "30~45%"],
+            "riki": ["150 近战", "315 移速", "4.5~6 秒", "55~70%", "13~4 秒", "2 秒引导", "2~4 秒"],
+            "batrider": ["400 射程", "310 移速", "最多 10 层", "22~13 秒", "15 秒飞行", "2.25~3.25 秒", "穿减益免疫"],
+            "brewmaster": ["150 近战", "310 移速", "3.5~4.25 秒", "75~300", "140~120 秒", "1400~3800", "400~700 距离", "9 秒"],
+            "lycan": ["150 近战", "305 移速", "持续 50 秒", "-60 攻速", "2000 范围", "+10~40%", "550 移速", "160~240%"],
+            "spectre": ["150 近战", "295 移速", "80~200", "9~18%", "23.5 纯粹", "160~140 秒", "35~65%"],
+            "undying": ["150 近战", "295 移速", "偷 4 力量", "每单位 14~50", "5~8 次", "2.8~4 秒", "-40% 伤害", "40~60% 力量"],
+            "ursa": ["150 近战", "310 移速", "385 半径", "3~6 次", "+400 攻速", "12~36", "1.75% 当前生命", "80% 减伤"],
+            "void-spirit": ["200 射程", "290 移速", "450 监视", "60~210", "40~100 物理盾", "800~1000 距离", "40~80% 减速", "小技能不穿 BKB"],
+        }
+        for hid, needles in _r237_notes.items():
+            obj = _r237_heroes.get(hid)
+            if not obj:
+                err(f"heroes.json: 缺少第237轮核对英雄 {hid}")
+                continue
+            text = (obj.get("coach_note") or "") + " " + " ".join(obj.get("strengths") or []) + " " + " ".join(obj.get("weaknesses") or [])
+            miss = [n for n in needles if n not in text]
+            if miss:
+                err(f"heroes.json: {hid} 缺少第237轮精确口径 {miss}")
+            if len(obj.get("coach_note") or "") < 250:
+                err(f"heroes.json: {hid}.coach_note 仍不足 250 字")
+        _r237_sw = {
+            "ancient-apparition": ("675 射程消耗", "285 移速/低甲"),
+            "dragon-knight": ("推塔/腐蚀", "大招 100 秒空窗"),
+            "riki": ("烟幕沉默+落空", "怕真视/粉"),
+            "batrider": ("单点拉人", "怕林肯/莲花"),
+            "brewmaster": ("雷击/酒火连招", "醉酒 9 秒空窗"),
+            "lycan": ("分带推塔", "怕 AOE 清狼"),
+            "spectre": ("全图支援", "前期刷得慢"),
+            "undying": ("墓碑阵地", "怕清墓碑"),
+            "ursa": ("Enrage 减伤", "怕缴械/减攻速"),
+            "void-spirit": ("Astral Step 穿 BKB", "小技能不穿 BKB"),
+        }
+        for hid, (sneed, wneed) in _r237_sw.items():
+            obj = _r237_heroes.get(hid) or {}
+            if sneed not in (obj.get("strengths") or []):
+                err(f"heroes.json: {hid}.strengths 缺少「{sneed}」")
+            if wneed not in (obj.get("weaknesses") or []):
+                err(f"heroes.json: {hid}.weaknesses 缺少「{wneed}」")
+        _r237_forbidden = {
+            "ancient-apparition": ["650 射程", "10/11/12%"],
+            "dragon-knight": ["40 秒变龙", "20% 移速"],
+            "riki": ["固定 6 秒沉默", "40/50/60/70%"],
+            "batrider": ["最多 20 层", "CD 3 秒"],
+            "brewmaster": ["4/4.25/4.5/4.75"],
+            "lycan": ["5 秒标记", "300 移速"],
+            "spectre": ["20% 反伤", "8 秒全图"],
+            "undying": ["10 次打掉", "50% 力量"],
+            "ursa": ["6 秒 Enrage", "30% 状态抗性"],
+            "void-spirit": ["120 蓝 Dissimilate", "25/50/75/100 盾"],
+        }
+        for hid, bads in _r237_forbidden.items():
+            obj = _r237_heroes.get(hid) or {}
+            text = (obj.get("coach_note") or "") + " " + " ".join(obj.get("strengths") or []) + " " + " ".join(obj.get("weaknesses") or [])
+            for bad in bads:
+                if bad in text:
+                    err(f"heroes.json: {hid} 仍含旧/错口径「{bad}」")
+
     _stale_pairs = [
         ("石化凝视", "5/5.5/6", "石化凝视 7.42a 已改为 4.5/5/5.5 秒，旧 5/5.5/6 残留"),
         ("石化凝视", "5~6 秒", "石化凝视 7.42a 已改为 4.5~5.5 秒，旧 5~6 秒残留"),

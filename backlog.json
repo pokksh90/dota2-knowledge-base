@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-07 01:20",
+    "updated_at": "2026-12-07 02:21",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "queue 全 done；第237轮继续 quality-audit：按 coach_note 长度复核剩余最短英雄（spectre、void-spirit、ursa、lycan、ancient-apparition、dragon-knight、riki 等），核对 ability_base 与官方 7.42/7.42a；并继续重建静态站与在线发布。"
+    "next": "queue 全 done；第238轮继续 quality-audit：按 coach_note 长度复核剩余最短英雄（winter-wyvern、chaos-knight、chen、dark-willow、earthshaker、natures-prophet、silencer、tiny、weaver 等），核对 ability_base 与官方 7.42/7.42a；并继续重建静态站与在线发布。"
   },
   "queue": [
     {
@@ -2592,6 +2592,16 @@
       "status": "done",
       "desc": "queue 全 done，继续 quality-audit；剩余最短装备均已近轮复核，本轮转向英雄层，按 ability_base 7.42a 回填 8 条最短 coach_note，补齐技能数值、作用边界与强势/弱势窗口。",
       "note": "8 组：①小鹿 575 射程/Impetus 5/10/15/20% 距离纯粹/Untouchable 110/160/210；②死亡先知 Exorcism 40 秒/10/18/26 鬼魂/25% 回血、Silence 3.5~5 秒、Siphon 25~100；③玛西 Dispose 60/150/240/330、Rebound 450~750/0.8~1.7 秒、Bodyguard 120~300 共享盾、Unleash 700/925/1150；④克林克兹 Skeleton Walk 2/3/4 弓手、Strafe +120~240、Death Pact +175~400、Infernal Shred 3%/上限 20%；⑤石鳞剑士 Swashbuckle 4 段/60% 物品效能、Shield Crash 60~240 盾、Rolling Thunder 10~12 秒/80% 攻击；⑥原始兽 Onslaught 1200 移速/2000 距离、Trample 5.5 秒、Pulverize 2.3 秒/575/穿减益免疫、Colossal 0.75%/100 血；⑦德鲁伊熊 1500 血/4.5 成长、Spirit Link 15~60/20~80、Entangle 5 层 1.2~2.4 秒、True Form 25 秒；⑧发条 Hookshot 60/45/30、Battery Assault 10.5 秒、Power Cogs 5~8 秒、Rocket Flare 全球 600、Overclocking 18 秒。全部以 ability_base（7.42a）回溯，未改 id/定位/基础属性。"
+    },
+    {
+      "id": "quality-audit-internal-r237",
+      "title": "10 条 43~44 字英雄 coach_note 精确回填（第237轮）",
+      "file": "data/heroes.json + scripts/quality_audit.py + index.json + backlog.json + README.md + docs/index.html",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 全 done，继续 quality-audit；第236轮后仍有 10 条 43~44 字 coach_note，只有定位与泛化强弱，按 ability_base 7.42a 回填技能数值、CD/蓝耗、穿减益免疫与强弱窗口。",
+      "note": "10 组：①冰魂 675 射程/冷脚 725~800/冰爆 12/13/14% 碎裂；②龙骑 150 近战/喷火 80~320/变龙 +350 射程/冰霜 30~45%；③力丸 烟幕 4.5~6 秒/55~70% 落空、闪烁 13~4 秒、背刺敏捷加伤；④蝙蝠 叠油 10 层/火飞行 15 秒/枷锁 2.25~3.25 秒穿减益免疫；⑤酒仙 雷击 3.5~4.25 秒/酒火 75~300/三熊猫 140~120 秒；⑥狼人 2 狼 50 秒/嚎叫 -4~7 甲/变狼 550 移速 40% 暴击；⑦幽鬼 影径 14~20%/反伤 9~18%/Haunt 160~140 秒；⑧尸王 偷 4 力量/墓碑 5~8 次/僵尸咬 3 秒沉默；⑨熊战士 叠层 12~36/Enrage 80% 减伤；⑩虚无之灵 残影 450 监视/脉冲盾 40~100/大招 800~1000 穿减益免疫。全部以 ability_base（7.42a）回溯，未改 id/定位/基础属性。"
     }
   ],
   "completed": [],
@@ -4801,8 +4811,15 @@
       "result": "复核小鹿/死亡先知/玛西/克林克兹/石鳞剑士/原始兽/德鲁伊/发条 8 条最短英雄说明；按 ability_base 7.42a 补齐关键技能数值、CD/蓝耗、穿减益免疫与失效边界，并同步 strengths/weaknesses；质量审查 0 error / 0 warning / 1 info，英雄数仍 127。",
       "corrections": "①小鹿：575 射程、Impetus 5/10/15/20% 距离纯粹、Untouchable 110/160/210、Enchant 3.5 秒/175~400 生命、Nature’s Attendants 4/8/12/16；②死亡先知：Exorcism 40 秒/10/18/26/65/68/71/25% 回血、Silence 3.5~5 秒、Siphon 25~100 穿减益免疫、Witchcraft 30 级 +15% 移速；③玛西：Dispose 60/150/240/330、Rebound 450~750/0.8~1.7 秒、Bodyguard 120~300 共享盾/30% 回补、Unleash 700/925/1150/1.5 秒；④克林克兹：Skeleton Walk 2/3/4 弓手/20% 攻击、Strafe +120~240/+200、Death Pact +175~400、Burning Barrage 6 箭/850、Infernal Shred 3%/20%；⑤石鳞剑士：Swashbuckle 575~800/4 段/60% 物品效能、Shield Crash 60~240 盾、Lucky Shot 35~140/2~8、Rolling Thunder 10~12 秒/80% 攻击；⑥原始兽：Onslaught 1200/2000/75~360、Trample 5.5 秒/35% 攻击、Uproar 10~40/2~5、Pulverize 2.3 秒/575/穿减益免疫、Rock Throw 300+100% 力量、Colossal 0.75%；⑦德鲁伊：熊 1500/310/4.5、Spirit Link 15~60/20~80、Entangle 5 层/1.2~2.4 秒、True Form 25 秒/500~1500、神杖转移 6 秒；⑧发条：Hookshot 60/45/30/1.2~1.6、Battery Assault 10.5 秒/20~95、Power Cogs 5~8 秒/55~220、Rocket Flare 全球 600/80~200、Jetpack 6 秒、Overclocking 18 秒。",
       "next": "queue 全 done；第237轮继续 quality-audit：按 coach_note 长度复核剩余最短英雄（spectre、void-spirit、ursa、lycan、ancient-apparition、dragon-knight、riki 等），核对 ability_base 与官方 7.42/7.42a；并继续重建静态站与在线发布。"
+    },
+    {
+      "time": "2026-12-07 02:21",
+      "task": "10 条 43~44 字英雄 coach_note 精确回填（第237轮）",
+      "result": "复核冰魂/龙骑/力丸/蝙蝠/酒仙/狼人/幽鬼/尸王/熊战士/虚无之灵 10 条最短英雄说明；按 ability_base 7.42a 补齐关键技能数值、CD/蓝耗、穿减益免疫与强弱窗口，并同步 strengths/weaknesses；质量审查 0 error / 0 warning / 1 info，英雄数仍 127。",
+      "corrections": "①冰魂：冷脚 725~800/1.8~3 秒、冰涡 -14~-20% 魔抗、冰爆 12/13/14% 碎裂；②龙骑：喷火 80~320/降攻 20~32%、龙尾 1.8~2.4 秒、变龙 +350 射程/60 秒/冰霜 30~45%；③力丸：烟幕 4.5~6 秒/55~70% 落空、闪烁 13~4 秒、交易 2 秒 4 击、背刺 0.55 敏捷；④蝙蝠：叠油 10 层/每层 6~24、火飞行 15 秒/20~80 DPS、枷锁 2.25~3.25 秒穿减益免疫；⑤酒仙：雷击 3.5~4.25 秒/20~50%、酒火 75~300、三熊猫 16~24 秒/CD140~120；⑥狼人：2 狼 50 秒/3 级隐身、嚎叫 -4~7 甲/夜间全球、变狼 550/40% 暴击、Pack Hunter 6 秒；⑦幽鬼：影径 +14~20%、反伤 9~18%、Desolate 23.5 纯粹、Haunt 6 秒/CD160~140；⑧尸王：腐朽偷 4 力量/35 秒、墓碑 5~8 次/30 秒、僵尸咬 3 秒沉默、Flesh Golem 40~60% 力量；⑨熊战士：震荡 385/16~40%、Overpower 3~6 次/+400、Fury Swipes 12~36/8~20 秒、Enrage 80%/50%；⑩虚无之灵：残影 450/90~240、脉冲 40~100 盾、Astral Step 800~1000/0 CD/穿减益免疫。",
+      "next": "queue 全 done；第238轮继续 quality-audit：按 coach_note 长度复核剩余最短英雄（winter-wyvern、chaos-knight、chen、dark-willow、earthshaker、natures-prophet、silencer、tiny、weaver 等），核对 ability_base 与官方 7.42/7.42a；并继续重建静态站与在线发布。"
     }
   ],
-  "next": "queue 全 done；第237轮继续 quality-audit：按 coach_note 长度复核剩余最短英雄（spectre、void-spirit、ursa、lycan、ancient-apparition、dragon-knight、riki 等），核对 ability_base 与官方 7.42/7.42a；并继续重建静态站与在线发布。",
-  "updated_at": "2026-12-07 01:20"
+  "next": "queue 全 done；第238轮继续 quality-audit：按 coach_note 长度复核剩余最短英雄（winter-wyvern、chaos-knight、chen、dark-willow、earthshaker、natures-prophet、silencer、tiny、weaver 等），核对 ability_base 与官方 7.42/7.42a；并继续重建静态站与在线发布。",
+  "updated_at": "2026-12-07 02:21"
 }
