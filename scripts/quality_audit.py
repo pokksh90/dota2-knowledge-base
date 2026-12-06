@@ -1308,6 +1308,95 @@ def main():
                 if bad in text:
                     err(f"items.json: {iid} 仍含旧/错口径「{bad}」")
 
+    # ---- 第221轮：8 件最短 purpose 装备与 item_base 当前口径 ----
+    if items:
+        _r221_items = {x.get("id"): x for x in items.get("items", [])}
+        _r221_notes = {
+            "satanic": ["5050", "+25 力量", "+25 攻击", "25% 吸血", "60%", "175%", "6 秒", "CD40", "打断持续施法", "建筑/守卫/信使", "幻象"],
+            "power-treads": ["1400", "+25 攻速", "+55", "+45", "+10", "打断持续施法", "生命/法力百分比", "多双动力鞋", "分别叠加"],
+            "aghanims-scepter": ["4200", "+10 全属性", "+175 生命", "+175 魔法", "5800", "失去全部属性", "不再占格子"],
+            "scythe-of-vyse": ["5200", "+30 智力", "+8.5", "800", "2.8 秒", "CD20", "蓝250", "140", "幻象", "不施加 break", "强驱散"],
+            "radiance": ["4700", "+55 攻击", "25% 闪避", "60", "35", "650", "Roshan", "不叠加", "0.5 秒", "不打断引导"],
+            "linkens-sphere": ["4800", "+17 全属性", "+6.5", "+4.25", "14 秒", "700", "转移即进 CD", "再进一次 CD", "弹道"],
+            "echo-sabre": ["2700", "+20 攻击", "+15 力量", "+1.75", "仅近战", "100%", "0.8 秒", "第二击不减速", "5 秒", "鱼叉"],
+            "monkey-king-bar": ["5000", "+55 攻击", "+50 攻速", "80%", "70 魔法", "30", "不是必中", "不提供真视", "Immaterial", "Blur", "约 21"],
+        }
+        for iid, needles in _r221_notes.items():
+            obj = _r221_items.get(iid)
+            if not obj:
+                err(f"items.json: 缺少第221轮核对装备 {iid}")
+                continue
+            text = (obj.get("purpose") or "") + " " + (obj.get("coach_note") or "")
+            miss = [n for n in needles if n not in text]
+            if miss:
+                err(f"items.json: {iid} 缺少第221轮精确口径 {miss}")
+            if len((obj.get("purpose") or "")) < 80:
+                err(f"items.json: {iid}.purpose 仍为短摘要")
+        _r221_base = item_base.get("items", {}) if item_base else {}
+        _r221_costs = {
+            "satanic": ("satanic", 5050),
+            "power-treads": ("power_treads", 1400),
+            "aghanims-scepter": ("ultimate_scepter", 4200),
+            "scythe-of-vyse": ("sheepstick", 5200),
+            "radiance": ("radiance", 4700),
+            "linkens-sphere": ("sphere", 4800),
+            "echo-sabre": ("echo_sabre", 2700),
+            "monkey-king-bar": ("monkey_king_bar", 5000),
+        }
+        for app_id, (base_id, want) in _r221_costs.items():
+            if _r221_items.get(app_id, {}).get("cost") != want:
+                err(f"items.json: {app_id}.cost 应为 {want}")
+            got = (_r221_base.get(base_id) or {}).get("cost")
+            if got != want:
+                err(f"item_base.json: {base_id}.cost={got!r}，应为 {want}")
+        _r221_attrs = {
+            "satanic": {"bonus_strength": "25", "bonus_damage": "25", "lifesteal_percent": "25", "unholy_lifesteal_total_tooltip": "175", "unholy_duration": "6.0"},
+            "power-treads": {"bonus_movement_speed_ranged": "45", "bonus_movement_speed_melee": "55", "bonus_stat": "10", "bonus_attack_speed": "25"},
+            "aghanims-scepter": {"bonus_all_stats": "10", "bonus_health": "175", "bonus_mana": "175"},
+            "scythe-of-vyse": {"bonus_intellect": "30", "bonus_mana_regen": "8.5", "sheep_duration": "2.8", "sheep_movement_speed": "140"},
+            "radiance": {"bonus_damage": "55", "aura_damage": "60", "aura_damage_illusions": "35", "aura_radius": "650", "evasion": "25"},
+            "linkens-sphere": {"bonus_all_stats": "17", "bonus_health_regen": "6.5", "bonus_mana_regen": "4.25", "block_cooldown": "14.0"},
+            "echo-sabre": {"bonus_damage": "20", "bonus_strength": "15", "bonus_mana_regen": "1.75", "movement_slow": "100", "slow_duration": "0.8"},
+            "monkey-king-bar": {"bonus_damage": "55", "bonus_attack_speed": "50", "bonus_chance": "80", "bonus_chance_damage": "70", "bonus_chance_damage_illu": "30"},
+        }
+        for app_id, wants in _r221_attrs.items():
+            base_id = _r221_costs[app_id][0]
+            obj = _r221_base.get(base_id) or {}
+            attrs = {a.get("key"): str(a.get("value")) for a in (obj.get("attrib") or [])}
+            for key, want in wants.items():
+                if attrs.get(key) != want:
+                    err(f"item_base.json: {base_id}.{key}={attrs.get(key)!r}，第221轮应为 {want}")
+        _r221_cds = {
+            "satanic": ("satanic", 40, False),
+            "aghanims-scepter": ("ultimate_scepter", False, False),
+            "scythe-of-vyse": ("sheepstick", 20, 250),
+            "linkens-sphere": ("sphere", 14, False),
+            "echo-sabre": ("echo_sabre", 5, False),
+        }
+        for app_id, (base_id, want_cd, want_mc) in _r221_cds.items():
+            obj = _r221_base.get(base_id) or {}
+            got_cd = obj.get("cd") if obj.get("cd") is not None else False
+            got_mc = obj.get("mc") if obj.get("mc") is not None else False
+            if got_cd is not None and got_cd is not False and str(got_cd) != str(want_cd):
+                err(f"item_base.json: {base_id}.cd={got_cd!r}，第221轮应为 {want_cd}")
+            if got_mc is not None and got_mc is not False and str(got_mc) != str(want_mc):
+                err(f"item_base.json: {base_id}.mc={got_mc!r}，第221轮应为 {want_mc}")
+        _r221_forbidden = {
+            "satanic": ["30% 被动", "CD30"],
+            "power-treads": ["切属性不会打断", "所有鞋类移速叠加"],
+            "aghanims-scepter": ["Blessing 保留属性", "吃掉神杖后仍占格子"],
+            "scythe-of-vyse": ["3.5 秒"],
+            "radiance": ["15% 闪避", "致盲"],
+            "linkens-sphere": ["+16 全属性", "转移后自己仍有格挡"],
+            "echo-sabre": ["远程也能触发", "远程可用", "首击和次击都减速"],
+            "monkey-king-bar": ["100% 穿透", "自带真视", "完全必中"],
+        }
+        for iid, bads in _r221_forbidden.items():
+            text = (_r221_items.get(iid, {}).get("purpose") or "") + " " + (_r221_items.get(iid, {}).get("coach_note") or "")
+            for bad in bads:
+                if bad in text:
+                    err(f"items.json: {iid} 仍含旧/错口径「{bad}」")
+
     # ---- 7.42a 基础属性 / 天赋 / 道具回归检查 ----
     if hero_base:
         hb = hero_base.get("heroes", {})
