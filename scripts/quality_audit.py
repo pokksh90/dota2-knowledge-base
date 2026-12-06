@@ -1581,6 +1581,95 @@ def main():
                 if bad in text:
                     err(f"items.json: {iid} 仍含旧/错口径「{bad}」")
 
+    # ---- 第224轮：8 件最短 purpose 装备与 item_base 当前口径 ----
+    if items:
+        _r224_items = {x.get("id"): x for x in items.get("items", [])}
+        _r224_notes = {
+            "daedalus": ["5200", "+88", "30%", "225%", "37.5%", "最高倍率", "不提供必中", "水晶剑"],
+            "skypiercer": ["6000", "+35 力量", "+5 甲", "+5 回血", "+25% 减速抗性", "+20% 治疗增幅", "+25% 闪避", "缴械 3 秒", "500 距离", "50 蓝", "CD15", "125%", "只禁止普攻", "强驱散", "不穿减益免疫", "共享 CD", "隐身英雄不触发"],
+            "crimson-guard": ["3725", "+250 生命", "+9 回血", "+5 甲", "60%", "75", "50", "Guard 7 秒", "1200", "70/45", "2%", "39 秒", "可被驱散", "Buckler", "creep-hero", "只挡普攻", "取最高值"],
+            "refresher-orb": ["5000", "+14 回血", "+7 回蓝", "CD180", "蓝325", "不再刷新物品冷却", "主背包", "刷新碎片", "不再刷新 BKB", "打断自身持续施法"],
+            "sange-and-yasha": ["4000", "+16 力", "+16 敏", "+20 攻速", "+10% 移速", "+16% 状态抗性", "+30% 减速抗性", "+20% 治疗增幅", "4200→4000", "12%→10%", "16%→20%", "Sange 系", "Yasha 系", "不叠加"],
+            "solar-crest": ["2575", "+7 甲", "+25 移速", "+200 生命", "+200 魔法", "+5 甲", "+60 攻速", "+15% 移速", "350", "7 秒", "1000", "蓝100", "CD16", "50%", "2.5 甲", "30 攻速", "7.5% 移速", "不能给敌人", "只挡物理", "重置护盾容量"],
+            "octarine-core": ["5100", "+450 生命", "+450 魔法", "+6 魔法恢复", "+20% 冷却缩减", "25%", "不含法术吸血", "60 秒大招→48 秒", "乘算", "固定减 CD"],
+            "tranquil-boots": ["900", "+65 移速", "+14 回血", "Respite", "13 秒", "+40", "+2", "打非英雄单位不触发", "未命中", "2 点/秒", "损失从 14 降到 12", "不给护甲、也不给回蓝", "creep-hero", "重置冷却类效果不会清除破损", "回血可叠", "移速不叠"],
+        }
+        for iid, needles in _r224_notes.items():
+            obj = _r224_items.get(iid)
+            if not obj:
+                err(f"items.json: 缺少第224轮核对装备 {iid}")
+                continue
+            text = (obj.get("purpose") or "") + " " + (obj.get("coach_note") or "")
+            miss = [n for n in needles if n not in text]
+            if miss:
+                err(f"items.json: {iid} 缺少第224轮精确口径 {miss}")
+            if len((obj.get("purpose") or "")) < 80:
+                err(f"items.json: {iid}.purpose 仍为短摘要")
+        _r224_base = item_base.get("items", {}) if item_base else {}
+        _r224_costs = {
+            "daedalus": ("greater_crit", 5200),
+            "skypiercer": ("skypiercer", 6000),
+            "crimson-guard": ("crimson_guard", 3725),
+            "refresher-orb": ("refresher", 5000),
+            "sange-and-yasha": ("sange_and_yasha", 4000),
+            "solar-crest": ("solar_crest", 2575),
+            "octarine-core": ("octarine_core", 5100),
+            "tranquil-boots": ("tranquil_boots", 900),
+        }
+        for app_id, (base_id, want) in _r224_costs.items():
+            if _r224_items.get(app_id, {}).get("cost") != want:
+                err(f"items.json: {app_id}.cost 应为 {want}")
+            got = (_r224_base.get(base_id) or {}).get("cost")
+            if got != want:
+                err(f"item_base.json: {base_id}.cost={got!r}，应为 {want}")
+        _r224_attrs = {
+            "daedalus": {"bonus_damage": "88", "crit_chance": "30", "crit_multiplier": "225"},
+            "skypiercer": {"bonus_strength": "35", "bonus_armor": "5", "bonus_health_regen": "5", "slow_resistance": "25", "hp_regen_amp": "20", "bonus_evasion": "25", "disarm_duration": "3.0", "close_radius": "500", "buff_cooldown_acceleration_pct": "125"},
+            "crimson-guard": {"bonus_health": "250", "bonus_health_regen": "9", "bonus_armor": "5", "block_damage_melee": "75", "block_damage_ranged": "50", "block_chance": "60", "duration": "7", "bonus_aoe_radius": "1200", "block_damage_active": "70", "block_chance_active": "100", "block_penalty_ranged": "25", "max_hp_pct": "2.0"},
+            "refresher-orb": {"bonus_health_regen": "14", "bonus_mana_regen": "7.0", "cooldown_duration": "180"},
+            "sange-and-yasha": {"bonus_strength": "16", "bonus_agility": "16", "status_resistance": "16", "bonus_attack_speed": "20", "movement_speed_percent_bonus": "10", "hp_regen_amp": "20", "slow_resistance": "30"},
+            "solar-crest": {"bonus_armor": "7", "self_movement_speed": "25", "bonus_mana": "200", "bonus_health": "200", "target_movement_speed": "15", "target_attack_speed": "60", "target_armor": "5", "self_efficacy": "50", "duration": "7", "absorb_amount": "350"},
+            "octarine-core": {"bonus_health": "450", "bonus_mana": "450", "bonus_cooldown": "20", "bonus_mana_regen": "6"},
+            "tranquil-boots": {"bonus_movement_speed": "65", "bonus_health_regen": "14", "break_time": "13", "broken_movement_speed": "40", "broken_health_regen": "2"},
+        }
+        for app_id, wants in _r224_attrs.items():
+            base_id = _r224_costs[app_id][0]
+            obj = _r224_base.get(base_id) or {}
+            attrs = {a.get("key"): str(a.get("value")) for a in (obj.get("attrib") or [])}
+            for key, want in wants.items():
+                if attrs.get(key) != want:
+                    err(f"item_base.json: {base_id}.{key}={attrs.get(key)!r}，第224轮应为 {want}")
+        _r224_cds = {
+            "skypiercer": ("skypiercer", 15, 50),
+            "crimson-guard": ("crimson_guard", 40, 75),
+            "refresher-orb": ("refresher", 180, 325),
+            "solar-crest": ("solar_crest", 16, 100),
+            "tranquil-boots": ("tranquil_boots", 13, False),
+        }
+        for app_id, (base_id, want_cd, want_mc) in _r224_cds.items():
+            obj = _r224_base.get(base_id) or {}
+            got_cd = obj.get("cd") if obj.get("cd") is not None else False
+            got_mc = obj.get("mc") if obj.get("mc") is not None else False
+            if got_cd is not None and got_cd is not False and str(got_cd) != str(want_cd):
+                err(f"item_base.json: {base_id}.cd={got_cd!r}，第224轮应为 {want_cd}")
+            if got_mc is not None and got_mc is not False and str(got_mc) != str(want_mc):
+                err(f"item_base.json: {base_id}.mc={got_mc!r}，第224轮应为 {want_mc}")
+        _r224_forbidden = {
+            "daedalus": ["40% 暴击", "+80 攻击", "自带必中"],
+            "skypiercer": ["隐身英雄也会触发", "眩晕 3 秒", "可穿减益免疫"],
+            "crimson-guard": ["Guard 不可驱散", "会作用于 creep-hero", "格挡可叠加"],
+            "refresher-orb": ["刷新全部技能与物品冷却", "CD 200", "蓝400"],
+            "sange-and-yasha": ["生命恢复速度 +20%", "+12% 移速", "4200 金"],
+            "solar-crest": ["只能给敌人", "护盾 250", "+8 甲", "自施护盾减半"],
+            "octarine-core": ["25% 冷却缩减", "自带法术吸血"],
+            "tranquil-boots": ["累计受击超过 20 点伤害", "250 点治疗", "提供护甲", "提供回蓝"],
+        }
+        for iid, bads in _r224_forbidden.items():
+            text = (_r224_items.get(iid, {}).get("purpose") or "") + " " + (_r224_items.get(iid, {}).get("coach_note") or "")
+            for bad in bads:
+                if bad in text:
+                    err(f"items.json: {iid} 仍含旧/错口径「{bad}」")
+
     # ---- 7.42a 基础属性 / 天赋 / 道具回归检查 ----
     if hero_base:
         hb = hero_base.get("heroes", {})
