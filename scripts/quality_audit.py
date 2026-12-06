@@ -2722,6 +2722,130 @@ def main():
                 if bad in text:
                     err(f"items.json: {iid} 仍含旧/错口径「{bad}」")
 
+    # ---- 第234轮：8 件短 purpose 装备与 item_base 当前口径 ----
+    if items:
+        _r234_items = {x.get("id"): x for x in items.get("items", [])}
+        _r234_notes = {
+            "boots-of-travel": ["2500", "+90", "40 秒", "3 秒", "非英雄", "建筑", "2000", "4500", "+110", "2 秒", "不叠加"],
+            "mage-slayer": ["3100", "+18%", "+15", "+5.5", "+2.5", "3 秒", "40 物理", "-40%", "刷新", "20% 物品效能", "8 个百分点", "建筑", "守卫", "HP Removal"],
+            "desolator": ["3500", "+55", "-6", "7 秒", "建筑", "刷新", "Stygian", "+2", "+1", "30", "20% 物品效能", "1.2"],
+            "aether-lens": ["2100", "+200", "+300", "+2.5", "没有移速", "作用范围", "矢量", "全球", "速度不变"],
+            "nullifier": ["4350", "+75", "+10", "900", "1800", "4 秒", "0.2 秒", "10%", "60%", "CD10", "无蓝", "不可驱散", "无敌", "莲花"],
+            "aghanims-scepter": ["4200", "+10 全属性", "+175 生命", "+175 魔法", "5800", "1600", "消耗", "不占格", "Roshan"],
+            "octarine-core": ["5100", "+450 生命", "+450 魔法", "+6 魔法恢复", "20%", "25%", "乘法", "固定减 CD", "技能与物品", "不含法术吸血"],
+            "diffusal-blade": ["2500", "+15 敏", "+10 智", "40 法力", "1:1", "600", "4 秒", "100%", "0.8 秒", "蓝25/CD15", "没有驱散", "20% 物品效能", "8 蓝"],
+        }
+        for iid, needles in _r234_notes.items():
+            obj = _r234_items.get(iid)
+            if not obj:
+                err(f"items.json: 缺少第234轮核对装备 {iid}")
+                continue
+            text = (obj.get("purpose") or "") + " " + (obj.get("coach_note") or "")
+            miss = [n for n in needles if n not in text]
+            if miss:
+                err(f"items.json: {iid} 缺少第234轮精确口径 {miss}")
+            if len((obj.get("purpose") or "")) < 130:
+                err(f"items.json: {iid}.purpose 仍不足 130 字")
+        _r234_base = item_base.get("items", {}) if item_base else {}
+        _r234_costs = {
+            "boots-of-travel": ("travel_boots", 2500),
+            "mage-slayer": ("mage_slayer", 3100),
+            "desolator": ("desolator", 3500),
+            "aether-lens": ("aether_lens", 2100),
+            "nullifier": ("nullifier", 4350),
+            "aghanims-scepter": ("ultimate_scepter", 4200),
+            "octarine-core": ("octarine_core", 5100),
+            "diffusal-blade": ("diffusal_blade", 2500),
+        }
+        for app_id, (base_id, want) in _r234_costs.items():
+            if _r234_items.get(app_id, {}).get("cost") != want:
+                err(f"items.json: {app_id}.cost 应为 {want}")
+            got = (_r234_base.get(base_id) or {}).get("cost")
+            if got != want:
+                err(f"item_base.json: {base_id}.cost={got!r}，第234轮应为 {want}")
+        _r234_attrs = {
+            "travel_boots": {"bonus_movement_speed": "90", "tp_cooldown": "40", "tp_channel_time": "3"},
+            "travel_boots_2": {"bonus_movement_speed": "110", "tp_channel_time": "2"},
+            "mage_slayer": {
+                "bonus_magical_armor": "18", "bonus_damage": "15", "bonus_health_regen": "5.5",
+                "bonus_mana_regen": "2.5", "duration": "3", "dps": "40", "spell_amp_debuff": "40",
+            },
+            "desolator": {
+                "bonus_damage": "55", "corruption_armor": "-6", "corruption_duration": "7.0",
+                "bonus_damage_per_kill": "2", "bonus_damage_per_assist": "1", "max_damage": "30",
+            },
+            "aether_lens": {"bonus_mana": "300", "bonus_mana_regen": "2.5", "cast_range_bonus": "200"},
+            "nullifier": {
+                "bonus_damage": "75", "bonus_armor": "10", "mute_duration": "4.0",
+                "projectile_speed": "1800", "slow_pct": "10", "knockback_reduction": "60",
+            },
+            "ultimate_scepter": {"bonus_all_stats": "10", "bonus_health": "175", "bonus_mana": "175"},
+            "octarine_core": {
+                "bonus_health": "450", "bonus_mana": "450", "bonus_cooldown": "20", "bonus_mana_regen": "6",
+            },
+            "diffusal_blade": {
+                "bonus_agility": "15", "bonus_intellect": "10", "feedback_mana_burn": "40",
+                "purge_slow_duration": "4.0", "damage_per_burn": "1",
+            },
+        }
+        for base_id, wants in _r234_attrs.items():
+            obj = _r234_base.get(base_id) or {}
+            attrs = {a.get("key"): str(a.get("value")) for a in (obj.get("attrib") or [])}
+            for key, want in wants.items():
+                if attrs.get(key) != want:
+                    err(f"item_base.json: {base_id}.{key}={attrs.get(key)!r}，第234轮应为 {want}")
+        if "bonus_movement_speed" in {a.get("key") for a in (_r234_base.get("aether_lens") or {}).get("attrib", [])}:
+            err("item_base.json: aether_lens 不应再带移速字段")
+        if any(a.get("key") == "purge_root_duration" for a in (_r234_base.get("diffusal_blade") or {}).get("attrib", [])):
+            err("item_base.json: diffusal_blade 仍保留旧版 purge_root_duration")
+        if (_r234_base.get("ultimate_scepter_2") or {}).get("cost") != 5800:
+            err("item_base.json: ultimate_scepter_2（Aghanim's Blessing）cost 应为 5800")
+        _r234_cds = {
+            "boots-of-travel": ("travel_boots", False, False),
+            "mage-slayer": ("mage_slayer", False, False),
+            "desolator": ("desolator", False, False),
+            "aether-lens": ("aether_lens", False, False),
+            "nullifier": ("nullifier", 10, False),
+            "aghanims-scepter": ("ultimate_scepter", False, False),
+            "octarine-core": ("octarine_core", False, False),
+            "diffusal-blade": ("diffusal_blade", 15, 25),
+        }
+        for app_id, (base_id, want_cd, want_mc) in _r234_cds.items():
+            obj = _r234_base.get(base_id) or {}
+            got_cd = obj.get("cd") if obj.get("cd") is not None else False
+            got_mc = obj.get("mc") if obj.get("mc") is not None else False
+            if want_cd is False:
+                if got_cd is not None and got_cd is not False:
+                    err(f"item_base.json: {base_id}.cd={got_cd!r}，第234轮应为无冷却")
+            elif got_cd is None or got_cd is False or str(got_cd) != str(want_cd):
+                err(f"item_base.json: {base_id}.cd={got_cd!r}，第234轮应为 {want_cd}")
+            if want_mc is False:
+                if got_mc is not None and got_mc is not False:
+                    err(f"item_base.json: {base_id}.mc={got_mc!r}，第234轮应为无耗蓝")
+            elif got_mc is None or got_mc is False or str(got_mc) != str(want_mc):
+                err(f"item_base.json: {base_id}.mc={got_mc!r}，第234轮应为 {want_mc}")
+        _r234_ms_text = " ".join(a.get("description", "") for a in (_r234_base.get("mage_slayer") or {}).get("abilities", []))
+        if "40 physical damage per second" not in _r234_ms_text or "40% less spell damage" not in _r234_ms_text:
+            err("item_base.json: mage_slayer 能力描述未按 40 物理/秒与 -40% 技能伤害回填")
+        _r234_n_text = " ".join(a.get("description", "") for a in (_r234_base.get("nullifier") or {}).get("abilities", []))
+        if "0.2 seconds" not in _r234_n_text or "10%" not in _r234_n_text or "60%" not in _r234_n_text:
+            err("item_base.json: nullifier 能力描述未写 0.2 秒持续驱散/10% 减速/60% 强位移削弱")
+        _r234_forbidden = {
+            "boots-of-travel": ["仍消耗卷轴", "1 级可传友方英雄", "2 级仍 3 秒引导"],
+            "mage-slayer": ["35 物理", "是 40% 全伤害减免", "对建筑生效"],
+            "desolator": ["幻象无法施加", "幻象不能继承", "对建筑无效"],
+            "aether-lens": ["+50 移速", "+225 施法距离", "所有技能作用范围 +200"],
+            "nullifier": ["可对无敌施放", "即时驱散一次就结束", "减速 60%", "可被强驱散"],
+            "aghanims-scepter": ["祝福仍保留属性", "祝福仍占格", "神杖只加数值"],
+            "octarine-core": ["自带法术吸血", "与其它 CDR 加算"],
+            "diffusal-blade": ["主动净化", "对部分目标可定身", "定身 3 秒", "旧版 3850 还能买"],
+        }
+        for iid, bads in _r234_forbidden.items():
+            text = (_r234_items.get(iid, {}).get("purpose") or "") + " " + (_r234_items.get(iid, {}).get("coach_note") or "")
+            for bad in bads:
+                if bad in text:
+                    err(f"items.json: {iid} 仍含旧/错口径「{bad}」")
+
     _stale_pairs = [
         ("石化凝视", "5/5.5/6", "石化凝视 7.42a 已改为 4.5/5/5.5 秒，旧 5/5.5/6 残留"),
         ("石化凝视", "5~6 秒", "石化凝视 7.42a 已改为 4.5~5.5 秒，旧 5~6 秒残留"),

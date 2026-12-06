@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-06 22:20",
+    "updated_at": "2026-12-06 23:20",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "queue 全 done；第234轮继续 quality-audit：优先选未在近三轮复核的短 purpose 装备（boots-of-travel、mage-slayer、desolator、aether-lens、nullifier、aghanims-scepter、octarine-core、diffusal-blade 等），核对 item_base 与官方 7.42/7.42a，重建静态站与在线发布。"
+    "next": "queue 全 done；第235轮继续 quality-audit：优先复核剩余最短 purpose（tranquil-boots、refresher-orb、echo-sabre、greater-horn-of-battle、hurricane-pike、heart-of-tarrasque、rod-of-atos、monkey-king-bar 等），核对 item_base 与官方 7.42/7.42a，重建静态站与在线发布。"
   },
   "queue": [
     {
@@ -2562,6 +2562,16 @@
       "status": "done",
       "desc": "queue 全 done，继续 quality-audit；按 item_base 与官方 7.42/7.42a 资料复核紫怨/莫迪吉安战靴/原力法杖/微光披风/斯嘉蒂之眼/代达罗斯之殇/赤红甲/强袭胸甲 8 件短 purpose 装备，修正延迟伤害、推力边界、微光目标、斯嘉蒂 7.42a 全属性、赤红甲 Buckler Aura 与强袭叠加口径。",
       "note": "8 组：①紫怨 3275/+12 智/+35 攻速/+20 攻/+2.5 回蓝，Soul Burn 900/5 秒/30%/CD18/蓝125，只在沉默自然结束时按实际承伤结算，提前驱散归零，重复施放只刷新时长；②莫迪吉安战靴 5950，+45/55 移速/+40 攻/+30 攻速/+10 甲/+5 回血，开关每秒扣 45 血换 +40 攻/+30 力/+5 甲/相位/20%-10% 移速/40%→0 减速抗性，扣血与关主动掉力量不致死；③原力 2200/+10 智/+175 生命，推 600/0.5 秒，自身友军 550/敌人 850，CD19/蓝150，7.42 推力不可驱散，不能推缠绕/黑洞/枷锁/时间结界/决斗中的单位，可跨地形并摧毁 100 半径树木；④微光 2150/+20% 魔抗，600 距离友方英雄（含幻象/creep-hero）/0.5 秒渐隐/5 秒/20 移速/375 魔法盾，耗尽不提前结束，CD15/蓝125，无驱散，不能给小兵/建筑；⑤斯嘉蒂 5900/+32 全属性（7.42a 从 35 下调），Cold Attack 3 秒/移速 -20% 近战 -40% 远程/攻速 -25/生命恢复与治疗 -50%，幻象 20% 效能，穿减益免疫，不作用于建筑/守卫；⑥代达罗斯 5200/+88 攻/30% 225% 总伤害，期望 +37.5%，多暴击同次取最高，不提供必中；⑦赤红甲 3725/+250 生命/+9 回血/+5 甲，被动 60% 挡 75/50，Guard 7 秒/1200/70-45+2% 最大生命/39 秒锁/可驱散，自带 Buckler Aura +2 甲，不影响 creep-hero；⑧强袭 5125/+10 甲/+30 攻速，光环 +5 甲/+30 攻速/-5 甲，自身合计 +15 甲/+60 攻速，只与基础 Buckler 互斥，和赤红甲等其他 Buckler 升级可叠，光环穿减益免疫。"
+    },
+    {
+      "id": "quality-audit-internal-r234",
+      "title": "8 件短 purpose 装备精确回填（第234轮）",
+      "file": "data/items.json + data/item_base.json + scripts/quality_audit.py + index.json + backlog.json + README.md + docs/index.html",
+      "current": 8,
+      "target": 8,
+      "status": "done",
+      "desc": "queue 全 done，继续 quality-audit；按 item_base 与官方 7.42/7.42a 资料复核远行鞋/法师克星/黯灭/以太之镜/否决坠饰/阿哈利姆神杖/玲珑心/散失之刃 8 件短 purpose 装备，补齐引导时间、幻象物品效能、持续驱散、神杖祝福消耗与 CDR 乘算口径。",
+      "note": "8 组：①远行鞋 2500/+90 移速/TP 40 秒/1 级 3 秒可传友方非英雄单位（含建筑），2 级 4500/+110/2 秒可传友方英雄；②法师克星 3100/+18% 魔抗/+15 攻/+5.5 回血/+2.5 回蓝，3 秒 40 物理/秒与技能伤害 -40%，幻象 20% 效能只削约 8 个百分点；③黯灭 3500/+55/-6 甲 7 秒/建筑，幻象 1.2 甲，Soul Stealer +2 kill/+1 assist、上限 +30；④以太 2100/+200 施法/+300 蓝/+2.5 回蓝，无移速、不加作用范围；⑤否决 4350/+75 攻/+10 甲，900/1800/CD10/无蓝，4 秒每 0.2 秒驱散、减速 10%、友军强位移削弱 60%，debuff 不可驱散；⑥神杖 4200/+10 全属性/+175 生命/+175 魔法，祝福 5800 吃神杖换永久技能、不占格不加属性；⑦玲珑心 5100/+450 生命/+450 魔法/+6 回蓝/20% CDR（25→20），乘算、不含法术吸血；⑧散失 2500/+15 敏/+10 智/40 烧蓝 1:1，主动 600/4 秒/100% 按 0.8 秒递减/25 蓝/15 CD，无驱散无定身，幻象只烧 8。"
     }
   ],
   "completed": [],
@@ -4750,8 +4760,15 @@
       "result": "复核紫怨/莫迪吉安战靴/原力法杖/微光披风/斯嘉蒂之眼/代达罗斯之殇/赤红甲/强袭胸甲 8 件；修正紫怨延迟伤害仅自然结束结算、原力不能推缠绕/固定单位、微光只能给英雄单位、斯嘉蒂 7.42a +32 全属性、赤红甲 7.42 Buckler Aura 与 Guard 可驱散、强袭只与基础 Buckler 互斥且与赤红甲可叠；质量审查 0 error / 0 warning / 1 info。",
       "corrections": "①紫怨 3275/+12 智/+35 攻速/+20 攻/+2.5 回蓝，Soul Burn 900/5 秒/30%/CD18/蓝125，累计按实际承伤、排除 HP Removal/no-reflection，只自然结束结算；②莫迪吉安战靴 5950/+45/55 移速/+40 攻/+30 攻速/+10 甲/+5 回血，45/秒扣血换 +40 攻/+30 力/+5 甲/相位/20%-10% 移速/40%→0 减速抗性，不致死；③原力 2200/+10 智/+175 生命，推 600/0.5 秒/550 友军 850 敌人/CD19/蓝150，7.42 不可驱散，不能推缠绕/固定单位，可跨地形并清 100 半径树；④微光 2150/+20% 魔抗，600/友方英雄含幻象与 creep-hero/0.5 渐隐/5 秒/20 移速/375 魔法盾，CD15/蓝125，无驱散，不能给小兵/建筑；⑤斯嘉蒂 5900/+32 全属性，3 秒 Cold Attack -20%/-40% 移速、-25 攻速、-50% 生命恢复与治疗，幻象 20% 效能，穿减益免疫；⑥代达罗斯 5200/+88 攻/30% 225% 总伤害，期望 +37.5%，同次最高倍率，不提供必中；⑦赤红甲 3725/+250 生命/+9 回血/+5 甲，被动 60% 挡 75/50，Guard 7 秒/1200/70-45+2%/39 秒锁/可驱散，Buckler Aura +2 甲，不影响 creep-hero；⑧强袭 5125/+10 甲/+30 攻速，光环 +5 甲/+30 攻速/-5 甲，自身 +15 甲/+60 攻速，只与基础 Buckler 互斥，和赤红甲可叠，光环穿减益免疫。",
       "next": "queue 全 done；第234轮继续 quality-audit：优先选未在近三轮复核的短 purpose 装备（boots-of-travel、mage-slayer、desolator、aether-lens、nullifier、aghanims-scepter、octarine-core、diffusal-blade 等），核对 item_base 与官方 7.42/7.42a，重建静态站与在线发布。"
+    },
+    {
+      "time": "2026-12-06 23:20",
+      "task": "8 件短 purpose 装备精确回填（第234轮）",
+      "result": "复核远行鞋/法师克星/黯灭/以太之镜/否决坠饰/阿哈利姆神杖/玲珑心/散失之刃 8 件；补齐远行鞋 1/2 级引导、法师克星攻击先挂 debuff 与幻象 8 个百分点、黯灭幻象 1.2 甲、以太只加施法距离、否决 0.2 秒持续驱散与莲花顺序、神杖祝福消耗、玲珑心 CDR 乘算、散失无定身；质量审查 0 error / 0 warning / 1 info。",
+      "corrections": "①远行鞋 2500/+90/TP40/1级3秒/非英雄含建筑，2级4500/+110/2秒/英雄；②法师克星 3100/+18% 魔抗/+15 攻/+5.5 回血/+2.5 回蓝，3 秒 40 物理/秒、-40% 技能伤害，幻象 20% 效能约 8 个百分点，对建筑/守卫/友军无效；③黯灭 3500/+55/-6 甲 7 秒/建筑，幻象 1.2 甲，+2 kill/+1 assist 上限 +30；④以太 2100/+200施法/+300蓝/+2.5回蓝，无移速不加作用范围；⑤否决 4350/+75/+10，900/1800/CD10/无蓝，4 秒 0.2 秒驱散+10% 减速+60% 强位移削弱，debuff 不可驱散；⑥神杖 4200/+10全/+175/+175，祝福5800吃神杖不占格不加属性；⑦玲珑心 5100/+450/+450/+6/20% CDR，乘算不含法术吸血；⑧散失 2500/+15敏/+10智/40烧蓝1:1，600/4秒/100%递减/25蓝/15CD，无驱散定身，幻象8蓝。",
+      "next": "queue 全 done；第235轮继续 quality-audit：优先复核剩余最短 purpose（tranquil-boots、refresher-orb、echo-sabre、greater-horn-of-battle、hurricane-pike、heart-of-tarrasque、rod-of-atos、monkey-king-bar 等），核对 item_base 与官方 7.42/7.42a，重建静态站与在线发布。"
     }
   ],
-  "next": "queue 全 done；第234轮继续 quality-audit：优先选未在近三轮复核的短 purpose 装备（boots-of-travel、mage-slayer、desolator、aether-lens、nullifier、aghanims-scepter、octarine-core、diffusal-blade 等），核对 item_base 与官方 7.42/7.42a，重建静态站与在线发布。",
-  "updated_at": "2026-12-06 22:20"
+  "next": "queue 全 done；第235轮继续 quality-audit：优先复核剩余最短 purpose（tranquil-boots、refresher-orb、echo-sabre、greater-horn-of-battle、hurricane-pike、heart-of-tarrasque、rod-of-atos、monkey-king-bar 等），核对 item_base 与官方 7.42/7.42a，重建静态站与在线发布。",
+  "updated_at": "2026-12-06 23:20"
 }

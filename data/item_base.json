@@ -14,7 +14,7 @@
         "mage_slayer.bonus_damage = 15",
         "mage_slayer.dps = 40"
       ],
-      "note": "按官方 7.42a 回填斯嘉蒂之眼全属性与血腥投带生命消耗；其余道具仍为 7.42 基线。 第230轮按官方 7.42 与 Liquipedia 当前页修正林肯转移持续 14.0 秒、移除旧版 damage_absorb 300，法师克星攻击 +15/物理 DoT 40。 第231轮复核撒旦/蝴蝶/魔棒/辉耀/灵魂之瓮/巫术之刃/动力鞋/魔瓶 8 件，item_base 的 cost/attrib/cd 与 7.42 基线一致，无新增字段覆盖；撒旦隐藏字段 unholy_lifesteal_percent=145 仍为旧版派生值，保留不用于教练口径（应用层按官方 25% 被动/175% 主动描述）。 第232轮复核哨兵守卫/幻影斧/散夜对剑/雷神之锤/疯狂面具/统御头盔/陨星锤/永世之蔽 8 件，cost/attrib/cd 与 7.42 基线一致，无新增数值覆盖。口径备注：manta.images_take_damage_percent=200 是额外承伤百分比（总承伤 300%），应用层不可写成「受到 200% 伤害」；manta.illusion_effectiveness=35 表示幻象 35% 物品效能；mjollnir.static_strikes=4 是额外目标数（主目标+4，共 5 个），不是最多触发 4 次；helm_of_the_dominator 基础文本「neutral, non-ancient」不排斥线上小兵/召唤物，应用层按敌方非英雄单位口径；meteor_hammer 以官方 7.42 的 2750/150/60/15% 为准，Liquipedia 主条目 2850/130/50/20% 为旧值；永世之蔽 status=removed，仅保留历史。 第233轮复核紫怨/莫迪吉安战靴/原力法杖/微光披风/斯嘉蒂之眼/代达罗斯之殇/赤红甲/强袭胸甲 8 件；cost/attrib/cd 与 7.42/7.42a 基线一致，无新增数值覆盖。补记口径：紫怨 Soul Burn 只在自然结束结算；原力推力不可驱散但不能推缠绕/黑洞等固定单位；微光只能给英雄单位；斯嘉蒂 7.42a +32 全属性；赤红甲补 7.42 Buckler Aura +2 甲且 Guard 可驱散；强袭只与基础 Buckler 互斥，与赤红甲等其他 Buckler 升级可叠。items 仍 303。"
+      "note": "按官方 7.42a 回填斯嘉蒂之眼全属性与血腥投带生命消耗；其余道具仍为 7.42 基线。 第230轮按官方 7.42 与 Liquipedia 当前页修正林肯转移持续 14.0 秒、移除旧版 damage_absorb 300，法师克星攻击 +15/物理 DoT 40。 第231轮复核撒旦/蝴蝶/魔棒/辉耀/灵魂之瓮/巫术之刃/动力鞋/魔瓶 8 件，item_base 的 cost/attrib/cd 与 7.42 基线一致，无新增字段覆盖；撒旦隐藏字段 unholy_lifesteal_percent=145 仍为旧版派生值，保留不用于教练口径（应用层按官方 25% 被动/175% 主动描述）。 第232轮复核哨兵守卫/幻影斧/散夜对剑/雷神之锤/疯狂面具/统御头盔/陨星锤/永世之蔽 8 件，cost/attrib/cd 与 7.42 基线一致，无新增数值覆盖。口径备注：manta.images_take_damage_percent=200 是额外承伤百分比（总承伤 300%），应用层不可写成「受到 200% 伤害」；manta.illusion_effectiveness=35 表示幻象 35% 物品效能；mjollnir.static_strikes=4 是额外目标数（主目标+4，共 5 个），不是最多触发 4 次；helm_of_the_dominator 基础文本「neutral, non-ancient」不排斥线上小兵/召唤物，应用层按敌方非英雄单位口径；meteor_hammer 以官方 7.42 的 2750/150/60/15% 为准，Liquipedia 主条目 2850/130/50/20% 为旧值；永世之蔽 status=removed，仅保留历史。 第233轮复核紫怨/莫迪吉安战靴/原力法杖/微光披风/斯嘉蒂之眼/代达罗斯之殇/赤红甲/强袭胸甲 8 件；cost/attrib/cd 与 7.42/7.42a 基线一致，无新增数值覆盖。补记口径：紫怨 Soul Burn 只在自然结束结算；原力推力不可驱散但不能推缠绕/黑洞等固定单位；微光只能给英雄单位；斯嘉蒂 7.42a +32 全属性；赤红甲补 7.42 Buckler Aura +2 甲且 Guard 可驱散；强袭只与基础 Buckler 互斥，与赤红甲等其他 Buckler 升级可叠。items 仍 303。 第234轮复核远行鞋/法师克星/黯灭/以太之镜/否决坠饰/神杖/玲珑心/散失之刃 8 件：补 travel_boots.tp_channel_time=3，修正 mage_slayer 描述 35→40 DPS，补 nullifier 每 0.2 秒持续驱散/10% 减速/60% 强位移削弱，移除 diffusal_blade 旧版 purge_root_duration=3.0（7.42 已无定身）。"
     }
   },
   "items": {
@@ -2024,6 +2024,11 @@
           "key": "tp_cooldown",
           "header": "TOWN PORTAL SCROLL COOLDOWN: {value}",
           "value": "40"
+        },
+        {
+          "key": "tp_channel_time",
+          "header": "TOWN PORTAL SCROLL CHANNEL TIME: {value}",
+          "value": "3"
         }
       ],
       "abilities": [
@@ -5658,7 +5663,7 @@
         {
           "title": "Nullify",
           "type": "active",
-          "description": "Dispels the target and applies a debuff for 4 seconds. Continuously dispels and slows the target, and the target is less susceptible to forced movement effects applied by their allies. Dispel Type: Basic Dispel"
+          "description": "Dispels the target and applies a debuff for 4 seconds. Continuously dispels every 0.2 seconds, slows the target by 10%, and makes the target 60% less susceptible to forced movement effects applied by their allies. Dispel Type: Basic Dispel."
         }
       ],
       "cd": 10,
@@ -8325,11 +8330,6 @@
           "value": "5"
         },
         {
-          "key": "purge_root_duration",
-          "header": "",
-          "value": "3.0"
-        },
-        {
           "key": "purge_slow_duration",
           "header": "",
           "value": "4.0"
@@ -8957,7 +8957,7 @@
         {
           "title": "Mage Slayer",
           "type": "passive",
-          "description": "Places a debuff when you attack enemies, dealing 35 physical damage per second and causing them to do 40% less spell damage for 3 seconds."
+          "description": "Places a debuff when you attack enemies, dealing 40 physical damage per second and causing them to do 40% less spell damage for 3 seconds."
         }
       ],
       "cd": false,
