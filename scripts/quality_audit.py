@@ -1967,6 +1967,103 @@ def main():
                 if bad in text:
                     err(f"items.json: {iid} 仍含旧/错口径「{bad}」")
 
+    # ---- 第228轮：8 件最短 purpose 装备与 item_base 当前口径 ----
+    if items:
+        _r228_items = {x.get("id"): x for x in items.get("items", [])}
+        _r228_notes = {
+            "aeon-disk": ["3000", "+250 生命", "+300 魔法", "70%", "玩家来源", "强驱散", "2.5 秒", "归零", "+75% 状态抗性", "105", "125", "145", "165", "6 秒初始 CD", "只挡伤害", "不阻止新控制", "活力之球 1000", "能量之球 800", "图纸 1200", "否决坠饰", "HP Removal", "瞬杀", "召唤物"],
+            "pavise": ["1250", "+3 护甲", "+175 魔法", "+175 生命", "1000", "250 点物理伤害屏障", "7 秒", "CD16", "蓝60", "675→575", "1350→1250", "只挡物理", "刷新"],
+            "pipe-of-insight": ["3725", "+20% 魔法抗性", "+14 生命恢复", "1200", "+8% 魔法抗性", "425", "8 秒", "CD50", "蓝150", "60→50", "可被驱散", "不叠加", "建筑", "纯粹伤害", "BKB"],
+            "divine-rapier": ["5600", "+100 攻击", "+250 攻击", "合计 350", "+25% 法术增强", "CD6", "仅切回攻击模式", "默认", "Free Rapier", "7.41e", "不叠加", "圣者遗物 3400", "恶魔刀锋 2200", "不会先死"],
+            "greater-horn-of-battle": ["0 金", "15:00", "Super Creeps", "Mega Creeps", "6 座", "全地图", "无蓝耗", "无冷却", "1 充能", "不叠加", "背包", "每线至少 1 只攻城车", "1 只旗手", "第 2 次死亡", "神杖碎片", "不保证 Mega"],
+            "rod-of-atos": ["2250", "+15 智力", "+275 生命", "1100", "1900", "2 秒", "真视", "CD18", "蓝100", "减益免疫", "共享冷却", "刷新 2 秒", "不叠加", "无敌", "隐藏"],
+            "butterfly": ["5000", "+30 敏捷", "+30 攻速", "+30 攻击", "+30% 闪避", "5450→5000", "35%→30%", "不再提供 +20% 基础攻速", "2800+1300+900", "递减", "42.86%", "不替代 BKB", "金箍棒 80%", "弹道命中"],
+            "heart-of-tarrasque": ["5300", "7.41f", "图纸 800", "+40 力量", "1% 最大生命", "1.5%", "无脱战限制", "多件只叠固定 1%", "Behemoth's Blood", "满血", "幻象", "减疗"],
+        }
+        for iid, needles in _r228_notes.items():
+            obj = _r228_items.get(iid)
+            if not obj:
+                err(f"items.json: 缺少第228轮核对装备 {iid}")
+                continue
+            text = (obj.get("purpose") or "") + " " + (obj.get("coach_note") or "")
+            miss = [n for n in needles if n not in text]
+            if miss:
+                err(f"items.json: {iid} 缺少第228轮精确口径 {miss}")
+            if len((obj.get("purpose") or "")) < 100:
+                err(f"items.json: {iid}.purpose 仍不足 100 字")
+        _r228_base = item_base.get("items", {}) if item_base else {}
+        _r228_costs = {
+            "aeon-disk": ("aeon_disk", 3000),
+            "pavise": ("pavise", 1250),
+            "pipe-of-insight": ("pipe", 3725),
+            "divine-rapier": ("rapier", 5600),
+            "rod-of-atos": ("rod_of_atos", 2250),
+            "butterfly": ("butterfly", 5000),
+            "heart-of-tarrasque": ("heart", 5300),
+        }
+        for app_id, (base_id, want) in _r228_costs.items():
+            if _r228_items.get(app_id, {}).get("cost") != want:
+                err(f"items.json: {app_id}.cost 应为 {want}")
+            got = (_r228_base.get(base_id) or {}).get("cost")
+            if got != want:
+                err(f"item_base.json: {base_id}.cost={got!r}，第228轮应为 {want}")
+        if _r228_items.get("greater-horn-of-battle", {}).get("cost") != 0:
+            err("items.json: greater-horn-of-battle.cost 应为 0")
+        _r228_attrs = {
+            "aeon-disk": {"bonus_health": "250", "bonus_mana": "300", "health_threshold_pct": "70", "status_resistance": "75", "buff_duration": "2.5", "cooldown_duration": "105.0 / 125.0 / 145.0 / 165.0", "initial_cooldown": "6"},
+            "pavise": {"bonus_armor": "3", "bonus_mana": "175", "bonus_health": "175", "duration": "7", "absorb_amount": "250"},
+            "pipe-of-insight": {"health_regen": "14", "magic_resistance": "20", "magic_resistance_aura": "8", "aura_radius": "1200", "barrier_block": "425", "barrier_duration": "8.0", "barrier_radius": "1200", "barrier_block_creep": "425", "add_nostack_debuff": "1"},
+            "divine-rapier": {"bonus_spell_amp": "25", "bonus_damage": "250", "bonus_damage_base": "100"},
+            "rod-of-atos": {"bonus_intellect": "15", "bonus_hp": "275", "duration": "2.0"},
+            "butterfly": {"bonus_agility": "30", "bonus_evasion": "30", "bonus_attack_speed": "30", "bonus_damage": "30"},
+            "heart-of-tarrasque": {"bonus_strength": "40", "hp_regen": "1", "missing_health_regen": "1.5"},
+        }
+        for app_id, wants in _r228_attrs.items():
+            base_id = _r228_costs[app_id][0]
+            obj = _r228_base.get(base_id) or {}
+            attrs = {a.get("key"): str(a.get("value")) for a in (obj.get("attrib") or [])}
+            for key, want in wants.items():
+                if attrs.get(key) != want:
+                    err(f"item_base.json: {base_id}.{key}={attrs.get(key)!r}，第228轮应为 {want}")
+        _r228_cds = {
+            "aeon-disk": ("aeon_disk", 105, False),
+            "pavise": ("pavise", 16, 60),
+            "pipe-of-insight": ("pipe", 50, 150),
+            "divine-rapier": ("rapier", 6, False),
+            "rod-of-atos": ("rod_of_atos", 18, 100),
+            "butterfly": ("butterfly", False, False),
+            "heart-of-tarrasque": ("heart", False, False),
+        }
+        for app_id, (base_id, want_cd, want_mc) in _r228_cds.items():
+            obj = _r228_base.get(base_id) or {}
+            got_cd = obj.get("cd") if obj.get("cd") not in (None, False) else False
+            got_mc = obj.get("mc") if obj.get("mc") not in (None, False) else False
+            if want_cd is False:
+                if got_cd is not False:
+                    err(f"item_base.json: {base_id}.cd={got_cd!r}，第228轮应为无冷却")
+            elif str(got_cd) != str(want_cd):
+                err(f"item_base.json: {base_id}.cd={got_cd!r}，第228轮应为 {want_cd}")
+            if want_mc is False:
+                if got_mc is not False:
+                    err(f"item_base.json: {base_id}.mc={got_mc!r}，第228轮应为无耗蓝")
+            elif str(got_mc) != str(want_mc):
+                err(f"item_base.json: {base_id}.mc={got_mc!r}，第228轮应为 {want_mc}")
+        _r228_forbidden = {
+            "aeon-disk": ["任何伤害都会触发", "无敌 2.5 秒", "卖店重置", "无初始 CD", "组件 1200+1200+600"],
+            "pavise": ["魔法屏障", "挡住魔法", "1350 金"],
+            "pipe-of-insight": ["60 秒 CD", "CD60", "屏障可叠加", "重复叠加", "魔法免疫"],
+            "divine-rapier": ["同时获得 +250 攻击与 +25% 法术增强", "两种加成会同时提供", "+350 攻击与 +25% 法术增强", "350 攻击和 25% 法术增强"],
+            "greater-horn-of-battle": ["必定 Mega", "每次使用都 Mega", "必出 Mega", "20:00"],
+            "rod-of-atos": ["1500 弹速", "1500 速度", "定身穿减益免疫", "稳定先手"],
+            "butterfly": ["35% 闪避", "+35 敏捷", "+25 攻击", "5450 金"],
+            "heart-of-tarrasque": ["脱战回血", "5100 金", "1.5% 最大生命/秒", "多件叠加残血回复"],
+        }
+        for iid, bads in _r228_forbidden.items():
+            text = (_r228_items.get(iid, {}).get("purpose") or "") + " " + (_r228_items.get(iid, {}).get("coach_note") or "")
+            for bad in bads:
+                if bad in text:
+                    err(f"items.json: {iid} 仍含旧/错口径「{bad}」")
+
     # ---- 7.42a 基础属性 / 天赋 / 道具回归检查 ----
     if hero_base:
         hb = hero_base.get("heroes", {})
