@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-07 00:20",
+    "updated_at": "2026-12-07 01:20",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "queue 全 done；第236轮继续 quality-audit：优先复核剩余最短 purpose（tranquil-boots、heart-of-tarrasque、monkey-king-bar、lotus-orb、skypiercer、silver-edge 等），核对 item_base 与官方 7.42/7.42a，重建静态站与在线发布。"
+    "next": "queue 全 done；第237轮继续 quality-audit：按 coach_note 长度复核剩余最短英雄（spectre、void-spirit、ursa、lycan、ancient-apparition、dragon-knight、riki 等），核对 ability_base 与官方 7.42/7.42a；并继续重建静态站与在线发布。"
   },
   "queue": [
     {
@@ -2582,6 +2582,16 @@
       "status": "done",
       "desc": "queue 全 done，继续 quality-audit；按 item_base 与官方 7.42/7.42a 资料复核刷新球/回音战刃/大战号角/飓风长戟/阿托斯/铁盾/刃甲/瑞斯托的虔诚 8 件短 purpose 装备，修正号角冷却口径，补齐施法距离、攻击点触发、反弹类型与光环边界。",
       "note": "8 组：①刷新球 5000/+14 回血/+7 回蓝，CD180/蓝325，重置全部技能与充能，7.41 起不刷物品/BKB，CD 固定、主背包推进、与刷新碎片共享，打断自身引导；②回音战刃 2700/+20 攻/+15 力/+1.75 回蓝，仅近战/CD5/490 攻速，攻击点触发，首击 100% 减速 0.8 秒、第二击不减速，未命中/被闪避也消耗，鱼叉合成件；③大战号角 0 金/15:00 首只/每死必掉，CD30/1 充能/全地图/无蓝耗，三路各一波高级士兵，6 座兵营全破才 Mega，第 2 次死亡起掉神杖碎片，掉地需捡；④飓风长戟 4550/+15 智/+200 生命/+20 敏/+15 力/+130 远程射程，对敌 425/互推 425/0.2 秒，仅远程 5 秒 5 次无限射程+100 攻速，对友/自身 650/推 600/0.4 秒，CD19/蓝150；⑤阿托斯 2250/+15 智/+275 生命，1100/1900/定身 2 秒/真视/CD18/蓝100，真视穿减益免疫、定身不穿，林肯/莲花按弹道结算，与缚灵索共享、刷新不叠加；⑥铁盾 1250（图纸 675→575），+3 甲/+175 蓝/+175 生命，1000 距离 250 物理屏障 7 秒/CD16/蓝60，同类加算、连续刷新重置、优先于通用盾；⑦刃甲 2350/+15 攻/+7 甲，被动 10+攻击伤害 15%，主动 5.5 秒 85% 全伤害、普攻升至 10+100%，不反自我/HP removal/No-Reflection，反弹同类型，CD25/蓝25；⑧瑞斯托 3800/+8 甲/+1 回蓝，1200 光环 +20% 吸血/+18% 法术吸血/+18% 伤害/+1 回蓝/+2 甲，非英雄 12%/3.6%，0.5 秒残留，不与 Buckler 叠加。"
+    },
+    {
+      "id": "quality-audit-internal-r236",
+      "title": "8 条最短英雄 coach_note 精确回填（第236轮）",
+      "file": "data/heroes.json + scripts/quality_audit.py + index.json + backlog.json + README.md + docs/index.html",
+      "current": 8,
+      "target": 8,
+      "status": "done",
+      "desc": "queue 全 done，继续 quality-audit；剩余最短装备均已近轮复核，本轮转向英雄层，按 ability_base 7.42a 回填 8 条最短 coach_note，补齐技能数值、作用边界与强势/弱势窗口。",
+      "note": "8 组：①小鹿 575 射程/Impetus 5/10/15/20% 距离纯粹/Untouchable 110/160/210；②死亡先知 Exorcism 40 秒/10/18/26 鬼魂/25% 回血、Silence 3.5~5 秒、Siphon 25~100；③玛西 Dispose 60/150/240/330、Rebound 450~750/0.8~1.7 秒、Bodyguard 120~300 共享盾、Unleash 700/925/1150；④克林克兹 Skeleton Walk 2/3/4 弓手、Strafe +120~240、Death Pact +175~400、Infernal Shred 3%/上限 20%；⑤石鳞剑士 Swashbuckle 4 段/60% 物品效能、Shield Crash 60~240 盾、Rolling Thunder 10~12 秒/80% 攻击；⑥原始兽 Onslaught 1200 移速/2000 距离、Trample 5.5 秒、Pulverize 2.3 秒/575/穿减益免疫、Colossal 0.75%/100 血；⑦德鲁伊熊 1500 血/4.5 成长、Spirit Link 15~60/20~80、Entangle 5 层 1.2~2.4 秒、True Form 25 秒；⑧发条 Hookshot 60/45/30、Battery Assault 10.5 秒、Power Cogs 5~8 秒、Rocket Flare 全球 600、Overclocking 18 秒。全部以 ability_base（7.42a）回溯，未改 id/定位/基础属性。"
     }
   ],
   "completed": [],
@@ -4784,8 +4794,15 @@
       "result": "复核刷新球/回音战刃/大战号角/飓风长戟/阿托斯/铁盾/刃甲/瑞斯托的虔诚 8 件；修正大战号角“无冷却”旧口径为 CD30/1 充能，补飓风长戟仅远程攻击 buff 与敌/友施法距离、阿托斯 1100/1900/真视边界、刷新球不刷物品/打断引导、回音战刃 490 攻速与攻击点触发、铁盾 1000 距离、刃甲同类型反弹、瑞斯托 3.6% 法术吸血与 0.5 秒残留；质量审查 0 error / 0 warning / 1 info。",
       "corrections": "①刷新球 5000/+14 回血/+7 回蓝，CD180/蓝325，重置全部技能与充能；7.41 起不刷物品/BKB，CD 固定、主背包冻结、与刷新碎片共享，打断自身引导；②回音战刃 2700/+20 攻/+15 力/+1.75 回蓝，仅近战/CD5/490 攻速，攻击点触发，首击 100% 减速 0.8 秒、第二击不减速，鱼叉合成件；③大战号角 0 金/15:00 首只/每死必掉，CD30/1 充能/全地图/无蓝耗，三路高级士兵，6 座兵营全破才 Mega，第 2 次死亡起掉神杖碎片；④飓风长戟 4550/+15 智/+200 生命/+20 敏/+15 力/+130 射程，对敌 425/425/0.2，仅远程 5 秒 5 次无限射程+100 攻速，对友/自身 650/600/0.4；⑤阿托斯 2250/+15 智/+275 生命/1100/1900/2 秒/真视/CD18/蓝100，真视穿减益免疫、定身不穿；⑥铁盾 1250/+3 甲/+175 蓝/+175 生命，1000/250 物理/7 秒/CD16/蓝60；⑦刃甲 2350/+15/+7，被动 10+15%，主动 5.5 秒 85% 全伤害、普攻 10+100%，同类型反弹；⑧瑞斯托 3800/+8 甲/+1 回蓝，1200/+20% 吸血/+18% 法术吸血/+18% 伤害/+1 回蓝/+2 甲，非英雄 12%/3.6%，0.5 秒残留。",
       "next": "queue 全 done；第236轮继续 quality-audit：优先复核剩余最短 purpose（tranquil-boots、heart-of-tarrasque、monkey-king-bar、lotus-orb、skypiercer、silver-edge 等），核对 item_base 与官方 7.42/7.42a，重建静态站与在线发布。"
+    },
+    {
+      "time": "2026-12-07 01:20",
+      "task": "8 条最短英雄 coach_note 精确回填（第236轮）",
+      "result": "复核小鹿/死亡先知/玛西/克林克兹/石鳞剑士/原始兽/德鲁伊/发条 8 条最短英雄说明；按 ability_base 7.42a 补齐关键技能数值、CD/蓝耗、穿减益免疫与失效边界，并同步 strengths/weaknesses；质量审查 0 error / 0 warning / 1 info，英雄数仍 127。",
+      "corrections": "①小鹿：575 射程、Impetus 5/10/15/20% 距离纯粹、Untouchable 110/160/210、Enchant 3.5 秒/175~400 生命、Nature’s Attendants 4/8/12/16；②死亡先知：Exorcism 40 秒/10/18/26/65/68/71/25% 回血、Silence 3.5~5 秒、Siphon 25~100 穿减益免疫、Witchcraft 30 级 +15% 移速；③玛西：Dispose 60/150/240/330、Rebound 450~750/0.8~1.7 秒、Bodyguard 120~300 共享盾/30% 回补、Unleash 700/925/1150/1.5 秒；④克林克兹：Skeleton Walk 2/3/4 弓手/20% 攻击、Strafe +120~240/+200、Death Pact +175~400、Burning Barrage 6 箭/850、Infernal Shred 3%/20%；⑤石鳞剑士：Swashbuckle 575~800/4 段/60% 物品效能、Shield Crash 60~240 盾、Lucky Shot 35~140/2~8、Rolling Thunder 10~12 秒/80% 攻击；⑥原始兽：Onslaught 1200/2000/75~360、Trample 5.5 秒/35% 攻击、Uproar 10~40/2~5、Pulverize 2.3 秒/575/穿减益免疫、Rock Throw 300+100% 力量、Colossal 0.75%；⑦德鲁伊：熊 1500/310/4.5、Spirit Link 15~60/20~80、Entangle 5 层/1.2~2.4 秒、True Form 25 秒/500~1500、神杖转移 6 秒；⑧发条：Hookshot 60/45/30/1.2~1.6、Battery Assault 10.5 秒/20~95、Power Cogs 5~8 秒/55~220、Rocket Flare 全球 600/80~200、Jetpack 6 秒、Overclocking 18 秒。",
+      "next": "queue 全 done；第237轮继续 quality-audit：按 coach_note 长度复核剩余最短英雄（spectre、void-spirit、ursa、lycan、ancient-apparition、dragon-knight、riki 等），核对 ability_base 与官方 7.42/7.42a；并继续重建静态站与在线发布。"
     }
   ],
-  "next": "queue 全 done；第236轮继续 quality-audit：优先复核剩余最短 purpose（tranquil-boots、heart-of-tarrasque、monkey-king-bar、lotus-orb、skypiercer、silver-edge 等），核对 item_base 与官方 7.42/7.42a，重建静态站与在线发布。",
-  "updated_at": "2026-12-07 00:20"
+  "next": "queue 全 done；第237轮继续 quality-audit：按 coach_note 长度复核剩余最短英雄（spectre、void-spirit、ursa、lycan、ancient-apparition、dragon-knight、riki 等），核对 ability_base 与官方 7.42/7.42a；并继续重建静态站与在线发布。",
+  "updated_at": "2026-12-07 01:20"
 }

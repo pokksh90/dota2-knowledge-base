@@ -2957,6 +2957,63 @@ def main():
                 if bad in text:
                     err(f"items.json: {iid} 仍含旧/错口径「{bad}」")
 
+    # ---- 第236轮：8 条最短 hero coach_note 精确回填 ----
+    if heroes:
+        _r236_heroes = {x.get("id"): x for x in heroes.get("heroes", [])}
+        _r236_notes = {
+            "enchantress": ["575 射程", "5/10/15/20%", "110/160/210", "3.5 秒", "175/250/325/400", "4/8/12/16"],
+            "death-prophet": ["500 射程/295 移速", "40 秒", "10/18/26", "65/68/71", "25%", "100/175/250/325", "3.5/4/4.5/5", "25/50/75/100", "30 级 +15% 移速"],
+            "marci": ["250", "20/30/40/50%", "60/150/240/330", "450/550/650/750", "120/180/240/300", "700/925/1150", "1.5 秒"],
+            "clinkz": ["35/40/45", "2/3/4", "120/160/200/240", "+200 射程", "175/250/325/400", "850", "3%", "20%"],
+            "pangolier": ["575/650/725/800", "25/50/75/100", "60% 物品效能", "60/120/180/240", "35/70/105/140", "10/11/12", "80% 攻击伤害"],
+            "primal-beast": ["1200 移速", "75/170/265/360", "15/30/45/60", "10/20/30/40", "575", "100/175/250", "300+100% 力量", "0.75% 减速抗性"],
+            "lone-druid": ["1500", "310", "15/30/45/60", "20/40/60/80", "1.2/1.6/2/2.4", "500/1000/1500", "6 秒冷却"],
+            "clockwerk": ["60/45/30", "1.2/1.4/1.6", "20/45/70/95", "5/6/7/8", "80/120/160/200", "6 秒", "18 秒"],
+        }
+        for hid, needles in _r236_notes.items():
+            obj = _r236_heroes.get(hid)
+            if not obj:
+                err(f"heroes.json: 缺少第236轮核对英雄 {hid}")
+                continue
+            text = (obj.get("coach_note") or "") + " " + " ".join(obj.get("strengths") or []) + " " + " ".join(obj.get("weaknesses") or [])
+            miss = [n for n in needles if n not in text]
+            if miss:
+                err(f"heroes.json: {hid} 缺少第236轮精确口径 {miss}")
+            if len(obj.get("coach_note") or "") < 250:
+                err(f"heroes.json: {hid}.coach_note 仍不足 250 字")
+        _r236_sw = {
+            "enchantress": ("575 射程消耗", "低血低甲"),
+            "death-prophet": ("40 秒大招推塔", "怕位移突脸"),
+            "marci": ("位移+抓取", "怕减益免疫"),
+            "clinkz": ("隐身带线", "怕真视"),
+            "pangolier": ("Rolling Thunder 群控", "依赖大招"),
+            "primal-beast": ("Pulverize 穿减益免疫", "怕无视减益免疫"),
+            "lone-druid": ("熊拆塔", "熊死反噬 20%"),
+            "clockwerk": ("Hookshot 单点先手", "钩空无逃生"),
+        }
+        for hid, (sneed, wneed) in _r236_sw.items():
+            obj = _r236_heroes.get(hid) or {}
+            if sneed not in (obj.get("strengths") or []):
+                err(f"heroes.json: {hid}.strengths 缺少「{sneed}」")
+            if wneed not in (obj.get("weaknesses") or []):
+                err(f"heroes.json: {hid}.weaknesses 缺少「{wneed}」")
+        _r236_forbidden = {
+            "enchantress": ["30/60/90/120 秒", "150/250/350/450"],
+            "death-prophet": ["0.5% + 0.75%", "600 射程"],
+            "marci": ["90/160/230/300"],
+            "clinkz": ["30/25/20/15"],
+            "pangolier": ["3 段", "35/65/95/125"],
+            "primal-beast": ["Rock Throw 325"],
+            "lone-druid": ["10/20/30/40 移速"],
+            "clockwerk": ["75/80/85/90", "90 蓝"],
+        }
+        for hid, bads in _r236_forbidden.items():
+            obj = _r236_heroes.get(hid) or {}
+            text = (obj.get("coach_note") or "") + " " + " ".join(obj.get("strengths") or []) + " " + " ".join(obj.get("weaknesses") or [])
+            for bad in bads:
+                if bad in text:
+                    err(f"heroes.json: {hid} 仍含旧/错口径「{bad}」")
+
     _stale_pairs = [
         ("石化凝视", "5/5.5/6", "石化凝视 7.42a 已改为 4.5/5/5.5 秒，旧 5/5.5/6 残留"),
         ("石化凝视", "5~6 秒", "石化凝视 7.42a 已改为 4.5~5.5 秒，旧 5~6 秒残留"),
