@@ -1263,7 +1263,7 @@ def main():
             "heavens-halberd": ["2400", "+12 力量", "+4.5 护甲", "+4.5 生命恢复", "500 距离", "3 秒", "CD15", "蓝50", "强驱散", "减益免疫", "共享冷却", "Riposte"],
             "mage-slayer": ["3100", "+18% 魔抗", "+15 攻击", "+5.5 生命恢复", "+2.5 魔法恢复", "40 物理/秒", "-40%", "幻象", "基本驱散", "建筑/守卫", "HP removal"],
             "sabatons-of-mordiggian": ["5950", "+45/55", "+40 攻", "+30 攻速", "+10 甲", "+5 回血", "45 血", "+40 攻", "+30 力", "+5 甲", "20%/10%", "40%"],
-            "greater-horn-of-battle": ["0 金", "15:00", "Super Creeps", "Mega Creeps", "6 座", "全地图", "无蓝耗", "无冷却", "1 充能", "不叠加", "背包"],
+            "greater-horn-of-battle": ["0 金", "15:00", "Super Creeps", "Mega Creeps", "6 座", "全地图", "无蓝耗", "CD30", "1 充能", "不叠加", "背包"],
             "blade-mail": ["2350", "+15 攻击", "+7 护甲", "5.5 秒", "85%", "CD25", "蓝25", "10", "15%", "HP removal", "不叠加", "不打断引导"],
         }
         for iid, needles in _r220_notes.items():
@@ -1975,7 +1975,7 @@ def main():
             "pavise": ["1250", "+3 护甲", "+175 魔法", "+175 生命", "1000", "250 点物理伤害屏障", "7 秒", "CD16", "蓝60", "675→575", "1350→1250", "只挡物理", "刷新"],
             "pipe-of-insight": ["3725", "+20% 魔法抗性", "+14 生命恢复", "1200", "+8% 魔法抗性", "425", "8 秒", "CD50", "蓝150", "60→50", "可被驱散", "不叠加", "建筑", "纯粹伤害", "BKB"],
             "divine-rapier": ["5600", "+100 攻击", "+250 攻击", "合计 350", "+25% 法术增强", "CD6", "仅切回攻击模式", "默认", "Free Rapier", "7.41e", "不叠加", "圣者遗物 3400", "恶魔刀锋 2200", "不会先死"],
-            "greater-horn-of-battle": ["0 金", "15:00", "Super Creeps", "Mega Creeps", "6 座", "全地图", "无蓝耗", "无冷却", "1 充能", "不叠加", "背包", "每线至少 1 只攻城车", "1 只旗手", "第 2 次死亡", "神杖碎片", "不保证 Mega"],
+            "greater-horn-of-battle": ["0 金", "15:00", "Super Creeps", "Mega Creeps", "6 座", "全地图", "无蓝耗", "CD30", "1 充能", "不叠加", "背包", "每线至少 1 只攻城车", "1 只旗手", "第 2 次死亡", "神杖碎片", "不保证 Mega"],
             "rod-of-atos": ["2250", "+15 智力", "+275 生命", "1100", "1900", "2 秒", "真视", "CD18", "蓝100", "减益免疫", "共享冷却", "刷新 2 秒", "不叠加", "无敌", "隐藏"],
             "butterfly": ["5000", "+30 敏捷", "+30 攻速", "+30 攻击", "+30% 闪避", "5450→5000", "35%→30%", "不再提供 +20% 基础攻速", "2800+1300+900", "递减", "42.86%", "不替代 BKB", "金箍棒 80%", "弹道命中"],
             "heart-of-tarrasque": ["5300", "7.41f", "图纸 800", "+40 力量", "1% 最大生命", "1.5%", "无脱战限制", "多件只叠固定 1%", "Behemoth's Blood", "满血", "幻象", "减疗"],
@@ -2842,6 +2842,117 @@ def main():
         }
         for iid, bads in _r234_forbidden.items():
             text = (_r234_items.get(iid, {}).get("purpose") or "") + " " + (_r234_items.get(iid, {}).get("coach_note") or "")
+            for bad in bads:
+                if bad in text:
+                    err(f"items.json: {iid} 仍含旧/错口径「{bad}」")
+
+
+    # ---- 第235轮：8 件短 purpose 装备与 item_base 当前口径 ----
+    if items:
+        _r235_items = {x.get("id"): x for x in items.get("items", [])}
+        _r235_notes = {
+            "refresher-orb": ["5000", "+14 回血", "+7 回蓝", "CD180", "蓝325", "全部技能", "充能", "不再刷新物品", "不再刷新 BKB", "固定 180", "主背包", "刷新碎片", "打断自身持续施法"],
+            "echo-sabre": ["2700", "+20 攻击", "+15 力量", "+1.75", "仅近战", "CD 5 秒", "490 攻速", "100%", "0.8 秒", "第二击不减速", "攻击点", "未命中", "鱼叉"],
+            "greater-horn-of-battle": ["0 金", "15:00", "每死必掉", "第 2 次死亡", "神杖碎片", "CD30", "30 秒", "Super Creeps", "Mega Creeps", "6 座", "全地图", "无蓝耗", "1 充能", "不叠加", "背包", "地面", "拾取"],
+            "hurricane-pike": ["4550", "+15 智力", "+200 生命", "+20 敏捷", "+15 力量", "+130", "425", "0.2 秒", "5 秒", "5 次", "+100", "650", "600", "0.4 秒", "CD19", "蓝150", "仅远程", "近战", "Roshan", "动能", "不可驱散"],
+            "rod-of-atos": ["2250", "+15 智力", "+275 生命", "1100", "1900", "2 秒", "真视", "CD18", "蓝100", "不穿减益免疫", "共享冷却", "刷新 2 秒", "不叠加", "林肯", "莲花"],
+            "pavise": ["1250", "675→575", "1350→1250", "+3 护甲", "+175 魔法", "+175 生命", "1000 距离", "250 点物理伤害屏障", "7 秒", "CD16", "蓝60", "刷新", "同类型"],
+            "blade-mail": ["2350", "+15 攻击", "+7 护甲", "5.5 秒", "85%", "10 + 攻击伤害的 15%", "10 + 攻击伤害 15%", "10 + 100% 攻击伤害", "CD25", "蓝25", "同类型", "多件刃甲不叠加", "HP removal", "不打断引导"],
+            "ristuls-devotion": ["3800", "+8 护甲", "+1 魔法恢复", "1200", "+20% 吸血", "+18% 法术吸血", "+18% 伤害", "+1 回蓝", "+2 护甲", "12%", "3.6%", "0.5 秒", "Buckler", "主攻击", "幻象", "creep-hero"],
+        }
+        for iid, needles in _r235_notes.items():
+            obj = _r235_items.get(iid)
+            if not obj:
+                err(f"items.json: 缺少第235轮核对装备 {iid}")
+                continue
+            text = (obj.get("purpose") or "") + " " + (obj.get("coach_note") or "")
+            miss = [n for n in needles if n not in text]
+            if miss:
+                err(f"items.json: {iid} 缺少第235轮精确口径 {miss}")
+            if len((obj.get("purpose") or "")) < 130:
+                err(f"items.json: {iid}.purpose 仍不足 130 字")
+        _r235_base = item_base.get("items", {}) if item_base else {}
+        _r235_costs = {
+            "refresher-orb": ("refresher", 5000),
+            "echo-sabre": ("echo_sabre", 2700),
+            "hurricane-pike": ("hurricane_pike", 4550),
+            "rod-of-atos": ("rod_of_atos", 2250),
+            "pavise": ("pavise", 1250),
+            "blade-mail": ("blade_mail", 2350),
+            "ristuls-devotion": ("ristuls_devotion", 3800),
+        }
+        for app_id, (base_id, want) in _r235_costs.items():
+            if _r235_items.get(app_id, {}).get("cost") != want:
+                err(f"items.json: {app_id}.cost 应为 {want}")
+            got = (_r235_base.get(base_id) or {}).get("cost")
+            if got != want:
+                err(f"item_base.json: {base_id}.cost={got!r}，第235轮应为 {want}")
+        _r235_attrs = {
+            "refresher": {"bonus_health_regen": "14", "bonus_mana_regen": "7.0", "cooldown_duration": "180", "charges_reset": "1", "item_cooldown_reset": "0", "main_inventory_only": "1"},
+            "echo_sabre": {"bonus_damage": "20", "bonus_strength": "15", "bonus_mana_regen": "1.75", "attack_speed_bonus": "490", "slow_before_damage": "1", "ranged_can_use": "0"},
+            "hurricane_pike": {"bonus_intellect": "15", "bonus_health": "200", "bonus_agility": "20", "bonus_strength": "15", "base_attack_range": "130", "cast_range_enemy": "425", "cast_range_ally": "650", "range_duration": "5", "max_attacks": "5", "bonus_attack_speed": "100", "push_time_enemy": "0.2", "push_time_ally": "0.4", "push_speed_enemy": "2125", "push_speed_ally": "1500"},
+            "rod_of_atos": {"bonus_intellect": "15", "bonus_hp": "275", "duration": "2.0", "cast_range": "1100", "projectile_speed": "1900", "truesight": "1", "root_pierces_debuff_immunity": "0"},
+            "pavise": {"bonus_armor": "3", "bonus_mana": "175", "bonus_health": "175", "duration": "7", "absorb_amount": "250", "cast_range": "1000", "barrier_type": "physical"},
+            "blade_mail": {"bonus_damage": "15", "bonus_armor": "7", "duration": "5.5", "passive_reflection_constant": "10", "passive_reflection_pct": "15", "active_reflection_pct": "85"},
+            "ristuls_devotion": {"armor": "8", "mana_regen": "1", "armor_aura": "2", "mana_regen_aura": "1", "lifesteal_aura": "20", "spell_lifesteal_aura": "18", "damage_aura": "18", "aura_radius": "1200", "lifesteal_creeps_tooltip": "12", "spell_lifesteal_creeps_tooltip": "3.6", "aura_linger": "0.5"},
+        }
+        for base_id, wants in _r235_attrs.items():
+            obj = _r235_base.get(base_id) or {}
+            attrs = {a.get("key"): str(a.get("value")) for a in (obj.get("attrib") or [])}
+            for key, want in wants.items():
+                if attrs.get(key) != want:
+                    err(f"item_base.json: {base_id}.{key}={attrs.get(key)!r}，第235轮应为 {want}")
+        if "push_time" in {a.get("key") for a in (_r235_base.get("hurricane_pike") or {}).get("attrib", [])}:
+            err("item_base.json: hurricane_pike 仍保留错误的 push_time=0.5")
+        _r235_cds = {
+            "refresher-orb": ("refresher", 180, 325),
+            "echo-sabre": ("echo_sabre", 5, False),
+            "hurricane-pike": ("hurricane_pike", 19, 150),
+            "rod-of-atos": ("rod_of_atos", 18, 100),
+            "pavise": ("pavise", 16, 60),
+            "blade-mail": ("blade_mail", 25, 25),
+            "ristuls-devotion": ("ristuls_devotion", False, False),
+        }
+        for app_id, (base_id, want_cd, want_mc) in _r235_cds.items():
+            obj = _r235_base.get(base_id) or {}
+            got_cd = obj.get("cd") if obj.get("cd") is not None else False
+            got_mc = obj.get("mc") if obj.get("mc") is not None else False
+            if want_cd is False:
+                if got_cd is not None and got_cd is not False:
+                    err(f"item_base.json: {base_id}.cd={got_cd!r}，第235轮应为无冷却")
+            elif got_cd is None or got_cd is False or str(got_cd) != str(want_cd):
+                err(f"item_base.json: {base_id}.cd={got_cd!r}，第235轮应为 {want_cd}")
+            if want_mc is False:
+                if got_mc is not None and got_mc is not False:
+                    err(f"item_base.json: {base_id}.mc={got_mc!r}，第235轮应为无耗蓝")
+            elif got_mc is None or got_mc is False or str(got_mc) != str(want_mc):
+                err(f"item_base.json: {base_id}.mc={got_mc!r}，第235轮应为 {want_mc}")
+        _r235_texts = {
+            "refresher": ["all abilities", "all charges", "does not reset item cooldowns", "main inventory", "channeling"],
+            "echo_sabre": ["490 attack speed", "not an Instant Attack", "Ranged heroes cannot", "attack speed"],
+            "hurricane_pike": ["0.2 seconds", "650 range", "0.4 seconds", "2125", "1500", "ranged caster"],
+            "rod_of_atos": ["1100", "1900", "True Sight", "pierces debuff immunity"],
+            "pavise": ["1000 range", "physical damage barrier", "250", "universal damage barriers"],
+            "blade_mail": ["85%", "same damage type", "10 + 100%"],
+            "ristuls_devotion": ["20% lifesteal", "3.6%", "0.5 seconds", "Buckler"],
+        }
+        for base_id, needles in _r235_texts.items():
+            text = " ".join(a.get("description", "") for a in (_r235_base.get(base_id) or {}).get("abilities", []))
+            miss = [n for n in needles if n.lower() not in text.lower()]
+            if miss:
+                err(f"item_base.json: {base_id} 能力描述缺少第235轮口径 {miss}")
+        _r235_forbidden = {
+            "refresher-orb": ["刷新全部物品", "CD 会随使用次数增长", "不打断持续施法"],
+            "echo-sabre": ["远程也能触发", "第二击是瞬发攻击", "第二击也减速"],
+            "greater-horn-of-battle": ["无冷却", "三路超级士兵", "保证拆塔"],
+            "hurricane-pike": ["近战也有 5 次攻击 buff", "对敌推 600", "CD 15"],
+            "rod-of-atos": ["定身穿减益免疫", "真视不穿减益免疫", "不共享冷却"],
+            "pavise": ["魔法屏障", "叠成 500", "能对建筑施放"],
+            "blade-mail": ["伤害免疫", "反弹物理以外的伤害会改类型", "反弹能被闪避"],
+            "ristuls-devotion": ["+18% 护甲", "法术吸血对幻象完整生效", "与 Buckler 叠加"],
+        }
+        for iid, bads in _r235_forbidden.items():
+            text = (_r235_items.get(iid, {}).get("purpose") or "") + " " + (_r235_items.get(iid, {}).get("coach_note") or "")
             for bad in bads:
                 if bad in text:
                     err(f"items.json: {iid} 仍含旧/错口径「{bad}」")

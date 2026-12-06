@@ -3209,13 +3209,23 @@
           "key": "lifesteal_creeps_tooltip",
           "header": "",
           "value": "12"
+        },
+        {
+          "key": "spell_lifesteal_creeps_tooltip",
+          "value": "3.6",
+          "header": ""
+        },
+        {
+          "key": "aura_linger",
+          "value": "0.5",
+          "header": ""
         }
       ],
       "abilities": [
         {
           "title": "Ristul's Aura",
           "type": "passive",
-          "description": "Grants 20% lifesteal, 18% spell lifesteal, 18% bonus damage, 1 mana regeneration, and 2 armor to nearby allies. Radius: 1200"
+          "description": "Grants nearby allies 20% lifesteal, 18% spell lifesteal, 18% attack damage, 1 mana regeneration and 2 armor. Lifesteal and spell lifesteal are reduced to 12% and 3.6% against creeps. Aura lingers 0.5 seconds and does not stack with Buckler's aura."
         }
       ],
       "cd": false,
@@ -3959,13 +3969,28 @@
           "key": "slow_duration",
           "header": "",
           "value": "0.8"
+        },
+        {
+          "key": "attack_speed_bonus",
+          "value": "490",
+          "header": ""
+        },
+        {
+          "key": "slow_before_damage",
+          "value": "1",
+          "header": ""
+        },
+        {
+          "key": "ranged_can_use",
+          "value": "0",
+          "header": ""
         }
       ],
       "abilities": [
         {
           "title": "Echo Strike",
           "type": "passive",
-          "description": "Causes melee attacks to attack twice in quick succession. The double attacks apply a 100% movement slow for 0.8 seconds on the first strike."
+          "description": "Causes melee attacks to gain 490 attack speed for the next attack; the second attack is not an Instant Attack. The triggering attack applies a 100% movement slow for 0.8 seconds before its damage; the second attack does not slow. Ranged heroes cannot use it."
         }
       ],
       "cd": 5,
@@ -4266,16 +4291,36 @@
           "value": "100"
         },
         {
-          "key": "push_time",
-          "header": "",
-          "value": "0.5"
+          "key": "cast_range_ally",
+          "value": "650",
+          "header": ""
+        },
+        {
+          "key": "push_time_enemy",
+          "value": "0.2",
+          "header": ""
+        },
+        {
+          "key": "push_time_ally",
+          "value": "0.4",
+          "header": ""
+        },
+        {
+          "key": "push_speed_enemy",
+          "value": "2125",
+          "header": ""
+        },
+        {
+          "key": "push_speed_ally",
+          "value": "1500",
+          "header": ""
         }
       ],
       "abilities": [
         {
           "title": "Hurricane Thrust",
           "type": "active",
-          "description": "Pushes you and target enemy 425 units away from each other, and for 5 seconds, allows you to make 5 attacks against the target without range restrictions and with +100 attack speed. Can be cast on self or allies to push the target 600 units in the direction it is facing. Enemy Range: 425"
+          "description": "Pushes the caster and target enemy 425 units away from each other over 0.2 seconds at speed 2125; for 5 seconds, the ranged caster can make 5 attacks against that target without range restrictions and with +100 attack speed. Can be cast on self or allies at 650 range to push 600 units in the direction it is facing over 0.4 seconds at speed 1500. Enemy cast range: 425."
         }
       ],
       "cd": 19,
@@ -4958,13 +5003,28 @@
           "key": "cooldown_duration",
           "header": "",
           "value": "180"
+        },
+        {
+          "key": "charges_reset",
+          "value": "1",
+          "header": ""
+        },
+        {
+          "key": "item_cooldown_reset",
+          "value": "0",
+          "header": ""
+        },
+        {
+          "key": "main_inventory_only",
+          "value": "1",
+          "header": ""
         }
       ],
       "abilities": [
         {
           "title": "Reset Cooldowns",
           "type": "active",
-          "description": "Resets the cooldowns of all your abilities. Shares a cooldown with Refresher Shard. This item's cooldown only progresses in your hero's main inventory."
+          "description": "Resets the cooldowns of all abilities and restores all charges. Does not reset item cooldowns since 7.41. Interrupts the caster's channeling abilities upon cast. Shares a cooldown with Refresher Shard. This item cooldown only progresses in the hero main inventory."
         }
       ],
       "cd": 180,
@@ -6264,12 +6324,12 @@
         {
           "title": "Damage Return",
           "type": "active",
-          "description": "For 5.5 seconds, return all incoming damage, increasing the percentage by 85%."
+          "description": "For 5.5 seconds, returns 85% of all incoming damage as the same damage type; the wielder still takes the full damage. Passive is upgraded to 10 + 100% of attack damage against attacks while active."
         },
         {
           "title": "Damage Return",
           "type": "passive",
-          "description": "Everytime you are attacked, you return 10 damage plus 15% of the attack damage dealt to you."
+          "description": "Every time the wielder is attacked, returns 10 damage plus 15% of the attack damage dealt."
         }
       ],
       "cd": 25,
@@ -9259,13 +9319,23 @@
           "key": "absorb_amount",
           "header": "",
           "value": "250"
+        },
+        {
+          "key": "cast_range",
+          "value": "1000",
+          "header": ""
+        },
+        {
+          "key": "barrier_type",
+          "value": "physical",
+          "header": ""
         }
       ],
       "abilities": [
         {
           "title": "Protect",
           "type": "active",
-          "description": "When cast on an ally, grants them a physical damage barrier that absorbs 250 damage. Duration: 7s."
+          "description": "When cast on an ally at 1000 range, grants a physical damage barrier that absorbs 250 damage for 7 seconds. Physical barriers stack additively with each other and independently of other barrier types; they are consumed before universal damage barriers."
         }
       ],
       "cd": 16,
@@ -9644,13 +9714,38 @@
           "key": "duration",
           "header": "",
           "value": "2.0"
+        },
+        {
+          "key": "cast_range",
+          "value": "1100",
+          "header": ""
+        },
+        {
+          "key": "projectile_speed",
+          "value": "1900",
+          "header": ""
+        },
+        {
+          "key": "truesight",
+          "value": "1",
+          "header": ""
+        },
+        {
+          "key": "truesight_pierces_debuff_immunity",
+          "value": "1",
+          "header": ""
+        },
+        {
+          "key": "root_pierces_debuff_immunity",
+          "value": "0",
+          "header": ""
         }
       ],
       "abilities": [
         {
           "title": "Cripple",
           "type": "active",
-          "description": "Roots the target for 2 seconds."
+          "description": "Roots the target for 2 seconds and grants True Sight over it. Cast range 1100, projectile speed 1900. True Sight pierces debuff immunity; the root does not."
         }
       ],
       "cd": 18,
