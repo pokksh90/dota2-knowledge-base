@@ -1670,6 +1670,107 @@ def main():
                 if bad in text:
                     err(f"items.json: {iid} 仍含旧/错口径「{bad}」")
 
+    # ---- 第225轮：8 件最短 purpose 装备与 item_base 当前口径 ----
+    if items:
+        _r225_items = {x.get("id"): x for x in items.get("items", [])}
+        _r225_notes = {
+            "bloodthorn": ["6250", "+25 智", "+70 攻速", "+20 攻", "+4 回蓝", "900", "沉默 5 秒", "60%", "50/20", "必中", "CD15", "蓝150", "共享冷却", "6400→6250", "没有暴击", "没有穿刺", "不提供真视"],
+            "abyssal-blade": ["6150", "+35 攻", "+30 力", "+15 敏", "+25 近战射程", "175", "1.6 秒", "穿减益免疫", "25%/远程 10%", "1.2 秒", "120", "2.3 秒", "触发 Bash", "Dragon Lance", "林肯"],
+            "diffusal-blade": ["2500", "+15 敏", "+10 智", "40 法力", "600", "100%", "4 秒", "蓝25", "CD15", "没有驱散", "定身", "20% 物品效能", "8 蓝", "敌法师", "加法叠加"],
+            "magic-wand": ["460", "+3 全属性", "20 能量", "15 生命+15 魔法", "300/300", "1200", "部分技能/物品主动不充能", "CD15", "冷却重置"],
+            "silver-edge": ["5700", "+70 攻", "+35 攻速", "17 秒", "+18% 移速", "0.3 秒", "必中", "300", "Break 5 秒", "上限压到 200", "蓝75", "CD23", "物品被动", "不穿减益免疫", "Item Potency"],
+            "orchid-malevolence": ["3275", "+12 智", "+35 攻速", "+20 攻", "+2.5 回蓝", "900", "沉默 5 秒", "30%", "蓝125", "CD18", "共享 CD", "自然结束", "不穿减益免疫", "不提供真视", "50/20"],
+            "eye-of-skadi": ["5900", "+32 全属性", "3 秒", "-20%", "-40%", "-25", "-50%", "幻象", "20% 物品效能", "-4%/-8%", "-5 攻速", "-10%", "穿减益免疫", "不叠加", "建筑/守卫"],
+            "bottle": ["675", "3 格", "2.7 秒", "110 生命", "60 魔法", "Roshan", "泉水", "90 秒", "右键存", "补满", "2 格", "信使", "死亡"],
+        }
+        for iid, needles in _r225_notes.items():
+            obj = _r225_items.get(iid)
+            if not obj:
+                err(f"items.json: 缺少第225轮核对装备 {iid}")
+                continue
+            text = (obj.get("purpose") or "") + " " + (obj.get("coach_note") or "")
+            miss = [n for n in needles if n not in text]
+            if miss:
+                err(f"items.json: {iid} 缺少第225轮精确口径 {miss}")
+            if len((obj.get("purpose") or "")) < 100:
+                err(f"items.json: {iid}.purpose 仍不足 100 字")
+        _r225_base = item_base.get("items", {}) if item_base else {}
+        _r225_costs = {
+            "bloodthorn": ("bloodthorn", 6250),
+            "abyssal-blade": ("abyssal_blade", 6150),
+            "diffusal-blade": ("diffusal_blade", 2500),
+            "magic-wand": ("magic_wand", 460),
+            "silver-edge": ("silver_edge", 5700),
+            "orchid-malevolence": ("orchid", 3275),
+            "eye-of-skadi": ("skadi", 5900),
+            "bottle": ("bottle", 675),
+        }
+        for app_id, (base_id, want) in _r225_costs.items():
+            if _r225_items.get(app_id, {}).get("cost") != want:
+                err(f"items.json: {app_id}.cost 应为 {want}")
+            got = (_r225_base.get(base_id) or {}).get("cost")
+            if got != want:
+                err(f"item_base.json: {base_id}.cost={got!r}，第225轮应为 {want}")
+        _r225_attrs = {
+            "bloodthorn": {"bonus_intellect": "25", "bonus_attack_speed": "70", "bonus_mana_regen": "4", "bonus_damage": "20", "silence_duration": "5", "silence_damage_percent": "60", "proc_damage_heroes": "50", "proc_damage_creeps": "20"},
+            "abyssal-blade": {"bonus_damage": "35", "bonus_strength": "30", "bonus_agility": "15", "base_attack_range_melee": "25", "bash_chance_melee": "25", "bash_chance_ranged": "10", "bash_duration": "1.2", "bash_cooldown": "2.3", "bonus_chance_damage": "120", "stun_duration": "1.6"},
+            "diffusal-blade": {"bonus_agility": "15", "bonus_intellect": "10", "feedback_mana_burn": "40", "purge_slow_duration": "4.0", "damage_per_burn": "1"},
+            "magic-wand": {"max_charges": "20", "charge_radius": "1200", "bonus_all_stats": "3", "restore_per_charge": "15"},
+            "silver-edge": {"bonus_damage": "70", "bonus_attack_speed": "35", "windwalk_duration": "17.0", "windwalk_movement_speed": "18", "windwalk_fade_time": "0.3", "windwalk_bonus_damage": "300", "backstab_duration": "5", "max_movement_speed": "200", "visibility_radius": "1025"},
+            "orchid-malevolence": {"bonus_attack_speed": "35", "bonus_damage": "20", "bonus_mana_regen": "2.5", "bonus_intellect": "12", "silence_damage_percent": "30", "silence_duration": "5"},
+            "eye-of-skadi": {"bonus_all_stats": "32", "cold_slow_melee": "-20", "cold_attack_slow_melee": "-25", "cold_slow_ranged": "-40", "cold_attack_slow_ranged": "-25", "cold_duration": "3.0", "restoration_reduction": "50"},
+            "bottle": {"health_restore": "110", "mana_restore": "60", "restore_time": "2.7", "max_charges": "3", "break_on_hero_damage": "1", "rune_expire_time": "90.0"},
+        }
+        for app_id, wants in _r225_attrs.items():
+            base_id = _r225_costs[app_id][0]
+            obj = _r225_base.get(base_id) or {}
+            attrs = {a.get("key"): str(a.get("value")) for a in (obj.get("attrib") or [])}
+            for key, want in wants.items():
+                if attrs.get(key) != want:
+                    err(f"item_base.json: {base_id}.{key}={attrs.get(key)!r}，第225轮应为 {want}")
+        _r225_cds = {
+            "bloodthorn": ("bloodthorn", 15, 150),
+            "abyssal-blade": ("abyssal_blade", 35, 75),
+            "diffusal-blade": ("diffusal_blade", 15, 25),
+            "magic-wand": ("magic_wand", 15, False),
+            "silver-edge": ("silver_edge", 23, 75),
+            "orchid-malevolence": ("orchid", 18, 125),
+            "eye-of-skadi": ("skadi", False, False),
+            "bottle": ("bottle", False, False),
+        }
+        for app_id, (base_id, want_cd, want_mc) in _r225_cds.items():
+            obj = _r225_base.get(base_id) or {}
+            got_cd = obj.get("cd") if obj.get("cd") not in (None, False) else False
+            got_mc = obj.get("mc") if obj.get("mc") not in (None, False) else False
+            if want_cd is False:
+                if got_cd is not False:
+                    err(f"item_base.json: {base_id}.cd={got_cd!r}，第225轮应为无冷却")
+            elif str(got_cd) != str(want_cd):
+                err(f"item_base.json: {base_id}.cd={got_cd!r}，第225轮应为 {want_cd}")
+            if want_mc is False:
+                if got_mc is not False:
+                    err(f"item_base.json: {base_id}.mc={got_mc!r}，第225轮应为无耗蓝")
+            elif str(got_mc) != str(want_mc):
+                err(f"item_base.json: {base_id}.mc={got_mc!r}，第225轮应为 {want_mc}")
+        _r225_forbidden = {
+            "bloodthorn": ["6400 金", "130% 暴击", "100% 暴击", "被动 Pierce", "仍带穿刺", "可穿减益免疫"],
+            "abyssal-blade": ["6250 金", "仍提供 +16% 生命恢复", "仍提供 +30% 减速抗性", "主动不触发 Bash", "2 秒眩晕"],
+            "diffusal-blade": ["主动净化", "驱散目标增益", "对部分目标可定身", "定身 3 秒"],
+            "magic-wand": ["17 点", "上限 17", "只能对英雄施法充能", "冷却重置会补能量"],
+            "silver-edge": ["25% 移速", "6 秒 Break", "破隐一击不能必中", "可穿减益免疫"],
+            "orchid-malevolence": ["期间目标受到 30% 额外伤害", "即时 30%", "可穿减益免疫", "会提供真视"],
+            "eye-of-skadi": ["35 全属性", "+35 全属性", "减速 25%/50%", "幻象不继承", "不穿减益免疫"],
+            "bottle": ["90 分钟", "瞬时回血回蓝", "瞬间回满", "被打断引导"],
+        }
+        for iid, bads in _r225_forbidden.items():
+            text = (_r225_items.get(iid, {}).get("purpose") or "") + " " + (_r225_items.get(iid, {}).get("coach_note") or "")
+            for bad in bads:
+                if bad in text:
+                    err(f"items.json: {iid} 仍含旧/错口径「{bad}」")
+        note = _r225_items.get("diffusal-blade", {}).get("cost_note") or ""
+        if "7.07 前旧版" not in note or "不采用" not in note:
+            err("items.json: diffusal-blade.cost_note 未说明旧版 diffusal_blade_2 不采用")
+
     # ---- 7.42a 基础属性 / 天赋 / 道具回归检查 ----
     if hero_base:
         hb = hero_base.get("heroes", {})
