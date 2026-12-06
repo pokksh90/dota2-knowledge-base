@@ -1253,6 +1253,61 @@ def main():
                 if bad in text:
                     err(f"items.json: {iid} 仍含旧/错口径「{bad}」")
 
+    # ---- 第220轮：8 件 short-purpose 装备与 item_base 当前口径 ----
+    if items:
+        _r220_items = {x.get("id"): x for x in items.get("items", [])}
+        _r220_notes = {
+            "nullifier": ["4350", "+75 攻击", "+10 护甲", "900", "1800", "4 秒", "0.2 秒", "10%", "60%", "CD10", "不可驱散", "不是治疗削减", "薄葬"],
+            "boots-of-travel": ["2500", "+90 移速", "40 秒", "不消耗卷轴", "友方单位", "2000", "4500", "+110 移速", "友方英雄", "2 秒"],
+            "starforge": ["6000", "+24 力", "+24 敏", "+40 智", "+6% 法伤", "+20% 回蓝", "400", "0.75", "150", "15% 最大生命", "60 每秒", "CD24", "蓝175", "3 秒", "15% 减速"],
+            "heavens-halberd": ["2400", "+12 力量", "+4.5 护甲", "+4.5 生命恢复", "500 距离", "3 秒", "CD15", "蓝50", "强驱散", "减益免疫", "共享冷却", "Riposte"],
+            "mage-slayer": ["3100", "+18% 魔抗", "+12 攻击", "+5.5 回血", "+2.5 回蓝", "35 物理/秒", "-40%", "幻象", "基本驱散", "建筑/守卫", "HP removal"],
+            "sabatons-of-mordiggian": ["5950", "+45/55", "+40 攻", "+30 攻速", "+10 甲", "+5 回血", "45 血", "+40 攻", "+30 力", "+5 甲", "20%/10%", "40%"],
+            "greater-horn-of-battle": ["0 金", "15:00", "Super Creeps", "Mega Creeps", "6 座", "全地图", "无蓝耗", "无冷却", "1 充能", "不叠加", "背包"],
+            "blade-mail": ["2350", "+15 攻击", "+7 护甲", "5.5 秒", "85%", "CD25", "蓝25", "10", "15%", "HP removal", "不叠加", "不打断引导"],
+        }
+        for iid, needles in _r220_notes.items():
+            obj = _r220_items.get(iid)
+            if not obj:
+                err(f"items.json: 缺少第220轮核对装备 {iid}")
+                continue
+            text = (obj.get("purpose") or "") + " " + (obj.get("coach_note") or "")
+            miss = [n for n in needles if n not in text]
+            if miss:
+                err(f"items.json: {iid} 缺少第220轮精确口径 {miss}")
+            if len((obj.get("purpose") or "")) < 80:
+                err(f"items.json: {iid}.purpose 仍为短摘要")
+        _r220_base = item_base.get("items", {}) if item_base else {}
+        _r220_costs = {
+            "nullifier": ("nullifier", 4350),
+            "boots-of-travel": ("travel_boots", 2500),
+            "starforge": ("starforge", 6000),
+            "heavens-halberd": ("heavens_halberd", 2400),
+            "mage-slayer": ("mage_slayer", 3100),
+            "sabatons-of-mordiggian": ("berserkers_sabatons", 5950),
+            "blade-mail": ("blade_mail", 2350),
+        }
+        for app_id, (base_id, want) in _r220_costs.items():
+            if _r220_items.get(app_id, {}).get("cost") != want:
+                err(f"items.json: {app_id}.cost 应为 {want}")
+            got = (_r220_base.get(base_id) or {}).get("cost")
+            if got != want:
+                err(f"item_base.json: {base_id}.cost={got!r}，应为 {want}")
+        if _r220_items.get("greater-horn-of-battle", {}).get("cost") != 0:
+            err("items.json: greater-horn-of-battle.cost 应为 0")
+        _r220_forbidden = {
+            "nullifier": ["让目标无法被友军驱散", "无法被友军驱散", "禁疗"],
+            "starforge": ["吹风"],
+            "heavens-halberd": ["仍有闪避", "依旧提供闪避", "7.42 仍提供闪避"],
+            "greater-horn-of-battle": ["每次使用都 Mega", "必定 Mega", "必出 Mega"],
+            "blade-mail": ["反弹所有伤害"],
+        }
+        for iid, bads in _r220_forbidden.items():
+            text = (_r220_items.get(iid, {}).get("purpose") or "") + " " + (_r220_items.get(iid, {}).get("coach_note") or "")
+            for bad in bads:
+                if bad in text:
+                    err(f"items.json: {iid} 仍含旧/错口径「{bad}」")
+
     # ---- 7.42a 基础属性 / 天赋 / 道具回归检查 ----
     if hero_base:
         hb = hero_base.get("heroes", {})
