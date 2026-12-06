@@ -3077,6 +3077,71 @@ def main():
                 if bad in text:
                     err(f"heroes.json: {hid} 仍含旧/错口径「{bad}」")
 
+    # ---- 第238轮：10 条 44~46 字 hero coach_note 精确回填 ----
+    if heroes:
+        _r238_heroes = {x.get("id"): x for x in heroes.get("heroes", [])}
+        _r238_notes = {
+            "winter-wyvern": ["450 射程", "285 移速", "7~10 秒", "+250~325", "4/6/8/10%", "27~36%", "1.5~4.5%", "上限 6 秒", "+1.5 秒", "穿减益免疫"],
+            "chaos-knight": ["150 近战", "325 移速", "1.25~3.25 秒", "300~450", "4~7 甲", "33.33%", "350% 伤害", "Chaos Bolt/Reality Rift 不穿减益免疫"],
+            "chen": ["650 射程", "305 移速", "-1 甲", "60~240", "-12~-30%", "1~4 个", "延迟 6~3 秒", "200/300/400", "20/30/40"],
+            "dark-willow": ["475 射程", "290 移速", "0 甲", "1~2.5 秒", "每跳 50~65", "1.5~2.4 秒", "+600 射程", "120~360", "2.8~3.2 秒", "小技能均不穿减益免疫"],
+            "earthshaker": ["150 近战", "315 移速", "6.5~8 秒", "1~1.6 秒", "100~280", "+100~400%", "65~140", "125/115/105", "真英雄两次", "均不穿减益免疫"],
+            "natures-prophet": ["600 射程", "295 移速", "2.5~4 秒", "2~5 个", "425~500", "+5~20", "100/140/180", "最多 16 次", "不穿减益免疫"],
+            "silencer": ["600 射程", "300 移速", "0 甲", "-16~-25%", "2~5 智力", "3~6 秒", "4.5/5.25/6", "穿减益免疫", "小技能不穿减益免疫"],
+            "tiny": ["150 近战", "275 移速", "0 甲", "90~360", "5~8 次", "+30~60%", "-35%", "+10/20/30", "Avalanche/Toss 不穿减益免疫"],
+            "weaver": ["425 射程", "275 移速", "12 只", "-1 甲", "550 移速", "+20~65", "70/55/40", "强驱散", "The Swarm/Shukuchi 不穿减益免疫"],
+            "bloodseeker": ["150 近战", "290 移速", "+55~130", "1.2%", "100~265", "3~6 秒", "12~36%", "45/50/55%", "穿减益免疫", "Blood Rite 不穿减益免疫"],
+        }
+        for hid, needles in _r238_notes.items():
+            obj = _r238_heroes.get(hid)
+            if not obj:
+                err(f"heroes.json: 缺少第238轮核对英雄 {hid}")
+                continue
+            text = (obj.get("coach_note") or "") + " " + " ".join(obj.get("strengths") or []) + " " + " ".join(obj.get("weaknesses") or [])
+            miss = [n for n in needles if n not in text]
+            if miss:
+                err(f"heroes.json: {hid} 缺少第238轮精确口径 {miss}")
+            if len(obj.get("coach_note") or "") < 300:
+                err(f"heroes.json: {hid}.coach_note 仍不足 300 字")
+            if len(obj.get("strengths") or []) != 4 or len(obj.get("weaknesses") or []) != 4:
+                err(f"heroes.json: {hid} strengths/weaknesses 不是 4 条")
+        _r238_sw = {
+            "winter-wyvern": ("Cold Embrace 物免治疗", "285 移速/1 甲"),
+            "chaos-knight": ("单点眩晕爆发", "幻象怕 AOE"),
+            "chen": ("Hand of God 全球治疗", "缺乏硬控"),
+            "dark-willow": ("Shadow Realm 无法选中", "连招依赖"),
+            "earthshaker": ("Echo Slam 团战爆发", "大招 125 秒空窗"),
+            "natures-prophet": ("树人分推", "树人怕 AOE"),
+            "silencer": ("全图沉默", "大招 120 秒/600 蓝"),
+            "tiny": ("树抓推塔", "攻速 -35%"),
+            "weaver": ("缩地机动/逃生", "怕真视/粉"),
+            "bloodseeker": ("Rupture 克制位移", "依赖残血"),
+        }
+        for hid, (sneed, wneed) in _r238_sw.items():
+            obj = _r238_heroes.get(hid) or {}
+            if sneed not in (obj.get("strengths") or []):
+                err(f"heroes.json: {hid}.strengths 缺少「{sneed}」")
+            if wneed not in (obj.get("weaknesses") or []):
+                err(f"heroes.json: {hid}.weaknesses 缺少「{wneed}」")
+        _r238_forbidden = {
+            "winter-wyvern": ["保人辅助，寒冬拥抱", "短暂无敌"],
+            "chaos-knight": ["肉核+幻象", "被动吸血"],
+            "chen": ["召唤野怪", "神圣劝化"],
+            "dark-willow": ["大招爆发+短暂无敌", "花环控制", "荆棘缠绕"],
+            "earthshaker": ["团控辅助，沟壑封路", "但脆"],
+            "natures-prophet": ["全图支援型", "带线分推与支援极强"],
+            "silencer": ["全球大招", "法球增伤"],
+            "tiny": ["大招越变越大", "投掷+山崩连招"],
+            "weaver": ["时间倒流", "连击输出"],
+            "bloodseeker": ["嗜血渴望感知", "血之祭祀"],
+        }
+        for hid, bads in _r238_forbidden.items():
+            obj = _r238_heroes.get(hid) or {}
+            text = (obj.get("coach_note") or "") + " " + " ".join(obj.get("strengths") or []) + " " + " ".join(obj.get("weaknesses") or [])
+            for bad in bads:
+                if bad in text:
+                    err(f"heroes.json: {hid} 仍含旧/错口径「{bad}」")
+
     _stale_pairs = [
         ("石化凝视", "5/5.5/6", "石化凝视 7.42a 已改为 4.5/5/5.5 秒，旧 5/5.5/6 残留"),
         ("石化凝视", "5~6 秒", "石化凝视 7.42a 已改为 4.5~5.5 秒，旧 5~6 秒残留"),

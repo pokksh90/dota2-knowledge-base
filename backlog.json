@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-07 02:21",
+    "updated_at": "2026-12-07 03:20",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "queue 全 done；第238轮继续 quality-audit：按 coach_note 长度复核剩余最短英雄（winter-wyvern、chaos-knight、chen、dark-willow、earthshaker、natures-prophet、silencer、tiny、weaver 等），核对 ability_base 与官方 7.42/7.42a；并继续重建静态站与在线发布。"
+    "next": "queue 全 done；第239轮继续 quality-audit：按 coach_note 长度复核剩余最短英雄（drow-ranger、grimstroke、jakiro、outworld-destroyer、shadow-shaman、tinker、viper、arc-warden、dazzle、meepo 等），核对 ability_base 与官方 7.42/7.42a；并继续重建静态站与在线发布。"
   },
   "queue": [
     {
@@ -2602,6 +2602,16 @@
       "status": "done",
       "desc": "queue 全 done，继续 quality-audit；第236轮后仍有 10 条 43~44 字 coach_note，只有定位与泛化强弱，按 ability_base 7.42a 回填技能数值、CD/蓝耗、穿减益免疫与强弱窗口。",
       "note": "10 组：①冰魂 675 射程/冷脚 725~800/冰爆 12/13/14% 碎裂；②龙骑 150 近战/喷火 80~320/变龙 +350 射程/冰霜 30~45%；③力丸 烟幕 4.5~6 秒/55~70% 落空、闪烁 13~4 秒、背刺敏捷加伤；④蝙蝠 叠油 10 层/火飞行 15 秒/枷锁 2.25~3.25 秒穿减益免疫；⑤酒仙 雷击 3.5~4.25 秒/酒火 75~300/三熊猫 140~120 秒；⑥狼人 2 狼 50 秒/嚎叫 -4~7 甲/变狼 550 移速 40% 暴击；⑦幽鬼 影径 14~20%/反伤 9~18%/Haunt 160~140 秒；⑧尸王 偷 4 力量/墓碑 5~8 次/僵尸咬 3 秒沉默；⑨熊战士 叠层 12~36/Enrage 80% 减伤；⑩虚无之灵 残影 450 监视/脉冲盾 40~100/大招 800~1000 穿减益免疫。全部以 ability_base（7.42a）回溯，未改 id/定位/基础属性。"
+    },
+    {
+      "id": "quality-audit-internal-r238",
+      "title": "10 条 44~46 字英雄 coach_note 精确回填（第238轮）",
+      "file": "data/heroes.json + scripts/quality_audit.py + index.json + backlog.json + README.md + docs/index.html",
+      "current": 10,
+      "target": 10,
+      "status": "done",
+      "desc": "queue 全 done，继续 quality-audit；第237轮后仍有 9 条 44~45 字与 1 条 46 字 coach_note，只有定位与泛化强弱，按 ability_base 7.42a 回填技能数值、CD/蓝耗、穿减益免疫与强弱窗口。",
+      "note": "10 组：①寒冬飞龙 450 射程/Arctic Burn 7~10 秒/寒冬诅咒基础 2 秒、上限 6 秒；②混沌骑士 325 移速/Chaos Bolt 1.25~3.25 秒/幻象 3 个、承伤 350%；③陈 650 射程/神圣劝化 1~4 个/上帝之手 200~400+20~40/秒；④邪影芳灵 475 射程/花环 1~2.5 秒/王冠 1.5~2.4 秒/恐怖 2.8~3.2 秒；⑤撼地者 315 移速/沟壑 6.5~8 秒/回音击 60~100 回响；⑥先知 600 射程/召树 2~5 个 425~500 血/自然之怒 +10% 最多 16 次；⑦沉默术士 600 射程/奥术诅咒 -16~-25%/全球沉默 4.5~6 秒穿减益免疫；⑧小小 275 移速/山崩投掷 90~360/树抓 +30~60% 建筑；⑨编织者 425 射程/虫群 12 只每次 -1 甲/缩地 550 移速；⑩血魔 290 移速/血怒 +55~130 攻速/割裂 45~55% 移动转纯粹。全部以 ability_base（7.42a）回溯，未改 id/定位/基础属性。"
     }
   ],
   "completed": [],
@@ -4818,8 +4828,15 @@
       "result": "复核冰魂/龙骑/力丸/蝙蝠/酒仙/狼人/幽鬼/尸王/熊战士/虚无之灵 10 条最短英雄说明；按 ability_base 7.42a 补齐关键技能数值、CD/蓝耗、穿减益免疫与强弱窗口，并同步 strengths/weaknesses；质量审查 0 error / 0 warning / 1 info，英雄数仍 127。",
       "corrections": "①冰魂：冷脚 725~800/1.8~3 秒、冰涡 -14~-20% 魔抗、冰爆 12/13/14% 碎裂；②龙骑：喷火 80~320/降攻 20~32%、龙尾 1.8~2.4 秒、变龙 +350 射程/60 秒/冰霜 30~45%；③力丸：烟幕 4.5~6 秒/55~70% 落空、闪烁 13~4 秒、交易 2 秒 4 击、背刺 0.55 敏捷；④蝙蝠：叠油 10 层/每层 6~24、火飞行 15 秒/20~80 DPS、枷锁 2.25~3.25 秒穿减益免疫；⑤酒仙：雷击 3.5~4.25 秒/20~50%、酒火 75~300、三熊猫 16~24 秒/CD140~120；⑥狼人：2 狼 50 秒/3 级隐身、嚎叫 -4~7 甲/夜间全球、变狼 550/40% 暴击、Pack Hunter 6 秒；⑦幽鬼：影径 +14~20%、反伤 9~18%、Desolate 23.5 纯粹、Haunt 6 秒/CD160~140；⑧尸王：腐朽偷 4 力量/35 秒、墓碑 5~8 次/30 秒、僵尸咬 3 秒沉默、Flesh Golem 40~60% 力量；⑨熊战士：震荡 385/16~40%、Overpower 3~6 次/+400、Fury Swipes 12~36/8~20 秒、Enrage 80%/50%；⑩虚无之灵：残影 450/90~240、脉冲 40~100 盾、Astral Step 800~1000/0 CD/穿减益免疫。",
       "next": "queue 全 done；第238轮继续 quality-audit：按 coach_note 长度复核剩余最短英雄（winter-wyvern、chaos-knight、chen、dark-willow、earthshaker、natures-prophet、silencer、tiny、weaver 等），核对 ability_base 与官方 7.42/7.42a；并继续重建静态站与在线发布。"
+    },
+    {
+      "time": "2026-12-07 03:20",
+      "task": "10 条 44~46 字英雄 coach_note 精确回填（第238轮）",
+      "result": "复核寒冬飞龙/混沌骑士/陈/邪影芳灵/撼地者/先知/沉默术士/小小/编织者/血魔 10 条最短英雄说明；按 ability_base 7.42a 补齐关键技能数值、CD/蓝耗、穿减益免疫与强弱窗口，并同步 strengths/weaknesses；质量审查 0 error / 0 warning / 1 info，英雄数仍 127。",
+      "corrections": "①寒冬飞龙：450/285/1 甲、Arctic Burn 7~10 秒/+250~325/4~10% 灼烧、Cold Embrace 1.5~4.5% 最大生命、Winters Curse 2~6 秒/+1.5 秒；②混沌骑士：325 移速/Chaos Bolt 1.25~3.25 秒、Reality Rift 300~450/-4~7 甲、Phantasm 3 个/350% 承伤、Armageddon +5/秒最多 +20；③陈：650/305/-1 甲、Penitence 60~240、Holy Persuasion 1~4 个/延迟 6~3 秒、Hand of God 200~400+20~40/秒、Zealot 60 秒；④邪影芳灵：475/290/0 甲、Bramble 1~2.5 秒/50~65、Crown 1.5~2.4 秒、Shadow Realm 5 秒/+600 射程、Terrorize 2.8~3.2 秒；⑤撼地者：315 移速、Fissure 6.5~8 秒/1~1.6 秒、Aftershock 65~140、Echo Slam 100/140/180+60/80/100；⑥先知：600/295/0 甲、Sprout 2.5~4 秒、召树 2~5 个/50 秒/425~500 血、Wrath 100/140/180+10%/16 次；⑦沉默术士：600/300/0 甲、Arcane Curse -16~-25%/16~40、Glaives 2~5 智力、Global Silence 4.5/5.25/6 穿减益免疫；⑧小小：275 移速、Avalanche/Toss 90~360、Tree Grab 5~8 次/+30~60% 建筑、Grow -35% 攻速；⑨编织者：425/275/1 甲、Swarm 12 只/18~33/-1 甲、Shukuchi 4 秒/550、Time Lapse 70/55/40；⑩血魔：290 移速、Bloodrage +55~130/1.2%、Blood Rite 100~265/3~6 秒、Thirst 12~36%、Rupture 45/50/55%。",
+      "next": "queue 全 done；第239轮继续 quality-audit：按 coach_note 长度复核剩余最短英雄（drow-ranger、grimstroke、jakiro、outworld-destroyer、shadow-shaman、tinker、viper、arc-warden、dazzle、meepo 等），核对 ability_base 与官方 7.42/7.42a；并继续重建静态站与在线发布。"
     }
   ],
-  "next": "queue 全 done；第238轮继续 quality-audit：按 coach_note 长度复核剩余最短英雄（winter-wyvern、chaos-knight、chen、dark-willow、earthshaker、natures-prophet、silencer、tiny、weaver 等），核对 ability_base 与官方 7.42/7.42a；并继续重建静态站与在线发布。",
-  "updated_at": "2026-12-07 02:21"
+  "next": "queue 全 done；第239轮继续 quality-audit：按 coach_note 长度复核剩余最短英雄（drow-ranger、grimstroke、jakiro、outworld-destroyer、shadow-shaman、tinker、viper、arc-warden、dazzle、meepo 等），核对 ability_base 与官方 7.42/7.42a；并继续重建静态站与在线发布。",
+  "updated_at": "2026-12-07 03:20"
 }
