@@ -4072,6 +4072,92 @@ def main():
         if got != want:
             err(f"ability_base.json: {key}.{field}={got!r}，{why}")
 
+    # ---- 第249轮：10 条 289~309 字 hero coach_note 精确回填 ----
+    if heroes:
+        _r249_heroes = {x.get("id"): x for x in heroes.get("heroes", [])}
+        _r249_notes = {
+            'largo': ['150 近战', '290 移速', '2 护甲', '动人之舐', '85/170/255/340', '235~325', '蛙力千钧', '36/48/60/72', '4~7 次', '12~30% 减速', '灵呱一闪', '25~40%', '两栖狂想曲', '4/5/6 层', '治疗 30/55/80'],
+            'elder-titan': ['上古巨神', '灵体游魂', '275 半径', '+17~80', '自然秩序', '回音重踏', '2~4.4 秒', '裂地沟壑', '2.7 秒后', '一半魔法一半物理'],
+            'lina': ['1075 距离', '腾焰斗篷', '慢热', '64% 持续灼烧', '0.25 秒延迟'],
+            'death-prophet': ['驱使恶灵', '地穴虫群', '半径由 110 扩至 300', '沉默魔法', '吸魂巫术', '巫术精研', '62~74'],
+            'ursa': ['80/140/200/260', '20 秒', '25% 减速抗性', '暴烈之爪'],
+            'troll-warlord': ['950 距离', '2.5~4 秒', '移速/攻速', '热血战魂'],
+            'bristleback': ['粘稠鼻液', '基础减速 12%', '3~12%', 'A 杖主动转身', '毛团', '1200 弹速'],
+            'alchemist': ['0.25 秒至 1.7~3.2 秒', '250 半径', '0.35 秒变身', '+30 移速', 'A 杖可熔铸神杖给队友', '+20 攻击'],
+            'terrorblade': ['倒影 CD 23~14 秒', '攻速 15~30', '狂魔', '怵潮', '1600 半径', '延长变身 15 秒'],
+            'queen-of-pain': ['施法 450~600', '距离 1075~1300', '1.4 秒', '长度 900'],
+        }
+        for hid, needles in _r249_notes.items():
+            obj = _r249_heroes.get(hid)
+            if not obj:
+                err(f"heroes.json: 缺少第249轮核对英雄 {hid}")
+                continue
+            text = (obj.get("coach_note") or "") + " " + " ".join(obj.get("strengths") or []) + " " + " ".join(obj.get("weaknesses") or [])
+            miss = [n for n in needles if n not in text]
+            if miss:
+                err(f"heroes.json: {hid} 缺少第249轮精确口径 {miss}")
+            if len(obj.get("coach_note") or "") < 330:
+                err(f"heroes.json: {hid}.coach_note 仍不足 330 字")
+            if len(obj.get("coach_note") or "") > 450:
+                err(f"heroes.json: {hid}.coach_note 超过 450 字")
+            if len(obj.get("strengths") or []) != 4 or len(obj.get("weaknesses") or []) != 4:
+                err(f"heroes.json: {hid} strengths/weaknesses 不是 4 条")
+        _r249_names = {
+            'largo': '朗戈',
+            'elder-titan': '上古巨神',
+            'lina': '莉娜',
+            'death-prophet': '死亡先知',
+            'ursa': '熊战士',
+            'troll-warlord': '巨魔战将',
+            'bristleback': '钢背兽',
+            'alchemist': '炼金术士',
+            'terrorblade': '恐怖利刃',
+            'queen-of-pain': '痛苦女王',
+        }
+        for hid, want in _r249_names.items():
+            obj = _r249_heroes.get(hid) or {}
+            if obj.get("name_zh") != want:
+                err(f"heroes.json: {hid}.name_zh={obj.get('name_zh')!r}，应为官方「{want}」")
+        _r249_forbidden = {
+            'elder-titan': ['星灵', '3 秒后', '远古泰坦'],
+            'lina': ['烈焰斗篷'],
+            'death-prophet': ['Exorcism', 'Crypt Swarm', 'Silence', 'Spirit Siphon', 'Witchcraft'],
+            'bristleback': ['毛球'],
+            'terrorblade': ['Demon Zeal'],
+        }
+        for hid, bads in _r249_forbidden.items():
+            obj = _r249_heroes.get(hid) or {}
+            text = (obj.get("coach_note") or "") + " " + " ".join(obj.get("strengths") or []) + " " + " ".join(obj.get("weaknesses") or [])
+            for bad in bads:
+                if bad in text:
+                    err(f"heroes.json: {hid} 仍含旧/错口径「{bad}」")
+
+    _r249_base_checks = [
+        ('largo_frogstomp', 'stun_duration', '0.1', '蛙力千钧每跳眩晕'),
+        ('largo_frogstomp', 'stomp_interval', '1', '蛙力千钧践踏间隔'),
+        ('largo_frogstomp', 'delay', '0.5', '蛙力千钧落地延迟'),
+        ('largo_croak_of_genius', 'max_distance', '2000', '灵呱一闪最大距离'),
+        ('lina_dragon_slave', 'dragon_slave_distance', '1075', '龙破斩距离'),
+        ('lina_slow_burn', 'burn_damage_pct', '64%', '慢热持续灼烧比例'),
+        ('lina_slow_burn', 'burn_duration', '4', '慢热灼烧时长'),
+        ('death_prophet_carrion_swarm', 'start_radius', '110', '地穴虫群起始半径'),
+        ('ursa_earthshock', 'damage', ['80', '140', '200', '260'], '震撼大地伤害'),
+        ('troll_warlord_switch_stance', 'base_attack_time', '1.4', '战斗姿态攻击间隔'),
+        ('bristleback_bristleback', 'activation_num_quill_sprays', '5', '钢毛后背主动喷刺次数'),
+        ('alchemist_unstable_concoction', 'min_stun', '0.25', '不稳定化合物最短眩晕'),
+        ('terrorblade_terror_wave', 'scepter_speed', '1000', '怵潮神杖波速'),
+        ('queenofpain_blink', 'min_blink_range', '200', '闪烁最小距离'),
+        ('queenofpain_sonic_wave', 'distance', '900', '超声冲击波长度'),
+    ]
+    for key, field, want, why in _r249_base_checks:
+        entry = ability_base.get("abilities", {}).get(key) if ability_base else None
+        if not entry:
+            err(f"ability_base.json: 缺少第249轮核对条目 {key}")
+            continue
+        got = _field(entry, field)
+        if got != want:
+            err(f"ability_base.json: {key}.{field}={got!r}，{why}")
+
     _stale_pairs = [
         ("石化凝视", "5/5.5/6", "石化凝视 7.42a 已改为 4.5/5/5.5 秒，旧 5/5.5/6 残留"),
         ("石化凝视", "5~6 秒", "石化凝视 7.42a 已改为 4.5~5.5 秒，旧 5~6 秒残留"),

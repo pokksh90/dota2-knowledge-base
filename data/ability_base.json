@@ -6,7 +6,7 @@
       "checked_at": "2026-11-25",
       "method": "790 条技能与 dotaconstants build/abilities.json 比对 desc/behavior/dmg_type/bkbpierce 文本，以及 attrib 中同名 key 的数值",
       "result": "desc 真实文本差异 0（139 条仅换行/标签格式差异）；behavior/dmg_type/bkbpierce 全部一致；attrib 交集键数值 0 差异",
-      "note": "本库 attrib 为精简子集（只存与等级/数值相关的键），dotaconstants 每技能还含更多调试键，属预期差异而非缺失；未做补全，避免与 talent 层重复 2026-11-25 的 dotaconstants 比对为基线快照；此后按 7.42/7.42a 手动回填的描述与数值以 meta.patch_overrides 为准。 第212轮按 7.42 官方 Muerta datafeed 更正越界：魔晶升级已改为幽魂子弹，旧 30% 技能吸血/2% 永久技能增强属 7.33 遗留，不得套用到 7.42；同时清理剃刀旧 pending 摘要。"
+      "note": "本库 attrib 为精简子集（只存与等级/数值相关的键），dotaconstants 每技能还含更多调试键，属预期差异而非缺失；未做补全，避免与 talent 层重复 2026-11-25 的 dotaconstants 比对为基线快照；此后按 7.42/7.42a 手动回填的描述与数值以 meta.patch_overrides 为准。 第212轮按 7.42 官方 Muerta datafeed 更正越界：魔晶升级已改为幽魂子弹，旧 30% 技能吸血/2% 永久技能增强属 7.33 遗留，不得套用到 7.42；同时清理剃刀旧 pending 摘要。 第249轮按官方 7.42a datafeed 补 49 个基础层字段（朗戈乐曲半径/蛙力践踏节奏、莉娜龙破斩弹道/慢热、死亡先知地穴虫群半径、熊战士震撼大地伤害与跳距、巨魔战斗姿态/狂战之怒、钢背兽主动喷刺与角度、炼金不稳定化合物最短眩晕、恐怖利刃怵潮神杖、痛苦女王闪烁/暗影突袭/超声波弹道）。"
     },
     "patch_overrides": {
       "checked_at": "2026-12-07",
@@ -205,7 +205,56 @@
         "enchantress_untouchable.attrib.slow_duration=4",
         "spectre_haunt.attrib.fear_duration=2",
         "spectre_haunt.attrib.fear_aoe=400",
-        "spectre_haunt.attrib.fear_movespeed_slow=50%"
+        "spectre_haunt.attrib.fear_movespeed_slow=50%",
+        "largo_frogstomp.stun_duration=0.1",
+        "largo_frogstomp.stomp_interval=1",
+        "largo_frogstomp.delay=0.5",
+        "largo_croak_of_genius.damage_duration=5",
+        "largo_croak_of_genius.duration_reduction=0.5",
+        "largo_croak_of_genius.max_distance=2000",
+        "largo_song_fight_song.radius=800",
+        "largo_song_double_time.radius=800",
+        "largo_song_good_vibrations.radius=800",
+        "lina_dragon_slave.dragon_slave_speed=1200",
+        "lina_dragon_slave.dragon_slave_width_initial=275",
+        "lina_dragon_slave.dragon_slave_width_end=200",
+        "lina_dragon_slave.dragon_slave_distance=1075",
+        "lina_slow_burn.impact_damage_pct=100%",
+        "lina_slow_burn.burn_damage_pct=64%",
+        "lina_slow_burn.burn_duration=4",
+        "death_prophet_carrion_swarm.start_radius=110",
+        "death_prophet_carrion_swarm.end_radius=300",
+        "death_prophet_carrion_swarm.speed=1100",
+        "ursa_earthshock.damage=80/140/200/260",
+        "ursa_earthshock.hop_distance=250",
+        "ursa_earthshock.hop_duration=0.25",
+        "troll_warlord_switch_stance.bonus_range=350",
+        "troll_warlord_switch_stance.base_attack_time=1.4",
+        "troll_warlord_switch_stance.armor_per_interval=1",
+        "troll_warlord_switch_stance.attack_speed_interval=30",
+        "troll_warlord_berserkers_rage.base_attack_time=1.4",
+        "troll_warlord_berserkers_rage.bonus_range=350",
+        "bristleback_bristleback.side_angle=110",
+        "bristleback_bristleback.back_angle=70",
+        "bristleback_bristleback.activation_cooldown=24",
+        "bristleback_bristleback.activation_manacost=125",
+        "bristleback_bristleback.activation_delay=0.5",
+        "bristleback_bristleback.activation_num_quill_sprays=5",
+        "bristleback_bristleback.activation_spray_interval=0.4",
+        "bristleback_bristleback.activation_angle=45",
+        "bristleback_hairball.projectile_speed=1200",
+        "alchemist_unstable_concoction.min_stun=0.25",
+        "alchemist_unstable_concoction.brew_time=5",
+        "alchemist_chemical_rage.transformation_time=0.35",
+        "terrorblade_terror_wave.scepter_speed=1000",
+        "terrorblade_terror_wave.scepter_spawn_delay=0.6",
+        "queenofpain_blink.min_blink_range=200",
+        "queenofpain_shadow_strike.damage_interval=3",
+        "queenofpain_shadow_strike.projectile_speed=900",
+        "queenofpain_sonic_wave.starting_aoe=100",
+        "queenofpain_sonic_wave.distance=900",
+        "queenofpain_sonic_wave.speed=900",
+        "queenofpain_sonic_wave.knockback_duration=1.4"
       ],
       "note": "第202轮回填号角/石化/无光盾/神之力量；第203轮回填兽王雷兽、哈斯卡、育母、虚空、PA、力丸、巨魔、主宰、狼人、莉娜；第204轮继续回填酒仙、暗影恶魔、暗影萨满、朗戈、直升机、瘟疫法师、力丸经验、凯、幻影长矛手、电炎绝手；第205轮回填冥魂大帝白骨护卫蓝耗、天涯墨客绝笔伤害/暗绘移速、电炎绝手霹雳铁手蓝耗、亚巴顿凋零迷雾公式，并修正米波分则能成经验惩罚描述（5s→10s），其余技能仍为 dotaconstants/7.42 基线。第206轮继续回填原始兽「庞」减速抗性（0.75%/100 生命）、伐木机活性护甲未命中叠层、娜迦海妖鳗鱼皮范围 1200 与闪避公式、天涯墨客缚魂施法距离 800、斯温神之愤怒力量系数公式、维萨吉静如古墓冷却公式、混沌骑士天劫前进刷新规则、独行德鲁伊神杖转移 6 秒冷却、戴泽虚无投影魔晶距离，并同步戴泽 10 级天赋 +100。 第207轮补沙王掘地穿刺神杖（975~1200、尖刺延迟0.8秒、尾螫70%）、尾螫内圈120/140/160/180、变体精灵神杖回声2段/0.2秒/50%与25%/450范围及7.42a排除清单，并同步安全泡泡幻象护盾口径。 第208轮按 7.42/7.42a 官方 datafeed 补齐 Muerta 6 条技能（弹无虚发/唤魂/神枪在手/幽魂子弹/越界/超自然）的描述与关键数值，并补 Magnus 两极反转描述；技能数仍 790。 第209轮按官方 7.42/7.42a datafeed 补齐 10 条核心/先天技能空描述（修补匠部署炮塔、剃刀不稳定电流、破晓熠熠生辉、食人魔傻福、陈狂热者、寒冬飞龙古龙诗集、不朽尸王挽歌犹唱、死亡先知巫术精研、昆卡统帅朗姆酒、潮汐利维坦的渔获），并回填可核对字段；技能数仍 790。 第210轮按官方 7.42/7.42a datafeed 回填 9 条技能空描述（拉席克大肆污染、暗夜魔王午夜盛宴、神谕者预言、天涯墨客暗绘、直升机侧翼机枪、米波摔扔、冥界亚龙掠食、育母蜘蛛蛛纱陷阱、森海飞霞林渊旅人），并补免疫/充能/半径/吸血等可核对字段；技能数仍 790，空描述 16→7。 第211轮补齐剃刀不稳定电流 1%+1%/级（1级1%、30级30%）、死亡先知巫术精研 0.5%/级（30级15%）与冥界亚龙掠食 0.24%+0.06%/级（1级0.30%、30级2.04%）的精确公式；并将剩余 7 条空描述逐项判定为 Hidden 子技能/旧版遗留/Tooltip 占位，写入 meta.non_player_facing，不补写猜测文本。 第243轮按官方 7.42a datafeed 修正干扰者风雷之击减速/攻速 1.75→0.3 秒（每跳），并补孽主恶魔之扉引导 3.5/3.25/3 秒；同步 10 位最短英雄 coach_note。 第244轮按官方 7.42a datafeed 移除暗夜魔王伤残恐惧误导性的 mana_pct_cost 0%（顶层蓝耗 50 正确），补帕克梦境缠绕 375 半径、风暴之灵球状闪电启动 25+7.5%/每100 距离 10+0.65% 基础项、潮汐猎人毁灭 275/365/455 伤害、圣堂刺客灵能陷阱 400 半径/3.5 秒蓄力/400 额外伤害；技能数仍 790。 第245轮按官方 7.42a datafeed 补羁绊牵引 700/减速 0.2、撕裂大地 115/170/225/280、风暴之拳 80/160/240/320、真空吸附 0.3~0.6、奔腾 +550、复制之墙 CD 80、活性护甲英雄攻击 4 层、未精通火焰爆轰 150+1.5 倍力量/35% 当前魔法、查克拉自身 +30%、锯齿飞轮断链 2000/每 5% 失血减速/0.5 秒残留；技能数仍 790。 第246轮按官方 7.42a datafeed 补齐莱恩裂地尖刺宽 140/长度缓冲 275/速度 2800、妖术减速 120；瘟疫法师死亡搜寻 175/2.5 秒/25% 魔抗；帕吉肉钩 1600 速度/100 宽/500 视野 4 秒、肢解 6 跳/75 牵引/125 上限/魔晶 300、腐肉堆积 2 力量/450；巨牙海民寒冰碎片 7 片/1200 速度、雪球 200 半径、海象飞踢 250 搜索、酒友 250~1300；巫医麻痹药剂 575 弹射/1200 速度、死亡守卫 50% 额外命中；主宰剑刃风暴 80% 魔抗、剑心犹在 2 秒叠层；马格纳斯震荡波 200 宽/2 秒减速、巨角冲撞 145 半径；天怒法师奥法鹰隼 500 速度/3.34 秒视野、震荡光弹 800 速度/神杖 500、上古封印/神秘之耀神杖 500、天裔之盾 25 秒/13.5 护盾；兽王野性之斧 175/450、战鹰 2 只、雷肤兽 90/2 秒践踏；美杜莎分裂箭 -50/-40/-30/-20、罗网箭阵 3 组/0.2 秒、魔法盾 98%、石化凝视面向 2 秒；技能数仍 790，字段 97→125。 第247轮按官方 7.42a datafeed 补齐帕格纳幽冥爆轰建筑伤害/生命汲取结算与魔晶折射、虚空时间漫游速度/无敌闪避/神杖半径与时间结界视野、末日吞噬魔晶远古/范围/法强与神杖破坏/扩散、剧毒瘴气间隔/半径、毒蛇撕咬间隔、瘟疫守卫毒刺、恶性瘟疫结算间隔、工程师粘性炸弹追踪、感应地雷边缘/全额半径/布雷间隔/神杖施法、幻影长矛手灵魂之矛弹速/模仿距离、神行百变第二幻象承伤、幻影冲锋移速、并列幻影持续时间、敌法师幻象损毁/神杖额外燃烧/锁蓝、育母织网半径/孵化减速/弹速、赏金飞镖弹射/神杖冷却/穿透、暗影步友军渐隐、追踪赏金半径/偷钱、树精寄生种子治疗/单位上限/脉冲、活体护甲阈值、自然卷握缠绕/藤蔓间隔；技能数仍 790。 第248轮按官方 7.42a datafeed 补森海飞霞爆栗弹射距离/弹速、野地弹速、密林充能、一箭射程；斯拉克黑暗契约自伤；冥魂大帝重生时间/减速半径/移速与时长；百戏聚光灯束数、奇观轮持续；凯猛禽吸血/无敌、双钗招架/反晕；力丸烟幕碎片减甲/禁选；魅惑推进距离上限/幻象倍率、不可侵犯时长；幽鬼神杖恐惧时长/半径/减速；新增 25 个字段，技能数仍 790。"
     },
@@ -2328,6 +2377,16 @@
           "key": "scepter_meta_duration",
           "header": "METAMORPHOSIS DURATION:",
           "value": "15"
+        },
+        {
+          "key": "scepter_speed",
+          "header": "SCEPTER WAVE SPEED:",
+          "value": "1000"
+        },
+        {
+          "key": "scepter_spawn_delay",
+          "header": "SCEPTER SPAWN DELAY:",
+          "value": "0.6"
         }
       ]
     },
@@ -3710,7 +3769,28 @@
       "bkbpierce": null,
       "mana_cost": false,
       "cooldown": false,
-      "attrib": []
+      "attrib": [
+        {
+          "key": "bonus_range",
+          "header": "BONUS RANGE:",
+          "value": "350"
+        },
+        {
+          "key": "base_attack_time",
+          "header": "BASE ATTACK TIME:",
+          "value": "1.4"
+        },
+        {
+          "key": "armor_per_interval",
+          "header": "ARMOR PER 30 ATTACK SPEED:",
+          "value": "1"
+        },
+        {
+          "key": "attack_speed_interval",
+          "header": "ATTACK SPEED INTERVAL:",
+          "value": "30"
+        }
+      ]
     },
     "troll_warlord_whirling_axes_ranged": {
       "key": "troll_warlord_whirling_axes_ranged",
@@ -3903,6 +3983,16 @@
             "20",
             "25"
           ]
+        },
+        {
+          "key": "base_attack_time",
+          "header": "BASE ATTACK TIME:",
+          "value": "1.4"
+        },
+        {
+          "key": "bonus_range",
+          "header": "BONUS RANGE:",
+          "value": "350"
         }
       ]
     },
@@ -5927,6 +6017,16 @@
           "key": "duration",
           "header": "DURATION:",
           "value": "13"
+        },
+        {
+          "key": "damage_interval",
+          "header": "DAMAGE INTERVAL:",
+          "value": "3"
+        },
+        {
+          "key": "projectile_speed",
+          "header": "PROJECTILE SPEED:",
+          "value": "900"
         }
       ]
     },
@@ -5944,7 +6044,13 @@
         "8",
         "6"
       ],
-      "attrib": []
+      "attrib": [
+        {
+          "key": "min_blink_range",
+          "header": "MIN BLINK RANGE:",
+          "value": "200"
+        }
+      ]
     },
     "queenofpain_scream_of_pain": {
       "key": "queenofpain_scream_of_pain",
@@ -6036,6 +6142,26 @@
           "key": "knockback_distance",
           "header": "KNOCKBACK DISTANCE:",
           "value": "350"
+        },
+        {
+          "key": "starting_aoe",
+          "header": "START RADIUS:",
+          "value": "100"
+        },
+        {
+          "key": "distance",
+          "header": "WAVE DISTANCE:",
+          "value": "900"
+        },
+        {
+          "key": "speed",
+          "header": "WAVE SPEED:",
+          "value": "900"
+        },
+        {
+          "key": "knockback_duration",
+          "header": "KNOCKBACK DURATION:",
+          "value": "1.4"
         }
       ]
     },
@@ -6351,6 +6477,26 @@
             "185",
             "245"
           ]
+        },
+        {
+          "key": "dragon_slave_speed",
+          "header": "PROJECTILE SPEED:",
+          "value": "1200"
+        },
+        {
+          "key": "dragon_slave_width_initial",
+          "header": "START WIDTH:",
+          "value": "275"
+        },
+        {
+          "key": "dragon_slave_width_end",
+          "header": "END WIDTH:",
+          "value": "200"
+        },
+        {
+          "key": "dragon_slave_distance",
+          "header": "DISTANCE:",
+          "value": "1075"
         }
       ]
     },
@@ -6493,7 +6639,23 @@
       "bkbpierce": null,
       "mana_cost": false,
       "cooldown": false,
-      "attrib": []
+      "attrib": [
+        {
+          "key": "impact_damage_pct",
+          "header": "IMPACT DAMAGE:",
+          "value": "100%"
+        },
+        {
+          "key": "burn_damage_pct",
+          "header": "BURN DAMAGE:",
+          "value": "64%"
+        },
+        {
+          "key": "burn_duration",
+          "header": "BURN DURATION:",
+          "value": "4"
+        }
+      ]
     },
     "lina_laguna_blade": {
       "key": "lina_laguna_blade",
@@ -9654,6 +9816,46 @@
           "key": "goo_radius",
           "header": "NASAL GOO RADIUS:",
           "value": "0"
+        },
+        {
+          "key": "side_angle",
+          "header": "SIDE ANGLE:",
+          "value": "110"
+        },
+        {
+          "key": "back_angle",
+          "header": "BACK ANGLE:",
+          "value": "70"
+        },
+        {
+          "key": "activation_cooldown",
+          "header": "ACTIVE COOLDOWN:",
+          "value": "24"
+        },
+        {
+          "key": "activation_manacost",
+          "header": "ACTIVE MANA COST:",
+          "value": "125"
+        },
+        {
+          "key": "activation_delay",
+          "header": "ACTIVE DELAY:",
+          "value": "0.5"
+        },
+        {
+          "key": "activation_num_quill_sprays",
+          "header": "ACTIVE QUILL SPRAYS:",
+          "value": "5"
+        },
+        {
+          "key": "activation_spray_interval",
+          "header": "ACTIVE SPRAY INTERVAL:",
+          "value": "0.4"
+        },
+        {
+          "key": "activation_angle",
+          "header": "ACTIVE CONE ANGLE:",
+          "value": "45"
         }
       ]
     },
@@ -9685,6 +9887,11 @@
           "key": "goo_stacks",
           "header": "GOO STACKS:",
           "value": "2"
+        },
+        {
+          "key": "projectile_speed",
+          "header": "PROJECTILE SPEED:",
+          "value": "1200"
         }
       ]
     },
@@ -18134,6 +18341,26 @@
             "-32%",
             "-40%"
           ]
+        },
+        {
+          "key": "damage",
+          "header": "DAMAGE:",
+          "value": [
+            "80",
+            "140",
+            "200",
+            "260"
+          ]
+        },
+        {
+          "key": "hop_distance",
+          "header": "HOP DISTANCE:",
+          "value": "250"
+        },
+        {
+          "key": "hop_duration",
+          "header": "HOP DURATION:",
+          "value": "0.25"
         }
       ]
     },
@@ -18593,6 +18820,16 @@
             "12",
             "16"
           ]
+        },
+        {
+          "key": "min_stun",
+          "header": "MIN STUN:",
+          "value": "0.25"
+        },
+        {
+          "key": "brew_time",
+          "header": "MAX BREW TIME:",
+          "value": "5"
         }
       ]
     },
@@ -18763,6 +19000,11 @@
             "30",
             "40"
           ]
+        },
+        {
+          "key": "transformation_time",
+          "header": "TRANSFORMATION TIME:",
+          "value": "0.35"
         }
       ]
     },
@@ -21757,6 +21999,21 @@
           "key": "range",
           "header": "CAST RANGE:",
           "value": "900"
+        },
+        {
+          "key": "start_radius",
+          "header": "START RADIUS:",
+          "value": "110"
+        },
+        {
+          "key": "end_radius",
+          "header": "END RADIUS:",
+          "value": "300"
+        },
+        {
+          "key": "speed",
+          "header": "PROJECTILE SPEED:",
+          "value": "1100"
         }
       ]
     },
@@ -33557,6 +33814,21 @@
           "key": "radius",
           "header": "RADIUS:",
           "value": "350"
+        },
+        {
+          "key": "stun_duration",
+          "header": "STUN DURATION:",
+          "value": "0.1"
+        },
+        {
+          "key": "stomp_interval",
+          "header": "STOMP INTERVAL:",
+          "value": "1"
+        },
+        {
+          "key": "delay",
+          "header": "CAST DELAY:",
+          "value": "0.5"
         }
       ]
     },
@@ -33599,6 +33871,21 @@
             "25",
             "30"
           ]
+        },
+        {
+          "key": "damage_duration",
+          "header": "DAMAGE REVERB DURATION:",
+          "value": "5"
+        },
+        {
+          "key": "duration_reduction",
+          "header": "DURATION REDUCTION PER CAST:",
+          "value": "0.5"
+        },
+        {
+          "key": "max_distance",
+          "header": "MAX DISTANCE:",
+          "value": "2000"
         }
       ]
     },
@@ -33733,6 +34020,11 @@
           "key": "battle_burst_duration",
           "header": "BUFF DURATION:",
           "value": "1"
+        },
+        {
+          "key": "radius",
+          "header": "RADIUS:",
+          "value": "800"
         }
       ]
     },
@@ -33781,6 +34073,11 @@
           "key": "slow_resistance_burst_duration",
           "header": "SLOW RESISTANCE DURATION:",
           "value": "0.3"
+        },
+        {
+          "key": "radius",
+          "header": "RADIUS:",
+          "value": "800"
         }
       ]
     },
@@ -33810,6 +34107,11 @@
             "55",
             "80"
           ]
+        },
+        {
+          "key": "radius",
+          "header": "RADIUS:",
+          "value": "800"
         }
       ]
     }
