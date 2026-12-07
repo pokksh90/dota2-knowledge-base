@@ -4663,6 +4663,79 @@ def main():
         if "并显形" in _r254_lycan:
             err("heroes.json: lycan 仍含无官方依据的「并显形」")
 
+    # ---- 第255轮：下一批最短 hero coach_note 回填 ----
+    if heroes:
+        _r255_heroes = {x.get("id"): x for x in heroes.get("heroes", [])}
+        _r255_notes = {
+            "treant-protector": ["自然蔽护", "2.75 秒", "主动隐身"],
+            "bounty-hunter": ["职业猎人", "20%"],
+            "ember-spirit": ["650 施法", "0.25 秒攻击间隔"],
+            "tusk": ["0.1 秒前摇", "1200 弹速"],
+            "clinkz": ["0.6 秒渐隐", "建筑伤害 -75%"],
+            "spectre": ["如影随形", "1000 施法", "35~50%"],
+            "alchemist": ["弱驱散", "800 施法"],
+            "mars": ["1400 弹速", "125 宽"],
+            "silencer": ["850 施法", "0.3 秒前摇"],
+            "bane": ["110 移速", "550~700 施法"],
+        }
+        for hid, needles in _r255_notes.items():
+            obj = _r255_heroes.get(hid)
+            if not obj:
+                err(f"heroes.json: 缺少第255轮核对英雄 {hid}")
+                continue
+            text = (obj.get("coach_note") or "") + " " + " ".join(obj.get("strengths") or []) + " " + " ".join(obj.get("weaknesses") or [])
+            miss = [n for n in needles if n not in text]
+            if miss:
+                err(f"heroes.json: {hid} 缺少第255轮精确口径 {miss}")
+            length = len(obj.get("coach_note") or "")
+            if length < 380 or length > 400:
+                err(f"heroes.json: {hid}.coach_note 长度 {length}，应在 380~400")
+            if len(obj.get("strengths") or []) != 4 or len(obj.get("weaknesses") or []) != 4:
+                err(f"heroes.json: {hid} strengths/weaknesses 不是 4 条")
+        _r255_names = {
+            "treant-protector": "树精卫士",
+            "bounty-hunter": "赏金猎人",
+            "ember-spirit": "灰烬之灵",
+            "tusk": "巨牙海民",
+            "clinkz": "克林克兹",
+            "spectre": "幽鬼",
+            "alchemist": "炼金术士",
+            "mars": "玛尔斯",
+            "silencer": "沉默术士",
+            "bane": "祸乱之源",
+        }
+        for hid, want in _r255_names.items():
+            obj = _r255_heroes.get(hid) or {}
+            if obj.get("name_zh") != want:
+                err(f"heroes.json: {hid}.name_zh={obj.get('name_zh')!r}，应为官方「{want}」")
+
+    _r255_base_checks = [
+        ("treant_natures_guise", "grace_time", "2.75", "自然蔽护无伤窗口"),
+        ("treant_natures_guise", "radius", "200", "自然蔽护近树半径"),
+        ("bounty_hunter_big_game_hunter", "kill_assist_gold_bonus_percent", "20%", "职业猎人赏金加成"),
+        ("ember_spirit_sleight_of_fist", "cast_range", "650", "无影拳施法距离"),
+        ("tusk_ice_shards", "cast_point", "0.1", "寒冰碎片前摇"),
+        ("tusk_ice_shards", "cast_range", "1400", "寒冰碎片施法距离"),
+        ("clinkz_wind_walk", "fade_time", "0.6", "骨隐步渐隐"),
+        ("clinkz_wind_walk", "skeleton_building_damage_reduction", "75%", "骷髅弓手拆建筑减伤"),
+        ("spectre_shadow_step", "cast_range", "1000", "如影随形施法距离"),
+        ("alchemist_berserk_potion", "cast_range", "800", "狂暴药剂施法距离"),
+        ("mars_spear", "spear_speed", "1400", "战神迅矛弹速"),
+        ("mars_spear", "spear_width", "125", "战神迅矛宽度"),
+        ("silencer_curse_of_the_silent", "cast_range", "850", "奥术诅咒施法距离"),
+        ("silencer_curse_of_the_silent", "cast_point", "0.3", "奥术诅咒前摇"),
+        ("bane_nightmare", "cast_range", ["550", "600", "650", "700"], "噩梦施法距离"),
+        ("bane_nightmare", "cast_point", "0.4", "噩梦前摇"),
+    ]
+    for key, field, want, why in _r255_base_checks:
+        entry = ability_base.get("abilities", {}).get(key) if ability_base else None
+        if not entry:
+            err(f"ability_base.json: 缺少第255轮核对条目 {key}")
+            continue
+        got = _field(entry, field)
+        if got != want:
+            err(f"ability_base.json: {key}.{field}={got!r}，{why} 应为 {want}")
+
     _r254_base_checks = [
         ("death_prophet_silence", "projectile_speed", "1750", "沉默魔法弹速"),
         ("death_prophet_spirit_siphon", "cast_range", "500", "吸魂巫术施法距离"),
@@ -4711,8 +4784,30 @@ def main():
         _r254_ov = ability_base.get("meta", {}).get("patch_overrides", {})
         if "fields_count" in _r254_ov:
             err("ability_base.json: patch_overrides 不应含 fields_count")
-        if len(_r254_ov.get("fields") or []) < 410:
-            err("ability_base.json: patch_overrides.fields 少于 410")
+        if len(_r254_ov.get("fields") or []) < 434:
+            err("ability_base.json: patch_overrides.fields 少于 434")
+        _r255_field_needles = [
+            "treant_natures_guise.attrib.grace_time = 2.75",
+            "treant_natures_guise.attrib.radius = 200",
+            "bounty_hunter_big_game_hunter.attrib.kill_assist_gold_bonus_percent = 20%",
+            "ember_spirit_sleight_of_fist.cast_range = 650",
+            "tusk_ice_shards.cast_point = 0.1",
+            "tusk_ice_shards.cast_range = 1400",
+            "clinkz_wind_walk.attrib.fade_time = 0.6",
+            "clinkz_wind_walk.attrib.skeleton_building_damage_reduction = 75%",
+            "spectre_shadow_step.cast_range = 1000",
+            "alchemist_berserk_potion.cast_range = 800",
+            "mars_spear.attrib.spear_speed = 1400",
+            "mars_spear.attrib.spear_width = 125",
+            "silencer_curse_of_the_silent.cast_range = 850",
+            "silencer_curse_of_the_silent.cast_point = 0.3",
+            "bane_nightmare.cast_range = 550/600/650/700",
+            "bane_nightmare.cast_point = 0.4",
+        ]
+        _r255_fields = _r254_ov.get("fields") or []
+        _r255_missing = [s for s in _r255_field_needles if s not in _r255_fields]
+        if _r255_missing:
+            err(f"ability_base.json: patch_overrides 缺少第255轮字段 {_r255_missing}")
 
     report = {
         "generated_by": "scripts/quality_audit.py",
