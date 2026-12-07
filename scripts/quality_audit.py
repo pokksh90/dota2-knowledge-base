@@ -5390,8 +5390,8 @@ def main():
         _r254_ov = ability_base.get("meta", {}).get("patch_overrides", {})
         if "fields_count" in _r254_ov:
             err("ability_base.json: patch_overrides 不应含 fields_count")
-        if len(_r254_ov.get("fields") or []) < 744:
-            err("ability_base.json: patch_overrides.fields 少于 744")
+        if len(_r254_ov.get("fields") or []) < 759:
+            err("ability_base.json: patch_overrides.fields 少于 759")
         _r255_field_needles = [
             "treant_natures_guise.attrib.grace_time = 2.75",
             "treant_natures_guise.attrib.radius = 200",
@@ -5750,6 +5750,100 @@ def main():
     _r262_missing = [s for s in _r262_field_needles if s not in _r262_fields]
     if _r262_missing:
         err(f"ability_base.json: patch_overrides 缺少第262轮字段 {_r262_missing}")
+
+    # ---- 第263轮：继续补最短 hero coach_note + 基础层 ----
+    if heroes:
+        _r263_heroes = {x.get("id"): x for x in heroes.get("heroes", [])}
+        _r263_notes = {
+            "abaddon": ["0.5 秒一跳"],
+            "centaur-warrunner": ["断距 600"],
+            "clinkz": ["契约0.2前摇"],
+            "techies": ["地雷 0 前摇"],
+            "ursa": ["大地 0 前摇"],
+            "void-spirit": ["异化圈 275"],
+            "gyrocopter": ["飞弹前摇0.3"],
+            "leshrac": ["裂地0.7前摇"],
+            "sand-king": ["腐尸毒 2.5%"],
+            "silencer": ["静默前摇0.3"],
+        }
+        for hid, needles in _r263_notes.items():
+            obj = _r263_heroes.get(hid)
+            if not obj:
+                err(f"heroes.json: 缺少第263轮核对英雄 {hid}")
+                continue
+            text = (obj.get("coach_note") or "") + " " + " ".join(obj.get("strengths") or []) + " " + " ".join(obj.get("weaknesses") or [])
+            miss = [n for n in needles if n not in text]
+            if miss:
+                err(f"heroes.json: {hid} 缺少第263轮精确口径 {miss}")
+            length = len(obj.get("coach_note") or "")
+            if length < 397 or length > 400:
+                err(f"heroes.json: {hid}.coach_note 长度 {length}，应在 397~400")
+            if len(obj.get("strengths") or []) != 4 or len(obj.get("weaknesses") or []) != 4:
+                err(f"heroes.json: {hid} strengths/weaknesses 不是 4 条")
+        _r263_names = {
+            "abaddon": "亚巴顿",
+            "centaur-warrunner": "半人马战行者",
+            "clinkz": "克林克兹",
+            "techies": "工程师",
+            "ursa": "熊战士",
+            "void-spirit": "虚无之灵",
+            "gyrocopter": "矮人直升机",
+            "leshrac": "拉席克",
+            "sand-king": "沙王",
+            "silencer": "沉默术士",
+        }
+        for hid, want in _r263_names.items():
+            obj = _r263_heroes.get(hid) or {}
+            if obj.get("name_zh") != want:
+                err(f"heroes.json: {hid}.name_zh={obj.get('name_zh')!r}，应为「{want}」")
+
+    _r263_base_checks = [
+        ("centaur_work_horse", "break_distance", "600", "马到成功断距"),
+        ("clinkz_death_pact", "cast_point", "0.2", "死亡契约前摇"),
+        ("clinkz_death_pact", "cast_range", "700", "死亡契约施法距离"),
+        ("techies_land_mines", "cast_point", "0", "感应地雷前摇"),
+        ("techies_land_mines", "cast_range", "450", "感应地雷施法距离"),
+        ("ursa_earthshock", "cast_point", "0", "震撼大地前摇"),
+        ("void_spirit_dissimilate", "damage_radius", "275", "异化伤害半径"),
+        ("gyrocopter_call_down", "cast_point", "0.3", "召唤飞弹前摇"),
+        ("gyrocopter_call_down", "cast_range", "1000", "召唤飞弹施法距离"),
+        ("leshrac_split_earth", "cast_point", "0.7", "撕裂大地前摇"),
+        ("leshrac_split_earth", "cast_range", "650", "撕裂大地施法距离"),
+        ("silencer_global_silence", "cast_point", "0.3", "全领域静默前摇"),
+        ("silencer_last_word", "cast_point", "0.3", "遗言前摇"),
+        ("sandking_burrowstrike", "burrow_anim_time", "0.52", "掘地穿刺动画时间"),
+        ("sandking_burrowstrike", "burrow_speed", "2000", "掘地穿刺弹速"),
+    ]
+    for key, field, want, why in _r263_base_checks:
+        entry = ability_base.get("abilities", {}).get(key) if ability_base else None
+        if not entry:
+            err(f"ability_base.json: 缺少第263轮核对条目 {key}")
+            continue
+        got = _field(entry, field)
+        if got != want:
+            err(f"ability_base.json: {key}.{field}={got!r}，{why} 应为 {want}")
+
+    _r263_field_needles = [
+        "centaur_work_horse.attrib.break_distance = 600",
+        "clinkz_death_pact.cast_point = 0.2",
+        "clinkz_death_pact.cast_range = 700",
+        "techies_land_mines.cast_point = 0",
+        "techies_land_mines.cast_range = 450",
+        "ursa_earthshock.cast_point = 0",
+        "void_spirit_dissimilate.attrib.damage_radius = 275",
+        "gyrocopter_call_down.cast_point = 0.3",
+        "gyrocopter_call_down.cast_range = 1000",
+        "leshrac_split_earth.cast_point = 0.7",
+        "leshrac_split_earth.cast_range = 650",
+        "silencer_global_silence.cast_point = 0.3",
+        "silencer_last_word.cast_point = 0.3",
+        "sandking_burrowstrike.attrib.burrow_anim_time = 0.52",
+        "sandking_burrowstrike.attrib.burrow_speed = 2000",
+    ]
+    _r263_fields = _r254_ov.get("fields") or []
+    _r263_missing = [s for s in _r263_field_needles if s not in _r263_fields]
+    if _r263_missing:
+        err(f"ability_base.json: patch_overrides 缺少第263轮字段 {_r263_missing}")
 
 
     report = {
