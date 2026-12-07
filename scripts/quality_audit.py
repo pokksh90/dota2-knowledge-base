@@ -3974,6 +3974,104 @@ def main():
         if got != want:
             err(f"ability_base.json: {key}.{field}={got!r}，{why}")
 
+    # ---- 第248轮：10 条 86~289 字 hero coach_note 精确回填 ----
+    if heroes:
+        _r248_heroes = {x.get("id"): x for x in heroes.get("heroes", [])}
+        _r248_notes = {
+            'hoodwink': ['575 射程', '315 移速', '0 甲', '22+3.6', '爆栗出击', '45/90/135/180', '525 范围', '野地奇袭', '90/180/270/360', '密林奔走', '30~12 秒恢复', '一箭穿心', '550/875/1200', '猎手旋镖', '15% 技能增伤', '诱敌奇术'],
+            'axe': ['150 近战', '315 移速', '0 甲', '25+2.7', '狂战士之吼', '315 半径', '2.1~3 秒', '12~15 护甲', '战斗饥渴', '12/16/20/24', '反击螺旋', '7/6/5/4', '100/120/140/160', '淘汰之刃', '275/375/475', '900 范围', '50% 护甲转力量'],
+            'slark': ['150 近战', '300 移速', '0 甲', '21+1.5', '黑暗契约', '75/150/225/300', '突袭', '2.5~3.25 秒', '海浪短刀', '4~16', '暗影之舞', '4~4.5 秒', '不吃真视', '60~120', '能量转移', '300 内'],
+            'wraith-king': ['150 近战', '310 移速', '0 甲', '22+2.8', '冥火爆击', '80/100/120/140', '1.2~1.8 秒', '白骨护卫', '3~6 能量', '160/200/240/280%', '吸血灵魂', '4.25 秒', '绝冥再生', '220/110/0', '3 秒后复活'],
+            'phantom-assassin': ['150 近战', '310 移速', '1 甲', '22+3.4', '窒碍短匕', '25~70%', '幻影突袭', '75~150', '魅影无形', '20 秒', '飘忽不定', '20/30/40/50%', '恩赐解脱', '200/325/450%', '刀阵旋风'],
+            'ringmaster': ['575 射程', '310 移速', '1 甲', '25+3', '驯兽术', '180~480', '逃生技', '50~80% 魔抗', '尖刀戏', '3~6% 最大生命/秒', '聚光灯', '45% 落空', '3 束', '奇观轮', '275/425/575'],
+            'kez': ['225/双钗 150 射程', '310 移速', '1 甲', '27+3.5', '流派变换', '回音重斩', '制敌爪钩', '影武长刀', '猛禽之舞', '翔影之钗', '利爪飞掷', '天隼冲击', '渡鸦之纱'],
+            'riki': ['150 近战', '315 移速', '0 甲', '26+2.4', '烟幕', '4.5~6 秒', '55~70% 落空', '闪烁突袭', '25~55', '绝杀秘技', '25/50/75/100', '背刺', '0.55 倍'],
+            'enchantress': ['575 射程', '320 移速', '1 甲', '22+4', '推进', '5/10/15/20%', '1750', '魅惑', '30~60%', '175~400 生命', '自然之助', '4/8/12/16 治疗', '不可侵犯', '110/160/210', '密友'],
+            'spectre': ['150 近战', '295 移速', '0 甲', '29+2.3', '幽鬼之刃', '80/120/160/200', '12 秒影径', '14~20% 移速', '折射', '9/12/15/18%', '荒芜', '23.5 纯粹', '鬼影重重', '35/50/65%', '200% 伤害', '恐惧 2 秒'],
+        }
+        for hid, needles in _r248_notes.items():
+            obj = _r248_heroes.get(hid)
+            if not obj:
+                err(f"heroes.json: 缺少第248轮核对英雄 {hid}")
+                continue
+            text = (obj.get("coach_note") or "") + " " + " ".join(obj.get("strengths") or []) + " " + " ".join(obj.get("weaknesses") or [])
+            miss = [n for n in needles if n not in text]
+            if miss:
+                err(f"heroes.json: {hid} 缺少第248轮精确口径 {miss}")
+            if len(obj.get("coach_note") or "") < 320:
+                err(f"heroes.json: {hid}.coach_note 仍不足 320 字")
+            if len(obj.get("coach_note") or "") > 450:
+                err(f"heroes.json: {hid}.coach_note 超过 450 字")
+            if len(obj.get("strengths") or []) != 4 or len(obj.get("weaknesses") or []) != 4:
+                err(f"heroes.json: {hid} strengths/weaknesses 不是 4 条")
+        _r248_names = {
+            'hoodwink': '森海飞霞',
+            'axe': '斧王',
+            'slark': '斯拉克',
+            'wraith-king': '冥魂大帝',
+            'phantom-assassin': '幻影刺客',
+            'ringmaster': '百戏大王',
+            'kez': '凯',
+            'riki': '力丸',
+            'enchantress': '魅惑魔女',
+            'spectre': '幽鬼',
+        }
+        for hid, want in _r248_names.items():
+            obj = _r248_heroes.get(hid) or {}
+            if obj.get("name_zh") != want:
+                err(f"heroes.json: {hid}.name_zh={obj.get('name_zh')!r}，应为官方「{want}」")
+        _r248_forbidden = {
+            'hoodwink': ['橡果弹射', '荆棘眩晕', 'Scurry 是隐身'],
+            'axe': ['反击螺旋 4 次', '淘汰之刃只造成伤害'],
+            'slark': ['怕真视', '解控靠暗影之舞'],
+            'wraith-king': ['25 级天赋才封道具', '绝冥再生不需要蓝'],
+            'phantom-assassin': ['模糊提供闪避', 'Blur 提供闪避'],
+            'ringmaster': ['魔术箱', '轮盘不穿 BKB'],
+            'kez': ['双钗形态偏持续伤害'],
+            'riki': ['Smoke Screen', '大招造成魔法伤害'],
+            'enchantress': ['Impetus 是魔法伤害', '不可侵犯提供护甲'],
+            'spectre': ['Haunt 幻象 40% 输出', '荒芜可被 BKB 免疫'],
+        }
+        for hid, bads in _r248_forbidden.items():
+            obj = _r248_heroes.get(hid) or {}
+            text = (obj.get("coach_note") or "") + " " + " ".join(obj.get("strengths") or []) + " " + " ".join(obj.get("weaknesses") or [])
+            for bad in bads:
+                if bad in text:
+                    err(f"heroes.json: {hid} 仍含旧/错口径「{bad}」")
+
+    _r248_base_checks = [
+        ('hoodwink_acorn_shot', 'bounce_range', '525', '爆栗出击弹射范围'),
+        ('hoodwink_acorn_shot', 'projectile_speed', '2200', '爆栗出击弹速'),
+        ('hoodwink_bushwhack', 'projectile_speed', '1200', '野地奇袭弹速'),
+        ('hoodwink_scurry', 'AbilityCharges', '2', '密林奔走充能'),
+        ('hoodwink_scurry', 'AbilityChargeRestoreTime', '30/24/18/12', '密林奔走充能恢复'),
+        ('hoodwink_sharpshooter', 'arrow_range', '3000', '一箭穿心射程'),
+        ('slark_dark_pact', 'self_damage_pct', '30%', '黑暗契约自伤'),
+        ('skeleton_king_reincarnation', 'slow_radius', '600', '绝冥再生减速半径'),
+        ('ringmaster_spotlight', 'spotlight_count', '3', '聚光灯束数'),
+        ('ringmaster_wheel', 'trap_duration', '4', '奇观轮自动爆炸延时'),
+        ('kez_raptor_dance', 'lifesteal_pct', '100%', '猛禽之舞吸血'),
+        ('kez_raptor_dance', 'invuln_period', '0.2', '猛禽之舞无敌窗口'),
+        ('kez_shodo_sai', 'parry_duration', '1.5', '翔影之钗招架时长'),
+        ('kez_shodo_sai', 'parry_stun_duration', '0.4', '翔影之钗招架反晕'),
+        ('riki_smoke_screen', 'armor_reduction', '5', '烟幕魔晶减甲'),
+        ('riki_smoke_screen', 'block_targeting', '1', '烟幕魔晶禁选'),
+        ('enchantress_impetus', 'distance_cap', '1750', '推进距离上限'),
+        ('enchantress_impetus', 'illusion_damage_multiplier', '2', '推进对幻象倍率'),
+        ('enchantress_untouchable', 'slow_duration', '4', '不可侵犯减速时长'),
+        ('spectre_haunt', 'fear_duration', '2', '鬼影重重神杖恐惧时长'),
+        ('spectre_haunt', 'fear_aoe', '400', '鬼影重重神杖恐惧半径'),
+        ('spectre_haunt', 'fear_movespeed_slow', '50%', '鬼影重重神杖恐惧减速'),
+    ]
+    for key, field, want, why in _r248_base_checks:
+        entry = ability_base.get("abilities", {}).get(key) if ability_base else None
+        if not entry:
+            err(f"ability_base.json: 缺少第248轮核对条目 {key}")
+            continue
+        got = _field(entry, field)
+        if got != want:
+            err(f"ability_base.json: {key}.{field}={got!r}，{why}")
+
     _stale_pairs = [
         ("石化凝视", "5/5.5/6", "石化凝视 7.42a 已改为 4.5/5/5.5 秒，旧 5/5.5/6 残留"),
         ("石化凝视", "5~6 秒", "石化凝视 7.42a 已改为 4.5~5.5 秒，旧 5~6 秒残留"),
