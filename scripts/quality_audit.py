@@ -5390,8 +5390,8 @@ def main():
         _r254_ov = ability_base.get("meta", {}).get("patch_overrides", {})
         if "fields_count" in _r254_ov:
             err("ability_base.json: patch_overrides 不应含 fields_count")
-        if len(_r254_ov.get("fields") or []) < 776:
-            err("ability_base.json: patch_overrides.fields 少于 776")
+        if len(_r254_ov.get("fields") or []) < 786:
+            err("ability_base.json: patch_overrides.fields 少于 786")
         _r255_field_needles = [
             "treant_natures_guise.attrib.grace_time = 2.75",
             "treant_natures_guise.attrib.radius = 200",
@@ -5946,6 +5946,91 @@ def main():
     _r264_missing = [s for s in _r264_field_needles if s not in _r264_fields]
     if _r264_missing:
         err(f"ability_base.json: patch_overrides 缺少第264轮字段 {_r264_missing}")
+
+
+    # ---- 第265轮：继续补最短 hero coach_note + 基础层 ----
+    if heroes:
+        _r265_heroes = {x.get("id"): x for x in heroes.get("heroes", [])}
+        _r265_notes = {
+            "naga-siren": ["镜像0.4前摇", "3 个幻象"],
+            "sven": ["风暴之拳0.2前摇"],
+            "storm-spirit": ["球状闪电0.3前摇"],
+            "tusk": ["酒友0.1前摇"],
+            "natures-prophet": ["Teleportation3秒前摇"],
+            "bane": ["魔爪0.2前摇"],
+            "bristleback": ["毛团0.1前摇", "自动刺针0.1秒"],
+            "clockwerk": ["钩爪0.3前摇", "火箭+35%"],
+            "drow-ranger": ["狂风0.25前摇", "250 宽"],
+            "earthshaker": ["Enchant Totem0.5前摇"],
+        }
+        for hid, needles in _r265_notes.items():
+            obj = _r265_heroes.get(hid)
+            if not obj:
+                err(f"heroes.json: 缺少第265轮核对英雄 {hid}")
+                continue
+            text = (obj.get("coach_note") or "") + " " + " ".join(obj.get("strengths") or []) + " " + " ".join(obj.get("weaknesses") or [])
+            miss = [n for n in needles if n not in text]
+            if miss:
+                err(f"heroes.json: {hid} 缺少第265轮精确口径 {miss}")
+            length = len(obj.get("coach_note") or "")
+            if length < 399 or length > 400:
+                err(f"heroes.json: {hid}.coach_note 长度 {length}，应在 399~400")
+            if len(obj.get("strengths") or []) != 4 or len(obj.get("weaknesses") or []) != 4:
+                err(f"heroes.json: {hid} strengths/weaknesses 不是 4 条")
+        _r265_names = {
+            "naga-siren": "娜迦海妖",
+            "sven": "斯温",
+            "storm-spirit": "风暴之灵",
+            "tusk": "巨牙海民",
+            "natures-prophet": "先知",
+            "bane": "祸乱之源",
+            "bristleback": "钢背兽",
+            "clockwerk": "发条技师",
+            "drow-ranger": "卓尔游侠",
+            "earthshaker": "撼地者",
+        }
+        for hid, want in _r265_names.items():
+            obj = _r265_heroes.get(hid) or {}
+            if obj.get("name_zh") != want:
+                err(f"heroes.json: {hid}.name_zh={obj.get('name_zh')!r}，应为「{want}」")
+
+    _r265_base_checks = [
+        ("naga_siren_mirror_image", "cast_point", "0.4", "镜像前摇"),
+        ("sven_storm_bolt", "cast_point", "0.2", "风暴之拳前摇"),
+        ("storm_spirit_ball_lightning", "cast_point", "0.3", "球状闪电前摇"),
+        ("tusk_drinking_buddies", "cast_point", "0.1", "酒友前摇"),
+        ("furion_teleportation", "cast_point", "3", "传送前摇"),
+        ("bane_fiends_grip", "cast_range", "625", "魔爪施法距离"),
+        ("bristleback_bristleback", "quill_release_interval", "0.1", "自动刺针间隔"),
+        ("rattletrap_overclocking", "rocket_flare_damage_pct", "35%", "超速火箭伤害"),
+        ("drow_ranger_marksmanship", "disable_range", "300", "射手天赋失效距离"),
+        ("earthshaker_echo_slam", "echo_slam_echo_search_range", "700", "回音搜索范围"),
+    ]
+    for key, field, want, why in _r265_base_checks:
+        entry = ability_base.get("abilities", {}).get(key) if ability_base else None
+        if not entry:
+            err(f"ability_base.json: 缺少第265轮核对条目 {key}")
+            continue
+        got = _field(entry, field)
+        if got != want:
+            err(f"ability_base.json: {key}.{field}={got!r}，{why} 应为 {want}")
+
+    _r265_field_needles = [
+        "naga_siren_mirror_image.cast_point = 0.4",
+        "sven_storm_bolt.cast_point = 0.2",
+        "storm_spirit_ball_lightning.cast_point = 0.3",
+        "tusk_drinking_buddies.cast_point = 0.1",
+        "furion_teleportation.cast_point = 3",
+        "bane_fiends_grip.cast_range = 625",
+        "bristleback_bristleback.attrib.quill_release_interval = 0.1",
+        "rattletrap_overclocking.attrib.rocket_flare_damage_pct = 35%",
+        "drow_ranger_marksmanship.attrib.disable_range = 300",
+        "earthshaker_echo_slam.attrib.echo_slam_echo_search_range = 700",
+    ]
+    _r265_fields = _r254_ov.get("fields") or []
+    _r265_missing = [s for s in _r265_field_needles if s not in _r265_fields]
+    if _r265_missing:
+        err(f"ability_base.json: patch_overrides 缺少第265轮字段 {_r265_missing}")
 
 
     report = {
