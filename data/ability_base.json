@@ -6,10 +6,10 @@
       "checked_at": "2026-11-25",
       "method": "790 条技能与 dotaconstants build/abilities.json 比对 desc/behavior/dmg_type/bkbpierce 文本，以及 attrib 中同名 key 的数值",
       "result": "desc 真实文本差异 0（139 条仅换行/标签格式差异）；behavior/dmg_type/bkbpierce 全部一致；attrib 交集键数值 0 差异",
-      "note": "第258轮按官方 7.42a datafeed 补 69 个基础层字段（米拉娜神杖星落 500/75%、炼金酸雾 900 施法、半人马双刃剑 175/220、破晓星破 0.1/3 段/自收 0.2、暗影萨满 600/550/450/650 施法、风行者 800/575/1650、敌法闪烁最小 200/神杖 5 秒、玛西护卫术 75% 友军系数、戴泽剧毒 500~800/1300、莉娜龙破 0.35/光击 700/0.45/神灭 0.25 延迟），技能数仍 790。 本库 attrib 为精简子集（只存与等级/数值相关的键），dotaconstants 每技能还含更多调试键，属预期差异而非缺失；未做补全，避免与 talent 层重复 2026-11-25 的 dotaconstants 比对为基线快照；此后按 7.42/7.42a 手动回填的描述与数值以 meta.patch_overrides 为准。 第212轮按 7.42 官方 Muerta datafeed 更正越界：魔晶升级已改为幽魂子弹，旧 30% 技能吸血/2% 永久技能增强属 7.33 遗留，不得套用到 7.42；同时清理剃刀旧 pending 摘要。 第249轮按官方 7.42a datafeed 补 49 个基础层字段（朗戈乐曲半径/蛙力践踏节奏、莉娜龙破斩弹道/慢热、死亡先知地穴虫群半径、熊战士震撼大地伤害与跳距、巨魔战斗姿态/狂战之怒、钢背兽主动喷刺与角度、炼金不稳定化合物最短眩晕、恐怖利刃怵潮神杖、痛苦女王闪烁/暗影突袭/超声波弹道）。 第250轮按官方 7.42a datafeed 继续补 53 个基础层字段（全能骑士洗礼魔晶重触发/纯洁之锤回血/退化光环残留/守护天使神杖、变体精灵波浪形态与属性变换速率、米拉娜群星/月神箭/跳跃、米波地卜术与忽悠、噬魂鬼狂暴/撕裂伤口/盛宴/感染、维萨吉灵魂超度/陵卫斗篷/佣兽、裂魂人冲刺/位面空洞、帕格纳衰老/幽冥守卫/湮灭专家、谜团憎恶/恶魔召唤/午夜凋零/黑洞、虚空时间锁定/扭曲力场），技能数仍 790。 第251轮按官方 7.42a datafeed 补 29 个基础层字段（露娜月之祝福半径/月蚀间隔、斯温巨力挥舞宽度与风暴之拳施法距离、斯拉达冲刺爆发/深海重击次数/雾霭施法距离、直升机追踪导弹预飞/速度与飞弹波数/落点间隔、远古冰魄冰爆半径增长/直接伤害/冰球速度、神谕者命运敕令魔抗/虚妄半径/气运施法距离、独行德鲁伊熊灵拴绳/反噬/魔抗/神杖冷却/缠绕层数、巨魔战斗专注搜寻范围、熊战士激怒神杖冷却），技能数仍 790，patch_overrides 字段 325。 第252轮按官方 7.42a datafeed 补 21 个基础层字段并修正 2 处旧口径（娜迦鳗鱼皮 5%、亚巴顿凋零迷雾上限 35%）；技能数仍 790，patch_overrides 字段 346。 第253轮补 23 个基础字段（痛苦女王/风暴之灵/敌法师/莉娜/沙王/瘟疫法师/幻影刺客/幻影长矛手/小小），技能数仍 790。 第254轮按官方 7.42a datafeed 补 48 个基础层字段（死亡先知沉默弹速/吸魂充能、主宰治疗守卫移速/无敌斩施法、莱恩裂地/妖术/抽蓝/死亡之指时序、发条齿轮烧蓝反伤/火箭视野/钩爪速度/喷气背包转向、末日吞噬/末日前摇与等级痛苦、杰奇洛双喷延迟/冰封路径前摇/烈焰焚身间隔、天怒鹰隼视野/封印前摇、冥魂大帝冥火弹速、天穹乱流思考间隔/闪光视野/双雄施法、狼人嚎叫半径/撕咬施法/双头延迟），并把白骨护卫对英雄加伤由 24%/28%/32%/36% 修正为平伤 24/28/32/36；技能数仍 790。 第255轮按官方 7.42a datafeed 补 16 个基础层字段（树精自然蔽护无伤窗口/近树半径、赏金职业猎人赏金、灰烬无影拳施法距离、海民寒冰碎片前摇/施法距离、克林克兹骨隐步渐隐/骷髅拆建筑、幽鬼如影随形施法距离、炼金狂暴药剂施法距离、玛尔斯战神迅矛弹速/矛宽、沉默奥术诅咒施法/前摇、祸乱噩梦施法距离/前摇），技能数仍 790。 第256轮按官方 7.42a datafeed 补 48 个基础层字段，修正司夜复仇破隐伤害 300/380/460→300/400/500；技能数仍 790。 第257轮按官方 7.42a datafeed 复核斯拉克/巨魔战将/撼地者/幻影刺客/恐怖利刃/军团指挥官/巫医/熊战士/不朽尸王/主宰，补 53 个基础层字段并核对 10 条 coach_note；治疗守卫治疗量明确为最大生命百分比。"
+      "note": "第258轮按官方 7.42a datafeed 补 69 个基础层字段（米拉娜神杖星落 500/75%、炼金酸雾 900 施法、半人马双刃剑 175/220、破晓星破 0.1/3 段/自收 0.2、暗影萨满 600/550/450/650 施法、风行者 800/575/1650、敌法闪烁最小 200/神杖 5 秒、玛西护卫术 75% 友军系数、戴泽剧毒 500~800/1300、莉娜龙破 0.35/光击 700/0.45/神灭 0.25 延迟），技能数仍 790。 本库 attrib 为精简子集（只存与等级/数值相关的键），dotaconstants 每技能还含更多调试键，属预期差异而非缺失；未做补全，避免与 talent 层重复 2026-11-25 的 dotaconstants 比对为基线快照；此后按 7.42/7.42a 手动回填的描述与数值以 meta.patch_overrides 为准。 第212轮按 7.42 官方 Muerta datafeed 更正越界：魔晶升级已改为幽魂子弹，旧 30% 技能吸血/2% 永久技能增强属 7.33 遗留，不得套用到 7.42；同时清理剃刀旧 pending 摘要。 第249轮按官方 7.42a datafeed 补 49 个基础层字段（朗戈乐曲半径/蛙力践踏节奏、莉娜龙破斩弹道/慢热、死亡先知地穴虫群半径、熊战士震撼大地伤害与跳距、巨魔战斗姿态/狂战之怒、钢背兽主动喷刺与角度、炼金不稳定化合物最短眩晕、恐怖利刃怵潮神杖、痛苦女王闪烁/暗影突袭/超声波弹道）。 第250轮按官方 7.42a datafeed 继续补 53 个基础层字段（全能骑士洗礼魔晶重触发/纯洁之锤回血/退化光环残留/守护天使神杖、变体精灵波浪形态与属性变换速率、米拉娜群星/月神箭/跳跃、米波地卜术与忽悠、噬魂鬼狂暴/撕裂伤口/盛宴/感染、维萨吉灵魂超度/陵卫斗篷/佣兽、裂魂人冲刺/位面空洞、帕格纳衰老/幽冥守卫/湮灭专家、谜团憎恶/恶魔召唤/午夜凋零/黑洞、虚空时间锁定/扭曲力场），技能数仍 790。 第251轮按官方 7.42a datafeed 补 29 个基础层字段（露娜月之祝福半径/月蚀间隔、斯温巨力挥舞宽度与风暴之拳施法距离、斯拉达冲刺爆发/深海重击次数/雾霭施法距离、直升机追踪导弹预飞/速度与飞弹波数/落点间隔、远古冰魄冰爆半径增长/直接伤害/冰球速度、神谕者命运敕令魔抗/虚妄半径/气运施法距离、独行德鲁伊熊灵拴绳/反噬/魔抗/神杖冷却/缠绕层数、巨魔战斗专注搜寻范围、熊战士激怒神杖冷却），技能数仍 790，patch_overrides 字段 325。 第252轮按官方 7.42a datafeed 补 21 个基础层字段并修正 2 处旧口径（娜迦鳗鱼皮 5%、亚巴顿凋零迷雾上限 35%）；技能数仍 790，patch_overrides 字段 346。 第253轮补 23 个基础字段（痛苦女王/风暴之灵/敌法师/莉娜/沙王/瘟疫法师/幻影刺客/幻影长矛手/小小），技能数仍 790。 第254轮按官方 7.42a datafeed 补 48 个基础层字段（死亡先知沉默弹速/吸魂充能、主宰治疗守卫移速/无敌斩施法、莱恩裂地/妖术/抽蓝/死亡之指时序、发条齿轮烧蓝反伤/火箭视野/钩爪速度/喷气背包转向、末日吞噬/末日前摇与等级痛苦、杰奇洛双喷延迟/冰封路径前摇/烈焰焚身间隔、天怒鹰隼视野/封印前摇、冥魂大帝冥火弹速、天穹乱流思考间隔/闪光视野/双雄施法、狼人嚎叫半径/撕咬施法/双头延迟），并把白骨护卫对英雄加伤由 24%/28%/32%/36% 修正为平伤 24/28/32/36；技能数仍 790。 第255轮按官方 7.42a datafeed 补 16 个基础层字段（树精自然蔽护无伤窗口/近树半径、赏金职业猎人赏金、灰烬无影拳施法距离、海民寒冰碎片前摇/施法距离、克林克兹骨隐步渐隐/骷髅拆建筑、幽鬼如影随形施法距离、炼金狂暴药剂施法距离、玛尔斯战神迅矛弹速/矛宽、沉默奥术诅咒施法/前摇、祸乱噩梦施法距离/前摇），技能数仍 790。 第256轮按官方 7.42a datafeed 补 48 个基础层字段，修正司夜复仇破隐伤害 300/380/460→300/400/500；技能数仍 790。 第257轮按官方 7.42a datafeed 复核斯拉克/巨魔战将/撼地者/幻影刺客/恐怖利刃/军团指挥官/巫医/熊战士/不朽尸王/主宰，补 53 个基础层字段并核对 10 条 coach_note；治疗守卫治疗量明确为最大生命百分比。 第259轮按官方 7.42a datafeed 复核 10 条最短 coach_note 并补 38 个基础层字段，技能数仍 790；修正全能骑士纯洁之锤「基础攻击转纯粹」为额外 25/45/65/85 + 基础攻击百分比纯粹伤害，修正瘟疫法师死神镰刀为先眩晕后结算，修正玛尔斯无畏 +50 为生命恢复数值而非百分比。"
     },
     "patch_overrides": {
-      "checked_at": "2026-12-07",
+      "checked_at": "2026-12-08",
       "version": "7.42a",
       "fields": [
         "medusa_stone_gaze.attrib.duration = 4.5/5/5.5",
@@ -615,9 +615,47 @@
         "centaur_double_edge.cast_point = 0.25",
         "dawnbreaker_celestial_hammer.cast_point = 0.2",
         "shadow_shaman_ether_shock.cast_point = 0.3",
-        "dazzle_poison_touch.cast_point = 0.3"
+        "dazzle_poison_touch.cast_point = 0.3",
+        "omniknight_purification.cast_point = 0.2",
+        "omniknight_martyr.cast_point = 0.3",
+        "omniknight_martyr.cast_range = 700",
+        "omniknight_guardian_angel.cast_point = 0.4",
+        "phantom_lancer_spirit_lance.cast_point = 0.3",
+        "phantom_lancer_doppelwalk.cast_point = 0.1",
+        "broodmother_spin_web.cast_point = 0.4",
+        "broodmother_spawn_spiderlings.cast_point = 0.2",
+        "broodmother_spawn_spiderlings.attrib.buff_duration = 20",
+        "broodmother_insatiable_hunger.cast_point = 0.2",
+        "broodmother_sticky_snare.cast_point = 0.2",
+        "necrolyte_death_seeker.cast_point = 0.2",
+        "necrolyte_reapers_scythe.cast_point = 0.45",
+        "night_stalker_void.cast_point = 0.3",
+        "night_stalker_midnight_feast.cast_range = 125",
+        "night_stalker_darkness.cast_point = 0.3",
+        "razor_static_link.cast_point = 0.3",
+        "razor_static_link.cast_range = 550",
+        "razor_plasma_field.attrib.total_ability_time = 2.2",
+        "riki_smoke_screen.cast_point = 0.2",
+        "riki_blink_strike.cast_point = 0.3",
+        "riki_tricks_of_the_trade.cast_point = 0.3",
+        "riki_innate_backstab.attrib.ally_multiplier = 30%",
+        "riki_innate_backstab.attrib.backstab_angle = 105",
+        "weaver_the_swarm.cast_point = 0.3",
+        "weaver_the_swarm.attrib.speed = 750",
+        "weaver_the_swarm.attrib.spawn_radius = 300",
+        "weaver_geminate_attack.attrib.delay = 0.25",
+        "magnataur_shockwave.cast_point = 0.3",
+        "magnataur_empower.cast_point = 0.3",
+        "magnataur_skewer.cast_point = 0.3",
+        "magnataur_reverse_polarity.cast_range = 410",
+        "magnataur_reverse_polarity.cast_point = 0.3",
+        "mars_spear.cast_point = 0.25",
+        "mars_gods_rebuke.cast_point = 0.2",
+        "mars_arena_of_blood.cast_point = 0.2",
+        "mars_arena_of_blood.cast_range = 400",
+        "mars_bulwark.attrib.redirect_chance = 70%"
       ],
-      "note": "第256轮按官方 7.42a datafeed 补 48 个基础层字段（上古巨神回音施法、裂地速度与视野；卓尔狂风施法/弹速、数箭射程/宽度/弹速；司夜穿刺宽度/弹速、复仇 300/400/500 与攻击距离；帕克法球视野/梦境施法；美杜莎分裂箭额外射程/罗网半径成长；殁境星体施法/神智前摇；帕吉钩/肢解前摇；亚巴顿缠绕施法/弹速、盾前摇、魔霭自身攻速；血魔血祭/割裂施法；死亡先知沉默施法、吸魂/恶灵前摇、巫术精研鬼魂速度/持续），并修正司夜复仇 300/380/460→300/400/500。技能数仍 790。 第257轮按官方 7.42a datafeed 补 53 个基础层字段（斯拉克深海护罩/影舞延迟、巨魔飞斧宽度/弹速/散布、撼地沟壑施法/宽度/图腾射程、幻刺短匕弹速/突袭施法、恐怖利刃倒影/魂断/魔化额外射程、军团决斗/强攻施法、巫医药剂/诅咒/死亡守卫施法、熊战士跳高/超强前摇、不朽尸王腐朽/噬魂/墓碑施法、主宰治疗守卫百分比/剑心残留/无敌斩前摇），技能数仍 790。"
+      "note": "第256轮按官方 7.42a datafeed 补 48 个基础层字段（上古巨神回音施法、裂地速度与视野；卓尔狂风施法/弹速、数箭射程/宽度/弹速；司夜穿刺宽度/弹速、复仇 300/400/500 与攻击距离；帕克法球视野/梦境施法；美杜莎分裂箭额外射程/罗网半径成长；殁境星体施法/神智前摇；帕吉钩/肢解前摇；亚巴顿缠绕施法/弹速、盾前摇、魔霭自身攻速；血魔血祭/割裂施法；死亡先知沉默施法、吸魂/恶灵前摇、巫术精研鬼魂速度/持续），并修正司夜复仇 300/380/460→300/400/500。技能数仍 790。 第257轮按官方 7.42a datafeed 补 53 个基础层字段（斯拉克深海护罩/影舞延迟、巨魔飞斧宽度/弹速/散布、撼地沟壑施法/宽度/图腾射程、幻刺短匕弹速/突袭施法、恐怖利刃倒影/魂断/魔化额外射程、军团决斗/强攻施法、巫医药剂/诅咒/死亡守卫施法、熊战士跳高/超强前摇、不朽尸王腐朽/噬魂/墓碑施法、主宰治疗守卫百分比/剑心残留/无敌斩前摇），技能数仍 790。 第259轮按官方 7.42a datafeed 复核全能骑士/幻影长矛手/育母蜘蛛/瘟疫法师/暗夜魔王/雷泽/力丸/编织者/马格纳斯/玛尔斯 10 条 coach_note，并补 38 个基础层字段（洗礼/驱逐/守护天使前摇，灵魂之矛/神行百变前摇，织网/孵化/饥渴/陷阱前摇，死亡搜寻/死神镰刀前摇，虚空/午夜盛宴/黑暗飞升，静电连接施法与等离子场往返，烟幕/闪烁/绝杀前摇与背刺反补/角度，虫群弹速/生成半径与连击延迟，震荡波/授予/冲撞/两极反转前摇，战神迅矛/神谴/竞技场前摇与竞技场施法、护盾改向 70%），技能数仍 790。"
     },
     "non_player_facing": {
       "checked_at": "2026-12-06",
@@ -3502,8 +3540,19 @@
           "key": "radius",
           "header": "RADIUS:",
           "value": "100"
+        },
+        {
+          "key": "speed",
+          "header": "幼虫弹速",
+          "value": "750"
+        },
+        {
+          "key": "spawn_radius",
+          "header": "生成半径",
+          "value": "300"
         }
-      ]
+      ],
+      "cast_point": "0.3"
     },
     "weaver_shukuchi": {
       "key": "weaver_shukuchi",
@@ -3593,6 +3642,11 @@
           "key": "bonus_potency",
           "header": "BONUS ITEM POTENCY:",
           "value": "15%"
+        },
+        {
+          "key": "delay",
+          "header": "第二击延迟",
+          "value": "0.25"
         }
       ]
     },
@@ -10285,7 +10339,8 @@
           "header": "SPEAR WIDTH:",
           "value": "125"
         }
-      ]
+      ],
+      "cast_point": "0.25"
     },
     "mars_gods_rebuke": {
       "key": "mars_gods_rebuke",
@@ -10342,7 +10397,8 @@
             "20"
           ]
         }
-      ]
+      ],
+      "cast_point": "0.2"
     },
     "mars_bulwark": {
       "key": "mars_bulwark",
@@ -10386,6 +10442,11 @@
           "key": "redirect_speed_penatly",
           "header": "SPEED PENALTY WHEN ACTIVE:",
           "value": "18%"
+        },
+        {
+          "key": "redirect_chance",
+          "header": "开启弹道改向概率",
+          "value": "70%"
         }
       ]
     },
@@ -10451,7 +10512,9 @@
           "header": "FORMATION TIME:",
           "value": "0.1"
         }
-      ]
+      ],
+      "cast_point": "0.2",
+      "cast_range": "400"
     },
     "bristleback_viscous_nasal_goo": {
       "key": "bristleback_viscous_nasal_goo",
@@ -11649,7 +11712,8 @@
           "header": "RADIUS:",
           "value": "0"
         }
-      ]
+      ],
+      "cast_point": "0.3"
     },
     "night_stalker_crippling_fear": {
       "key": "night_stalker_crippling_fear",
@@ -11746,7 +11810,8 @@
             "16%"
           ]
         }
-      ]
+      ],
+      "cast_range": "125"
     },
     "night_stalker_hunter_in_the_night": {
       "key": "night_stalker_hunter_in_the_night",
@@ -11805,7 +11870,8 @@
             "150"
           ]
         }
-      ]
+      ],
+      "cast_point": "0.3"
     },
     "beastmaster_wild_axes": {
       "key": "beastmaster_wild_axes",
@@ -18897,7 +18963,8 @@
           "value": "675"
         }
       ],
-      "cast_range": "600/650/700/750"
+      "cast_range": "600/650/700/750",
+      "cast_point": "0.3"
     },
     "phantom_lancer_doppelwalk": {
       "key": "phantom_lancer_doppelwalk",
@@ -18948,7 +19015,8 @@
           "value": "500%"
         }
       ],
-      "cast_range": "575"
+      "cast_range": "575",
+      "cast_point": "0.1"
     },
     "phantom_lancer_phantom_edge": {
       "key": "phantom_lancer_phantom_edge",
@@ -20689,7 +20757,8 @@
           "header": "BLOCK TARGETING (SHARD):",
           "value": "1"
         }
-      ]
+      ],
+      "cast_point": "0.2"
     },
     "riki_blink_strike": {
       "key": "riki_blink_strike",
@@ -20726,7 +20795,8 @@
           "header": "SLOW DURATION:",
           "value": "0.75"
         }
-      ]
+      ],
+      "cast_point": "0.3"
     },
     "riki_tricks_of_the_trade": {
       "key": "riki_tricks_of_the_trade",
@@ -20777,7 +20847,8 @@
           "header": "DURATION:",
           "value": "2"
         }
-      ]
+      ],
+      "cast_point": "0.3"
     },
     "riki_innate_backstab": {
       "key": "riki_innate_backstab",
@@ -20816,6 +20887,16 @@
           "key": "bonus_xp_assist_other",
           "header": "BONUS XP WARD/COURIER KILL:",
           "value": "0"
+        },
+        {
+          "key": "ally_multiplier",
+          "header": "反补友军系数",
+          "value": "30%"
+        },
+        {
+          "key": "backstab_angle",
+          "header": "背刺角度",
+          "value": "105"
         }
       ]
     },
@@ -24189,7 +24270,8 @@
           "header": "SPIDERLING RADIUS:",
           "value": "1200"
         }
-      ]
+      ],
+      "cast_point": "0.2"
     },
     "broodmother_spin_web": {
       "key": "broodmother_spin_web",
@@ -24239,7 +24321,8 @@
           "header": "RADIUS:",
           "value": "1200"
         }
-      ]
+      ],
+      "cast_point": "0.4"
     },
     "broodmother_incapacitating_bite": {
       "key": "broodmother_incapacitating_bite",
@@ -24342,7 +24425,8 @@
           "header": "CAST RANGE:",
           "value": "600"
         }
-      ]
+      ],
+      "cast_point": "0.2"
     },
     "broodmother_spiders_milk": {
       "key": "broodmother_spiders_milk",
@@ -24442,8 +24526,14 @@
           "key": "projectile_speed",
           "header": "PROJECTILE SPEED:",
           "value": "1200"
+        },
+        {
+          "key": "buff_duration",
+          "header": "感染孵化窗口",
+          "value": "20"
         }
-      ]
+      ],
+      "cast_point": "0.2"
     },
     "tinker_laser": {
       "key": "tinker_laser",
@@ -25194,7 +25284,8 @@
           "header": "MAGIC RESISTANCE REDUCTION:",
           "value": "25"
         }
-      ]
+      ],
+      "cast_point": "0.2"
     },
     "necrolyte_sadist": {
       "key": "necrolyte_sadist",
@@ -25278,7 +25369,8 @@
           ]
         }
       ],
-      "cast_range": "600"
+      "cast_range": "600",
+      "cast_point": "0.45"
     },
     "magnataur_shockwave": {
       "key": "magnataur_shockwave",
@@ -25338,7 +25430,8 @@
           "header": "SLOW DURATION:",
           "value": "2"
         }
-      ]
+      ],
+      "cast_point": "0.3"
     },
     "magnataur_empower": {
       "key": "magnataur_empower",
@@ -25385,7 +25478,8 @@
             "40%"
           ]
         }
-      ]
+      ],
+      "cast_point": "0.3"
     },
     "magnataur_skewer": {
       "key": "magnataur_skewer",
@@ -25467,7 +25561,8 @@
           "header": "SKEWER RADIUS:",
           "value": "145"
         }
-      ]
+      ],
+      "cast_point": "0.3"
     },
     "magnataur_horn_toss": {
       "key": "magnataur_horn_toss",
@@ -25561,7 +25656,9 @@
             "3.5"
           ]
         }
-      ]
+      ],
+      "cast_range": "410",
+      "cast_point": "0.3"
     },
     "tiny_avalanche": {
       "key": "tiny_avalanche",
@@ -26166,6 +26263,11 @@
           "key": "slow_duration",
           "header": "SLOW DURATION:",
           "value": "1.5"
+        },
+        {
+          "key": "total_ability_time",
+          "header": "往返总时长",
+          "value": "2.2"
         }
       ]
     },
@@ -26214,7 +26316,9 @@
             "24"
           ]
         }
-      ]
+      ],
+      "cast_point": "0.3",
+      "cast_range": "550"
     },
     "razor_storm_surge": {
       "key": "razor_storm_surge",
@@ -29836,7 +29940,8 @@
           "header": "魔晶洗礼威力",
           "value": "65%"
         }
-      ]
+      ],
+      "cast_point": "0.2"
     },
     "omniknight_martyr": {
       "key": "omniknight_martyr",
@@ -29878,7 +29983,9 @@
           "header": "MAGIC RESISTANCE:",
           "value": "60%"
         }
-      ]
+      ],
+      "cast_point": "0.3",
+      "cast_range": "700"
     },
     "omniknight_hammer_of_purity": {
       "key": "omniknight_hammer_of_purity",
@@ -30023,7 +30130,8 @@
           "header": "神杖守护天使治疗增强",
           "value": "50%"
         }
-      ]
+      ],
+      "cast_point": "0.4"
     },
     "jakiro_dual_breath": {
       "key": "jakiro_dual_breath",

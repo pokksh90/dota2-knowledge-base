@@ -3424,7 +3424,7 @@ def main():
     if heroes:
         _r242_heroes = {x.get("id"): x for x in heroes.get("heroes", [])}
         _r242_notes = {
-            "mars": ["310 移速", "0 甲", "250 射程", "3.7 力量成长", "90~120 蓝", "CD 14~11", "900~1200", "100/175/250/325", "1.3/1.6/1.9/2.2 秒眩晕", "神之谴戒", "160/200/240/280%", "+5/10/15/20", "克敌机先", "40/50/60/70%", "20/25/30/35%", "900 半径", "70%", "-18%", "+50% 生命恢复", "150~250 蓝", "CD 105/95/85", "550 半径", "5.5 秒", "80/170/260"],
+            "mars": ["310 移速", "0 甲", "250 射程", "3.7 力量成长", "90~120 蓝", "CD 14~11", "900~1200", "100/175/250/325", "1.3/1.6/1.9/2.2 秒眩晕", "神之谴戒", "160/200/240/280%", "+5/10/15/20", "克敌机先", "40/50/60/70%", "20/25/30/35%", "900 半径", "70%", "-18%", "+50 生命恢复", "150~250 蓝", "CD 105/95/85", "550 半径", "5.5 秒", "80/170/260"],
             "morphling": ["285 移速", "-1 甲", "350 射程", "33+4.2", "115 蓝", "CD 21/18/15/12", "50/70/90/110", "系数 0.5~1/1.5/2/2.5", "敏捷比力量高 50%", "力量比敏捷高 50%", "最高击退 350", "1.4~2.6 秒眩晕", "每秒 4/8/12/16 点", "每秒 10 蓝", "50 蓝", "CD 125/90/55", "24 秒", "25% 攻击距离", "15% 移速", "25% 施法距离", "25% 减速抗性"],
             "naga-siren": ["330 移速", "1 甲", "150 射程", "22+3.4", "75~120 蓝", "CD 40/35/30/25", "3 个幻象", "26 秒", "25/30/35/40%", "承伤 350%", "70~100 蓝", "CD 21/18/15/12", "2.75/3.5/4.25/5 秒", "海妖之歌中的敌人", "每 6 次攻击", "-3.5/-5/-6.5/-8", "30/40/50/60", "1200 半径", "5% 闪避", "150~350 蓝", "CD 160/130/100", "900/1150/1400", "7 秒", "1/2/3% 最大生命", "1600 半径", "200 速度", "5 秒"],
             "omniknight": ["310 移速", "2 甲", "150 射程", "22+3.1", "90~135 蓝", "CD 15/14/13/12", "90/160/230/300", "260 半径", "驱逐", "5 秒减益免疫", "+60% 魔法抗性", "+8/12/16/20", "40/35/30/25", "纯洁之锤", "+75 攻击距离", "30/50/70/90%", "减速 75%", "0.2 秒", "40% 在 4 秒内回血", "325 半径", "-11% 移速", "守护天使", "125~225 蓝", "CD 100/90/80", "700 半径", "4/4.75/5.5 秒"],
@@ -5001,6 +5001,111 @@ def main():
         if got != want:
             err(f"ability_base.json: {key}.{field}={got!r}，{why} 应为 {want}")
 
+    # ---- 第259轮：继续补最短 hero coach_note + 基础层 ----
+    if heroes:
+        _r259_heroes = {x.get("id"): x for x in heroes.get("heroes", [])}
+        _r259_notes = {
+            "omniknight": ["额外 25/45/65/85", "30/50/70/90% 纯粹伤害"],
+            "phantom-lancer": ["0.3 前摇/1000 弹速"],
+            "broodmother": ["0.2 前摇/1200 弹速"],
+            "necrophos": ["先眩晕 1.5 秒", "0.45 前摇"],
+            "night-stalker": ["魔晶虚空 400 半径"],
+            "razor": ["神杖可双目标"],
+            "riki": ["+10% 物品效能", "105° 背刺角"],
+            "weaver": ["750 弹速"],
+            "magnus": ["坚固核心 24% 减速抗"],
+            "mars": ["+50 生命恢复", "护盾近身 100 内也改向"],
+        }
+        for hid, needles in _r259_notes.items():
+            obj = _r259_heroes.get(hid)
+            if not obj:
+                err(f"heroes.json: 缺少第259轮核对英雄 {hid}")
+                continue
+            text = (obj.get("coach_note") or "") + " " + " ".join(obj.get("strengths") or []) + " " + " ".join(obj.get("weaknesses") or [])
+            miss = [n for n in needles if n not in text]
+            if miss:
+                err(f"heroes.json: {hid} 缺少第259轮精确口径 {miss}")
+            length = len(obj.get("coach_note") or "")
+            if length < 393 or length > 400:
+                err(f"heroes.json: {hid}.coach_note 长度 {length}，应在 393~400")
+            if len(obj.get("strengths") or []) != 4 or len(obj.get("weaknesses") or []) != 4:
+                err(f"heroes.json: {hid} strengths/weaknesses 不是 4 条")
+        _r259_names = {
+            "omniknight": "全能骑士",
+            "phantom-lancer": "幻影长矛手",
+            "broodmother": "育母蜘蛛",
+            "necrophos": "瘟疫法师",
+            "night-stalker": "暗夜魔王",
+            "razor": "雷泽",
+            "riki": "力丸",
+            "weaver": "编织者",
+            "magnus": "马格纳斯",
+            "mars": "玛尔斯",
+        }
+        for hid, want in _r259_names.items():
+            obj = _r259_heroes.get(hid) or {}
+            if obj.get("name_zh") != want:
+                err(f"heroes.json: {hid}.name_zh={obj.get('name_zh')!r}，应为官方「{want}」")
+        _r259_forbidden = {
+            "omniknight": ["基础攻击 30/50/70/90% 转纯粹"],
+            "necrophos": ["结算并眩晕 1.5 秒"],
+            "mars": ["+50% 生命恢复"],
+        }
+        for hid, bads in _r259_forbidden.items():
+            obj = _r259_heroes.get(hid) or {}
+            text = (obj.get("coach_note") or "") + " " + " ".join(obj.get("strengths") or []) + " " + " ".join(obj.get("weaknesses") or [])
+            for bad in bads:
+                if bad in text:
+                    err(f"heroes.json: {hid} 仍含第259轮旧/错口径「{bad}」")
+
+    _r259_base_checks = [
+        ("omniknight_purification", "cast_point", "0.2", "洗礼前摇"),
+        ("omniknight_martyr", "cast_point", "0.3", "驱逐前摇"),
+        ("omniknight_martyr", "cast_range", "700", "驱逐施法距离"),
+        ("omniknight_guardian_angel", "cast_point", "0.4", "守护天使前摇"),
+        ("phantom_lancer_spirit_lance", "cast_point", "0.3", "灵魂之矛前摇"),
+        ("phantom_lancer_doppelwalk", "cast_point", "0.1", "神行百变前摇"),
+        ("broodmother_spin_web", "cast_point", "0.4", "织网前摇"),
+        ("broodmother_spawn_spiderlings", "cast_point", "0.2", "孵化蜘蛛前摇"),
+        ("broodmother_spawn_spiderlings", "buff_duration", "20", "感染孵化窗口"),
+        ("broodmother_insatiable_hunger", "cast_point", "0.2", "极度饥渴前摇"),
+        ("broodmother_sticky_snare", "cast_point", "0.2", "蛛纱陷阱前摇"),
+        ("necrolyte_death_seeker", "cast_point", "0.2", "死亡搜寻前摇"),
+        ("necrolyte_reapers_scythe", "cast_point", "0.45", "死神镰刀前摇"),
+        ("night_stalker_void", "cast_point", "0.3", "虚空前摇"),
+        ("night_stalker_midnight_feast", "cast_range", "125", "午夜盛宴施法距离"),
+        ("night_stalker_darkness", "cast_point", "0.3", "黑暗飞升前摇"),
+        ("razor_static_link", "cast_point", "0.3", "静电连接前摇"),
+        ("razor_static_link", "cast_range", "550", "静电连接施法距离"),
+        ("razor_plasma_field", "total_ability_time", "2.2", "等离子场往返总时长"),
+        ("riki_smoke_screen", "cast_point", "0.2", "烟幕前摇"),
+        ("riki_blink_strike", "cast_point", "0.3", "闪烁突袭前摇"),
+        ("riki_tricks_of_the_trade", "cast_point", "0.3", "绝杀秘技前摇"),
+        ("riki_innate_backstab", "ally_multiplier", "30%", "背刺反补友军系数"),
+        ("riki_innate_backstab", "backstab_angle", "105", "背刺角度"),
+        ("weaver_the_swarm", "cast_point", "0.3", "虫群前摇"),
+        ("weaver_the_swarm", "speed", "750", "虫群弹速"),
+        ("weaver_the_swarm", "spawn_radius", "300", "虫群生成半径"),
+        ("weaver_geminate_attack", "delay", "0.25", "连击第二击延迟"),
+        ("magnataur_shockwave", "cast_point", "0.3", "震荡波前摇"),
+        ("magnataur_empower", "cast_point", "0.3", "授予力量前摇"),
+        ("magnataur_skewer", "cast_point", "0.3", "巨角冲撞前摇"),
+        ("magnataur_reverse_polarity", "cast_range", "410", "两极反转施法距离"),
+        ("magnataur_reverse_polarity", "cast_point", "0.3", "两极反转前摇"),
+        ("mars_spear", "cast_point", "0.25", "战神迅矛前摇"),
+        ("mars_gods_rebuke", "cast_point", "0.2", "神之谴戒前摇"),
+        ("mars_arena_of_blood", "cast_point", "0.2", "热血竞技场前摇"),
+        ("mars_arena_of_blood", "cast_range", "400", "热血竞技场施法距离"),
+        ("mars_bulwark", "redirect_chance", "70%", "护身甲盾改向概率"),
+    ]
+    for key, field, want, why in _r259_base_checks:
+        entry = ability_base.get("abilities", {}).get(key) if ability_base else None
+        if not entry:
+            err(f"ability_base.json: 缺少第259轮核对条目 {key}")
+            continue
+        got = _field(entry, field)
+        if got != want:
+            err(f"ability_base.json: {key}.{field}={got!r}，{why} 应为 {want}")
 
     _r257_base_checks = [
         ("slark_dark_pact", "cast_point", "0.001", "黑暗契约前摇"),
@@ -5084,8 +5189,8 @@ def main():
         _r254_ov = ability_base.get("meta", {}).get("patch_overrides", {})
         if "fields_count" in _r254_ov:
             err("ability_base.json: patch_overrides 不应含 fields_count")
-        if len(_r254_ov.get("fields") or []) < 604:
-            err("ability_base.json: patch_overrides.fields 少于 535")
+        if len(_r254_ov.get("fields") or []) < 642:
+            err("ability_base.json: patch_overrides.fields 少于 642")
         _r255_field_needles = [
             "treant_natures_guise.attrib.grace_time = 2.75",
             "treant_natures_guise.attrib.radius = 200",
@@ -5195,6 +5300,51 @@ def main():
         _r258_missing = [s for s in _r258_field_needles if s not in _r258_fields]
         if _r258_missing:
             err(f"ability_base.json: patch_overrides 缺少第258轮字段 {_r258_missing}")
+
+        _r259_field_needles = [
+            "omniknight_purification.cast_point = 0.2",
+            "omniknight_martyr.cast_point = 0.3",
+            "omniknight_martyr.cast_range = 700",
+            "omniknight_guardian_angel.cast_point = 0.4",
+            "phantom_lancer_spirit_lance.cast_point = 0.3",
+            "phantom_lancer_doppelwalk.cast_point = 0.1",
+            "broodmother_spin_web.cast_point = 0.4",
+            "broodmother_spawn_spiderlings.cast_point = 0.2",
+            "broodmother_spawn_spiderlings.attrib.buff_duration = 20",
+            "broodmother_insatiable_hunger.cast_point = 0.2",
+            "broodmother_sticky_snare.cast_point = 0.2",
+            "necrolyte_death_seeker.cast_point = 0.2",
+            "necrolyte_reapers_scythe.cast_point = 0.45",
+            "night_stalker_void.cast_point = 0.3",
+            "night_stalker_midnight_feast.cast_range = 125",
+            "night_stalker_darkness.cast_point = 0.3",
+            "razor_static_link.cast_point = 0.3",
+            "razor_static_link.cast_range = 550",
+            "razor_plasma_field.attrib.total_ability_time = 2.2",
+            "riki_smoke_screen.cast_point = 0.2",
+            "riki_blink_strike.cast_point = 0.3",
+            "riki_tricks_of_the_trade.cast_point = 0.3",
+            "riki_innate_backstab.attrib.ally_multiplier = 30%",
+            "riki_innate_backstab.attrib.backstab_angle = 105",
+            "weaver_the_swarm.cast_point = 0.3",
+            "weaver_the_swarm.attrib.speed = 750",
+            "weaver_the_swarm.attrib.spawn_radius = 300",
+            "weaver_geminate_attack.attrib.delay = 0.25",
+            "magnataur_shockwave.cast_point = 0.3",
+            "magnataur_empower.cast_point = 0.3",
+            "magnataur_skewer.cast_point = 0.3",
+            "magnataur_reverse_polarity.cast_range = 410",
+            "magnataur_reverse_polarity.cast_point = 0.3",
+            "mars_spear.cast_point = 0.25",
+            "mars_gods_rebuke.cast_point = 0.2",
+            "mars_arena_of_blood.cast_point = 0.2",
+            "mars_arena_of_blood.cast_range = 400",
+            "mars_bulwark.attrib.redirect_chance = 70%",
+        ]
+        _r259_fields = _r254_ov.get("fields") or []
+        _r259_missing = [s for s in _r259_field_needles if s not in _r259_fields]
+        if _r259_missing:
+            err(f"ability_base.json: patch_overrides 缺少第259轮字段 {_r259_missing}")
 
     report = {
         "generated_by": "scripts/quality_audit.py",
