@@ -5390,8 +5390,8 @@ def main():
         _r254_ov = ability_base.get("meta", {}).get("patch_overrides", {})
         if "fields_count" in _r254_ov:
             err("ability_base.json: patch_overrides 不应含 fields_count")
-        if len(_r254_ov.get("fields") or []) < 786:
-            err("ability_base.json: patch_overrides.fields 少于 786")
+        if len(_r254_ov.get("fields") or []) < 796:
+            err("ability_base.json: patch_overrides.fields 少于 796")
         _r255_field_needles = [
             "treant_natures_guise.attrib.grace_time = 2.75",
             "treant_natures_guise.attrib.radius = 200",
@@ -6031,6 +6031,90 @@ def main():
     _r265_missing = [s for s in _r265_field_needles if s not in _r265_fields]
     if _r265_missing:
         err(f"ability_base.json: patch_overrides 缺少第265轮字段 {_r265_missing}")
+
+    # ---- 第266轮：继续补最短 hero coach_note + 基础层 ----
+    if heroes:
+        _r266_heroes = {x.get("id"): x for x in heroes.get("heroes", [])}
+        _r266_notes = {
+            "juggernaut": ["攻速×1.4 倍"],
+            "slark": ["能量转移持续 10 秒后消失"],
+            "queen-of-pain": ["尖叫 900 弹速"],
+            "night-stalker": ["虚空 525 施法"],
+            "rubick": ["窃法弹速 1500"],
+            "treant-protector": ["活体护甲 0.3 前摇"],
+            "riki": ["每击随机 2 目标"],
+            "outworld-destroyer": ["法球施法 450"],
+            "tiny": ["滞空 1.1 秒"],
+            "phoenix": ["每只精灵可持续 20 秒"],
+        }
+        for hid, needles in _r266_notes.items():
+            obj = _r266_heroes.get(hid)
+            if not obj:
+                err(f"heroes.json: 缺少第266轮核对英雄 {hid}")
+                continue
+            text = (obj.get("coach_note") or "") + " " + " ".join(obj.get("strengths") or []) + " " + " ".join(obj.get("weaknesses") or [])
+            miss = [n for n in needles if n not in text]
+            if miss:
+                err(f"heroes.json: {hid} 缺少第266轮精确口径 {miss}")
+            length = len(obj.get("coach_note") or "")
+            if length < 399 or length > 400:
+                err(f"heroes.json: {hid}.coach_note 长度 {length}，应在 399~400")
+            if len(obj.get("strengths") or []) != 4 or len(obj.get("weaknesses") or []) != 4:
+                err(f"heroes.json: {hid} strengths/weaknesses 不是 4 条")
+        _r266_names = {
+            "juggernaut": "主宰",
+            "slark": "斯拉克",
+            "queen-of-pain": "痛苦女王",
+            "night-stalker": "暗夜魔王",
+            "rubick": "拉比克",
+            "treant-protector": "树精卫士",
+            "riki": "力丸",
+            "outworld-destroyer": "殁境神蚀者",
+            "tiny": "小小",
+            "phoenix": "凤凰",
+        }
+        for hid, want in _r266_names.items():
+            obj = _r266_heroes.get(hid) or {}
+            if obj.get("name_zh") != want:
+                err(f"heroes.json: {hid}.name_zh={obj.get('name_zh')!r}，应为「{want}」")
+
+    _r266_base_checks = [
+        ("juggernaut_omni_slash", "attack_rate_multiplier", "1.4", "无敌斩攻速倍率"),
+        ("slark_essence_shift", "duration", "10", "能量转移持续时间"),
+        ("queenofpain_scream_of_pain", "projectile_speed", "900", "痛苦尖叫弹速"),
+        ("night_stalker_void", "cast_range", "525", "虚空施法距离"),
+        ("rubick_spell_steal", "projectile_speed", "1500", "技能窃取弹速"),
+        ("treant_living_armor", "cast_point", "0.3", "活体护甲前摇"),
+        ("riki_tricks_of_the_trade", "interval_targets", "2", "绝杀每击目标数"),
+        ("obsidian_destroyer_arcane_orb", "cast_range", "450", "奥术天球施法距离"),
+        ("tiny_toss", "duration", "1.1", "投掷滞空"),
+        ("phoenix_fire_spirits", "spirit_duration", "20", "烈火精灵持续"),
+    ]
+    for key, field, want, why in _r266_base_checks:
+        entry = ability_base.get("abilities", {}).get(key) if ability_base else None
+        if not entry:
+            err(f"ability_base.json: 缺少第266轮核对条目 {key}")
+            continue
+        got = _field(entry, field)
+        if got != want:
+            err(f"ability_base.json: {key}.{field}={got!r}，{why} 应为 {want}")
+
+    _r266_field_needles = [
+        "juggernaut_omni_slash.attrib.attack_rate_multiplier = 1.4",
+        "slark_essence_shift.attrib.duration = 10",
+        "queenofpain_scream_of_pain.attrib.projectile_speed = 900",
+        "night_stalker_void.cast_range = 525",
+        "rubick_spell_steal.attrib.projectile_speed = 1500",
+        "treant_living_armor.cast_point = 0.3",
+        "riki_tricks_of_the_trade.attrib.interval_targets = 2",
+        "obsidian_destroyer_arcane_orb.cast_range = 450",
+        "tiny_toss.attrib.duration = 1.1",
+        "phoenix_fire_spirits.attrib.spirit_duration = 20",
+    ]
+    _r266_fields = _r254_ov.get("fields") or []
+    _r266_missing = [s for s in _r266_field_needles if s not in _r266_fields]
+    if _r266_missing:
+        err(f"ability_base.json: patch_overrides 缺少第266轮字段 {_r266_missing}")
 
 
     report = {
