@@ -4614,6 +4614,106 @@ def main():
         if got != want:
             err(f"ability_base.json: {key}.{field}={got!r}，{why} 应为 {want}")
 
+    # ---- 第254轮：10 条最短 hero coach_note 回填 ----
+    if heroes:
+        _r254_heroes = {x.get("id"): x for x in heroes.get("heroes", [])}
+        _r254_notes = {
+            "death-prophet": ["1100 弹速", "1~4 充能"],
+            "juggernaut": ["0.2 秒一跳", "325 移速"],
+            "lion": ["2800 弹速", "妖术移速 120", "断距 1100"],
+            "clockwerk": ["2000~3000 施法", "250 弹道视野"],
+            "doom": ["4/5/6/6", "0.5 秒前摇"],
+            "jakiro": ["1100 施法", "1400 施法"],
+            "skywrath-mage": ["325 弹道视野", "魔晶额外两枚", "0.1 秒前摇"],
+            "wraith-king": ["1200 弹速", "每 2 小兵 1 能量"],
+            "arc-warden": ["625~850 施法", "2000 施法"],
+            "lycan": ["1.1 秒成型", "+225~425 血", "标记可驱散", "1200 内施加"],
+        }
+        for hid, needles in _r254_notes.items():
+            obj = _r254_heroes.get(hid)
+            if not obj:
+                err(f"heroes.json: 缺少第254轮核对英雄 {hid}")
+                continue
+            text = (obj.get("coach_note") or "") + " " + " ".join(obj.get("strengths") or []) + " " + " ".join(obj.get("weaknesses") or [])
+            miss = [n for n in needles if n not in text]
+            if miss:
+                err(f"heroes.json: {hid} 缺少第254轮精确口径 {miss}")
+            length = len(obj.get("coach_note") or "")
+            if length < 380 or length > 400:
+                err(f"heroes.json: {hid}.coach_note 长度 {length}，应在 380~400")
+            if len(obj.get("strengths") or []) != 4 or len(obj.get("weaknesses") or []) != 4:
+                err(f"heroes.json: {hid} strengths/weaknesses 不是 4 条")
+        _r254_names = {
+            "death-prophet": "死亡先知",
+            "juggernaut": "主宰",
+            "lion": "莱恩",
+            "clockwerk": "发条技师",
+            "doom": "末日使者",
+            "jakiro": "杰奇洛",
+            "skywrath-mage": "天怒法师",
+            "wraith-king": "冥魂大帝",
+            "arc-warden": "天穹守望者",
+            "lycan": "狼人",
+        }
+        for hid, want in _r254_names.items():
+            obj = _r254_heroes.get(hid) or {}
+            if obj.get("name_zh") != want:
+                err(f"heroes.json: {hid}.name_zh={obj.get('name_zh')!r}，应为官方「{want}」")
+        _r254_lycan = (_r254_heroes.get("lycan") or {}).get("coach_note") or ""
+        if "并显形" in _r254_lycan:
+            err("heroes.json: lycan 仍含无官方依据的「并显形」")
+
+    _r254_base_checks = [
+        ("death_prophet_silence", "projectile_speed", "1750", "沉默魔法弹速"),
+        ("death_prophet_spirit_siphon", "cast_range", "500", "吸魂巫术施法距离"),
+        ("death_prophet_spirit_siphon", "charges", ["1", "2", "3", "4"], "吸魂巫术充能"),
+        ("death_prophet_exorcism", "spirit_speed", "525", "驱使恶灵鬼魂速度"),
+        ("juggernaut_healing_ward", "move_speed", "325", "治疗守卫移速"),
+        ("juggernaut_healing_ward", "cast_range", "350", "治疗守卫施法距离"),
+        ("juggernaut_omni_slash", "cast_range", "450", "无敌斩施法距离"),
+        ("lion_voodoo", "cast_range", "575/600/625/650", "妖术施法距离"),
+        ("lion_mana_drain", "channel_time", "5.1", "法力吸取引导时长"),
+        ("lion_finger_of_death", "cast_range", "900", "死亡之指施法距离"),
+        ("lion_finger_of_death", "damage_delay", "0.25", "死亡之指伤害延迟"),
+        ("rattletrap_power_cogs", "mana_burn_as_damage_pct", "50%", "齿轮烧蓝转伤害"),
+        ("rattletrap_rocket_flare", "projectile_vision_radius", "250", "照明火箭弹道视野"),
+        ("rattletrap_rocket_flare", "duration", "6", "照明火箭视野持续"),
+        ("rattletrap_hookshot", "cast_range", "2000/2500/3000", "发射钩爪施法距离"),
+        ("rattletrap_hookshot", "speed", "4000/5000/6000", "发射钩爪弹速"),
+        ("rattletrap_jetpack", "turn_rate", "75", "喷气背包转向"),
+        ("doom_bringer_devour", "cast_range", "300", "吞噬施法距离"),
+        ("doom_bringer_doom", "cast_range", "400", "末日施法距离"),
+        ("doom_bringer_lvl_pain", "bonus_at_level_pct", "66%", "等级？痛苦强化"),
+        ("jakiro_ice_path", "cast_range", "1100", "冰封路径施法距离"),
+        ("jakiro_macropyre", "cast_range", "1400", "烈焰焚身施法距离"),
+        ("skywrath_mage_arcane_bolt", "bolt_vision", "325", "奥法鹰隼弹道视野"),
+        ("skywrath_mage_ancient_seal", "cast_range", "700/750/800/850", "上古封印施法距离"),
+        ("skeleton_king_hellfire_blast", "blast_speed", "1200", "冥火爆击弹速"),
+        ("skeleton_king_hellfire_blast", "cast_range", "525", "冥火爆击施法距离"),
+        ("skeleton_king_bone_guard", "skeleton_bonus_hero_damage", ["24", "28", "32", "36"], "白骨护卫对英雄加伤应为平伤"),
+        ("arc_warden_flux", "cast_range", "625/700/775/850", "乱流施法距离"),
+        ("arc_warden_spark_wraith", "cast_range", "2000", "闪光幽魂施法距离"),
+        ("arc_warden_tempest_double", "cast_range", "700", "风暴双雄施法距离"),
+        ("lycan_howl", "radius", "2000", "嗥叫半径"),
+        ("lycan_wolf_bite", "cast_range", "300", "饿狼撕咬施法距离"),
+        ("jakiro_double_trouble", "second_attack_delay", "0.2", "天生一对第二击延迟"),
+    ]
+    for key, field, want, why in _r254_base_checks:
+        entry = ability_base.get("abilities", {}).get(key) if ability_base else None
+        if not entry:
+            err(f"ability_base.json: 缺少第254轮核对条目 {key}")
+            continue
+        got = _field(entry, field)
+        if got != want:
+            err(f"ability_base.json: {key}.{field}={got!r}，{why} 应为 {want}")
+
+    if ability_base:
+        _r254_ov = ability_base.get("meta", {}).get("patch_overrides", {})
+        if "fields_count" in _r254_ov:
+            err("ability_base.json: patch_overrides 不应含 fields_count")
+        if len(_r254_ov.get("fields") or []) < 410:
+            err("ability_base.json: patch_overrides.fields 少于 410")
+
     report = {
         "generated_by": "scripts/quality_audit.py",
         "error_count": len(ERRORS),
