@@ -5390,8 +5390,8 @@ def main():
         _r254_ov = ability_base.get("meta", {}).get("patch_overrides", {})
         if "fields_count" in _r254_ov:
             err("ability_base.json: patch_overrides 不应含 fields_count")
-        if len(_r254_ov.get("fields") or []) < 759:
-            err("ability_base.json: patch_overrides.fields 少于 759")
+        if len(_r254_ov.get("fields") or []) < 776:
+            err("ability_base.json: patch_overrides.fields 少于 776")
         _r255_field_needles = [
             "treant_natures_guise.attrib.grace_time = 2.75",
             "treant_natures_guise.attrib.radius = 200",
@@ -5844,6 +5844,108 @@ def main():
     _r263_missing = [s for s in _r263_field_needles if s not in _r263_fields]
     if _r263_missing:
         err(f"ability_base.json: patch_overrides 缺少第263轮字段 {_r263_missing}")
+
+
+    # ---- 第264轮：继续补最短 hero coach_note + 基础层 ----
+    if heroes:
+        _r264_heroes = {x.get("id"): x for x in heroes.get("heroes", [])}
+        _r264_notes = {
+            "witch-doctor": ["药剂 1200 弹速、0.2 前摇"],
+            "bloodseeker": ["离场4秒"],
+            "dazzle": ["900施法/0.3前摇"],
+            "doom": ["300施法/0.3前摇"],
+            "nyx-assassin": ["钻地1.5秒前摇"],
+            "pangolier": ["撞墙停顿", "滚滚1.2前摇"],
+            "skywrath-mage": ["鹰隼0.1前摇"],
+            "chaos-knight": ["0.4前摇", "0.25前摇"],
+            "luna": ["轨道半径225"],
+            "mirana": ["每飞 150 距离 +0.5 秒眩晕/+14 伤害", "群星0.4/暗面0.5前摇"],
+        }
+        for hid, needles in _r264_notes.items():
+            obj = _r264_heroes.get(hid)
+            if not obj:
+                err(f"heroes.json: 缺少第264轮核对英雄 {hid}")
+                continue
+            text = (obj.get("coach_note") or "") + " " + " ".join(obj.get("strengths") or []) + " " + " ".join(obj.get("weaknesses") or [])
+            miss = [n for n in needles if n not in text]
+            if miss:
+                err(f"heroes.json: {hid} 缺少第264轮精确口径 {miss}")
+            length = len(obj.get("coach_note") or "")
+            if length < 399 or length > 400:
+                err(f"heroes.json: {hid}.coach_note 长度 {length}，应在 399~400")
+            if len(obj.get("strengths") or []) != 4 or len(obj.get("weaknesses") or []) != 4:
+                err(f"heroes.json: {hid} strengths/weaknesses 不是 4 条")
+        if "神杖钻地" in ((_r264_heroes.get("nyx-assassin") or {}).get("coach_note") or ""):
+            err("heroes.json: nyx-assassin.coach_note 仍残留「神杖钻地」")
+        _r264_names = {
+            "witch-doctor": "巫医",
+            "bloodseeker": "血魔",
+            "dazzle": "戴泽",
+            "doom": "末日使者",
+            "nyx-assassin": "司夜刺客",
+            "pangolier": "石鳞剑士",
+            "skywrath-mage": "天怒法师",
+            "chaos-knight": "混沌骑士",
+            "luna": "露娜",
+            "mirana": "米拉娜",
+        }
+        for hid, want in _r264_names.items():
+            obj = _r264_heroes.get(hid) or {}
+            if obj.get("name_zh") != want:
+                err(f"heroes.json: {hid}.name_zh={obj.get('name_zh')!r}，应为「{want}」")
+
+    _r264_base_checks = [
+        ("witch_doctor_paralyzing_cask", "bounce_delay", "0.1", "麻痹药剂弹跳间隔"),
+        ("witch_doctor_death_ward", "attack_interval", "0.22", "死亡守卫攻击间隔"),
+        ("bloodseeker_thirst", "linger_duration", "4", "焦渴离场延续"),
+        ("bloodseeker_sanguivore", "base_heal", "30", "食血动物基础治疗"),
+        ("dazzle_poison_touch", "end_distance", ["600", "700", "800", "900"], "剧毒之触末端距离"),
+        ("dazzle_shallow_grave", "cast_point", "0.3", "薄葬前摇"),
+        ("doom_bringer_devour", "cast_point", "0.3", "吞噬前摇"),
+        ("doom_bringer_lvl_pain", "bonus_damage_pct_base", "10%", "等级？痛苦转化比例"),
+        ("nyx_assassin_impale", "cast_point", "0.3", "穿刺前摇"),
+        ("nyx_assassin_burrow", "cast_point", "1.5", "钻地前摇"),
+        ("pangolier_gyroshell", "cast_point", "1.2", "地雷滚滚前摇"),
+        ("skywrath_mage_arcane_bolt", "cast_point", "0.1", "奥法鹰隼前摇"),
+        ("skywrath_mage_mystic_flare", "cast_point", "0.1", "神秘之耀前摇"),
+        ("chaos_knight_phantasm", "invuln_duration", "0.5", "混沌之军无敌时间"),
+        ("luna_lunar_orbit", "rotating_glaives_movement_radius", "225", "环月轨道半径"),
+        ("mirana_arrow", "arrow_max_stunrange", "1500", "月神之箭最大眩晕距离"),
+        ("mirana_invis", "cast_point", "0.5", "月之暗面前摇"),
+        ("mirana_leap", "cast_point", "0", "跳跃前摇"),
+    ]
+    for key, field, want, why in _r264_base_checks:
+        entry = ability_base.get("abilities", {}).get(key) if ability_base else None
+        if not entry:
+            err(f"ability_base.json: 缺少第264轮核对条目 {key}")
+            continue
+        got = _field(entry, field)
+        if got != want:
+            err(f"ability_base.json: {key}.{field}={got!r}，{why} 应为 {want}")
+
+    _r264_field_needles = [
+        "witch_doctor_paralyzing_cask.attrib.bounce_delay = 0.1",
+        "witch_doctor_death_ward.attrib.attack_interval = 0.22",
+        "bloodseeker_thirst.attrib.linger_duration = 4",
+        "bloodseeker_sanguivore.attrib.base_heal = 30",
+        "dazzle_poison_touch.attrib.end_distance = 600/700/800/900",
+        "dazzle_shallow_grave.cast_point = 0.3",
+        "doom_bringer_lvl_pain.attrib.bonus_damage_pct_base = 10%",
+        "nyx_assassin_impale.cast_point = 0.3",
+        "nyx_assassin_burrow.cast_point = 1.5",
+        "pangolier_gyroshell.cast_point = 1.2",
+        "skywrath_mage_arcane_bolt.cast_point = 0.1",
+        "skywrath_mage_mystic_flare.cast_point = 0.1",
+        "chaos_knight_phantasm.attrib.invuln_duration = 0.5",
+        "luna_lunar_orbit.attrib.rotating_glaives_movement_radius = 225",
+        "mirana_arrow.attrib.arrow_max_stunrange = 1500",
+        "mirana_invis.cast_point = 0.5",
+        "mirana_leap.cast_point = 0",
+    ]
+    _r264_fields = _r254_ov.get("fields") or []
+    _r264_missing = [s for s in _r264_field_needles if s not in _r264_fields]
+    if _r264_missing:
+        err(f"ability_base.json: patch_overrides 缺少第264轮字段 {_r264_missing}")
 
 
     report = {
