@@ -5213,6 +5213,101 @@ def main():
         if got != want:
             err(f"ability_base.json: {key}.{field}={got!r}，{why} 应为 {want}")
 
+    # ---- 第261轮：继续补最短 hero coach_note + 基础层 ----
+    if heroes:
+        _r261_heroes = {x.get("id"): x for x in heroes.get("heroes", [])}
+        _r261_notes = {
+            "lion": ["0.3 秒前摇"],
+            "luna": ["施法 800"],
+            "phoenix": ["0.2 前摇"],
+            "rubick": ["0.1 前摇"],
+            "shadow-fiend": ["0.55 前摇"],
+            "arc-warden": ["0.3 前摇"],
+            "bane": ["3~6 秒"],
+            "batrider": ["0.2 前摇"],
+            "bounty-hunter": ["1000 弹速"],
+            "lone-druid": ["350 半径"],
+        }
+        for hid, needles in _r261_notes.items():
+            obj = _r261_heroes.get(hid)
+            if not obj:
+                err(f"heroes.json: 缺少第261轮核对英雄 {hid}")
+                continue
+            text = (obj.get("coach_note") or "") + " " + " ".join(obj.get("strengths") or []) + " " + " ".join(obj.get("weaknesses") or [])
+            miss = [n for n in needles if n not in text]
+            if miss:
+                err(f"heroes.json: {hid} 缺少第261轮精确口径 {miss}")
+            length = len(obj.get("coach_note") or "")
+            if length < 393 or length > 400:
+                err(f"heroes.json: {hid}.coach_note 长度 {length}，应在 393~400")
+            if len(obj.get("strengths") or []) != 4 or len(obj.get("weaknesses") or []) != 4:
+                err(f"heroes.json: {hid} strengths/weaknesses 不是 4 条")
+        _r261_names = {
+            "lion": "莱恩",
+            "luna": "露娜",
+            "phoenix": "凤凰",
+            "rubick": "拉比克",
+            "shadow-fiend": "影魔",
+            "arc-warden": "天穹守望者",
+            "bane": "祸乱之源",
+            "batrider": "蝙蝠骑士",
+            "bounty-hunter": "赏金猎人",
+            "lone-druid": "独行德鲁伊",
+        }
+        for hid, want in _r261_names.items():
+            obj = _r261_heroes.get(hid) or {}
+            if obj.get("name_zh") != want:
+                err(f"heroes.json: {hid}.name_zh={obj.get('name_zh')!r}，应为官方「{want}」")
+
+    _r261_base_checks = [
+        ("lion_voodoo", "cast_point", "0", "妖术前摇"),
+        ("lion_mana_drain", "cast_point", "0.3", "法力吸取前摇"),
+        ("lion_finger_of_death", "cast_point", "0.3", "死亡之指前摇"),
+        ("luna_lucent_beam", "cast_point", "0.4", "月光前摇"),
+        ("luna_lucent_beam", "cast_range", "800", "月光施法距离"),
+        ("luna_eclipse", "cast_point", "0.5", "月蚀前摇"),
+        ("phoenix_icarus_dive", "cast_point", "0.2", "凤凰冲击前摇"),
+        ("phoenix_fire_spirits", "cast_range", "1400", "烈火精灵施法距离"),
+        ("phoenix_sun_ray", "cast_point", "0.01", "烈日炙烤前摇"),
+        ("phoenix_supernova", "cast_point", "0.01", "超新星前摇"),
+        ("rubick_telekinesis", "cast_point", "0.1", "隔空取物前摇"),
+        ("rubick_fade_bolt", "cast_point", "0.1", "弱化能流前摇"),
+        ("rubick_fade_bolt", "radius", "440", "弱化能流弹射半径"),
+        ("rubick_spell_steal", "cast_point", "0.1", "技能窃取前摇"),
+        ("nevermore_shadowraze1", "cast_point", "0.55", "毁灭阴影前摇"),
+        ("nevermore_shadowraze1", "shadowraze_radius", "250", "毁灭阴影作用半径"),
+        ("nevermore_requiem", "cast_point", "1.67", "魂之挽歌前摇"),
+        ("nevermore_requiem", "max_soul_release", "20", "魂之挽歌最大灵魂数"),
+        ("arc_warden_flux", "cast_point", "0.3", "乱流前摇"),
+        ("arc_warden_flux", "search_radius", "225", "乱流落单判定半径"),
+        ("arc_warden_magnetic_field", "cast_point", "0.3", "磁场前摇"),
+        ("arc_warden_magnetic_field", "cast_range", "900", "磁场施法距离"),
+        ("bane_enfeeble", "cast_point", "0.2", "虚弱前摇"),
+        ("bane_enfeeble", "cast_range", "700/800/900/1000", "虚弱施法距离"),
+        ("bane_brain_sap", "cast_point", "0.2", "蚀脑前摇"),
+        ("bane_brain_sap", "cast_range", "625", "蚀脑施法距离"),
+        ("bane_fiends_grip", "cast_point", "0.2", "魔爪前摇"),
+        ("batrider_sticky_napalm", "cast_point", "0", "粘性燃油前摇"),
+        ("batrider_sticky_napalm", "cast_range", "600", "粘性燃油施法距离"),
+        ("batrider_flamebreak", "cast_point", "0.2", "烈焰破击前摇"),
+        ("batrider_flaming_lasso", "cast_range", "200", "燃烧枷锁施法距离"),
+        ("bounty_hunter_shuriken_toss", "cast_point", "0.3", "投掷飞镖前摇"),
+        ("bounty_hunter_shuriken_toss", "speed", "1000", "投掷飞镖弹速"),
+        ("bounty_hunter_jinada", "cast_point", "0", "忍术前摇"),
+        ("bounty_hunter_track", "cast_range", "1000", "追踪术施法距离"),
+        ("lone_druid_entangle", "cast_point", "0.3", "缠绕之根前摇"),
+        ("lone_druid_entangle", "active_radius", "350", "缠绕之根主动半径"),
+        ("lone_druid_savage_roar", "cast_point", "0.1", "野蛮咆哮前摇"),
+    ]
+    for key, field, want, why in _r261_base_checks:
+        entry = ability_base.get("abilities", {}).get(key) if ability_base else None
+        if not entry:
+            err(f"ability_base.json: 缺少第261轮核对条目 {key}")
+            continue
+        got = _field(entry, field)
+        if got != want:
+            err(f"ability_base.json: {key}.{field}={got!r}，{why} 应为 {want}")
+
     _r257_base_checks = [
         ("slark_dark_pact", "cast_point", "0.001", "黑暗契约前摇"),
         ("slark_pounce", "pounce_speed", "933.33", "突袭跳跃速度"),
@@ -5295,8 +5390,8 @@ def main():
         _r254_ov = ability_base.get("meta", {}).get("patch_overrides", {})
         if "fields_count" in _r254_ov:
             err("ability_base.json: patch_overrides 不应含 fields_count")
-        if len(_r254_ov.get("fields") or []) < 680:
-            err("ability_base.json: patch_overrides.fields 少于 642")
+        if len(_r254_ov.get("fields") or []) < 718:
+            err("ability_base.json: patch_overrides.fields 少于 718")
         _r255_field_needles = [
             "treant_natures_guise.attrib.grace_time = 2.75",
             "treant_natures_guise.attrib.radius = 200",
@@ -5495,6 +5590,51 @@ def main():
         _r260_missing = [s for s in _r260_field_needles if s not in _r260_fields]
         if _r260_missing:
             err(f"ability_base.json: patch_overrides 缺少第260轮字段 {_r260_missing}")
+    _r261_field_needles = [
+        "lion_voodoo.cast_point = 0",
+        "lion_mana_drain.cast_point = 0.3",
+        "lion_finger_of_death.cast_point = 0.3",
+        "luna_lucent_beam.cast_point = 0.4",
+        "luna_lucent_beam.cast_range = 800",
+        "luna_eclipse.cast_point = 0.5",
+        "phoenix_icarus_dive.cast_point = 0.2",
+        "phoenix_fire_spirits.cast_range = 1400",
+        "phoenix_sun_ray.cast_point = 0.01",
+        "phoenix_supernova.cast_point = 0.01",
+        "rubick_telekinesis.cast_point = 0.1",
+        "rubick_fade_bolt.cast_point = 0.1",
+        "rubick_fade_bolt.attrib.radius = 440",
+        "rubick_spell_steal.cast_point = 0.1",
+        "nevermore_shadowraze1.cast_point = 0.55",
+        "nevermore_shadowraze1.attrib.shadowraze_radius = 250",
+        "nevermore_requiem.cast_point = 1.67",
+        "nevermore_requiem.attrib.max_soul_release = 20",
+        "arc_warden_flux.cast_point = 0.3",
+        "arc_warden_flux.attrib.search_radius = 225",
+        "arc_warden_magnetic_field.cast_point = 0.3",
+        "arc_warden_magnetic_field.cast_range = 900",
+        "bane_enfeeble.cast_point = 0.2",
+        "bane_enfeeble.cast_range = 700/800/900/1000",
+        "bane_brain_sap.cast_point = 0.2",
+        "bane_brain_sap.cast_range = 625",
+        "bane_fiends_grip.cast_point = 0.2",
+        "batrider_sticky_napalm.cast_point = 0",
+        "batrider_sticky_napalm.cast_range = 600",
+        "batrider_flamebreak.cast_point = 0.2",
+        "batrider_flaming_lasso.cast_range = 200",
+        "bounty_hunter_shuriken_toss.cast_point = 0.3",
+        "bounty_hunter_shuriken_toss.attrib.speed = 1000",
+        "bounty_hunter_jinada.cast_point = 0",
+        "bounty_hunter_track.cast_range = 1000",
+        "lone_druid_entangle.cast_point = 0.3",
+        "lone_druid_entangle.attrib.active_radius = 350",
+        "lone_druid_savage_roar.cast_point = 0.1",
+    ]
+    _r261_fields = _r254_ov.get("fields") or []
+    _r261_missing = [s for s in _r261_field_needles if s not in _r261_fields]
+    if _r261_missing:
+        err(f"ability_base.json: patch_overrides 缺少第261轮字段 {_r261_missing}")
+
 
     report = {
         "generated_by": "scripts/quality_audit.py",
