@@ -3031,6 +3031,34 @@ def main():
             if got != want:
                 err(f"ability_base.json: {key}.{field}={got!r}，{why}")
 
+        if "night_stalker_crippling_fear" not in ability_base.get("abilities", {}):
+            err("ability_base.json: 缺少第244轮核对条目 night_stalker_crippling_fear")
+        else:
+            _cf = ability_base["abilities"]["night_stalker_crippling_fear"]
+            if _field(_cf, "mana_cost") != "50":
+                err("ability_base.json: night_stalker_crippling_fear.mana_cost 应为 50")
+            if _attrib(_cf, "mana_pct_cost") is not None:
+                err("ability_base.json: night_stalker_crippling_fear.mana_pct_cost 误导性 0% 应移除")
+
+        _r244_base_checks = [
+            ("puck_dream_coil", "coil_radius", "375", "梦境缠绕半径应为 375"),
+            ("storm_spirit_ball_lightning", "ball_lightning_initial_mana_base", "25", "球状闪电启动基础蓝耗应为 25"),
+            ("storm_spirit_ball_lightning", "ball_lightning_initial_mana_percentage", "7.5%", "球状闪电启动总蓝比例应为 7.5%"),
+            ("storm_spirit_ball_lightning", "ball_lightning_travel_cost_base", "10", "球状闪电每 100 距离基础蓝耗应为 10"),
+            ("tidehunter_ravage", "damage", ["275", "365", "455"], "毁灭伤害应为 275/365/455"),
+            ("templar_assassin_psionic_trap", "trap_radius", "400", "灵能陷阱半径应为 400"),
+            ("templar_assassin_psionic_trap", "trap_max_charge_duration", "3.5", "灵能陷阱满蓄力应为 3.5 秒"),
+            ("templar_assassin_psionic_trap", "extra_damage", "400", "灵能投射额外伤害应为 400"),
+        ]
+        for key, field, want, why in _r244_base_checks:
+            entry = ability_base.get("abilities", {}).get(key)
+            if not entry:
+                err(f"ability_base.json: 缺少第244轮核对条目 {key}")
+                continue
+            got = _field(entry, field)
+            if got != want:
+                err(f"ability_base.json: {key}.{field}={got!r}，{why}")
+
     # ---- 第237轮：10 条 43~44 字 hero coach_note 精确回填 ----
     if heroes:
         _r237_heroes = {x.get("id"): x for x in heroes.get("heroes", [])}
@@ -3522,6 +3550,89 @@ def main():
         }
         for hid, bads in _r243_forbidden.items():
             obj = _r243_heroes.get(hid) or {}
+            text = (obj.get("coach_note") or "") + " " + " ".join(obj.get("strengths") or []) + " " + " ".join(obj.get("weaknesses") or [])
+            for bad in bads:
+                if bad in text:
+                    err(f"heroes.json: {hid} 仍含旧/错口径「{bad}」")
+
+    # ---- 第244轮：10 条 51~52 字 hero coach_note 精确回填 ----
+    if heroes:
+        _r244_heroes = {x.get("id"): x for x in heroes.get("heroes", [])}
+        _r244_notes = {
+            "night-stalker": ["295 移速", "2 甲", "150 射程", "23+3.0", "虚空", "CD 11/10/9/8", "80/160/240/320", "1.6/2.2/2.8/3.4", "伤残恐惧", "50 蓝", "25/30/35/40", "午夜盛宴", "12/16/20/24% 最大生命", "10/12/14/16% 最大魔法", "暗夜猎影", "+24% 移速/+38 攻速", "黑暗飞升", "125/175/225 蓝", "CD 140/135/130", "30 秒黑夜", "+50/100/150 攻击"],
+            "puck": ["290 移速", "0 甲", "550 射程", "23+3.8", "幻象法球", "1950", "225 半径", "70/140/210/280", "3% 冲击伤害", "新月之痕", "2/2.5/3/3.5 秒", "相位转移", "1/1.75/2.5/3.25 秒", "顽皮克敌", "9%", "梦境缠绕", "375 半径", "5/5.5/6 秒", "175/250/325", "200/300/400"],
+            "storm-spirit": ["285 移速", "1 甲", "480 射程", "24+3.7", "残影", "CD 3.5", "100/160/220/280", "电子涡流", "180/220/260/300", "1.1/1.4/1.7/2 秒", "超负荷", "-80% 移速/-90 攻速", "球状闪电", "25+7.5% 总蓝", "10+0.65%", "1400/1850/2300", "6/10/14 伤害", "通电", "+0.25 回蓝"],
+            "zeus": ["305 移速", "1 甲", "365 射程", "23+3.3", "弧形闪电", "CD 1.6", "105/130/155/180", "雷击", "140/220/300/380", "0.35 秒眩晕", "600 真视 5 秒", "325 内", "神圣一跳", "375/450/525/600", "-80% 移速/-100 攻速", "雷云", "275 蓝", "每 2.5 秒", "雷神之怒", "275/425/575", "3.45% 当前生命", "霹雳之手", "50% 弧形闪电"],
+            "crystal-maiden": ["280 移速", "0 甲", "600 射程", "20+3.3", "冰霜新星", "110/160/210/260", "-20/30/40/50% 移速", "冰封禁制", "1.5/2/2.5/3 秒", "4 倍", "奥术光环", "1200 内", "冰晶克隆", "425 半径冰封禁制", "冰川护体", "30% 耗蓝", "极寒领域", "110/100/90", "810 半径", "100 次冰爆", "130/190/250"],
+            "huskar": ["290 移速", "0 甲", "400 射程", "22+3.4", "心炎", "75/100/125/150", "110/180/250/320", "击退 400", "1.5/2/2.5/3 秒", "沸血之矛", "2% 最大生命", "0.6% 最大生命", "9 秒", "狂战士之血", "170/220/270/320", "15/20/25/30% 魔抗", "血魔法", "牺牲", "32/38/44% 当前生命", "80% 魔抗"],
+            "lich": ["290 移速", "-1 甲", "550 射程", "28+3.4", "寒霜爆发", "120/200/280/360", "-25% 移速", "冰霜魔盾", "45/50/55/60%", "阴邪凝视", "1.1/1.4/1.7/2 秒", "25% 当前魔法", "寒冰尖柱", "550 光环", "献身", "42% 小兵生命", "3 层充能/120 秒", "连环霜冻", "10 次弹跳", "250/375/500+20/跳", "-65% 移速/攻速"],
+            "monkey-king": ["300 移速", "1 甲", "300 射程", "23+3.7", "擎天一击", "0.75/1/1.25/1.5 秒", "120/130/140/150%", "丛林之舞", "1000 距离", "乾坤之跃", "110/200/290/380", "30/40/50/60% 减速 4 秒", "落地眩晕 3 秒", "如意棒法", "+30/80/130/180 攻击", "20/40/60/80% 吸血", "七十二变", "24.5 秒 CD", "猴子猴孙", "5/9 个分身", "+15/20/25 护甲", "出神入化 1.5 秒无敌"],
+            "templar-assassin": ["315 移速", "0 甲", "250 射程", "23+3.4", "折光", "3/4/5/6 层", "每层 30 护盾", "+15/30/45/60 攻击", "隐匿", "2/4/6/8 甲", "灵能之刃", "70/80/90/100%", "灵能投射", "400 伤害", "灵能陷阱", "400 半径", "5/8/11 个", "20~50%", "200/300/400 伤害", "心怀安宁", "+2.7 生命"],
+            "tidehunter": ["300 移速", "0 甲", "150 射程", "25+3.7", "巨浪", "3/4/5/6 甲", "海妖外壳", "15/35/55/75", "600/550/500/450", "锚击", "+225", "重如铁锚", "350 链长", "毁灭", "1250 半径", "2/2.2/2.4 秒", "275/365/455", "利维坦的渔获", "+5 最大生命"],
+        }
+        for hid, needles in _r244_notes.items():
+            obj = _r244_heroes.get(hid)
+            if not obj:
+                err(f"heroes.json: 缺少第244轮核对英雄 {hid}")
+                continue
+            text = (obj.get("coach_note") or "") + " " + " ".join(obj.get("strengths") or []) + " " + " ".join(obj.get("weaknesses") or [])
+            miss = [n for n in needles if n not in text]
+            if miss:
+                err(f"heroes.json: {hid} 缺少第244轮精确口径 {miss}")
+            if len(obj.get("coach_note") or "") < 300:
+                err(f"heroes.json: {hid}.coach_note 仍不足 300 字")
+            if len(obj.get("coach_note") or "") > 450:
+                err(f"heroes.json: {hid}.coach_note 超过 450 字")
+            if len(obj.get("strengths") or []) != 4 or len(obj.get("weaknesses") or []) != 4:
+                err(f"heroes.json: {hid} strengths/weaknesses 不是 4 条")
+        _r244_sw = {
+            "night-stalker": ("黑暗飞升 30 秒黑夜+飞行/顺畅视野", "大招 CD 130~140 秒"),
+            "puck": ("梦境缠绕 5~6 秒束缚+1.5~2.5 秒破碎眩晕", "0 甲/身板极脆"),
+            "storm-spirit": ("球状闪电全图切入，速度 1400~2300", "球状闪电按距离耗蓝，极度吃蓝"),
+            "zeus": ("雷神之怒全图 275~575 伤害", "365 射程/1 甲，极脆"),
+            "crystal-maiden": ("极寒领域 100 次冰爆/810 半径", "极寒领域需引导 10 秒，易被打断"),
+            "huskar": ("牺牲 32~44% 当前生命伤害", "怕治疗封杀/减疗"),
+            "lich": ("冰霜魔盾 45~60% 物理减伤", "阴邪凝视需引导"),
+            "monkey-king": ("如意棒法 4 层 +180 攻击/80% 吸血", "上树被砍落地眩晕 3 秒"),
+            "templar-assassin": ("折光 3~6 层/每层 30 护盾", "怕持续 AOE 破折光"),
+            "tidehunter": ("毁灭 1250 半径/2~2.4 秒眩晕", "大招 CD 140~150 秒"),
+        }
+        for hid, (sneed, wneed) in _r244_sw.items():
+            obj = _r244_heroes.get(hid) or {}
+            if sneed not in (obj.get("strengths") or []):
+                err(f"heroes.json: {hid}.strengths 缺少「{sneed}」")
+            if wneed not in (obj.get("weaknesses") or []):
+                err(f"heroes.json: {hid}.weaknesses 缺少「{wneed}」")
+        _r244_names = {
+            "night-stalker": "暗夜魔王",
+            "puck": "帕克",
+            "storm-spirit": "风暴之灵",
+            "zeus": "宙斯",
+            "crystal-maiden": "水晶室女",
+            "huskar": "哈斯卡",
+            "lich": "巫妖",
+            "monkey-king": "齐天大圣",
+            "templar-assassin": "圣堂刺客",
+            "tidehunter": "潮汐猎人",
+        }
+        for hid, want in _r244_names.items():
+            obj = _r244_heroes.get(hid) or {}
+            if obj.get("name_zh") != want:
+                err(f"heroes.json: {hid}.name_zh={obj.get('name_zh')!r}，应为官方「{want}」")
+        _r244_forbidden = {
+            "night-stalker": ["大招制造黑夜+飞行", "夜间抓人压制极强"],
+            "puck": ["大招梦境缠绕团控", "风筝与开团能力顶级"],
+            "storm-spirit": ["大招闪电冲刺全图切入", "靠蓝量续航爆发"],
+            "zeus": ["雷电链远程poke", "大招全图收割"],
+            "crystal-maiden": ["大招冰冻AOE", "经典硬辅"],
+            "huskar": ["狂血低血加速", "大招牺牲越打越强"],
+            "lich": ["冰霜护盾减伤", "大招连环霜冻弹射"],
+            "monkey-king": ["棒击大地", "丛林之跃", "大招齐天大圣范围攻击"],
+            "templar-assassin": ["陷阱视野控制"],
+            "tidehunter": ["海妖外壳免控", "大招毁灭群体眩晕开团"],
+        }
+        for hid, bads in _r244_forbidden.items():
+            obj = _r244_heroes.get(hid) or {}
             text = (obj.get("coach_note") or "") + " " + " ".join(obj.get("strengths") or []) + " " + " ".join(obj.get("weaknesses") or [])
             for bad in bads:
                 if bad in text:

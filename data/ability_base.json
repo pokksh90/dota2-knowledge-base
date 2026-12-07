@@ -93,9 +93,14 @@
         "viper_predator.attrib.health_loss_factor_min = 0.30%",
         "viper_predator.attrib.health_loss_factor_max = 2.04%",
         "disruptor_thunder_strike.slow_duration=0.3, slow_amount=100%",
-        "abyssal_underlord_dark_portal.warp_channel_duration=3.5/3.25/3"
+        "abyssal_underlord_dark_portal.warp_channel_duration=3.5/3.25/3",
+        "night_stalker_crippling_fear.attrib.mana_pct_cost removed(0%), top-level mana_cost=50",
+        "puck_dream_coil.attrib.coil_radius=375",
+        "storm_spirit_ball_lightning.attrib.ball_lightning_initial_mana_base=25, initial_mana_percentage=7.5%, travel_cost_base=10",
+        "tidehunter_ravage.attrib.damage=275/365/455",
+        "templar_assassin_psionic_trap.attrib.trap_radius=400, trap_max_charge_duration=3.5, extra_damage=400"
       ],
-      "note": "第202轮回填号角/石化/无光盾/神之力量；第203轮回填兽王雷兽、哈斯卡、育母、虚空、PA、力丸、巨魔、主宰、狼人、莉娜；第204轮继续回填酒仙、暗影恶魔、暗影萨满、朗戈、直升机、瘟疫法师、力丸经验、凯、幻影长矛手、电炎绝手；第205轮回填冥魂大帝白骨护卫蓝耗、天涯墨客绝笔伤害/暗绘移速、电炎绝手霹雳铁手蓝耗、亚巴顿凋零迷雾公式，并修正米波分则能成经验惩罚描述（5s→10s），其余技能仍为 dotaconstants/7.42 基线。第206轮继续回填原始兽「庞」减速抗性（0.75%/100 生命）、伐木机活性护甲未命中叠层、娜迦海妖鳗鱼皮范围 1200 与闪避公式、天涯墨客缚魂施法距离 800、斯温神之愤怒力量系数公式、维萨吉静如古墓冷却公式、混沌骑士天劫前进刷新规则、独行德鲁伊神杖转移 6 秒冷却、戴泽虚无投影魔晶距离，并同步戴泽 10 级天赋 +100。 第207轮补沙王掘地穿刺神杖（975~1200、尖刺延迟0.8秒、尾螫70%）、尾螫内圈120/140/160/180、变体精灵神杖回声2段/0.2秒/50%与25%/450范围及7.42a排除清单，并同步安全泡泡幻象护盾口径。 第208轮按 7.42/7.42a 官方 datafeed 补齐 Muerta 6 条技能（弹无虚发/唤魂/神枪在手/幽魂子弹/越界/超自然）的描述与关键数值，并补 Magnus 两极反转描述；技能数仍 790。 第209轮按官方 7.42/7.42a datafeed 补齐 10 条核心/先天技能空描述（修补匠部署炮塔、剃刀不稳定电流、破晓熠熠生辉、食人魔傻福、陈狂热者、寒冬飞龙古龙诗集、不朽尸王挽歌犹唱、死亡先知巫术精研、昆卡统帅朗姆酒、潮汐利维坦的渔获），并回填可核对字段；技能数仍 790。 第210轮按官方 7.42/7.42a datafeed 回填 9 条技能空描述（拉席克大肆污染、暗夜魔王午夜盛宴、神谕者预言、天涯墨客暗绘、直升机侧翼机枪、米波摔扔、冥界亚龙掠食、育母蜘蛛蛛纱陷阱、森海飞霞林渊旅人），并补免疫/充能/半径/吸血等可核对字段；技能数仍 790，空描述 16→7。 第211轮补齐剃刀不稳定电流 1%+1%/级（1级1%、30级30%）、死亡先知巫术精研 0.5%/级（30级15%）与冥界亚龙掠食 0.24%+0.06%/级（1级0.30%、30级2.04%）的精确公式；并将剩余 7 条空描述逐项判定为 Hidden 子技能/旧版遗留/Tooltip 占位，写入 meta.non_player_facing，不补写猜测文本。 第243轮按官方 7.42a datafeed 修正干扰者风雷之击减速/攻速 1.75→0.3 秒（每跳），并补孽主恶魔之扉引导 3.5/3.25/3 秒；同步 10 位最短英雄 coach_note。"
+      "note": "第202轮回填号角/石化/无光盾/神之力量；第203轮回填兽王雷兽、哈斯卡、育母、虚空、PA、力丸、巨魔、主宰、狼人、莉娜；第204轮继续回填酒仙、暗影恶魔、暗影萨满、朗戈、直升机、瘟疫法师、力丸经验、凯、幻影长矛手、电炎绝手；第205轮回填冥魂大帝白骨护卫蓝耗、天涯墨客绝笔伤害/暗绘移速、电炎绝手霹雳铁手蓝耗、亚巴顿凋零迷雾公式，并修正米波分则能成经验惩罚描述（5s→10s），其余技能仍为 dotaconstants/7.42 基线。第206轮继续回填原始兽「庞」减速抗性（0.75%/100 生命）、伐木机活性护甲未命中叠层、娜迦海妖鳗鱼皮范围 1200 与闪避公式、天涯墨客缚魂施法距离 800、斯温神之愤怒力量系数公式、维萨吉静如古墓冷却公式、混沌骑士天劫前进刷新规则、独行德鲁伊神杖转移 6 秒冷却、戴泽虚无投影魔晶距离，并同步戴泽 10 级天赋 +100。 第207轮补沙王掘地穿刺神杖（975~1200、尖刺延迟0.8秒、尾螫70%）、尾螫内圈120/140/160/180、变体精灵神杖回声2段/0.2秒/50%与25%/450范围及7.42a排除清单，并同步安全泡泡幻象护盾口径。 第208轮按 7.42/7.42a 官方 datafeed 补齐 Muerta 6 条技能（弹无虚发/唤魂/神枪在手/幽魂子弹/越界/超自然）的描述与关键数值，并补 Magnus 两极反转描述；技能数仍 790。 第209轮按官方 7.42/7.42a datafeed 补齐 10 条核心/先天技能空描述（修补匠部署炮塔、剃刀不稳定电流、破晓熠熠生辉、食人魔傻福、陈狂热者、寒冬飞龙古龙诗集、不朽尸王挽歌犹唱、死亡先知巫术精研、昆卡统帅朗姆酒、潮汐利维坦的渔获），并回填可核对字段；技能数仍 790。 第210轮按官方 7.42/7.42a datafeed 回填 9 条技能空描述（拉席克大肆污染、暗夜魔王午夜盛宴、神谕者预言、天涯墨客暗绘、直升机侧翼机枪、米波摔扔、冥界亚龙掠食、育母蜘蛛蛛纱陷阱、森海飞霞林渊旅人），并补免疫/充能/半径/吸血等可核对字段；技能数仍 790，空描述 16→7。 第211轮补齐剃刀不稳定电流 1%+1%/级（1级1%、30级30%）、死亡先知巫术精研 0.5%/级（30级15%）与冥界亚龙掠食 0.24%+0.06%/级（1级0.30%、30级2.04%）的精确公式；并将剩余 7 条空描述逐项判定为 Hidden 子技能/旧版遗留/Tooltip 占位，写入 meta.non_player_facing，不补写猜测文本。 第243轮按官方 7.42a datafeed 修正干扰者风雷之击减速/攻速 1.75→0.3 秒（每跳），并补孽主恶魔之扉引导 3.5/3.25/3 秒；同步 10 位最短英雄 coach_note。 第244轮按官方 7.42a datafeed 移除暗夜魔王伤残恐惧误导性的 mana_pct_cost 0%（顶层蓝耗 50 正确），补帕克梦境缠绕 375 半径、风暴之灵球状闪电启动 25+7.5%/每100 距离 10+0.65% 基础项、潮汐猎人毁灭 275/365/455 伤害、圣堂刺客灵能陷阱 400 半径/3.5 秒蓄力/400 额外伤害；技能数仍 790。"
     },
     "non_player_facing": {
       "checked_at": "2026-12-06",
@@ -4095,6 +4100,21 @@
       "cooldown": false,
       "attrib": [
         {
+          "key": "ball_lightning_initial_mana_base",
+          "header": "ACTIVATION MANA (BASE):",
+          "value": "25"
+        },
+        {
+          "key": "ball_lightning_initial_mana_percentage",
+          "header": "ACTIVATION MANA (%):",
+          "value": "7.5%"
+        },
+        {
+          "key": "ball_lightning_travel_cost_base",
+          "header": "MANA PER 100 UNITS (BASE):",
+          "value": "10"
+        },
+        {
           "key": "ball_lightning_move_speed",
           "header": "SPEED:",
           "value": [
@@ -5586,6 +5606,26 @@
           "key": "trap_health",
           "header": "PIP HEALTH:",
           "value": "2"
+        },
+        {
+          "key": "trap_radius",
+          "header": "RADIUS:",
+          "value": "400"
+        },
+        {
+          "key": "trap_fade_time",
+          "header": "TRAP FADE TIME:",
+          "value": "2"
+        },
+        {
+          "key": "trap_max_charge_duration",
+          "header": "MAX CHARGE TIME:",
+          "value": "3.5"
+        },
+        {
+          "key": "extra_damage",
+          "header": "PSIONIC PROJECTION BONUS DAMAGE:",
+          "value": "400"
         }
       ]
     },
@@ -6465,6 +6505,11 @@
             "5.5",
             "6"
           ]
+        },
+        {
+          "key": "coil_radius",
+          "header": "RADIUS:",
+          "value": "375"
         },
         {
           "key": "coil_break_radius",
@@ -8514,6 +8559,15 @@
       ],
       "attrib": [
         {
+          "key": "damage",
+          "header": "DAMAGE:",
+          "value": [
+            "275",
+            "365",
+            "455"
+          ]
+        },
+        {
           "key": "radius",
           "header": "RADIUS:",
           "value": "1250"
@@ -10333,11 +10387,6 @@
             "5.5",
             "6"
           ]
-        },
-        {
-          "key": "mana_pct_cost",
-          "header": "MANA COST:",
-          "value": "0%"
         },
         {
           "key": "radius",
