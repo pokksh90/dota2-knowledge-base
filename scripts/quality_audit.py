@@ -5390,8 +5390,8 @@ def main():
         _r254_ov = ability_base.get("meta", {}).get("patch_overrides", {})
         if "fields_count" in _r254_ov:
             err("ability_base.json: patch_overrides 不应含 fields_count")
-        if len(_r254_ov.get("fields") or []) < 718:
-            err("ability_base.json: patch_overrides.fields 少于 718")
+        if len(_r254_ov.get("fields") or []) < 744:
+            err("ability_base.json: patch_overrides.fields 少于 744")
         _r255_field_needles = [
             "treant_natures_guise.attrib.grace_time = 2.75",
             "treant_natures_guise.attrib.radius = 200",
@@ -5634,6 +5634,122 @@ def main():
     _r261_missing = [s for s in _r261_field_needles if s not in _r261_fields]
     if _r261_missing:
         err(f"ability_base.json: patch_overrides 缺少第261轮字段 {_r261_missing}")
+
+    # ---- 第262轮：继续补最短 hero coach_note + 基础层 ----
+    if heroes:
+        _r262_heroes = {x.get("id"): x for x in heroes.get("heroes", [])}
+        _r262_notes = {
+            "spectre": ["0.3 前摇"],
+            "vengeful-spirit": ["0.3 前摇"],
+            "bristleback": ["0 前摇"],
+            "jakiro": ["0.4 前摇"],
+            "legion-commander": ["决斗 0.3 秒前摇", "强攻 0.2 秒"],
+            "primal-beast": ["0.25 前摇"],
+            "pudge": ["0.3 前摇"],
+            "razor": ["0.3 前摇"],
+            "weaver": ["0.3 前摇"],
+            "wraith-king": ["0.35 前摇"],
+        }
+        for hid, needles in _r262_notes.items():
+            obj = _r262_heroes.get(hid)
+            if not obj:
+                err(f"heroes.json: 缺少第262轮核对英雄 {hid}")
+                continue
+            text = (obj.get("coach_note") or "") + " " + " ".join(obj.get("strengths") or []) + " " + " ".join(obj.get("weaknesses") or [])
+            miss = [n for n in needles if n not in text]
+            if miss:
+                err(f"heroes.json: {hid} 缺少第262轮精确口径 {miss}")
+            length = len(obj.get("coach_note") or "")
+            if length < 397 or length > 400:
+                err(f"heroes.json: {hid}.coach_note 长度 {length}，应在 397~400")
+            if len(obj.get("strengths") or []) != 4 or len(obj.get("weaknesses") or []) != 4:
+                err(f"heroes.json: {hid} strengths/weaknesses 不是 4 条")
+        _r262_names = {
+            "spectre": "幽鬼",
+            "vengeful-spirit": "复仇之魂",
+            "bristleback": "钢背兽",
+            "jakiro": "杰奇洛",
+            "legion-commander": "军团指挥官",
+            "primal-beast": "原始兽",
+            "pudge": "帕吉",
+            "razor": "雷泽",
+            "weaver": "编织者",
+            "wraith-king": "冥魂大帝",
+        }
+        for hid, want in _r262_names.items():
+            obj = _r262_heroes.get(hid) or {}
+            if obj.get("name_zh") != want:
+                err(f"heroes.json: {hid}.name_zh={obj.get('name_zh')!r}，应为「{want}」")
+
+    _r262_base_checks = [
+        ("spectre_spectral_dagger", "cast_point", "0.3", "幽鬼之刃前摇"),
+        ("spectre_spectral_dagger", "cast_range", "1800", "幽鬼之刃施法距离"),
+        ("spectre_spectral_dagger", "dagger_radius", "125", "幽鬼之刃判定半径"),
+        ("spectre_shadow_step", "cast_point", "0.3", "如影随形前摇"),
+        ("spectre_haunt", "cast_point", "0.3", "鬼影重重前摇"),
+        ("vengefulspirit_magic_missile", "cast_point", "0.3", "魔法箭前摇"),
+        ("vengefulspirit_magic_missile", "speed", "1350", "魔法箭弹速"),
+        ("vengefulspirit_wave_of_terror", "cast_point", "0.3", "恐怖波动前摇"),
+        ("vengefulspirit_wave_of_terror", "cast_range", "1400", "恐怖波动施法距离"),
+        ("vengefulspirit_wave_of_terror", "speed", "2000", "恐怖波动波速"),
+        ("vengefulspirit_wave_of_terror", "vision_aoe", "350", "恐怖波动路径视野半径"),
+        ("vengefulspirit_nether_swap", "cast_point", "0.4", "移形换位前摇"),
+        ("bristleback_viscous_nasal_goo", "cast_point", "0.3", "粘稠鼻液前摇"),
+        ("bristleback_viscous_nasal_goo", "cast_range", "650", "粘稠鼻液施法距离"),
+        ("bristleback_viscous_nasal_goo", "goo_duration", "5", "粘稠鼻液持续"),
+        ("bristleback_hairball", "cast_point", "0.1", "毛团前摇"),
+        ("bristleback_hairball", "cast_range", "750", "毛团施法距离"),
+        ("bristleback_quill_spray", "cast_point", "0", "刺针扫射前摇"),
+        ("primal_beast_rock_throw", "cast_point", "0.25", "砸前摇"),
+        ("primal_beast_rock_throw", "cast_range", "1800", "砸施法距离"),
+        ("primal_beast_pulverize", "cast_point", "0.25", "捶前摇"),
+        ("primal_beast_pulverize", "cast_range", "200", "捶施法距离"),
+        ("primal_beast_pulverize", "channel_time", "2.3", "捶引导时长"),
+        ("weaver_time_lapse", "cast_point", "0.3", "时光倒流前摇"),
+        ("skeleton_king_hellfire_blast", "cast_point", "0.35", "冥火爆击前摇"),
+        ("skeleton_king_bone_guard", "cast_point", "0.1", "白骨护卫前摇"),
+    ]
+    for key, field, want, why in _r262_base_checks:
+        entry = ability_base.get("abilities", {}).get(key) if ability_base else None
+        if not entry:
+            err(f"ability_base.json: 缺少第262轮核对条目 {key}")
+            continue
+        got = _field(entry, field)
+        if got != want:
+            err(f"ability_base.json: {key}.{field}={got!r}，{why} 应为 {want}")
+
+    _r262_field_needles = [
+        "spectre_spectral_dagger.cast_point = 0.3",
+        "spectre_spectral_dagger.cast_range = 1800",
+        "spectre_spectral_dagger.attrib.dagger_radius = 125",
+        "spectre_shadow_step.cast_point = 0.3",
+        "spectre_haunt.cast_point = 0.3",
+        "vengefulspirit_magic_missile.cast_point = 0.3",
+        "vengefulspirit_magic_missile.attrib.speed = 1350",
+        "vengefulspirit_wave_of_terror.cast_point = 0.3",
+        "vengefulspirit_wave_of_terror.cast_range = 1400",
+        "vengefulspirit_wave_of_terror.attrib.speed = 2000",
+        "vengefulspirit_wave_of_terror.attrib.vision_aoe = 350",
+        "vengefulspirit_nether_swap.cast_point = 0.4",
+        "bristleback_viscous_nasal_goo.cast_point = 0.3",
+        "bristleback_viscous_nasal_goo.cast_range = 650",
+        "bristleback_viscous_nasal_goo.attrib.goo_duration = 5",
+        "bristleback_hairball.cast_point = 0.1",
+        "bristleback_hairball.cast_range = 750",
+        "bristleback_quill_spray.cast_point = 0",
+        "primal_beast_rock_throw.cast_point = 0.25",
+        "primal_beast_rock_throw.cast_range = 1800",
+        "primal_beast_pulverize.cast_point = 0.25",
+        "primal_beast_pulverize.cast_range = 200",
+        "primal_beast_pulverize.attrib.channel_time = 2.3",
+        "weaver_time_lapse.cast_point = 0.3",
+        "skeleton_king_hellfire_blast.cast_point = 0.35",
+        "skeleton_king_bone_guard.cast_point = 0.1",
+    ]
+    _r262_fields = _r254_ov.get("fields") or []
+    _r262_missing = [s for s in _r262_field_needles if s not in _r262_fields]
+    if _r262_missing:
+        err(f"ability_base.json: patch_overrides 缺少第262轮字段 {_r262_missing}")
 
 
     report = {
