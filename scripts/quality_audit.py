@@ -3841,6 +3841,139 @@ def main():
         if got != want:
             err(f"ability_base.json: {key}.{field}={got!r}，{why}")
 
+    # ---- 第247轮：10 条 57~80 字 hero coach_note 精确回填 ----
+    if heroes:
+        _r247_heroes = {x.get("id"): x for x in heroes.get("heroes", [])}
+        _r247_notes = {
+            'pugna': ['325 移速', '0 甲', '600 射程', '29+4.5', '幽冥爆轰', '95/170/245/320', '0.8 秒后生效', '对建筑 65%', '衰老', '45/50/55/60%', '幽冥守卫', '1400 半径', '生命汲取', '150/250/350', '湮灭专家', '+1.5%'],
+            'faceless-void': ['300 移速', '0 甲', '150 射程', '24+3.3', '时间漫游', '650~800', '回溯最近 2 秒', '时间膨胀', '9/10/11/12', '30~60%', '时间锁定', '12/16/20/24%', '时间结界', '3.75/4.25/4.75 秒', '500 半径'],
+            'doom': ['290 移速', '1 甲', '175 射程', '24+3.6', '吞噬', '35/70/105/140', '+15% 范围/+40% 法强', '焦土', '20/30/40/50', '阎刃', '18/34/50/66', '0.5/1.75/3/4.25%', '末日', '12/14/16 秒', '350 半径', '林肯/莲花'],
+            'venomancer': ['280 移速', '0 甲', '450 射程', '19/25/19', '瘴气', '10/40/70/100', '15 秒', '35~50%', '毒蛇撕咬', '10/20/30/40', '0.5 秒/6 秒', '瘟疫守卫', '50% 毒刺', '恶性瘟疫', '2/3/4%', '700 半径', '魔抗-20%'],
+            'techies': ['310 移速', '2 甲', '600 射程', '19/16/25', '感应地雷', '400/550/700', '1 秒激活', '边缘 50%', '12/16/20%', '粘性炸弹', '95/170/245/320', '活性电击', '60/110/160/210', '缴械 2.25~3 秒', '爆破起飞', '200/300/400/500', '同归于尽', '30% 最大魔法'],
+            'phantom-lancer': ['285 移速', '0 甲', '225 射程', '26+3.2', '灵魂之矛', '100/160/220/280', '神行百变', '900 内', '幻影冲锋', '800 移速', '并列', '6/8/10', '幻象再生的幻象 4 秒', '魔晶可主动隐身 8 秒', '灵幻兵械', '15%'],
+            'anti-mage': ['315 移速', '2 甲', '150 射程', '25+2.8', '法力损毁', '25/30/35/40', '65%', '法术反制', '14/21/28/35%', '法力虚空', '1:1', '神杖闪烁后 5 秒', '20% 最大蓝', '绝人之路', '60% 蓝', '12~24%'],
+            'broodmother': ['285 移速', '-1 甲', '175 射程', '20+3.4', '织网', '1200 半径', '3/5/7/9', '孵化蜘蛛', '220/320/420', '4/5/6', '麻痹之咬', '30/40/50/60%', '极度饥渴', '40/60/80/100%', '蛛纱陷阱', '3 秒缠绕'],
+            'bounty-hunter': ['325 移速', '5 甲', '150 射程', '21+2.6', '暗影步', '20~35 秒', '魔晶可对友军', '投掷飞镖', '100/170/240/310', '1200 内', '忍术', '15/22/29/36', '追踪术', '25 秒', '+6/10/14%', '30/40/50%'],
+            'treant-protector': ['280 移速', '1 甲', '150 射程', '25+3.4', '自然卷握', '35/50/65/80', '藤蔓 175 间隔', '寄生种子', 'CD15~6', '2 次治疗脉冲', '活体护甲', '60/80/100/120', '低于 10 点', '疯狂生长', '3/4/5 秒', '800 半径'],
+        }
+        for hid, needles in _r247_notes.items():
+            obj = _r247_heroes.get(hid)
+            if not obj:
+                err(f"heroes.json: 缺少第247轮核对英雄 {hid}")
+                continue
+            text = (obj.get("coach_note") or "") + " " + " ".join(obj.get("strengths") or []) + " " + " ".join(obj.get("weaknesses") or [])
+            miss = [n for n in needles if n not in text]
+            if miss:
+                err(f"heroes.json: {hid} 缺少第247轮精确口径 {miss}")
+            if len(obj.get("coach_note") or "") < 320:
+                err(f"heroes.json: {hid}.coach_note 仍不足 320 字")
+            if len(obj.get("coach_note") or "") > 450:
+                err(f"heroes.json: {hid}.coach_note 超过 450 字")
+            if len(obj.get("strengths") or []) != 4 or len(obj.get("weaknesses") or []) != 4:
+                err(f"heroes.json: {hid} strengths/weaknesses 不是 4 条")
+        _r247_names = {
+            'pugna': '帕格纳',
+            'faceless-void': '虚空假面',
+            'doom': '末日使者',
+            'venomancer': '剧毒术士',
+            'techies': '工程师',
+            'phantom-lancer': '幻影长矛手',
+            'anti-mage': '敌法师',
+            'broodmother': '育母蜘蛛',
+            'bounty-hunter': '赏金猎人',
+            'treant-protector': '树精卫士',
+        }
+        for hid, want in _r247_names.items():
+            obj = _r247_heroes.get(hid) or {}
+            if obj.get("name_zh") != want:
+                err(f"heroes.json: {hid}.name_zh={obj.get('name_zh')!r}，应为官方「{want}」")
+        _r247_forbidden = {
+            'pugna': ['幽冥爆轰拆塔、衰老让目标虚无并放大魔法'],
+            'faceless-void': ['后期大核+团控，大招时间结界能定住敌方多人'],
+            'doom': ['25 级天赋才封道具'],
+            'venomancer': ['7.42 主伤害/减速不可驱散'],
+            'techies': ['远程爆破、大招远程高爆发'],
+            'phantom-lancer': ['Doppelwalk'],
+            'anti-mage': ['BKB/晕锤是关键装备'],
+            'broodmother': ['织网隐身'],
+            'bounty-hunter': ['投掷手里剑'],
+            'treant-protector': ['不是护甲、不叠加'],
+        }
+        for hid, bads in _r247_forbidden.items():
+            obj = _r247_heroes.get(hid) or {}
+            text = (obj.get("coach_note") or "") + " " + " ".join(obj.get("strengths") or []) + " " + " ".join(obj.get("weaknesses") or [])
+            for bad in bads:
+                if bad in text:
+                    err(f"heroes.json: {hid} 仍含旧/错口径「{bad}」")
+        _r247_tags = {
+            'faceless-void': ('回溯', '闪避'),
+            'doom': ('禁疗', '沉默'),
+            'broodmother': ('穿地形', '隐身'),
+        }
+        for hid, (good, bad) in _r247_tags.items():
+            obj = _r247_heroes.get(hid) or {}
+            tags_now = obj.get("tags") or []
+            if good not in tags_now or bad in tags_now:
+                err(f"heroes.json: {hid}.tags 应为含「{good}」且不含「{bad}」")
+
+    _r247_base_checks = [
+        ('pugna_nether_blast', 'structure_damage_mod', '65%', '幽冥爆轰对建筑伤害'),
+        ('pugna_life_drain', 'tick_rate', '0.25', '生命汲取结算间隔'),
+        ('pugna_life_drain', 'shard_damage_pct_from_ward', '75%', '生命汲取魔晶守卫折射'),
+        ('faceless_void_time_walk', 'speed', '3000', '时间漫游速度'),
+        ('faceless_void_time_walk', 'dodge_chance_pct', '100%', '时间漫游无敌闪避'),
+        ('faceless_void_time_walk', 'radius', '325', '时间漫游神杖落点半径'),
+        ('faceless_void_chronosphere', 'vision_radius', '475', '时间结界视野半径'),
+        ('doom_bringer_devour', 'can_target_ancient', '1', '吞噬魔晶可吞远古'),
+        ('doom_bringer_devour', 'bonus_aoe_pct', '15%', '吞噬魔晶技能范围'),
+        ('doom_bringer_devour', 'bonus_spell_amp_pct', '40%', '吞噬魔晶技能增强'),
+        ('doom_bringer_doom', 'does_break', '1', '末日神杖破坏'),
+        ('doom_bringer_doom', 'scepter_aura_radius', '350', '末日神杖扩散半径'),
+        ('venomancer_venomous_gale', 'tick_interval', '3', '瘴气持续伤害间隔'),
+        ('venomancer_venomous_gale', 'radius', '125', '瘴气弹道半径'),
+        ('venomancer_snakebite', 'damage_interval', '0.5', '毒蛇撕咬持续伤害间隔'),
+        ('venomancer_plague_ward', 'poison_sting_potency', '50%', '瘟疫守卫毒刺效能'),
+        ('venomancer_noxious_plague', 'damage_tick_rate', '0.25', '恶性瘟疫结算间隔'),
+        ('techies_sticky_bomb', 'acceleration', '2000', '粘性炸弹追踪加速度'),
+        ('techies_sticky_bomb', 'max_chase_time', '4', '粘性炸弹最长追踪'),
+        ('techies_land_mines', 'outer_damage', '50%', '感应地雷边缘伤害'),
+        ('techies_land_mines', 'min_distance', '150', '感应地雷全额伤害半径'),
+        ('techies_land_mines', 'placement_radius', '350', '感应地雷布雷间隔'),
+        ('techies_land_mines', 'cast_range_scepter_bonus', '300', '感应地雷神杖施法距离'),
+        ('phantom_lancer_spirit_lance', 'lance_speed', '1000', '灵魂之矛弹速'),
+        ('phantom_lancer_spirit_lance', 'fake_lance_distance', '675', '灵魂之矛幻象模仿距离'),
+        ('phantom_lancer_doppelwalk', 'illusion_2_damage_in_pct', '500%', '神行百变第二幻象承伤'),
+        ('phantom_lancer_phantom_edge', 'bonus_speed', '800', '幻影冲锋移速'),
+        ('phantom_lancer_juxtapose', 'illusion_duration', '7', '并列本体幻象持续'),
+        ('phantom_lancer_juxtapose', 'illusion_from_illusion_duration', '4', '并列再生幻象持续'),
+        ('antimage_mana_break', 'illusion_percentage', '25%', '法力损毁幻象继承'),
+        ('antimage_mana_break', 'empowered_max_burn_pct', '20%', '法力损毁神杖额外燃烧'),
+        ('antimage_mana_break', 'empowered_mana_break_debuff_duration', '6', '法力损毁神杖锁蓝持续'),
+        ('broodmother_spin_web', 'radius', '1200', '织网半径'),
+        ('broodmother_spawn_spiderlings', 'slow_duration', '4', '孵化蜘蛛减速持续'),
+        ('broodmother_spawn_spiderlings', 'projectile_speed', '1200', '孵化蜘蛛弹速'),
+        ('bounty_hunter_shuriken_toss', 'bounce_aoe', '1200', '投掷飞镖弹射范围'),
+        ('bounty_hunter_shuriken_toss', 'scepter_cooldown', '6', '投掷飞镖神杖冷却'),
+        ('bounty_hunter_shuriken_toss', 'passthrough_width', '175', '投掷飞镖穿透宽度'),
+        ('bounty_hunter_wind_walk', 'ally_fade_time', '0.5', '暗影步魔晶友军渐隐'),
+        ('bounty_hunter_track', 'bonus_gold_radius', '1200', '追踪术赏金半径'),
+        ('bounty_hunter_track', 'gold_steal', ['30%', '40%', '50%'], '追踪术偷钱比例'),
+        ('treant_leech_seed', 'flat_heal', ['15', '25', '35', '45'], '寄生种子固定治疗'),
+        ('treant_leech_seed', 'max_heal_units', '5', '寄生种子治疗单位上限'),
+        ('treant_leech_seed', 'healing_pulse_count', '2', '寄生种子治疗脉冲'),
+        ('treant_living_armor', 'damage_block_threshold', '10', '活体护甲无视伤害阈值'),
+        ('treant_natures_grasp', 'latch_range', '135', '自然卷握缠绕判定'),
+        ('treant_natures_grasp', 'vine_spawn_interval', '175', '自然卷握藤蔓间隔'),
+    ]
+    for key, field, want, why in _r247_base_checks:
+        entry = ability_base.get("abilities", {}).get(key) if ability_base else None
+        if not entry:
+            err(f"ability_base.json: 缺少第247轮核对条目 {key}")
+            continue
+        got = _field(entry, field)
+        if got != want:
+            err(f"ability_base.json: {key}.{field}={got!r}，{why}")
+
     _stale_pairs = [
         ("石化凝视", "5/5.5/6", "石化凝视 7.42a 已改为 4.5/5/5.5 秒，旧 5/5.5/6 残留"),
         ("石化凝视", "5~6 秒", "石化凝视 7.42a 已改为 4.5~5.5 秒，旧 5~6 秒残留"),

@@ -136,9 +136,56 @@
         "medusa_split_shot.attrib.damage_modifier=-50/-40/-30/-20",
         "medusa_gorgon_grasp.attrib.volley_count=3, damage_interval=0.2",
         "medusa_mana_shield.attrib.absorption_pct=98%",
-        "medusa_stone_gaze.attrib.face_duration=2"
+        "medusa_stone_gaze.attrib.face_duration=2",
+        "pugna_nether_blast.attrib.structure_damage_mod=65%",
+        "pugna_life_drain.attrib.tick_rate=0.25",
+        "pugna_life_drain.attrib.shard_damage_pct_from_ward=75%",
+        "faceless_void_time_walk.attrib.speed=3000",
+        "faceless_void_time_walk.attrib.dodge_chance_pct=100%",
+        "faceless_void_time_walk.attrib.radius=325",
+        "faceless_void_chronosphere.attrib.vision_radius=475",
+        "doom_bringer_devour.attrib.can_target_ancient=1",
+        "doom_bringer_devour.attrib.bonus_aoe_pct=15%",
+        "doom_bringer_devour.attrib.bonus_spell_amp_pct=40%",
+        "doom_bringer_doom.attrib.does_break=1",
+        "doom_bringer_doom.attrib.scepter_aura_radius=350",
+        "venomancer_venomous_gale.attrib.tick_interval=3",
+        "venomancer_venomous_gale.attrib.radius=125",
+        "venomancer_snakebite.attrib.damage_interval=0.5",
+        "venomancer_plague_ward.attrib.poison_sting_potency=50%",
+        "venomancer_noxious_plague.attrib.damage_tick_rate=0.25",
+        "techies_sticky_bomb.attrib.acceleration=2000",
+        "techies_sticky_bomb.attrib.max_chase_time=4",
+        "techies_land_mines.attrib.outer_damage=50%",
+        "techies_land_mines.attrib.min_distance=150",
+        "techies_land_mines.attrib.placement_radius=350",
+        "techies_land_mines.attrib.cast_range_scepter_bonus=300",
+        "phantom_lancer_spirit_lance.attrib.lance_speed=1000",
+        "phantom_lancer_spirit_lance.attrib.fake_lance_distance=675",
+        "phantom_lancer_doppelwalk.attrib.illusion_2_damage_in_pct=500%",
+        "phantom_lancer_phantom_edge.attrib.bonus_speed=800",
+        "phantom_lancer_juxtapose.attrib.illusion_duration=7",
+        "phantom_lancer_juxtapose.attrib.illusion_from_illusion_duration=4",
+        "antimage_mana_break.attrib.illusion_percentage=25%",
+        "antimage_mana_break.attrib.empowered_max_burn_pct=20%",
+        "antimage_mana_break.attrib.empowered_mana_break_debuff_duration=6",
+        "broodmother_spin_web.attrib.radius=1200",
+        "broodmother_spawn_spiderlings.attrib.slow_duration=4",
+        "broodmother_spawn_spiderlings.attrib.projectile_speed=1200",
+        "bounty_hunter_shuriken_toss.attrib.bounce_aoe=1200",
+        "bounty_hunter_shuriken_toss.attrib.scepter_cooldown=6",
+        "bounty_hunter_shuriken_toss.attrib.passthrough_width=175",
+        "bounty_hunter_wind_walk.attrib.ally_fade_time=0.5",
+        "bounty_hunter_track.attrib.bonus_gold_radius=1200",
+        "bounty_hunter_track.attrib.gold_steal=30%/40%/50%",
+        "treant_leech_seed.attrib.flat_heal=15/25/35/45",
+        "treant_leech_seed.attrib.max_heal_units=5",
+        "treant_leech_seed.attrib.healing_pulse_count=2",
+        "treant_living_armor.attrib.damage_block_threshold=10",
+        "treant_natures_grasp.attrib.latch_range=135",
+        "treant_natures_grasp.attrib.vine_spawn_interval=175"
       ],
-      "note": "第202轮回填号角/石化/无光盾/神之力量；第203轮回填兽王雷兽、哈斯卡、育母、虚空、PA、力丸、巨魔、主宰、狼人、莉娜；第204轮继续回填酒仙、暗影恶魔、暗影萨满、朗戈、直升机、瘟疫法师、力丸经验、凯、幻影长矛手、电炎绝手；第205轮回填冥魂大帝白骨护卫蓝耗、天涯墨客绝笔伤害/暗绘移速、电炎绝手霹雳铁手蓝耗、亚巴顿凋零迷雾公式，并修正米波分则能成经验惩罚描述（5s→10s），其余技能仍为 dotaconstants/7.42 基线。第206轮继续回填原始兽「庞」减速抗性（0.75%/100 生命）、伐木机活性护甲未命中叠层、娜迦海妖鳗鱼皮范围 1200 与闪避公式、天涯墨客缚魂施法距离 800、斯温神之愤怒力量系数公式、维萨吉静如古墓冷却公式、混沌骑士天劫前进刷新规则、独行德鲁伊神杖转移 6 秒冷却、戴泽虚无投影魔晶距离，并同步戴泽 10 级天赋 +100。 第207轮补沙王掘地穿刺神杖（975~1200、尖刺延迟0.8秒、尾螫70%）、尾螫内圈120/140/160/180、变体精灵神杖回声2段/0.2秒/50%与25%/450范围及7.42a排除清单，并同步安全泡泡幻象护盾口径。 第208轮按 7.42/7.42a 官方 datafeed 补齐 Muerta 6 条技能（弹无虚发/唤魂/神枪在手/幽魂子弹/越界/超自然）的描述与关键数值，并补 Magnus 两极反转描述；技能数仍 790。 第209轮按官方 7.42/7.42a datafeed 补齐 10 条核心/先天技能空描述（修补匠部署炮塔、剃刀不稳定电流、破晓熠熠生辉、食人魔傻福、陈狂热者、寒冬飞龙古龙诗集、不朽尸王挽歌犹唱、死亡先知巫术精研、昆卡统帅朗姆酒、潮汐利维坦的渔获），并回填可核对字段；技能数仍 790。 第210轮按官方 7.42/7.42a datafeed 回填 9 条技能空描述（拉席克大肆污染、暗夜魔王午夜盛宴、神谕者预言、天涯墨客暗绘、直升机侧翼机枪、米波摔扔、冥界亚龙掠食、育母蜘蛛蛛纱陷阱、森海飞霞林渊旅人），并补免疫/充能/半径/吸血等可核对字段；技能数仍 790，空描述 16→7。 第211轮补齐剃刀不稳定电流 1%+1%/级（1级1%、30级30%）、死亡先知巫术精研 0.5%/级（30级15%）与冥界亚龙掠食 0.24%+0.06%/级（1级0.30%、30级2.04%）的精确公式；并将剩余 7 条空描述逐项判定为 Hidden 子技能/旧版遗留/Tooltip 占位，写入 meta.non_player_facing，不补写猜测文本。 第243轮按官方 7.42a datafeed 修正干扰者风雷之击减速/攻速 1.75→0.3 秒（每跳），并补孽主恶魔之扉引导 3.5/3.25/3 秒；同步 10 位最短英雄 coach_note。 第244轮按官方 7.42a datafeed 移除暗夜魔王伤残恐惧误导性的 mana_pct_cost 0%（顶层蓝耗 50 正确），补帕克梦境缠绕 375 半径、风暴之灵球状闪电启动 25+7.5%/每100 距离 10+0.65% 基础项、潮汐猎人毁灭 275/365/455 伤害、圣堂刺客灵能陷阱 400 半径/3.5 秒蓄力/400 额外伤害；技能数仍 790。 第245轮按官方 7.42a datafeed 补羁绊牵引 700/减速 0.2、撕裂大地 115/170/225/280、风暴之拳 80/160/240/320、真空吸附 0.3~0.6、奔腾 +550、复制之墙 CD 80、活性护甲英雄攻击 4 层、未精通火焰爆轰 150+1.5 倍力量/35% 当前魔法、查克拉自身 +30%、锯齿飞轮断链 2000/每 5% 失血减速/0.5 秒残留；技能数仍 790。 第246轮按官方 7.42a datafeed 补齐莱恩裂地尖刺宽 140/长度缓冲 275/速度 2800、妖术减速 120；瘟疫法师死亡搜寻 175/2.5 秒/25% 魔抗；帕吉肉钩 1600 速度/100 宽/500 视野 4 秒、肢解 6 跳/75 牵引/125 上限/魔晶 300、腐肉堆积 2 力量/450；巨牙海民寒冰碎片 7 片/1200 速度、雪球 200 半径、海象飞踢 250 搜索、酒友 250~1300；巫医麻痹药剂 575 弹射/1200 速度、死亡守卫 50% 额外命中；主宰剑刃风暴 80% 魔抗、剑心犹在 2 秒叠层；马格纳斯震荡波 200 宽/2 秒减速、巨角冲撞 145 半径；天怒法师奥法鹰隼 500 速度/3.34 秒视野、震荡光弹 800 速度/神杖 500、上古封印/神秘之耀神杖 500、天裔之盾 25 秒/13.5 护盾；兽王野性之斧 175/450、战鹰 2 只、雷肤兽 90/2 秒践踏；美杜莎分裂箭 -50/-40/-30/-20、罗网箭阵 3 组/0.2 秒、魔法盾 98%、石化凝视面向 2 秒；技能数仍 790，字段 97→125。"
+      "note": "第202轮回填号角/石化/无光盾/神之力量；第203轮回填兽王雷兽、哈斯卡、育母、虚空、PA、力丸、巨魔、主宰、狼人、莉娜；第204轮继续回填酒仙、暗影恶魔、暗影萨满、朗戈、直升机、瘟疫法师、力丸经验、凯、幻影长矛手、电炎绝手；第205轮回填冥魂大帝白骨护卫蓝耗、天涯墨客绝笔伤害/暗绘移速、电炎绝手霹雳铁手蓝耗、亚巴顿凋零迷雾公式，并修正米波分则能成经验惩罚描述（5s→10s），其余技能仍为 dotaconstants/7.42 基线。第206轮继续回填原始兽「庞」减速抗性（0.75%/100 生命）、伐木机活性护甲未命中叠层、娜迦海妖鳗鱼皮范围 1200 与闪避公式、天涯墨客缚魂施法距离 800、斯温神之愤怒力量系数公式、维萨吉静如古墓冷却公式、混沌骑士天劫前进刷新规则、独行德鲁伊神杖转移 6 秒冷却、戴泽虚无投影魔晶距离，并同步戴泽 10 级天赋 +100。 第207轮补沙王掘地穿刺神杖（975~1200、尖刺延迟0.8秒、尾螫70%）、尾螫内圈120/140/160/180、变体精灵神杖回声2段/0.2秒/50%与25%/450范围及7.42a排除清单，并同步安全泡泡幻象护盾口径。 第208轮按 7.42/7.42a 官方 datafeed 补齐 Muerta 6 条技能（弹无虚发/唤魂/神枪在手/幽魂子弹/越界/超自然）的描述与关键数值，并补 Magnus 两极反转描述；技能数仍 790。 第209轮按官方 7.42/7.42a datafeed 补齐 10 条核心/先天技能空描述（修补匠部署炮塔、剃刀不稳定电流、破晓熠熠生辉、食人魔傻福、陈狂热者、寒冬飞龙古龙诗集、不朽尸王挽歌犹唱、死亡先知巫术精研、昆卡统帅朗姆酒、潮汐利维坦的渔获），并回填可核对字段；技能数仍 790。 第210轮按官方 7.42/7.42a datafeed 回填 9 条技能空描述（拉席克大肆污染、暗夜魔王午夜盛宴、神谕者预言、天涯墨客暗绘、直升机侧翼机枪、米波摔扔、冥界亚龙掠食、育母蜘蛛蛛纱陷阱、森海飞霞林渊旅人），并补免疫/充能/半径/吸血等可核对字段；技能数仍 790，空描述 16→7。 第211轮补齐剃刀不稳定电流 1%+1%/级（1级1%、30级30%）、死亡先知巫术精研 0.5%/级（30级15%）与冥界亚龙掠食 0.24%+0.06%/级（1级0.30%、30级2.04%）的精确公式；并将剩余 7 条空描述逐项判定为 Hidden 子技能/旧版遗留/Tooltip 占位，写入 meta.non_player_facing，不补写猜测文本。 第243轮按官方 7.42a datafeed 修正干扰者风雷之击减速/攻速 1.75→0.3 秒（每跳），并补孽主恶魔之扉引导 3.5/3.25/3 秒；同步 10 位最短英雄 coach_note。 第244轮按官方 7.42a datafeed 移除暗夜魔王伤残恐惧误导性的 mana_pct_cost 0%（顶层蓝耗 50 正确），补帕克梦境缠绕 375 半径、风暴之灵球状闪电启动 25+7.5%/每100 距离 10+0.65% 基础项、潮汐猎人毁灭 275/365/455 伤害、圣堂刺客灵能陷阱 400 半径/3.5 秒蓄力/400 额外伤害；技能数仍 790。 第245轮按官方 7.42a datafeed 补羁绊牵引 700/减速 0.2、撕裂大地 115/170/225/280、风暴之拳 80/160/240/320、真空吸附 0.3~0.6、奔腾 +550、复制之墙 CD 80、活性护甲英雄攻击 4 层、未精通火焰爆轰 150+1.5 倍力量/35% 当前魔法、查克拉自身 +30%、锯齿飞轮断链 2000/每 5% 失血减速/0.5 秒残留；技能数仍 790。 第246轮按官方 7.42a datafeed 补齐莱恩裂地尖刺宽 140/长度缓冲 275/速度 2800、妖术减速 120；瘟疫法师死亡搜寻 175/2.5 秒/25% 魔抗；帕吉肉钩 1600 速度/100 宽/500 视野 4 秒、肢解 6 跳/75 牵引/125 上限/魔晶 300、腐肉堆积 2 力量/450；巨牙海民寒冰碎片 7 片/1200 速度、雪球 200 半径、海象飞踢 250 搜索、酒友 250~1300；巫医麻痹药剂 575 弹射/1200 速度、死亡守卫 50% 额外命中；主宰剑刃风暴 80% 魔抗、剑心犹在 2 秒叠层；马格纳斯震荡波 200 宽/2 秒减速、巨角冲撞 145 半径；天怒法师奥法鹰隼 500 速度/3.34 秒视野、震荡光弹 800 速度/神杖 500、上古封印/神秘之耀神杖 500、天裔之盾 25 秒/13.5 护盾；兽王野性之斧 175/450、战鹰 2 只、雷肤兽 90/2 秒践踏；美杜莎分裂箭 -50/-40/-30/-20、罗网箭阵 3 组/0.2 秒、魔法盾 98%、石化凝视面向 2 秒；技能数仍 790，字段 97→125。 第247轮按官方 7.42a datafeed 补齐帕格纳幽冥爆轰建筑伤害/生命汲取结算与魔晶折射、虚空时间漫游速度/无敌闪避/神杖半径与时间结界视野、末日吞噬魔晶远古/范围/法强与神杖破坏/扩散、剧毒瘴气间隔/半径、毒蛇撕咬间隔、瘟疫守卫毒刺、恶性瘟疫结算间隔、工程师粘性炸弹追踪、感应地雷边缘/全额半径/布雷间隔/神杖施法、幻影长矛手灵魂之矛弹速/模仿距离、神行百变第二幻象承伤、幻影冲锋移速、并列幻影持续时间、敌法师幻象损毁/神杖额外燃烧/锁蓝、育母织网半径/孵化减速/弹速、赏金飞镖弹射/神杖冷却/穿透、暗影步友军渐隐、追踪赏金半径/偷钱、树精寄生种子治疗/单位上限/脉冲、活体护甲阈值、自然卷握缠绕/藤蔓间隔；技能数仍 790。"
     },
     "non_player_facing": {
       "checked_at": "2026-12-06",
@@ -220,6 +267,21 @@
             "3.6",
             "4.5"
           ]
+        },
+        {
+          "key": "illusion_percentage",
+          "header": "ILLUSION MANA BURN:",
+          "value": "25%"
+        },
+        {
+          "key": "empowered_max_burn_pct",
+          "header": "SCEPTER MAX MANA BURN:",
+          "value": "20%"
+        },
+        {
+          "key": "empowered_mana_break_debuff_duration",
+          "header": "SCEPTER MANA LOCK DURATION:",
+          "value": "6"
         }
       ]
     },
@@ -829,6 +891,21 @@
           "key": "backtrack_duration",
           "header": "BACKTRACK DURATION:",
           "value": "2"
+        },
+        {
+          "key": "speed",
+          "header": "SPEED:",
+          "value": "3000"
+        },
+        {
+          "key": "dodge_chance_pct",
+          "header": "DODGE CHANCE:",
+          "value": "100%"
+        },
+        {
+          "key": "radius",
+          "header": "SCEPTER RADIUS:",
+          "value": "325"
         }
       ]
     },
@@ -1010,6 +1087,11 @@
             "4.25",
             "4.75"
           ]
+        },
+        {
+          "key": "vision_radius",
+          "header": "VISION RADIUS:",
+          "value": "475"
         }
       ]
     },
@@ -7855,6 +7937,11 @@
             "245",
             "320"
           ]
+        },
+        {
+          "key": "structure_damage_mod",
+          "header": "STRUCTURE DAMAGE:",
+          "value": "65%"
         }
       ]
     },
@@ -8031,6 +8118,16 @@
           "key": "abilityduration",
           "header": "MAX DURATION:",
           "value": "10"
+        },
+        {
+          "key": "tick_rate",
+          "header": "TICK RATE:",
+          "value": "0.25"
+        },
+        {
+          "key": "shard_damage_pct_from_ward",
+          "header": "SHARD DAMAGE FROM WARD:",
+          "value": "75%"
         }
       ]
     },
@@ -10216,6 +10313,21 @@
             "6",
             "6"
           ]
+        },
+        {
+          "key": "can_target_ancient",
+          "header": "SCEPTER TARGETS ANCIENTS:",
+          "value": "1"
+        },
+        {
+          "key": "bonus_aoe_pct",
+          "header": "SCEPTER BONUS AOE:",
+          "value": "15%"
+        },
+        {
+          "key": "bonus_spell_amp_pct",
+          "header": "SCEPTER SPELL AMP:",
+          "value": "40%"
         }
       ]
     },
@@ -10389,6 +10501,16 @@
             "44",
             "66"
           ]
+        },
+        {
+          "key": "does_break",
+          "header": "SCEPTER APPLIES BREAK:",
+          "value": "1"
+        },
+        {
+          "key": "scepter_aura_radius",
+          "header": "SCEPTER AURA RADIUS:",
+          "value": "350"
         }
       ]
     },
@@ -13303,6 +13425,21 @@
           "key": "slow",
           "header": "SLOW:",
           "value": "100%"
+        },
+        {
+          "key": "bounce_aoe",
+          "header": "BOUNCE AOE:",
+          "value": "1200"
+        },
+        {
+          "key": "scepter_cooldown",
+          "header": "SCEPTER COOLDOWN:",
+          "value": "6"
+        },
+        {
+          "key": "passthrough_width",
+          "header": "PASSTHROUGH WIDTH:",
+          "value": "175"
         }
       ]
     },
@@ -13404,6 +13541,11 @@
             "15%",
             "18%"
           ]
+        },
+        {
+          "key": "ally_fade_time",
+          "header": "ALLY FADE TIME:",
+          "value": "0.5"
         }
       ]
     },
@@ -13477,6 +13619,20 @@
           "key": "duration",
           "header": "DURATION:",
           "value": "25"
+        },
+        {
+          "key": "bonus_gold_radius",
+          "header": "BONUS GOLD RADIUS:",
+          "value": "1200"
+        },
+        {
+          "key": "gold_steal",
+          "header": "GOLD STEAL:",
+          "value": [
+            "30%",
+            "40%",
+            "50%"
+          ]
         }
       ]
     },
@@ -15884,6 +16040,16 @@
             "11",
             "12"
           ]
+        },
+        {
+          "key": "latch_range",
+          "header": "LATCH RANGE:",
+          "value": "135"
+        },
+        {
+          "key": "vine_spawn_interval",
+          "header": "VINE SPAWN INTERVAL:",
+          "value": "175"
         }
       ]
     },
@@ -15945,6 +16111,26 @@
           "key": "radius",
           "header": "HEAL RADIUS:",
           "value": "650"
+        },
+        {
+          "key": "flat_heal",
+          "header": "FLAT HEAL:",
+          "value": [
+            "15",
+            "25",
+            "35",
+            "45"
+          ]
+        },
+        {
+          "key": "max_heal_units",
+          "header": "MAX HEAL UNITS:",
+          "value": "5"
+        },
+        {
+          "key": "healing_pulse_count",
+          "header": "HEALING PULSES:",
+          "value": "2"
         }
       ]
     },
@@ -15995,6 +16181,11 @@
           "key": "damage_block_loss",
           "header": "DAMAGE BLOCK DECREASE:",
           "value": "20"
+        },
+        {
+          "key": "damage_block_threshold",
+          "header": "DAMAGE BLOCK THRESHOLD:",
+          "value": "10"
         }
       ]
     },
@@ -17404,6 +17595,16 @@
           "key": "tooltip_illusion_total_damage_in_pct",
           "header": "ILLUSION DAMAGE TAKEN:",
           "value": "400%"
+        },
+        {
+          "key": "lance_speed",
+          "header": "LANCE SPEED:",
+          "value": "1000"
+        },
+        {
+          "key": "fake_lance_distance",
+          "header": "FAKE LANCE DISTANCE:",
+          "value": "675"
         }
       ]
     },
@@ -17449,6 +17650,11 @@
           "key": "illusion_extended_duration",
           "header": "ILLUSION DURATION EXTENSION:",
           "value": "2"
+        },
+        {
+          "key": "illusion_2_damage_in_pct",
+          "header": "SECOND ILLUSION DAMAGE TAKEN:",
+          "value": "500%"
         }
       ]
     },
@@ -17504,6 +17710,11 @@
             "40%",
             "50%"
           ]
+        },
+        {
+          "key": "bonus_speed",
+          "header": "BONUS SPEED:",
+          "value": "800"
         }
       ]
     },
@@ -17569,6 +17780,16 @@
           "key": "tooltip_total_illusion_damage_in_pct",
           "header": "ILLUSION DAMAGE TAKEN:",
           "value": "600%"
+        },
+        {
+          "key": "illusion_duration",
+          "header": "ILLUSION DURATION:",
+          "value": "7"
+        },
+        {
+          "key": "illusion_from_illusion_duration",
+          "header": "ILLUSION-FROM-ILLUSION DURATION:",
+          "value": "4"
         }
       ]
     },
@@ -22397,6 +22618,11 @@
           "key": "degen",
           "header": "ENEMY RESTORATION REDUCTION:",
           "value": "0%"
+        },
+        {
+          "key": "radius",
+          "header": "RADIUS:",
+          "value": "1200"
         }
       ]
     },
@@ -22591,6 +22817,16 @@
             "35%",
             "45%"
           ]
+        },
+        {
+          "key": "slow_duration",
+          "header": "SLOW DURATION:",
+          "value": "4"
+        },
+        {
+          "key": "projectile_speed",
+          "header": "PROJECTILE SPEED:",
+          "value": "1200"
         }
       ]
     },
@@ -24540,6 +24776,16 @@
           "key": "speed",
           "header": "PROJECTILE SPEED:",
           "value": "1200"
+        },
+        {
+          "key": "tick_interval",
+          "header": "TICK INTERVAL:",
+          "value": "3"
+        },
+        {
+          "key": "radius",
+          "header": "RADIUS:",
+          "value": "125"
         }
       ]
     },
@@ -24587,6 +24833,11 @@
           "key": "duration",
           "header": "DURATION:",
           "value": "6"
+        },
+        {
+          "key": "damage_interval",
+          "header": "DAMAGE INTERVAL:",
+          "value": "0.5"
         }
       ]
     },
@@ -24629,6 +24880,11 @@
             "350",
             "450"
           ]
+        },
+        {
+          "key": "poison_sting_potency",
+          "header": "POISON STING POTENCY:",
+          "value": "50%"
         }
       ]
     },
@@ -24722,6 +24978,11 @@
           "key": "projectile_speed",
           "header": "PROJECTILE SPEED:",
           "value": "1200"
+        },
+        {
+          "key": "damage_tick_rate",
+          "header": "DAMAGE TICK RATE:",
+          "value": "0.25"
         }
       ]
     },
@@ -31317,6 +31578,16 @@
           "key": "explosion_radius",
           "header": "EXPLOSION RADIUS:",
           "value": "350"
+        },
+        {
+          "key": "acceleration",
+          "header": "ACCELERATION:",
+          "value": "2000"
+        },
+        {
+          "key": "max_chase_time",
+          "header": "MAX CHASE TIME:",
+          "value": "4"
         }
       ]
     },
@@ -31562,6 +31833,26 @@
           "key": "burn_duration",
           "header": "DEBUFF DURATION:",
           "value": "4"
+        },
+        {
+          "key": "outer_damage",
+          "header": "OUTER DAMAGE:",
+          "value": "50%"
+        },
+        {
+          "key": "min_distance",
+          "header": "FULL DAMAGE RADIUS:",
+          "value": "150"
+        },
+        {
+          "key": "placement_radius",
+          "header": "PLACEMENT RADIUS:",
+          "value": "350"
+        },
+        {
+          "key": "cast_range_scepter_bonus",
+          "header": "SCEPTER CAST RANGE BONUS:",
+          "value": "300"
         }
       ]
     },
