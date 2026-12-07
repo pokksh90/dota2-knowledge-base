@@ -3160,7 +3160,7 @@ def main():
             "earthshaker": ["150 近战", "315 移速", "6.5~8 秒", "1~1.6 秒", "100~280", "+100~400%", "65~140", "125/115/105", "真英雄两次", "均不穿减益免疫"],
             "natures-prophet": ["600 射程", "295 移速", "2.5~4 秒", "2~5 个", "425~500", "+5~20", "100/140/180", "最多 16 次", "不穿减益免疫"],
             "silencer": ["600 射程", "300 移速", "0 甲", "-16~-25%", "2~5 智力", "3~6 秒", "4.5/5.25/6", "穿减益免疫", "小技能不穿减益免疫"],
-            "tiny": ["150 近战", "275 移速", "0 甲", "90~360", "5~8 次", "+30~60%", "-35%", "+10/20/30", "Avalanche/Toss 不穿减益免疫"],
+            "tiny": ["150 近战", "275 移速", "0 甲", "90~360", "5~8 次", "+30~60%", "-35%", "+10/20/30", "投掷对减益免疫仅可施放"],
             "weaver": ["425 射程", "275 移速", "12 只", "-1 甲", "550 移速", "+20~65", "70/55/40", "强驱散", "The Swarm/Shukuchi 不穿减益免疫"],
             "bloodseeker": ["150 近战", "290 移速", "+55~130", "1.2%", "100~265", "3~6 秒", "12~36%", "45/50/55%", "穿减益免疫", "Blood Rite 不穿减益免疫"],
         }
@@ -3507,7 +3507,7 @@ def main():
         _r243_notes = {
             "bane": ["305 移速", "0 甲", "425 射程", "23+2.5", "100~130 蓝", "CD 22/17/12/7", "-55/60/65/70% 攻击力", "-30% 施法距离", "12/18/24/30 纯粹伤害", "蚀脑", "90/160/230/300 纯粹治疗/伤害", "噩梦", "魔爪", "4.75/5.25/5.75 秒", "70/110/150 纯粹伤害", "5% 最大魔法", "妮塔莎脓血", "最多 6 层", "状态抗性 -4%"],
             "kunkka": ["315 移速", "2 甲", "150 射程", "24+3.6", "洪流", "1.6 秒延迟", "1.4 秒眩晕", "110/180/250/320", "-40% 移速", "潮汐使者", "650/775/900/1025", "150% 溅射", "X标记", "幽灵船", "2000 距离", "3.1 秒延迟", "1.2 秒眩晕", "350/450/550 伤害", "统帅朗姆酒", "65%", "7.75% 移速", "18% 伤害延迟", "50.5 秒", "潮汐波", "1800 距离", "750 半径", "180 伤害"],
-            "queen-of-pain": ["290 移速", "0 甲", "550 射程", "25+3.7", "暗影突袭", "初始 50/80/110/140", "每 3 秒 25/50/75/100", "-25/35/45/55% 移速", "13 秒", "闪烁", "CD 12/10/8/6", "痛苦尖叫", "600 半径 90/175/260/345", "25% 会反噬自身", "魅魔", "纯粹伤害", "3%~17%", "超声冲击波", "325/455/585 纯粹伤害", "350 击退", "最大半径 450"],
+            "queen-of-pain": ["290 移速", "0 甲", "550 射程", "25+3.7", "暗影突袭", "初始 50/80/110/140", "每 3 秒 25/50/75/100", "-25/35/45/55% 移速", "13 秒", "闪烁", "CD 12/10/8/6", "痛苦尖叫", "600 半径 90/175/260/345", "25% 会反噬自身", "魅魔", "纯粹伤害", "150 内最高 17%", "超声冲击波", "325/455/585 纯粹伤害", "350 击退", "最大半径 450"],
             "shadow-demon": ["290 移速", "0 甲", "500 射程", "22+3.6", "崩裂禁锢", "2.75 秒", "8/10/12/14 秒幻象", "20/30/40/50% 攻击", "+15/30/45/60 基础攻击", "承伤 300%", "散播", "16/24/32/40% 分摊", "675 半径", "暗影剧毒", "24/36/48/60", "最多 5 层", "1/2/4/8/16 倍", "邪恶净愈", "治疗 425", "邪恶净化", "300/425/550 伤害", "威胁", "1.9% 受伤加成"],
             "underlord": ["290 移速", "3 甲", "200 射程", "25+3.2", "火焰风暴", "425 半径 6 波", "30/55/80/105", "1.5/2/2.5/3% 最大生命灼烧", "怨念深渊", "400 半径持续 12 秒", "每 3.6 秒", "20/30/40/50", "1.5/1.6/1.7/1.8 秒缠绕", "衰退光环", "900 半径", "-8/16/24/32% 基础攻击", "30/35/40/45", "恶魔之扉", "两门至少 1500 距离", "引导 3.5/3.25/3 秒", "侵略大军", "8.5% 最大生命护盾", "9.5% 移速"],
             "warlock": ["300 移速", "1 甲", "600 射程", "25+3.1", "致命连接", "700 半径绑定最多 6 个敌人", "18 秒", "15/18/21/24% 伤害", "暗言术", "每秒 15/25/35/45 治疗/伤害", "250 半径", "剧变", "575~650 半径", "每秒 -11/14/17/20% 移速", "最大 -55/70/85/100%", "35/60/85/110", "混乱之祭", "CD 165", "600 半径 0.8 秒眩晕", "60 秒地狱火", "1500/2250/3000 生命", "100/150/200 攻击", "8/12/14 护甲", "60% 减速抗性", "邪术召唤", "15 秒小鬼", "爆炸 20"],
@@ -4085,7 +4085,7 @@ def main():
             'bristleback': ['粘稠鼻液', '基础减速 12%', '3~12%', 'A 杖主动转身', '毛团', '1200 弹速'],
             'alchemist': ['0.25~3.2 秒', '250 半径', '0.35 变身', '+30 移速', 'A杖熔铸给队友', '+20 攻击'],
             'terrorblade': ['倒影 CD 23~14 秒', '攻速 15~30', '狂魔', '怵潮', '1600 半径', '延长变身 15 秒'],
-            'queen-of-pain': ['施法 450~600', '距离 1075~1300', '1.4 秒', '长度 900'],
+            'queen-of-pain': ['施法距离 450~600', '距离 1075~1300', '1.4 秒', '长度 900'],
         }
         for hid, needles in _r249_notes.items():
             obj = _r249_heroes.get(hid)
@@ -4538,7 +4538,7 @@ def main():
     if heroes:
         _r253_heroes = {x.get("id"): x for x in heroes.get("heroes", [])}
         _r253_notes = {
-            "queen-of-pain": ["3%~17%", "施法 700", "0.45 秒前摇", "可穿减益免疫", "施法 450~600", "长度 900"],
+            "queen-of-pain": ["150 内最高 17%", "施法距离 700", "0.45 秒前摇", "可穿减益免疫", "施法距离 450~600", "长度 900"],
             "storm-spirit": ["拴链 1200", "100 视野", "球状闪电 400 视野", "自身减速 50%/3 秒"],
             "slark": ["半径 325", "拴链 400", "神杖 +2 充能/900 距离", "4~4.5 秒"],
             "anti-mage": ["最小 200", "0.4 前摇", "可波及周围", "CD15/11/7/3"],
@@ -5107,6 +5107,112 @@ def main():
         if got != want:
             err(f"ability_base.json: {key}.{field}={got!r}，{why} 应为 {want}")
 
+    # ---- 第260轮：继续补最短 hero coach_note + 基础层 ----
+    if heroes:
+        _r260_heroes = {x.get("id"): x for x in heroes.get("heroes", [])}
+        _r260_notes = {
+            "queen-of-pain": ["0.3 秒前摇/900 弹速", "施法距离 700"],
+            "tiny": ["投掷对减益免疫仅可施放", "投掷对建筑 33% 伤害"],
+            "tusk": ["海象神拳带克敌机先"],
+            "chaos-knight": ["混沌之军施放 0.5 秒无敌"],
+            "doom": ["可打断持续施法"],
+            "ember-spirit": ["期间可施法/用物品"],
+            "sand-king": ["离开 0.7 秒后显形"],
+            "void-spirit": ["延迟引爆并穿减益免疫"],
+            "clockwerk": ["靠近齿轮 +25% 护甲", "2 次攻击可摧毁"],
+            "jakiro": ["冰封路径 1100 施法", "0.65 秒前摇", "均不穿减益免疫"],
+        }
+        for hid, needles in _r260_notes.items():
+            obj = _r260_heroes.get(hid)
+            if not obj:
+                err(f"heroes.json: 缺少第260轮核对英雄 {hid}")
+                continue
+            text = (obj.get("coach_note") or "") + " " + " ".join(obj.get("strengths") or []) + " " + " ".join(obj.get("weaknesses") or [])
+            miss = [n for n in needles if n not in text]
+            if miss:
+                err(f"heroes.json: {hid} 缺少第260轮精确口径 {miss}")
+            length = len(obj.get("coach_note") or "")
+            if length < 393 or length > 400:
+                err(f"heroes.json: {hid}.coach_note 长度 {length}，应在 393~400")
+            if len(obj.get("strengths") or []) != 4 or len(obj.get("weaknesses") or []) != 4:
+                err(f"heroes.json: {hid} strengths/weaknesses 不是 4 条")
+        _r260_names = {
+            "queen-of-pain": "痛苦女王",
+            "tiny": "小小",
+            "tusk": "巨牙海民",
+            "chaos-knight": "混沌骑士",
+            "doom": "末日使者",
+            "ember-spirit": "灰烬之灵",
+            "sand-king": "沙王",
+            "void-spirit": "虚无之灵",
+            "clockwerk": "发条技师",
+            "jakiro": "杰奇洛",
+        }
+        for hid, want in _r260_names.items():
+            obj = _r260_heroes.get(hid) or {}
+            if obj.get("name_zh") != want:
+                err(f"heroes.json: {hid}.name_zh={obj.get('name_zh')!r}，应为官方「{want}」")
+        _r260_forbidden = {
+            "tiny": ["Avalanche/Toss 不穿减益免疫"],
+            "sand-king": ["离开即结束"],
+            "clockwerk": ["2 pip", "Overclocking"],
+        }
+        for hid, bads in _r260_forbidden.items():
+            obj = _r260_heroes.get(hid) or {}
+            text = (obj.get("coach_note") or "") + " " + " ".join(obj.get("strengths") or []) + " " + " ".join(obj.get("weaknesses") or [])
+            for bad in bads:
+                if bad in text:
+                    err(f"heroes.json: {hid} 仍含第260轮旧/错口径「{bad}」")
+
+    _r260_base_checks = [
+        ("queenofpain_shadow_strike", "cast_point", "0.3", "暗影突袭前摇"),
+        ("queenofpain_blink", "cast_point", "0.33", "闪烁前摇"),
+        ("queenofpain_sonic_wave", "cast_point", "0.452", "超声冲击波前摇"),
+        ("tiny_avalanche", "radius", ["325", "340", "355", "370"], "山崩半径"),
+        ("tiny_toss", "cast_range", "800/900/1000/1100", "投掷施法距离"),
+        ("tiny_tree_grab", "cast_point", "0.2", "抓树前摇"),
+        ("tiny_grow", "bonus_armor", ["5", "10", "15"], "长大护甲"),
+        ("tusk_snowball", "cast_point", "0.1", "雪球前摇"),
+        ("tusk_snowball", "cast_range", "1150", "雪球施法距离"),
+        ("tusk_snowball", "stun_duration_bonus", "0.2", "雪球每名友军附加眩晕"),
+        ("tusk_walrus_punch", "cast_range", "150", "海象神拳施法距离"),
+        ("tusk_tag_team", "cast_point", "0", "摔角行家前摇"),
+        ("chaos_knight_chaos_bolt", "cast_point", "0.4", "混乱之箭前摇"),
+        ("chaos_knight_chaos_bolt", "cast_range", "600", "混乱之箭施法距离"),
+        ("chaos_knight_reality_rift", "cast_point", "0.25", "实相裂隙前摇"),
+        ("chaos_knight_phantasm", "cast_point", "0.4", "混沌之军前摇"),
+        ("doom_bringer_scorched_earth", "cast_point", "0", "焦土前摇"),
+        ("doom_bringer_scorched_earth", "radius", "666", "焦土半径"),
+        ("doom_bringer_infernal_blade", "cast_point", "0", "阎刃前摇"),
+        ("doom_bringer_infernal_blade", "cast_range", "200", "阎刃施法距离"),
+        ("ember_spirit_searing_chains", "cast_point", "0", "炎阳索前摇"),
+        ("ember_spirit_searing_chains", "cast_range", "400", "炎阳索施法距离"),
+        ("ember_spirit_sleight_of_fist", "cast_point", "0", "无影拳前摇"),
+        ("ember_spirit_activate_fire_remnant", "cast_point", "0.2", "激活残焰前摇"),
+        ("sandking_sand_storm", "fade_delay", "0.7", "沙尘暴渐隐延迟"),
+        ("sandking_scorpion_strike", "cast_point", "0.4", "尾螫前摇"),
+        ("sandking_burrowstrike", "cast_point", "0", "掘地穿刺前摇"),
+        ("void_spirit_aether_remnant", "cast_point", "0", "残阴前摇"),
+        ("void_spirit_aether_remnant", "cast_range", "850", "残阴施法距离"),
+        ("void_spirit_dissimilate", "cast_point", "0.3", "异化前摇"),
+        ("void_spirit_astral_step", "cast_point", "0.2", "太虚之径前摇"),
+        ("rattletrap_power_cogs", "cast_point", "0.2", "能量齿轮前摇"),
+        ("rattletrap_rocket_flare", "cast_point", "0.3", "照明火箭前摇"),
+        ("rattletrap_hookshot", "cast_point", "0.3", "发射钩爪前摇"),
+        ("jakiro_dual_breath", "cast_point", "0.35", "冰火交加前摇"),
+        ("jakiro_dual_breath", "cast_range", "850", "冰火交加施法距离"),
+        ("jakiro_macropyre", "cast_point", "0.4", "烈焰焚身前摇"),
+        ("jakiro_macropyre", "path_width", "500", "烈焰焚身路径宽度"),
+    ]
+    for key, field, want, why in _r260_base_checks:
+        entry = ability_base.get("abilities", {}).get(key) if ability_base else None
+        if not entry:
+            err(f"ability_base.json: 缺少第260轮核对条目 {key}")
+            continue
+        got = _field(entry, field)
+        if got != want:
+            err(f"ability_base.json: {key}.{field}={got!r}，{why} 应为 {want}")
+
     _r257_base_checks = [
         ("slark_dark_pact", "cast_point", "0.001", "黑暗契约前摇"),
         ("slark_pounce", "pounce_speed", "933.33", "突袭跳跃速度"),
@@ -5189,7 +5295,7 @@ def main():
         _r254_ov = ability_base.get("meta", {}).get("patch_overrides", {})
         if "fields_count" in _r254_ov:
             err("ability_base.json: patch_overrides 不应含 fields_count")
-        if len(_r254_ov.get("fields") or []) < 642:
+        if len(_r254_ov.get("fields") or []) < 680:
             err("ability_base.json: patch_overrides.fields 少于 642")
         _r255_field_needles = [
             "treant_natures_guise.attrib.grace_time = 2.75",
@@ -5345,6 +5451,50 @@ def main():
         _r259_missing = [s for s in _r259_field_needles if s not in _r259_fields]
         if _r259_missing:
             err(f"ability_base.json: patch_overrides 缺少第259轮字段 {_r259_missing}")
+        _r260_field_needles = [
+            "queenofpain_shadow_strike.cast_point = 0.3",
+            "queenofpain_blink.cast_point = 0.33",
+            "queenofpain_sonic_wave.cast_point = 0.452",
+            "tiny_avalanche.attrib.radius = 325/340/355/370",
+            "tiny_toss.cast_range = 800/900/1000/1100",
+            "tiny_tree_grab.cast_point = 0.2",
+            "tiny_grow.attrib.bonus_armor = 5/10/15",
+            "tusk_snowball.cast_point = 0.1",
+            "tusk_snowball.cast_range = 1150",
+            "tusk_snowball.attrib.stun_duration_bonus = 0.2",
+            "tusk_walrus_punch.cast_range = 150",
+            "tusk_tag_team.cast_point = 0",
+            "chaos_knight_chaos_bolt.cast_point = 0.4",
+            "chaos_knight_chaos_bolt.cast_range = 600",
+            "chaos_knight_reality_rift.cast_point = 0.25",
+            "chaos_knight_phantasm.cast_point = 0.4",
+            "doom_bringer_scorched_earth.cast_point = 0",
+            "doom_bringer_scorched_earth.attrib.radius = 666",
+            "doom_bringer_infernal_blade.cast_point = 0",
+            "doom_bringer_infernal_blade.cast_range = 200",
+            "ember_spirit_searing_chains.cast_point = 0",
+            "ember_spirit_searing_chains.cast_range = 400",
+            "ember_spirit_sleight_of_fist.cast_point = 0",
+            "ember_spirit_activate_fire_remnant.cast_point = 0.2",
+            "sandking_sand_storm.attrib.fade_delay = 0.7",
+            "sandking_scorpion_strike.cast_point = 0.4",
+            "sandking_burrowstrike.cast_point = 0",
+            "void_spirit_aether_remnant.cast_point = 0",
+            "void_spirit_aether_remnant.cast_range = 850",
+            "void_spirit_dissimilate.cast_point = 0.3",
+            "void_spirit_astral_step.cast_point = 0.2",
+            "rattletrap_power_cogs.cast_point = 0.2",
+            "rattletrap_rocket_flare.cast_point = 0.3",
+            "rattletrap_hookshot.cast_point = 0.3",
+            "jakiro_dual_breath.cast_point = 0.35",
+            "jakiro_dual_breath.cast_range = 850",
+            "jakiro_macropyre.cast_point = 0.4",
+            "jakiro_macropyre.attrib.path_width = 500",
+        ]
+        _r260_fields = _r254_ov.get("fields") or []
+        _r260_missing = [s for s in _r260_field_needles if s not in _r260_fields]
+        if _r260_missing:
+            err(f"ability_base.json: patch_overrides 缺少第260轮字段 {_r260_missing}")
 
     report = {
         "generated_by": "scripts/quality_audit.py",
