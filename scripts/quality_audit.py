@@ -4821,6 +4821,89 @@ def main():
         if got != want:
             err(f"ability_base.json: {key}.{field}={got!r}，{why} 应为 {want}")
 
+    # ---- 第257轮：下一批最短 hero coach_note 回填 ----
+    if heroes:
+        _r257_heroes = {x.get("id"): x for x in heroes.get("heroes", [])}
+        _r257_notes = {
+            "slark": ["深海护罩 400/225/2 秒"],
+            "troll-warlord": ["战斗专注 525 施法/900 作用"],
+            "earthshaker": ["沟壑 1600 施法/225 宽"],
+            "phantom-assassin": ["短匕 1200 弹速/0.3 前摇"],
+            "terrorblade": ["倒影 700 施法/0.3 前摇"],
+            "legion-commander": ["决斗 0.3 秒前摇"],
+            "witch-doctor": ["麻痹药剂 1200 弹速"],
+            "ursa": ["超强力量 0.3 前摇"],
+            "undying": ["腐朽 650 施法/0.3 前摇"],
+            "juggernaut": ["2/3/4/5% 最大生命", "无敌斩 0.3 前摇"],
+        }
+        for hid, needles in _r257_notes.items():
+            obj = _r257_heroes.get(hid)
+            if not obj:
+                err(f"heroes.json: 缺少第257轮核对英雄 {hid}")
+                continue
+            text = (obj.get("coach_note") or "") + " " + " ".join(obj.get("strengths") or []) + " " + " ".join(obj.get("weaknesses") or [])
+            miss = [n for n in needles if n not in text]
+            if miss:
+                err(f"heroes.json: {hid} 缺少第257轮精确口径 {miss}")
+            length = len(obj.get("coach_note") or "")
+            if length < 393 or length > 400:
+                err(f"heroes.json: {hid}.coach_note 长度 {length}，应在 393~400")
+            if len(obj.get("strengths") or []) != 4 or len(obj.get("weaknesses") or []) != 4:
+                err(f"heroes.json: {hid} strengths/weaknesses 不是 4 条")
+        _r257_names = {
+            "slark": "斯拉克",
+            "troll-warlord": "巨魔战将",
+            "earthshaker": "撼地者",
+            "phantom-assassin": "幻影刺客",
+            "terrorblade": "恐怖利刃",
+            "legion-commander": "军团指挥官",
+            "witch-doctor": "巫医",
+            "ursa": "熊战士",
+            "undying": "不朽尸王",
+            "juggernaut": "主宰",
+        }
+        for hid, want in _r257_names.items():
+            obj = _r257_heroes.get(hid) or {}
+            if obj.get("name_zh") != want:
+                err(f"heroes.json: {hid}.name_zh={obj.get('name_zh')!r}，应为官方「{want}」")
+        _r257_jugg = (_r257_heroes.get("juggernaut") or {}).get("coach_note") or ""
+        if "每秒 2/3/4/5 回血" in _r257_jugg:
+            err("heroes.json: juggernaut 治疗守卫仍含旧「回血」口径")
+
+    _r257_base_checks = [
+        ("slark_dark_pact", "cast_point", "0.001", "黑暗契约前摇"),
+        ("slark_pounce", "pounce_speed", "933.33", "突袭跳跃速度"),
+        ("slark_depth_shroud", "cast_range", "400", "深海护罩施法距离"),
+        ("slark_shadow_dance", "activation_delay", "0.5", "暗影之舞启动延迟"),
+        ("troll_warlord_whirling_axes_ranged", "cast_range", "950", "旋风飞斧远程施法距离"),
+        ("troll_warlord_whirling_axes_ranged", "axe_width", "100", "旋风飞斧宽度"),
+        ("earthshaker_fissure", "cast_range", "1600", "沟壑施法距离"),
+        ("earthshaker_fissure", "fissure_radius", "225", "沟壑宽度"),
+        ("phantom_assassin_stifling_dagger", "cast_point", "0.3", "窒碍短匕前摇"),
+        ("phantom_assassin_stifling_dagger", "dagger_speed", "1200", "窒碍短匕弹速"),
+        ("phantom_assassin_phantom_strike", "cast_range", "650/750/850/950", "幻影突袭施法距离"),
+        ("terrorblade_reflection", "cast_range", "700", "倒影施法距离"),
+        ("terrorblade_metamorphosis", "bonus_range", ["300", "350", "400", "450"], "魔化额外射程"),
+        ("legion_commander_duel", "cast_range", "200", "决斗施法距离"),
+        ("legion_commander_press_the_attack", "cast_range", "700", "强攻施法距离"),
+        ("witch_doctor_maledict", "cast_range", "600", "巫蛊咒术施法距离"),
+        ("witch_doctor_death_ward", "cast_point", "0.35", "死亡守卫前摇"),
+        ("ursa_earthshock", "hop_height", "83", "震撼大地跳跃高度"),
+        ("undying_soul_rip", "cast_range", "750", "噬魂施法距离"),
+        ("undying_tombstone", "cast_point", "0.6", "墓碑前摇"),
+        ("undying_bite", "cast_range", "400", "僵尸撕咬施法距离"),
+        ("juggernaut_healing_ward", "cast_point", "0.3", "治疗守卫前摇"),
+        ("juggernaut_omni_slash", "cast_point", "0.3", "无敌斩前摇"),
+    ]
+    for key, field, want, why in _r257_base_checks:
+        entry = ability_base.get("abilities", {}).get(key) if ability_base else None
+        if not entry:
+            err(f"ability_base.json: 缺少第257轮核对条目 {key}")
+            continue
+        got = _field(entry, field)
+        if got != want:
+            err(f"ability_base.json: {key}.{field}={got!r}，{why} 应为 {want}")
+
     _r254_base_checks = [
         ("death_prophet_silence", "projectile_speed", "1750", "沉默魔法弹速"),
         ("death_prophet_spirit_siphon", "cast_range", "500", "吸魂巫术施法距离"),
@@ -4869,8 +4952,8 @@ def main():
         _r254_ov = ability_base.get("meta", {}).get("patch_overrides", {})
         if "fields_count" in _r254_ov:
             err("ability_base.json: patch_overrides 不应含 fields_count")
-        if len(_r254_ov.get("fields") or []) < 482:
-            err("ability_base.json: patch_overrides.fields 少于 482")
+        if len(_r254_ov.get("fields") or []) < 535:
+            err("ability_base.json: patch_overrides.fields 少于 535")
         _r255_field_needles = [
             "treant_natures_guise.attrib.grace_time = 2.75",
             "treant_natures_guise.attrib.radius = 200",
@@ -4920,6 +5003,34 @@ def main():
         _r256_missing = [s for s in _r256_field_needles if s not in _r256_fields]
         if _r256_missing:
             err(f"ability_base.json: patch_overrides 缺少第256轮字段 {_r256_missing}")
+        _r257_field_needles = [
+            "slark_dark_pact.cast_point = 0.001",
+            "slark_pounce.attrib.pounce_speed = 933.33",
+            "slark_depth_shroud.cast_range = 400",
+            "slark_shadow_dance.attrib.activation_delay = 0.5",
+            "troll_warlord_whirling_axes_ranged.cast_range = 950",
+            "troll_warlord_whirling_axes_ranged.attrib.axe_width = 100",
+            "earthshaker_fissure.cast_range = 1600",
+            "earthshaker_fissure.attrib.fissure_radius = 225",
+            "phantom_assassin_stifling_dagger.cast_point = 0.3",
+            "phantom_assassin_stifling_dagger.attrib.dagger_speed = 1200",
+            "phantom_assassin_phantom_strike.cast_range = 650/750/850/950",
+            "terrorblade_reflection.cast_range = 700",
+            "terrorblade_metamorphosis.attrib.bonus_range = ['300', '350', '400', '450']",
+            "legion_commander_duel.cast_range = 200",
+            "witch_doctor_maledict.cast_range = 600",
+            "witch_doctor_death_ward.cast_point = 0.35",
+            "ursa_earthshock.attrib.hop_height = 83",
+            "undying_soul_rip.cast_range = 750",
+            "undying_tombstone.cast_point = 0.6",
+            "undying_bite.cast_range = 400",
+            "juggernaut_healing_ward.cast_point = 0.3",
+            "juggernaut_omni_slash.cast_point = 0.3",
+        ]
+        _r257_fields = _r254_ov.get("fields") or []
+        _r257_missing = [s for s in _r257_field_needles if s not in _r257_fields]
+        if _r257_missing:
+            err(f"ability_base.json: patch_overrides 缺少第257轮字段 {_r257_missing}")
 
     report = {
         "generated_by": "scripts/quality_audit.py",

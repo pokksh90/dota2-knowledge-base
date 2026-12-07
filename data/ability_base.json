@@ -6,7 +6,7 @@
       "checked_at": "2026-11-25",
       "method": "790 条技能与 dotaconstants build/abilities.json 比对 desc/behavior/dmg_type/bkbpierce 文本，以及 attrib 中同名 key 的数值",
       "result": "desc 真实文本差异 0（139 条仅换行/标签格式差异）；behavior/dmg_type/bkbpierce 全部一致；attrib 交集键数值 0 差异",
-      "note": "本库 attrib 为精简子集（只存与等级/数值相关的键），dotaconstants 每技能还含更多调试键，属预期差异而非缺失；未做补全，避免与 talent 层重复 2026-11-25 的 dotaconstants 比对为基线快照；此后按 7.42/7.42a 手动回填的描述与数值以 meta.patch_overrides 为准。 第212轮按 7.42 官方 Muerta datafeed 更正越界：魔晶升级已改为幽魂子弹，旧 30% 技能吸血/2% 永久技能增强属 7.33 遗留，不得套用到 7.42；同时清理剃刀旧 pending 摘要。 第249轮按官方 7.42a datafeed 补 49 个基础层字段（朗戈乐曲半径/蛙力践踏节奏、莉娜龙破斩弹道/慢热、死亡先知地穴虫群半径、熊战士震撼大地伤害与跳距、巨魔战斗姿态/狂战之怒、钢背兽主动喷刺与角度、炼金不稳定化合物最短眩晕、恐怖利刃怵潮神杖、痛苦女王闪烁/暗影突袭/超声波弹道）。 第250轮按官方 7.42a datafeed 继续补 53 个基础层字段（全能骑士洗礼魔晶重触发/纯洁之锤回血/退化光环残留/守护天使神杖、变体精灵波浪形态与属性变换速率、米拉娜群星/月神箭/跳跃、米波地卜术与忽悠、噬魂鬼狂暴/撕裂伤口/盛宴/感染、维萨吉灵魂超度/陵卫斗篷/佣兽、裂魂人冲刺/位面空洞、帕格纳衰老/幽冥守卫/湮灭专家、谜团憎恶/恶魔召唤/午夜凋零/黑洞、虚空时间锁定/扭曲力场），技能数仍 790。 第251轮按官方 7.42a datafeed 补 29 个基础层字段（露娜月之祝福半径/月蚀间隔、斯温巨力挥舞宽度与风暴之拳施法距离、斯拉达冲刺爆发/深海重击次数/雾霭施法距离、直升机追踪导弹预飞/速度与飞弹波数/落点间隔、远古冰魄冰爆半径增长/直接伤害/冰球速度、神谕者命运敕令魔抗/虚妄半径/气运施法距离、独行德鲁伊熊灵拴绳/反噬/魔抗/神杖冷却/缠绕层数、巨魔战斗专注搜寻范围、熊战士激怒神杖冷却），技能数仍 790，patch_overrides 字段 325。 第252轮按官方 7.42a datafeed 补 21 个基础层字段并修正 2 处旧口径（娜迦鳗鱼皮 5%、亚巴顿凋零迷雾上限 35%）；技能数仍 790，patch_overrides 字段 346。 第253轮补 23 个基础字段（痛苦女王/风暴之灵/敌法师/莉娜/沙王/瘟疫法师/幻影刺客/幻影长矛手/小小），技能数仍 790。 第254轮按官方 7.42a datafeed 补 48 个基础层字段（死亡先知沉默弹速/吸魂充能、主宰治疗守卫移速/无敌斩施法、莱恩裂地/妖术/抽蓝/死亡之指时序、发条齿轮烧蓝反伤/火箭视野/钩爪速度/喷气背包转向、末日吞噬/末日前摇与等级痛苦、杰奇洛双喷延迟/冰封路径前摇/烈焰焚身间隔、天怒鹰隼视野/封印前摇、冥魂大帝冥火弹速、天穹乱流思考间隔/闪光视野/双雄施法、狼人嚎叫半径/撕咬施法/双头延迟），并把白骨护卫对英雄加伤由 24%/28%/32%/36% 修正为平伤 24/28/32/36；技能数仍 790。 第255轮按官方 7.42a datafeed 补 16 个基础层字段（树精自然蔽护无伤窗口/近树半径、赏金职业猎人赏金、灰烬无影拳施法距离、海民寒冰碎片前摇/施法距离、克林克兹骨隐步渐隐/骷髅拆建筑、幽鬼如影随形施法距离、炼金狂暴药剂施法距离、玛尔斯战神迅矛弹速/矛宽、沉默奥术诅咒施法/前摇、祸乱噩梦施法距离/前摇），技能数仍 790。 第256轮按官方 7.42a datafeed 补 48 个基础层字段，修正司夜复仇破隐伤害 300/380/460→300/400/500；技能数仍 790。"
+      "note": "本库 attrib 为精简子集（只存与等级/数值相关的键），dotaconstants 每技能还含更多调试键，属预期差异而非缺失；未做补全，避免与 talent 层重复 2026-11-25 的 dotaconstants 比对为基线快照；此后按 7.42/7.42a 手动回填的描述与数值以 meta.patch_overrides 为准。 第212轮按 7.42 官方 Muerta datafeed 更正越界：魔晶升级已改为幽魂子弹，旧 30% 技能吸血/2% 永久技能增强属 7.33 遗留，不得套用到 7.42；同时清理剃刀旧 pending 摘要。 第249轮按官方 7.42a datafeed 补 49 个基础层字段（朗戈乐曲半径/蛙力践踏节奏、莉娜龙破斩弹道/慢热、死亡先知地穴虫群半径、熊战士震撼大地伤害与跳距、巨魔战斗姿态/狂战之怒、钢背兽主动喷刺与角度、炼金不稳定化合物最短眩晕、恐怖利刃怵潮神杖、痛苦女王闪烁/暗影突袭/超声波弹道）。 第250轮按官方 7.42a datafeed 继续补 53 个基础层字段（全能骑士洗礼魔晶重触发/纯洁之锤回血/退化光环残留/守护天使神杖、变体精灵波浪形态与属性变换速率、米拉娜群星/月神箭/跳跃、米波地卜术与忽悠、噬魂鬼狂暴/撕裂伤口/盛宴/感染、维萨吉灵魂超度/陵卫斗篷/佣兽、裂魂人冲刺/位面空洞、帕格纳衰老/幽冥守卫/湮灭专家、谜团憎恶/恶魔召唤/午夜凋零/黑洞、虚空时间锁定/扭曲力场），技能数仍 790。 第251轮按官方 7.42a datafeed 补 29 个基础层字段（露娜月之祝福半径/月蚀间隔、斯温巨力挥舞宽度与风暴之拳施法距离、斯拉达冲刺爆发/深海重击次数/雾霭施法距离、直升机追踪导弹预飞/速度与飞弹波数/落点间隔、远古冰魄冰爆半径增长/直接伤害/冰球速度、神谕者命运敕令魔抗/虚妄半径/气运施法距离、独行德鲁伊熊灵拴绳/反噬/魔抗/神杖冷却/缠绕层数、巨魔战斗专注搜寻范围、熊战士激怒神杖冷却），技能数仍 790，patch_overrides 字段 325。 第252轮按官方 7.42a datafeed 补 21 个基础层字段并修正 2 处旧口径（娜迦鳗鱼皮 5%、亚巴顿凋零迷雾上限 35%）；技能数仍 790，patch_overrides 字段 346。 第253轮补 23 个基础字段（痛苦女王/风暴之灵/敌法师/莉娜/沙王/瘟疫法师/幻影刺客/幻影长矛手/小小），技能数仍 790。 第254轮按官方 7.42a datafeed 补 48 个基础层字段（死亡先知沉默弹速/吸魂充能、主宰治疗守卫移速/无敌斩施法、莱恩裂地/妖术/抽蓝/死亡之指时序、发条齿轮烧蓝反伤/火箭视野/钩爪速度/喷气背包转向、末日吞噬/末日前摇与等级痛苦、杰奇洛双喷延迟/冰封路径前摇/烈焰焚身间隔、天怒鹰隼视野/封印前摇、冥魂大帝冥火弹速、天穹乱流思考间隔/闪光视野/双雄施法、狼人嚎叫半径/撕咬施法/双头延迟），并把白骨护卫对英雄加伤由 24%/28%/32%/36% 修正为平伤 24/28/32/36；技能数仍 790。 第255轮按官方 7.42a datafeed 补 16 个基础层字段（树精自然蔽护无伤窗口/近树半径、赏金职业猎人赏金、灰烬无影拳施法距离、海民寒冰碎片前摇/施法距离、克林克兹骨隐步渐隐/骷髅拆建筑、幽鬼如影随形施法距离、炼金狂暴药剂施法距离、玛尔斯战神迅矛弹速/矛宽、沉默奥术诅咒施法/前摇、祸乱噩梦施法距离/前摇），技能数仍 790。 第256轮按官方 7.42a datafeed 补 48 个基础层字段，修正司夜复仇破隐伤害 300/380/460→300/400/500；技能数仍 790。 第257轮按官方 7.42a datafeed 复核斯拉克/巨魔战将/撼地者/幻影刺客/恐怖利刃/军团指挥官/巫医/熊战士/不朽尸王/主宰，补 53 个基础层字段并核对 10 条 coach_note；治疗守卫治疗量明确为最大生命百分比。"
     },
     "patch_overrides": {
       "checked_at": "2026-12-07",
@@ -493,9 +493,62 @@
         "death_prophet_silence.cast_range = 900",
         "death_prophet_spirit_siphon.cast_point = 0.1",
         "death_prophet_witchcraft.attrib.spirit_speed = 650",
-        "death_prophet_witchcraft.attrib.spirit_duration = 20"
+        "death_prophet_witchcraft.attrib.spirit_duration = 20",
+        "slark_dark_pact.cast_point = 0.001",
+        "slark_pounce.attrib.pounce_speed = 933.33",
+        "slark_depth_shroud.cast_range = 400",
+        "slark_depth_shroud.cast_point = 0.1",
+        "slark_shadow_dance.attrib.activation_delay = 0.5",
+        "slark_shadow_dance.attrib.neutral_disable = 2",
+        "troll_warlord_whirling_axes_ranged.cast_range = 950",
+        "troll_warlord_whirling_axes_ranged.cast_point = 0.2",
+        "troll_warlord_whirling_axes_ranged.attrib.axe_width = 100",
+        "troll_warlord_whirling_axes_ranged.attrib.axe_speed = 1500",
+        "troll_warlord_whirling_axes_ranged.attrib.axe_spread = 25",
+        "earthshaker_fissure.cast_range = 1600",
+        "earthshaker_fissure.cast_point = 0.69",
+        "earthshaker_fissure.attrib.fissure_radius = 225",
+        "earthshaker_enchant_totem.cast_point = 0.5",
+        "earthshaker_enchant_totem.attrib.bonus_attack_range = 100",
+        "phantom_assassin_stifling_dagger.cast_point = 0.3",
+        "phantom_assassin_stifling_dagger.attrib.dagger_speed = 1200",
+        "phantom_assassin_phantom_strike.cast_range = 650/750/850/950",
+        "phantom_assassin_phantom_strike.cast_point = 0.25",
+        "phantom_assassin_blur.cast_point = 0.3",
+        "terrorblade_reflection.cast_range = 700",
+        "terrorblade_reflection.cast_point = 0.3",
+        "terrorblade_conjure_image.cast_point = 0.15",
+        "terrorblade_metamorphosis.attrib.bonus_range = ['300', '350', '400', '450']",
+        "terrorblade_sunder.cast_range = 475",
+        "legion_commander_overwhelming_odds.cast_point = 0.3",
+        "legion_commander_press_the_attack.cast_range = 700",
+        "legion_commander_press_the_attack.cast_point = 0.2",
+        "legion_commander_duel.cast_range = 200",
+        "legion_commander_duel.cast_point = 0.3",
+        "legion_commander_outfight_them.attrib.duration = 6",
+        "legion_commander_outfight_them.attrib.ally_factor = 50",
+        "witch_doctor_paralyzing_cask.cast_range = 600",
+        "witch_doctor_paralyzing_cask.cast_point = 0.2",
+        "witch_doctor_voodoo_restoration.attrib.heal_interval = 0.33",
+        "witch_doctor_maledict.cast_range = 600",
+        "witch_doctor_maledict.cast_point = 0.35",
+        "witch_doctor_death_ward.cast_range = 500",
+        "witch_doctor_death_ward.cast_point = 0.35",
+        "ursa_earthshock.attrib.hop_height = 83",
+        "ursa_overpower.cast_point = 0.3",
+        "undying_decay.cast_range = 650",
+        "undying_decay.cast_point = 0.3",
+        "undying_decay.attrib.str_scale_up = 2",
+        "undying_soul_rip.cast_range = 750",
+        "undying_soul_rip.cast_point = 0.3",
+        "undying_tombstone.cast_range = 500",
+        "undying_tombstone.cast_point = 0.6",
+        "undying_tombstone.attrib.tombstone_grab_radius = 350",
+        "undying_bite.cast_range = 400",
+        "juggernaut_healing_ward.cast_point = 0.3",
+        "juggernaut_omni_slash.cast_point = 0.3"
       ],
-      "note": "第256轮按官方 7.42a datafeed 补 48 个基础层字段（上古巨神回音施法、裂地速度与视野；卓尔狂风施法/弹速、数箭射程/宽度/弹速；司夜穿刺宽度/弹速、复仇 300/400/500 与攻击距离；帕克法球视野/梦境施法；美杜莎分裂箭额外射程/罗网半径成长；殁境星体施法/神智前摇；帕吉钩/肢解前摇；亚巴顿缠绕施法/弹速、盾前摇、魔霭自身攻速；血魔血祭/割裂施法；死亡先知沉默施法、吸魂/恶灵前摇、巫术精研鬼魂速度/持续），并修正司夜复仇 300/380/460→300/400/500。技能数仍 790。"
+      "note": "第256轮按官方 7.42a datafeed 补 48 个基础层字段（上古巨神回音施法、裂地速度与视野；卓尔狂风施法/弹速、数箭射程/宽度/弹速；司夜穿刺宽度/弹速、复仇 300/400/500 与攻击距离；帕克法球视野/梦境施法；美杜莎分裂箭额外射程/罗网半径成长；殁境星体施法/神智前摇；帕吉钩/肢解前摇；亚巴顿缠绕施法/弹速、盾前摇、魔霭自身攻速；血魔血祭/割裂施法；死亡先知沉默施法、吸魂/恶灵前摇、巫术精研鬼魂速度/持续），并修正司夜复仇 300/380/460→300/400/500。技能数仍 790。 第257轮按官方 7.42a datafeed 补 53 个基础层字段（斯拉克深海护罩/影舞延迟、巨魔飞斧宽度/弹速/散布、撼地沟壑施法/宽度/图腾射程、幻刺短匕弹速/突袭施法、恐怖利刃倒影/魂断/魔化额外射程、军团决斗/强攻施法、巫医药剂/诅咒/死亡守卫施法、熊战士跳高/超强前摇、不朽尸王腐朽/噬魂/墓碑施法、主宰治疗守卫百分比/剑心残留/无敌斩前摇），技能数仍 790。"
     },
     "non_player_facing": {
       "checked_at": "2026-12-06",
@@ -787,9 +840,15 @@
             "55%",
             "70%"
           ]
+        },
+        {
+          "key": "dagger_speed",
+          "header": "DAGGER_SPEED",
+          "value": "1200"
         }
       ],
-      "cast_range": "700/850/1000/1150"
+      "cast_range": "700/850/1000/1150",
+      "cast_point": "0.3"
     },
     "phantom_assassin_phantom_strike": {
       "key": "phantom_assassin_phantom_strike",
@@ -825,7 +884,9 @@
           "key": "charge_restore_time",
           "value": "21/18/15/12"
         }
-      ]
+      ],
+      "cast_range": "650/750/850/950",
+      "cast_point": "0.25"
     },
     "phantom_assassin_blur": {
       "key": "phantom_assassin_blur",
@@ -872,7 +933,8 @@
           "header": "BONUS MOVEMENT SPEED:",
           "value": "12%"
         }
-      ]
+      ],
+      "cast_point": "0.3"
     },
     "phantom_assassin_fan_of_knives": {
       "key": "phantom_assassin_fan_of_knives",
@@ -1070,7 +1132,8 @@
           "header": "MOVE_SPEED:"
         }
       ],
-      "cast_range": "350"
+      "cast_range": "350",
+      "cast_point": "0.3"
     },
     "juggernaut_blade_dance": {
       "key": "juggernaut_blade_dance",
@@ -1189,7 +1252,8 @@
           "header": "CAST_POINT:"
         }
       ],
-      "cast_range": "450"
+      "cast_range": "450",
+      "cast_point": "0.3"
     },
     "faceless_void_time_walk": {
       "key": "faceless_void_time_walk",
@@ -2524,7 +2588,9 @@
           "header": "RADIUS:",
           "value": "400"
         }
-      ]
+      ],
+      "cast_range": "700",
+      "cast_point": "0.3"
     },
     "terrorblade_conjure_image": {
       "key": "terrorblade_conjure_image",
@@ -2561,7 +2627,8 @@
           "header": "ILLUSION DAMAGE TAKEN:",
           "value": "250%"
         }
-      ]
+      ],
+      "cast_point": "0.15"
     },
     "terrorblade_metamorphosis": {
       "key": "terrorblade_metamorphosis",
@@ -2625,6 +2692,16 @@
           "key": "metamorph_aura_tooltip",
           "header": "ILLUSION AURA RADIUS:",
           "value": "1200"
+        },
+        {
+          "key": "bonus_range",
+          "header": "BONUS_RANGE",
+          "value": [
+            "300",
+            "350",
+            "400",
+            "450"
+          ]
         }
       ]
     },
@@ -2740,7 +2817,8 @@
             "25%"
           ]
         }
-      ]
+      ],
+      "cast_range": "475"
     },
     "terrorblade_dark_unity": {
       "key": "terrorblade_dark_unity",
@@ -3040,7 +3118,8 @@
           "header": "SELF DAMAGE:",
           "value": "30%"
         }
-      ]
+      ],
+      "cast_point": "0.001"
     },
     "slark_pounce": {
       "key": "slark_pounce",
@@ -3086,6 +3165,11 @@
             "3",
             "4"
           ]
+        },
+        {
+          "key": "pounce_speed",
+          "header": "POUNCE_SPEED",
+          "value": "933.33"
         }
       ]
     },
@@ -3179,7 +3263,9 @@
           "header": "RADIUS:",
           "value": "225"
         }
-      ]
+      ],
+      "cast_range": "400",
+      "cast_point": "0.1"
     },
     "slark_essence_shift": {
       "key": "slark_essence_shift",
@@ -3249,6 +3335,16 @@
             "4.25",
             "4.5"
           ]
+        },
+        {
+          "key": "activation_delay",
+          "header": "ACTIVATION_DELAY",
+          "value": "0.5"
+        },
+        {
+          "key": "neutral_disable",
+          "header": "NEUTRAL_DISABLE",
+          "value": "2"
         }
       ]
     },
@@ -4220,8 +4316,25 @@
           "key": "movement_speed",
           "header": "MOVEMENT SLOW:",
           "value": "40%"
+        },
+        {
+          "key": "axe_width",
+          "header": "AXE_WIDTH",
+          "value": "100"
+        },
+        {
+          "key": "axe_speed",
+          "header": "AXE_SPEED",
+          "value": "1500"
+        },
+        {
+          "key": "axe_spread",
+          "header": "AXE_SPREAD",
+          "value": "25"
         }
-      ]
+      ],
+      "cast_range": "950",
+      "cast_point": "0.2"
     },
     "troll_warlord_whirling_axes_melee": {
       "key": "troll_warlord_whirling_axes_melee",
@@ -9831,7 +9944,8 @@
           "header": "DURATION:",
           "value": "6"
         }
-      ]
+      ],
+      "cast_point": "0.3"
     },
     "legion_commander_press_the_attack": {
       "key": "legion_commander_press_the_attack",
@@ -9873,7 +9987,9 @@
             "60"
           ]
         }
-      ]
+      ],
+      "cast_range": "700",
+      "cast_point": "0.2"
     },
     "legion_commander_moment_of_courage": {
       "key": "legion_commander_moment_of_courage",
@@ -9929,6 +10045,16 @@
           "key": "armor",
           "header": "ARMOR:",
           "value": "1"
+        },
+        {
+          "key": "duration",
+          "header": "DURATION",
+          "value": "6"
+        },
+        {
+          "key": "ally_factor",
+          "header": "ALLY_FACTOR",
+          "value": "50"
         }
       ]
     },
@@ -9968,7 +10094,9 @@
             "30"
           ]
         }
-      ]
+      ],
+      "cast_range": "200",
+      "cast_point": "0.3"
     },
     "mars_spear": {
       "key": "mars_spear",
@@ -15457,7 +15585,9 @@
           "header": "SPEED:",
           "value": "1200"
         }
-      ]
+      ],
+      "cast_range": "600",
+      "cast_point": "0.2"
     },
     "witch_doctor_voodoo_restoration": {
       "key": "witch_doctor_voodoo_restoration",
@@ -15498,6 +15628,11 @@
           "key": "self_only_heal_percentage",
           "header": "SELF HEAL:",
           "value": "0%"
+        },
+        {
+          "key": "heal_interval",
+          "header": "HEAL_INTERVAL",
+          "value": "0.33"
         }
       ]
     },
@@ -15544,7 +15679,9 @@
           "header": "DURATION:",
           "value": "12"
         }
-      ]
+      ],
+      "cast_range": "600",
+      "cast_point": "0.35"
     },
     "witch_doctor_voodoo_switcheroo": {
       "key": "witch_doctor_voodoo_switcheroo",
@@ -15626,7 +15763,9 @@
           "header": "BONUS ACCURACY:",
           "value": "50"
         }
-      ]
+      ],
+      "cast_range": "500",
+      "cast_point": "0.35"
     },
     "lich_frost_nova": {
       "key": "lich_frost_nova",
@@ -19060,6 +19199,11 @@
           "key": "hop_duration",
           "header": "HOP DURATION:",
           "value": "0.25"
+        },
+        {
+          "key": "hop_height",
+          "header": "HOP_HEIGHT",
+          "value": "83"
         }
       ]
     },
@@ -19108,7 +19252,8 @@
           "header": "DURATION:",
           "value": "20"
         }
-      ]
+      ],
+      "cast_point": "0.3"
     },
     "ursa_fury_swipes": {
       "key": "ursa_fury_swipes",
@@ -25544,8 +25689,15 @@
             "220",
             "280"
           ]
+        },
+        {
+          "key": "fissure_radius",
+          "header": "FISSURE_RADIUS",
+          "value": "225"
         }
-      ]
+      ],
+      "cast_range": "1600",
+      "cast_point": "0.69"
     },
     "earthshaker_enchant_totem": {
       "key": "earthshaker_enchant_totem",
@@ -25576,8 +25728,14 @@
           "key": "abilityduration",
           "header": "DURATION:",
           "value": "14"
+        },
+        {
+          "key": "bonus_attack_range",
+          "header": "BONUS_ATTACK_RANGE",
+          "value": "100"
         }
-      ]
+      ],
+      "cast_point": "0.5"
     },
     "earthshaker_aftershock": {
       "key": "earthshaker_aftershock",
@@ -26490,8 +26648,15 @@
           "key": "radius",
           "header": "RADIUS:",
           "value": "325"
+        },
+        {
+          "key": "str_scale_up",
+          "header": "STR_SCALE_UP",
+          "value": "2"
         }
-      ]
+      ],
+      "cast_range": "650",
+      "cast_point": "0.3"
     },
     "undying_soul_rip": {
       "key": "undying_soul_rip",
@@ -26543,7 +26708,9 @@
             "4"
           ]
         }
-      ]
+      ],
+      "cast_range": "750",
+      "cast_point": "0.3"
     },
     "undying_tombstone": {
       "key": "undying_tombstone",
@@ -26594,8 +26761,15 @@
           "key": "zombie_damage_tooltip",
           "header": "ZOMBIE ATTACK DAMAGE:",
           "value": "34"
+        },
+        {
+          "key": "tombstone_grab_radius",
+          "header": "TOMBSTONE_GRAB_RADIUS",
+          "value": "350"
         }
-      ]
+      ],
+      "cast_range": "500",
+      "cast_point": "0.6"
     },
     "undying_bite": {
       "key": "undying_bite",
@@ -26635,7 +26809,8 @@
           "header": "CREEP ZOMBIE DURATION:",
           "value": "20"
         }
-      ]
+      ],
+      "cast_range": "400"
     },
     "undying_ceaseless_dirge": {
       "key": "undying_ceaseless_dirge",
