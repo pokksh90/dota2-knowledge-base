@@ -108,9 +108,37 @@
         "shredder_reactive_armor.attrib.stacks_per_hero_attack=4",
         "ogre_magi_unrefined_fireblast.attrib.base_damage=150, str_multiplier=1.5, scepter_mana=35%",
         "keeper_of_the_light_chakra_magic.attrib.self_bonus=30%",
-        "shredder_chakram.attrib.break_distance=2000, slow_health_percentage=5%, pass_slow_duration=0.5"
+        "shredder_chakram.attrib.break_distance=2000, slow_health_percentage=5%, pass_slow_duration=0.5",
+        "lion_impale.attrib.width=140, length_buffer=275, speed=2800",
+        "lion_voodoo.attrib.movespeed=120",
+        "necrolyte_death_seeker.attrib.projectile_multiplier=175, ethereal_duration=2.5, magic_resistance_reduction=25",
+        "pudge_meat_hook.attrib.hook_speed=1600, hook_width=100, vision_radius=500, vision_duration=4",
+        "pudge_dismember.attrib.ticks=6, pull_units_per_second=75, pull_distance_limit=125, shard_cast_range=300",
+        "pudge_innate_graft_flesh.attrib.flesh_heap_strength_buff_amount=2, flesh_heap_range=450",
+        "tusk_ice_shards.attrib.shard_count=7, shard_speed=1200",
+        "tusk_snowball.attrib.snowball_radius=200",
+        "tusk_walrus_kick.attrib.search_radius=250",
+        "tusk_drinking_buddies.attrib.min_distance=250, max_distance=1300",
+        "witch_doctor_paralyzing_cask.attrib.bounce_range=575, speed=1200",
+        "witch_doctor_death_ward.attrib.bonus_accuracy=50",
+        "juggernaut_blade_fury.attrib.immunity_resist=80",
+        "juggernaut_bladeform.attrib.stack_gain_time=2",
+        "magnataur_shockwave.attrib.shock_width=200, slow_duration=2",
+        "magnataur_skewer.attrib.skewer_radius=145",
+        "skywrath_mage_arcane_bolt.attrib.bolt_speed=500, vision_duration=3.34",
+        "skywrath_mage_concussive_shot.attrib.speed=800, scepter_radius=500",
+        "skywrath_mage_ancient_seal.attrib.scepter_radius=500",
+        "skywrath_mage_shield_of_the_scion.attrib.stack_duration=25, damage_barrier=13.5",
+        "skywrath_mage_mystic_flare.attrib.scepter_radius=500",
+        "beastmaster_wild_axes.attrib.radius=175, spread=450",
+        "beastmaster_summon_raptor.attrib.hawk_count=2",
+        "beastmaster_summon_thunderhide.attrib.thunderhide_base_damage=90, thunderhide_slam_duration=2",
+        "medusa_split_shot.attrib.damage_modifier=-50/-40/-30/-20",
+        "medusa_gorgon_grasp.attrib.volley_count=3, damage_interval=0.2",
+        "medusa_mana_shield.attrib.absorption_pct=98%",
+        "medusa_stone_gaze.attrib.face_duration=2"
       ],
-      "note": "第202轮回填号角/石化/无光盾/神之力量；第203轮回填兽王雷兽、哈斯卡、育母、虚空、PA、力丸、巨魔、主宰、狼人、莉娜；第204轮继续回填酒仙、暗影恶魔、暗影萨满、朗戈、直升机、瘟疫法师、力丸经验、凯、幻影长矛手、电炎绝手；第205轮回填冥魂大帝白骨护卫蓝耗、天涯墨客绝笔伤害/暗绘移速、电炎绝手霹雳铁手蓝耗、亚巴顿凋零迷雾公式，并修正米波分则能成经验惩罚描述（5s→10s），其余技能仍为 dotaconstants/7.42 基线。第206轮继续回填原始兽「庞」减速抗性（0.75%/100 生命）、伐木机活性护甲未命中叠层、娜迦海妖鳗鱼皮范围 1200 与闪避公式、天涯墨客缚魂施法距离 800、斯温神之愤怒力量系数公式、维萨吉静如古墓冷却公式、混沌骑士天劫前进刷新规则、独行德鲁伊神杖转移 6 秒冷却、戴泽虚无投影魔晶距离，并同步戴泽 10 级天赋 +100。 第207轮补沙王掘地穿刺神杖（975~1200、尖刺延迟0.8秒、尾螫70%）、尾螫内圈120/140/160/180、变体精灵神杖回声2段/0.2秒/50%与25%/450范围及7.42a排除清单，并同步安全泡泡幻象护盾口径。 第208轮按 7.42/7.42a 官方 datafeed 补齐 Muerta 6 条技能（弹无虚发/唤魂/神枪在手/幽魂子弹/越界/超自然）的描述与关键数值，并补 Magnus 两极反转描述；技能数仍 790。 第209轮按官方 7.42/7.42a datafeed 补齐 10 条核心/先天技能空描述（修补匠部署炮塔、剃刀不稳定电流、破晓熠熠生辉、食人魔傻福、陈狂热者、寒冬飞龙古龙诗集、不朽尸王挽歌犹唱、死亡先知巫术精研、昆卡统帅朗姆酒、潮汐利维坦的渔获），并回填可核对字段；技能数仍 790。 第210轮按官方 7.42/7.42a datafeed 回填 9 条技能空描述（拉席克大肆污染、暗夜魔王午夜盛宴、神谕者预言、天涯墨客暗绘、直升机侧翼机枪、米波摔扔、冥界亚龙掠食、育母蜘蛛蛛纱陷阱、森海飞霞林渊旅人），并补免疫/充能/半径/吸血等可核对字段；技能数仍 790，空描述 16→7。 第211轮补齐剃刀不稳定电流 1%+1%/级（1级1%、30级30%）、死亡先知巫术精研 0.5%/级（30级15%）与冥界亚龙掠食 0.24%+0.06%/级（1级0.30%、30级2.04%）的精确公式；并将剩余 7 条空描述逐项判定为 Hidden 子技能/旧版遗留/Tooltip 占位，写入 meta.non_player_facing，不补写猜测文本。 第243轮按官方 7.42a datafeed 修正干扰者风雷之击减速/攻速 1.75→0.3 秒（每跳），并补孽主恶魔之扉引导 3.5/3.25/3 秒；同步 10 位最短英雄 coach_note。 第244轮按官方 7.42a datafeed 移除暗夜魔王伤残恐惧误导性的 mana_pct_cost 0%（顶层蓝耗 50 正确），补帕克梦境缠绕 375 半径、风暴之灵球状闪电启动 25+7.5%/每100 距离 10+0.65% 基础项、潮汐猎人毁灭 275/365/455 伤害、圣堂刺客灵能陷阱 400 半径/3.5 秒蓄力/400 额外伤害；技能数仍 790。 第245轮按官方 7.42a datafeed 补羁绊牵引 700/减速 0.2、撕裂大地 115/170/225/280、风暴之拳 80/160/240/320、真空吸附 0.3~0.6、奔腾 +550、复制之墙 CD 80、活性护甲英雄攻击 4 层、未精通火焰爆轰 150+1.5 倍力量/35% 当前魔法、查克拉自身 +30%、锯齿飞轮断链 2000/每 5% 失血减速/0.5 秒残留；技能数仍 790。"
+      "note": "第202轮回填号角/石化/无光盾/神之力量；第203轮回填兽王雷兽、哈斯卡、育母、虚空、PA、力丸、巨魔、主宰、狼人、莉娜；第204轮继续回填酒仙、暗影恶魔、暗影萨满、朗戈、直升机、瘟疫法师、力丸经验、凯、幻影长矛手、电炎绝手；第205轮回填冥魂大帝白骨护卫蓝耗、天涯墨客绝笔伤害/暗绘移速、电炎绝手霹雳铁手蓝耗、亚巴顿凋零迷雾公式，并修正米波分则能成经验惩罚描述（5s→10s），其余技能仍为 dotaconstants/7.42 基线。第206轮继续回填原始兽「庞」减速抗性（0.75%/100 生命）、伐木机活性护甲未命中叠层、娜迦海妖鳗鱼皮范围 1200 与闪避公式、天涯墨客缚魂施法距离 800、斯温神之愤怒力量系数公式、维萨吉静如古墓冷却公式、混沌骑士天劫前进刷新规则、独行德鲁伊神杖转移 6 秒冷却、戴泽虚无投影魔晶距离，并同步戴泽 10 级天赋 +100。 第207轮补沙王掘地穿刺神杖（975~1200、尖刺延迟0.8秒、尾螫70%）、尾螫内圈120/140/160/180、变体精灵神杖回声2段/0.2秒/50%与25%/450范围及7.42a排除清单，并同步安全泡泡幻象护盾口径。 第208轮按 7.42/7.42a 官方 datafeed 补齐 Muerta 6 条技能（弹无虚发/唤魂/神枪在手/幽魂子弹/越界/超自然）的描述与关键数值，并补 Magnus 两极反转描述；技能数仍 790。 第209轮按官方 7.42/7.42a datafeed 补齐 10 条核心/先天技能空描述（修补匠部署炮塔、剃刀不稳定电流、破晓熠熠生辉、食人魔傻福、陈狂热者、寒冬飞龙古龙诗集、不朽尸王挽歌犹唱、死亡先知巫术精研、昆卡统帅朗姆酒、潮汐利维坦的渔获），并回填可核对字段；技能数仍 790。 第210轮按官方 7.42/7.42a datafeed 回填 9 条技能空描述（拉席克大肆污染、暗夜魔王午夜盛宴、神谕者预言、天涯墨客暗绘、直升机侧翼机枪、米波摔扔、冥界亚龙掠食、育母蜘蛛蛛纱陷阱、森海飞霞林渊旅人），并补免疫/充能/半径/吸血等可核对字段；技能数仍 790，空描述 16→7。 第211轮补齐剃刀不稳定电流 1%+1%/级（1级1%、30级30%）、死亡先知巫术精研 0.5%/级（30级15%）与冥界亚龙掠食 0.24%+0.06%/级（1级0.30%、30级2.04%）的精确公式；并将剩余 7 条空描述逐项判定为 Hidden 子技能/旧版遗留/Tooltip 占位，写入 meta.non_player_facing，不补写猜测文本。 第243轮按官方 7.42a datafeed 修正干扰者风雷之击减速/攻速 1.75→0.3 秒（每跳），并补孽主恶魔之扉引导 3.5/3.25/3 秒；同步 10 位最短英雄 coach_note。 第244轮按官方 7.42a datafeed 移除暗夜魔王伤残恐惧误导性的 mana_pct_cost 0%（顶层蓝耗 50 正确），补帕克梦境缠绕 375 半径、风暴之灵球状闪电启动 25+7.5%/每100 距离 10+0.65% 基础项、潮汐猎人毁灭 275/365/455 伤害、圣堂刺客灵能陷阱 400 半径/3.5 秒蓄力/400 额外伤害；技能数仍 790。 第245轮按官方 7.42a datafeed 补羁绊牵引 700/减速 0.2、撕裂大地 115/170/225/280、风暴之拳 80/160/240/320、真空吸附 0.3~0.6、奔腾 +550、复制之墙 CD 80、活性护甲英雄攻击 4 层、未精通火焰爆轰 150+1.5 倍力量/35% 当前魔法、查克拉自身 +30%、锯齿飞轮断链 2000/每 5% 失血减速/0.5 秒残留；技能数仍 790。 第246轮按官方 7.42a datafeed 补齐莱恩裂地尖刺宽 140/长度缓冲 275/速度 2800、妖术减速 120；瘟疫法师死亡搜寻 175/2.5 秒/25% 魔抗；帕吉肉钩 1600 速度/100 宽/500 视野 4 秒、肢解 6 跳/75 牵引/125 上限/魔晶 300、腐肉堆积 2 力量/450；巨牙海民寒冰碎片 7 片/1200 速度、雪球 200 半径、海象飞踢 250 搜索、酒友 250~1300；巫医麻痹药剂 575 弹射/1200 速度、死亡守卫 50% 额外命中；主宰剑刃风暴 80% 魔抗、剑心犹在 2 秒叠层；马格纳斯震荡波 200 宽/2 秒减速、巨角冲撞 145 半径；天怒法师奥法鹰隼 500 速度/3.34 秒视野、震荡光弹 800 速度/神杖 500、上古封印/神秘之耀神杖 500、天裔之盾 25 秒/13.5 护盾；兽王野性之斧 175/450、战鹰 2 只、雷肤兽 90/2 秒践踏；美杜莎分裂箭 -50/-40/-30/-20、罗网箭阵 3 组/0.2 秒、魔法盾 98%、石化凝视面向 2 秒；技能数仍 790，字段 97→125。"
     },
     "non_player_facing": {
       "checked_at": "2026-12-06",
@@ -616,6 +644,11 @@
           "key": "scepter_attack_damage_pct",
           "header": "ATTACK DAMAGE WHILE SPINNING:",
           "value": "0"
+        },
+        {
+          "key": "immunity_resist",
+          "header": "IMMUNITY RESIST:",
+          "value": "80"
         }
       ]
     },
@@ -709,6 +742,11 @@
         {
           "key": "linger_duration",
           "header": "LINGER DURATION:",
+          "value": "2"
+        },
+        {
+          "key": "stack_gain_time",
+          "header": "STACK GAIN TIME:",
           "value": "2"
         }
       ]
@@ -1214,6 +1252,16 @@
           "key": "arrow_count",
           "header": "EXTRA TARGETS:",
           "value": "4"
+        },
+        {
+          "key": "damage_modifier",
+          "header": "DAMAGE MODIFIER:",
+          "value": [
+            "-50",
+            "-40",
+            "-30",
+            "-20"
+          ]
         }
       ]
     },
@@ -1341,6 +1389,16 @@
             "36",
             "48"
           ]
+        },
+        {
+          "key": "volley_count",
+          "header": "VOLLEY COUNT:",
+          "value": "3"
+        },
+        {
+          "key": "damage_interval",
+          "header": "DAMAGE INTERVAL:",
+          "value": "0.2"
         }
       ]
     },
@@ -1375,6 +1433,11 @@
           "key": "damage_per_mana",
           "header": "DAMAGE PER MANA:",
           "value": "2"
+        },
+        {
+          "key": "absorption_pct",
+          "header": "ABSORPTION PCT:",
+          "value": "98%"
         }
       ]
     },
@@ -1429,6 +1492,11 @@
           "key": "speed_boost",
           "header": "SPEED BOOST:",
           "value": "50%"
+        },
+        {
+          "key": "face_duration",
+          "header": "FACE DURATION:",
+          "value": "2"
         }
       ]
     },
@@ -10605,6 +10673,16 @@
             "6%",
             "7%"
           ]
+        },
+        {
+          "key": "radius",
+          "header": "RADIUS:",
+          "value": "175"
+        },
+        {
+          "key": "spread",
+          "header": "SPREAD:",
+          "value": "450"
         }
       ]
     },
@@ -10714,6 +10792,11 @@
             "0.8",
             "1"
           ]
+        },
+        {
+          "key": "hawk_count",
+          "header": "HAWK COUNT:",
+          "value": "2"
         }
       ]
     },
@@ -10785,6 +10868,16 @@
         {
           "key": "thunderhide_slam_slow_duration",
           "header": "THUNDERHIDE SLAM SLOW DURATION:",
+          "value": "2"
+        },
+        {
+          "key": "thunderhide_base_damage",
+          "header": "THUNDERHIDE BASE DAMAGE:",
+          "value": "90"
+        },
+        {
+          "key": "thunderhide_slam_duration",
+          "header": "THUNDERHIDE SLAM DURATION:",
           "value": "2"
         }
       ]
@@ -11953,6 +12046,16 @@
           "key": "aghs_shard_depth",
           "header": "SHARD DEPTH:",
           "value": "0"
+        },
+        {
+          "key": "shard_count",
+          "header": "SHARD COUNT:",
+          "value": "7"
+        },
+        {
+          "key": "shard_speed",
+          "header": "SHARD SPEED:",
+          "value": "1200"
         }
       ]
     },
@@ -12025,6 +12128,11 @@
           "key": "snowball_grab_radius",
           "header": "GATHER RADIUS:",
           "value": "325"
+        },
+        {
+          "key": "snowball_radius",
+          "header": "SNOWBALL RADIUS:",
+          "value": "200"
         }
       ]
     },
@@ -12102,6 +12210,16 @@
           "key": "armor_bonus",
           "header": "BONUS ARMOR:",
           "value": "7"
+        },
+        {
+          "key": "min_distance",
+          "header": "MIN DISTANCE:",
+          "value": "250"
+        },
+        {
+          "key": "max_distance",
+          "header": "MAX DISTANCE:",
+          "value": "1300"
         }
       ]
     },
@@ -12137,6 +12255,11 @@
           "key": "damage",
           "header": "DAMAGE:",
           "value": "550"
+        },
+        {
+          "key": "search_radius",
+          "header": "SEARCH RADIUS:",
+          "value": "250"
         }
       ]
     },
@@ -12442,6 +12565,26 @@
             "290",
             "360"
           ]
+        },
+        {
+          "key": "hook_speed",
+          "header": "HOOK SPEED:",
+          "value": "1600"
+        },
+        {
+          "key": "hook_width",
+          "header": "HOOK WIDTH:",
+          "value": "100"
+        },
+        {
+          "key": "vision_radius",
+          "header": "VISION RADIUS:",
+          "value": "500"
+        },
+        {
+          "key": "vision_duration",
+          "header": "VISION DURATION:",
+          "value": "4"
         }
       ]
     },
@@ -12539,7 +12682,18 @@
       "bkbpierce": null,
       "mana_cost": false,
       "cooldown": false,
-      "attrib": []
+      "attrib": [
+        {
+          "key": "flesh_heap_strength_buff_amount",
+          "header": "FLESH HEAP STRENGTH BUFF AMOUNT:",
+          "value": "2"
+        },
+        {
+          "key": "flesh_heap_range",
+          "header": "FLESH HEAP RANGE:",
+          "value": "450"
+        }
+      ]
     },
     "pudge_dismember": {
       "key": "pudge_dismember",
@@ -12594,6 +12748,26 @@
           "key": "glutton_strength_stack_duration",
           "header": "STRENGTH DURATION:",
           "value": "0"
+        },
+        {
+          "key": "ticks",
+          "header": "TICKS:",
+          "value": "6"
+        },
+        {
+          "key": "pull_units_per_second",
+          "header": "PULL UNITS PER SECOND:",
+          "value": "75"
+        },
+        {
+          "key": "pull_distance_limit",
+          "header": "PULL DISTANCE LIMIT:",
+          "value": "125"
+        },
+        {
+          "key": "shard_cast_range",
+          "header": "SHARD CAST RANGE:",
+          "value": "300"
         }
       ]
     },
@@ -12896,6 +13070,16 @@
           "key": "int_multiplier",
           "header": "INT DAMAGE MULTIPLIER:",
           "value": "1.5"
+        },
+        {
+          "key": "bolt_speed",
+          "header": "BOLT SPEED:",
+          "value": "500"
+        },
+        {
+          "key": "vision_duration",
+          "header": "VISION DURATION:",
+          "value": "3.34"
         }
       ]
     },
@@ -12948,6 +13132,16 @@
           "key": "movement_speed_pct",
           "header": "SLOW:",
           "value": "40%"
+        },
+        {
+          "key": "speed",
+          "header": "SPEED:",
+          "value": "800"
+        },
+        {
+          "key": "scepter_radius",
+          "header": "SCEPTER RADIUS:",
+          "value": "500"
         }
       ]
     },
@@ -12985,6 +13179,11 @@
             "5",
             "6"
           ]
+        },
+        {
+          "key": "scepter_radius",
+          "header": "SCEPTER RADIUS:",
+          "value": "500"
         }
       ]
     },
@@ -13015,6 +13214,11 @@
           "key": "barrier_duration",
           "header": "DURATION:",
           "value": "10"
+        },
+        {
+          "key": "stack_duration",
+          "header": "STACK DURATION:",
+          "value": "25"
         }
       ]
     },
@@ -13057,6 +13261,11 @@
             "1125",
             "1450"
           ]
+        },
+        {
+          "key": "scepter_radius",
+          "header": "SCEPTER RADIUS:",
+          "value": "500"
         }
       ]
     },
@@ -14165,6 +14374,16 @@
           "key": "bounce_bonus_damage",
           "header": "BONUS DAMAGE PER BOUNCE:",
           "value": "20"
+        },
+        {
+          "key": "bounce_range",
+          "header": "BOUNCE RANGE:",
+          "value": "575"
+        },
+        {
+          "key": "speed",
+          "header": "SPEED:",
+          "value": "1200"
         }
       ]
     },
@@ -14329,6 +14548,11 @@
             "625",
             "650"
           ]
+        },
+        {
+          "key": "bonus_accuracy",
+          "header": "BONUS ACCURACY:",
+          "value": "50"
         }
       ]
     },
@@ -23099,7 +23323,23 @@
       "bkbpierce": "No",
       "mana_cost": "160",
       "cooldown": "20",
-      "attrib": []
+      "attrib": [
+        {
+          "key": "projectile_multiplier",
+          "header": "PROJECTILE MULTIPLIER:",
+          "value": "175"
+        },
+        {
+          "key": "ethereal_duration",
+          "header": "ETHEREAL DURATION:",
+          "value": "2.5"
+        },
+        {
+          "key": "magic_resistance_reduction",
+          "header": "MAGIC RESISTANCE REDUCTION:",
+          "value": "25"
+        }
+      ]
     },
     "necrolyte_sadist": {
       "key": "necrolyte_sadist",
@@ -23231,6 +23471,16 @@
             "0.85",
             "1"
           ]
+        },
+        {
+          "key": "shock_width",
+          "header": "SHOCK WIDTH:",
+          "value": "200"
+        },
+        {
+          "key": "slow_duration",
+          "header": "SLOW DURATION:",
+          "value": "2"
         }
       ]
     },
@@ -23355,6 +23605,11 @@
           "key": "cliff_hit_damage",
           "header": "CLIFF HIT DAMAGE:",
           "value": "0"
+        },
+        {
+          "key": "skewer_radius",
+          "header": "SKEWER RADIUS:",
+          "value": "145"
         }
       ]
     },
@@ -28876,6 +29131,21 @@
             "1.9",
             "2.2"
           ]
+        },
+        {
+          "key": "width",
+          "header": "WIDTH:",
+          "value": "140"
+        },
+        {
+          "key": "length_buffer",
+          "header": "LENGTH BUFFER:",
+          "value": "275"
+        },
+        {
+          "key": "speed",
+          "header": "SPEED:",
+          "value": "2800"
         }
       ]
     },
@@ -28908,6 +29178,11 @@
             "2.8",
             "3.2"
           ]
+        },
+        {
+          "key": "movespeed",
+          "header": "MOVESPEED:",
+          "value": "120"
         }
       ]
     },

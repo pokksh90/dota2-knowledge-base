@@ -3723,6 +3723,124 @@ def main():
                 if bad in text:
                     err(f"heroes.json: {hid} 仍含旧/错口径「{bad}」")
 
+    # ---- 第246轮：10 条 55~57 字 hero coach_note 精确回填 ----
+    if heroes:
+        _r246_heroes = {x.get("id"): x for x in heroes.get("heroes", [])}
+        _r246_notes = {
+            "lion": ["290 移速", "0 甲", "600 射程", "19+3.5", "裂地尖刺", "105~300", "1.3~2.2 秒", "妖术", "575~650", "法力吸取", "20/40/60/120", "死亡之指", "570/685/800", "永久 +20"],
+            "necrophos": ["280 移速", "2 甲", "500 射程", "23+2.7", "死亡脉冲", "100/160/220/280", "70/90/110/130", "幽魂护罩", "虚无状态", "竭心光环", "0.8/1.3/1.8/2.3%", "45%", "死亡搜寻", "死神镰刀", "0.7/0.8/0.9", "1.5 秒"],
+            "pudge": ["280 移速", "0 甲", "175 射程", "25+3.0", "肉钩", "150/220/290/360", "1600 速度", "100 宽", "腐烂", "30/60/90/120", "14/20/26/32%", "肉盾", "8/14/20/26", "腐肉堆积", "2 力量", "肢解", "0.3/0.5/0.7"],
+            "tusk": ["310 移速", "1 甲", "150 射程", "23+3.9", "寒冰碎片", "75/150/225/300", "7 片", "雪球", "575~650", "+40/65/90/115", "摔角行家", "25/50/75/100", "酒友", "+30% 移速/+7 甲", "海象飞踢", "550 伤害", "海象神拳", "200/250/300%"],
+            "witch-doctor": ["300 移速", "0 甲", "550 射程", "22+3.1", "麻痹药剂", "3/4/5/6", "0.8 秒", "巫毒疗法", "0.33 秒", "20/30/40/50", "巫蛊咒术", "18/22/26/30", "16/24/32/40", "死亡守卫", "60/90/120", "50% 额外命中"],
+            "juggernaut": ["305 移速", "0 甲", "150 射程", "32+2.8", "剑刃风暴", "85/115/145/175", "+80% 魔法抗性", "治疗守卫", "2/3/4/5", "剑舞", "35% 概率", "剑心犹在", "12 层", "2.5% 敏捷", "无敌斩", "3/3.25/3.5 秒", "+25/30/35"],
+            "magnus": ["305 移速", "1 甲", "200 射程", "24+3.1", "全才", "震荡波", "90/160/230/300", "75% 减速", "授予力量", "+16/24/32/40%", "巨角冲撞", "80/160/240/320", "长角抛物", "325 伤害", "0.75 秒眩晕", "两极反转", "2.5/3/3.5 秒"],
+            "skywrath-mage": ["325 移速", "-2 甲", "625 射程", "25+4.1", "奥法鹰隼", "+1.5 倍智力", "震荡光弹", "120/180/240/300", "40% 减速", "上古封印", "-16/20/24/28%", "天裔之盾", "13.5 伤害护盾", "神秘之耀", "800/1125/1450", "500 半径"],
+            "beastmaster": ["305 移速", "-1 甲", "150 射程", "24+2.9", "全才", "野性之斧", "45/85/125/165", "4/5/6/7% 易伤", "召唤刀背兽", "300~750 血", "召唤猛禽", "2 只", "600~750 视野", "野性之心", "1200 半径", "召唤远古雷肤兽", "2100 血", "原始咆哮", "3/3.5/4 秒眩晕"],
+            "medusa": ["275 移速", "-1 甲", "600 射程", "22+3.6", "分裂箭", "50/60/70/80%", "秘术异蛇", "90/140/190/240", "3~6 跳", "罗网箭阵", "60/120/180/240", "0.2 秒一跳", "魔法盾", "98% 吸收", "石化凝视", "4.5~5.5 秒", "35/45/55% 物理伤害"],
+        }
+        for hid, needles in _r246_notes.items():
+            obj = _r246_heroes.get(hid)
+            if not obj:
+                err(f"heroes.json: 缺少第246轮核对英雄 {hid}")
+                continue
+            text = (obj.get("coach_note") or "") + " " + " ".join(obj.get("strengths") or []) + " " + " ".join(obj.get("weaknesses") or [])
+            miss = [n for n in needles if n not in text]
+            if miss:
+                err(f"heroes.json: {hid} 缺少第246轮精确口径 {miss}")
+            if len(obj.get("coach_note") or "") < 320:
+                err(f"heroes.json: {hid}.coach_note 仍不足 320 字")
+            if len(obj.get("coach_note") or "") > 450:
+                err(f"heroes.json: {hid}.coach_note 超过 450 字")
+            if len(obj.get("strengths") or []) != 4 or len(obj.get("weaknesses") or []) != 4:
+                err(f"heroes.json: {hid} strengths/weaknesses 不是 4 条")
+        _r246_names = {
+            "lion": "莱恩", "necrophos": "瘟疫法师", "pudge": "帕吉", "tusk": "巨牙海民",
+            "witch-doctor": "巫医", "juggernaut": "主宰", "magnus": "马格纳斯",
+            "skywrath-mage": "天怒法师", "beastmaster": "兽王", "medusa": "美杜莎",
+        }
+        for hid, want in _r246_names.items():
+            obj = _r246_heroes.get(hid) or {}
+            if obj.get("name_zh") != want:
+                err(f"heroes.json: {hid}.name_zh={obj.get('name_zh')!r}，应为官方「{want}」")
+        _r246_forbidden = {
+            "lion": ["穿刺", "变羊", "控制+单体爆发硬辅"],
+            "necrophos": ["治疗型法核", "被动回血", "大招斩杀"],
+            "pudge": ["钩子先手游走型", "腐肉堆积滚雪球", "屠夫"],
+            "tusk": ["先手控制辅助", "后期乏力", "吃切入时机"],
+            "witch-doctor": ["治疗+控制辅助", "治疗图腾", "大招需站桩"],
+            "juggernaut": ["均衡型核心", "技能免疫", "后期靠普攻"],
+            "magnus": ["团控+buff型", "反转极性", "大招反转聚敌"],
+            "skywrath-mage": ["法系爆发辅助", "奥术闪电", "神秘闪光"],
+            "beastmaster": ["召唤+光环型", "野性召唤物"],
+            "medusa": ["站桩团战核心", "怕被针对法力"],
+        }
+        for hid, bads in _r246_forbidden.items():
+            obj = _r246_heroes.get(hid) or {}
+            text = (obj.get("coach_note") or "") + " " + " ".join(obj.get("strengths") or []) + " " + " ".join(obj.get("weaknesses") or [])
+            for bad in bads:
+                if bad in text:
+                    err(f"heroes.json: {hid} 仍含旧/错口径「{bad}」")
+
+    _r246_base_checks = [
+        ("lion_impale", "width", "140", "裂地尖刺宽度应为 140"),
+        ("lion_impale", "length_buffer", "275", "裂地尖刺长度缓冲应为 275"),
+        ("lion_impale", "speed", "2800", "裂地尖刺速度应为 2800"),
+        ("lion_voodoo", "movespeed", "120", "妖术变形移速应为 120"),
+        ("necrolyte_death_seeker", "projectile_multiplier", "175", "死亡搜寻投射倍率应为 175"),
+        ("necrolyte_death_seeker", "ethereal_duration", "2.5", "死亡搜寻虚无时长应为 2.5 秒"),
+        ("necrolyte_death_seeker", "magic_resistance_reduction", "25", "死亡搜寻魔抗削减应为 25"),
+        ("pudge_meat_hook", "hook_speed", "1600", "肉钩速度应为 1600"),
+        ("pudge_meat_hook", "hook_width", "100", "肉钩宽度应为 100"),
+        ("pudge_meat_hook", "vision_radius", "500", "肉钩视野半径应为 500"),
+        ("pudge_meat_hook", "vision_duration", "4", "肉钩视野持续应为 4 秒"),
+        ("pudge_dismember", "ticks", "6", "肢解跳数应为 6"),
+        ("pudge_dismember", "pull_units_per_second", "75", "肢解牵引速度应为 75"),
+        ("pudge_dismember", "pull_distance_limit", "125", "肢解牵引上限应为 125"),
+        ("pudge_dismember", "shard_cast_range", "300", "肢解魔晶施法距离应为 300"),
+        ("pudge_innate_graft_flesh", "flesh_heap_strength_buff_amount", "2", "腐肉堆积力量应为 2"),
+        ("pudge_innate_graft_flesh", "flesh_heap_range", "450", "腐肉堆积范围应为 450"),
+        ("tusk_ice_shards", "shard_count", "7", "寒冰碎片应为 7 片"),
+        ("tusk_ice_shards", "shard_speed", "1200", "寒冰碎片速度应为 1200"),
+        ("tusk_snowball", "snowball_radius", "200", "雪球半径应为 200"),
+        ("tusk_walrus_kick", "search_radius", "250", "海象飞踢搜索半径应为 250"),
+        ("tusk_drinking_buddies", "min_distance", "250", "酒友最小距离应为 250"),
+        ("tusk_drinking_buddies", "max_distance", "1300", "酒友最大距离应为 1300"),
+        ("witch_doctor_paralyzing_cask", "bounce_range", "575", "麻痹药剂弹射距离应为 575"),
+        ("witch_doctor_paralyzing_cask", "speed", "1200", "麻痹药剂速度应为 1200"),
+        ("witch_doctor_death_ward", "bonus_accuracy", "50", "死亡守卫额外命中应为 50%"),
+        ("juggernaut_blade_fury", "immunity_resist", "80", "剑刃风暴魔抗应为 80%"),
+        ("juggernaut_bladeform", "stack_gain_time", "2", "剑心犹在叠层间隔应为 2 秒"),
+        ("magnataur_shockwave", "shock_width", "200", "震荡波宽度应为 200"),
+        ("magnataur_shockwave", "slow_duration", "2", "震荡波减速应为 2 秒"),
+        ("magnataur_skewer", "skewer_radius", "145", "巨角冲撞半径应为 145"),
+        ("skywrath_mage_arcane_bolt", "bolt_speed", "500", "奥法鹰隼速度应为 500"),
+        ("skywrath_mage_arcane_bolt", "vision_duration", "3.34", "奥法鹰隼视野持续应为 3.34 秒"),
+        ("skywrath_mage_concussive_shot", "speed", "800", "震荡光弹速度应为 800"),
+        ("skywrath_mage_concussive_shot", "scepter_radius", "500", "震荡光弹神杖半径应为 500"),
+        ("skywrath_mage_ancient_seal", "scepter_radius", "500", "上古封印神杖半径应为 500"),
+        ("skywrath_mage_shield_of_the_scion", "stack_duration", "25", "天裔之盾层持续应为 25 秒"),
+        ("skywrath_mage_shield_of_the_scion", "damage_barrier", "13.5", "天裔之盾伤害护盾应为 13.5"),
+        ("skywrath_mage_mystic_flare", "scepter_radius", "500", "神秘之耀神杖半径应为 500"),
+        ("beastmaster_wild_axes", "radius", "175", "野性之斧半径应为 175"),
+        ("beastmaster_wild_axes", "spread", "450", "野性之斧展开应为 450"),
+        ("beastmaster_summon_raptor", "hawk_count", "2", "召唤猛禽应为 2 只"),
+        ("beastmaster_summon_thunderhide", "thunderhide_base_damage", "90", "雷肤兽伤害应为 90"),
+        ("beastmaster_summon_thunderhide", "thunderhide_slam_duration", "2", "雷肤兽践踏减速应为 2 秒"),
+        ("medusa_split_shot", "damage_modifier", ["-50", "-40", "-30", "-20"], "分裂箭伤害修正应为 -50/-40/-30/-20"),
+        ("medusa_gorgon_grasp", "volley_count", "3", "罗网箭阵应为 3 组"),
+        ("medusa_gorgon_grasp", "damage_interval", "0.2", "罗网箭阵持续伤害间隔应为 0.2 秒"),
+        ("medusa_mana_shield", "absorption_pct", "98%", "魔法盾吸收应为 98%"),
+        ("medusa_stone_gaze", "face_duration", "2", "石化凝视面向累计应为 2 秒"),
+    ]
+    for key, field, want, why in _r246_base_checks:
+        entry = ability_base.get("abilities", {}).get(key) if ability_base else None
+        if not entry:
+            err(f"ability_base.json: 缺少第246轮核对条目 {key}")
+            continue
+        got = _field(entry, field)
+        if got != want:
+            err(f"ability_base.json: {key}.{field}={got!r}，{why}")
+
     _stale_pairs = [
         ("石化凝视", "5/5.5/6", "石化凝视 7.42a 已改为 4.5/5/5.5 秒，旧 5/5.5/6 残留"),
         ("石化凝视", "5~6 秒", "石化凝视 7.42a 已改为 4.5~5.5 秒，旧 5~6 秒残留"),
