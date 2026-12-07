@@ -3059,6 +3059,33 @@ def main():
             if got != want:
                 err(f"ability_base.json: {key}.{field}={got!r}，{why}")
 
+
+        _r245_base_checks = [
+            ("wisp_tether", "latch_distance", "700", "羁绊牵引距离应为 700"),
+            ("wisp_tether", "slow_duration", "0.2", "羁绊触碰减速应为 0.2 秒"),
+            ("leshrac_split_earth", "damage", ["115", "170", "225", "280"], "撕裂大地伤害应为 115/170/225/280"),
+            ("sven_storm_bolt", "damage", ["80", "160", "240", "320"], "风暴之拳伤害应为 80/160/240/320"),
+            ("dark_seer_vacuum", "pull_duration", ["0.3", "0.4", "0.5", "0.6"], "真空吸附时长应为 0.3/0.4/0.5/0.6"),
+            ("dark_seer_surge", "speed_boost", "550", "奔腾移速加成应为 550"),
+            ("dark_seer_wall_of_replica", "cooldown", ["80", "80", "80"], "复制之墙 CD 应为 80 秒"),
+            ("shredder_reactive_armor", "stacks_per_hero_attack", "4", "活性护甲英雄攻击应为 4 层"),
+            ("ogre_magi_unrefined_fireblast", "base_damage", "150", "未精通火焰爆轰基础伤害应为 150"),
+            ("ogre_magi_unrefined_fireblast", "str_multiplier", "1.5", "未精通火焰爆轰力量系数应为 1.5"),
+            ("ogre_magi_unrefined_fireblast", "scepter_mana", "35%", "未精通火焰爆轰应耗 35% 当前魔法"),
+            ("keeper_of_the_light_chakra_magic", "self_bonus", "30%", "查克拉对自身应 +30%"),
+            ("shredder_chakram", "break_distance", "2000", "锯齿飞轮断链距离应为 2000"),
+            ("shredder_chakram", "slow_health_percentage", "5%", "锯齿飞轮每 5% 失血减速"),
+            ("shredder_chakram", "pass_slow_duration", "0.5", "锯齿飞轮减速残留应为 0.5 秒"),
+        ]
+        for key, field, want, why in _r245_base_checks:
+            entry = ability_base.get("abilities", {}).get(key)
+            if not entry:
+                err(f"ability_base.json: 缺少第245轮核对条目 {key}")
+                continue
+            got = _field(entry, field)
+            if got != want:
+                err(f"ability_base.json: {key}.{field}={got!r}，{why}")
+
     # ---- 第237轮：10 条 43~44 字 hero coach_note 精确回填 ----
     if heroes:
         _r237_heroes = {x.get("id"): x for x in heroes.get("heroes", [])}
@@ -3633,6 +3660,64 @@ def main():
         }
         for hid, bads in _r244_forbidden.items():
             obj = _r244_heroes.get(hid) or {}
+            text = (obj.get("coach_note") or "") + " " + " ".join(obj.get("strengths") or []) + " " + " ".join(obj.get("weaknesses") or [])
+            for bad in bads:
+                if bad in text:
+                    err(f"heroes.json: {hid} 仍含旧/错口径「{bad}」")
+
+    # ---- 第245轮：10 条 53~55 字 hero coach_note 精确回填 ----
+    if heroes:
+        _r245_heroes = {x.get("id"): x for x in heroes.get("heroes", [])}
+        _r245_notes = {
+            "io": ["320 移速", "1 甲", "500 射程", "全才 19/14/21", "羁绊", "55/75/95/115%", "-15/30/45/60%", "幽魂 90~120 蓝", "30/50/70/90", "过载 40~100 蓝", "+35/60/85/110 攻速", "降临 175 蓝", "12 秒后返回", "衡势"],
+            "leshrac": ["325 移速", "1 甲", "575 射程", "22+3.5", "撕裂大地", "115/170/225/280", "眩晕 1.7 秒", "恶魔敕令", "40 次纯粹爆炸", "闪电风暴", "5/7/9/11 跳", "75% 减速", "虚无主义", "4 秒缴械", "脉冲新星", "80/130/180", "20/40/60 蓝", "大肆污染"],
+            "ogre-magi": ["295 移速", "4 甲", "150 射程", "26+4.0", "智力恒 0", "火焰爆轰", "100/150/200/250", "眩晕 1.2 秒", "引燃", "10/25/40/55", "嗜血术", "+35/50/65/80 攻速", "多重施法", "75% 双发", "15% 四发", "未精通的火焰爆轰", "35% 当前魔法", "烈火护盾", "85% 伤害"],
+            "rubick": ["290 移速", "1 甲", "550 射程", "24+3.7", "隔空取物", "0.95/1.2/1.45/1.7 秒", "弱化能流", "85/165/245/325", "奥术至尊", "+50/100/150/200", "技能窃取", "180/240/300 秒", "奇心"],
+            "sven": ["325 移速", "0 甲", "150 射程", "24+3.5", "风暴之拳", "80/160/240/320", "1/1.25/1.5/1.75 秒", "巨力挥舞", "60/70/80/90% 分裂", "战吼", "+5/8/11/14 甲", "神之力量", "+110/150/190%", "30% 减速抗性", "神之愤怒"],
+            "dark-seer": ["295 移速", "2 甲", "150 射程", "23+2.7", "真空", "70/130/190/250", "离子外壳", "30/50/70/90", "奔腾", "+550 移速", "普通一拳", "60% 物品威力", "复制之墙", "CD 80", "70/80/90% 攻击幻象", "才思敏捷"],
+            "timbersaw": ["280 移速", "0 甲", "150 射程", "23+3.6", "死亡旋风", "60/120/180/240", "活性护甲", "0.4/0.5/0.6/0.7 甲", "最多 10/20/30/40 层", "喷火装置", "-40% 移速", "锯齿飞轮", "70/140/210", "10/15/20 蓝", "暴露疗法"],
+            "invoker": ["280 移速", "-1 甲", "600 射程", "22+4.0", "元素祈唤", "每球 -0.3 秒", "急速冷却", "强袭飓风", "1.2~2.8 秒", "电磁脉冲", "100~700 蓝", "60% 伤害", "灵动迅捷", "+10~106 攻速/攻击", "混沌陨石", "55~215", "阳炎冲击", "超震声波", "1.5~5.5 秒"],
+            "keeper-of-the-light": ["310 移速", "0 甲", "600 射程", "24+3.3", "冲击波", "185/290/395/500", "致盲之光", "45% 落空", "查克拉", "105/170/235/300", "2.5/3.5/4.5/5.5 秒", "炎阳之缚", "灵光", "灵魂形态", "+100/150/200 施法距离", "治疗 60%", "光明速度"],
+            "legion-commander": ["325 移速", "-1 甲", "150 射程", "25+2.8", "压倒性优势", "40/70/100/130", "+50/75/100/125 攻速", "强攻", "+13/16/19/22% 移速", "勇气之霎", "55/65/75/85%", "决斗", "4/4.5/5 秒", "+10/20/30 攻击", "迎难而战"],
+        }
+        for hid, needles in _r245_notes.items():
+            obj = _r245_heroes.get(hid)
+            if not obj:
+                err(f"heroes.json: 缺少第245轮核对英雄 {hid}")
+                continue
+            text = (obj.get("coach_note") or "") + " " + " ".join(obj.get("strengths") or []) + " " + " ".join(obj.get("weaknesses") or [])
+            miss = [n for n in needles if n not in text]
+            if miss:
+                err(f"heroes.json: {hid} 缺少第245轮精确口径 {miss}")
+            if len(obj.get("coach_note") or "") < 320:
+                err(f"heroes.json: {hid}.coach_note 仍不足 320 字")
+            if len(obj.get("coach_note") or "") > 450:
+                err(f"heroes.json: {hid}.coach_note 超过 450 字")
+            if len(obj.get("strengths") or []) != 4 or len(obj.get("weaknesses") or []) != 4:
+                err(f"heroes.json: {hid} strengths/weaknesses 不是 4 条")
+        _r245_names = {
+            "io": "艾欧", "leshrac": "拉席克", "ogre-magi": "食人魔魔法师", "rubick": "拉比克",
+            "sven": "斯温", "dark-seer": "黑暗贤者", "timbersaw": "伐木机", "invoker": "祈求者",
+            "keeper-of-the-light": "光之守卫", "legion-commander": "军团指挥官",
+        }
+        for hid, want in _r245_names.items():
+            obj = _r245_heroes.get(hid) or {}
+            if obj.get("name_zh") != want:
+                err(f"heroes.json: {hid}.name_zh={obj.get('name_zh')!r}，应为官方「{want}」")
+        _r245_forbidden = {
+            "io": ["连接增益辅助", "全图传送带人"],
+            "leshrac": ["法系AOE推进中单"],
+            "ogre-magi": ["肉辅", "脸好爆发高"],
+            "rubick": ["高上限辅助"],
+            "sven": ["高爆发肉核", "一锤子团战爆炸"],
+            "dark-seer": ["团控+机动型", "输出有限、依赖队友配合"],
+            "timbersaw": ["肉盾+克制高甲/肉核", "团战搅局强、回复快"],
+            "invoker": ["高操作上限中单", "三球组合出十多个技能"],
+            "keeper-of-the-light": ["回蓝清线辅助", "续航与防守强"],
+            "legion-commander": ["单挑滚雪球型", "压制后越打越强"],
+        }
+        for hid, bads in _r245_forbidden.items():
+            obj = _r245_heroes.get(hid) or {}
             text = (obj.get("coach_note") or "") + " " + " ".join(obj.get("strengths") or []) + " " + " ".join(obj.get("weaknesses") or [])
             for bad in bads:
                 if bad in text:
