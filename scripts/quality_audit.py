@@ -4534,6 +4534,86 @@ def main():
         if got != want:
             err(f"ability_base.json: {key}.{field}={got!r}，{why} 应为 {want}")
 
+    # ---- 第253轮：10 条最短 hero coach_note 回填 ----
+    if heroes:
+        _r253_heroes = {x.get("id"): x for x in heroes.get("heroes", [])}
+        _r253_notes = {
+            "queen-of-pain": ["3%~17%", "施法 700", "0.45 秒前摇", "可穿减益免疫", "施法 450~600", "长度 900"],
+            "storm-spirit": ["拴链 1200", "100 视野", "球状闪电 400 视野", "自身减速 50%/3 秒"],
+            "slark": ["半径 325", "拴链 400", "神杖 +2 充能/900 距离", "4~4.5 秒"],
+            "anti-mage": ["最小 200", "0.4 秒前摇", "可波及周围敌人", "CD 15/11/7/3"],
+            "lina": ["1200 弹速", "275 起始宽度", "0.3 秒前摇", "750 施法"],
+            "sand-king": ["550~775", "150 宽", "2000 弹速", "16~28 秒", "70% 尾螫"],
+            "necrophos": ["400 弹速", "CD 28/24/20/16", "45/55/65/75%", "神杖再按当前生命回复 45% 加伤"],
+            "phantom-assassin": ["0.25 秒前摇", "0.8 秒渐隐", "550 半径", "34%"],
+            "phantom-lancer": ["675 假矛距离", "325 目标区域", "幻象再触发 9%", "幻象承伤 400%"],
+            "tiny": ["5 跳", "0.3 秒眩晕", "山崩后投掷额外 50/200/350 伤害", "300 射程"],
+        }
+        for hid, needles in _r253_notes.items():
+            obj = _r253_heroes.get(hid)
+            if not obj:
+                err(f"heroes.json: 缺少第253轮核对英雄 {hid}")
+                continue
+            text = (obj.get("coach_note") or "") + " " + " ".join(obj.get("strengths") or []) + " " + " ".join(obj.get("weaknesses") or [])
+            miss = [n for n in needles if n not in text]
+            if miss:
+                err(f"heroes.json: {hid} 缺少第253轮精确口径 {miss}")
+            length = len(obj.get("coach_note") or "")
+            if length < 380 or length > 400:
+                err(f"heroes.json: {hid}.coach_note 长度 {length}，应在 380~400")
+            if len(obj.get("strengths") or []) != 4 or len(obj.get("weaknesses") or []) != 4:
+                err(f"heroes.json: {hid} strengths/weaknesses 不是 4 条")
+        _r253_names = {
+            "queen-of-pain": "痛苦女王",
+            "storm-spirit": "风暴之灵",
+            "slark": "斯拉克",
+            "anti-mage": "敌法师",
+            "lina": "莉娜",
+            "sand-king": "沙王",
+            "necrophos": "瘟疫法师",
+            "phantom-assassin": "幻影刺客",
+            "phantom-lancer": "幻影长矛手",
+            "tiny": "小小",
+        }
+        for hid, want in _r253_names.items():
+            obj = _r253_heroes.get(hid) or {}
+            if obj.get("name_zh") != want:
+                err(f"heroes.json: {hid}.name_zh={obj.get('name_zh')!r}，应为官方「{want}」")
+
+    _r253_base_checks = [
+        ("queenofpain_shadow_strike", "cast_range", "450/500/550/600", "暗影突袭施法距离"),
+        ("queenofpain_blink", "cast_range", "1075/1150/1225/1300", "闪烁距离"),
+        ("queenofpain_scream_of_pain", "reflected_damage_pct", "25%", "痛苦尖叫反噬比例"),
+        ("queenofpain_sonic_wave", "cast_range", "700", "超声冲击波施法距离"),
+        ("storm_spirit_electric_vortex", "pull_tether_range", "1200", "电子涡流拴链距离"),
+        ("storm_spirit_overload", "aoe", "300", "超负荷半径"),
+        ("storm_spirit_ball_lightning", "vision_radius", "400", "球状闪电视野"),
+        ("antimage_blink", "cast_range", "875/950/1025/1100", "闪烁距离"),
+        ("antimage_mana_void", "cast_range", "600", "法力虚空施法距离"),
+        ("lina_light_strike_array", "delay_time", "0.5", "光击阵延迟"),
+        ("lina_fiery_soul", "max_stacks", "7", "炽魂最大层数"),
+        ("lina_flame_cloak", "duration", "8", "腾焰斗篷持续"),
+        ("sandking_burrowstrike", "burrow_width", "150", "掘地穿刺宽度"),
+        ("sandking_sand_storm", "ability_duration", "16/20/24/28", "沙尘暴持续"),
+        ("necrolyte_death_pulse", "projectile_speed", "400", "死亡脉冲弹速"),
+        ("necrolyte_reapers_scythe", "cast_range", "600", "死神镰刀施法距离"),
+        ("phantom_assassin_stifling_dagger", "cast_range", "700/850/1000/1150", "窒碍短匕施法距离"),
+        ("phantom_assassin_phantom_strike", "charge_restore_time", "21/18/15/12", "幻影突袭充能恢复"),
+        ("phantom_lancer_spirit_lance", "cast_range", "600/650/700/750", "灵魂之矛施法距离"),
+        ("phantom_lancer_doppelwalk", "cast_range", "575", "神行百变施法距离"),
+        ("tiny_toss", "grab_radius", "300", "投掷抓取半径"),
+        ("tiny_avalanche", "cast_range", "600", "山崩施法距离"),
+        ("tiny_avalanche", "stun_duration", "0.3", "山崩单跳眩晕"),
+    ]
+    for key, field, want, why in _r253_base_checks:
+        entry = ability_base.get("abilities", {}).get(key) if ability_base else None
+        if not entry:
+            err(f"ability_base.json: 缺少第253轮核对条目 {key}")
+            continue
+        got = _field(entry, field)
+        if got != want:
+            err(f"ability_base.json: {key}.{field}={got!r}，{why} 应为 {want}")
+
     report = {
         "generated_by": "scripts/quality_audit.py",
         "error_count": len(ERRORS),
