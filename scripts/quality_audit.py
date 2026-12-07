@@ -3350,7 +3350,7 @@ def main():
         _r241_heroes = {x.get("id"): x for x in heroes.get("heroes", [])}
         _r241_notes = {
             "luna": ["330 射程", "325 移速", "2 甲", "500 半径", "3~6 次", "50~35%", "75/150/225/300", "0.6 秒眩晕", "CD 9~6", "675 半径", "6/9/12 道", "单体最多 5 道", "2.4/4.2/6 秒", "CD 105", "每道不眩晕", "转夜 10 秒", "65~80 蓝", "CD 40~25", "5~8 秒", "200 碰撞半径", "28~40%", "8~20% 减伤", "1200 范围", "+225 夜视"],
-            "nyx-assassin": ["310 移速", "1 甲", "100/160/220/280", "1.25~2 秒", "100~115 蓝", "CD 11~6.5", "20~35%", "12.5~20%", "40 蓝", "CD 20~8", "140%", "0.7~1.6 秒", "不破隐身", "180~300 蓝", "CD 80~60", "45~55 秒", "+16~20% 移速", "300/380/460", "4 秒 Break", "40% 减伤", "+400 施法距离", "25% CD 缩短", "350 尖刺半径", "0.35%", "+5 移速"],
+            "nyx-assassin": ["310 移速", "1 甲", "100/160/220/280", "1.25~2 秒", "100~115 蓝", "CD 11~6.5", "20~35%", "12.5~20%", "40 蓝", "CD 20~8", "140%", "0.7~1.6 秒", "不破隐身", "180~300 蓝", "CD 80~60", "45~55 秒", "+16~20% 移速", "300/400/500", "4 秒 Break", "40% 减伤", "+400 施法", "25% CD", "350 半径", "0.35%", "+5 移速"],
             "phoenix": ["500 射程", "280 移速", "-1 甲", "15% 生命", "CD 40~25", "1100~1400", "20~80 DPS", "10~25% 减速", "20% 生命", "100 蓝", "CD 50~20", "200 半径", "-35~-140 攻速", "90~135 蓝", "CD 30", "5% 生命", "1.5~6% 最大生命", "0.4~1.6% 最大生命", "6 秒", "150~250 蓝", "CD 120", "1200 半径", "50/80/110", "6/8/10 次英雄攻击", "25%", "1.8~2.4 秒眩晕", "满血满蓝", "3.5% 已损生命", "400 半径"],
             "razor": ["475 射程", "280 移速", "0 甲", "125 蓝", "CD 13~10", "700 半径", "35~50", "80~185", "5~40% 减速", "45~60 蓝", "CD 44~20", "10 秒", "6/12/18/24", "12~18 秒", "20% 被攻击触发", "3 目标", "65~170", "25~40% 减速", "100~200 蓝", "CD 80~60", "500 半径", "30 秒", "0.7~0.5 秒", "60/75/90", "-1 甲", "1~30% 移速"],
             "sand-king": ["290 移速", "1 甲", "100~130 蓝", "CD 14~11", "1.2~1.8 秒", "975/1050/1125/1200", "0.8 秒", "70% 尾螫", "85 蓝", "CD 40~22", "475~700", "30/50/70/90", "隐身", "35~50 蓝", "CD 15~6", "230~290", "50~140", "10~16% 减速", "120~180", "40% 伤害", "150~300 蓝", "CD 120~100", "2 秒施法", "12/16/20 波", "60/70/80", "450 + 13/波", "-30~-50%", "6 秒"],
@@ -4736,6 +4736,91 @@ def main():
         if got != want:
             err(f"ability_base.json: {key}.{field}={got!r}，{why} 应为 {want}")
 
+    # ---- 第256轮：下一批最短 hero coach_note 回填 ----
+    if heroes:
+        _r256_heroes = {x.get("id"): x for x in heroes.get("heroes", [])}
+        _r256_notes = {
+            "elder-titan": ["1200 施法", "315 宽", "500 宽视野", "护甲削本体为心"],
+            "drow-ranger": ["900 施法", "475 额外射程", "90 宽"],
+            "nyx-assassin": ["750 施法", "140 宽", "1600 弹速", "300/400/500", "75 射程"],
+            "puck": ["750 弹速", "450 视野", "750 施法"],
+            "medusa": ["额外 +150 射程", "0.25 秒一跳/800 弹速", "625 施法", "150+50 半径"],
+            "outworld-destroyer": ["650 施法", "0.3 前摇", "700 施法/0.25 前摇"],
+            "pudge": ["0.3 前摇", "175 射程", "钩空后真空期长"],
+            "abaddon": ["625 施法", "0.25 前摇", "1300 弹速", "无光之盾施法 550", "1.5 倍"],
+            "bloodseeker": ["1500 施法", "2.6 秒延迟", "800 施法/0.4 前摇"],
+            "death-prophet": ["900 施法/0.2 前摇", "500 施法/0.1 前摇", "1~4 充能/35 秒恢复"],
+        }
+        for hid, needles in _r256_notes.items():
+            obj = _r256_heroes.get(hid)
+            if not obj:
+                err(f"heroes.json: 缺少第256轮核对英雄 {hid}")
+                continue
+            text = (obj.get("coach_note") or "") + " " + " ".join(obj.get("strengths") or []) + " " + " ".join(obj.get("weaknesses") or [])
+            miss = [n for n in needles if n not in text]
+            if miss:
+                err(f"heroes.json: {hid} 缺少第256轮精确口径 {miss}")
+            length = len(obj.get("coach_note") or "")
+            if length < 380 or length > 400:
+                err(f"heroes.json: {hid}.coach_note 长度 {length}，应在 380~400")
+            if len(obj.get("strengths") or []) != 4 or len(obj.get("weaknesses") or []) != 4:
+                err(f"heroes.json: {hid} strengths/weaknesses 不是 4 条")
+        _r256_names = {
+            "elder-titan": "上古巨神",
+            "drow-ranger": "卓尔游侠",
+            "nyx-assassin": "司夜刺客",
+            "puck": "帕克",
+            "medusa": "美杜莎",
+            "outworld-destroyer": "殁境神蚀者",
+            "pudge": "帕吉",
+            "abaddon": "亚巴顿",
+            "bloodseeker": "血魔",
+            "death-prophet": "死亡先知",
+        }
+        for hid, want in _r256_names.items():
+            obj = _r256_heroes.get(hid) or {}
+            if obj.get("name_zh") != want:
+                err(f"heroes.json: {hid}.name_zh={obj.get('name_zh')!r}，应为官方「{want}」")
+        _r256_nyx = (_r256_heroes.get("nyx-assassin") or {}).get("coach_note") or ""
+        if "300/380/460" in _r256_nyx:
+            err("heroes.json: nyx-assassin 仍含旧复仇伤害 300/380/460")
+
+    _r256_base_checks = [
+        ("elder_titan_echo_stomp", "cast_range", "500", "回音重踏施法距离"),
+        ("elder_titan_echo_stomp", "cast_point", "0.4", "回音重踏前摇"),
+        ("elder_titan_earth_splitter", "speed", "1100", "裂地沟壑速度"),
+        ("elder_titan_earth_splitter", "vision_width", "500", "裂地沟壑视野宽度"),
+        ("drow_ranger_wave_of_silence", "cast_range", "900", "狂风施法距离"),
+        ("drow_ranger_multishot", "arrow_range_base", "475", "数箭齐发额外射程"),
+        ("nyx_assassin_impale", "width", "140", "穿刺宽度"),
+        ("nyx_assassin_impale", "speed", "1600", "穿刺弹速"),
+        ("nyx_assassin_vendetta", "bonus_damage", ["300", "400", "500"], "复仇破隐伤害"),
+        ("puck_illusory_orb", "orb_vision", "450", "幻象法球视野"),
+        ("puck_dream_coil", "cast_range", "750", "梦境缠绕施法距离"),
+        ("medusa_split_shot", "split_shot_bonus_range", "150", "分裂箭额外射程"),
+        ("medusa_gorgon_grasp", "volley_spread_pct", "170%", "罗网箭阵扩散"),
+        ("obsidian_destroyer_astral_imprisonment", "cast_range", "650", "星体禁锢施法距离"),
+        ("obsidian_destroyer_sanity_eclipse", "cast_point", "0.25", "神智之蚀前摇"),
+        ("pudge_meat_hook", "cast_point", "0.3", "肉钩前摇"),
+        ("abaddon_death_coil", "cast_range", "625", "迷雾缠绕施法距离"),
+        ("abaddon_death_coil", "missile_speed", "1300", "迷雾缠绕弹速"),
+        ("abaddon_aphotic_shield", "cast_range", "550", "无光之盾施法距离"),
+        ("bloodseeker_blood_bath", "cast_range", "1500", "血祭施法距离"),
+        ("bloodseeker_rupture", "cast_range", "800", "割裂施法距离"),
+        ("death_prophet_silence", "cast_range", "900", "沉默魔法施法距离"),
+        ("death_prophet_spirit_siphon", "cast_point", "0.1", "吸魂巫术前摇"),
+        ("death_prophet_witchcraft", "spirit_speed", "650", "巫术精研鬼魂速度"),
+        ("death_prophet_witchcraft", "spirit_duration", "20", "巫术精研鬼魂持续"),
+    ]
+    for key, field, want, why in _r256_base_checks:
+        entry = ability_base.get("abilities", {}).get(key) if ability_base else None
+        if not entry:
+            err(f"ability_base.json: 缺少第256轮核对条目 {key}")
+            continue
+        got = _field(entry, field)
+        if got != want:
+            err(f"ability_base.json: {key}.{field}={got!r}，{why} 应为 {want}")
+
     _r254_base_checks = [
         ("death_prophet_silence", "projectile_speed", "1750", "沉默魔法弹速"),
         ("death_prophet_spirit_siphon", "cast_range", "500", "吸魂巫术施法距离"),
@@ -4784,8 +4869,8 @@ def main():
         _r254_ov = ability_base.get("meta", {}).get("patch_overrides", {})
         if "fields_count" in _r254_ov:
             err("ability_base.json: patch_overrides 不应含 fields_count")
-        if len(_r254_ov.get("fields") or []) < 434:
-            err("ability_base.json: patch_overrides.fields 少于 434")
+        if len(_r254_ov.get("fields") or []) < 482:
+            err("ability_base.json: patch_overrides.fields 少于 482")
         _r255_field_needles = [
             "treant_natures_guise.attrib.grace_time = 2.75",
             "treant_natures_guise.attrib.radius = 200",
@@ -4808,6 +4893,33 @@ def main():
         _r255_missing = [s for s in _r255_field_needles if s not in _r255_fields]
         if _r255_missing:
             err(f"ability_base.json: patch_overrides 缺少第255轮字段 {_r255_missing}")
+        _r256_field_needles = [
+            "elder_titan_echo_stomp.cast_range = 500",
+            "elder_titan_echo_stomp.cast_point = 0.4",
+            "elder_titan_earth_splitter.attrib.speed = 1100",
+            "drow_ranger_wave_of_silence.cast_range = 900",
+            "drow_ranger_multishot.attrib.arrow_range_base = 475",
+            "nyx_assassin_impale.attrib.width = 140",
+            "nyx_assassin_vendetta.attrib.bonus_damage = ['300', '400', '500']",
+            "puck_illusory_orb.attrib.orb_vision = 450",
+            "puck_dream_coil.cast_range = 750",
+            "medusa_split_shot.attrib.split_shot_bonus_range = 150",
+            "medusa_gorgon_grasp.attrib.volley_spread_pct = 170%",
+            "obsidian_destroyer_astral_imprisonment.cast_range = 650",
+            "pudge_meat_hook.cast_point = 0.3",
+            "abaddon_death_coil.cast_range = 625",
+            "abaddon_death_coil.attrib.missile_speed = 1300",
+            "abaddon_aphotic_shield.cast_range = 550",
+            "bloodseeker_blood_bath.cast_range = 1500",
+            "bloodseeker_rupture.cast_range = 800",
+            "death_prophet_silence.cast_range = 900",
+            "death_prophet_spirit_siphon.cast_point = 0.1",
+            "death_prophet_witchcraft.attrib.spirit_speed = 650",
+        ]
+        _r256_fields = _r254_ov.get("fields") or []
+        _r256_missing = [s for s in _r256_field_needles if s not in _r256_fields]
+        if _r256_missing:
+            err(f"ability_base.json: patch_overrides 缺少第256轮字段 {_r256_missing}")
 
     report = {
         "generated_by": "scripts/quality_audit.py",
