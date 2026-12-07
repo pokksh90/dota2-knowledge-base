@@ -6,7 +6,7 @@
       "checked_at": "2026-11-25",
       "method": "790 条技能与 dotaconstants build/abilities.json 比对 desc/behavior/dmg_type/bkbpierce 文本，以及 attrib 中同名 key 的数值",
       "result": "desc 真实文本差异 0（139 条仅换行/标签格式差异）；behavior/dmg_type/bkbpierce 全部一致；attrib 交集键数值 0 差异",
-      "note": "本库 attrib 为精简子集（只存与等级/数值相关的键），dotaconstants 每技能还含更多调试键，属预期差异而非缺失；未做补全，避免与 talent 层重复 2026-11-25 的 dotaconstants 比对为基线快照；此后按 7.42/7.42a 手动回填的描述与数值以 meta.patch_overrides 为准。 第212轮按 7.42 官方 Muerta datafeed 更正越界：魔晶升级已改为幽魂子弹，旧 30% 技能吸血/2% 永久技能增强属 7.33 遗留，不得套用到 7.42；同时清理剃刀旧 pending 摘要。 第249轮按官方 7.42a datafeed 补 49 个基础层字段（朗戈乐曲半径/蛙力践踏节奏、莉娜龙破斩弹道/慢热、死亡先知地穴虫群半径、熊战士震撼大地伤害与跳距、巨魔战斗姿态/狂战之怒、钢背兽主动喷刺与角度、炼金不稳定化合物最短眩晕、恐怖利刃怵潮神杖、痛苦女王闪烁/暗影突袭/超声波弹道）。 第250轮按官方 7.42a datafeed 继续补 53 个基础层字段（全能骑士洗礼魔晶重触发/纯洁之锤回血/退化光环残留/守护天使神杖、变体精灵波浪形态与属性变换速率、米拉娜群星/月神箭/跳跃、米波地卜术与忽悠、噬魂鬼狂暴/撕裂伤口/盛宴/感染、维萨吉灵魂超度/陵卫斗篷/佣兽、裂魂人冲刺/位面空洞、帕格纳衰老/幽冥守卫/湮灭专家、谜团憎恶/恶魔召唤/午夜凋零/黑洞、虚空时间锁定/扭曲力场），技能数仍 790。"
+      "note": "本库 attrib 为精简子集（只存与等级/数值相关的键），dotaconstants 每技能还含更多调试键，属预期差异而非缺失；未做补全，避免与 talent 层重复 2026-11-25 的 dotaconstants 比对为基线快照；此后按 7.42/7.42a 手动回填的描述与数值以 meta.patch_overrides 为准。 第212轮按 7.42 官方 Muerta datafeed 更正越界：魔晶升级已改为幽魂子弹，旧 30% 技能吸血/2% 永久技能增强属 7.33 遗留，不得套用到 7.42；同时清理剃刀旧 pending 摘要。 第249轮按官方 7.42a datafeed 补 49 个基础层字段（朗戈乐曲半径/蛙力践踏节奏、莉娜龙破斩弹道/慢热、死亡先知地穴虫群半径、熊战士震撼大地伤害与跳距、巨魔战斗姿态/狂战之怒、钢背兽主动喷刺与角度、炼金不稳定化合物最短眩晕、恐怖利刃怵潮神杖、痛苦女王闪烁/暗影突袭/超声波弹道）。 第250轮按官方 7.42a datafeed 继续补 53 个基础层字段（全能骑士洗礼魔晶重触发/纯洁之锤回血/退化光环残留/守护天使神杖、变体精灵波浪形态与属性变换速率、米拉娜群星/月神箭/跳跃、米波地卜术与忽悠、噬魂鬼狂暴/撕裂伤口/盛宴/感染、维萨吉灵魂超度/陵卫斗篷/佣兽、裂魂人冲刺/位面空洞、帕格纳衰老/幽冥守卫/湮灭专家、谜团憎恶/恶魔召唤/午夜凋零/黑洞、虚空时间锁定/扭曲力场），技能数仍 790。 第251轮按官方 7.42a datafeed 补 29 个基础层字段（露娜月之祝福半径/月蚀间隔、斯温巨力挥舞宽度与风暴之拳施法距离、斯拉达冲刺爆发/深海重击次数/雾霭施法距离、直升机追踪导弹预飞/速度与飞弹波数/落点间隔、远古冰魄冰爆半径增长/直接伤害/冰球速度、神谕者命运敕令魔抗/虚妄半径/气运施法距离、独行德鲁伊熊灵拴绳/反噬/魔抗/神杖冷却/缠绕层数、巨魔战斗专注搜寻范围、熊战士激怒神杖冷却），技能数仍 790，patch_overrides 字段 325。"
     },
     "patch_overrides": {
       "checked_at": "2026-12-07",
@@ -307,7 +307,36 @@
         "faceless_void_time_lock.attrib.delay = 0.4 — 时间锁定延迟",
         "faceless_void_distortion_field.attrib.attack_projectile_slow = 40% — 扭曲力场弹道减速",
         "faceless_void_distortion_field.attrib.friendly_hero_distance = 1200 — 扭曲力场触发距离",
-        "faceless_void_distortion_field.attrib.slow_distance_max = 500 — 扭曲力场减速距离"
+        "faceless_void_distortion_field.attrib.slow_distance_max = 500 — 扭曲力场减速距离",
+        "luna_lunar_blessing.attrib.radius = 1200",
+        "luna_eclipse.attrib.beam_interval = 0.6",
+        "luna_eclipse.attrib.beam_interval_scepter = 0.3",
+        "sven_great_cleave.attrib.cleave_starting_width = 150",
+        "sven_great_cleave.attrib.cleave_ending_width = 270/300/330/360",
+        "sven_storm_bolt.cast_range = 600",
+        "slardar_sprint.attrib.speed_burst_max_duration = 2.5",
+        "slardar_bash.attrib.attack_count = 3",
+        "slardar_amplify_damage.cast_range = 900",
+        "gyrocopter_homing_missile.attrib.max_distance = 1500",
+        "gyrocopter_homing_missile.attrib.pre_flight_time = 2.5",
+        "gyrocopter_homing_missile.attrib.speed = 500",
+        "gyrocopter_call_down.attrib.total_strikes = 3",
+        "gyrocopter_call_down.attrib.strike_separation = 500",
+        "ancient_apparition_ice_blast.attrib.radius_min = 300",
+        "ancient_apparition_ice_blast.attrib.radius_grow = 50",
+        "ancient_apparition_ice_blast.attrib.radius_max = 1000",
+        "ancient_apparition_ice_blast.attrib.damage = 200/300/400",
+        "ancient_apparition_ice_blast.attrib.speed = 1500",
+        "oracle_fates_edict.attrib.magic_damage_resistance_pct_tooltip = 100%",
+        "oracle_false_promise.attrib.radius = 400",
+        "oracle_fortunes_end.cast_range = 850",
+        "lone_druid_spirit_bear.attrib.bear_attack_leash_range = 1100",
+        "lone_druid_spirit_bear.attrib.backlash_damage = 20%",
+        "lone_druid_spirit_bear.attrib.bear_magic_resistance = 25%",
+        "lone_druid_spirit_bear.attrib.scepter_gained_cooldown = 6",
+        "lone_druid_entangle.attrib.hits_required = 5",
+        "troll_warlord_battle_trance.attrib.range = 900",
+        "ursa_enrage.attrib.scepter_cooldown = 30/24/18"
       ],
       "note": "第202轮回填号角/石化/无光盾/神之力量；第203轮回填兽王雷兽、哈斯卡、育母、虚空、PA、力丸、巨魔、主宰、狼人、莉娜；第204轮继续回填酒仙、暗影恶魔、暗影萨满、朗戈、直升机、瘟疫法师、力丸经验、凯、幻影长矛手、电炎绝手；第205轮回填冥魂大帝白骨护卫蓝耗、天涯墨客绝笔伤害/暗绘移速、电炎绝手霹雳铁手蓝耗、亚巴顿凋零迷雾公式，并修正米波分则能成经验惩罚描述（5s→10s），其余技能仍为 dotaconstants/7.42 基线。第206轮继续回填原始兽「庞」减速抗性（0.75%/100 生命）、伐木机活性护甲未命中叠层、娜迦海妖鳗鱼皮范围 1200 与闪避公式、天涯墨客缚魂施法距离 800、斯温神之愤怒力量系数公式、维萨吉静如古墓冷却公式、混沌骑士天劫前进刷新规则、独行德鲁伊神杖转移 6 秒冷却、戴泽虚无投影魔晶距离，并同步戴泽 10 级天赋 +100。 第207轮补沙王掘地穿刺神杖（975~1200、尖刺延迟0.8秒、尾螫70%）、尾螫内圈120/140/160/180、变体精灵神杖回声2段/0.2秒/50%与25%/450范围及7.42a排除清单，并同步安全泡泡幻象护盾口径。 第208轮按 7.42/7.42a 官方 datafeed 补齐 Muerta 6 条技能（弹无虚发/唤魂/神枪在手/幽魂子弹/越界/超自然）的描述与关键数值，并补 Magnus 两极反转描述；技能数仍 790。 第209轮按官方 7.42/7.42a datafeed 补齐 10 条核心/先天技能空描述（修补匠部署炮塔、剃刀不稳定电流、破晓熠熠生辉、食人魔傻福、陈狂热者、寒冬飞龙古龙诗集、不朽尸王挽歌犹唱、死亡先知巫术精研、昆卡统帅朗姆酒、潮汐利维坦的渔获），并回填可核对字段；技能数仍 790。 第210轮按官方 7.42/7.42a datafeed 回填 9 条技能空描述（拉席克大肆污染、暗夜魔王午夜盛宴、神谕者预言、天涯墨客暗绘、直升机侧翼机枪、米波摔扔、冥界亚龙掠食、育母蜘蛛蛛纱陷阱、森海飞霞林渊旅人），并补免疫/充能/半径/吸血等可核对字段；技能数仍 790，空描述 16→7。 第211轮补齐剃刀不稳定电流 1%+1%/级（1级1%、30级30%）、死亡先知巫术精研 0.5%/级（30级15%）与冥界亚龙掠食 0.24%+0.06%/级（1级0.30%、30级2.04%）的精确公式；并将剩余 7 条空描述逐项判定为 Hidden 子技能/旧版遗留/Tooltip 占位，写入 meta.non_player_facing，不补写猜测文本。 第243轮按官方 7.42a datafeed 修正干扰者风雷之击减速/攻速 1.75→0.3 秒（每跳），并补孽主恶魔之扉引导 3.5/3.25/3 秒；同步 10 位最短英雄 coach_note。 第244轮按官方 7.42a datafeed 移除暗夜魔王伤残恐惧误导性的 mana_pct_cost 0%（顶层蓝耗 50 正确），补帕克梦境缠绕 375 半径、风暴之灵球状闪电启动 25+7.5%/每100 距离 10+0.65% 基础项、潮汐猎人毁灭 275/365/455 伤害、圣堂刺客灵能陷阱 400 半径/3.5 秒蓄力/400 额外伤害；技能数仍 790。 第245轮按官方 7.42a datafeed 补羁绊牵引 700/减速 0.2、撕裂大地 115/170/225/280、风暴之拳 80/160/240/320、真空吸附 0.3~0.6、奔腾 +550、复制之墙 CD 80、活性护甲英雄攻击 4 层、未精通火焰爆轰 150+1.5 倍力量/35% 当前魔法、查克拉自身 +30%、锯齿飞轮断链 2000/每 5% 失血减速/0.5 秒残留；技能数仍 790。 第246轮按官方 7.42a datafeed 补齐莱恩裂地尖刺宽 140/长度缓冲 275/速度 2800、妖术减速 120；瘟疫法师死亡搜寻 175/2.5 秒/25% 魔抗；帕吉肉钩 1600 速度/100 宽/500 视野 4 秒、肢解 6 跳/75 牵引/125 上限/魔晶 300、腐肉堆积 2 力量/450；巨牙海民寒冰碎片 7 片/1200 速度、雪球 200 半径、海象飞踢 250 搜索、酒友 250~1300；巫医麻痹药剂 575 弹射/1200 速度、死亡守卫 50% 额外命中；主宰剑刃风暴 80% 魔抗、剑心犹在 2 秒叠层；马格纳斯震荡波 200 宽/2 秒减速、巨角冲撞 145 半径；天怒法师奥法鹰隼 500 速度/3.34 秒视野、震荡光弹 800 速度/神杖 500、上古封印/神秘之耀神杖 500、天裔之盾 25 秒/13.5 护盾；兽王野性之斧 175/450、战鹰 2 只、雷肤兽 90/2 秒践踏；美杜莎分裂箭 -50/-40/-30/-20、罗网箭阵 3 组/0.2 秒、魔法盾 98%、石化凝视面向 2 秒；技能数仍 790，字段 97→125。 第247轮按官方 7.42a datafeed 补齐帕格纳幽冥爆轰建筑伤害/生命汲取结算与魔晶折射、虚空时间漫游速度/无敌闪避/神杖半径与时间结界视野、末日吞噬魔晶远古/范围/法强与神杖破坏/扩散、剧毒瘴气间隔/半径、毒蛇撕咬间隔、瘟疫守卫毒刺、恶性瘟疫结算间隔、工程师粘性炸弹追踪、感应地雷边缘/全额半径/布雷间隔/神杖施法、幻影长矛手灵魂之矛弹速/模仿距离、神行百变第二幻象承伤、幻影冲锋移速、并列幻影持续时间、敌法师幻象损毁/神杖额外燃烧/锁蓝、育母织网半径/孵化减速/弹速、赏金飞镖弹射/神杖冷却/穿透、暗影步友军渐隐、追踪赏金半径/偷钱、树精寄生种子治疗/单位上限/脉冲、活体护甲阈值、自然卷握缠绕/藤蔓间隔；技能数仍 790。 第248轮按官方 7.42a datafeed 补森海飞霞爆栗弹射距离/弹速、野地弹速、密林充能、一箭射程；斯拉克黑暗契约自伤；冥魂大帝重生时间/减速半径/移速与时长；百戏聚光灯束数、奇观轮持续；凯猛禽吸血/无敌、双钗招架/反晕；力丸烟幕碎片减甲/禁选；魅惑推进距离上限/幻象倍率、不可侵犯时长；幽鬼神杖恐惧时长/半径/减速；新增 25 个字段，技能数仍 790。"
     },
@@ -2701,6 +2730,11 @@
           "key": "bonus_night_vision",
           "header": "BONUS NIGHT VISION:",
           "value": "225"
+        },
+        {
+          "key": "radius",
+          "header": "作用范围：",
+          "value": "1200"
         }
       ]
     },
@@ -2750,6 +2784,16 @@
           "key": "night_duration",
           "header": "NIGHT DURATION:",
           "value": "10"
+        },
+        {
+          "key": "beam_interval",
+          "header": "月光间隔：",
+          "value": "0.6"
+        },
+        {
+          "key": "beam_interval_scepter",
+          "header": "神杖月光间隔：",
+          "value": "0.3"
         }
       ]
     },
@@ -3509,7 +3553,8 @@
             "320"
           ]
         }
-      ]
+      ],
+      "cast_range": "600"
     },
     "sven_great_cleave": {
       "key": "sven_great_cleave",
@@ -3540,6 +3585,16 @@
             "80%",
             "90%"
           ]
+        },
+        {
+          "key": "cleave_starting_width",
+          "header": "分裂起始宽度：",
+          "value": "150"
+        },
+        {
+          "key": "cleave_ending_width",
+          "header": "分裂末端宽度：",
+          "value": "270/300/330/360"
         }
       ]
     },
@@ -4145,6 +4200,11 @@
           "key": "stack_limit_tooltip",
           "header": "BATTLE TRANCE MAX FERVOR STACKS:",
           "value": "0"
+        },
+        {
+          "key": "range",
+          "header": "攻击搜寻范围：",
+          "value": "900"
         }
       ]
     },
@@ -9215,6 +9275,11 @@
           "key": "duration",
           "header": "DURATION:",
           "value": "10"
+        },
+        {
+          "key": "speed_burst_max_duration",
+          "header": "冲刺爆发时长：",
+          "value": "2.5"
         }
       ]
     },
@@ -9319,6 +9384,11 @@
           "key": "duration",
           "header": "BASH DURATION:",
           "value": "1"
+        },
+        {
+          "key": "attack_count",
+          "header": "触发攻击次数：",
+          "value": "3"
         }
       ]
     },
@@ -9388,7 +9458,8 @@
           "header": "TRAIL DURATION:",
           "value": "7"
         }
-      ]
+      ],
+      "cast_range": "900"
     },
     "legion_commander_overwhelming_odds": {
       "key": "legion_commander_overwhelming_odds",
@@ -15797,7 +15868,8 @@
           "header": "RADIUS:",
           "value": "350"
         }
-      ]
+      ],
+      "cast_range": "850"
     },
     "oracle_fates_edict": {
       "key": "oracle_fates_edict",
@@ -15823,6 +15895,11 @@
             "4.5",
             "5"
           ]
+        },
+        {
+          "key": "magic_damage_resistance_pct_tooltip",
+          "header": "魔法抗性：",
+          "value": "100%"
         }
       ]
     },
@@ -15955,6 +16032,11 @@
           "key": "heal_amp_pct",
           "header": "DELAYED HEAL AMPLIFICATION:",
           "value": "100%"
+        },
+        {
+          "key": "radius",
+          "header": "作用范围：",
+          "value": "400"
         }
       ]
     },
@@ -18751,6 +18833,11 @@
           "key": "damage_increase_duration",
           "header": "DAMAGE INCREASE LINGER DURATION:",
           "value": "0"
+        },
+        {
+          "key": "scepter_cooldown",
+          "header": "神杖冷却：",
+          "value": "30/24/18"
         }
       ]
     },
@@ -19343,6 +19430,21 @@
             "270",
             "360"
           ]
+        },
+        {
+          "key": "max_distance",
+          "header": "最大距离：",
+          "value": "1500"
+        },
+        {
+          "key": "pre_flight_time",
+          "header": "预飞时间：",
+          "value": "2.5"
+        },
+        {
+          "key": "speed",
+          "header": "飞行速度：",
+          "value": "500"
         }
       ]
     },
@@ -19502,6 +19604,16 @@
           "key": "strike_delay",
           "header": "TIME BETWEEN STRIKES:",
           "value": "1"
+        },
+        {
+          "key": "total_strikes",
+          "header": "总打击次数：",
+          "value": "3"
+        },
+        {
+          "key": "strike_separation",
+          "header": "打击间隔距离：",
+          "value": "500"
         }
       ]
     },
@@ -20772,6 +20884,11 @@
           "key": "damage",
           "header": "ROOT DAMAGE PER SECOND:",
           "value": "90"
+        },
+        {
+          "key": "hits_required",
+          "header": "所需层数：",
+          "value": "5"
         }
       ]
     },
@@ -20903,6 +21020,26 @@
           "key": "intelligence_gain_tooltip",
           "header": "BEAR INTELLIGENCE GAIN:",
           "value": "0.5"
+        },
+        {
+          "key": "bear_attack_leash_range",
+          "header": "攻击束缚距离：",
+          "value": "1100"
+        },
+        {
+          "key": "backlash_damage",
+          "header": "反噬伤害：",
+          "value": "20%"
+        },
+        {
+          "key": "bear_magic_resistance",
+          "header": "魔法抗性：",
+          "value": "25%"
+        },
+        {
+          "key": "scepter_gained_cooldown",
+          "header": "神杖转移冷却：",
+          "value": "6"
         }
       ]
     },
@@ -28103,6 +28240,31 @@
             "24",
             "36"
           ]
+        },
+        {
+          "key": "radius_min",
+          "header": "最小半径：",
+          "value": "300"
+        },
+        {
+          "key": "radius_grow",
+          "header": "半径增长：",
+          "value": "50"
+        },
+        {
+          "key": "radius_max",
+          "header": "最大半径：",
+          "value": "1000"
+        },
+        {
+          "key": "damage",
+          "header": "爆炸伤害：",
+          "value": "200/300/400"
+        },
+        {
+          "key": "speed",
+          "header": "冰球速度：",
+          "value": "1500"
         }
       ]
     },

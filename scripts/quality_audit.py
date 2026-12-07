@@ -4249,6 +4249,95 @@ def main():
         if got != want:
             err(f"ability_base.json: {key}.{field}={got!r}，{why}")
 
+    # ---- 第251轮：10 条 380~400 字 hero coach_note 精确回填 ----
+    if heroes:
+        _r251_heroes = {x.get("id"): x for x in heroes.get("heroes", [])}
+        _r251_notes = {
+            "luna": ["额外弹射物品效能再降 40%", "月光间隔由 0.6 降至 0.3 秒"],
+            "sven": ["起始宽 150、末端 270/300/330/360", "魔晶战吼额外 350 物理护盾"],
+            "slardar": ["神杖水洼额外 +20 回血/+8 甲/+40% 状态抗性"],
+            "gyrocopter": ["1500 最远", "加力燃烧器靠伤害叠移速"],
+            "razor": ["搜索 700、内置 CD 2.5 秒", "连续施放可叠加"],
+            "ancient-apparition": ["每秒 25/45/65/85", "极寒之触 30 蓝", "直接 200/300/400", "每秒 12/24/36"],
+            "oracle": ["400 半径", "预言开局揭示强化符与肉山复活时间"],
+            "troll-warlord": ["无冷却切近战", "换目标清零", "不会因伤害阵亡"],
+            "lone-druid": ["熊灵伙伴 1500", "1100 不能攻击", "商店附近转移免冷却"],
+            "ursa": ["0.25 秒前跳 250", "冷却降至 30/24/18 秒", "攻击落空也消耗次数"],
+        }
+        for hid, needles in _r251_notes.items():
+            obj = _r251_heroes.get(hid)
+            if not obj:
+                err(f"heroes.json: 缺少第251轮核对英雄 {hid}")
+                continue
+            text = (obj.get("coach_note") or "") + " " + " ".join(obj.get("strengths") or []) + " " + " ".join(obj.get("weaknesses") or [])
+            miss = [n for n in needles if n not in text]
+            if miss:
+                err(f"heroes.json: {hid} 缺少第251轮精确口径 {miss}")
+            if len(obj.get("coach_note") or "") < 380:
+                err(f"heroes.json: {hid}.coach_note 仍不足 380 字")
+            if len(obj.get("coach_note") or "") > 450:
+                err(f"heroes.json: {hid}.coach_note 超过 450 字")
+            if len(obj.get("strengths") or []) != 4 or len(obj.get("weaknesses") or []) != 4:
+                err(f"heroes.json: {hid} strengths/weaknesses 不是 4 条")
+        _r251_names = {
+            "ancient-apparition": "远古冰魄",
+            "lone-druid": "独行德鲁伊",
+        }
+        for hid, want in _r251_names.items():
+            obj = _r251_heroes.get(hid) or {}
+            if obj.get("name_zh") != want:
+                err(f"heroes.json: {hid}.name_zh={obj.get('name_zh')!r}，应为官方「{want}」")
+        _r251_forbidden = {
+            "ancient-apparition": ["Cold Feet", "Ice Vortex", "Chilling Touch", "Ice Blast", "650 射程"],
+            "lone-druid": ["Spirit Bear", "Spirit Link", "Entangle", "True Form", "Savage Roar"],
+        }
+        for hid, bads in _r251_forbidden.items():
+            obj = _r251_heroes.get(hid) or {}
+            text = (obj.get("coach_note") or "") + " " + " ".join(obj.get("strengths") or []) + " " + " ".join(obj.get("weaknesses") or [])
+            for bad in bads:
+                if bad in text:
+                    err(f"heroes.json: {hid} 仍含旧/英文技能口径「{bad}」")
+
+    _r251_base_checks = [
+        ("luna_lunar_blessing", "radius", "1200", "月之祝福范围应为 1200"),
+        ("luna_eclipse", "beam_interval", "0.6", "月蚀普通月光间隔应为 0.6 秒"),
+        ("luna_eclipse", "beam_interval_scepter", "0.3", "月蚀神杖月光间隔应为 0.3 秒"),
+        ("sven_great_cleave", "cleave_starting_width", "150", "巨力挥舞起始宽应为 150"),
+        ("sven_great_cleave", "cleave_ending_width", "270/300/330/360", "巨力挥舞末端宽应为 270/300/330/360"),
+        ("sven_storm_bolt", "cast_range", "600", "风暴之拳施法距离应为 600"),
+        ("slardar_sprint", "speed_burst_max_duration", "2.5", "守卫冲刺爆发时长应为 2.5 秒"),
+        ("slardar_bash", "attack_count", "3", "深海重击应为每 3 次攻击触发"),
+        ("slardar_amplify_damage", "cast_range", "900", "侵蚀雾霭施法距离应为 900"),
+        ("gyrocopter_homing_missile", "max_distance", "1500", "追踪导弹最大距离应为 1500"),
+        ("gyrocopter_homing_missile", "pre_flight_time", "2.5", "追踪导弹预飞时间应为 2.5 秒"),
+        ("gyrocopter_homing_missile", "speed", "500", "追踪导弹初始速度应为 500"),
+        ("gyrocopter_call_down", "total_strikes", "3", "召唤飞弹应为 3 波"),
+        ("gyrocopter_call_down", "strike_separation", "500", "召唤飞弹落点间隔应为 500"),
+        ("ancient_apparition_ice_blast", "radius_min", "300", "冰晶爆轰最小半径应为 300"),
+        ("ancient_apparition_ice_blast", "radius_grow", "50", "冰晶爆轰半径增长应为 50"),
+        ("ancient_apparition_ice_blast", "radius_max", "1000", "冰晶爆轰最大半径应为 1000"),
+        ("ancient_apparition_ice_blast", "damage", "200/300/400", "冰晶爆轰直接伤害应为 200/300/400"),
+        ("ancient_apparition_ice_blast", "speed", "1500", "冰晶爆轰冰球速度应为 1500"),
+        ("oracle_fates_edict", "magic_damage_resistance_pct_tooltip", "100%", "命运敕令魔法抗性应为 100%"),
+        ("oracle_false_promise", "radius", "400", "虚妄之诺作用半径应为 400"),
+        ("oracle_fortunes_end", "cast_range", "850", "气运之末施法距离应为 850"),
+        ("lone_druid_spirit_bear", "bear_attack_leash_range", "1100", "熊灵攻击束缚距离应为 1100"),
+        ("lone_druid_spirit_bear", "backlash_damage", "20%", "熊灵死亡反噬应为 20%"),
+        ("lone_druid_spirit_bear", "bear_magic_resistance", "25%", "熊灵基础魔抗应为 25%"),
+        ("lone_druid_spirit_bear", "scepter_gained_cooldown", "6", "神杖转移冷却应为 6 秒"),
+        ("lone_druid_entangle", "hits_required", "5", "缠绕之根所需层数应为 5"),
+        ("troll_warlord_battle_trance", "range", "900", "战斗专注搜寻范围应为 900"),
+        ("ursa_enrage", "scepter_cooldown", "30/24/18", "激怒神杖冷却应为 30/24/18"),
+    ]
+    for key, field, want, why in _r251_base_checks:
+        entry = ability_base.get("abilities", {}).get(key) if ability_base else None
+        if not entry:
+            err(f"ability_base.json: 缺少第251轮核对条目 {key}")
+            continue
+        got = _field(entry, field)
+        if got != want:
+            err(f"ability_base.json: {key}.{field}={got!r}，{why}")
+
     _stale_pairs = [
         ("石化凝视", "5/5.5/6", "石化凝视 7.42a 已改为 4.5/5/5.5 秒，旧 5/5.5/6 残留"),
         ("石化凝视", "5~6 秒", "石化凝视 7.42a 已改为 4.5~5.5 秒，旧 5~6 秒残留"),
