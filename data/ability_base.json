@@ -6,7 +6,7 @@
       "checked_at": "2026-11-25",
       "method": "790 条技能与 dotaconstants build/abilities.json 比对 desc/behavior/dmg_type/bkbpierce 文本，以及 attrib 中同名 key 的数值",
       "result": "desc 真实文本差异 0（139 条仅换行/标签格式差异）；behavior/dmg_type/bkbpierce 全部一致；attrib 交集键数值 0 差异",
-      "note": "本库 attrib 为精简子集（只存与等级/数值相关的键），dotaconstants 每技能还含更多调试键，属预期差异而非缺失；未做补全，避免与 talent 层重复 2026-11-25 的 dotaconstants 比对为基线快照；此后按 7.42/7.42a 手动回填的描述与数值以 meta.patch_overrides 为准。 第212轮按 7.42 官方 Muerta datafeed 更正越界：魔晶升级已改为幽魂子弹，旧 30% 技能吸血/2% 永久技能增强属 7.33 遗留，不得套用到 7.42；同时清理剃刀旧 pending 摘要。 第249轮按官方 7.42a datafeed 补 49 个基础层字段（朗戈乐曲半径/蛙力践踏节奏、莉娜龙破斩弹道/慢热、死亡先知地穴虫群半径、熊战士震撼大地伤害与跳距、巨魔战斗姿态/狂战之怒、钢背兽主动喷刺与角度、炼金不稳定化合物最短眩晕、恐怖利刃怵潮神杖、痛苦女王闪烁/暗影突袭/超声波弹道）。"
+      "note": "本库 attrib 为精简子集（只存与等级/数值相关的键），dotaconstants 每技能还含更多调试键，属预期差异而非缺失；未做补全，避免与 talent 层重复 2026-11-25 的 dotaconstants 比对为基线快照；此后按 7.42/7.42a 手动回填的描述与数值以 meta.patch_overrides 为准。 第212轮按 7.42 官方 Muerta datafeed 更正越界：魔晶升级已改为幽魂子弹，旧 30% 技能吸血/2% 永久技能增强属 7.33 遗留，不得套用到 7.42；同时清理剃刀旧 pending 摘要。 第249轮按官方 7.42a datafeed 补 49 个基础层字段（朗戈乐曲半径/蛙力践踏节奏、莉娜龙破斩弹道/慢热、死亡先知地穴虫群半径、熊战士震撼大地伤害与跳距、巨魔战斗姿态/狂战之怒、钢背兽主动喷刺与角度、炼金不稳定化合物最短眩晕、恐怖利刃怵潮神杖、痛苦女王闪烁/暗影突袭/超声波弹道）。 第250轮按官方 7.42a datafeed 继续补 53 个基础层字段（全能骑士洗礼魔晶重触发/纯洁之锤回血/退化光环残留/守护天使神杖、变体精灵波浪形态与属性变换速率、米拉娜群星/月神箭/跳跃、米波地卜术与忽悠、噬魂鬼狂暴/撕裂伤口/盛宴/感染、维萨吉灵魂超度/陵卫斗篷/佣兽、裂魂人冲刺/位面空洞、帕格纳衰老/幽冥守卫/湮灭专家、谜团憎恶/恶魔召唤/午夜凋零/黑洞、虚空时间锁定/扭曲力场），技能数仍 790。"
     },
     "patch_overrides": {
       "checked_at": "2026-12-07",
@@ -254,7 +254,60 @@
         "queenofpain_sonic_wave.starting_aoe=100",
         "queenofpain_sonic_wave.distance=900",
         "queenofpain_sonic_wave.speed=900",
-        "queenofpain_sonic_wave.knockback_duration=1.4"
+        "queenofpain_sonic_wave.knockback_duration=1.4",
+        "omniknight_purification.attrib.recast_delay = 3 — 魔晶洗礼延迟",
+        "omniknight_purification.attrib.recast_effectiveness_pct = 65% — 魔晶洗礼威力",
+        "omniknight_hammer_of_purity.attrib.heal_pct = 40% — 纯洁之锤伤害回血",
+        "omniknight_hammer_of_purity.attrib.heal_duration = 4 — 纯洁之锤回血时长",
+        "omniknight_degen_aura.attrib.linger_duration = 1 — 退化光环残留",
+        "omniknight_guardian_angel.attrib.scepter_heal_and_regen_amp = 50% — 神杖守护天使治疗增强",
+        "morphling_waveform.attrib.damage = 75/150/225/300 — 波浪形态路径伤害",
+        "morphling_waveform.attrib.speed = 1250 — 波浪形态速度",
+        "morphling_waveform.attrib.width = 200 — 波浪形态宽度",
+        "morphling_morph_agi.attrib.morph_rate = 4/8/12/16 — 属性变换敏捷速率",
+        "morphling_morph_str.attrib.morph_rate = 4/8/12/16 — 属性变换力量速率",
+        "morphling_adaptive_strike_agi.attrib.projectile_speed = 1150 — 变体打击弹速",
+        "mirana_starfall.attrib.secondary_targets = 1 — 群星风暴二次目标数",
+        "mirana_starfall.attrib.starfall_secondary_radius = 675 — 群星风暴二次半径",
+        "mirana_arrow.attrib.arrow_speed = 900 — 月神之箭弹速",
+        "mirana_arrow.attrib.arrow_width = 115 — 月神之箭宽度",
+        "mirana_leap.attrib.leap_speed = 1300 — 跳跃速度",
+        "meepo_poof.attrib.cast_duration = 1.5 — 忽悠引导时长",
+        "meepo_geomancy.attrib.tree_radius = 250 — 地卜术树木半径",
+        "meepo_geomancy.attrib.tree_regen = 1 — 地卜术树木回血",
+        "meepo_geomancy.attrib.dirt_move_speed = 2% — 地卜术土地移速",
+        "meepo_geomancy.attrib.water_move_slow = 2% — 地卜术水中减速",
+        "meepo_geomancy.attrib.water_slow_duration = 2 — 地卜术水中减速时长",
+        "life_stealer_rage.attrib.debuff_immunity = 1 — 狂暴减益免疫",
+        "life_stealer_open_wounds.attrib.spread_radius = 700 — 撕裂伤口扩散半径",
+        "life_stealer_feast.attrib.bonus_hp_per_hero = 10 — 盛宴击杀英雄生命",
+        "life_stealer_feast.attrib.bonus_hp_per_creep = 1 — 盛宴击杀小兵生命",
+        "visage_soul_assumption.attrib.bolt_speed = 1000 — 灵魂超度弹速",
+        "visage_gravekeepers_cloak.attrib.radius = 900 — 陵卫斗篷共享半径",
+        "visage_gravekeepers_cloak.attrib.shard_hp_restoration_pct = 25% — 陵卫斗篷魔晶回血",
+        "visage_summon_familiars.attrib.recall_duration = 4 — 佣兽召回引导",
+        "visage_summon_familiars.attrib.max_distance = 3500 — 佣兽最大距离",
+        "spirit_breaker_charge_of_darkness.attrib.bash_radius = 275 — 暗影冲刺重击半径",
+        "spirit_breaker_charge_of_darkness.attrib.vision_radius = 400 — 暗影冲刺视野",
+        "spirit_breaker_charge_of_darkness.attrib.windup_time = 1.5 — 暗影冲刺加速时间",
+        "spirit_breaker_planar_pocket.attrib.radius = 900 — 位面空洞半径",
+        "spirit_breaker_planar_pocket.attrib.break_distance = 900 — 位面空洞断开距离",
+        "pugna_decrepify.attrib.duration = 3.5 — 衰老持续时间",
+        "pugna_nether_ward.attrib.nether_ward_gold_bounty = 20/40/60/80 — 幽冥守卫赏金",
+        "pugna_oblivion_savant.attrib.tower_scale = 1.5% — 湮灭专家每塔增强",
+        "pugna_oblivion_savant.attrib.scepter_charges = 2 — 湮灭专家神杖充能",
+        "pugna_oblivion_savant.attrib.recast_min_cooldown = 0.25 — 湮灭专家最短间隔",
+        "enigma_malefice.attrib.tick_rate = 2 — 憎恶跳数间隔",
+        "enigma_demonic_conversion.attrib.current_health_pct = 3% — 虚灵当前生命比例",
+        "enigma_demonic_conversion.attrib.health_cost = 75/100/125/150 — 恶魔召唤生命消耗",
+        "enigma_demonic_conversion.attrib.eidolon_base_movespeed = 280/310/340/370 — 虚灵移速",
+        "enigma_midnight_pulse.attrib.base_damage = 5/10/15/20 — 午夜凋零基础伤害",
+        "enigma_black_hole.attrib.pull_speed = 30 — 黑洞牵引速度",
+        "enigma_black_hole.attrib.scepter_radius = 1000 — 黑洞神杖半径",
+        "faceless_void_time_lock.attrib.delay = 0.4 — 时间锁定延迟",
+        "faceless_void_distortion_field.attrib.attack_projectile_slow = 40% — 扭曲力场弹道减速",
+        "faceless_void_distortion_field.attrib.friendly_hero_distance = 1200 — 扭曲力场触发距离",
+        "faceless_void_distortion_field.attrib.slow_distance_max = 500 — 扭曲力场减速距离"
       ],
       "note": "第202轮回填号角/石化/无光盾/神之力量；第203轮回填兽王雷兽、哈斯卡、育母、虚空、PA、力丸、巨魔、主宰、狼人、莉娜；第204轮继续回填酒仙、暗影恶魔、暗影萨满、朗戈、直升机、瘟疫法师、力丸经验、凯、幻影长矛手、电炎绝手；第205轮回填冥魂大帝白骨护卫蓝耗、天涯墨客绝笔伤害/暗绘移速、电炎绝手霹雳铁手蓝耗、亚巴顿凋零迷雾公式，并修正米波分则能成经验惩罚描述（5s→10s），其余技能仍为 dotaconstants/7.42 基线。第206轮继续回填原始兽「庞」减速抗性（0.75%/100 生命）、伐木机活性护甲未命中叠层、娜迦海妖鳗鱼皮范围 1200 与闪避公式、天涯墨客缚魂施法距离 800、斯温神之愤怒力量系数公式、维萨吉静如古墓冷却公式、混沌骑士天劫前进刷新规则、独行德鲁伊神杖转移 6 秒冷却、戴泽虚无投影魔晶距离，并同步戴泽 10 级天赋 +100。 第207轮补沙王掘地穿刺神杖（975~1200、尖刺延迟0.8秒、尾螫70%）、尾螫内圈120/140/160/180、变体精灵神杖回声2段/0.2秒/50%与25%/450范围及7.42a排除清单，并同步安全泡泡幻象护盾口径。 第208轮按 7.42/7.42a 官方 datafeed 补齐 Muerta 6 条技能（弹无虚发/唤魂/神枪在手/幽魂子弹/越界/超自然）的描述与关键数值，并补 Magnus 两极反转描述；技能数仍 790。 第209轮按官方 7.42/7.42a datafeed 补齐 10 条核心/先天技能空描述（修补匠部署炮塔、剃刀不稳定电流、破晓熠熠生辉、食人魔傻福、陈狂热者、寒冬飞龙古龙诗集、不朽尸王挽歌犹唱、死亡先知巫术精研、昆卡统帅朗姆酒、潮汐利维坦的渔获），并回填可核对字段；技能数仍 790。 第210轮按官方 7.42/7.42a datafeed 回填 9 条技能空描述（拉席克大肆污染、暗夜魔王午夜盛宴、神谕者预言、天涯墨客暗绘、直升机侧翼机枪、米波摔扔、冥界亚龙掠食、育母蜘蛛蛛纱陷阱、森海飞霞林渊旅人），并补免疫/充能/半径/吸血等可核对字段；技能数仍 790，空描述 16→7。 第211轮补齐剃刀不稳定电流 1%+1%/级（1级1%、30级30%）、死亡先知巫术精研 0.5%/级（30级15%）与冥界亚龙掠食 0.24%+0.06%/级（1级0.30%、30级2.04%）的精确公式；并将剩余 7 条空描述逐项判定为 Hidden 子技能/旧版遗留/Tooltip 占位，写入 meta.non_player_facing，不补写猜测文本。 第243轮按官方 7.42a datafeed 修正干扰者风雷之击减速/攻速 1.75→0.3 秒（每跳），并补孽主恶魔之扉引导 3.5/3.25/3 秒；同步 10 位最短英雄 coach_note。 第244轮按官方 7.42a datafeed 移除暗夜魔王伤残恐惧误导性的 mana_pct_cost 0%（顶层蓝耗 50 正确），补帕克梦境缠绕 375 半径、风暴之灵球状闪电启动 25+7.5%/每100 距离 10+0.65% 基础项、潮汐猎人毁灭 275/365/455 伤害、圣堂刺客灵能陷阱 400 半径/3.5 秒蓄力/400 额外伤害；技能数仍 790。 第245轮按官方 7.42a datafeed 补羁绊牵引 700/减速 0.2、撕裂大地 115/170/225/280、风暴之拳 80/160/240/320、真空吸附 0.3~0.6、奔腾 +550、复制之墙 CD 80、活性护甲英雄攻击 4 层、未精通火焰爆轰 150+1.5 倍力量/35% 当前魔法、查克拉自身 +30%、锯齿飞轮断链 2000/每 5% 失血减速/0.5 秒残留；技能数仍 790。 第246轮按官方 7.42a datafeed 补齐莱恩裂地尖刺宽 140/长度缓冲 275/速度 2800、妖术减速 120；瘟疫法师死亡搜寻 175/2.5 秒/25% 魔抗；帕吉肉钩 1600 速度/100 宽/500 视野 4 秒、肢解 6 跳/75 牵引/125 上限/魔晶 300、腐肉堆积 2 力量/450；巨牙海民寒冰碎片 7 片/1200 速度、雪球 200 半径、海象飞踢 250 搜索、酒友 250~1300；巫医麻痹药剂 575 弹射/1200 速度、死亡守卫 50% 额外命中；主宰剑刃风暴 80% 魔抗、剑心犹在 2 秒叠层；马格纳斯震荡波 200 宽/2 秒减速、巨角冲撞 145 半径；天怒法师奥法鹰隼 500 速度/3.34 秒视野、震荡光弹 800 速度/神杖 500、上古封印/神秘之耀神杖 500、天裔之盾 25 秒/13.5 护盾；兽王野性之斧 175/450、战鹰 2 只、雷肤兽 90/2 秒践踏；美杜莎分裂箭 -50/-40/-30/-20、罗网箭阵 3 组/0.2 秒、魔法盾 98%、石化凝视面向 2 秒；技能数仍 790，字段 97→125。 第247轮按官方 7.42a datafeed 补齐帕格纳幽冥爆轰建筑伤害/生命汲取结算与魔晶折射、虚空时间漫游速度/无敌闪避/神杖半径与时间结界视野、末日吞噬魔晶远古/范围/法强与神杖破坏/扩散、剧毒瘴气间隔/半径、毒蛇撕咬间隔、瘟疫守卫毒刺、恶性瘟疫结算间隔、工程师粘性炸弹追踪、感应地雷边缘/全额半径/布雷间隔/神杖施法、幻影长矛手灵魂之矛弹速/模仿距离、神行百变第二幻象承伤、幻影冲锋移速、并列幻影持续时间、敌法师幻象损毁/神杖额外燃烧/锁蓝、育母织网半径/孵化减速/弹速、赏金飞镖弹射/神杖冷却/穿透、暗影步友军渐隐、追踪赏金半径/偷钱、树精寄生种子治疗/单位上限/脉冲、活体护甲阈值、自然卷握缠绕/藤蔓间隔；技能数仍 790。 第248轮按官方 7.42a datafeed 补森海飞霞爆栗弹射距离/弹速、野地弹速、密林充能、一箭射程；斯拉克黑暗契约自伤；冥魂大帝重生时间/减速半径/移速与时长；百戏聚光灯束数、奇观轮持续；凯猛禽吸血/无敌、双钗招架/反晕；力丸烟幕碎片减甲/禁选；魅惑推进距离上限/幻象倍率、不可侵犯时长；幽鬼神杖恐惧时长/半径/减速；新增 25 个字段，技能数仍 790。"
     },
@@ -1096,6 +1149,11 @@
             "26",
             "30"
           ]
+        },
+        {
+          "key": "delay",
+          "header": "时间锁定延迟",
+          "value": "0.4"
         }
       ]
     },
@@ -1122,7 +1180,23 @@
       "bkbpierce": null,
       "mana_cost": false,
       "cooldown": false,
-      "attrib": []
+      "attrib": [
+        {
+          "key": "attack_projectile_slow",
+          "header": "扭曲力场弹道减速",
+          "value": "40%"
+        },
+        {
+          "key": "friendly_hero_distance",
+          "header": "扭曲力场触发距离",
+          "value": "1200"
+        },
+        {
+          "key": "slow_distance_max",
+          "header": "扭曲力场减速距离",
+          "value": "500"
+        }
+      ]
     },
     "faceless_void_chronosphere": {
       "key": "faceless_void_chronosphere",
@@ -1942,6 +2016,11 @@
             "12%",
             "15%"
           ]
+        },
+        {
+          "key": "debuff_immunity",
+          "header": "狂暴减益免疫",
+          "value": "1"
         }
       ]
     },
@@ -1979,6 +2058,11 @@
           "key": "slow_tooltip",
           "header": "MAX SLOW:",
           "value": "50%"
+        },
+        {
+          "key": "spread_radius",
+          "header": "撕裂伤口扩散半径",
+          "value": "700"
         }
       ]
     },
@@ -2011,6 +2095,16 @@
             "2.65%",
             "3.25%"
           ]
+        },
+        {
+          "key": "bonus_hp_per_hero",
+          "header": "盛宴击杀英雄生命",
+          "value": "10"
+        },
+        {
+          "key": "bonus_hp_per_creep",
+          "header": "盛宴击杀小兵生命",
+          "value": "1"
         }
       ]
     },
@@ -4068,7 +4162,28 @@
         "15",
         "12"
       ],
-      "attrib": []
+      "attrib": [
+        {
+          "key": "damage",
+          "header": "波浪形态路径伤害",
+          "value": [
+            "75",
+            "150",
+            "225",
+            "300"
+          ]
+        },
+        {
+          "key": "speed",
+          "header": "波浪形态速度",
+          "value": "1250"
+        },
+        {
+          "key": "width",
+          "header": "波浪形态宽度",
+          "value": "200"
+        }
+      ]
     },
     "morphling_adaptive_strike_agi": {
       "key": "morphling_adaptive_strike_agi",
@@ -4139,6 +4254,11 @@
           "key": "knockback_max",
           "header": "KNOCKBACK MAX:",
           "value": "350"
+        },
+        {
+          "key": "projectile_speed",
+          "header": "变体打击弹速",
+          "value": "1150"
         }
       ]
     },
@@ -4156,6 +4276,11 @@
           "key": "mana_cost",
           "header": "MANA COST PER SECOND:",
           "value": "10"
+        },
+        {
+          "key": "morph_rate",
+          "header": "属性变换敏捷速率",
+          "value": "4/8/12/16"
         }
       ]
     },
@@ -4173,6 +4298,11 @@
           "key": "mana_cost",
           "header": "MANA COST PER SECOND:",
           "value": "10"
+        },
+        {
+          "key": "morph_rate",
+          "header": "属性变换力量速率",
+          "value": "4/8/12/16"
         }
       ]
     },
@@ -8208,6 +8338,11 @@
           "key": "abilityduration",
           "header": "DURATION:",
           "value": "3.5"
+        },
+        {
+          "key": "duration",
+          "header": "衰老持续时间",
+          "value": "3.5"
         }
       ]
     },
@@ -8280,6 +8415,11 @@
             "27",
             "30"
           ]
+        },
+        {
+          "key": "nether_ward_gold_bounty",
+          "header": "幽冥守卫赏金",
+          "value": "20/40/60/80"
         }
       ]
     },
@@ -8295,7 +8435,23 @@
       "bkbpierce": null,
       "mana_cost": false,
       "cooldown": false,
-      "attrib": []
+      "attrib": [
+        {
+          "key": "tower_scale",
+          "header": "湮灭专家每塔增强",
+          "value": "1.5%"
+        },
+        {
+          "key": "scepter_charges",
+          "header": "湮灭专家神杖充能",
+          "value": "2"
+        },
+        {
+          "key": "recast_min_cooldown",
+          "header": "湮灭专家最短间隔",
+          "value": "0.25"
+        }
+      ]
     },
     "pugna_life_drain": {
       "key": "pugna_life_drain",
@@ -11901,6 +12057,11 @@
           "key": "stun_instances",
           "header": "INSTANCES:",
           "value": "3"
+        },
+        {
+          "key": "tick_rate",
+          "header": "憎恶跳数间隔",
+          "value": "2"
         }
       ]
     },
@@ -11978,6 +12139,21 @@
           "key": "abilityduration",
           "header": "DURATION:",
           "value": "40"
+        },
+        {
+          "key": "current_health_pct",
+          "header": "虚灵当前生命比例",
+          "value": "3%"
+        },
+        {
+          "key": "health_cost",
+          "header": "恶魔召唤生命消耗",
+          "value": "75/100/125/150"
+        },
+        {
+          "key": "eidolon_base_movespeed",
+          "header": "虚灵移速",
+          "value": "280/310/340/370"
         }
       ]
     },
@@ -12028,6 +12204,11 @@
             "11",
             "12"
           ]
+        },
+        {
+          "key": "base_damage",
+          "header": "午夜凋零基础伤害",
+          "value": "5/10/15/20"
         }
       ]
     },
@@ -12091,6 +12272,16 @@
           "key": "duration",
           "header": "DURATION:",
           "value": "4"
+        },
+        {
+          "key": "pull_speed",
+          "header": "黑洞牵引速度",
+          "value": "30"
+        },
+        {
+          "key": "scepter_radius",
+          "header": "黑洞神杖半径",
+          "value": "1000"
         }
       ]
     },
@@ -12761,6 +12952,16 @@
           "key": "starstruck_duration",
           "header": "BLIND DURATION:",
           "value": "0"
+        },
+        {
+          "key": "secondary_targets",
+          "header": "群星风暴二次目标数",
+          "value": "1"
+        },
+        {
+          "key": "starfall_secondary_radius",
+          "header": "群星风暴二次半径",
+          "value": "675"
         }
       ]
     },
@@ -12803,6 +13004,16 @@
           "key": "arrow_bonus_damage",
           "header": "MAXIMUM BONUS DAMAGE:",
           "value": "180"
+        },
+        {
+          "key": "arrow_speed",
+          "header": "月神之箭弹速",
+          "value": "900"
+        },
+        {
+          "key": "arrow_width",
+          "header": "月神之箭宽度",
+          "value": "115"
         }
       ]
     },
@@ -12840,6 +13051,11 @@
             "75",
             "100"
           ]
+        },
+        {
+          "key": "leap_speed",
+          "header": "跳跃速度",
+          "value": "1300"
         }
       ]
     },
@@ -13944,6 +14160,21 @@
           "key": "charge_for_max_linger",
           "header": "CHARGE FOR MAX LINGER:",
           "value": "0"
+        },
+        {
+          "key": "bash_radius",
+          "header": "暗影冲刺重击半径",
+          "value": "275"
+        },
+        {
+          "key": "vision_radius",
+          "header": "暗影冲刺视野",
+          "value": "400"
+        },
+        {
+          "key": "windup_time",
+          "header": "暗影冲刺加速时间",
+          "value": "1.5"
         }
       ]
     },
@@ -14071,6 +14302,16 @@
           "key": "magic_resistance",
           "header": "SELF MAGIC RESISTANCE:",
           "value": "50%"
+        },
+        {
+          "key": "radius",
+          "header": "位面空洞半径",
+          "value": "900"
+        },
+        {
+          "key": "break_distance",
+          "header": "位面空洞断开距离",
+          "value": "900"
         }
       ]
     },
@@ -20300,6 +20541,11 @@
             "110",
             "140"
           ]
+        },
+        {
+          "key": "cast_duration",
+          "header": "忽悠引导时长",
+          "value": "1.5"
         }
       ]
     },
@@ -20362,7 +20608,33 @@
       "bkbpierce": null,
       "mana_cost": false,
       "cooldown": false,
-      "attrib": []
+      "attrib": [
+        {
+          "key": "tree_radius",
+          "header": "地卜术树木半径",
+          "value": "250"
+        },
+        {
+          "key": "tree_regen",
+          "header": "地卜术树木回血",
+          "value": "1"
+        },
+        {
+          "key": "dirt_move_speed",
+          "header": "地卜术土地移速",
+          "value": "2%"
+        },
+        {
+          "key": "water_move_slow",
+          "header": "地卜术水中减速",
+          "value": "2%"
+        },
+        {
+          "key": "water_slow_duration",
+          "header": "地卜术水中减速时长",
+          "value": "2"
+        }
+      ]
     },
     "meepo_divided_we_stand": {
       "key": "meepo_divided_we_stand",
@@ -22588,6 +22860,11 @@
           "key": "radius",
           "header": "GATHER DAMAGE RADIUS:",
           "value": "1800"
+        },
+        {
+          "key": "bolt_speed",
+          "header": "灵魂超度弹速",
+          "value": "1000"
         }
       ]
     },
@@ -22640,6 +22917,16 @@
             "64%",
             "80%"
           ]
+        },
+        {
+          "key": "radius",
+          "header": "陵卫斗篷共享半径",
+          "value": "900"
+        },
+        {
+          "key": "shard_hp_restoration_pct",
+          "header": "陵卫斗篷魔晶回血",
+          "value": "25%"
         }
       ]
     },
@@ -22783,6 +23070,16 @@
             "50",
             "75"
           ]
+        },
+        {
+          "key": "recall_duration",
+          "header": "佣兽召回引导",
+          "value": "4"
+        },
+        {
+          "key": "max_distance",
+          "header": "佣兽最大距离",
+          "value": "3500"
         }
       ]
     },
@@ -28374,6 +28671,16 @@
           "key": "radius",
           "header": "DAMAGE RADIUS:",
           "value": "260"
+        },
+        {
+          "key": "recast_delay",
+          "header": "魔晶洗礼延迟",
+          "value": "3"
+        },
+        {
+          "key": "recast_effectiveness_pct",
+          "header": "魔晶洗礼威力",
+          "value": "65%"
         }
       ]
     },
@@ -28472,6 +28779,16 @@
           "key": "movement_slow",
           "header": "SLOW:",
           "value": "75%"
+        },
+        {
+          "key": "heal_pct",
+          "header": "纯洁之锤伤害回血",
+          "value": "40%"
+        },
+        {
+          "key": "heal_duration",
+          "header": "纯洁之锤回血时长",
+          "value": "4"
         }
       ]
     },
@@ -28502,6 +28819,11 @@
           "key": "max_stacks",
           "header": "MAX BONUS DAMAGE:",
           "value": "0%"
+        },
+        {
+          "key": "linger_duration",
+          "header": "退化光环残留",
+          "value": "1"
         }
       ]
     },
@@ -28541,6 +28863,11 @@
           "key": "heal_and_regen_amp",
           "header": "BONUS HEALTH RESTORATION:",
           "value": "0%"
+        },
+        {
+          "key": "scepter_heal_and_regen_amp",
+          "header": "神杖守护天使治疗增强",
+          "value": "50%"
         }
       ]
     },
