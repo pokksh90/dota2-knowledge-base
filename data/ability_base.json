@@ -6,7 +6,7 @@
       "checked_at": "2026-11-25",
       "method": "790 条技能与 dotaconstants build/abilities.json 比对 desc/behavior/dmg_type/bkbpierce 文本，以及 attrib 中同名 key 的数值",
       "result": "desc 真实文本差异 0（139 条仅换行/标签格式差异）；behavior/dmg_type/bkbpierce 全部一致；attrib 交集键数值 0 差异",
-      "note": "本库 attrib 为精简子集（只存与等级/数值相关的键），dotaconstants 每技能还含更多调试键，属预期差异而非缺失；未做补全，避免与 talent 层重复 2026-11-25 的 dotaconstants 比对为基线快照；此后按 7.42/7.42a 手动回填的描述与数值以 meta.patch_overrides 为准。 第212轮按 7.42 官方 Muerta datafeed 更正越界：魔晶升级已改为幽魂子弹，旧 30% 技能吸血/2% 永久技能增强属 7.33 遗留，不得套用到 7.42；同时清理剃刀旧 pending 摘要。 第249轮按官方 7.42a datafeed 补 49 个基础层字段（朗戈乐曲半径/蛙力践踏节奏、莉娜龙破斩弹道/慢热、死亡先知地穴虫群半径、熊战士震撼大地伤害与跳距、巨魔战斗姿态/狂战之怒、钢背兽主动喷刺与角度、炼金不稳定化合物最短眩晕、恐怖利刃怵潮神杖、痛苦女王闪烁/暗影突袭/超声波弹道）。 第250轮按官方 7.42a datafeed 继续补 53 个基础层字段（全能骑士洗礼魔晶重触发/纯洁之锤回血/退化光环残留/守护天使神杖、变体精灵波浪形态与属性变换速率、米拉娜群星/月神箭/跳跃、米波地卜术与忽悠、噬魂鬼狂暴/撕裂伤口/盛宴/感染、维萨吉灵魂超度/陵卫斗篷/佣兽、裂魂人冲刺/位面空洞、帕格纳衰老/幽冥守卫/湮灭专家、谜团憎恶/恶魔召唤/午夜凋零/黑洞、虚空时间锁定/扭曲力场），技能数仍 790。 第251轮按官方 7.42a datafeed 补 29 个基础层字段（露娜月之祝福半径/月蚀间隔、斯温巨力挥舞宽度与风暴之拳施法距离、斯拉达冲刺爆发/深海重击次数/雾霭施法距离、直升机追踪导弹预飞/速度与飞弹波数/落点间隔、远古冰魄冰爆半径增长/直接伤害/冰球速度、神谕者命运敕令魔抗/虚妄半径/气运施法距离、独行德鲁伊熊灵拴绳/反噬/魔抗/神杖冷却/缠绕层数、巨魔战斗专注搜寻范围、熊战士激怒神杖冷却），技能数仍 790，patch_overrides 字段 325。"
+      "note": "本库 attrib 为精简子集（只存与等级/数值相关的键），dotaconstants 每技能还含更多调试键，属预期差异而非缺失；未做补全，避免与 talent 层重复 2026-11-25 的 dotaconstants 比对为基线快照；此后按 7.42/7.42a 手动回填的描述与数值以 meta.patch_overrides 为准。 第212轮按 7.42 官方 Muerta datafeed 更正越界：魔晶升级已改为幽魂子弹，旧 30% 技能吸血/2% 永久技能增强属 7.33 遗留，不得套用到 7.42；同时清理剃刀旧 pending 摘要。 第249轮按官方 7.42a datafeed 补 49 个基础层字段（朗戈乐曲半径/蛙力践踏节奏、莉娜龙破斩弹道/慢热、死亡先知地穴虫群半径、熊战士震撼大地伤害与跳距、巨魔战斗姿态/狂战之怒、钢背兽主动喷刺与角度、炼金不稳定化合物最短眩晕、恐怖利刃怵潮神杖、痛苦女王闪烁/暗影突袭/超声波弹道）。 第250轮按官方 7.42a datafeed 继续补 53 个基础层字段（全能骑士洗礼魔晶重触发/纯洁之锤回血/退化光环残留/守护天使神杖、变体精灵波浪形态与属性变换速率、米拉娜群星/月神箭/跳跃、米波地卜术与忽悠、噬魂鬼狂暴/撕裂伤口/盛宴/感染、维萨吉灵魂超度/陵卫斗篷/佣兽、裂魂人冲刺/位面空洞、帕格纳衰老/幽冥守卫/湮灭专家、谜团憎恶/恶魔召唤/午夜凋零/黑洞、虚空时间锁定/扭曲力场），技能数仍 790。 第251轮按官方 7.42a datafeed 补 29 个基础层字段（露娜月之祝福半径/月蚀间隔、斯温巨力挥舞宽度与风暴之拳施法距离、斯拉达冲刺爆发/深海重击次数/雾霭施法距离、直升机追踪导弹预飞/速度与飞弹波数/落点间隔、远古冰魄冰爆半径增长/直接伤害/冰球速度、神谕者命运敕令魔抗/虚妄半径/气运施法距离、独行德鲁伊熊灵拴绳/反噬/魔抗/神杖冷却/缠绕层数、巨魔战斗专注搜寻范围、熊战士激怒神杖冷却），技能数仍 790，patch_overrides 字段 325。 第252轮按官方 7.42a datafeed 补 21 个基础层字段并修正 2 处旧口径（娜迦鳗鱼皮 5%、亚巴顿凋零迷雾上限 35%）；技能数仍 790，patch_overrides 字段 346。"
     },
     "patch_overrides": {
       "checked_at": "2026-12-07",
@@ -43,11 +43,11 @@
         "grimstroke_dark_artistry.attrib.damage=110/160/210/260",
         "grimstroke_dark_portrait.attrib.images_movespeed_bonus=25%",
         "snapfire_lil_shredder.mana_cost=60/65/70/75",
-        "abaddon_withering_mist.attrib.max_heal_reduction_pct=35% + 1% * 等级",
+        "abaddon_withering_mist.attrib.max_heal_reduction_pct=35%",
         "meepo_divided_we_stand.desc=经验惩罚窗口 5s→10s",
         "primal_beast_colossal: desc + slow_resistance_per_100_max_health=0.75%",
         "shredder_reactive_armor.desc = missed attacks still grant Reactive Armor stacks",
-        "naga_siren_eelskin: radius=1200, evasion=4% + 0.1% * 等级",
+        "naga_siren_eelskin: radius=1200, evasion=5%",
         "grimstroke_soul_chain.attrib.cast_range=800",
         "sven_wrath_of_god.bonus_damage_per_str=0.15 + 0.01 * 等级",
         "visage_silent_as_the_grave.cooldown=45.5 - 0.5 * 等级",
@@ -336,7 +336,28 @@
         "lone_druid_spirit_bear.attrib.scepter_gained_cooldown = 6",
         "lone_druid_entangle.attrib.hits_required = 5",
         "troll_warlord_battle_trance.attrib.range = 900",
-        "ursa_enrage.attrib.scepter_cooldown = 30/24/18"
+        "ursa_enrage.attrib.scepter_cooldown = 30/24/18",
+        "dragon_knight_dragon_blood.attrib.regen_and_armor_multiplier_during_dragon_form = 50%",
+        "dragon_knight_elder_dragon_form.attrib.bonus_ability_cast_range = 350",
+        "naga_siren_ensnare.cast_range = 500/525/550/575",
+        "naga_siren_rip_tide.attrib.hits = 6",
+        "naga_siren_rip_tide.attrib.radius = 300",
+        "batrider_flamebreak.attrib.stun_duration = 0.5",
+        "batrider_flaming_lasso.attrib.drag_distance = 300",
+        "batrider_flaming_lasso.attrib.break_distance = 425",
+        "weaver_the_swarm.attrib.radius = 100",
+        "centaur_return.attrib.aura_radius = 1200",
+        "marci_grapple.attrib.landing_radius = 300",
+        "marci_companion_run.attrib.ally_movespeed_pct = 25%",
+        "marci_companion_run.attrib.ally_buff_duration = 4",
+        "marci_bodyguard.attrib.shared_barrier_replenish_amount = 30%",
+        "marci_unleash.attrib.bonus_movespeed = 15%",
+        "vengefulspirit_magic_missile.cast_range = 650",
+        "vengefulspirit_wave_of_terror.attrib.wave_width = 325",
+        "vengefulspirit_nether_swap.cast_range = 850/975/1100",
+        "abaddon_withering_mist.attrib.duration = 5",
+        "abaddon_withering_mist.attrib.min_heal_reduction_pct = 10%",
+        "pangolier_gyroshell.attrib.radius = 400"
       ],
       "note": "第202轮回填号角/石化/无光盾/神之力量；第203轮回填兽王雷兽、哈斯卡、育母、虚空、PA、力丸、巨魔、主宰、狼人、莉娜；第204轮继续回填酒仙、暗影恶魔、暗影萨满、朗戈、直升机、瘟疫法师、力丸经验、凯、幻影长矛手、电炎绝手；第205轮回填冥魂大帝白骨护卫蓝耗、天涯墨客绝笔伤害/暗绘移速、电炎绝手霹雳铁手蓝耗、亚巴顿凋零迷雾公式，并修正米波分则能成经验惩罚描述（5s→10s），其余技能仍为 dotaconstants/7.42 基线。第206轮继续回填原始兽「庞」减速抗性（0.75%/100 生命）、伐木机活性护甲未命中叠层、娜迦海妖鳗鱼皮范围 1200 与闪避公式、天涯墨客缚魂施法距离 800、斯温神之愤怒力量系数公式、维萨吉静如古墓冷却公式、混沌骑士天劫前进刷新规则、独行德鲁伊神杖转移 6 秒冷却、戴泽虚无投影魔晶距离，并同步戴泽 10 级天赋 +100。 第207轮补沙王掘地穿刺神杖（975~1200、尖刺延迟0.8秒、尾螫70%）、尾螫内圈120/140/160/180、变体精灵神杖回声2段/0.2秒/50%与25%/450范围及7.42a排除清单，并同步安全泡泡幻象护盾口径。 第208轮按 7.42/7.42a 官方 datafeed 补齐 Muerta 6 条技能（弹无虚发/唤魂/神枪在手/幽魂子弹/越界/超自然）的描述与关键数值，并补 Magnus 两极反转描述；技能数仍 790。 第209轮按官方 7.42/7.42a datafeed 补齐 10 条核心/先天技能空描述（修补匠部署炮塔、剃刀不稳定电流、破晓熠熠生辉、食人魔傻福、陈狂热者、寒冬飞龙古龙诗集、不朽尸王挽歌犹唱、死亡先知巫术精研、昆卡统帅朗姆酒、潮汐利维坦的渔获），并回填可核对字段；技能数仍 790。 第210轮按官方 7.42/7.42a datafeed 回填 9 条技能空描述（拉席克大肆污染、暗夜魔王午夜盛宴、神谕者预言、天涯墨客暗绘、直升机侧翼机枪、米波摔扔、冥界亚龙掠食、育母蜘蛛蛛纱陷阱、森海飞霞林渊旅人），并补免疫/充能/半径/吸血等可核对字段；技能数仍 790，空描述 16→7。 第211轮补齐剃刀不稳定电流 1%+1%/级（1级1%、30级30%）、死亡先知巫术精研 0.5%/级（30级15%）与冥界亚龙掠食 0.24%+0.06%/级（1级0.30%、30级2.04%）的精确公式；并将剩余 7 条空描述逐项判定为 Hidden 子技能/旧版遗留/Tooltip 占位，写入 meta.non_player_facing，不补写猜测文本。 第243轮按官方 7.42a datafeed 修正干扰者风雷之击减速/攻速 1.75→0.3 秒（每跳），并补孽主恶魔之扉引导 3.5/3.25/3 秒；同步 10 位最短英雄 coach_note。 第244轮按官方 7.42a datafeed 移除暗夜魔王伤残恐惧误导性的 mana_pct_cost 0%（顶层蓝耗 50 正确），补帕克梦境缠绕 375 半径、风暴之灵球状闪电启动 25+7.5%/每100 距离 10+0.65% 基础项、潮汐猎人毁灭 275/365/455 伤害、圣堂刺客灵能陷阱 400 半径/3.5 秒蓄力/400 额外伤害；技能数仍 790。 第245轮按官方 7.42a datafeed 补羁绊牵引 700/减速 0.2、撕裂大地 115/170/225/280、风暴之拳 80/160/240/320、真空吸附 0.3~0.6、奔腾 +550、复制之墙 CD 80、活性护甲英雄攻击 4 层、未精通火焰爆轰 150+1.5 倍力量/35% 当前魔法、查克拉自身 +30%、锯齿飞轮断链 2000/每 5% 失血减速/0.5 秒残留；技能数仍 790。 第246轮按官方 7.42a datafeed 补齐莱恩裂地尖刺宽 140/长度缓冲 275/速度 2800、妖术减速 120；瘟疫法师死亡搜寻 175/2.5 秒/25% 魔抗；帕吉肉钩 1600 速度/100 宽/500 视野 4 秒、肢解 6 跳/75 牵引/125 上限/魔晶 300、腐肉堆积 2 力量/450；巨牙海民寒冰碎片 7 片/1200 速度、雪球 200 半径、海象飞踢 250 搜索、酒友 250~1300；巫医麻痹药剂 575 弹射/1200 速度、死亡守卫 50% 额外命中；主宰剑刃风暴 80% 魔抗、剑心犹在 2 秒叠层；马格纳斯震荡波 200 宽/2 秒减速、巨角冲撞 145 半径；天怒法师奥法鹰隼 500 速度/3.34 秒视野、震荡光弹 800 速度/神杖 500、上古封印/神秘之耀神杖 500、天裔之盾 25 秒/13.5 护盾；兽王野性之斧 175/450、战鹰 2 只、雷肤兽 90/2 秒践踏；美杜莎分裂箭 -50/-40/-30/-20、罗网箭阵 3 组/0.2 秒、魔法盾 98%、石化凝视面向 2 秒；技能数仍 790，字段 97→125。 第247轮按官方 7.42a datafeed 补齐帕格纳幽冥爆轰建筑伤害/生命汲取结算与魔晶折射、虚空时间漫游速度/无敌闪避/神杖半径与时间结界视野、末日吞噬魔晶远古/范围/法强与神杖破坏/扩散、剧毒瘴气间隔/半径、毒蛇撕咬间隔、瘟疫守卫毒刺、恶性瘟疫结算间隔、工程师粘性炸弹追踪、感应地雷边缘/全额半径/布雷间隔/神杖施法、幻影长矛手灵魂之矛弹速/模仿距离、神行百变第二幻象承伤、幻影冲锋移速、并列幻影持续时间、敌法师幻象损毁/神杖额外燃烧/锁蓝、育母织网半径/孵化减速/弹速、赏金飞镖弹射/神杖冷却/穿透、暗影步友军渐隐、追踪赏金半径/偷钱、树精寄生种子治疗/单位上限/脉冲、活体护甲阈值、自然卷握缠绕/藤蔓间隔；技能数仍 790。 第248轮按官方 7.42a datafeed 补森海飞霞爆栗弹射距离/弹速、野地弹速、密林充能、一箭射程；斯拉克黑暗契约自伤；冥魂大帝重生时间/减速半径/移速与时长；百戏聚光灯束数、奇观轮持续；凯猛禽吸血/无敌、双钗招架/反晕；力丸烟幕碎片减甲/禁选；魅惑推进距离上限/幻象倍率、不可侵犯时长；幽鬼神杖恐惧时长/半径/减速；新增 25 个字段，技能数仍 790。"
     },
@@ -3116,6 +3137,11 @@
             "4",
             "5"
           ]
+        },
+        {
+          "key": "radius",
+          "header": "RADIUS:",
+          "value": "100"
         }
       ]
     },
@@ -3779,7 +3805,8 @@
             "5"
           ]
         }
-      ]
+      ],
+      "cast_range": "500/525/550/575"
     },
     "naga_siren_rip_tide": {
       "key": "naga_siren_rip_tide",
@@ -3810,6 +3837,16 @@
             "50",
             "60"
           ]
+        },
+        {
+          "key": "hits",
+          "header": "HITS REQUIRED:",
+          "value": "6"
+        },
+        {
+          "key": "radius",
+          "header": "RADIUS:",
+          "value": "300"
         }
       ]
     },
@@ -3840,7 +3877,7 @@
         {
           "key": "evasion_per_naga",
           "header": "EVASION PER NAGA:",
-          "value": "4% + 0.1% * 等级"
+          "value": "5%"
         },
         {
           "key": "radius",
@@ -8887,6 +8924,11 @@
             "28%",
             "35%"
           ]
+        },
+        {
+          "key": "aura_radius",
+          "header": "AURA RADIUS:",
+          "value": "1200"
         }
       ]
     },
@@ -16898,7 +16940,8 @@
             "340"
           ]
         }
-      ]
+      ],
+      "cast_range": "650"
     },
     "vengefulspirit_wave_of_terror": {
       "key": "vengefulspirit_wave_of_terror",
@@ -16954,6 +16997,11 @@
           "key": "abilityduration",
           "header": "DEBUFF DURATION:",
           "value": "8"
+        },
+        {
+          "key": "wave_width",
+          "header": "WAVE WIDTH:",
+          "value": "325"
         }
       ]
     },
@@ -17037,7 +17085,8 @@
             "450"
           ]
         }
-      ]
+      ],
+      "cast_range": "850/975/1100"
     },
     "warlock_fatal_bonds": {
       "key": "warlock_fatal_bonds",
@@ -21771,6 +21820,11 @@
             "18%",
             "24%"
           ]
+        },
+        {
+          "key": "stun_duration",
+          "header": "STUN DURATION:",
+          "value": "0.5"
         }
       ]
     },
@@ -21881,6 +21935,16 @@
             "250",
             "375"
           ]
+        },
+        {
+          "key": "drag_distance",
+          "header": "DRAG DISTANCE:",
+          "value": "300"
+        },
+        {
+          "key": "break_distance",
+          "header": "BREAK DISTANCE:",
+          "value": "425"
         }
       ]
     },
@@ -25891,7 +25955,17 @@
         {
           "key": "max_heal_reduction_pct",
           "header": "MAX HEALTH RESTORATION REDUCTION:",
-          "value": "35% + 1% * 等级"
+          "value": "35%"
+        },
+        {
+          "key": "duration",
+          "header": "DURATION:",
+          "value": "5"
+        },
+        {
+          "key": "min_heal_reduction_pct",
+          "header": "MIN HEAL REDUCTION:",
+          "value": "10%"
         }
       ]
     },
@@ -26460,6 +26534,11 @@
             "11",
             "12"
           ]
+        },
+        {
+          "key": "radius",
+          "header": "RADIUS:",
+          "value": "400"
         }
       ]
     },
@@ -27612,6 +27691,11 @@
           "key": "armor",
           "header": "BONUS ARMOR:",
           "value": "2"
+        },
+        {
+          "key": "regen_and_armor_multiplier_during_dragon_form",
+          "header": "DRAGON FORM BONUS:",
+          "value": "50%"
         }
       ]
     },
@@ -27709,6 +27793,11 @@
             "50",
             "65"
           ]
+        },
+        {
+          "key": "bonus_ability_cast_range",
+          "header": "BONUS CAST RANGE:",
+          "value": "350"
         }
       ]
     },
@@ -29983,6 +30072,11 @@
             "40%",
             "50%"
           ]
+        },
+        {
+          "key": "landing_radius",
+          "header": "LANDING RADIUS:",
+          "value": "300"
         }
       ]
     },
@@ -30035,6 +30129,16 @@
             "1.4",
             "1.7"
           ]
+        },
+        {
+          "key": "ally_movespeed_pct",
+          "header": "ALLY MOVE SPEED:",
+          "value": "25%"
+        },
+        {
+          "key": "ally_buff_duration",
+          "header": "ALLY BUFF DURATION:",
+          "value": "4"
         }
       ]
     },
@@ -30087,6 +30191,11 @@
             "240",
             "300"
           ]
+        },
+        {
+          "key": "shared_barrier_replenish_amount",
+          "header": "BARRIER REPLENISH:",
+          "value": "30%"
         }
       ]
     },
@@ -30165,6 +30274,11 @@
             "80",
             "100"
           ]
+        },
+        {
+          "key": "bonus_movespeed",
+          "header": "BONUS MOVE SPEED:",
+          "value": "15%"
         }
       ]
     },
