@@ -6,7 +6,7 @@
       "checked_at": "2026-11-25",
       "method": "790 条技能与 dotaconstants build/abilities.json 比对 desc/behavior/dmg_type/bkbpierce 文本，以及 attrib 中同名 key 的数值",
       "result": "desc 真实文本差异 0（139 条仅换行/标签格式差异）；behavior/dmg_type/bkbpierce 全部一致；attrib 交集键数值 0 差异",
-      "note": "本库 attrib 为精简子集（只存与等级/数值相关的键），dotaconstants 每技能还含更多调试键，属预期差异而非缺失；未做补全，避免与 talent 层重复 2026-11-25 的 dotaconstants 比对为基线快照；此后按 7.42/7.42a 手动回填的描述与数值以 meta.patch_overrides 为准。 第212轮按 7.42 官方 Muerta datafeed 更正越界：魔晶升级已改为幽魂子弹，旧 30% 技能吸血/2% 永久技能增强属 7.33 遗留，不得套用到 7.42；同时清理剃刀旧 pending 摘要。 第249轮按官方 7.42a datafeed 补 49 个基础层字段（朗戈乐曲半径/蛙力践踏节奏、莉娜龙破斩弹道/慢热、死亡先知地穴虫群半径、熊战士震撼大地伤害与跳距、巨魔战斗姿态/狂战之怒、钢背兽主动喷刺与角度、炼金不稳定化合物最短眩晕、恐怖利刃怵潮神杖、痛苦女王闪烁/暗影突袭/超声波弹道）。 第250轮按官方 7.42a datafeed 继续补 53 个基础层字段（全能骑士洗礼魔晶重触发/纯洁之锤回血/退化光环残留/守护天使神杖、变体精灵波浪形态与属性变换速率、米拉娜群星/月神箭/跳跃、米波地卜术与忽悠、噬魂鬼狂暴/撕裂伤口/盛宴/感染、维萨吉灵魂超度/陵卫斗篷/佣兽、裂魂人冲刺/位面空洞、帕格纳衰老/幽冥守卫/湮灭专家、谜团憎恶/恶魔召唤/午夜凋零/黑洞、虚空时间锁定/扭曲力场），技能数仍 790。 第251轮按官方 7.42a datafeed 补 29 个基础层字段（露娜月之祝福半径/月蚀间隔、斯温巨力挥舞宽度与风暴之拳施法距离、斯拉达冲刺爆发/深海重击次数/雾霭施法距离、直升机追踪导弹预飞/速度与飞弹波数/落点间隔、远古冰魄冰爆半径增长/直接伤害/冰球速度、神谕者命运敕令魔抗/虚妄半径/气运施法距离、独行德鲁伊熊灵拴绳/反噬/魔抗/神杖冷却/缠绕层数、巨魔战斗专注搜寻范围、熊战士激怒神杖冷却），技能数仍 790，patch_overrides 字段 325。 第252轮按官方 7.42a datafeed 补 21 个基础层字段并修正 2 处旧口径（娜迦鳗鱼皮 5%、亚巴顿凋零迷雾上限 35%）；技能数仍 790，patch_overrides 字段 346。 第253轮补 23 个基础字段（痛苦女王/风暴之灵/敌法师/莉娜/沙王/瘟疫法师/幻影刺客/幻影长矛手/小小），技能数仍 790。 第254轮按官方 7.42a datafeed 补 48 个基础层字段（死亡先知沉默弹速/吸魂充能、主宰治疗守卫移速/无敌斩施法、莱恩裂地/妖术/抽蓝/死亡之指时序、发条齿轮烧蓝反伤/火箭视野/钩爪速度/喷气背包转向、末日吞噬/末日前摇与等级痛苦、杰奇洛双喷延迟/冰封路径前摇/烈焰焚身间隔、天怒鹰隼视野/封印前摇、冥魂大帝冥火弹速、天穹乱流思考间隔/闪光视野/双雄施法、狼人嚎叫半径/撕咬施法/双头延迟），并把白骨护卫对英雄加伤由 24%/28%/32%/36% 修正为平伤 24/28/32/36；技能数仍 790。 第255轮按官方 7.42a datafeed 补 16 个基础层字段（树精自然蔽护无伤窗口/近树半径、赏金职业猎人赏金、灰烬无影拳施法距离、海民寒冰碎片前摇/施法距离、克林克兹骨隐步渐隐/骷髅拆建筑、幽鬼如影随形施法距离、炼金狂暴药剂施法距离、玛尔斯战神迅矛弹速/矛宽、沉默奥术诅咒施法/前摇、祸乱噩梦施法距离/前摇），技能数仍 790。 第256轮按官方 7.42a datafeed 补 48 个基础层字段，修正司夜复仇破隐伤害 300/380/460→300/400/500；技能数仍 790。 第257轮按官方 7.42a datafeed 复核斯拉克/巨魔战将/撼地者/幻影刺客/恐怖利刃/军团指挥官/巫医/熊战士/不朽尸王/主宰，补 53 个基础层字段并核对 10 条 coach_note；治疗守卫治疗量明确为最大生命百分比。"
+      "note": "第258轮按官方 7.42a datafeed 补 69 个基础层字段（米拉娜神杖星落 500/75%、炼金酸雾 900 施法、半人马双刃剑 175/220、破晓星破 0.1/3 段/自收 0.2、暗影萨满 600/550/450/650 施法、风行者 800/575/1650、敌法闪烁最小 200/神杖 5 秒、玛西护卫术 75% 友军系数、戴泽剧毒 500~800/1300、莉娜龙破 0.35/光击 700/0.45/神灭 0.25 延迟），技能数仍 790。 本库 attrib 为精简子集（只存与等级/数值相关的键），dotaconstants 每技能还含更多调试键，属预期差异而非缺失；未做补全，避免与 talent 层重复 2026-11-25 的 dotaconstants 比对为基线快照；此后按 7.42/7.42a 手动回填的描述与数值以 meta.patch_overrides 为准。 第212轮按 7.42 官方 Muerta datafeed 更正越界：魔晶升级已改为幽魂子弹，旧 30% 技能吸血/2% 永久技能增强属 7.33 遗留，不得套用到 7.42；同时清理剃刀旧 pending 摘要。 第249轮按官方 7.42a datafeed 补 49 个基础层字段（朗戈乐曲半径/蛙力践踏节奏、莉娜龙破斩弹道/慢热、死亡先知地穴虫群半径、熊战士震撼大地伤害与跳距、巨魔战斗姿态/狂战之怒、钢背兽主动喷刺与角度、炼金不稳定化合物最短眩晕、恐怖利刃怵潮神杖、痛苦女王闪烁/暗影突袭/超声波弹道）。 第250轮按官方 7.42a datafeed 继续补 53 个基础层字段（全能骑士洗礼魔晶重触发/纯洁之锤回血/退化光环残留/守护天使神杖、变体精灵波浪形态与属性变换速率、米拉娜群星/月神箭/跳跃、米波地卜术与忽悠、噬魂鬼狂暴/撕裂伤口/盛宴/感染、维萨吉灵魂超度/陵卫斗篷/佣兽、裂魂人冲刺/位面空洞、帕格纳衰老/幽冥守卫/湮灭专家、谜团憎恶/恶魔召唤/午夜凋零/黑洞、虚空时间锁定/扭曲力场），技能数仍 790。 第251轮按官方 7.42a datafeed 补 29 个基础层字段（露娜月之祝福半径/月蚀间隔、斯温巨力挥舞宽度与风暴之拳施法距离、斯拉达冲刺爆发/深海重击次数/雾霭施法距离、直升机追踪导弹预飞/速度与飞弹波数/落点间隔、远古冰魄冰爆半径增长/直接伤害/冰球速度、神谕者命运敕令魔抗/虚妄半径/气运施法距离、独行德鲁伊熊灵拴绳/反噬/魔抗/神杖冷却/缠绕层数、巨魔战斗专注搜寻范围、熊战士激怒神杖冷却），技能数仍 790，patch_overrides 字段 325。 第252轮按官方 7.42a datafeed 补 21 个基础层字段并修正 2 处旧口径（娜迦鳗鱼皮 5%、亚巴顿凋零迷雾上限 35%）；技能数仍 790，patch_overrides 字段 346。 第253轮补 23 个基础字段（痛苦女王/风暴之灵/敌法师/莉娜/沙王/瘟疫法师/幻影刺客/幻影长矛手/小小），技能数仍 790。 第254轮按官方 7.42a datafeed 补 48 个基础层字段（死亡先知沉默弹速/吸魂充能、主宰治疗守卫移速/无敌斩施法、莱恩裂地/妖术/抽蓝/死亡之指时序、发条齿轮烧蓝反伤/火箭视野/钩爪速度/喷气背包转向、末日吞噬/末日前摇与等级痛苦、杰奇洛双喷延迟/冰封路径前摇/烈焰焚身间隔、天怒鹰隼视野/封印前摇、冥魂大帝冥火弹速、天穹乱流思考间隔/闪光视野/双雄施法、狼人嚎叫半径/撕咬施法/双头延迟），并把白骨护卫对英雄加伤由 24%/28%/32%/36% 修正为平伤 24/28/32/36；技能数仍 790。 第255轮按官方 7.42a datafeed 补 16 个基础层字段（树精自然蔽护无伤窗口/近树半径、赏金职业猎人赏金、灰烬无影拳施法距离、海民寒冰碎片前摇/施法距离、克林克兹骨隐步渐隐/骷髅拆建筑、幽鬼如影随形施法距离、炼金狂暴药剂施法距离、玛尔斯战神迅矛弹速/矛宽、沉默奥术诅咒施法/前摇、祸乱噩梦施法距离/前摇），技能数仍 790。 第256轮按官方 7.42a datafeed 补 48 个基础层字段，修正司夜复仇破隐伤害 300/380/460→300/400/500；技能数仍 790。 第257轮按官方 7.42a datafeed 复核斯拉克/巨魔战将/撼地者/幻影刺客/恐怖利刃/军团指挥官/巫医/熊战士/不朽尸王/主宰，补 53 个基础层字段并核对 10 条 coach_note；治疗守卫治疗量明确为最大生命百分比。"
     },
     "patch_overrides": {
       "checked_at": "2026-12-07",
@@ -546,7 +546,76 @@
         "undying_tombstone.attrib.tombstone_grab_radius = 350",
         "undying_bite.cast_range = 400",
         "juggernaut_healing_ward.cast_point = 0.3",
-        "juggernaut_omni_slash.cast_point = 0.3"
+        "juggernaut_omni_slash.cast_point = 0.3",
+        "mirana_starfall.cast_point = 0.4",
+        "mirana_arrow.cast_point = 0.5",
+        "mirana_arrow.attrib.scepter_radius = 500",
+        "mirana_arrow.attrib.scepter_starstorm_target_pct = 75%",
+        "mirana_leap.attrib.leap_bonus_duration = 5",
+        "mirana_celestial_quiver.attrib.quiver_restore = 3",
+        "alchemist_acid_spray.cast_range = 900",
+        "alchemist_acid_spray.cast_point = 0.1",
+        "alchemist_unstable_concoction.cast_range = 775",
+        "alchemist_unstable_concoction.attrib.brew_explosion = 5.5",
+        "alchemist_corrosive_weaponry.attrib.stacks_per_attack = 2",
+        "alchemist_goblins_greed.attrib.bonus_gold_per_scepter = 3%",
+        "centaur_double_edge.cast_range = 175",
+        "centaur_double_edge.attrib.radius = 220",
+        "centaur_work_horse.attrib.melee_attack_range = 200",
+        "centaur_work_horse.attrib.air_duration = 0.5",
+        "centaur_work_horse.attrib.air_height = 450",
+        "centaur_stampede.attrib.slow_movement_speed = 100",
+        "centaur_horsepower.attrib.strength_to_movement_pct = 40%",
+        "dawnbreaker_fire_wreath.cast_point = 0.1",
+        "dawnbreaker_fire_wreath.attrib.total_attacks = 3",
+        "dawnbreaker_fire_wreath.attrib.self_stun_duration = 0.2",
+        "dawnbreaker_celestial_hammer.attrib.projectile_speed = 1600",
+        "dawnbreaker_celestial_hammer.attrib.pause_duration = 2",
+        "dawnbreaker_solar_guardian.attrib.channel_time = 1.7",
+        "dawnbreaker_solar_guardian.attrib.pulse_interval = 0.5",
+        "shadow_shaman_ether_shock.cast_range = 600",
+        "shadow_shaman_voodoo.cast_range = 550",
+        "shadow_shaman_voodoo.attrib.movespeed = 100",
+        "shadow_shaman_shackles.cast_range = 450",
+        "shadow_shaman_fowl_play.attrib.damage_reduction_duration = 1",
+        "shadow_shaman_mass_serpent_ward.cast_range = 550",
+        "shadow_shaman_mass_serpent_ward.attrib.ward_count = 10",
+        "shadow_shaman_urnaconda.cast_range = 650",
+        "shadow_shaman_urnaconda.attrib.speed = 1000",
+        "windrunner_shackleshot.cast_range = 800",
+        "windrunner_shackleshot.attrib.shackle_distance = 575",
+        "windrunner_shackleshot.attrib.arrow_speed = 1650",
+        "windrunner_powershot.attrib.arrow_width = 125",
+        "windrunner_powershot.attrib.vision_radius = 400",
+        "windrunner_windrun.attrib.duration = ['3', '4', '5', '6']",
+        "windrunner_gale_force.cast_range = 1200",
+        "antimage_blink.attrib.min_blink_range = 200",
+        "antimage_blink.attrib.empowered_mana_break_duration = 5",
+        "antimage_persectur.attrib.mana_threshold = 60%",
+        "antimage_mana_void.cast_point = 0.3",
+        "marci_grapple.cast_range = 175",
+        "marci_grapple.attrib.air_duration = 0.5",
+        "marci_companion_run.attrib.landing_radius = 300",
+        "marci_bodyguard.attrib.max_partner_penalty = 75%",
+        "marci_bodyguard.attrib.creep_lifesteal_reduction_pct = 40%",
+        "marci_unleash.attrib.pulse_debuff_duration = 2",
+        "marci_unleash.attrib.time_between_flurries = 1.5",
+        "dazzle_poison_touch.cast_range = 500/600/700/800",
+        "dazzle_poison_touch.attrib.projectile_speed = 1300",
+        "dazzle_shallow_grave.cast_range = 900",
+        "dazzle_shadow_wave.cast_range = 800",
+        "dazzle_shadow_wave.attrib.max_targets = ['3', '4', '5', '6']",
+        "dazzle_nothl_projection.cast_range = 450",
+        "dazzle_nothl_projection.attrib.soul_return_time = 0.5",
+        "lina_dragon_slave.cast_point = 0.35",
+        "lina_light_strike_array.cast_range = 700",
+        "lina_light_strike_array.cast_point = 0.45",
+        "lina_laguna_blade.cast_point = 0.3",
+        "lina_laguna_blade.attrib.damage_delay = 0.25",
+        "centaur_double_edge.cast_point = 0.25",
+        "dawnbreaker_celestial_hammer.cast_point = 0.2",
+        "shadow_shaman_ether_shock.cast_point = 0.3",
+        "dazzle_poison_touch.cast_point = 0.3"
       ],
       "note": "第256轮按官方 7.42a datafeed 补 48 个基础层字段（上古巨神回音施法、裂地速度与视野；卓尔狂风施法/弹速、数箭射程/宽度/弹速；司夜穿刺宽度/弹速、复仇 300/400/500 与攻击距离；帕克法球视野/梦境施法；美杜莎分裂箭额外射程/罗网半径成长；殁境星体施法/神智前摇；帕吉钩/肢解前摇；亚巴顿缠绕施法/弹速、盾前摇、魔霭自身攻速；血魔血祭/割裂施法；死亡先知沉默施法、吸魂/恶灵前摇、巫术精研鬼魂速度/持续），并修正司夜复仇 300/380/460→300/400/500。技能数仍 790。 第257轮按官方 7.42a datafeed 补 53 个基础层字段（斯拉克深海护罩/影舞延迟、巨魔飞斧宽度/弹速/散布、撼地沟壑施法/宽度/图腾射程、幻刺短匕弹速/突袭施法、恐怖利刃倒影/魂断/魔化额外射程、军团决斗/强攻施法、巫医药剂/诅咒/死亡守卫施法、熊战士跳高/超强前摇、不朽尸王腐朽/噬魂/墓碑施法、主宰治疗守卫百分比/剑心残留/无敌斩前摇），技能数仍 790。"
     },
@@ -672,6 +741,16 @@
           "key": "empowered_mana_break_debuff_duration_tooltip",
           "header": "DEBUFF DURATION:",
           "value": "0"
+        },
+        {
+          "key": "min_blink_range",
+          "header": "MIN BLINK RANGE",
+          "value": "200"
+        },
+        {
+          "key": "empowered_mana_break_duration",
+          "header": "SCEPTER MANA BREAK WINDOW",
+          "value": "5"
         }
       ],
       "cast_range": "875/950/1025/1100"
@@ -745,6 +824,11 @@
           "key": "slow_duration",
           "header": "SLOW DURATION:",
           "value": "0.75"
+        },
+        {
+          "key": "mana_threshold",
+          "header": "MANA THRESHOLD",
+          "value": "60%"
         }
       ]
     },
@@ -794,7 +878,8 @@
           "value": "0"
         }
       ],
-      "cast_range": "600"
+      "cast_range": "600",
+      "cast_point": "0.3"
     },
     "phantom_assassin_stifling_dagger": {
       "key": "phantom_assassin_stifling_dagger",
@@ -7062,7 +7147,8 @@
           "header": "DISTANCE:",
           "value": "1075"
         }
-      ]
+      ],
+      "cast_point": "0.35"
     },
     "lina_light_strike_array": {
       "key": "lina_light_strike_array",
@@ -7121,7 +7207,9 @@
           "key": "delay_time",
           "value": "0.5"
         }
-      ]
+      ],
+      "cast_range": "700",
+      "cast_point": "0.45"
     },
     "lina_fiery_soul": {
       "key": "lina_fiery_soul",
@@ -7269,8 +7357,14 @@
           "key": "supercharge_stacks",
           "header": "SUPERCHARGE STACKS:",
           "value": "0"
+        },
+        {
+          "key": "damage_delay",
+          "header": "DAMAGE DELAY",
+          "value": "0.25"
         }
-      ]
+      ],
+      "cast_point": "0.3"
     },
     "puck_illusory_orb": {
       "key": "puck_illusory_orb",
@@ -9255,8 +9349,15 @@
             "110%",
             "135%"
           ]
+        },
+        {
+          "key": "radius",
+          "header": "RADIUS",
+          "value": "220"
         }
-      ]
+      ],
+      "cast_range": "175",
+      "cast_point": "0.25"
     },
     "centaur_return": {
       "key": "centaur_return",
@@ -9309,6 +9410,21 @@
           "key": "duration",
           "header": "TOTAL DURATION:",
           "value": "6"
+        },
+        {
+          "key": "melee_attack_range",
+          "header": "MELEE ATTACK RANGE",
+          "value": "200"
+        },
+        {
+          "key": "air_duration",
+          "header": "AIR DURATION",
+          "value": "0.5"
+        },
+        {
+          "key": "air_height",
+          "header": "AIR HEIGHT",
+          "value": "450"
         }
       ]
     },
@@ -9380,6 +9496,11 @@
           "key": "radius",
           "header": "TRAMPLE RADIUS:",
           "value": "105"
+        },
+        {
+          "key": "slow_movement_speed",
+          "header": "SLOW MOVEMENT SPEED",
+          "value": "100"
         }
       ]
     },
@@ -9392,7 +9513,13 @@
       "bkbpierce": null,
       "mana_cost": false,
       "cooldown": false,
-      "attrib": []
+      "attrib": [
+        {
+          "key": "strength_to_movement_pct",
+          "header": "STRENGTH TO MOVE SPEED",
+          "value": "40%"
+        }
+      ]
     },
     "tidehunter_gush": {
       "key": "tidehunter_gush",
@@ -13492,7 +13619,8 @@
           "header": "群星风暴二次半径",
           "value": "675"
         }
-      ]
+      ],
+      "cast_point": "0.4"
     },
     "mirana_arrow": {
       "key": "mirana_arrow",
@@ -13543,8 +13671,19 @@
           "key": "arrow_width",
           "header": "月神之箭宽度",
           "value": "115"
+        },
+        {
+          "key": "scepter_radius",
+          "header": "SCEPTER STARFALL RADIUS",
+          "value": "500"
+        },
+        {
+          "key": "scepter_starstorm_target_pct",
+          "header": "SCEPTER SECOND STARFALL DAMAGE",
+          "value": "75%"
         }
-      ]
+      ],
+      "cast_point": "0.5"
     },
     "mirana_leap": {
       "key": "mirana_leap",
@@ -13585,6 +13724,11 @@
           "key": "leap_speed",
           "header": "跳跃速度",
           "value": "1300"
+        },
+        {
+          "key": "leap_bonus_duration",
+          "header": "LEAP BUFF DURATION",
+          "value": "5"
         }
       ]
     },
@@ -13611,6 +13755,11 @@
           "key": "bonus_potency",
           "header": "BONUS ITEM POTENCY:",
           "value": "20%"
+        },
+        {
+          "key": "quiver_restore",
+          "header": "SHARD QUIVER RESTORE",
+          "value": "3"
         }
       ]
     },
@@ -15293,8 +15442,15 @@
           "key": "split_damage",
           "header": "SPLIT DAMAGE:",
           "value": "0"
+        },
+        {
+          "key": "projectile_speed",
+          "header": "PROJECTILE SPEED",
+          "value": "1300"
         }
-      ]
+      ],
+      "cast_range": "500/600/700/800",
+      "cast_point": "0.3"
     },
     "dazzle_shallow_grave": {
       "key": "dazzle_shallow_grave",
@@ -15341,7 +15497,8 @@
           "header": "ATTACK SPEED PER 10% MISSING:",
           "value": "0"
         }
-      ]
+      ],
+      "cast_range": "900"
     },
     "dazzle_shadow_wave": {
       "key": "dazzle_shadow_wave",
@@ -15387,8 +15544,19 @@
             "125",
             "145"
           ]
+        },
+        {
+          "key": "max_targets",
+          "header": "MAX TARGETS",
+          "value": [
+            "3",
+            "4",
+            "5",
+            "6"
+          ]
         }
-      ]
+      ],
+      "cast_range": "800"
     },
     "dazzle_through_the_realm": {
       "key": "dazzle_through_the_realm",
@@ -15508,8 +15676,14 @@
           "key": "shard_total_leash_distance",
           "header": "AGHANIM'S SHARD TOTAL LEASH DISTANCE:",
           "value": "2050"
+        },
+        {
+          "key": "soul_return_time",
+          "header": "SOUL RETURN TIME",
+          "value": "0.5"
         }
-      ]
+      ],
+      "cast_range": "450"
     },
     "dazzle_nothl_projection_end": {
       "key": "dazzle_nothl_projection_end",
@@ -16580,7 +16754,9 @@
             "320"
           ]
         }
-      ]
+      ],
+      "cast_range": "600",
+      "cast_point": "0.3"
     },
     "shadow_shaman_voodoo": {
       "key": "shadow_shaman_voodoo",
@@ -16611,8 +16787,14 @@
             "2.6",
             "2.9"
           ]
+        },
+        {
+          "key": "movespeed",
+          "header": "HEX MOVE SPEED",
+          "value": "100"
         }
-      ]
+      ],
+      "cast_range": "550"
     },
     "shadow_shaman_shackles": {
       "key": "shadow_shaman_shackles",
@@ -16657,7 +16839,8 @@
             "4.2"
           ]
         }
-      ]
+      ],
+      "cast_range": "450"
     },
     "shadow_shaman_fowl_play": {
       "key": "shadow_shaman_fowl_play",
@@ -16683,6 +16866,11 @@
           "key": "total_chickens",
           "header": "TOTAL CHICKENS:",
           "value": "3"
+        },
+        {
+          "key": "damage_reduction_duration",
+          "header": "DAMAGE REDUCTION DURATION",
+          "value": "1"
         }
       ]
     },
@@ -16708,8 +16896,14 @@
           "key": "impact_damage",
           "header": "IMPACT DAMAGE:",
           "value": "275"
+        },
+        {
+          "key": "speed",
+          "header": "PROJECTILE SPEED",
+          "value": "1000"
         }
-      ]
+      ],
+      "cast_range": "650"
     },
     "shadow_shaman_mass_serpent_ward": {
       "key": "shadow_shaman_mass_serpent_ward",
@@ -16760,8 +16954,14 @@
             "340",
             "480"
           ]
+        },
+        {
+          "key": "ward_count",
+          "header": "WARD COUNT",
+          "value": "10"
         }
-      ]
+      ],
+      "cast_range": "550"
     },
     "wisp_tether": {
       "key": "wisp_tether",
@@ -19629,7 +19829,9 @@
             "6"
           ]
         }
-      ]
+      ],
+      "cast_range": "900",
+      "cast_point": "0.1"
     },
     "alchemist_unstable_concoction": {
       "key": "alchemist_unstable_concoction",
@@ -19688,8 +19890,14 @@
           "key": "brew_time",
           "header": "MAX BREW TIME:",
           "value": "5"
+        },
+        {
+          "key": "brew_explosion",
+          "header": "BREW EXPLOSION",
+          "value": "5.5"
         }
-      ]
+      ],
+      "cast_range": "775"
     },
     "alchemist_corrosive_weaponry": {
       "key": "alchemist_corrosive_weaponry",
@@ -19735,6 +19943,11 @@
             "3.5",
             "4"
           ]
+        },
+        {
+          "key": "stacks_per_attack",
+          "header": "STACKS PER ATTACK",
+          "value": "2"
         }
       ]
     },
@@ -19811,6 +20024,11 @@
           "key": "bonus_gold_cap_tooltip",
           "header": "MAX BONUS GOLD PER KILL:",
           "value": "16"
+        },
+        {
+          "key": "bonus_gold_per_scepter",
+          "header": "SCEPTER GOLD BONUS",
+          "value": "3%"
         }
       ]
     },
@@ -22488,8 +22706,19 @@
             "2.75",
             "3.25"
           ]
+        },
+        {
+          "key": "shackle_distance",
+          "header": "SHACKLE DISTANCE",
+          "value": "575"
+        },
+        {
+          "key": "arrow_speed",
+          "header": "ARROW SPEED",
+          "value": "1650"
         }
-      ]
+      ],
+      "cast_range": "800"
     },
     "windrunner_powershot": {
       "key": "windrunner_powershot",
@@ -22548,6 +22777,16 @@
           "key": "arrow_range",
           "header": "RANGE:",
           "value": "3000"
+        },
+        {
+          "key": "arrow_width",
+          "header": "ARROW WIDTH",
+          "value": "125"
+        },
+        {
+          "key": "vision_radius",
+          "header": "VISION RADIUS",
+          "value": "400"
         }
       ]
     },
@@ -22578,6 +22817,16 @@
           "key": "evasion_pct_tooltip",
           "header": "EVASION:",
           "value": "100%"
+        },
+        {
+          "key": "duration",
+          "header": "DURATION",
+          "value": [
+            "3",
+            "4",
+            "5",
+            "6"
+          ]
         }
       ]
     },
@@ -22609,7 +22858,8 @@
           "header": "RADIUS:",
           "value": "900"
         }
-      ]
+      ],
+      "cast_range": "1200"
     },
     "windrunner_focusfire_cancel": {
       "key": "windrunner_focusfire_cancel",
@@ -27855,8 +28105,19 @@
             "1",
             "1.2"
           ]
+        },
+        {
+          "key": "total_attacks",
+          "header": "TOTAL ATTACKS",
+          "value": "3"
+        },
+        {
+          "key": "self_stun_duration",
+          "header": "SELF STUN",
+          "value": "0.2"
         }
-      ]
+      ],
+      "cast_point": "0.1"
     },
     "dawnbreaker_celestial_hammer": {
       "key": "dawnbreaker_celestial_hammer",
@@ -27932,8 +28193,19 @@
             "1100",
             "1300"
           ]
+        },
+        {
+          "key": "projectile_speed",
+          "header": "HAMMER SPEED",
+          "value": "1600"
+        },
+        {
+          "key": "pause_duration",
+          "header": "HAMMER PAUSE",
+          "value": "2"
         }
-      ]
+      ],
+      "cast_point": "0.2"
     },
     "dawnbreaker_luminosity": {
       "key": "dawnbreaker_luminosity",
@@ -28095,6 +28367,16 @@
           "key": "airtime_duration",
           "header": "AIR TIME:",
           "value": "0.8"
+        },
+        {
+          "key": "channel_time",
+          "header": "CHANNEL TIME",
+          "value": "1.7"
+        },
+        {
+          "key": "pulse_interval",
+          "header": "PULSE INTERVAL",
+          "value": "0.5"
         }
       ]
     },
@@ -30720,8 +31002,14 @@
           "key": "landing_radius",
           "header": "LANDING RADIUS:",
           "value": "300"
+        },
+        {
+          "key": "air_duration",
+          "header": "AIR DURATION",
+          "value": "0.5"
         }
-      ]
+      ],
+      "cast_range": "175"
     },
     "marci_companion_run": {
       "key": "marci_companion_run",
@@ -30782,6 +31070,11 @@
           "key": "ally_buff_duration",
           "header": "ALLY BUFF DURATION:",
           "value": "4"
+        },
+        {
+          "key": "landing_radius",
+          "header": "LANDING RADIUS",
+          "value": "300"
         }
       ]
     },
@@ -30839,6 +31132,16 @@
           "key": "shared_barrier_replenish_amount",
           "header": "BARRIER REPLENISH:",
           "value": "30%"
+        },
+        {
+          "key": "max_partner_penalty",
+          "header": "PARTNER EFFECTIVENESS",
+          "value": "75%"
+        },
+        {
+          "key": "creep_lifesteal_reduction_pct",
+          "header": "CREEP LIFESTEAL REDUCTION",
+          "value": "40%"
         }
       ]
     },
@@ -30922,6 +31225,16 @@
           "key": "bonus_movespeed",
           "header": "BONUS MOVE SPEED:",
           "value": "15%"
+        },
+        {
+          "key": "pulse_debuff_duration",
+          "header": "PULSE DEBUFF DURATION",
+          "value": "2"
+        },
+        {
+          "key": "time_between_flurries",
+          "header": "TIME BETWEEN FLURRIES",
+          "value": "1.5"
         }
       ]
     },
