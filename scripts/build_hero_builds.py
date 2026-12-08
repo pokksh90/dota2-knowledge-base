@@ -355,6 +355,71 @@ MANUAL.update(
 )
 
 
+REVIEW_DATES.update(
+{'omniknight': '2026-12-09',
+ 'jakiro': '2026-12-09',
+ 'disruptor': '2026-12-09',
+ 'nyx-assassin': '2026-12-09',
+ 'slardar': '2026-12-09',
+ 'natures-prophet': '2026-12-09',
+ 'primal-beast': '2026-12-09',
+ 'dark-willow': '2026-12-09',
+ 'warlock': '2026-12-09',
+ 'dawnbreaker': '2026-12-09'}
+)
+
+MANUAL.update(
+{'omniknight': {'core': ['arcane-boots', 'holy-locket', 'force-staff', 'glimmer-cape', 'lotus-orb'],
+                'sit': ['blink-dagger', 'aghanims-scepter', 'aghanims-shard', 'pipe-of-insight', 'aeon-disk'],
+                'early': ['magic-wand', 'bracer'],
+                'note': '治疗/保人：秘法鞋、圣洁吊坠、原力、微光、莲花。圣洁吊坠提高治疗输出，主动给目标受治疗增强并瞬回，直接放大洗礼；莲花给护甲/回蓝，回音护盾先基础驱散再反弹单体指向技能，但不是免控。原力/微光保被切核心，跳刀把洗礼或守护天使送到最远位置；神杖让守护天使全图并影响建筑，魔晶让洗礼延迟再触发 '
+                        '65% 威力（以技能库为准），团队魔抗换烟斗，反手换永恒之盘。'},
+ 'jakiro': {'core': ['arcane-boots', 'force-staff', 'euls-scepter', 'glimmer-cape', 'aghanims-shard'],
+            'sit': ['aghanims-scepter', 'blink-dagger', 'aether-lens', 'pavise', 'aeon-disk'],
+            'early': ['magic-wand'],
+            'note': 'AOE/控制：秘法鞋、原力、尤尔、微光、魔晶。魔晶让液态火与液态冰都不耗蓝且不再共享冷却，能同时维持攻速与移速双减速，是四号位最划算的中期升级；尤尔用于先手/解状态，原力与微光保命。神杖把烈焰焚身改为纯粹伤害并在边缘加冰墙，属于后期质变，不抢核心；以太延距离，铁盾/永恒之盘按对面物理与强开替换。冰封路径有成形延迟，先手前确认队友能接。'},
+ 'disruptor': {'core': ['arcane-boots', 'blink-dagger', 'glimmer-cape', 'pavise', 'force-staff'],
+               'sit': ['aghanims-scepter', 'aghanims-shard', 'euls-scepter', 'solar-crest', 'aeon-disk'],
+               'early': ['magic-wand'],
+               'note': '团控/反手：秘法鞋、跳刀、微光、铁盾、原力。核心是跳刀接动能力场与静态风暴；力场 1 '
+                       '秒成形，先手要算敌人走出半径的时间。魔晶让风雷之击可对地潜伏并附着第一个进入范围的敌人，补先手与视野；神杖让静态风暴锁物品，后期团战质变。微光/铁盾/原力保 0 '
+                       '甲身板，尤尔解沉默并留人，炎阳给团队攻速护甲。别把恶念瞥视当稳定伤害，它主要拉回 4 秒前位置。'},
+ 'nyx-assassin': {'core': ['tranquil-boots', 'essence-distiller', 'blink-dagger', 'consecrated-wraps', 'euls-scepter'],
+                  'sit': ['aghanims-shard', 'aeon-disk', 'force-staff', 'lotus-orb', 'aghanims-scepter'],
+                  'early': ['null-talisman', 'magic-wand'],
+                  'note': '抓单/破法核：静谧、精之灵器、跳刀、圣化护服、尤尔。精之灵器补护甲和回蓝，灵魂释放可给队友回血或挂敌人真实视野；圣化护服补魔抗与受伤触发的全伤害护盾，解决跳进去被爆发秒的问题。跳刀接穿刺，尤尔解状态并保证第二段控制；魔晶减少复仇冷却并给开局极速与无视地形，是抓单升级。神杖在当前技能库未标具体升级，先按情境位、不进核心；永恒之盘/原力/莲花按反手与点名替换。'},
+ 'slardar': {'core': ['power-treads', 'blink-dagger', 'aghanims-shard', 'black-king-bar', 'nullifier'],
+             'sit': ['aghanims-scepter', 'assault-cuirass', 'harpoon', 'heart-of-tarrasque', 'euls-scepter'],
+             'early': ['bracer', 'soul-ring'],
+             'note': '减甲先手：动力鞋、跳刀、魔晶、BKB、否决。魔晶让鱼人碎击直接给命中目标挂短时间侵蚀雾霭，跳进去就能同时减甲和真视，是本轮最优先的中期件；BKB '
+                     '保先手不被反控，否决驱散吹风/绿杖/微光并阻止风筝。神杖扩大水洼并给额外回血/护甲/状态抗性，属于河道阵地升级；强袭放大减甲，鱼叉补留人，恐鳌拉续航，尤尔解状态。深海重击每 3 次攻击触发，别和碎颅锤重复投资。'},
+ 'natures-prophet': {'core': ['power-treads', 'mjollnir', 'black-king-bar', 'hurricane-pike', 'daedalus'],
+                     'sit': ['satanic', 'butterfly', 'aghanims-scepter', 'monkey-king-bar', 'bloodthorn'],
+                     'early': ['magic-wand', 'null-talisman'],
+                     'note': '全图带线核心：动力鞋、雷神、BKB、飓风长戟、代达罗斯。雷神补清线与链电，配合树人推线；长戟给射程、敏捷和推拉，别和原力法杖重复占格。BKB '
+                             '保传送后的输出窗口，代达罗斯放大高攻；神杖让自然之怒缠绕所有命中目标，是团战质变，属于后期情境。撒旦/蝴蝶按物理对拼，金箍棒破闪避，血棘补沉默与反制。树人怕 AOE，带线前先看敌方清线能力。'},
+ 'primal-beast': {'core': ['phase-boots', 'blink-dagger', 'black-king-bar', 'shivas-guard', 'heart-of-tarrasque'],
+                  'sit': ['aghanims-scepter', 'armlet-of-mordiggian', 'linkens-sphere', 'consecrated-wraps', 'euls-scepter'],
+                  'early': ['bottle', 'soul-ring', 'bracer'],
+                  'note': '开团肉核：相位、跳刀、BKB、希瓦、恐鳌。跳刀接突/砸先手，BKB 保捶的 2.3 '
+                          '秒引导；希瓦补护甲、智力和范围减速，恐鳌把血量与咤的减速抗性一起拉高。神杖让咤按层数放出带破坏的弹道，是后期团战放大器；臂章/圣化护服提高残血反打，尤尔解状态，林肯按点名替换。魔晶在当前技能库未标具体升级，暂不进核心；踏期间被缴械，别在没控制时硬踩。'},
+ 'dark-willow': {'core': ['tranquil-boots', 'essence-distiller', 'blink-dagger', 'euls-scepter', 'glimmer-cape'],
+                 'sit': ['consecrated-wraps', 'aeon-disk', 'aghanims-scepter', 'aghanims-shard', 'force-staff'],
+                 'early': ['magic-wand'],
+                 'note': '连控/爆发辅助：静谧、精之灵器、跳刀、尤尔、微光。精之灵器补护甲/回蓝，灵魂释放给队友回血或挂敌人真视，配合荆棘迷宫与诅咒王冠的连控；跳刀找迷宫/王冠角度，尤尔解状态并接第二段。魔晶让诅咒王冠倒计时结束生成荆棘且被驱散也触发，是连控闭环；神杖让暗影之境每次攻击都保留额外伤害且不脱离隐身。圣化护服/永恒之盘防强开，原力补位。290 '
+                         '移速，先站位再交控。'},
+ 'warlock': {'core': ['arcane-boots', 'pavise', 'solar-crest', 'force-staff', 'glimmer-cape'],
+             'sit': ['aghanims-scepter', 'blink-dagger', 'refresher-orb', 'aether-lens', 'ristuls-devotion'],
+             'early': ['magic-wand', 'bloodslinger'],
+             'note': '治疗/团控：秘法鞋、铁盾、炎阳、原力、微光。铁盾/炎阳先保核心并给团队护甲攻速，原力/微光防强开；秘法鞋解决剧变与暗言术蓝耗。神杖把混乱之祭从单地狱火变双地狱火，是后期团战质变；刷新球可再打一套，但 165 '
+                     '秒大招空窗要先算。以太延暗言术/致命连接距离，瑞斯托给团队吸血光环。剧变需持续引导，别在没保护时站桩。'},
+ 'dawnbreaker': {'core': ['phase-boots', 'harpoon', 'aghanims-shard', 'black-king-bar', 'assault-cuirass'],
+                 'sit': ['blink-dagger', 'nullifier', 'abyssal-blade', 'heart-of-tarrasque', 'shivas-guard'],
+                 'early': ['soul-ring', 'bracer'],
+                 'note': '治疗型三号位：相位、鱼叉、魔晶、BKB、强袭。魔晶让星破天惊期间获得减益免疫、魔抗和自由移动，是进场打三段的关键；鱼叉由回音升级，直接占核心格，别再买回音；它补攻速、连击与拉人。BKB '
+                         '保大招引导后的落地窗口，强袭给团队攻速并放大熠熠生辉的物理输出。跳刀补先手，否决/深渊处理绿杖与免控核心，恐鳌拉持续回复。天光现世引导不可取消，落地前先确认队友能接。'}}
+)
+
 REVIEWED |= set(MANUAL)
 
 

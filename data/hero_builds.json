@@ -5,18 +5,18 @@
     "source": {
       "provider": "OpenDota",
       "endpoint": "/api/heroes/{id}/itemPopularity",
-      "fetched_at": "2026-12-09 02:20（本轮重算 10 位英雄；其余沿用 2026-12-09 01:35）",
+      "fetched_at": "2026-12-09 03:20（本轮重算 10 位英雄；其余沿用 2026-12-09 02:20 前值）",
       "patch": "pending"
     },
     "method": "core = 唯一鞋 + 中后期得分最高的 4 件成品；situational = 后期权重最高的剩余成品；early = 前期样本足够的非鞋成品。",
     "count": 127,
     "coverage": {
       "heroes": 127,
-      "logic_reviewed": 75,
-      "generated": 52
+      "logic_reviewed": 85,
+      "generated": 42
     },
     "patch_note": "OpenDota 聚合接口未返回明确版本号，patch 标 pending；不据此宣称版本最优。",
-    "review_note": "65 套已按英雄机制手工复核；其余 62 套仅按公开样本排序，不等同版本最优。"
+    "review_note": "85 套已按英雄机制手工复核；其余 42 套仅按公开样本排序，不等同版本最优。"
   },
   "heroes": {
     "anti-mage": {
@@ -3348,39 +3348,28 @@
       "core_items": [
         "power-treads",
         "blink-dagger",
+        "aghanims-shard",
         "black-king-bar",
-        "nullifier",
-        "aghanims-scepter"
+        "nullifier"
       ],
       "situational": [
+        "aghanims-scepter",
         "assault-cuirass",
-        "echo-sabre",
-        "euls-scepter",
         "harpoon",
-        "heart-of-tarrasque"
+        "heart-of-tarrasque",
+        "euls-scepter"
       ],
       "early_items": [
-        "bottle"
+        "bracer",
+        "soul-ring"
       ],
-      "coach_note": "眩晕 / 减甲 / 视野：主路线 动力鞋、闪烁匕首，黑皇杖、否决坠饰、阿哈利姆神杖 补成型；情境位优先 强袭、回音战刃、尤尔权杖。 跳刀受伤即断 3 秒，开团前别吃无谓伤害。",
+      "coach_note": "减甲先手：动力鞋、跳刀、魔晶、BKB、否决。魔晶让鱼人碎击直接给命中目标挂短时间侵蚀雾霭，跳进去就能同时减甲和真视，是本轮最优先的中期件；BKB 保先手不被反控，否决驱散吹风/绿杖/微光并阻止风筝。神杖扩大水洼并给额外回血/护甲/状态抗性，属于河道阵地升级；强袭放大减甲，鱼叉补留人，恐鳌拉续航，尤尔解状态。深海重击每 3 次攻击触发，别和碎颅锤重复投资。",
       "public_counts": {
-        "assault-cuirass": {
+        "black-king-bar": {
           "start": 0,
           "early": 0,
-          "mid": 0,
-          "late": 21
-        },
-        "aghanims-scepter": {
-          "start": 0,
-          "early": 0,
-          "mid": 0,
-          "late": 26
-        },
-        "bottle": {
-          "start": 0,
-          "early": 25,
-          "mid": 0,
-          "late": 0
+          "mid": 31,
+          "late": 46
         },
         "blink-dagger": {
           "start": 0,
@@ -3388,11 +3377,11 @@
           "mid": 100,
           "late": 0
         },
-        "echo-sabre": {
+        "aghanims-scepter": {
           "start": 0,
           "early": 0,
-          "mid": 3,
-          "late": 12
+          "mid": 0,
+          "late": 26
         },
         "heart-of-tarrasque": {
           "start": 0,
@@ -3400,11 +3389,23 @@
           "mid": 0,
           "late": 6
         },
+        "assault-cuirass": {
+          "start": 0,
+          "early": 0,
+          "mid": 0,
+          "late": 21
+        },
         "power-treads": {
           "start": 0,
           "early": 89,
           "mid": 10,
           "late": 0
+        },
+        "euls-scepter": {
+          "start": 0,
+          "early": 0,
+          "mid": 2,
+          "late": 11
         },
         "nullifier": {
           "start": 0,
@@ -3412,37 +3413,43 @@
           "mid": 0,
           "late": 33
         },
-        "black-king-bar": {
-          "start": 0,
-          "early": 0,
-          "mid": 31,
-          "late": 46
-        },
         "harpoon": {
           "start": 0,
           "early": 0,
           "mid": 0,
           "late": 11
         },
-        "euls-scepter": {
+        "aghanims-shard": {
           "start": 0,
           "early": 0,
-          "mid": 2,
-          "late": 11
+          "mid": 98,
+          "late": 0
+        },
+        "soul-ring": {
+          "start": 0,
+          "early": 38,
+          "mid": 0,
+          "late": 0
+        },
+        "bracer": {
+          "start": 1,
+          "early": 73,
+          "mid": 0,
+          "late": 0
         }
       },
       "source": {
         "type": "public_aggregate",
         "provider": "OpenDota",
         "endpoint": "/api/heroes/28/itemPopularity",
-        "fetched_at": "2026-12-08 21:18",
+        "fetched_at": "2026-12-09 03:20",
         "patch": "pending",
         "note": "公开对局物品出现次数聚合，非版本胜率；只用于候选排序。"
       },
       "review": {
-        "status": "generated",
-        "reviewed_at": null,
-        "note": "按公开样本生成，待逐英雄机制复核"
+        "status": "logic-reviewed",
+        "reviewed_at": "2026-12-09",
+        "note": "已按英雄机制复核核心/情境组合"
       }
     },
     "legion-commander": {
@@ -5715,25 +5722,27 @@
       "core_items": [
         "arcane-boots",
         "blink-dagger",
-        "aghanims-scepter",
         "glimmer-cape",
-        "pavise"
+        "pavise",
+        "force-staff"
       ],
       "situational": [
+        "aghanims-scepter",
+        "aghanims-shard",
         "euls-scepter",
-        "force-staff",
         "solar-crest",
-        "ghost-scepter",
         "aeon-disk"
       ],
-      "early_items": [],
-      "coach_note": "团控 / 限制位移 / 大招：主路线 秘法鞋、闪烁匕首，阿哈利姆神杖、微光披风、铁盾 补成型；情境位优先 尤尔权杖、原力法杖、炎阳纹章。 跳刀受伤即断 3 秒，开团前别吃无谓伤害。",
+      "early_items": [
+        "magic-wand"
+      ],
+      "coach_note": "团控/反手：秘法鞋、跳刀、微光、铁盾、原力。核心是跳刀接动能力场与静态风暴；力场 1 秒成形，先手要算敌人走出半径的时间。魔晶让风雷之击可对地潜伏并附着第一个进入范围的敌人，补先手与视野；神杖让静态风暴锁物品，后期团战质变。微光/铁盾/原力保 0 甲身板，尤尔解沉默并留人，炎阳给团队攻速护甲。别把恶念瞥视当稳定伤害，它主要拉回 4 秒前位置。",
       "public_counts": {
-        "aeon-disk": {
+        "blink-dagger": {
           "start": 0,
           "early": 0,
-          "mid": 0,
-          "late": 3
+          "mid": 52,
+          "late": 22
         },
         "aghanims-scepter": {
           "start": 0,
@@ -5741,23 +5750,11 @@
           "mid": 0,
           "late": 46
         },
-        "blink-dagger": {
-          "start": 0,
-          "early": 0,
-          "mid": 52,
-          "late": 22
-        },
         "force-staff": {
           "start": 0,
           "early": 0,
           "mid": 1,
           "late": 4
-        },
-        "arcane-boots": {
-          "start": 0,
-          "early": 9,
-          "mid": 54,
-          "late": 0
         },
         "glimmer-cape": {
           "start": 0,
@@ -5765,17 +5762,11 @@
           "mid": 8,
           "late": 7
         },
-        "ghost-scepter": {
+        "magic-wand": {
           "start": 0,
           "early": 0,
-          "mid": 8,
+          "mid": 0,
           "late": 0
-        },
-        "solar-crest": {
-          "start": 0,
-          "early": 0,
-          "mid": 5,
-          "late": 2
         },
         "euls-scepter": {
           "start": 0,
@@ -5783,10 +5774,34 @@
           "mid": 1,
           "late": 5
         },
+        "aeon-disk": {
+          "start": 0,
+          "early": 0,
+          "mid": 0,
+          "late": 3
+        },
+        "solar-crest": {
+          "start": 0,
+          "early": 0,
+          "mid": 5,
+          "late": 2
+        },
         "pavise": {
           "start": 0,
           "early": 0,
           "mid": 9,
+          "late": 0
+        },
+        "arcane-boots": {
+          "start": 0,
+          "early": 9,
+          "mid": 54,
+          "late": 0
+        },
+        "aghanims-shard": {
+          "start": 0,
+          "early": 0,
+          "mid": 1,
           "late": 0
         }
       },
@@ -5794,14 +5809,14 @@
         "type": "public_aggregate",
         "provider": "OpenDota",
         "endpoint": "/api/heroes/87/itemPopularity",
-        "fetched_at": "2026-12-08 21:18",
+        "fetched_at": "2026-12-09 03:20",
         "patch": "pending",
         "note": "公开对局物品出现次数聚合，非版本胜率；只用于候选排序。"
       },
       "review": {
-        "status": "generated",
-        "reviewed_at": null,
-        "note": "按公开样本生成，待逐英雄机制复核"
+        "status": "logic-reviewed",
+        "reviewed_at": "2026-12-09",
+        "note": "已按英雄机制复核核心/情境组合"
       }
     },
     "oracle": {
@@ -6301,36 +6316,32 @@
         "pavise",
         "solar-crest",
         "force-staff",
-        "blink-dagger"
+        "glimmer-cape"
       ],
       "situational": [
         "aghanims-scepter",
-        "glimmer-cape",
+        "blink-dagger",
         "refresher-orb",
-        "aether-lens"
+        "aether-lens",
+        "ristuls-devotion"
       ],
       "early_items": [
+        "magic-wand",
         "bloodslinger"
       ],
-      "coach_note": "治疗 / 团控 / 召唤：主路线 秘法鞋、铁盾，炎阳纹章、原力法杖、闪烁匕首 补成型；情境位优先 阿哈利姆神杖、微光披风、刷新球。 核心装先落地，再按敌方伤害与控制补情境位。",
+      "coach_note": "治疗/团控：秘法鞋、铁盾、炎阳、原力、微光。铁盾/炎阳先保核心并给团队护甲攻速，原力/微光防强开；秘法鞋解决剧变与暗言术蓝耗。神杖把混乱之祭从单地狱火变双地狱火，是后期团战质变；刷新球可再打一套，但 165 秒大招空窗要先算。以太延暗言术/致命连接距离，瑞斯托给团队吸血光环。剧变需持续引导，别在没保护时站桩。",
       "public_counts": {
-        "aghanims-scepter": {
-          "start": 0,
-          "early": 0,
-          "mid": 0,
-          "late": 21
-        },
-        "bloodslinger": {
-          "start": 0,
-          "early": 33,
-          "mid": 0,
-          "late": 0
-        },
         "blink-dagger": {
           "start": 0,
           "early": 0,
           "mid": 3,
           "late": 26
+        },
+        "aghanims-scepter": {
+          "start": 0,
+          "early": 0,
+          "mid": 0,
+          "late": 22
         },
         "force-staff": {
           "start": 0,
@@ -6338,17 +6349,17 @@
           "mid": 5,
           "late": 23
         },
-        "arcane-boots": {
-          "start": 0,
-          "early": 4,
-          "mid": 83,
-          "late": 0
-        },
         "glimmer-cape": {
           "start": 0,
           "early": 0,
-          "mid": 8,
+          "mid": 7,
           "late": 15
+        },
+        "magic-wand": {
+          "start": 0,
+          "early": 0,
+          "mid": 0,
+          "late": 0
         },
         "aether-lens": {
           "start": 0,
@@ -6356,37 +6367,55 @@
           "mid": 2,
           "late": 5
         },
-        "solar-crest": {
-          "start": 0,
-          "early": 0,
-          "mid": 31,
-          "late": 22
-        },
-        "pavise": {
-          "start": 0,
-          "early": 0,
-          "mid": 49,
-          "late": 0
-        },
         "refresher-orb": {
           "start": 0,
           "early": 0,
           "mid": 0,
           "late": 10
+        },
+        "solar-crest": {
+          "start": 0,
+          "early": 0,
+          "mid": 32,
+          "late": 22
+        },
+        "pavise": {
+          "start": 0,
+          "early": 0,
+          "mid": 50,
+          "late": 0
+        },
+        "bloodslinger": {
+          "start": 0,
+          "early": 34,
+          "mid": 0,
+          "late": 0
+        },
+        "ristuls-devotion": {
+          "start": 0,
+          "early": 0,
+          "mid": 0,
+          "late": 6
+        },
+        "arcane-boots": {
+          "start": 0,
+          "early": 3,
+          "mid": 83,
+          "late": 0
         }
       },
       "source": {
         "type": "public_aggregate",
         "provider": "OpenDota",
         "endpoint": "/api/heroes/37/itemPopularity",
-        "fetched_at": "2026-12-08 21:18",
+        "fetched_at": "2026-12-09 03:20",
         "patch": "pending",
         "note": "公开对局物品出现次数聚合，非版本胜率；只用于候选排序。"
       },
       "review": {
-        "status": "generated",
-        "reviewed_at": null,
-        "note": "按公开样本生成，待逐英雄机制复核"
+        "status": "logic-reviewed",
+        "reviewed_at": "2026-12-09",
+        "note": "已按英雄机制复核核心/情境组合"
       }
     },
     "bane": {
@@ -8462,38 +8491,27 @@
         "power-treads",
         "mjollnir",
         "black-king-bar",
-        "force-staff",
-        "hurricane-pike"
+        "hurricane-pike",
+        "daedalus"
       ],
       "situational": [
-        "daedalus",
         "satanic",
         "butterfly",
         "aghanims-scepter",
-        "monkey-king-bar"
+        "monkey-king-bar",
+        "bloodthorn"
       ],
       "early_items": [
-        "spirit-vessel"
+        "magic-wand",
+        "null-talisman"
       ],
-      "coach_note": "全图 / 召唤 / 传送：主路线 动力鞋、雷神之锤，黑皇杖、原力法杖、飓风长戟 补成型；情境位优先 代达罗斯之殇、撒旦之邪力、蝴蝶。 核心装先落地，再按敌方伤害与控制补情境位。",
+      "coach_note": "全图带线核心：动力鞋、雷神、BKB、飓风长戟、代达罗斯。雷神补清线与链电，配合树人推线；长戟给射程、敏捷和推拉，别和原力法杖重复占格。BKB 保传送后的输出窗口，代达罗斯放大高攻；神杖让自然之怒缠绕所有命中目标，是团战质变，属于后期情境。撒旦/蝴蝶按物理对拼，金箍棒破闪避，血棘补沉默与反制。树人怕 AOE，带线前先看敌方清线能力。",
       "public_counts": {
-        "spirit-vessel": {
-          "start": 0,
-          "early": 6,
-          "mid": 13,
-          "late": 0
-        },
-        "daedalus": {
+        "black-king-bar": {
           "start": 0,
           "early": 0,
-          "mid": 0,
-          "late": 44
-        },
-        "satanic": {
-          "start": 0,
-          "early": 0,
-          "mid": 0,
-          "late": 44
+          "mid": 49,
+          "late": 32
         },
         "aghanims-scepter": {
           "start": 0,
@@ -8501,35 +8519,29 @@
           "mid": 2,
           "late": 19
         },
+        "monkey-king-bar": {
+          "start": 0,
+          "early": 0,
+          "mid": 0,
+          "late": 16
+        },
+        "satanic": {
+          "start": 0,
+          "early": 0,
+          "mid": 0,
+          "late": 44
+        },
         "butterfly": {
           "start": 0,
           "early": 0,
           "mid": 0,
           "late": 32
         },
-        "mjollnir": {
+        "daedalus": {
           "start": 0,
           "early": 0,
-          "mid": 73,
-          "late": 6
-        },
-        "force-staff": {
-          "start": 0,
-          "early": 0,
-          "mid": 32,
-          "late": 14
-        },
-        "power-treads": {
-          "start": 0,
-          "early": 83,
-          "mid": 8,
-          "late": 0
-        },
-        "black-king-bar": {
-          "start": 0,
-          "early": 0,
-          "mid": 49,
-          "late": 32
+          "mid": 0,
+          "late": 44
         },
         "hurricane-pike": {
           "start": 0,
@@ -8537,25 +8549,49 @@
           "mid": 32,
           "late": 10
         },
-        "monkey-king-bar": {
-          "start": 0,
+        "magic-wand": {
+          "start": 15,
           "early": 0,
           "mid": 0,
-          "late": 16
+          "late": 0
+        },
+        "bloodthorn": {
+          "start": 0,
+          "early": 0,
+          "mid": 2,
+          "late": 8
+        },
+        "power-treads": {
+          "start": 0,
+          "early": 83,
+          "mid": 8,
+          "late": 0
+        },
+        "mjollnir": {
+          "start": 0,
+          "early": 0,
+          "mid": 73,
+          "late": 6
+        },
+        "null-talisman": {
+          "start": 0,
+          "early": 9,
+          "mid": 0,
+          "late": 0
         }
       },
       "source": {
         "type": "public_aggregate",
         "provider": "OpenDota",
         "endpoint": "/api/heroes/53/itemPopularity",
-        "fetched_at": "2026-12-08 21:18",
+        "fetched_at": "2026-12-09 03:20",
         "patch": "pending",
         "note": "公开对局物品出现次数聚合，非版本胜率；只用于候选排序。"
       },
       "review": {
-        "status": "generated",
-        "reviewed_at": null,
-        "note": "按公开样本生成，待逐英雄机制复核"
+        "status": "logic-reviewed",
+        "reviewed_at": "2026-12-09",
+        "note": "已按英雄机制复核核心/情境组合"
       }
     },
     "visage": {
@@ -9951,27 +9987,36 @@
       "position": 3,
       "core_items": [
         "phase-boots",
-        "black-king-bar",
         "blink-dagger",
-        "aghanims-scepter",
+        "black-king-bar",
+        "shivas-guard",
         "heart-of-tarrasque"
       ],
       "situational": [
-        "shivas-guard",
+        "aghanims-scepter",
+        "armlet-of-mordiggian",
         "linkens-sphere",
-        "euls-scepter",
-        "overwhelming-blink"
+        "consecrated-wraps",
+        "euls-scepter"
       ],
       "early_items": [
-        "bottle"
+        "bottle",
+        "soul-ring",
+        "bracer"
       ],
-      "coach_note": "冲锋 / 控制 / 肉：主路线 相位鞋、黑皇杖，闪烁匕首、阿哈利姆神杖、恐鳌之心 补成型；情境位优先 希瓦的守护、林肯法球、尤尔权杖。 BKB 窗口 9→8→7 秒，开之前先想清楚要拿什么。",
+      "coach_note": "开团肉核：相位、跳刀、BKB、希瓦、恐鳌。跳刀接突/砸先手，BKB 保捶的 2.3 秒引导；希瓦补护甲、智力和范围减速，恐鳌把血量与咤的减速抗性一起拉高。神杖让咤按层数放出带破坏的弹道，是后期团战放大器；臂章/圣化护服提高残血反打，尤尔解状态，林肯按点名替换。魔晶在当前技能库未标具体升级，暂不进核心；踏期间被缴械，别在没控制时硬踩。",
       "public_counts": {
-        "overwhelming-blink": {
+        "black-king-bar": {
           "start": 0,
           "early": 0,
-          "mid": 0,
-          "late": 5
+          "mid": 63,
+          "late": 27
+        },
+        "blink-dagger": {
+          "start": 0,
+          "early": 0,
+          "mid": 65,
+          "late": 15
         },
         "aghanims-scepter": {
           "start": 0,
@@ -9979,35 +10024,17 @@
           "mid": 8,
           "late": 56
         },
-        "phase-boots": {
-          "start": 0,
-          "early": 93,
-          "mid": 7,
-          "late": 0
-        },
-        "bottle": {
-          "start": 0,
-          "early": 33,
-          "mid": 0,
-          "late": 0
-        },
-        "blink-dagger": {
-          "start": 0,
-          "early": 0,
-          "mid": 66,
-          "late": 15
-        },
         "heart-of-tarrasque": {
           "start": 0,
           "early": 0,
           "mid": 4,
-          "late": 36
+          "late": 37
         },
         "shivas-guard": {
           "start": 0,
           "early": 0,
           "mid": 0,
-          "late": 28
+          "late": 27
         },
         "linkens-sphere": {
           "start": 0,
@@ -10015,31 +10042,61 @@
           "mid": 0,
           "late": 8
         },
-        "black-king-bar": {
-          "start": 0,
-          "early": 0,
-          "mid": 65,
-          "late": 26
-        },
         "euls-scepter": {
           "start": 0,
           "early": 0,
           "mid": 1,
           "late": 5
+        },
+        "bottle": {
+          "start": 0,
+          "early": 34,
+          "mid": 0,
+          "late": 0
+        },
+        "phase-boots": {
+          "start": 0,
+          "early": 92,
+          "mid": 8,
+          "late": 0
+        },
+        "armlet-of-mordiggian": {
+          "start": 0,
+          "early": 0,
+          "mid": 1,
+          "late": 17
+        },
+        "soul-ring": {
+          "start": 0,
+          "early": 44,
+          "mid": 0,
+          "late": 0
+        },
+        "bracer": {
+          "start": 0,
+          "early": 12,
+          "mid": 0,
+          "late": 0
+        },
+        "consecrated-wraps": {
+          "start": 0,
+          "early": 0,
+          "mid": 5,
+          "late": 1
         }
       },
       "source": {
         "type": "public_aggregate",
         "provider": "OpenDota",
         "endpoint": "/api/heroes/137/itemPopularity",
-        "fetched_at": "2026-12-08 21:18",
+        "fetched_at": "2026-12-09 03:20",
         "patch": "pending",
         "note": "公开对局物品出现次数聚合，非版本胜率；只用于候选排序。"
       },
       "review": {
-        "status": "generated",
-        "reviewed_at": null,
-        "note": "按公开样本生成，待逐英雄机制复核"
+        "status": "logic-reviewed",
+        "reviewed_at": "2026-12-09",
+        "note": "已按英雄机制复核核心/情境组合"
       }
     },
     "dawnbreaker": {
@@ -10048,8 +10105,8 @@
       "position": 3,
       "core_items": [
         "phase-boots",
-        "echo-sabre",
         "harpoon",
+        "aghanims-shard",
         "black-king-bar",
         "assault-cuirass"
       ],
@@ -10057,41 +10114,20 @@
         "blink-dagger",
         "nullifier",
         "abyssal-blade",
-        "orchid-malevolence",
-        "overwhelming-blink"
+        "heart-of-tarrasque",
+        "shivas-guard"
       ],
-      "early_items": [],
-      "coach_note": "治疗 / 全图 / AOE：主路线 相位鞋、回音战刃，鱼叉、黑皇杖、强袭 补成型；情境位优先 闪烁匕首、否决坠饰、深渊之刃。 核心装先落地，再按敌方伤害与控制补情境位。",
+      "early_items": [
+        "soul-ring",
+        "bracer"
+      ],
+      "coach_note": "治疗型三号位：相位、鱼叉、魔晶、BKB、强袭。魔晶让星破天惊期间获得减益免疫、魔抗和自由移动，是进场打三段的关键；鱼叉由回音升级，直接占核心格，别再买回音；它补攻速、连击与拉人。BKB 保大招引导后的落地窗口，强袭给团队攻速并放大熠熠生辉的物理输出。跳刀补先手，否决/深渊处理绿杖与免控核心，恐鳌拉持续回复。天光现世引导不可取消，落地前先确认队友能接。",
       "public_counts": {
         "black-king-bar": {
           "start": 0,
           "early": 0,
           "mid": 41,
-          "late": 44
-        },
-        "orchid-malevolence": {
-          "start": 0,
-          "early": 0,
-          "mid": 10,
-          "late": 4
-        },
-        "overwhelming-blink": {
-          "start": 0,
-          "early": 0,
-          "mid": 0,
-          "late": 8
-        },
-        "abyssal-blade": {
-          "start": 0,
-          "early": 0,
-          "mid": 0,
-          "late": 19
-        },
-        "phase-boots": {
-          "start": 0,
-          "early": 82,
-          "mid": 17,
-          "late": 0
+          "late": 43
         },
         "blink-dagger": {
           "start": 0,
@@ -10099,17 +10135,23 @@
           "mid": 1,
           "late": 20
         },
-        "echo-sabre": {
-          "start": 0,
-          "early": 0,
-          "mid": 89,
-          "late": 1
-        },
-        "nullifier": {
+        "abyssal-blade": {
           "start": 0,
           "early": 0,
           "mid": 0,
-          "late": 19
+          "late": 18
+        },
+        "heart-of-tarrasque": {
+          "start": 0,
+          "early": 0,
+          "mid": 0,
+          "late": 5
+        },
+        "shivas-guard": {
+          "start": 0,
+          "early": 0,
+          "mid": 0,
+          "late": 8
         },
         "assault-cuirass": {
           "start": 0,
@@ -10117,25 +10159,55 @@
           "mid": 0,
           "late": 35
         },
+        "nullifier": {
+          "start": 0,
+          "early": 0,
+          "mid": 0,
+          "late": 18
+        },
         "harpoon": {
           "start": 0,
           "early": 0,
           "mid": 58,
-          "late": 24
+          "late": 23
+        },
+        "phase-boots": {
+          "start": 0,
+          "early": 82,
+          "mid": 17,
+          "late": 0
+        },
+        "aghanims-shard": {
+          "start": 0,
+          "early": 0,
+          "mid": 68,
+          "late": 0
+        },
+        "soul-ring": {
+          "start": 0,
+          "early": 89,
+          "mid": 0,
+          "late": 0
+        },
+        "bracer": {
+          "start": 0,
+          "early": 65,
+          "mid": 0,
+          "late": 0
         }
       },
       "source": {
         "type": "public_aggregate",
         "provider": "OpenDota",
         "endpoint": "/api/heroes/135/itemPopularity",
-        "fetched_at": "2026-12-08 21:18",
+        "fetched_at": "2026-12-09 03:20",
         "patch": "pending",
         "note": "公开对局物品出现次数聚合，非版本胜率；只用于候选排序。"
       },
       "review": {
-        "status": "generated",
-        "reviewed_at": null,
-        "note": "按公开样本生成，待逐英雄机制复核"
+        "status": "logic-reviewed",
+        "reviewed_at": "2026-12-09",
+        "note": "已按英雄机制复核核心/情境组合"
       }
     },
     "dragon-knight": {
@@ -10647,59 +10719,48 @@
       "hero_num": 57,
       "position": 5,
       "core_items": [
-        "phase-boots",
-        "echo-sabre",
-        "blink-dagger",
-        "harpoon",
-        "black-king-bar"
+        "arcane-boots",
+        "holy-locket",
+        "force-staff",
+        "glimmer-cape",
+        "lotus-orb"
       ],
       "situational": [
+        "blink-dagger",
         "aghanims-scepter",
-        "octarine-core",
-        "radiance",
-        "glimmer-cape",
-        "sange-and-yasha"
+        "aghanims-shard",
+        "pipe-of-insight",
+        "aeon-disk"
       ],
       "early_items": [
-        "bottle"
+        "magic-wand",
+        "bracer"
       ],
-      "coach_note": "治疗 / 护甲 / 减益免疫：主路线 相位鞋、回音战刃，闪烁匕首、鱼叉、黑皇杖 补成型；情境位优先 阿哈利姆神杖、玲珑心、辉耀。 核心装先落地，再按敌方伤害与控制补情境位。",
+      "coach_note": "治疗/保人：秘法鞋、圣洁吊坠、原力、微光、莲花。圣洁吊坠提高治疗输出，主动给目标受治疗增强并瞬回，直接放大洗礼；莲花给护甲/回蓝，回音护盾先基础驱散再反弹单体指向技能，但不是免控。原力/微光保被切核心，跳刀把洗礼或守护天使送到最远位置；神杖让守护天使全图并影响建筑，魔晶让洗礼延迟再触发 65% 威力（以技能库为准），团队魔抗换烟斗，反手换永恒之盘。",
       "public_counts": {
-        "aghanims-scepter": {
-          "start": 0,
-          "early": 0,
-          "mid": 0,
-          "late": 11
-        },
-        "phase-boots": {
-          "start": 0,
-          "early": 61,
-          "mid": 10,
-          "late": 0
-        },
-        "octarine-core": {
-          "start": 0,
-          "early": 0,
-          "mid": 0,
-          "late": 9
-        },
-        "bottle": {
-          "start": 0,
-          "early": 8,
-          "mid": 0,
-          "late": 0
-        },
         "blink-dagger": {
           "start": 0,
           "early": 0,
           "mid": 32,
           "late": 23
         },
-        "echo-sabre": {
+        "aghanims-scepter": {
           "start": 0,
-          "early": 1,
-          "mid": 48,
-          "late": 6
+          "early": 0,
+          "mid": 0,
+          "late": 11
+        },
+        "pipe-of-insight": {
+          "start": 0,
+          "early": 0,
+          "mid": 0,
+          "late": 4
+        },
+        "force-staff": {
+          "start": 0,
+          "early": 0,
+          "mid": 0,
+          "late": 4
         },
         "glimmer-cape": {
           "start": 0,
@@ -10707,28 +10768,46 @@
           "mid": 2,
           "late": 5
         },
-        "black-king-bar": {
-          "start": 0,
+        "magic-wand": {
+          "start": 5,
           "early": 0,
-          "mid": 6,
-          "late": 33
+          "mid": 0,
+          "late": 0
         },
-        "harpoon": {
-          "start": 0,
-          "early": 0,
-          "mid": 40,
-          "late": 9
-        },
-        "sange-and-yasha": {
+        "lotus-orb": {
           "start": 0,
           "early": 0,
           "mid": 2,
-          "late": 5
+          "late": 2
         },
-        "radiance": {
+        "aeon-disk": {
           "start": 0,
           "early": 0,
-          "mid": 15,
+          "mid": 0,
+          "late": 1
+        },
+        "arcane-boots": {
+          "start": 0,
+          "early": 2,
+          "mid": 23,
+          "late": 0
+        },
+        "aghanims-shard": {
+          "start": 0,
+          "early": 0,
+          "mid": 5,
+          "late": 0
+        },
+        "bracer": {
+          "start": 0,
+          "early": 37,
+          "mid": 0,
+          "late": 0
+        },
+        "holy-locket": {
+          "start": 0,
+          "early": 0,
+          "mid": 5,
           "late": 0
         }
       },
@@ -10736,14 +10815,14 @@
         "type": "public_aggregate",
         "provider": "OpenDota",
         "endpoint": "/api/heroes/57/itemPopularity",
-        "fetched_at": "2026-12-08 21:18",
+        "fetched_at": "2026-12-09 03:20",
         "patch": "pending",
         "note": "公开对局物品出现次数聚合，非版本胜率；只用于候选排序。"
       },
       "review": {
-        "status": "generated",
-        "reviewed_at": null,
-        "note": "按公开样本生成，待逐英雄机制复核"
+        "status": "logic-reviewed",
+        "reviewed_at": "2026-12-09",
+        "note": "已按英雄机制复核核心/情境组合"
       }
     },
     "jakiro": {
@@ -10755,23 +10834,25 @@
         "force-staff",
         "euls-scepter",
         "glimmer-cape",
-        "aghanims-scepter"
+        "aghanims-shard"
       ],
       "situational": [
-        "aether-lens",
+        "aghanims-scepter",
         "blink-dagger",
-        "solar-crest",
-        "aeon-disk",
-        "pavise"
+        "aether-lens",
+        "pavise",
+        "aeon-disk"
       ],
-      "early_items": [],
-      "coach_note": "AOE / 控制 / 减速：主路线 秘法鞋、原力法杖，尤尔权杖、微光披风、阿哈利姆神杖 补成型；情境位优先 以太之镜、闪烁匕首、炎阳纹章。 核心装先落地，再按敌方伤害与控制补情境位。",
+      "early_items": [
+        "magic-wand"
+      ],
+      "coach_note": "AOE/控制：秘法鞋、原力、尤尔、微光、魔晶。魔晶让液态火与液态冰都不耗蓝且不再共享冷却，能同时维持攻速与移速双减速，是四号位最划算的中期升级；尤尔用于先手/解状态，原力与微光保命。神杖把烈焰焚身改为纯粹伤害并在边缘加冰墙，属于后期质变，不抢核心；以太延距离，铁盾/永恒之盘按对面物理与强开替换。冰封路径有成形延迟，先手前确认队友能接。",
       "public_counts": {
-        "aeon-disk": {
+        "blink-dagger": {
           "start": 0,
           "early": 0,
-          "mid": 0,
-          "late": 5
+          "mid": 3,
+          "late": 14
         },
         "aghanims-scepter": {
           "start": 0,
@@ -10779,23 +10860,11 @@
           "mid": 0,
           "late": 29
         },
-        "blink-dagger": {
-          "start": 0,
-          "early": 0,
-          "mid": 3,
-          "late": 14
-        },
         "force-staff": {
           "start": 0,
           "early": 0,
           "mid": 22,
           "late": 22
-        },
-        "arcane-boots": {
-          "start": 0,
-          "early": 10,
-          "mid": 54,
-          "late": 0
         },
         "glimmer-cape": {
           "start": 0,
@@ -10803,17 +10872,17 @@
           "mid": 14,
           "late": 9
         },
+        "magic-wand": {
+          "start": 0,
+          "early": 0,
+          "mid": 0,
+          "late": 0
+        },
         "aether-lens": {
           "start": 0,
           "early": 0,
           "mid": 5,
           "late": 15
-        },
-        "solar-crest": {
-          "start": 0,
-          "early": 0,
-          "mid": 8,
-          "late": 2
         },
         "euls-scepter": {
           "start": 0,
@@ -10821,10 +10890,28 @@
           "mid": 17,
           "late": 14
         },
+        "aeon-disk": {
+          "start": 0,
+          "early": 0,
+          "mid": 0,
+          "late": 5
+        },
         "pavise": {
           "start": 0,
           "early": 0,
           "mid": 10,
+          "late": 0
+        },
+        "arcane-boots": {
+          "start": 0,
+          "early": 10,
+          "mid": 54,
+          "late": 0
+        },
+        "aghanims-shard": {
+          "start": 0,
+          "early": 0,
+          "mid": 12,
           "late": 0
         }
       },
@@ -10832,14 +10919,14 @@
         "type": "public_aggregate",
         "provider": "OpenDota",
         "endpoint": "/api/heroes/64/itemPopularity",
-        "fetched_at": "2026-12-08 21:18",
+        "fetched_at": "2026-12-09 03:20",
         "patch": "pending",
         "note": "公开对局物品出现次数聚合，非版本胜率；只用于候选排序。"
       },
       "review": {
-        "status": "generated",
-        "reviewed_at": null,
-        "note": "按公开样本生成，待逐英雄机制复核"
+        "status": "logic-reviewed",
+        "reviewed_at": "2026-12-09",
+        "note": "已按英雄机制复核核心/情境组合"
       }
     },
     "winter-wyvern": {
@@ -11736,50 +11823,34 @@
       "position": 4,
       "core_items": [
         "tranquil-boots",
+        "essence-distiller",
         "blink-dagger",
         "euls-scepter",
-        "aeon-disk",
         "glimmer-cape"
       ],
       "situational": [
-        "force-staff",
+        "consecrated-wraps",
+        "aeon-disk",
         "aghanims-scepter",
-        "spirit-vessel",
-        "ristuls-devotion",
-        "scythe-of-vyse"
+        "aghanims-shard",
+        "force-staff"
       ],
-      "early_items": [],
-      "coach_note": "控制 / 爆发 / 无敌：主路线 静谧之靴、闪烁匕首，尤尔权杖、永恒之盘、微光披风 补成型；情境位优先 原力法杖、阿哈利姆神杖、灵魂之瓮。 跳刀受伤即断 3 秒，开团前别吃无谓伤害。",
+      "early_items": [
+        "magic-wand"
+      ],
+      "coach_note": "连控/爆发辅助：静谧、精之灵器、跳刀、尤尔、微光。精之灵器补护甲/回蓝，灵魂释放给队友回血或挂敌人真视，配合荆棘迷宫与诅咒王冠的连控；跳刀找迷宫/王冠角度，尤尔解状态并接第二段。魔晶让诅咒王冠倒计时结束生成荆棘且被驱散也触发，是连控闭环；神杖让暗影之境每次攻击都保留额外伤害且不脱离隐身。圣化护服/永恒之盘防强开，原力补位。290 移速，先站位再交控。",
       "public_counts": {
-        "aeon-disk": {
+        "blink-dagger": {
           "start": 0,
           "early": 0,
-          "mid": 0,
-          "late": 15
-        },
-        "spirit-vessel": {
-          "start": 0,
-          "early": 0,
-          "mid": 3,
-          "late": 0
+          "mid": 12,
+          "late": 47
         },
         "aghanims-scepter": {
           "start": 0,
           "early": 0,
           "mid": 0,
           "late": 2
-        },
-        "blink-dagger": {
-          "start": 0,
-          "early": 0,
-          "mid": 12,
-          "late": 49
-        },
-        "scythe-of-vyse": {
-          "start": 0,
-          "early": 0,
-          "mid": 0,
-          "late": 1
         },
         "force-staff": {
           "start": 0,
@@ -11791,39 +11862,63 @@
           "start": 0,
           "early": 0,
           "mid": 2,
-          "late": 4
+          "late": 3
+        },
+        "magic-wand": {
+          "start": 0,
+          "early": 0,
+          "mid": 0,
+          "late": 0
         },
         "euls-scepter": {
           "start": 0,
           "early": 0,
-          "mid": 9,
+          "mid": 8,
           "late": 22
         },
-        "ristuls-devotion": {
+        "aeon-disk": {
           "start": 0,
           "early": 0,
           "mid": 0,
-          "late": 1
+          "late": 15
         },
         "tranquil-boots": {
           "start": 0,
-          "early": 28,
+          "early": 29,
           "mid": 0,
           "late": 0
+        },
+        "aghanims-shard": {
+          "start": 0,
+          "early": 0,
+          "mid": 1,
+          "late": 0
+        },
+        "essence-distiller": {
+          "start": 0,
+          "early": 0,
+          "mid": 70,
+          "late": 0
+        },
+        "consecrated-wraps": {
+          "start": 0,
+          "early": 0,
+          "mid": 2,
+          "late": 24
         }
       },
       "source": {
         "type": "public_aggregate",
         "provider": "OpenDota",
         "endpoint": "/api/heroes/119/itemPopularity",
-        "fetched_at": "2026-12-08 21:18",
+        "fetched_at": "2026-12-09 03:20",
         "patch": "pending",
         "note": "公开对局物品出现次数聚合，非版本胜率；只用于候选排序。"
       },
       "review": {
-        "status": "generated",
-        "reviewed_at": null,
-        "note": "按公开样本生成，待逐英雄机制复核"
+        "status": "logic-reviewed",
+        "reviewed_at": "2026-12-09",
+        "note": "已按英雄机制复核核心/情境组合"
       }
     },
     "hoodwink": {
@@ -12023,27 +12118,30 @@
       "hero_num": 88,
       "position": 4,
       "core_items": [
-        "arcane-boots",
+        "tranquil-boots",
+        "essence-distiller",
         "blink-dagger",
-        "euls-scepter",
-        "aghanims-scepter",
-        "aeon-disk"
+        "consecrated-wraps",
+        "euls-scepter"
       ],
       "situational": [
+        "aghanims-shard",
+        "aeon-disk",
         "force-staff",
-        "octarine-core",
         "lotus-orb",
-        "meteor-hammer",
-        "aether-lens"
+        "aghanims-scepter"
       ],
-      "early_items": [],
-      "coach_note": "隐身 / 反刺 / 克制法核：主路线 秘法鞋、闪烁匕首，尤尔权杖、阿哈利姆神杖、永恒之盘 补成型；情境位优先 原力法杖、玲珑心、莲花。 跳刀受伤即断 3 秒，开团前别吃无谓伤害。",
+      "early_items": [
+        "null-talisman",
+        "magic-wand"
+      ],
+      "coach_note": "抓单/破法核：静谧、精之灵器、跳刀、圣化护服、尤尔。精之灵器补护甲和回蓝，灵魂释放可给队友回血或挂敌人真实视野；圣化护服补魔抗与受伤触发的全伤害护盾，解决跳进去被爆发秒的问题。跳刀接穿刺，尤尔解状态并保证第二段控制；魔晶减少复仇冷却并给开局极速与无视地形，是抓单升级。神杖在当前技能库未标具体升级，先按情境位、不进核心；永恒之盘/原力/莲花按反手与点名替换。",
       "public_counts": {
-        "aeon-disk": {
+        "blink-dagger": {
           "start": 0,
           "early": 0,
-          "mid": 0,
-          "late": 14
+          "mid": 19,
+          "late": 38
         },
         "aghanims-scepter": {
           "start": 0,
@@ -12051,17 +12149,17 @@
           "mid": 1,
           "late": 19
         },
-        "octarine-core": {
+        "force-staff": {
+          "start": 0,
+          "early": 0,
+          "mid": 3,
+          "late": 6
+        },
+        "magic-wand": {
           "start": 0,
           "early": 0,
           "mid": 0,
-          "late": 4
-        },
-        "blink-dagger": {
-          "start": 0,
-          "early": 0,
-          "mid": 19,
-          "late": 38
+          "late": 0
         },
         "lotus-orb": {
           "start": 0,
@@ -12069,49 +12167,61 @@
           "mid": 0,
           "late": 4
         },
-        "force-staff": {
-          "start": 0,
-          "early": 0,
-          "mid": 3,
-          "late": 6
-        },
-        "arcane-boots": {
-          "start": 0,
-          "early": 5,
-          "mid": 9,
-          "late": 0
-        },
-        "aether-lens": {
-          "start": 0,
-          "early": 0,
-          "mid": 0,
-          "late": 2
-        },
         "euls-scepter": {
           "start": 0,
           "early": 0,
           "mid": 6,
           "late": 19
         },
-        "meteor-hammer": {
+        "aeon-disk": {
           "start": 0,
           "early": 0,
-          "mid": 6,
+          "mid": 0,
+          "late": 14
+        },
+        "tranquil-boots": {
+          "start": 0,
+          "early": 24,
+          "mid": 0,
           "late": 0
+        },
+        "aghanims-shard": {
+          "start": 0,
+          "early": 0,
+          "mid": 10,
+          "late": 0
+        },
+        "null-talisman": {
+          "start": 0,
+          "early": 4,
+          "mid": 0,
+          "late": 0
+        },
+        "essence-distiller": {
+          "start": 0,
+          "early": 0,
+          "mid": 31,
+          "late": 0
+        },
+        "consecrated-wraps": {
+          "start": 0,
+          "early": 0,
+          "mid": 29,
+          "late": 15
         }
       },
       "source": {
         "type": "public_aggregate",
         "provider": "OpenDota",
         "endpoint": "/api/heroes/88/itemPopularity",
-        "fetched_at": "2026-12-08 21:18",
+        "fetched_at": "2026-12-09 03:20",
         "patch": "pending",
         "note": "公开对局物品出现次数聚合，非版本胜率；只用于候选排序。"
       },
       "review": {
-        "status": "generated",
-        "reviewed_at": null,
-        "note": "按公开样本生成，待逐英雄机制复核"
+        "status": "logic-reviewed",
+        "reviewed_at": "2026-12-09",
+        "note": "已按英雄机制复核核心/情境组合"
       }
     },
     "ringmaster": {
