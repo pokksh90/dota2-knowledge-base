@@ -621,6 +621,80 @@ MANUAL.update(
                'note': '加速/幻象/团控：秘法、希瓦、跳刀、魔晶、BKB。真空聚拢并打断，离子外壳给召唤物/队友烫周围，奔腾给 550 移速与相位并免疫减速，魔晶在身后留减速伤害路径；复制之墙生成 70/80/90% 攻击、200% 承伤的敌方幻象，普通一拳按 3 秒移动距离最多 400 伤害/1.25 秒眩晕。统御头盔前期拿野怪配合离子外壳，希瓦/跳刀/BKB 保团战；神杖/羊刀/林肯/玲珑心/永恒之盘按幻象、单点、点名、冷却与强开替换。'}}
 )
 
+REVIEW_DATES.update({'clockwerk': '2026-12-09',
+ 'bane': '2026-12-09',
+ 'pangolier': '2026-12-09',
+ 'earth-spirit': '2026-12-09',
+ 'elder-titan': '2026-12-09',
+ 'largo': '2026-12-09',
+ 'leshrac': '2026-12-09',
+ 'treant-protector': '2026-12-09',
+ 'brewmaster': '2026-12-09',
+ 'visage': '2026-12-09'})
+
+MANUAL.update(
+{'clockwerk': {'core': ['tranquil-boots', 'essence-distiller', 'blink-dagger', 'force-staff', 'euls-scepter'],
+               'sit': ['black-king-bar', 'aeon-disk', 'glimmer-cape', 'solar-crest', 'aghanims-shard'],
+               'early': [],
+               'note': '先手/齿轮/钩爪：静谧、精之灵器、跳刀、原力、尤尔。弹幕冲击持续 10.5 秒、每 0.7 秒打断并眩晕，被控后仍继续；能量齿轮困人，撞轮掉血掉蓝并把 50% 烧蓝转成伤害，齿轮被打 2 次会碎；照明火箭给全球 6 秒视野；钩爪 '
+                       '1.2~1.6 '
+                       '秒眩晕并把自己拉过去。精之灵器补甲/蓝/回蓝并可给队友或敌人挂持续效果，静谧撑续航；跳刀与钩爪双先手，原力把敌人顶进齿轮或救队友，尤尔解状态/留人。BKB/永恒之盘/微光/炎阳/魔晶按免控、强开、救人、团队攻速与机动替换；魔晶对应喷气背包，但技能库未标获取来源，先按样本位不写成必出。'},
+ 'bane': {'core': ['arcane-boots', 'aghanims-scepter', 'aether-lens', 'blink-dagger', 'ghost-scepter'],
+          'sit': ['glimmer-cape', 'force-staff', 'aeon-disk', 'pavise', 'aghanims-shard'],
+          'early': [],
+          'note': '单体控制/削攻/睡：秘法、神杖、以太、跳刀、幽魂。虚弱降 55~70% 攻击力与 30% 施法距离，并造成 '
+                  '12~30/秒纯粹伤害；蚀脑造成纯粹伤害并回血，魔晶把它变成范围技能但次级目标治疗降低；噩梦首秒无敌，目标被直接攻击会把睡眠转移给攻击者；魔爪持续 4.75~5.75 秒、每 0.5 秒造成 70~150 纯粹伤害并按目标最大魔法 '
+                  '5%/秒抽蓝，神杖降冷却并生成两个同样施放魔爪的幻象、伤害不叠加。秘法/以太撑蓝和距离，跳刀/幽魂保引导；微光/原力/永恒之盘/铁盾/魔晶按救人、强开、物理爆发与范围蚀脑替换。'},
+ 'pangolier': {'core': ['power-treads', 'diffusal-blade', 'blink-dagger', 'aghanims-shard', 'aghanims-scepter'],
+               'sit': ['shivas-guard', 'octarine-core', 'linkens-sphere', 'refresher-orb', 'nullifier'],
+               'early': ['bottle'],
+               'note': '机动/群控/物理：动力鞋、散失、跳刀、魔晶、神杖。虚张声势冲 575~800 并刺 4 次，每次 25~100 且只吃 60% 物品威力；甲盾冲击命中英雄给 60~240 全伤害护盾 6 秒；幸运一击 17% 概率减 '
+                       '35~140 攻速与 2~8 甲；地雷滚滚 10~12 秒、按 80% 攻击力造成伤害、1.2 秒眩晕，同目标要等上次眩晕结束才会再晕。魔晶对应卷土重来：减益免疫、80% '
+                       '魔抗、可转向，能在地雷滚滚中暂停并接甲盾冲击；技能库未标获取来源，按公开 mid 67 放核心。散失烧蓝配合四次刺击，跳刀/神杖扩先手；希瓦/玲珑心/林肯/刷新/否决按护甲、冷却、点名、双大与驱散替换。'},
+ 'earth-spirit': {'core': ['power-treads', 'spirit-vessel', 'black-king-bar', 'kaya-and-sange', 'shivas-guard'],
+                  'sit': ['aghanims-scepter', 'octarine-core', 'refresher-orb', 'blink-dagger', 'linkens-sphere'],
+                  'early': ['bottle'],
+                  'note': '游走/控制/力量法核：动力鞋、灵魂之瓮、BKB、散慧对剑、希瓦。巨石冲击击飞 500~800、对残岩 2000，撞人造成 110~320 伤害并减速 40%；巨石翻滚伤害 60~90 + 100% '
+                          '力量，经过残岩距离翻倍、速度 1600，眩晕 0.3~0.9 秒再延长同值；地磁之握拉残岩或友军，路径沉默 2.3~3.5 秒；磁化 40/80/120 每秒、持续 6 '
+                          '秒，残岩爆炸会刷新。灵魂之瓮反治疗，散慧对剑给力量/法伤/减速抗，希瓦补甲与光环；魔晶/神杖/玲珑心/刷新/跳刀按冷却、团战、双磁化与先手替换。'},
+ 'elder-titan': {'core': ['tranquil-boots', 'drum-of-endurance', 'aghanims-scepter', 'solar-crest', 'pavise'],
+                 'sit': ['glimmer-cape', 'force-staff', 'euls-scepter', 'lotus-orb', 'aghanims-shard'],
+                 'early': ['bracer'],
+                 'note': '减甲/团控/光环：静谧、战鼓、神杖、炎阳、铁盾。回音重踏引导 1.7 秒，睡 2~4.4 秒，超过 100~250 伤害会提前唤醒；灵体游魂穿人 50 伤害，每伤害一个单位回归时给攻击与移速，英雄给 17~80 攻击与 '
+                         '4~7% 移速；自然秩序削 40~100% 基础护甲（以本体为中心）与基础魔抗（以游魂为中心）；裂地 2.7182 秒后按最大生命 34/42/50% 造成一半魔法一半物理并减速 '
+                         '40~50%。神杖让游魂每碰一名英雄给减益免疫与魔抗（具体秒数技能库未解析），战鼓/炎阳/铁盾撑团队与保人；微光/原力/尤尔/莲花/魔晶按救人、位移、解状态、反弹与自然秩序叠层替换。'},
+ 'largo': {'core': ['phase-boots', 'aghanims-shard', 'kaya-and-sange', 'meteor-hammer', 'black-king-bar'],
+           'sit': ['lotus-orb', 'aghanims-scepter', 'linkens-sphere', 'shivas-guard', 'scythe-of-vyse'],
+           'early': ['soul-ring', 'bracer'],
+           'note': '治疗/拉人/乐曲增益：相位、魔晶、散慧对剑、陨星锤、BKB。动人之舐拉敌人 235~325、友军 375，并做弱驱散，击杀或驱散后给 2.5~10 生命恢复 8 秒；蛙力千钧 4~7 跳、每跳 36~72 伤害与 0.1 秒眩晕、30% '
+                   '减速；灵呱一闪降 15% 魔耗，5 秒内回响 25~40% 伤害，只在 2000 距离内生效，每次耗蓝还会缩短 0.5 秒；两栖狂想曲期间被缴械但可用物品，按节拍弹 3 首曲子，4~6 层律动给 2~4 '
+                   '甲。魔晶让安可的增益也给自己，神杖每拍可弹两首；莲花/林肯/希瓦/羊刀按救人、点名、护甲与单点替换。'},
+ 'leshrac': {'core': ['arcane-boots', 'blink-dagger', 'kaya-and-sange', 'black-king-bar', 'bloodstone'],
+             'sit': ['shivas-guard', 'veil-of-discord', 'euls-scepter', 'scythe-of-vyse', 'overwhelming-blink'],
+             'early': ['bottle'],
+             'note': '法系 AOE/推进/持续输出：秘法、跳刀、散慧对剑、BKB、血精石。撕裂大地 0.35 秒后造成 1.7 秒眩晕，魔晶会在同点重复；恶魔敕令 40 次纯粹爆炸并打建筑，周围敌人越少单体吃得越多；闪电风暴跳 5~11 次、75% '
+                     '减速；脉冲新星 80/130/180 每秒且每秒耗 20/40/60 '
+                     '蓝。散慧对剑给法伤/力量/减速抗，血精石给法术吸血与技能易伤光环；秘法/魔瓶撑蓝，跳刀先手。希瓦/纷争/尤尔/羊刀/压倒性闪烁按护甲、易伤、解状态、单点与超距先手替换；神杖具体升级未在技能库标清，不当必出。'},
+ 'treant-protector': {'core': ['arcane-boots', 'blink-dagger', 'force-staff', 'essence-distiller', 'pavise'],
+                      'sit': ['aghanims-scepter', 'solar-crest', 'euls-scepter', 'lotus-orb', 'refresher-orb'],
+                      'early': [],
+                      'note': '保人/视野/团控：秘法、跳刀、原力、精之灵器、铁盾。自然卷握藤蔓持续 9~12 秒、35~80 每秒、25~40% 减速；寄生种子由攻击触发，缠绕并缴械 0.75~1.5 秒，2 次脉冲最多治 5 名友军、按伤害 '
+                              '10~25% 转化；活体护甲持续 12 秒，60~120 格挡每次被打降 20，低于 10 的伤害不触发，并每秒回 4~13；疯狂生长 3~5 秒缠绕、95 '
+                              '每秒，穿减益免疫但目标获得减益免疫会挣脱。跳刀/原力先手或救人，精之灵器补甲/蓝与持续回复；神杖/炎阳/尤尔/莲花/刷新按变大推进、团队攻速、解状态、反弹与双大替换。'},
+ 'brewmaster': {'core': ['phase-boots', 'aghanims-scepter', 'blink-dagger', 'assault-cuirass', 'refresher-orb'],
+                'sit': ['black-king-bar', 'aeon-disk', 'spirit-vessel', 'orchid-malevolence', 'octarine-core'],
+                'early': ['bracer'],
+                'note': '分身/团控/酒：相位、神杖、跳刀、强袭、刷新。雷霆一击 400 半径、20~50% 移速与攻速减速；余烬佳酿 24~36% 减速，受到魔法或纯粹伤害会被点燃并延长 3 秒，总燃烧 '
+                        '75~300；醉拳可切大地/狂风/烈火，施法后浸酒 5 秒、威力 150%，再施法延 2 秒，结束后大醉 9 秒；元素分离 16~24 '
+                        '秒，三元素任一存活即可重生，大地继承光环与真视、烈火有相位。神杖提升元素等级并让分身开场浸酒、可提前结束，具体等级差技能库未解析。跳刀/强袭/刷新保先手与双分身，BKB/永恒之盘/灵魂之瓮/紫怨/玲珑心按免控、强开、反治疗、沉默与冷却替换。'},
+ 'visage': {'core': ['tranquil-boots', 'drum-of-endurance', 'aghanims-shard', 'assault-cuirass', 'aghanims-scepter'],
+            'sit': ['orchid-malevolence', 'bloodthorn', 'scythe-of-vyse', 'pipe-of-insight', 'black-king-bar'],
+            'early': ['null-talisman'],
+            'note': '召唤/爆发/肉：静谧、战鼓、魔晶、强袭、神杖。黄泉颤抖吸 12~30% 移速与 40~70 攻速，分给维萨吉和 900 内佣兽；灵魂超度在 1800 内英雄受伤超过 100 时积能，最多 3~6 层，20 基础 +70/层；陵卫斗篷 '
+                    '4 层、每层减 8~20%，最高 32~80%，佣兽共享；佣兽 450~750 血、25~75 攻、430 移速，石像 6 秒无敌并 375 范围眩晕。魔晶让本体也能石像化，6 秒无敌并回 25% '
+                    '生命；神杖强化静如古墓的移速/攻击/隐身。战鼓/强袭放大佣兽物理，紫怨/血棘/羊刀/烟斗/BKB 按沉默、单点、魔法防御与免控替换。'}}
+)
+
 REVIEWED |= set(MANUAL)
 
 
