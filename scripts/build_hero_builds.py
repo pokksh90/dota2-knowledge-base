@@ -130,6 +130,58 @@ MANUAL.update({
                'early': [],
                'note': '死亡脉冲 / 幽魂护罩 / 死神镰刀：远行鞋、辉耀、希瓦、BKB、恐鳌；辉耀先解决刷钱与灼烧，希瓦补甲与减速，BKB 防魔法爆发，恐鳌补持续回复。神杖/跳刀/尤尔/烟斗/莲花/玲珑心按需要替换；幽魂护罩是虚无状态，期间不能普攻，且受到魔法伤害增加，别在敌方魔法爆发时硬开。'},
 })
+
+MANUAL.update({'ursa': {'core': ['phase-boots', 'blink-dagger', 'battle-fury', 'black-king-bar', 'abyssal-blade'],
+          'sit': ['monkey-king-bar', 'aghanims-scepter', 'diffusal-blade', 'nullifier', 'linkens-sphere'],
+          'early': [],
+          'note': '熊战士靠怒意狂击叠层打近身持续伤害：相位鞋追人，跳刀接震撼大地开团，狂战斧只解决刷钱与清线，不是团战伤害件；黑皇杖 '
+                  '防被风筝和控制，深渊补硬控与斩杀。若对线被压或需要更早接团，可先跳刀+黑皇杖，再补狂战；散失/神杖/金箍棒/否决/林肯按蓝量依赖、闪避、驱散与点名替换。激怒是减伤与抗性窗口，不是无敌。'},
+ 'troll-warlord': {'core': ['power-treads', 'battle-fury', 'sange-and-yasha', 'black-king-bar', 'aghanims-scepter'],
+                   'sit': ['blink-dagger', 'monkey-king-bar', 'satanic', 'abyssal-blade', 'manta-style'],
+                   'early': [],
+                   'note': '巨魔战将靠热忱叠攻速，狂战斧是刷钱件，散夜对剑提供移速与状态抗性，黑皇杖 保战斗专注期间的输出，神杖偏团战强化。对面闪避或 '
+                           '幽魂权杖/吹风时，情境优先金箍棒/否决；需要单点锁死换深渊，残局站桩换撒旦。战斗专注不是无敌，别在没 黑皇杖 时硬吃控制。'},
+ 'faceless-void': {'core': ['power-treads', 'battle-fury', 'manta-style', 'aghanims-scepter', 'black-king-bar'],
+                   'sit': ['eye-of-skadi', 'butterfly', 'mjollnir', 'linkens-sphere', 'monkey-king-bar'],
+                   'early': [],
+                   'note': '虚空假面靠时间漫游躲技能、时间锁定的额外伤害与时间结界创造输出窗口：动力鞋、狂战斧刷钱，幻影斧做驱散与属性，黑皇杖 '
+                           '防结界外控制，神杖作为后期强化件。狂战不是每局必出，若前期必须接团可先跳刀/散失；斯嘉蒂/蝴蝶/雷神/林肯/金箍棒按减速、闪避、清线与点名替换。时间漫游不是无敌，结界内先确认队友能跟上。'},
+ 'monkey-king': {'core': ['power-treads', 'black-king-bar', 'aghanims-scepter', 'radiance', 'eye-of-skadi'],
+                 'sit': ['echo-sabre', 'diffusal-blade', 'witch-blade', 'harpoon', 'nullifier'],
+                 'early': [],
+                 'note': '齐天大圣靠叠加被动后的强化攻击与乾坤一击打爆发：动力鞋、黑皇杖 '
+                         '保团战站桩，神杖强化大招，辉耀是刷钱/灼烧分支，斯嘉蒂补减速与属性。若对线优、需要更早打架，可用回音战刃/散失之刃替换辉耀，回音双击更快叠被动；鱼叉/否决/深渊按拉人、驱散与锁定位替换。辉耀不是每局必出，别为刷而刷。'},
+ 'gyrocopter': {'core': ['power-treads', 'manta-style', 'black-king-bar', 'daedalus', 'satanic'],
+                'sit': ['force-staff', 'hurricane-pike', 'blink-dagger', 'aghanims-scepter', 'butterfly'],
+                'early': [],
+                'note': '矮人直升机靠火箭弹幕与追踪导弹打前期爆发，中后期用高射火炮/大招打团：动力鞋、幻影斧驱散并补属性，黑皇杖 '
+                        '保弹幕与大招施放，代达罗斯与撒旦负责成型输出和站桩。原力法杖/飓风长戟/跳刀是保命与位移情境位，不占主输出格；神杖/蝴蝶按需要替换。弹幕要贴身，别在没 黑皇杖 时先手冲后排。'},
+ 'clinkz': {'core': ['power-treads', 'desolator', 'daedalus', 'aghanims-scepter', 'black-king-bar'],
+            'sit': ['hurricane-pike', 'force-staff', 'linkens-sphere', 'monkey-king-bar', 'nullifier'],
+            'early': [],
+            'note': '克林克兹靠灼热之箭与骨隐步找角度，黯灭减甲后一套爆发：动力鞋、黯灭、黑皇杖 防控制、神杖/代达罗斯补输出。原力法杖与飓风长戟功能重叠，实战二选一；需要沉默时再另补紫怨/血棘，否决用于驱散 '
+                    '幽魂权杖/吹风，金箍棒对闪避。骨隐步是隐身与移速，不是无敌，开雾/真眼/粉都能破。'},
+ 'meepo': {'core': ['power-treads', 'sange-and-yasha', 'aghanims-scepter', 'blink-dagger', 'diffusal-blade'],
+           'sit': ['eye-of-skadi', 'butterfly', 'scythe-of-vyse', 'black-king-bar', 'orchid-malevolence'],
+           'early': [],
+           'note': '米波靠分则能成与地缚多线包夹，克隆集中爆发：动力鞋、散夜对剑提供移速与状态抗性，神杖强化克隆，跳刀接地缚，散失压蓝留人。多个米波同时掘地是主要爆发，别让本体单独被先手；黑皇杖 '
+                   '只保本体，不保所有克隆。斯嘉蒂/蝴蝶/羊刀/紫怨按减速、闪避与单点控制替换。'},
+ 'broodmother': {'core': ['power-treads', 'manta-style', 'orchid-malevolence', 'black-king-bar', 'butterfly'],
+                 'sit': ['bloodthorn', 'eye-of-skadi', 'blink-dagger', 'diffusal-blade', 'nullifier'],
+                 'early': [],
+                 'note': '育母蜘蛛靠织网在网内机动与回血、蜘蛛幼体推塔：动力鞋、紫怨先手沉默，黑皇杖 保本体，幻影斧驱散并推线，蝴蝶补闪避。小蜘蛛怕范围伤害，黑皇杖 '
+                         '保不住小蜘蛛；血棘是紫怨升级，斯嘉蒂/跳刀/散失/否决按减速、切入、压蓝与驱散替换。织网内外移动差异大，推塔前先铺网。'},
+ 'morphling': {'core': ['power-treads', 'manta-style', 'butterfly', 'black-king-bar', 'eye-of-skadi'],
+               'sit': ['satanic', 'daedalus', 'blink-dagger', 'ethereal-blade', 'hurricane-pike'],
+               'early': [],
+               'note': '变体精灵靠属性转换在敏捷/力量间切换，波浪形态与自适应打击打爆发：动力鞋、幻影斧驱散，黑皇杖 '
+                       '防控制，斯嘉蒂/蝴蝶补属性与生存。虚灵之刃是爆发分支，但公开样本极少，只列情境位；需要秒人时再换。撒旦/代达罗斯/跳刀/长戟按吸血、爆发、切入与位移替换。虚灵期间目标不能普攻但受魔法伤害增加，别把自己也送进去。'},
+ 'riki': {'core': ['power-treads', 'diffusal-blade', 'manta-style', 'black-king-bar', 'butterfly'],
+          'sit': ['aghanims-scepter', 'eye-of-skadi', 'nullifier', 'abyssal-blade', 'daedalus'],
+          'early': ['bottle'],
+          'note': '力丸靠烟幕的沉默/失明与背刺打后排，散失压蓝留人：动力鞋、散失、幻影斧、黑皇杖 '
+                  '防控制爆发、蝴蝶补闪避。神杖是情境强化，不占主成型；斯嘉蒂/否决/深渊/代达罗斯按减速、驱散、锁定位与爆发替换。烟幕不是硬控，真眼/粉/扫描能破隐身，进场前先确认对方反隐。'}})
+
 REVIEWED |= set(MANUAL)
 
 
@@ -266,7 +318,7 @@ def main() -> None:
             "battle-fury": "狂战先把刷钱装落地，再转输出，别裸憋大件。",
             "radiance": "辉耀先解决刷钱与团战灼烧，20 分钟前后是分水岭。",
             "blink-dagger": "跳刀受伤即断 3 秒，开团前别吃无谓伤害。",
-            "black-king-bar": "BKB 窗口 9→8→7 秒，开之前先想清楚要拿什么。",
+            "black-king-bar": "黑皇杖 窗口 9→8→7 秒，开之前先想清楚要拿什么。",
             "aghanims-scepter": "神杖 4200 只升级指定技能，先确认升级值不值。",
             "power-treads": "动力鞋按对线压力切属性，别全程只挂敏捷。",
             "phase-boots": "相位鞋吃 3 秒穿单位窗口，不能当逃生装。",
