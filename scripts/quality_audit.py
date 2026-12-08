@@ -3154,14 +3154,14 @@ def main():
         _r238_heroes = {x.get("id"): x for x in heroes.get("heroes", [])}
         _r238_notes = {
             "winter-wyvern": ["450 射程", "285 移速", "7~10 秒", "+250~325", "4/6/8/10%", "27~36%", "1.5~4.5%", "上限 6 秒", "+1.5 秒", "穿减益免疫"],
-            "chaos-knight": ["150 近战", "325 移速", "1.25~3.25 秒", "300~450", "4~7 甲", "33.33%", "350% 伤害", "Chaos Bolt/Reality Rift 不穿减益免疫"],
+            "chaos-knight": ["150 近战", "325 移速", "1.25~3.25 秒", "300~450", "4~7 甲", "33.33%", "350% 伤害", "混乱之箭/实相裂隙不穿减益免疫"],
             "chen": ["650 射程", "305 移速", "-1 甲", "60~240", "-12~-30%", "1~4 个", "延迟 6~3 秒", "200/300/400", "20/30/40"],
             "dark-willow": ["475 射程", "290 移速", "0 甲", "1~2.5 秒", "每跳 50~65", "1.5~2.4 秒", "+600 射程", "120~360", "2.8~3.2 秒", "小技能均不穿减益免疫"],
             "earthshaker": ["150 近战", "315 移速", "6.5~8 秒", "1~1.6 秒", "100~280", "+100~400%", "65~140", "125/115/105", "真英雄两次", "均不穿减益免疫"],
             "natures-prophet": ["600 射程", "295 移速", "2.5~4 秒", "2~5 个", "425~500", "+5~20", "100/140/180", "最多 16 次", "不穿减益免疫"],
             "silencer": ["600 射程", "300 移速", "0 甲", "-16~-25%", "2~5 智力", "3~6 秒", "4.5/5.25/6", "穿减益免疫", "小技能不穿减益免疫"],
             "tiny": ["150 近战", "275 移速", "0 甲", "90~360", "5~8 次", "+30~60%", "-35%", "+10/20/30", "投掷对减益免疫仅可施放"],
-            "weaver": ["425 射程", "275 移速", "12 只", "-1 甲", "550 移速", "+20~65", "70/55/40", "强驱散", "The Swarm/Shukuchi 不穿减益免疫"],
+            "weaver": ["425 射程", "275 移速", "12 只", "-1 甲", "550 移速", "+20~65", "70/55/40", "强驱散", "虫群/缩地不穿减益免疫"],
             "bloodseeker": ["150 近战", "290 移速", "+55~130", "1.2%", "100~265", "3~6 秒", "12~36%", "45/50/55%", "穿减益免疫", "Blood Rite 不穿减益免疫"],
         }
         for hid, needles in _r238_notes.items():
@@ -4745,7 +4745,7 @@ def main():
             "nyx-assassin": ["750 施法", "140 宽", "1600 弹速", "300/400/500", "75 射程"],
             "puck": ["750 弹速", "450 视野", "750 施法"],
             "medusa": ["额外 +150 射程", "0.25 秒一跳/800 弹速", "625 施法", "150+50 半径"],
-            "outworld-destroyer": ["650 施法", "0.3 前摇", "700 施法/0.25 前摇"],
+            "outworld-destroyer": ["650 施法", "0.3 秒前摇", "700 施法/0.25 秒前摇"],
             "pudge": ["0.3 前摇", "175 射程", "钩空后真空期长"],
             "abaddon": ["625 施法", "0.25 前摇", "1300 弹速", "无光之盾施法 550", "1.5 倍"],
             "bloodseeker": ["1500 施法", "2.6 秒延迟", "800 施法/0.4 前摇"],
@@ -5114,7 +5114,7 @@ def main():
             "queen-of-pain": ["0.3 秒前摇/900 弹速", "施法距离 700"],
             "tiny": ["投掷对减益免疫仅可施放", "投掷对建筑 33% 伤害"],
             "tusk": ["海象神拳带克敌机先"],
-            "chaos-knight": ["混沌之军施放 0.5 秒无敌"],
+            "chaos-knight": ["施放瞬间 0.5 秒无敌"],
             "doom": ["可打断持续施法"],
             "ember-spirit": ["期间可施法/用物品"],
             "sand-king": ["离开 0.7 秒后显形"],
@@ -5222,9 +5222,9 @@ def main():
             "phoenix": ["0.2 前摇"],
             "rubick": ["0.1 前摇"],
             "shadow-fiend": ["0.55 前摇"],
-            "arc-warden": ["0.3 前摇"],
+            "arc-warden": ["0.3 秒前摇"],
             "bane": ["3~6 秒"],
-            "batrider": ["0.2 前摇"],
+            "batrider": ["0.2 秒前摇"],
             "bounty-hunter": ["1000 弹速"],
             "lone-druid": ["350 半径"],
         }
@@ -5647,7 +5647,7 @@ def main():
             "primal-beast": ["0.25 前摇"],
             "pudge": ["0.3 前摇"],
             "razor": ["0.3 前摇"],
-            "weaver": ["0.3 前摇"],
+            "weaver": ["0.3 秒前摇"],
             "wraith-king": ["0.35 前摇"],
         }
         for hid, needles in _r262_notes.items():
@@ -5757,7 +5757,7 @@ def main():
         _r263_notes = {
             "abaddon": ["0.5 秒一跳"],
             "centaur-warrunner": ["断距 600"],
-            "clinkz": ["契约0.2前摇"],
+            "clinkz": ["死亡契约 0.2 秒前摇"],
             "techies": ["地雷 0 前摇"],
             "ursa": ["大地 0 前摇"],
             "void-spirit": ["异化圈 275"],
@@ -5857,7 +5857,7 @@ def main():
             "nyx-assassin": ["钻地1.5秒前摇"],
             "pangolier": ["撞墙停顿", "滚滚1.2前摇"],
             "skywrath-mage": ["鹰隼0.1前摇"],
-            "chaos-knight": ["0.4前摇", "0.25前摇"],
+            "chaos-knight": ["0.4 秒前摇", "0.25 秒前摇"],
             "luna": ["轨道半径225"],
             "mirana": ["每飞 150 距离 +0.5 秒眩晕/+14 伤害", "群星0.4/暗面0.5前摇"],
         }
@@ -5960,8 +5960,8 @@ def main():
             "bane": ["魔爪0.2前摇"],
             "bristleback": ["毛团0.1前摇", "自动刺针0.1秒"],
             "clockwerk": ["钩爪0.3前摇", "火箭+35%"],
-            "drow-ranger": ["狂风0.25前摇", "250 宽"],
-            "earthshaker": ["Enchant Totem0.5前摇"],
+            "drow-ranger": ["狂风 0.25 秒前摇", "250 宽"],
+            "earthshaker": ["强化图腾 0.5 秒前摇"],
         }
         for hid, needles in _r265_notes.items():
             obj = _r265_heroes.get(hid)
@@ -6043,7 +6043,7 @@ def main():
             "rubick": ["窃法弹速 1500"],
             "treant-protector": ["活体护甲 0.3 前摇"],
             "riki": ["每击随机 2 目标"],
-            "outworld-destroyer": ["法球施法 450"],
+            "outworld-destroyer": ["奥术天球施法 450"],
             "tiny": ["滞空 1.1 秒"],
             "phoenix": ["每只精灵可持续 20 秒"],
         }
@@ -6215,7 +6215,7 @@ def main():
             "death-prophet": ["驱使恶灵", "0.25 秒/个", "1100 弹速"],
             "gyrocopter": ["800 弹速", "高射炮"],
             "lone-druid": ["0.5 秒的前摇", "商店附近转移免冷却"],
-            "lycan": ["0.3 前摇", "持续 50 秒"],
+            "lycan": ["0.3 秒前摇", "持续 50 秒"],
             "necrophos": ["死亡搜寻 160 蓝/CD 20/600 施法/0.2 前摇", "45% 加伤"],
         }
         for hid, needles in _r268_notes.items():
@@ -6556,6 +6556,110 @@ def main():
     if len(_r271_fields) < 846:
         err("ability_base.json: patch_overrides.fields 少于 846")
 
+
+    # ---- 第272轮：400字档10条中文技能名统一 + 10字段 ----
+    if heroes:
+        _r272_heroes = {x.get("id"): x for x in heroes.get("heroes", [])}
+        _r272_notes = {
+            "weaver": ["虫群 0.3 秒前摇", "300 生成半径", "三围 16+2.1/17+3.3/20+2.0", "虫群/缩地不穿减益免疫"],
+            "drow-ranger": ["霜冻之箭", "数箭齐发", "射手天赋", "精准光环"],
+            "chaos-knight": ["实相裂隙", "混沌一击", "混沌之军", "施放瞬间 0.5 秒无敌", "混乱之箭/实相裂隙不穿减益免疫"],
+            "clinkz": ["骨隐步", "扫射", "灼热之箭", "死亡契约", "炽烈火雨", "地狱之裂", "初始三围"],
+            "arc-warden": ["乱流", "磁场", "闪光幽魂 1.5 秒后激活", "风暴双雄", "神符灌注"],
+            "lycan": ["召狼", "嗥叫", "野性驱使", "狼群猎手", "变身"],
+            "batrider": ["粘性燃油", "烈焰破击", "火焰飞行", "燃烧枷锁"],
+            "outworld-destroyer": ["奥术天球", "星体禁锢", "责难", "精华变迁", "神智之蚀"],
+            "tiny": ["山崩", "投掷", "抓树", "长大", "滞空 1.1 秒"],
+            "earthshaker": ["沟壑", "强化图腾", "余震", "回音击", "0.69 秒前摇"],
+        }
+        for hid, needles in _r272_notes.items():
+            obj = _r272_heroes.get(hid)
+            if not obj:
+                err(f"heroes.json: 缺少第272轮核对英雄 {hid}")
+                continue
+            text = (obj.get("coach_note") or "") + " " + " ".join(obj.get("strengths") or []) + " " + " ".join(obj.get("weaknesses") or [])
+            miss = [n for n in needles if n not in text]
+            if miss:
+                err(f"heroes.json: {hid} 缺少第272轮中文口径 {miss}")
+            length = len(obj.get("coach_note") or "")
+            if length < 400 or length > 420:
+                err(f"heroes.json: {hid}.coach_note 长度 {length}，应在 400~420（第272轮可读性上限）")
+            if len(obj.get("strengths") or []) != 4 or len(obj.get("weaknesses") or []) != 4:
+                err(f"heroes.json: {hid} strengths/weaknesses 不是 4 条")
+        _r272_names = {
+            "weaver": "编织者",
+            "drow-ranger": "卓尔游侠",
+            "chaos-knight": "混沌骑士",
+            "clinkz": "克林克兹",
+            "arc-warden": "天穹守望者",
+            "lycan": "狼人",
+            "batrider": "蝙蝠骑士",
+            "outworld-destroyer": "殁境神蚀者",
+            "tiny": "小小",
+            "earthshaker": "撼地者",
+        }
+        for hid, want in _r272_names.items():
+            obj = _r272_heroes.get(hid) or {}
+            if obj.get("name_zh") != want:
+                err(f"heroes.json: {hid}.name_zh={obj.get('name_zh')!r}，应为「{want}」")
+        _r272_forbidden = {
+            "weaver": ["The Swarm", "Shukuchi", "Geminate Attack", "Time Lapse"],
+            "drow-ranger": ["Frost Arrows", "Multishot", "Glacier", "Marksmanship", "Precision Aura"],
+            "chaos-knight": ["Reality Rift", "Chaos Strike", "Phantasm", "Armageddon"],
+            "clinkz": ["Skeleton Walk", "Strafe", "Searing Arrows", "Death Pact", "Burning Barrage", "Infernal Shred"],
+            "arc-warden": ["Flux", "Magnetic Field", "Spark Wraith", "Tempest Double", "Runic Infusion"],
+            "lycan": ["Summon Wolves", "Howl", "Feral Impulse", "Pack Hunter", "Shapeshift"],
+            "batrider": ["Sticky Napalm", "Flamebreak", "Firefly", "Flaming Lasso"],
+            "outworld-destroyer": ["Arcane Orb", "Astral Imprisonment", "Objurgation", "Essence Flux", "Sanity's Eclipse"],
+            "tiny": ["Avalanche", "Toss", "Tree Grab", "Grow"],
+            "earthshaker": ["Fissure", "Enchant Totem", "Aftershock", "Echo Slam"],
+        }
+        for hid, bads in _r272_forbidden.items():
+            obj = _r272_heroes.get(hid) or {}
+            text = obj.get("coach_note") or ""
+            for bad in bads:
+                if bad in text:
+                    err(f"heroes.json: {hid}.coach_note 仍含第272轮前英文技能名「{bad}」")
+
+    _r272_base_checks = [
+        ("weaver_the_swarm", "armor_reduction", "1", "虫群每次减甲"),
+        ("drow_ranger_multishot", "wave_count", "3", "数箭齐发波数"),
+        ("chaos_knight_chaos_bolt", "damage_min", ["90", "120", "150", "180"], "混乱之箭最低伤害"),
+        ("clinkz_strafe", "duration", "3.5", "扫射持续时间"),
+        ("arc_warden_flux", "think_interval", "0.5", "乱流伤害间隔"),
+        ("lycan_summon_wolves", "wolf_duration", "50", "召狼持续时间"),
+        ("batrider_sticky_napalm", "application_damage", ["7", "14", "21", "28"], "粘性燃油施放伤害"),
+        ("obsidian_destroyer_arcane_orb", "mana_cost_percentage", "20%", "奥术天球当前法力消耗"),
+        ("tiny_grow", "toss_bonus_damage", ["50", "200", "350"], "长大投掷额外伤害"),
+        ("earthshaker_fissure", "fissure_duration", ["6.5", "7", "7.5", "8"], "沟壑持续时间"),
+    ]
+    for key, field, want, why in _r272_base_checks:
+        entry = ability_base.get("abilities", {}).get(key) if ability_base else None
+        if not entry:
+            err(f"ability_base.json: 缺少第272轮核对条目 {key}")
+            continue
+        got = _field(entry, field)
+        if got != want:
+            err(f"ability_base.json: {key}.{field}={got!r}，{why} 应为 {want}")
+
+    _r272_field_needles = [
+        "weaver_the_swarm.attrib.armor_reduction = 1",
+        "drow_ranger_multishot.attrib.wave_count = 3",
+        "chaos_knight_chaos_bolt.attrib.damage_min = 90/120/150/180",
+        "clinkz_strafe.attrib.duration = 3.5",
+        "arc_warden_flux.attrib.think_interval = 0.5",
+        "lycan_summon_wolves.attrib.wolf_duration = 50",
+        "batrider_sticky_napalm.attrib.application_damage = 7/14/21/28",
+        "obsidian_destroyer_arcane_orb.attrib.mana_cost_percentage = 20%",
+        "tiny_grow.attrib.toss_bonus_damage = 50/200/350",
+        "earthshaker_fissure.attrib.fissure_duration = 6.5/7/7.5/8",
+    ]
+    _r272_fields = _r254_ov.get("fields") or []
+    _r272_missing = [s for s in _r272_field_needles if s not in _r272_fields]
+    if _r272_missing:
+        err(f"ability_base.json: patch_overrides 缺少第272轮字段 {_r272_missing}")
+    if len(_r272_fields) < 856:
+        err("ability_base.json: patch_overrides.fields 少于 856")
 
     report = {
         "generated_by": "scripts/quality_audit.py",
