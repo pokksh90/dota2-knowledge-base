@@ -2986,10 +2986,10 @@ def main():
             "death-prophet": ("40 秒大招推塔", "怕位移突脸"),
             "marci": ("位移+抓取", "怕减益免疫"),
             "clinkz": ("隐身带线", "怕真视"),
-            "pangolier": ("Rolling Thunder 群控", "依赖大招"),
-            "primal-beast": ("Pulverize 穿减益免疫", "怕无视减益免疫"),
+            "pangolier": ("地雷滚滚 群控", "依赖大招"),
+            "primal-beast": ("捶 穿减益免疫", "怕无视减益免疫"),
             "lone-druid": ("熊拆塔", "熊死反噬 20%"),
-            "clockwerk": ("Hookshot 单点先手", "钩空无逃生"),
+            "clockwerk": ("发射钩爪 单点先手", "钩空无逃生"),
         }
         for hid, (sneed, wneed) in _r236_sw.items():
             obj = _r236_heroes.get(hid) or {}
@@ -3182,7 +3182,7 @@ def main():
             "chaos-knight": ("单点眩晕爆发", "幻象怕 AOE"),
             "chen": ("上帝之手全球治疗", "缺乏硬控"),
             "dark-willow": ("暗影之境无法选中", "连招依赖"),
-            "earthshaker": ("Echo Slam 团战爆发", "大招 125 秒空窗"),
+            "earthshaker": ("回音击 团战爆发", "大招 125 秒空窗"),
             "natures-prophet": ("树人分推", "树人怕 AOE"),
             "silencer": ("全图沉默", "大招 120 秒/600 蓝"),
             "tiny": ("树抓推塔", "攻速 -35%"),
@@ -3220,9 +3220,9 @@ def main():
         _r239_notes = {
             "drow-ranger": ["625 射程", "310 移速", "0 甲", "1.5 秒", "-15~-45%", "12~30", "55 蓝", "18~12 秒", "250 宽", "450", "3~6 秒", "70~115 蓝", "24~15 秒", "3 波×4 箭", "80~140%", "-35%", "50 蓝", "25 秒", "+200 射程", "25% 高打低", "30~40%", "60~90", "300 内", "1200 半径", "自身敏捷 +10%", "50%"],
             "grimstroke": ["600 射程", "290 移速", "总甲 3", "100~130 蓝", "11~5 秒", "110~260", "+20~80", "-50~-80%", "1.75 秒", "80~140 蓝", "30~18 秒", "5 秒", "10~40", "120~360", "120~150 蓝", "27~18 秒", "+20% 移速", "375 半径", "30~75", "1.6~2.8 秒", "150~250 蓝", "70~60 秒", "800 施法", "600", "6~8 秒", "200 蓝", "40 秒", "25 秒", "125%", "275%", "90% 魔抗", "减益免疫", "5%", "4 秒"],
-            "jakiro": ["400 射程", "290 移速", "1 甲", "135~180 蓝", "12~9 秒", "150→275", "20~80", "-25~-40%", "-25~-40 攻速", "5 秒", "100 蓝", "20~11 秒", "0.2 秒", "150 半径", "1.25~2 秒", "3~4.5 秒", "20 蓝", "13~4 秒", "300 半径", "12~48", "-30~-60 攻速", "75%", "-15~-30%", "8~32", "225/325/425", "90/80/70 秒", "500 宽", "10 秒", "100/140/180", "不穿减益免疫"],
+            "jakiro": ["400 射程", "290 移速", "总甲 3.5", "135~180 蓝", "12~9 秒", "150→275", "20~80", "-25~-40%", "-25~-40 攻速", "5 秒", "100 蓝", "20~11 秒", "0.2 秒", "150 半径", "1.25~2 秒", "3~4.5 秒", "20 蓝", "13~4 秒", "300 半径", "12~48", "-30~-60 攻速", "75%", "-15~-30%", "8~32", "225/325/425", "90/80/70 秒", "500 宽", "10 秒", "100/140/180", "不穿减益免疫"],
             "outworld-destroyer": ["450 射程", "315 移速", "0 甲", "4.5~0 秒", "20%", "9~12%", "150 蓝", "18~12 秒", "1.75~4 秒", "90~360", "16~25%", "30~60 秒", "175 蓝", "36~27 秒", "10 秒", "150~300", "+80~320", "30%", "40%", "25%", "200/300/400", "140/130/120 秒", "500/525/550", "180/270/360", "0.35×", "不穿减益免疫"],
-            "shadow-shaman": ["400 射程", "285 移速", "2 甲", "90~135 蓝", "CD14~8", "3~9 目标", "125~320", "120~180 蓝", "CD24~12", "2~2.9 秒", "125~170 蓝", "CD15~12", "2.4~4.2 秒", "100~280", "200/350/550 蓝", "CD110", "10 根", "45 秒", "50/85/120", "25%", "140 蓝", "CD50", "225 半径", "275", "15 秒", "120 秒", "1 血", "3 秒", "不穿减益免疫"],
+            "shadow-shaman": ["400 射程", "285 移速", "总甲 4.7", "90~135 蓝", "CD14~8", "3~9 目标", "125~320", "120~180 蓝", "CD24~12", "2~2.9 秒", "125~170 蓝", "CD15~12", "2.4~4.2 秒", "100~280", "200/350/550 蓝", "CD110", "10 根", "45 秒", "50/85/120", "25%", "140 蓝", "CD50", "225 半径", "275", "15 秒", "120 秒", "1 血", "3 秒", "不穿减益免疫"],
             "tinker": ["500 射程", "305 移速", "总甲 4.8", "95~125 蓝", "19~16 秒", "75~300", "100% 致盲", "3~4.5 秒", "100~160 蓝", "35~29 秒", "900 半径", "6 秒", "13~40", "24~18 秒", "3 座", "4.5 秒", "40~160", "20~80", "1.5 秒", "0.3 秒", "80 蓝", "15 秒", "150", "100% 减速", "-40%", "3 秒", "100~200 蓝", "5.5~4.5 秒", "2.75/2/1.25", "60%"],
             "viper": ["575 射程", "275 移速", "总甲 1.5", "20 蓝", "4~16", "-3~-12%", "-4~-10%", "6 层", "70 蓝", "14 秒", "400 半径", "6.5~8 秒", "15~45", "35~125", "-30~-60 攻速", "1200 半径", "10~25", "-9~-36", "+10~25%", "75 蓝", "25 秒", "500 半径", "0.24%", "0.06%", "1 级 0.30%", "30 级 2.04%", "100/150/200 蓝", "50/40/30 秒", "70/110/150", "-60~-80%", "-100~-180", "穿减益免疫"],
             "arc-warden": ["625 射程", "300 移速", "0 甲", "75 蓝", "16 秒", "6 秒", "15~60", "-20~-35%", "225 范围", "60~90 蓝", "20~17 秒", "300 半径", "4~7 秒", "+30~120 攻速", "100% 闪避", "80 蓝", "4 秒", "375", "16 秒", "100~310", "0.7~1 秒", "60/55/50 秒", "18/21/24 秒", "独立冷却", "35%", "+1.5 全属性"],
@@ -3245,13 +3245,13 @@ def main():
         _r239_sw = {
             "drow-ranger": ("625 射程", "0 甲/310 移速"),
             "grimstroke": ("缚魂单体共享", "大招 70 秒空窗"),
-            "jakiro": ("Dual Breath 减速", "大招 90 秒空窗"),
-            "outworld-destroyer": ("Astral 囚禁偷蓝", "大招 140 秒空窗"),
-            "shadow-shaman": ("Mass Serpent Ward 拆塔", "蛇棒怕物理清"),
+            "jakiro": ("冰火交加 减速", "大招 90 秒空窗"),
+            "outworld-destroyer": ("星体禁锢 囚禁偷蓝", "大招 140 秒空窗"),
+            "shadow-shaman": ("群蛇守卫 拆塔", "蛇棒怕物理清"),
             "tinker": ("再装填刷新", "再装填引导怕打断"),
             "viper": ("蝮蛇突袭破被动", "275 移速"),
-            "arc-warden": ("Tempest Double 多线", "分身随时间劣化"),
-            "dazzle": ("Shallow Grave 免死", "输出有限"),
+            "arc-warden": ("风暴双雄 多线", "分身随时间劣化"),
+            "dazzle": ("薄葬 免死", "输出有限"),
             "meepo": ("忽悠爆发", "任一分身死全死"),
         }
         for hid, (sneed, wneed) in _r239_sw.items():
@@ -4474,7 +4474,7 @@ def main():
             "marci": ("位移+抓取", "怕减益免疫"),
             "vengeful-spirit": ("移形换位 150~450+10 秒护盾", "移形换位 CD 46~30 秒"),
             "abaddon": ("无光之盾 120~210 强驱散", "护盾吸收仅 120~210"),
-            "pangolier": ("Rolling Thunder 群控", "依赖大招"),
+            "pangolier": ("地雷滚滚 群控", "依赖大招"),
         }
         for hid, (sneed, wneed) in _r252_sw.items():
             obj = _r252_heroes.get(hid) or {}
@@ -6803,6 +6803,55 @@ def main():
         err(f"ability_base.json: patch_overrides.fields 仍有同名字段重复 {_dups}")
     if "juggernaut_omni_slash.cast_point = 0.3" not in _r274_fields:
         err("ability_base.json: patch_overrides 误删唯一保留的 juggernaut_omni_slash.cast_point = 0.3")
+
+
+    # ---- 第275轮：10 位英雄 strengths/weaknesses 英文技能名中文化 ----
+    if heroes:
+        _r275_heroes = {x.get("id"): x for x in heroes.get("heroes", [])}
+        _r275_sw = {
+            "clockwerk": ["发射钩爪 单点先手", "照明火箭 全球视野", "能量齿轮 圈人", "弹幕冲击 持续伤", "喷气背包 不能攻击"],
+            "shadow-shaman": ["妖术+枷锁 连控", "群蛇守卫 拆塔", "苍穹震击 清线", "禽戏 保命", "禽戏 120 秒空窗", "285 移速/4.7 甲"],
+            "arc-warden": ["风暴双雄 多线", "磁场 闪避", "乱流 单挑", "闪光幽魂 视野/爆发"],
+            "dazzle": ["薄葬 免死", "暗影波 群疗", "编织 减甲", "虚无投影 灵体施法"],
+            "outworld-destroyer": ["星体禁锢 囚禁偷蓝", "奥术天球 纯粹爆发", "神智之蚀法力差 AOE", "责难 护盾"],
+            "earthshaker": ["沟壑 封路/眩晕", "余震 连控", "回音击 团战爆发", "强化图腾 推塔/爆发"],
+            "pangolier": ["虚张声势 机动", "地雷滚滚 群控", "甲盾冲击 护盾", "幸运一击 减甲"],
+            "primal-beast": ["突 先手", "捶 穿减益免疫", "高力量成长", "咤 反打", "踏 自缴械"],
+            "jakiro": ["冰火交加 减速", "冰封路径 封路", "液态火 推塔", "烈焰焚身 持续 AOE", "290 移速/3.5 甲"],
+            "drow-ranger": ["625 射程", "狂风 沉默显隐", "数箭齐发 团战输出", "光环增益远程", "射手天赋 300 内失效"],
+        }
+        for hid, needles in _r275_sw.items():
+            obj = _r275_heroes.get(hid)
+            if not obj:
+                err(f"heroes.json: 缺少第275轮核对英雄 {hid}")
+                continue
+            text = " ".join((obj.get("strengths") or []) + (obj.get("weaknesses") or []))
+            miss = [n for n in needles if n not in text]
+            if miss:
+                err(f"heroes.json: {hid} strengths/weaknesses 缺少第275轮中文口径 {miss}")
+            if len(obj.get("strengths") or []) != 4 or len(obj.get("weaknesses") or []) != 4:
+                err(f"heroes.json: {hid} strengths/weaknesses 不是 4 条")
+            length = len(obj.get("coach_note") or "")
+            if length < 400 or length > 420:
+                err(f"heroes.json: {hid}.coach_note 长度 {length}，应在 400~420（第275轮未改说明）")
+        _r275_forbidden = {
+            "clockwerk": ["Hookshot", "Battery Assault", "Power Cogs", "Rocket Flare", "Jetpack"],
+            "shadow-shaman": ["Ether Shock", "Hex", "Shackles", "Mass Serpent Ward", "Fowl Play"],
+            "arc-warden": ["Flux", "Magnetic Field", "Spark Wraith", "Tempest Double"],
+            "dazzle": ["Shallow Grave", "Shadow Wave", "Weave", "Nothl Projection"],
+            "outworld-destroyer": ["Arcane Orb", "Astral Imprisonment", "Objurgation", "Sanity's Eclipse", "Astral"],
+            "earthshaker": ["Fissure", "Aftershock", "Echo Slam", "Enchant Totem"],
+            "pangolier": ["Swashbuckle", "Shield Crash", "Lucky Shot", "Rolling Thunder"],
+            "primal-beast": ["Onslaught", "Trample", "Uproar", "Pulverize"],
+            "jakiro": ["Dual Breath", "Ice Path", "Liquid Fire", "Macropyre"],
+            "drow-ranger": ["Gust", "Multishot", "Marksmanship"],
+        }
+        for hid, bads in _r275_forbidden.items():
+            obj = _r275_heroes.get(hid) or {}
+            text = " ".join((obj.get("strengths") or []) + (obj.get("weaknesses") or []))
+            for bad in bads:
+                if bad in text:
+                    err(f"heroes.json: {hid} strengths/weaknesses 仍含第275轮前英文技能名「{bad}」")
 
     report = {
         "generated_by": "scripts/quality_audit.py",
