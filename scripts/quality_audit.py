@@ -2965,8 +2965,8 @@ def main():
             "death-prophet": ["500 射程/295 移速", "40 秒", "10/18/26", "65/68/71", "25%", "100/175/250/325", "3.5/4/4.5/5", "25/50/75/100", "30 级 +15% 移速"],
             "marci": ["250", "20~50%", "60/150/240/330", "450~750", "120/180/240/300", "700/925/1150", "1.5 秒"],
             "clinkz": ["35/40/45", "2/3/4", "120/160/200/240", "+200 射程", "175/250/325/400", "850", "3%", "20%"],
-            "pangolier": ["575/650/725/800", "25/50/75/100", "60% 物品效能", "60/120/180/240", "35/70/105/140", "10/11/12", "80% 攻击伤害"],
-            "primal-beast": ["1200 移速", "75/170/265/360", "15/30/45/60", "10/20/30/40", "575", "100/175/250", "300+100% 力量", "0.75% 减速抗性"],
+            "pangolier": ["575~800 冲刺", "25~100 物理", "60% 物品效能", "60~240 全伤害盾", "35~140", "10~12 秒", "80% 攻击伤害"],
+            "primal-beast": ["1200 移速", "75~360 伤害", "15~60+35%", "10~40 攻击", "575 半径", "100~250+20~60", "300+100% 力量", "每 100 最大生命再 0.75%"],
             "lone-druid": ["1500", "310", "15/30/45/60", "20/40/60/80", "1.2/1.6/2/2.4", "500/1000/1500", "6 秒冷却"],
             "clockwerk": ["60/45/30", "1.2/1.4/1.6", "20/45/70/95", "5/6/7/8", "80/120/160/200", "6 秒", "18 秒"],
         }
@@ -3162,7 +3162,7 @@ def main():
             "silencer": ["600 射程", "300 移速", "0 甲", "-16~-25%", "2~5 智力", "3~6 秒", "4.5/5.25/6", "穿减益免疫", "小技能不穿减益免疫"],
             "tiny": ["150 近战", "275 移速", "0 甲", "90~360", "5~8 次", "+30~60%", "-35%", "+10/20/30", "投掷对减益免疫仅可施放"],
             "weaver": ["425 射程", "275 移速", "12 只", "-1 甲", "550 移速", "+20~65", "70/55/40", "强驱散", "虫群/缩地不穿减益免疫"],
-            "bloodseeker": ["150 近战", "290 移速", "+55~130", "1.2%", "100~265", "3~6 秒", "12~36%", "45/50/55%", "穿减益免疫", "Blood Rite 不穿减益免疫"],
+            "bloodseeker": ["150 近战", "290 移速", "+55~130", "1.2%", "100~265", "3~6 秒", "12~36%", "45/50/55%", "穿减益免疫", "血祭不穿减益免疫"],
         }
         for hid, needles in _r238_notes.items():
             obj = _r238_heroes.get(hid)
@@ -4439,7 +4439,7 @@ def main():
     if heroes:
         _r252_heroes = {x.get("id"): x for x in heroes.get("heroes", [])}
         _r252_notes = {
-            "dragon-knight": ["龙族血统 +2 回/+2 甲", "50%", "飞龙之怒 AoE +40~100%", "火焰气息射程 750", "神龙摆尾 50 半径"],
+            "dragon-knight": ["龙族血统 +2 回/+2 甲", "50%", "飞龙之怒 普攻附 10~40 魔法伤害并放大技能/装备 AoE +40~100", "火焰气息射程 750", "神龙摆尾 50 半径"],
             "naga-siren": ["5% 闪避", "诱捕施法 500~575", "0.5 秒无敌", "激流半径 300", "再按提前结束", "无法行动也不会被攻击"],
             "batrider": ["减速转身 10~55%", "30~120 冲击", "6~24% 减速", "125~375"],
             "riki": ["魔晶 -5 甲/禁点选", "神杖绝杀 +15% 移速", "+1 秒/2 次攻击", "CD -10 秒"],
@@ -4448,7 +4448,7 @@ def main():
             "marci": ["抓起友/敌", "+25% 移速 4 秒", "+15% 移速"],
             "vengeful-spirit": ["魔法箭 650 施法", "1400 距离/325 宽", "850/975/1100 施法"],
             "abaddon": ["空血最高 35%", "凋零迷雾持续 5 秒", "物品伤害不触发", "无光之盾施法 550", "75% 最大吸收"],
-            "pangolier": ["CD 19/16/13/10", "85~100 蓝", "2.25 秒/75 蓝/CD 40"],
+            "pangolier": ["CD19~10", "85~100 蓝", "2.25 秒/75 蓝/CD40"],
         }
         for hid, needles in _r252_notes.items():
             obj = _r252_heroes.get(hid)
@@ -4621,7 +4621,7 @@ def main():
             "death-prophet": ["1100 弹速", "1~4 充能"],
             "juggernaut": ["0.2 秒一跳", "325 移速"],
             "lion": ["2800 弹速", "妖术移速 120", "断距 1100"],
-            "clockwerk": ["2000~3000 施法", "250 弹道视野"],
+            "clockwerk": ["2000~3000 施法", "0.3 前摇"],
             "doom": ["4/5/6/6", "0.5 秒前摇"],
             "jakiro": ["1100 施法", "1400 施法"],
             "skywrath-mage": ["325 弹道视野", "魔晶额外两枚", "0.1 秒前摇"],
@@ -4675,7 +4675,7 @@ def main():
             "spectre": ["如影随形", "1000 施法", "35~50%"],
             "alchemist": ["弱驱散", "800 施法"],
             "mars": ["1400 弹速", "125 宽"],
-            "silencer": ["850 施法", "0.3 秒前摇"],
+            "silencer": ["850 施法", "0.3 前摇"],
             "bane": ["110 移速", "550~700 施法"],
         }
         for hid, needles in _r255_notes.items():
@@ -4833,7 +4833,7 @@ def main():
             "legion-commander": ["决斗 0.3 秒前摇"],
             "witch-doctor": ["麻痹药剂 1200 弹速"],
             "ursa": ["超强力量 0.3 前摇"],
-            "undying": ["腐朽 650 施法/0.3 前摇"],
+            "undying": ["650 施法/0.3 前摇"],
             "juggernaut": ["2/3/4/5% 最大生命", "无敌斩 0.3 前摇"],
         }
         for hid, needles in _r257_notes.items():
@@ -5764,7 +5764,7 @@ def main():
             "gyrocopter": ["飞弹前摇0.3"],
             "leshrac": ["裂地0.7前摇"],
             "sand-king": ["腐尸毒 2.5%"],
-            "silencer": ["静默前摇0.3"],
+            "silencer": ["全领域静默 300/450/600 蓝"],
         }
         for hid, needles in _r263_notes.items():
             obj = _r263_heroes.get(hid)
@@ -5851,11 +5851,11 @@ def main():
         _r264_heroes = {x.get("id"): x for x in heroes.get("heroes", [])}
         _r264_notes = {
             "witch-doctor": ["药剂 1200 弹速、0.2 前摇"],
-            "bloodseeker": ["离场4秒"],
+            "bloodseeker": ["离场 4 秒"],
             "dazzle": ["900施法/0.3前摇"],
             "doom": ["300施法/0.3前摇"],
             "nyx-assassin": ["钻地1.5秒前摇"],
-            "pangolier": ["撞墙停顿", "滚滚1.2前摇"],
+            "pangolier": ["撞墙停顿", "1.2 秒晕"],
             "skywrath-mage": ["鹰隼0.1前摇"],
             "chaos-knight": ["0.4 秒前摇", "0.25 秒前摇"],
             "luna": ["轨道半径225"],
@@ -5956,10 +5956,10 @@ def main():
             "sven": ["风暴之拳0.2前摇"],
             "storm-spirit": ["球状闪电0.3前摇"],
             "tusk": ["酒友0.1前摇"],
-            "natures-prophet": ["Teleportation3秒前摇"],
+            "natures-prophet": ["传送 3 秒前摇"],
             "bane": ["魔爪0.2前摇"],
             "bristleback": ["毛团0.1前摇", "自动刺针0.1秒"],
-            "clockwerk": ["钩爪0.3前摇", "火箭+35%"],
+            "clockwerk": ["0.3 前摇/2000~3000 施法", "火箭+35%"],
             "drow-ranger": ["狂风 0.25 秒前摇", "250 宽"],
             "earthshaker": ["强化图腾 0.5 秒前摇"],
         }
@@ -6294,13 +6294,13 @@ def main():
         _r269_notes = {
             "night-stalker": ["伤残0.1秒跳", "虚空 525 施法"],
             "nyx-assassin": ["神智爆裂800施法", "定位抓单破被动"],
-            "pangolier": ["虚张声势0.15前摇", "高爆发"],
+            "pangolier": ["0.15 前摇", "高爆发"],
             "phoenix": ["烈日炙烤1200施法", "冲击耗15% 生命", "每只精灵可持续 20 秒"],
             "queen-of-pain": ["痛苦尖叫瞬发120 蓝", "尖叫 900 弹速"],
             "rubick": ["弱化能流0.25秒跳", "脆/吃技池", "窃法弹速 1500"],
             "shadow-fiend": ["盛宴瞬发60~75 蓝"],
-            "shadow-shaman": ["枷锁0.3前摇", "不穿减益免疫"],
-            "silencer": ["Last Word900施法", "小技能不穿减益免疫"],
+            "shadow-shaman": ["枷锁 0.3 前摇", "不穿减益免疫"],
+            "silencer": ["遗言 900 施法", "小技能不穿减益免疫"],
             "skywrath-mage": ["震荡光弹瞬发80~95 蓝", "鹰隼0.1前摇"],
         }
         for hid, needles in _r269_notes.items():
@@ -6382,7 +6382,7 @@ def main():
             "witch-doctor": ["3跳/4秒", "1200 弹速"],
             "vengeful-spirit": ["波速为2000", "650 施法"],
             "windranger": ["树宽50", "未连到仅 0.6 秒"],
-            "undying": ["对小兵双倍伤害", "腐朽 650 施法/0.3 前摇"],
+            "undying": ["对小兵双倍伤害", "650 施法/0.3 前摇"],
             "lifestealer": ["施法300~600，0.2 前摇"],
             "axe": ["吼0.3前摇", "战斗饥渴50~80蓝/CD20~5秒/600~900施法"],
             "ogre-magi": ["爆轰0.45前摇"],
@@ -6468,7 +6468,7 @@ def main():
             "witch-doctor": ["16/24/32/40%"],
             "vengeful-spirit": ["自身/友方获 10 秒等量护盾"],
             "windranger": ["推树宽50"],
-            "undying": ["5~8 次可打掉", "腐朽 650 施法/0.3 前摇"],
+            "undying": ["5~8 次可打掉", "650 施法/0.3 前摇"],
             "lifestealer": ["8 段减速"],
             "axe": ["自身永久 +1/1.5/2 甲/层"],
             "ogre-magi": ["25 秒挡 3 次"],
@@ -6660,6 +6660,95 @@ def main():
         err(f"ability_base.json: patch_overrides 缺少第272轮字段 {_r272_missing}")
     if len(_r272_fields) < 856:
         err("ability_base.json: patch_overrides.fields 少于 856")
+
+
+    # ---- 第273轮：400字档剩余10条中文技能名统一 + 10字段 ----
+    if heroes:
+        _r273_heroes = {x.get("id"): x for x in heroes.get("heroes", [])}
+        _r273_notes = {
+            "shadow-shaman": ["苍穹震击", "妖术", "枷锁", "群蛇守卫", "巨蟒之瓮", "禽戏", "总甲 4.7"],
+            "bloodseeker": ["血怒", "血祭", "焦渴", "食血动物", "割裂", "总甲 6"],
+            "natures-prophet": ["发芽", "传送", "自然感召", "青森诅咒", "自然之怒", "总甲 2.3"],
+            "undying": ["腐朽", "噬魂", "墓碑", "僵尸撕咬", "血肉傀儡", "总甲 2.2"],
+            "pangolier": ["虚张声势", "甲盾冲击", "幸运一击", "地雷滚滚", "卷土重来", "总甲 3.8"],
+            "primal-beast": ["突 CD25~16", "踏 CD30~21", "咤 每受", "捶 100 蓝", "砸 85 蓝", "庞 基础 10%", "总甲 4.5"],
+            "dragon-knight": ["火焰气息", "神龙摆尾", "飞龙之怒", "古龙形态", "总甲 2.3"],
+            "jakiro": ["冰火交加", "冰封路径", "液态火", "液态冰", "烈焰焚身", "总甲 3.5"],
+            "silencer": ["奥术诅咒", "智慧之刃", "遗言", "默默受苦", "全领域静默", "总甲 3.7"],
+            "clockwerk": ["发射钩爪", "弹幕冲击", "能量齿轮", "照明火箭", "喷气背包", "超速运转", "总甲 3.2"],
+        }
+        for hid, needles in _r273_notes.items():
+            obj = _r273_heroes.get(hid)
+            if not obj:
+                err(f"heroes.json: 缺少第273轮核对英雄 {hid}")
+                continue
+            text = (obj.get("coach_note") or "") + " " + " ".join(obj.get("strengths") or []) + " " + " ".join(obj.get("weaknesses") or [])
+            miss = [n for n in needles if n not in text]
+            if miss:
+                err(f"heroes.json: {hid} 缺少第273轮中文口径 {miss}")
+            length = len(obj.get("coach_note") or "")
+            if length < 400 or length > 420:
+                err(f"heroes.json: {hid}.coach_note 长度 {length}，应在 400~420（第273轮可读性上限）")
+            if len(obj.get("strengths") or []) != 4 or len(obj.get("weaknesses") or []) != 4:
+                err(f"heroes.json: {hid} strengths/weaknesses 不是 4 条")
+        _r273_forbidden = {
+            "shadow-shaman": ["Ether Shock", "Hex", "Shackles", "Mass Serpent Ward", "Urnaconda", "Fowl Play"],
+            "bloodseeker": ["Bloodrage", "Blood Rite", "Thirst", "Rupture", "Sanguivore"],
+            "natures-prophet": ["Sprout", "Teleportation", "Nature's Call", "Curse of the Oldgrowth", "Wrath of Nature"],
+            "undying": ["Decay", "Soul Rip", "Tombstone", "Zombie Bite", "Flesh Golem"],
+            "pangolier": ["Swashbuckle", "Shield Crash", "Lucky Shot", "Rolling Thunder"],
+            "primal-beast": ["Onslaught", "Trample", "Uproar", "Pulverize", "Rock Throw", "Colossal"],
+            "dragon-knight": ["Breathe Fire", "Dragon Tail", "Wyrm's Wrath", "Elder Dragon Form", "Fireball"],
+            "jakiro": ["Dual Breath", "Ice Path", "Liquid Fire", "Liquid Frost", "Macropyre"],
+            "silencer": ["Arcane Curse", "Glaives of Wisdom", "Last Word", "Global Silence"],
+            "clockwerk": ["Hookshot", "Battery Assault", "Power Cogs", "Rocket Flare", "Jetpack"],
+        }
+        for hid, bads in _r273_forbidden.items():
+            obj = _r273_heroes.get(hid) or {}
+            text = obj.get("coach_note") or ""
+            for bad in bads:
+                if bad in text:
+                    err(f"heroes.json: {hid}.coach_note 仍含第273轮前英文技能名「{bad}」")
+
+    _r273_base_checks = [
+        ("shadow_shaman_shackles", "tick_interval", "0.1", "枷锁跳伤间隔"),
+        ("bloodseeker_sanguivore", "creep_lifesteal_reduction_pct", "40%", "食血动物小兵吸血惩罚"),
+        ("furion_force_of_nature", "area_of_effect", ["150", "225", "300", "375"], "自然感召范围"),
+        ("undying_flesh_golem", "zombie_duration", "15", "血肉傀儡僵尸时长"),
+        ("pangolier_gyroshell", "tick_interval", "0.05", "地雷滚滚跳伤间隔"),
+        ("primal_beast_uproar", "roar_duration", "7", "咤怒吼持续"),
+        ("dragon_knight_fireball", "burn_interval", "0.5", "龙炎火球灼烧间隔"),
+        ("jakiro_liquid_ice", "tick_rate", "0.5", "液态冰跳伤间隔"),
+        ("silencer_brain_drain", "permanent_int_steal_range", "925", "默默受苦永久偷智范围"),
+        ("rattletrap_hookshot", "latch_radius", "125", "发射钩爪锁链半径"),
+    ]
+    for key, field, want, why in _r273_base_checks:
+        entry = ability_base.get("abilities", {}).get(key) if ability_base else None
+        if not entry:
+            err(f"ability_base.json: 缺少第273轮核对条目 {key}")
+            continue
+        got = _field(entry, field)
+        if got != want:
+            err(f"ability_base.json: {key}.{field}={got!r}，{why} 应为 {want}")
+
+    _r273_field_needles = [
+        "shadow_shaman_shackles.attrib.tick_interval = 0.1",
+        "bloodseeker_sanguivore.attrib.creep_lifesteal_reduction_pct = 40%",
+        "furion_force_of_nature.attrib.area_of_effect = 150/225/300/375",
+        "undying_flesh_golem.attrib.zombie_duration = 15",
+        "pangolier_gyroshell.attrib.tick_interval = 0.05",
+        "primal_beast_uproar.attrib.roar_duration = 7",
+        "dragon_knight_fireball.attrib.burn_interval = 0.5",
+        "jakiro_liquid_ice.attrib.tick_rate = 0.5",
+        "silencer_brain_drain.attrib.permanent_int_steal_range = 925",
+        "rattletrap_hookshot.attrib.latch_radius = 125",
+    ]
+    _r273_fields = _r254_ov.get("fields") or []
+    _r273_missing = [s for s in _r273_field_needles if s not in _r273_fields]
+    if _r273_missing:
+        err(f"ability_base.json: patch_overrides 缺少第273轮字段 {_r273_missing}")
+    if len(_r273_fields) < 866:
+        err("ability_base.json: patch_overrides.fields 少于 866")
 
     report = {
         "generated_by": "scripts/quality_audit.py",
