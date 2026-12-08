@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-08 19:19",
+    "updated_at": "2026-12-08 20:20",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第280轮继续 build-template-depth：补 1 号位法术核、3 号位纯肉盾、4 号位游走、5 号位团队；目标 20 套，未核实分支标 pending。"
+    "next": "build-template-depth 已达成 21/20；下一轮转 quality-audit，优先审查新增模板与英雄页中文/英文边界。"
   },
   "queue": [
     {
@@ -3007,11 +3007,11 @@
       "id": "build-template-depth",
       "title": "出装模板从 5 套位置骨架扩展到 20 套（位置×英雄原型）",
       "file": "data/items.json + docs/build.py + docs/template.html + README.md + index.json + backlog.json",
-      "current": 16,
+      "current": 21,
       "target": 20,
-      "status": "in_progress",
+      "status": "done",
       "desc": "用户反馈推荐出装模板单调、过时；把位置通用骨架扩展为位置×英雄原型分支，至少 20 套，并保留现有 builds.position 兼容。",
-      "note": "注册于第277轮。第278轮完成 6 套：pos1-illusion-onhit、pos1-summon-push、pos2-tempo-caster、pos3-initiator-tank、pos4-roam-initiator、pos5-defensive-support；原 5 套骨架补 variant/applies_to_tags/source；页面按位置+全部标签匹配，未匹配回退骨架。第279轮完成 5 套：pos1-farming-carry、pos2-burst-mage、pos3-summon-aura-push、pos4-teamfight-roam、pos5-vision-aura-support；当前 16/20。"
+      "note": "注册于第277轮。第278轮完成 6 套：pos1-illusion-onhit、pos1-summon-push、pos2-tempo-caster、pos3-initiator-tank、pos4-roam-initiator、pos5-defensive-support；原 5 套骨架补 variant/applies_to_tags/source。第279轮完成 5 套：pos1-farming-carry、pos2-burst-mage、pos3-summon-aura-push、pos4-teamfight-roam、pos5-vision-aura-support。第280轮完成 5 套：pos1-hypercarry、pos2-control-mage、pos3-pure-tank、pos4-mobile-playmaker、pos5-teamfight-support；实际 21/20，超额达成，转质量审查。"
     }
   ],
   "completed": [],
@@ -5533,8 +5533,16 @@
       "note": "新增 1 号位普攻刷钱核、2 号位爆发法核、3 号位召唤光环推进、4 号位团队爆发游走、5 号位视野光环辅助；模板 11→16，source 引用 rules/inference，按位置+全部标签匹配。",
       "result": "builds 11→16；审计 0/0/1；页面重建并核验；未编造版本胜率，未新增未核实数值。",
       "next": "第280轮继续补 1 号位法术核、3 号位纯肉盾、4 号位游走、5 号位团队，目标 20 套。"
+    },
+    {
+      "time": "2026-12-08 20:20",
+      "task": "第280轮 出装模板收尾（0.9.08）",
+      "added": 5,
+      "note": "新增 1 号位站桩后期核、2 号位机动控场法核、3 号位反伤纯肉盾、4 号位机动控制游走、5 号位团队团战辅助；模板 16→21，source 引用 rules/inference，按位置+全部标签匹配。",
+      "result": "builds 16→21；审计 0/0/1；页面重建并核验；未编造版本胜率，未新增未核实数值。",
+      "next": "build-template-depth 已达成 21/20；下一轮转 quality-audit，优先审查新增模板与英雄页中文/英文边界。"
     }
   ],
-  "next": "第280轮继续 build-template-depth：补 1 号位法术核、3 号位纯肉盾、4 号位游走、5 号位团队；目标 20 套，未核实分支标 pending。",
-  "updated_at": "2026-12-08 19:19"
+  "next": "build-template-depth 已达成 21/20；下一轮转 quality-audit，优先审查新增模板与英雄页中文/英文边界。",
+  "updated_at": "2026-12-08 20:20"
 }
