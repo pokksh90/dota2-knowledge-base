@@ -26,6 +26,13 @@ BOOTS = {
 EXCLUDE = {"observer-ward", "sentry-ward", "greater-horn-of-battle", "divine-rapier"}
 
 # 人工机制复核：这些英雄的模板已逐条看过核心/情境装是否符合英雄机制。
+REVIEW_DATES = {
+    "pudge": "2026-12-09", "lion": "2026-12-09", "windranger": "2026-12-09",
+    "rubick": "2026-12-09", "witch-doctor": "2026-12-09", "ogre-magi": "2026-12-09",
+    "legion-commander": "2026-12-09", "shadow-shaman": "2026-12-09",
+    "spirit-breaker": "2026-12-09", "sand-king": "2026-12-09",
+}
+
 REVIEWED = {
     "anti-mage", "juggernaut", "phantom-assassin", "medusa", "invoker",
     "puck", "crystal-maiden", "axe", "mars", "storm-spirit",
@@ -181,6 +188,48 @@ MANUAL.update({'ursa': {'core': ['phase-boots', 'blink-dagger', 'battle-fury', '
           'early': ['bottle'],
           'note': '力丸靠烟幕的沉默/失明与背刺打后排，散失压蓝留人：动力鞋、散失、幻影斧、黑皇杖 '
                   '防控制爆发、蝴蝶补闪避。神杖是情境强化，不占主成型；斯嘉蒂/否决/深渊/代达罗斯按减速、驱散、锁定位与爆发替换。烟幕不是硬控，真眼/粉/扫描能破隐身，进场前先确认对方反隐。'}})
+
+MANUAL.update({
+ 'pudge': {'core': ['phase-boots', 'blink-dagger', 'aghanims-scepter', 'black-king-bar', 'shivas-guard'],
+           'sit': ['heart-of-tarrasque', 'lotus-orb', 'euls-scepter', 'aeon-disk', 'force-staff'],
+           'early': [],
+           'note': '钩子 / 肉盾 / 先手：相位鞋、跳刀、神杖、黑皇杖、希瓦。钩中后先看队友能否接，跳刀用于补位与逃生，不是每次先手；神杖扩腐烂范围并压回复，黑皇杖保跳大与腐烂输出。对面高物理换恐鳌/莲花，缺解控换尤尔/永恒之盘，救人可换原力。'},
+ 'lion': {'core': ['tranquil-boots', 'blink-dagger', 'force-staff', 'glimmer-cape', 'aether-lens'],
+          'sit': ['aeon-disk', 'euls-scepter', 'aghanims-scepter', 'ghost-scepter', 'black-king-bar'],
+          'early': [],
+          'note': '双控 / 抽蓝 / 单体爆发：静谧之靴、跳刀、原力、微光、以太。跳刀接裂地尖刺与妖术，先手前先确认队友能跟；原力与微光优先保核心，不是自己逃生专用。对面强开换永恒之盘/幽魂，需要反手驱散换尤尔/神杖，黑皇杖只在你必须站前施法时补。'},
+ 'windranger': {'core': ['power-treads', 'blink-dagger', 'black-king-bar', 'diffusal-blade', 'daedalus'],
+                'sit': ['silver-edge', 'hurricane-pike', 'force-staff', 'mjollnir', 'aeon-disk'],
+                'early': [],
+                'note': '强力击 / 风步 / 集中火力：动力鞋、跳刀、黑皇杖、散失、代达罗斯。束缚击命中后开集中火力，散失补减速与压蓝，代达罗斯抬单点爆发。对面高闪避换金箍棒，需要破被动换银影，缺位移换长戟/原力；风步是闪避与加速，不是无敌。'},
+ 'rubick': {'core': ['arcane-boots', 'blink-dagger', 'aether-lens', 'force-staff', 'aghanims-scepter'],
+            'sit': ['aeon-disk', 'glimmer-cape', 'ghost-scepter', 'lotus-orb', 'black-king-bar'],
+            'early': [],
+            'note': '偷技能 / 反手 / 控制：秘法鞋、跳刀、以太、原力、神杖。神杖让偷来的技能更强，但先有跳刀与以太保证施法距离；偷到关键团控再进场，别为偷技能站到第一排。对面点控多换永恒之盘/微光，需要解状态换尤尔，林肯只挡单体指向。'},
+ 'witch-doctor': {'core': ['arcane-boots', 'glimmer-cape', 'blink-dagger', 'aghanims-scepter', 'black-king-bar'],
+                  'sit': ['solar-crest', 'aeon-disk', 'force-staff', 'ghost-scepter', 'ristuls-devotion'],
+                  'early': [],
+                  'note': '治疗 / 控制 / 持续爆发：秘法鞋、微光、跳刀、神杖、黑皇杖。死亡守卫是引导，开大前先确认控制交完；黑皇杖保引导，微光与巫毒疗法保队友。对面强物理换炎阳/永恒之盘，需要救人换原力，后期可补瑞斯托。'},
+ 'ogre-magi': {'core': ['arcane-boots', 'blink-dagger', 'aghanims-scepter', 'black-king-bar', 'scythe-of-vyse'],
+               'sit': ['glimmer-cape', 'force-staff', 'lotus-orb', 'heart-of-tarrasque', 'solar-crest'],
+               'early': [],
+               'note': '多重施法 / 肉 / 控制：秘法鞋、跳刀、神杖、黑皇杖、羊刀。神杖把火焰爆轰变成多目标，跳刀接眩晕；黑皇杖保证进场不被秒，羊刀补硬控。对面物理多换恐鳌/炎阳，缺救人换微光/原力，莲花可反制单体指向。'},
+ 'legion-commander': {'core': ['phase-boots', 'blink-dagger', 'blade-mail', 'black-king-bar', 'aghanims-scepter'],
+                      'sit': ['assault-cuirass', 'silver-edge', 'nullifier', 'daedalus', 'overwhelming-blink'],
+                      'early': [],
+                      'note': '决斗 / 反伤 / 滚雪球：相位鞋、跳刀、刃甲、黑皇杖、神杖。跳刀决斗前先开刃甲与黑皇杖，目标优先能秒的脆皮或关键核；神杖延长决斗并让队友集火。跳刀受伤会断，开团前别吃无谓伤害；对面高护甲换强袭，需要破坏被动换银影。'},
+ 'shadow-shaman': {'core': ['arcane-boots', 'blink-dagger', 'aether-lens', 'force-staff', 'glimmer-cape'],
+                   'sit': ['black-king-bar', 'aeon-disk', 'euls-scepter', 'refresher-orb', 'aghanims-scepter'],
+                   'early': [],
+                   'note': '锁人 / 推塔 / 群蛇：秘法鞋、跳刀、以太、原力、微光。跳刀接妖术与枷锁是稳定单体控，群蛇守卫用于推塔与封路；原力/微光保队友，不是自己先手后的逃生。对面强开换黑皇杖/永恒之盘，需要反手驱散换尤尔，后期可补刷新。'},
+ 'spirit-breaker': {'core': ['phase-boots', 'drum-of-endurance', 'shadow-blade', 'black-king-bar', 'aghanims-scepter'],
+                    'sit': ['silver-edge', 'assault-cuirass', 'heart-of-tarrasque', 'shivas-guard', 'lotus-orb'],
+                    'early': [],
+                    'note': '全图先手 / 连环控：相位鞋、战鼓、暗影之刃、黑皇杖、神杖。冲刺给视野与先手，撞到后接巨力重击与大招；战鼓与暗影之刃补移速与切入，后期升银影拿破坏被动，黑皇杖防进场被控。神杖让重击击退连锁，适合多目标；对面高护甲换强袭，需要保命换恐鳌/希瓦。'},
+ 'sand-king': {'core': ['phase-boots', 'blink-dagger', 'aghanims-scepter', 'black-king-bar', 'shivas-guard'],
+               'sit': ['octarine-core', 'heart-of-tarrasque', 'euls-scepter', 'linkens-sphere', 'overwhelming-blink'],
+               'early': ['bottle'],
+               'note': '埋沙 / 掘地穿刺 / 地震：相位鞋、跳刀、神杖、黑皇杖、希瓦。跳刀接掘地穿刺与地震是主开团，神杖强化地震波数；黑皇杖保引导，希瓦补护甲与减速。对线先魔瓶保证蓝量；需要减冷却换玲珑心，需要留人换尤尔，怕沉默时优先黑皇杖。'}})
 
 REVIEWED |= set(MANUAL)
 
@@ -357,7 +406,7 @@ def main() -> None:
             },
             "review": {
                 "status": "logic-reviewed" if hid in REVIEWED else "generated",
-                "reviewed_at": "2026-12-08" if hid in REVIEWED else None,
+                "reviewed_at": REVIEW_DATES.get(hid, "2026-12-08") if hid in REVIEWED else None,
                 "note": "已按英雄机制复核核心/情境组合" if hid in REVIEWED else "按公开样本生成，待逐英雄机制复核",
             },
         }
