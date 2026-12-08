@@ -12,11 +12,11 @@
     "count": 127,
     "coverage": {
       "heroes": 127,
-      "logic_reviewed": 25,
-      "generated": 102
+      "logic_reviewed": 35,
+      "generated": 92
     },
     "patch_note": "OpenDota 聚合接口未返回明确版本号，patch 标 pending；不据此宣称版本最优。",
-    "review_note": "25 套已按英雄机制手工复核；其余 102 套仅按公开样本排序，不等同版本最优。"
+    "review_note": "35 套已按英雄机制手工复核；其余 92 套仅按公开样本排序，不等同版本最优。"
   },
   "heroes": {
     "anti-mage": {
@@ -1178,25 +1178,61 @@
       "core_items": [
         "power-treads",
         "manta-style",
-        "force-staff",
         "hurricane-pike",
-        "black-king-bar"
+        "black-king-bar",
+        "butterfly"
       ],
       "situational": [
-        "butterfly",
-        "silver-edge",
         "daedalus",
+        "silver-edge",
         "satanic",
-        "aghanims-scepter"
+        "aghanims-scepter",
+        "eye-of-skadi"
       ],
       "early_items": [],
-      "coach_note": "远程 / 攻速光环 / 减速：主路线 动力鞋、幻影斧，原力法杖、飓风长戟、黑皇杖 补成型；情境位优先 蝴蝶、银影之刃、代达罗斯之殇。 幻影斧的驱散不解眩晕/妖术，别当万能解控。",
+      "coach_note": "霜冻之箭 / 精准光环 / 射手天赋：动力鞋、幻影斧、飓风长戟、BKB、蝴蝶；长戟把近身目标推走并拉开射程，幻影斧做驱散，BKB 防冲脸，蝴蝶补闪避。代达罗斯/银影/撒旦/神杖/斯嘉蒂按需要替换；射手天赋在 300 内有敌英雄时失效，别贴脸站。",
       "public_counts": {
+        "power-treads": {
+          "start": 0,
+          "early": 96,
+          "mid": 4,
+          "late": 0
+        },
+        "manta-style": {
+          "start": 0,
+          "early": 0,
+          "mid": 73,
+          "late": 9
+        },
+        "hurricane-pike": {
+          "start": 0,
+          "early": 0,
+          "mid": 57,
+          "late": 27
+        },
+        "black-king-bar": {
+          "start": 0,
+          "early": 0,
+          "mid": 1,
+          "late": 59
+        },
+        "butterfly": {
+          "start": 0,
+          "early": 0,
+          "mid": 1,
+          "late": 33
+        },
         "daedalus": {
           "start": 0,
           "early": 0,
           "mid": 0,
           "late": 25
+        },
+        "silver-edge": {
+          "start": 0,
+          "early": 0,
+          "mid": 1,
+          "late": 31
         },
         "satanic": {
           "start": 0,
@@ -1210,47 +1246,11 @@
           "mid": 16,
           "late": 13
         },
-        "butterfly": {
+        "eye-of-skadi": {
           "start": 0,
           "early": 0,
-          "mid": 1,
-          "late": 33
-        },
-        "silver-edge": {
-          "start": 0,
-          "early": 0,
-          "mid": 1,
-          "late": 31
-        },
-        "force-staff": {
-          "start": 0,
-          "early": 0,
-          "mid": 62,
-          "late": 22
-        },
-        "manta-style": {
-          "start": 0,
-          "early": 0,
-          "mid": 73,
-          "late": 9
-        },
-        "power-treads": {
-          "start": 0,
-          "early": 96,
-          "mid": 4,
-          "late": 0
-        },
-        "black-king-bar": {
-          "start": 0,
-          "early": 0,
-          "mid": 1,
-          "late": 59
-        },
-        "hurricane-pike": {
-          "start": 0,
-          "early": 0,
-          "mid": 57,
-          "late": 27
+          "mid": 0,
+          "late": 1
         }
       },
       "source": {
@@ -1262,9 +1262,9 @@
         "note": "公开对局物品出现次数聚合，非版本胜率；只用于候选排序。"
       },
       "review": {
-        "status": "generated",
-        "reviewed_at": null,
-        "note": "按公开样本生成，待逐英雄机制复核"
+        "status": "logic-reviewed",
+        "reviewed_at": "2026-12-08",
+        "note": "已按英雄机制复核核心/情境组合"
       }
     },
     "sven": {
@@ -1276,34 +1276,28 @@
         "echo-sabre",
         "blink-dagger",
         "black-king-bar",
-        "mask-of-madness"
+        "daedalus"
       ],
       "situational": [
         "harpoon",
-        "daedalus",
         "satanic",
         "monkey-king-bar",
-        "linkens-sphere"
+        "assault-cuirass",
+        "mask-of-madness"
       ],
       "early_items": [],
-      "coach_note": "高爆发 / 分裂 / 眩晕：主路线 动力鞋、回音战刃，闪烁匕首、黑皇杖、疯狂面具 补成型；情境位优先 鱼叉、代达罗斯之殇、撒旦之邪力。 核心装先落地，再按敌方伤害与控制补情境位。",
+      "coach_note": "风暴之拳 / 巨力挥舞 / 神之力量：动力鞋、回音战刃、跳刀、BKB、代达罗斯；回音给双击窗口，跳刀接风暴之拳，BKB 保神之力量输出。疯狂面具会自沉默，放在情境位，开了之后不能立刻接风暴之拳；鱼叉/撒旦/金箍棒/强袭按需要替换。",
       "public_counts": {
-        "daedalus": {
+        "power-treads": {
           "start": 0,
-          "early": 0,
-          "mid": 5,
-          "late": 65
-        },
-        "satanic": {
-          "start": 0,
-          "early": 0,
+          "early": 85,
           "mid": 0,
-          "late": 33
+          "late": 0
         },
-        "mask-of-madness": {
+        "echo-sabre": {
           "start": 0,
-          "early": 59,
-          "mid": 53,
+          "early": 0,
+          "mid": 107,
           "late": 0
         },
         "blink-dagger": {
@@ -1312,29 +1306,17 @@
           "mid": 96,
           "late": 1
         },
-        "echo-sabre": {
-          "start": 0,
-          "early": 0,
-          "mid": 107,
-          "late": 0
-        },
-        "linkens-sphere": {
-          "start": 0,
-          "early": 0,
-          "mid": 0,
-          "late": 4
-        },
-        "power-treads": {
-          "start": 0,
-          "early": 85,
-          "mid": 0,
-          "late": 0
-        },
         "black-king-bar": {
           "start": 0,
           "early": 0,
           "mid": 82,
           "late": 11
+        },
+        "daedalus": {
+          "start": 0,
+          "early": 0,
+          "mid": 5,
+          "late": 65
         },
         "harpoon": {
           "start": 0,
@@ -1342,11 +1324,29 @@
           "mid": 19,
           "late": 59
         },
+        "satanic": {
+          "start": 0,
+          "early": 0,
+          "mid": 0,
+          "late": 33
+        },
         "monkey-king-bar": {
           "start": 0,
           "early": 0,
           "mid": 0,
           "late": 21
+        },
+        "assault-cuirass": {
+          "start": 0,
+          "early": 0,
+          "mid": 0,
+          "late": 1
+        },
+        "mask-of-madness": {
+          "start": 0,
+          "early": 59,
+          "mid": 53,
+          "late": 0
         }
       },
       "source": {
@@ -1358,9 +1358,9 @@
         "note": "公开对局物品出现次数聚合，非版本胜率；只用于候选排序。"
       },
       "review": {
-        "status": "generated",
-        "reviewed_at": null,
-        "note": "按公开样本生成，待逐英雄机制复核"
+        "status": "logic-reviewed",
+        "reviewed_at": "2026-12-08",
+        "note": "已按英雄机制复核核心/情境组合"
       }
     },
     "naga-siren": {
@@ -1753,71 +1753,23 @@
       "position": 2,
       "core_items": [
         "power-treads",
+        "black-king-bar",
+        "blink-dagger",
         "manta-style",
-        "mask-of-madness",
-        "force-staff",
-        "hurricane-pike"
+        "satanic"
       ],
       "situational": [
-        "black-king-bar",
         "daedalus",
-        "satanic",
+        "butterfly",
         "silver-edge",
-        "blink-dagger"
+        "eye-of-skadi",
+        "hurricane-pike"
       ],
       "early_items": [
         "bottle"
       ],
-      "coach_note": "影压 / AOE / 攻速：主路线 动力鞋、幻影斧，疯狂面具、原力法杖、飓风长戟 补成型；情境位优先 黑皇杖、代达罗斯之殇、撒旦之邪力。 幻影斧的驱散不解眩晕/妖术，别当万能解控。",
+      "coach_note": "影压 / 魂之挽歌 / 支配死灵：动力鞋、BKB、跳刀、幻影斧、撒旦；BKB 先保证魂之挽歌与影压不被打断，跳刀负责找角度，幻影斧只做驱散与属性，不解眩晕/妖术；撒旦提供跳进去后的站桩。代达罗斯/蝴蝶/银影/斯嘉蒂/长戟按敌方阵容替换。",
       "public_counts": {
-        "daedalus": {
-          "start": 0,
-          "early": 0,
-          "mid": 1,
-          "late": 41
-        },
-        "satanic": {
-          "start": 0,
-          "early": 0,
-          "mid": 0,
-          "late": 40
-        },
-        "mask-of-madness": {
-          "start": 0,
-          "early": 13,
-          "mid": 54,
-          "late": 0
-        },
-        "bottle": {
-          "start": 0,
-          "early": 7,
-          "mid": 0,
-          "late": 0
-        },
-        "silver-edge": {
-          "start": 0,
-          "early": 0,
-          "mid": 10,
-          "late": 24
-        },
-        "blink-dagger": {
-          "start": 0,
-          "early": 0,
-          "mid": 14,
-          "late": 18
-        },
-        "force-staff": {
-          "start": 0,
-          "early": 0,
-          "mid": 43,
-          "late": 15
-        },
-        "manta-style": {
-          "start": 0,
-          "early": 0,
-          "mid": 61,
-          "late": 0
-        },
         "power-treads": {
           "start": 0,
           "early": 98,
@@ -1830,11 +1782,59 @@
           "mid": 29,
           "late": 34
         },
+        "blink-dagger": {
+          "start": 0,
+          "early": 0,
+          "mid": 14,
+          "late": 18
+        },
+        "manta-style": {
+          "start": 0,
+          "early": 0,
+          "mid": 61,
+          "late": 0
+        },
+        "satanic": {
+          "start": 0,
+          "early": 0,
+          "mid": 0,
+          "late": 40
+        },
+        "daedalus": {
+          "start": 0,
+          "early": 0,
+          "mid": 1,
+          "late": 41
+        },
+        "butterfly": {
+          "start": 0,
+          "early": 0,
+          "mid": 1,
+          "late": 16
+        },
+        "silver-edge": {
+          "start": 0,
+          "early": 0,
+          "mid": 10,
+          "late": 24
+        },
+        "eye-of-skadi": {
+          "start": 0,
+          "early": 0,
+          "mid": 0,
+          "late": 3
+        },
         "hurricane-pike": {
           "start": 0,
           "early": 0,
           "mid": 43,
           "late": 15
+        },
+        "bottle": {
+          "start": 0,
+          "early": 7,
+          "mid": 0,
+          "late": 0
         }
       },
       "source": {
@@ -1846,9 +1846,9 @@
         "note": "公开对局物品出现次数聚合，非版本胜率；只用于候选排序。"
       },
       "review": {
-        "status": "generated",
-        "reviewed_at": null,
-        "note": "按公开样本生成，待逐英雄机制复核"
+        "status": "logic-reviewed",
+        "reviewed_at": "2026-12-08",
+        "note": "已按英雄机制复核核心/情境组合"
       }
     },
     "invoker": {
@@ -1963,36 +1963,24 @@
         "power-treads",
         "blink-dagger",
         "desolator",
-        "force-staff",
-        "hurricane-pike"
+        "black-king-bar",
+        "daedalus"
       ],
       "situational": [
-        "daedalus",
-        "black-king-bar",
-        "monkey-king-bar",
+        "hurricane-pike",
         "butterfly",
-        "linkens-sphere"
+        "monkey-king-bar",
+        "linkens-sphere",
+        "aghanims-scepter"
       ],
       "early_items": [],
-      "coach_note": "折光 / 隐匿 / 物理爆发：主路线 动力鞋、闪烁匕首，黯灭、原力法杖、飓风长戟 补成型；情境位优先 代达罗斯之殇、黑皇杖、金箍棒。 跳刀受伤即断 3 秒，开团前别吃无谓伤害。",
+      "coach_note": "折光 / 隐匿 / 灵能之刃：动力鞋、跳刀、黯灭、BKB、代达罗斯；折光按伤害实例吸伤，跳刀加隐匿破甲打爆发，黯灭先减甲，BKB 保进场。长戟/蝴蝶/金箍棒/林肯/神杖按控制和闪避替换；折光不是无敌，连续小伤害会快速耗尽层数。",
       "public_counts": {
-        "daedalus": {
+        "power-treads": {
           "start": 0,
-          "early": 0,
-          "mid": 7,
-          "late": 54
-        },
-        "desolator": {
-          "start": 0,
-          "early": 0,
-          "mid": 94,
+          "early": 98,
+          "mid": 2,
           "late": 0
-        },
-        "butterfly": {
-          "start": 0,
-          "early": 0,
-          "mid": 4,
-          "late": 15
         },
         "blink-dagger": {
           "start": 0,
@@ -2000,22 +1988,10 @@
           "mid": 93,
           "late": 3
         },
-        "force-staff": {
+        "desolator": {
           "start": 0,
           "early": 0,
-          "mid": 45,
-          "late": 23
-        },
-        "linkens-sphere": {
-          "start": 0,
-          "early": 0,
-          "mid": 1,
-          "late": 6
-        },
-        "power-treads": {
-          "start": 0,
-          "early": 98,
-          "mid": 2,
+          "mid": 94,
           "late": 0
         },
         "black-king-bar": {
@@ -2024,17 +2000,41 @@
           "mid": 17,
           "late": 47
         },
+        "daedalus": {
+          "start": 0,
+          "early": 0,
+          "mid": 7,
+          "late": 54
+        },
         "hurricane-pike": {
           "start": 0,
           "early": 0,
           "mid": 43,
           "late": 21
         },
+        "butterfly": {
+          "start": 0,
+          "early": 0,
+          "mid": 4,
+          "late": 15
+        },
         "monkey-king-bar": {
           "start": 0,
           "early": 0,
           "mid": 4,
           "late": 26
+        },
+        "linkens-sphere": {
+          "start": 0,
+          "early": 0,
+          "mid": 1,
+          "late": 6
+        },
+        "aghanims-scepter": {
+          "start": 0,
+          "early": 0,
+          "mid": 2,
+          "late": 5
         }
       },
       "source": {
@@ -2046,9 +2046,9 @@
         "note": "公开对局物品出现次数聚合，非版本胜率；只用于候选排序。"
       },
       "review": {
-        "status": "generated",
-        "reviewed_at": null,
-        "note": "按公开样本生成，待逐英雄机制复核"
+        "status": "logic-reviewed",
+        "reviewed_at": "2026-12-08",
+        "note": "已按英雄机制复核核心/情境组合"
       }
     },
     "queen-of-pain": {
@@ -2644,38 +2644,26 @@
       "position": 2,
       "core_items": [
         "power-treads",
-        "force-staff",
-        "hurricane-pike",
         "mjollnir",
-        "black-king-bar"
+        "hurricane-pike",
+        "black-king-bar",
+        "daedalus"
       ],
       "situational": [
-        "daedalus",
         "silver-edge",
         "aghanims-scepter",
         "monkey-king-bar",
-        "satanic"
+        "satanic",
+        "eye-of-skadi"
       ],
       "early_items": [],
-      "coach_note": "超远程 / 站桩 / 脆：主路线 动力鞋、原力法杖，飓风长戟、雷神之锤、黑皇杖 补成型；情境位优先 代达罗斯之殇、银影之刃、阿哈利姆神杖。 核心装先落地，再按敌方伤害与控制补情境位。",
+      "coach_note": "榴霰弹 / 瞄准 / 暗杀：动力鞋、雷神之锤、飓风长戟、BKB、代达罗斯；雷神补清线与攻速，长戟推开近身目标并拉开射程，BKB 防冲脸。银影/神杖/金箍棒/撒旦/斯嘉蒂按需要替换；已经合成长戟后不要再单买原力法杖，避免重复功能。",
       "public_counts": {
-        "daedalus": {
+        "power-treads": {
           "start": 0,
-          "early": 0,
-          "mid": 1,
-          "late": 18
-        },
-        "satanic": {
-          "start": 0,
-          "early": 0,
-          "mid": 0,
-          "late": 10
-        },
-        "aghanims-scepter": {
-          "start": 0,
-          "early": 0,
-          "mid": 21,
-          "late": 5
+          "early": 96,
+          "mid": 2,
+          "late": 0
         },
         "mjollnir": {
           "start": 0,
@@ -2683,23 +2671,11 @@
           "mid": 22,
           "late": 12
         },
-        "silver-edge": {
+        "hurricane-pike": {
           "start": 0,
           "early": 0,
-          "mid": 5,
-          "late": 16
-        },
-        "force-staff": {
-          "start": 0,
-          "early": 0,
-          "mid": 32,
-          "late": 14
-        },
-        "power-treads": {
-          "start": 0,
-          "early": 96,
-          "mid": 2,
-          "late": 0
+          "mid": 30,
+          "late": 15
         },
         "black-king-bar": {
           "start": 0,
@@ -2707,17 +2683,41 @@
           "mid": 3,
           "late": 38
         },
-        "hurricane-pike": {
+        "daedalus": {
           "start": 0,
           "early": 0,
-          "mid": 30,
-          "late": 15
+          "mid": 1,
+          "late": 18
+        },
+        "silver-edge": {
+          "start": 0,
+          "early": 0,
+          "mid": 5,
+          "late": 16
+        },
+        "aghanims-scepter": {
+          "start": 0,
+          "early": 0,
+          "mid": 21,
+          "late": 5
         },
         "monkey-king-bar": {
           "start": 0,
           "early": 0,
           "mid": 3,
           "late": 9
+        },
+        "satanic": {
+          "start": 0,
+          "early": 0,
+          "mid": 0,
+          "late": 10
+        },
+        "eye-of-skadi": {
+          "start": 0,
+          "early": 0,
+          "mid": 0,
+          "late": 6
         }
       },
       "source": {
@@ -2729,9 +2729,9 @@
         "note": "公开对局物品出现次数聚合，非版本胜率；只用于候选排序。"
       },
       "review": {
-        "status": "generated",
-        "reviewed_at": null,
-        "note": "按公开样本生成，待逐英雄机制复核"
+        "status": "logic-reviewed",
+        "reviewed_at": "2026-12-08",
+        "note": "已按英雄机制复核核心/情境组合"
       }
     },
     "kunkka": {
@@ -6634,50 +6634,26 @@
       "position": 1,
       "core_items": [
         "power-treads",
+        "diffusal-blade",
         "manta-style",
-        "aghanims-scepter",
-        "eye-of-skadi",
-        "orchid-malevolence"
+        "heart-of-tarrasque",
+        "butterfly"
       ],
       "situational": [
+        "aghanims-scepter",
+        "eye-of-skadi",
         "bloodthorn",
-        "heart-of-tarrasque",
-        "diffusal-blade",
-        "butterfly",
-        "abyssal-blade"
+        "abyssal-blade",
+        "orchid-malevolence"
       ],
       "early_items": [],
-      "coach_note": "幻象 / 消耗 / 机动：主路线 动力鞋、幻影斧，阿哈利姆神杖、斯嘉蒂之眼、紫怨 补成型；情境位优先 血棘、恐鳌之心、散失之刃。 幻影斧的驱散不解眩晕/妖术，别当万能解控。",
+      "coach_note": "灵魂之矛 / 神行百变 / 并列：动力鞋、散失、幻影斧、恐鳌、蝴蝶；散失压蓝，幻影斧与并列一起铺幻象，恐鳌和蝴蝶保本体。神杖/斯嘉蒂/血棘/深渊/紫怨按需要替换；紫怨不是 PL 的主成型件，需要沉默才放情境位。",
       "public_counts": {
-        "orchid-malevolence": {
+        "power-treads": {
           "start": 0,
-          "early": 0,
-          "mid": 10,
-          "late": 47
-        },
-        "eye-of-skadi": {
-          "start": 0,
-          "early": 0,
-          "mid": 6,
-          "late": 59
-        },
-        "abyssal-blade": {
-          "start": 0,
-          "early": 0,
-          "mid": 0,
-          "late": 8
-        },
-        "aghanims-scepter": {
-          "start": 0,
-          "early": 0,
-          "mid": 82,
-          "late": 8
-        },
-        "butterfly": {
-          "start": 0,
-          "early": 0,
-          "mid": 0,
-          "late": 19
+          "early": 99,
+          "mid": 1,
+          "late": 0
         },
         "diffusal-blade": {
           "start": 0,
@@ -6685,28 +6661,52 @@
           "mid": 10,
           "late": 17
         },
-        "heart-of-tarrasque": {
-          "start": 0,
-          "early": 0,
-          "mid": 0,
-          "late": 39
-        },
         "manta-style": {
           "start": 0,
           "early": 0,
           "mid": 87,
           "late": 6
         },
-        "power-treads": {
+        "heart-of-tarrasque": {
           "start": 0,
-          "early": 99,
-          "mid": 1,
-          "late": 0
+          "early": 0,
+          "mid": 0,
+          "late": 39
+        },
+        "butterfly": {
+          "start": 0,
+          "early": 0,
+          "mid": 0,
+          "late": 19
+        },
+        "aghanims-scepter": {
+          "start": 0,
+          "early": 0,
+          "mid": 82,
+          "late": 8
+        },
+        "eye-of-skadi": {
+          "start": 0,
+          "early": 0,
+          "mid": 6,
+          "late": 59
         },
         "bloodthorn": {
           "start": 0,
           "early": 0,
           "mid": 0,
+          "late": 47
+        },
+        "abyssal-blade": {
+          "start": 0,
+          "early": 0,
+          "mid": 0,
+          "late": 8
+        },
+        "orchid-malevolence": {
+          "start": 0,
+          "early": 0,
+          "mid": 10,
           "late": 47
         }
       },
@@ -6719,9 +6719,9 @@
         "note": "公开对局物品出现次数聚合，非版本胜率；只用于候选排序。"
       },
       "review": {
-        "status": "generated",
-        "reviewed_at": null,
-        "note": "按公开样本生成，待逐英雄机制复核"
+        "status": "logic-reviewed",
+        "reviewed_at": "2026-12-08",
+        "note": "已按英雄机制复核核心/情境组合"
       }
     },
     "chaos-knight": {
@@ -6730,25 +6730,67 @@
       "position": 1,
       "core_items": [
         "power-treads",
-        "orchid-malevolence",
-        "blink-dagger",
-        "echo-sabre",
-        "bloodthorn"
+        "armlet-of-mordiggian",
+        "manta-style",
+        "black-king-bar",
+        "heart-of-tarrasque"
       ],
       "situational": [
-        "black-king-bar",
-        "heart-of-tarrasque",
+        "echo-sabre",
+        "blink-dagger",
+        "assault-cuirass",
         "eye-of-skadi",
-        "manta-style",
         "overwhelming-blink"
       ],
       "early_items": [],
-      "coach_note": "幻象 / 眩晕 / 肉：主路线 动力鞋、紫怨，闪烁匕首、回音战刃、血棘 补成型；情境位优先 黑皇杖、恐鳌之心、斯嘉蒂之眼。 核心装先落地，再按敌方伤害与控制补情境位。",
+      "coach_note": "混乱之箭 / 实相裂隙 / 混沌之军：动力鞋、臂章、幻影斧、BKB、恐鳌；臂章提供力量与攻击，扣血可靠混沌一击吸血部分补回，幻影斧和混沌之军一起铺幻象，实相裂隙先减甲。回音/跳刀/强袭/斯嘉蒂/压倒性闪烁按需要替换；紫怨/血棘不是 CK 的主路线。",
       "public_counts": {
-        "orchid-malevolence": {
+        "power-treads": {
+          "start": 0,
+          "early": 91,
+          "mid": 5,
+          "late": 0
+        },
+        "armlet-of-mordiggian": {
+          "start": 0,
+          "early": 8,
+          "mid": 86,
+          "late": 0
+        },
+        "manta-style": {
           "start": 0,
           "early": 0,
-          "mid": 58,
+          "mid": 11,
+          "late": 15
+        },
+        "black-king-bar": {
+          "start": 0,
+          "early": 0,
+          "mid": 10,
+          "late": 23
+        },
+        "heart-of-tarrasque": {
+          "start": 0,
+          "early": 0,
+          "mid": 2,
+          "late": 25
+        },
+        "echo-sabre": {
+          "start": 0,
+          "early": 0,
+          "mid": 36,
+          "late": 0
+        },
+        "blink-dagger": {
+          "start": 0,
+          "early": 0,
+          "mid": 46,
+          "late": 15
+        },
+        "assault-cuirass": {
+          "start": 0,
+          "early": 0,
+          "mid": 0,
           "late": 4
         },
         "eye-of-skadi": {
@@ -6762,48 +6804,6 @@
           "early": 0,
           "mid": 0,
           "late": 13
-        },
-        "blink-dagger": {
-          "start": 0,
-          "early": 0,
-          "mid": 46,
-          "late": 15
-        },
-        "echo-sabre": {
-          "start": 0,
-          "early": 0,
-          "mid": 36,
-          "late": 0
-        },
-        "heart-of-tarrasque": {
-          "start": 0,
-          "early": 0,
-          "mid": 2,
-          "late": 25
-        },
-        "manta-style": {
-          "start": 0,
-          "early": 0,
-          "mid": 11,
-          "late": 15
-        },
-        "bloodthorn": {
-          "start": 0,
-          "early": 0,
-          "mid": 12,
-          "late": 24
-        },
-        "power-treads": {
-          "start": 0,
-          "early": 91,
-          "mid": 5,
-          "late": 0
-        },
-        "black-king-bar": {
-          "start": 0,
-          "early": 0,
-          "mid": 10,
-          "late": 23
         }
       },
       "source": {
@@ -6815,9 +6815,9 @@
         "note": "公开对局物品出现次数聚合，非版本胜率；只用于候选排序。"
       },
       "review": {
-        "status": "generated",
-        "reviewed_at": null,
-        "note": "按公开样本生成，待逐英雄机制复核"
+        "status": "logic-reviewed",
+        "reviewed_at": "2026-12-08",
+        "note": "已按英雄机制复核核心/情境组合"
       }
     },
     "ursa": {
@@ -8195,33 +8195,46 @@
       "position": 2,
       "core_items": [
         "power-treads",
-        "blink-dagger",
-        "force-staff",
         "witch-blade",
-        "hurricane-pike"
+        "blink-dagger",
+        "black-king-bar",
+        "scythe-of-vyse"
       ],
       "situational": [
-        "scythe-of-vyse",
-        "black-king-bar",
-        "aghanims-scepter",
-        "linkens-sphere"
+        "force-staff",
+        "hurricane-pike",
+        "refresher-orb",
+        "linkens-sphere",
+        "aeon-disk"
       ],
       "early_items": [
         "meteor-hammer"
       ],
-      "coach_note": "智力 / 法系爆发 / 囚禁：主路线 动力鞋、闪烁匕首，原力法杖、巫术之刃、飓风长戟 补成型；情境位优先 邪恶镰刀、黑皇杖、阿哈利姆神杖。 跳刀受伤即断 3 秒，开团前别吃无谓伤害。",
+      "coach_note": "奥术天球 / 星体禁锢 / 神智之蚀：动力鞋、巫术之刃、跳刀、BKB、羊刀；奥术天球按剩余魔法打纯粹伤害，巫术之刃补攻速与粘人，跳刀接星体禁锢/神智之蚀，羊刀先手。原力/长戟/刷新/林肯/永恒之盘按需要替换；星体禁锢期间目标无敌，别把队友的爆发打空。",
       "public_counts": {
-        "aghanims-scepter": {
+        "power-treads": {
+          "start": 0,
+          "early": 78,
+          "mid": 20,
+          "late": 0
+        },
+        "witch-blade": {
           "start": 0,
           "early": 0,
-          "mid": 2,
-          "late": 25
+          "mid": 51,
+          "late": 12
         },
         "blink-dagger": {
           "start": 0,
           "early": 0,
           "mid": 84,
           "late": 12
+        },
+        "black-king-bar": {
+          "start": 0,
+          "early": 0,
+          "mid": 3,
+          "late": 43
         },
         "scythe-of-vyse": {
           "start": 0,
@@ -8235,11 +8248,17 @@
           "mid": 58,
           "late": 19
         },
-        "witch-blade": {
+        "hurricane-pike": {
           "start": 0,
           "early": 0,
-          "mid": 51,
-          "late": 12
+          "mid": 32,
+          "late": 38
+        },
+        "refresher-orb": {
+          "start": 0,
+          "early": 0,
+          "mid": 0,
+          "late": 6
         },
         "linkens-sphere": {
           "start": 0,
@@ -8247,23 +8266,11 @@
           "mid": 2,
           "late": 11
         },
-        "power-treads": {
+        "aeon-disk": {
           "start": 0,
-          "early": 78,
-          "mid": 20,
+          "early": 0,
+          "mid": 0,
           "late": 0
-        },
-        "black-king-bar": {
-          "start": 0,
-          "early": 0,
-          "mid": 3,
-          "late": 43
-        },
-        "hurricane-pike": {
-          "start": 0,
-          "early": 0,
-          "mid": 32,
-          "late": 38
         },
         "meteor-hammer": {
           "start": 0,
@@ -8281,9 +8288,9 @@
         "note": "公开对局物品出现次数聚合，非版本胜率；只用于候选排序。"
       },
       "review": {
-        "status": "generated",
-        "reviewed_at": null,
-        "note": "按公开样本生成，待逐英雄机制复核"
+        "status": "logic-reviewed",
+        "reviewed_at": "2026-12-08",
+        "note": "已按英雄机制复核核心/情境组合"
       }
     },
     "death-prophet": {
@@ -8789,61 +8796,31 @@
       "position": 2,
       "core_items": [
         "power-treads",
+        "armlet-of-mordiggian",
         "black-king-bar",
-        "blink-dagger",
-        "force-staff",
-        "hurricane-pike"
+        "satanic",
+        "heart-of-tarrasque"
       ],
       "situational": [
         "aghanims-scepter",
-        "satanic",
-        "heart-of-tarrasque",
-        "sange-and-yasha",
-        "assault-cuirass"
+        "assault-cuirass",
+        "blink-dagger",
+        "heavens-halberd",
+        "hurricane-pike"
       ],
       "early_items": [],
-      "coach_note": "低血爆发 / 吸血 / 免控：主路线 动力鞋、黑皇杖，闪烁匕首、原力法杖、飓风长戟 补成型；情境位优先 阿哈利姆神杖、撒旦之邪力、恐鳌之心。 BKB 窗口 9→8→7 秒，开之前先想清楚要拿什么。",
+      "coach_note": "沸血之矛 / 狂战士之血 / 牺牲：动力鞋、臂章、BKB、撒旦、恐鳌；低血量时狂战士之血给攻速/魔抗/回复，臂章每秒 45 血用来维持低血量窗口，扣血不致死；BKB 保输出，撒旦主动吸血。神杖/强袭/跳刀/天堂/长戟按需要替换；别在没 BKB 时先手跳进去。",
       "public_counts": {
-        "assault-cuirass": {
-          "start": 0,
-          "early": 0,
-          "mid": 0,
-          "late": 4
-        },
-        "satanic": {
-          "start": 0,
-          "early": 0,
-          "mid": 3,
-          "late": 18
-        },
-        "aghanims-scepter": {
-          "start": 0,
-          "early": 0,
-          "mid": 4,
-          "late": 44
-        },
-        "blink-dagger": {
-          "start": 0,
-          "early": 1,
-          "mid": 31,
-          "late": 9
-        },
-        "force-staff": {
-          "start": 0,
-          "early": 0,
-          "mid": 28,
-          "late": 11
-        },
-        "heart-of-tarrasque": {
-          "start": 0,
-          "early": 0,
-          "mid": 7,
-          "late": 13
-        },
         "power-treads": {
           "start": 0,
           "early": 30,
           "mid": 23,
+          "late": 0
+        },
+        "armlet-of-mordiggian": {
+          "start": 0,
+          "early": 59,
+          "mid": 40,
           "late": 0
         },
         "black-king-bar": {
@@ -8852,17 +8829,47 @@
           "mid": 50,
           "late": 17
         },
+        "satanic": {
+          "start": 0,
+          "early": 0,
+          "mid": 3,
+          "late": 18
+        },
+        "heart-of-tarrasque": {
+          "start": 0,
+          "early": 0,
+          "mid": 7,
+          "late": 13
+        },
+        "aghanims-scepter": {
+          "start": 0,
+          "early": 0,
+          "mid": 4,
+          "late": 44
+        },
+        "assault-cuirass": {
+          "start": 0,
+          "early": 0,
+          "mid": 0,
+          "late": 4
+        },
+        "blink-dagger": {
+          "start": 0,
+          "early": 1,
+          "mid": 31,
+          "late": 9
+        },
+        "heavens-halberd": {
+          "start": 0,
+          "early": 0,
+          "mid": 0,
+          "late": 1
+        },
         "hurricane-pike": {
           "start": 0,
           "early": 0,
           "mid": 28,
           "late": 10
-        },
-        "sange-and-yasha": {
-          "start": 0,
-          "early": 0,
-          "mid": 11,
-          "late": 7
         }
       },
       "source": {
@@ -8874,9 +8881,9 @@
         "note": "公开对局物品出现次数聚合，非版本胜率；只用于候选排序。"
       },
       "review": {
-        "status": "generated",
-        "reviewed_at": null,
-        "note": "按公开样本生成，待逐英雄机制复核"
+        "status": "logic-reviewed",
+        "reviewed_at": "2026-12-08",
+        "note": "已按英雄机制复核核心/情境组合"
       }
     },
     "necrophos": {
@@ -8886,25 +8893,50 @@
       "core_items": [
         "boots-of-travel",
         "radiance",
-        "manta-style",
+        "shivas-guard",
         "black-king-bar",
         "heart-of-tarrasque"
       ],
       "situational": [
-        "shivas-guard",
         "aghanims-scepter",
         "blink-dagger",
         "euls-scepter",
-        "linkens-sphere"
+        "pipe-of-insight",
+        "lotus-orb",
+        "octarine-core"
       ],
       "early_items": [],
-      "coach_note": "治疗 / 百分比 / 斩杀：主路线 远行鞋、辉耀，幻影斧、黑皇杖、恐鳌之心 补成型；情境位优先 希瓦的守护、阿哈利姆神杖、闪烁匕首。 辉耀先解决刷钱与团战灼烧，20 分钟前后是分水岭。",
+      "coach_note": "死亡脉冲 / 幽魂护罩 / 死神镰刀：远行鞋、辉耀、希瓦、BKB、恐鳌；辉耀先解决刷钱与灼烧，希瓦补甲与减速，BKB 防魔法爆发，恐鳌补持续回复。神杖/跳刀/尤尔/烟斗/莲花/玲珑心按需要替换；幽魂护罩是虚无状态，期间不能普攻，且受到魔法伤害增加，别在敌方魔法爆发时硬开。",
       "public_counts": {
         "boots-of-travel": {
           "start": 0,
           "early": 28,
           "mid": 68,
           "late": 0
+        },
+        "radiance": {
+          "start": 0,
+          "early": 0,
+          "mid": 93,
+          "late": 0
+        },
+        "shivas-guard": {
+          "start": 0,
+          "early": 0,
+          "mid": 0,
+          "late": 29
+        },
+        "black-king-bar": {
+          "start": 0,
+          "early": 0,
+          "mid": 13,
+          "late": 43
+        },
+        "heart-of-tarrasque": {
+          "start": 0,
+          "early": 0,
+          "mid": 8,
+          "late": 46
         },
         "aghanims-scepter": {
           "start": 0,
@@ -8918,47 +8950,29 @@
           "mid": 0,
           "late": 12
         },
-        "heart-of-tarrasque": {
-          "start": 0,
-          "early": 0,
-          "mid": 8,
-          "late": 46
-        },
-        "shivas-guard": {
-          "start": 0,
-          "early": 0,
-          "mid": 0,
-          "late": 29
-        },
-        "manta-style": {
-          "start": 0,
-          "early": 0,
-          "mid": 28,
-          "late": 20
-        },
-        "linkens-sphere": {
-          "start": 0,
-          "early": 0,
-          "mid": 0,
-          "late": 8
-        },
-        "black-king-bar": {
-          "start": 0,
-          "early": 0,
-          "mid": 13,
-          "late": 43
-        },
         "euls-scepter": {
           "start": 0,
           "early": 0,
           "mid": 1,
           "late": 10
         },
-        "radiance": {
+        "pipe-of-insight": {
           "start": 0,
           "early": 0,
-          "mid": 93,
+          "mid": 0,
           "late": 0
+        },
+        "lotus-orb": {
+          "start": 0,
+          "early": 0,
+          "mid": 3,
+          "late": 3
+        },
+        "octarine-core": {
+          "start": 0,
+          "early": 0,
+          "mid": 0,
+          "late": 3
         }
       },
       "source": {
@@ -8970,9 +8984,9 @@
         "note": "公开对局物品出现次数聚合，非版本胜率；只用于候选排序。"
       },
       "review": {
-        "status": "generated",
-        "reviewed_at": null,
-        "note": "按公开样本生成，待逐英雄机制复核"
+        "status": "logic-reviewed",
+        "reviewed_at": "2026-12-08",
+        "note": "已按英雄机制复核核心/情境组合"
       }
     },
     "magnus": {
