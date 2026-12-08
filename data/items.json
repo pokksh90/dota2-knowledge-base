@@ -396,8 +396,8 @@
     "hero_specific_builds": {
       "file": "data/hero_builds.json",
       "count": 127,
-      "status": "generated-with-75-reviewed",
-      "note": "英雄专属方案优先；75 套已机制复核，52 套仍待复核。"
+      "status": "generated-with-95-reviewed",
+      "note": "英雄专属方案优先；95 套已机制复核，32 套仍待复核。"
     }
   },
   "items": [

@@ -424,6 +424,77 @@ REVIEWED |= set(MANUAL)
 
 
 
+
+REVIEW_DATES.update(
+{'void-spirit': '2026-12-09',
+ 'razor': '2026-12-09',
+ 'kunkka': '2026-12-09',
+ 'snapfire': '2026-12-09',
+ 'bounty-hunter': '2026-12-09',
+ 'ringmaster': '2026-12-09',
+ 'pugna': '2026-12-09',
+ 'death-prophet': '2026-12-09',
+ 'tiny': '2026-12-09',
+ 'kez': '2026-12-09'}
+)
+
+MANUAL.update(
+{'void-spirit': {'core': ['power-treads', 'mage-slayer', 'aghanims-shard', 'black-king-bar', 'witch-blade'],
+                 'sit': ['manta-style', 'aghanims-scepter', 'eye-of-skadi', 'octarine-core', 'linkens-sphere'],
+                 'early': ['bottle', 'wraith-band'],
+                 'note': '机动法核：动力鞋、法师克星、魔晶、BKB、巫术之刃。太虚之径会攻击沿途所有敌人，命中型装备收益高；法师克星压法伤，巫术之刃给护甲/智力与命中减速；魔晶给残阴第二道观察路径与真视，补先手视野；BKB '
+                         '保切入不被沉默/硬控。幻影斧作驱散与分身，神杖让共鸣脉冲沉默，斯嘉蒂/玲珑心/林肯按减速、冷却与点名替换。残阴要预判越线，异化相位不是无敌。'},
+ 'razor': {'core': ['power-treads', 'manta-style', 'sange-and-yasha', 'black-king-bar', 'satanic'],
+           'sit': ['blink-dagger', 'butterfly', 'linkens-sphere', 'nullifier', 'assault-cuirass'],
+           'early': ['bottle', 'wraith-band'],
+           'note': '偷攻击/持续物理：动力鞋、幻影斧、散夜对剑、BKB、撒旦。静电连接可边走边打，链接 10 秒，散夜给移速与状态抗性，BKB '
+                   '保住链接窗口，撒旦把偷来的攻击转成续航；幻影斧驱散并分身，别把分身当第二个静电连接。风暴之眼优先打被链接目标并叠减甲，强袭继续放大物理与减甲；蝴蝶/林肯/否决/跳刀按闪避、点名、驱散与切入替换。0 甲怕物理爆发，先确认 '
+                   'BKB/撒旦能开出来。'},
+ 'kunkka': {'core': ['phase-boots', 'black-king-bar', 'aghanims-scepter', 'daedalus', 'shivas-guard'],
+            'sit': ['heart-of-tarrasque', 'blade-mail', 'silver-edge', 'scythe-of-vyse', 'blink-dagger'],
+            'early': ['bottle', 'bracer'],
+            'note': '溅射团控：相位、BKB、神杖、代达罗斯、希瓦。潮汐使者一次溅射可暴击，代达罗斯是主要物理放大；神杖把幽灵船变成舰队，团战覆盖更大；希瓦补护甲与范围减速，BKB '
+                    '保贴脸打潮汐使者。恐鳌拉血量，刃甲在血量高时反打，银影/羊刀/跳刀按隐身、先手与单点替换。洪流有 1.6 秒延迟，先 X 标记或等队友控再交。'},
+ 'snapfire': {'core': ['boots-of-travel', 'blink-dagger', 'aghanims-shard', 'yasha-and-kaya', 'black-king-bar'],
+              'sit': ['shivas-guard', 'refresher-orb', 'scythe-of-vyse', 'aether-lens', 'force-staff'],
+              'early': ['bottle', 'soul-ring', 'bracer'],
+              'note': '爆发/控制：远行鞋、跳刀、魔晶、慧夜对剑、BKB。魔晶让龙炎饼干治疗目标并在落点追加一记蜥蜴绝吻，是核心质变；慧夜对剑同时放大技能与霹雳铁手的攻速/移速收益；跳刀找饼干与蜥蜴绝吻角度，BKB 保 5.5 秒引导。希瓦补 1 '
+                      '甲身板与范围减速，刷新打第二套，羊刀/以太/原力按单点、距离与救人替换。蜥蜴绝吻有最小射程和转向惩罚，别贴脸开大。'},
+ 'bounty-hunter': {'core': ['tranquil-boots', 'spirit-vessel', 'euls-scepter', 'essence-distiller', 'force-staff'],
+                   'sit': ['blink-dagger', 'drum-of-endurance', 'aghanims-shard', 'lotus-orb', 'heavens-halberd'],
+                   'early': ['magic-wand'],
+                   'note': '游走视野：静谧、灵魂之瓮、尤尔、精之灵器、原力。追踪给真视与易伤，尤尔把目标吹起接飞镖/破隐；灵魂之瓮压治疗，精之灵器补护甲/回蓝，灵魂释放可给队友回血或挂敌人真视；原力保被切核心。魔晶让暗影步可给友军，是救人升级；跳刀/战鼓/莲花/天堂按先手、团队与物理压制替换。自身脆，破隐前先确认对面真视与反手。'},
+ 'ringmaster': {'core': ['arcane-boots', 'blink-dagger', 'glimmer-cape', 'euls-scepter', 'essence-distiller'],
+                'sit': ['force-staff', 'aghanims-scepter', 'aeon-disk', 'aether-lens', 'pavise'],
+                'early': ['magic-wand', 'bloodslinger'],
+                'note': '强控/救人：秘法鞋、跳刀、微光、尤尔、精之灵器。奇观轮要预判敌人面向，跳刀接轮/鞭击；逃生技把友军装箱，配微光/原力形成两层救人；精之灵器补 1 '
+                        '甲身板与回蓝，灵魂释放可提前埋地做视野；尤尔解状态并接第二段控制。神杖给逃生技充能并在开箱放匕首，是后期救人质变；永恒之盘/以太/铁盾按强开、距离与物理压力替换。驯兽术要引导，先确认对面打断。'},
+ 'pugna': {'core': ['arcane-boots', 'aether-lens', 'glimmer-cape', 'blink-dagger', 'black-king-bar'],
+           'sit': ['aghanims-shard', 'aghanims-scepter', 'aeon-disk', 'euls-scepter', 'octarine-core'],
+           'early': ['null-talisman', 'magic-wand'],
+           'note': '法系推进/克施法：秘法鞋、以太、微光、跳刀、BKB。幽冥爆轰对建筑 65%，是推塔主轴；衰老先手把目标变虚无并放大魔法伤害，接爆轰/生命汲取；BKB 保 10 '
+                   '秒汲取不被打断，微光补魔抗与隐身。魔晶让生命汲取可对幽冥守卫施放并折射到周围英雄，是团战升级；神杖给任意技能额外充能，永恒之盘/尤尔/玲珑心按强开、解状态与冷却替换。生命汲取对友军会让自己吃等量魔法伤害，但不致死。'},
+ 'death-prophet': {'core': ['boots-of-travel', 'euls-scepter', 'black-king-bar', 'shivas-guard', 'blink-dagger'],
+                   'sit': ['aghanims-scepter', 'aeon-disk', 'scythe-of-vyse', 'octarine-core', 'consecrated-wraps'],
+                   'early': ['bottle', 'null-talisman'],
+                   'note': '推进/持续团战：远行鞋、尤尔、BKB、希瓦、跳刀。驱使恶灵 40 秒，物理伤害并按 25% 回血，拆塔时先逼控制；尤尔解状态/留人，BKB '
+                           '保开大窗口，希瓦补护甲与范围减速，跳刀接沉默先手。神杖让吸魂巫术偷攻速并附加最大生命伤害，是打物理核的后期升级；圣化护服/永恒之盘/羊刀/玲珑心按爆发、强开、单点与冷却替换。大招 125~145 '
+                           '秒空窗，别在第一波没摸到塔时交。'},
+ 'tiny': {'core': ['power-treads', 'blink-dagger', 'harpoon', 'black-king-bar', 'daedalus'],
+          'sit': ['silver-edge', 'assault-cuirass', 'satanic', 'heart-of-tarrasque', 'abyssal-blade'],
+          'early': ['bottle', 'soul-ring'],
+          'note': '爆发/推塔：动力鞋、跳刀、鱼叉、BKB、代达罗斯。山崩接投掷是主爆发，鱼叉把目标拉进山崩范围并补攻速/连击；抓树让攻击带 300 射程与溅射，代达罗斯暴击可放大溅射，BKB '
+                  '保连招不被断。银影破被动/隐身，强袭补攻速护甲，撒旦/恐鳌拉续航，深渊处理免控核心。长大减 35% 攻速，别裸堆攻速；投掷对减益免疫只能施放、不能搬运/伤害。'},
+ 'kez': {'core': ['power-treads', 'desolator', 'aghanims-scepter', 'black-king-bar', 'daedalus'],
+         'sit': ['blink-dagger', 'linkens-sphere', 'monkey-king-bar', 'eye-of-skadi', 'satanic'],
+         'early': ['wraith-band', 'magic-wand'],
+         'note': '双形态敏捷核心：动力鞋、黯灭、神杖、BKB、代达罗斯。黯灭减甲放大长刀叠加流血与普攻；神杖让切换后首个技能不连坐对面武器冷却，是连招核心；BKB '
+                 '保进场，代达罗斯放大暴击与流血。跳刀/林肯/金箍棒/斯嘉蒂/撒旦按切入、点名、闪避、减速与续航替换；魔晶让长刀刺中吸血、背刺眩晕，是抓单升级。双钗招架只挡指定方向，别当无敌。'}}
+)
+
+REVIEWED |= set(MANUAL)
+
+
 def norm(s: str) -> str:
     return re.sub(r"[^a-z0-9]", "", s.lower().replace("’", "'"))
 
