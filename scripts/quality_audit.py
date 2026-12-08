@@ -5390,8 +5390,8 @@ def main():
         _r254_ov = ability_base.get("meta", {}).get("patch_overrides", {})
         if "fields_count" in _r254_ov:
             err("ability_base.json: patch_overrides 不应含 fields_count")
-        if len(_r254_ov.get("fields") or []) < 796:
-            err("ability_base.json: patch_overrides.fields 少于 796")
+        if len(_r254_ov.get("fields") or []) < 806:
+            err("ability_base.json: patch_overrides.fields 少于 806")
         _r255_field_needles = [
             "treant_natures_guise.attrib.grace_time = 2.75",
             "treant_natures_guise.attrib.radius = 200",
@@ -6115,6 +6115,92 @@ def main():
     _r266_missing = [s for s in _r266_field_needles if s not in _r266_fields]
     if _r266_missing:
         err(f"ability_base.json: patch_overrides 缺少第266轮字段 {_r266_missing}")
+
+
+    # ---- 第267轮：继续补最短 hero coach_note + 基础层 ----
+    if heroes:
+        _r267_heroes = {x.get("id"): x for x in heroes.get("heroes", [])}
+        _r267_notes = {
+            "ember-spirit": ["每秒 100 伤害", "0.5 秒一跳"],
+            "lion": ["空蓝再 +15%"],
+            "spectre": ["宽 175"],
+            "medusa": ["自身+50%移速"],
+            "terrorblade": ["物品效能 25%"],
+            "luna": ["0.5 前摇"],
+            "shadow-fiend": ["魂波 125~300 宽"],
+            "void-spirit": ["900 弹速"],
+            "slardar": ["100 宽"],
+            "doom": ["焦土瞬发"],
+        }
+        for hid, needles in _r267_notes.items():
+            obj = _r267_heroes.get(hid)
+            if not obj:
+                err(f"heroes.json: 缺少第267轮核对英雄 {hid}")
+                continue
+            text = (obj.get("coach_note") or "") + " " + " ".join(obj.get("strengths") or []) + " " + " ".join(obj.get("weaknesses") or [])
+            miss = [n for n in needles if n not in text]
+            if miss:
+                err(f"heroes.json: {hid} 缺少第267轮精确口径 {miss}")
+            length = len(obj.get("coach_note") or "")
+            if length < 399 or length > 400:
+                err(f"heroes.json: {hid}.coach_note 长度 {length}，应在 399~400")
+            if len(obj.get("strengths") or []) != 4 or len(obj.get("weaknesses") or []) != 4:
+                err(f"heroes.json: {hid} strengths/weaknesses 不是 4 条")
+        _r267_names = {
+            "ember-spirit": "灰烬之灵",
+            "lion": "莱恩",
+            "spectre": "幽鬼",
+            "medusa": "美杜莎",
+            "terrorblade": "恐怖利刃",
+            "luna": "露娜",
+            "shadow-fiend": "影魔",
+            "void-spirit": "虚无之灵",
+            "slardar": "斯拉达",
+            "doom": "末日使者",
+        }
+        for hid, want in _r267_names.items():
+            obj = _r267_heroes.get(hid) or {}
+            if obj.get("name_zh") != want:
+                err(f"heroes.json: {hid}.name_zh={obj.get('name_zh')!r}，应为「{want}」")
+
+    _r267_base_checks = [
+        ("ember_spirit_searing_chains", "tick_interval", "0.5", "炎阳索伤害间隔"),
+        ("lion_mana_drain", "movespeed_bonus_when_empty_pct", "15%", "抽蓝目标空蓝后额外减速"),
+        ("spectre_spectral_dagger", "path_radius", "175", "幽鬼之刃影径半径"),
+        ("medusa_stone_gaze", "speed_boost", "50%", "石化凝视自身移速加成"),
+        ("terrorblade_reflection", "illusion_effectiveness", "25%", "倒影幻象物品效能"),
+        ("luna_lunar_orbit", "rotating_glaives", "4", "环月月刃数量"),
+        ("nevermore_requiem", "requiem_line_width_start", "125", "魂之挽歌魂波起始宽度"),
+        ("nevermore_requiem", "requiem_line_width_end", "300", "魂之挽歌魂波末端宽度"),
+        ("void_spirit_aether_remnant", "projectile_speed", "900", "残阴弹速"),
+        ("slardar_amplify_damage", "puddle_radius", "100", "侵蚀雾霭水迹半径"),
+        ("doom_bringer_scorched_earth", "cast_point", "0", "焦土前摇"),
+    ]
+    for key, field, want, why in _r267_base_checks:
+        entry = ability_base.get("abilities", {}).get(key) if ability_base else None
+        if not entry:
+            err(f"ability_base.json: 缺少第267轮核对条目 {key}")
+            continue
+        got = _field(entry, field)
+        if got != want:
+            err(f"ability_base.json: {key}.{field}={got!r}，{why} 应为 {want}")
+
+    _r267_field_needles = [
+        "ember_spirit_searing_chains.attrib.tick_interval = 0.5",
+        "lion_mana_drain.attrib.movespeed_bonus_when_empty_pct = 15%",
+        "spectre_spectral_dagger.attrib.path_radius = 175",
+        "medusa_stone_gaze.attrib.speed_boost = 50%",
+        "terrorblade_reflection.attrib.illusion_effectiveness = 25%",
+        "luna_lunar_orbit.attrib.rotating_glaives = 4",
+        "nevermore_requiem.attrib.requiem_line_width_start = 125",
+        "nevermore_requiem.attrib.requiem_line_width_end = 300",
+        "void_spirit_aether_remnant.attrib.projectile_speed = 900",
+        "slardar_amplify_damage.attrib.puddle_radius = 100",
+    ]
+    _r267_fields = _r254_ov.get("fields") or []
+    _r267_missing = [s for s in _r267_field_needles if s not in _r267_fields]
+    if _r267_missing:
+        err(f"ability_base.json: patch_overrides 缺少第267轮字段 {_r267_missing}")
 
 
     report = {
