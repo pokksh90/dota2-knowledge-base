@@ -231,6 +231,71 @@ MANUAL.update({
                'early': ['bottle'],
                'note': '埋沙 / 掘地穿刺 / 地震：相位鞋、跳刀、神杖、黑皇杖、希瓦。跳刀接掘地穿刺与地震是主开团，神杖强化地震波数；黑皇杖保引导，希瓦补护甲与减速。对线先魔瓶保证蓝量；需要减冷却换玲珑心，需要留人换尤尔，怕沉默时优先黑皇杖。'}})
 
+
+REVIEW_DATES.update({
+    "abaddon": "2026-12-09",
+    "zeus": "2026-12-09",
+    "magnus": "2026-12-09",
+    "skywrath-mage": "2026-12-09",
+    "silencer": "2026-12-09",
+    "ancient-apparition": "2026-12-09",
+    "dragon-knight": "2026-12-09",
+    "lich": "2026-12-09",
+    "vengeful-spirit": "2026-12-09",
+    "undying": "2026-12-09",
+})
+
+MANUAL.update({'abaddon': {'core': ['phase-boots', 'radiance', 'blink-dagger', 'aghanims-scepter', 'shivas-guard'],
+             'sit': ['manta-style', 'black-king-bar', 'octarine-core', 'bloodthorn', 'assault-cuirass'],
+             'early': [],
+             'note': '续航 / 驱散 / '
+                     '前排：相位鞋、辉耀、跳刀、神杖、希瓦。回光返照启动即强驱散，并把受到的伤害转为治疗，低血会自动触发；无光之盾先给要进场的人，盾破的伤害会回到周围敌人。辉耀负责刷钱与团战灼烧，跳刀用来补位开盾，不是每波都先手；神杖让迷雾缠绕覆盖目标周围单位。对面魔法爆发高换黑皇杖，需要幻象/驱散换幻影斧，压冷却换玲珑心；紫怨升级血棘留给需要沉默的局，强袭补团队攻速与护甲。'},
+ 'zeus': {'core': ['arcane-boots', 'aghanims-scepter', 'aghanims-shard', 'refresher-orb', 'octarine-core'],
+          'sit': ['kaya', 'aeon-disk', 'force-staff', 'black-king-bar', 'blink-dagger'],
+          'early': ['bottle'],
+          'note': '全图爆发 / '
+                  '法术核心：秘法鞋、魔瓶、神杖、魔晶、刷新、玲珑心。雷神之怒打全图，刷新给双大；神杖给雷云，能在任意位置持续补雷击；魔晶给闪电之手，普攻带弧形闪电，但别为了普攻放弃站位。慧光补法强与回蓝，玲珑心压冷却；没位移时优先永恒之盘/原力，黑皇杖只防必须站前输出的局。宙斯怕冲脸，跳刀是进攻向情境，不是保命替代。'},
+ 'magnus': {'core': ['power-treads', 'blink-dagger', 'black-king-bar', 'echo-sabre', 'refresher-orb'],
+            'sit': ['aghanims-scepter', 'aghanims-shard', 'linkens-sphere', 'harpoon', 'shivas-guard'],
+            'early': ['bottle'],
+            'note': '先手 / 团控 / '
+                    '增益：动力鞋、跳刀、黑皇杖、回音战刃、刷新。两极反转把敌人拖到面前并眩晕，跳刀是主开团；回音给双击与留人，黑皇杖保跳大，刷新打双大但贵且冷却长。授予力量给核心，巨角冲撞可把人带回；魔晶提升冲撞距离并追加撞树伤害，神杖与林肯按需要替换。'},
+ 'skywrath-mage': {'core': ['arcane-boots', 'rod-of-atos', 'blink-dagger', 'force-staff', 'aghanims-shard'],
+                   'sit': ['ghost-scepter', 'glimmer-cape', 'euls-scepter', 'scythe-of-vyse', 'aghanims-scepter'],
+                   'early': ['null-talisman'],
+                   'note': '单体爆发 / 减速 / '
+                           '法阵：秘法鞋、阿托斯、跳刀、原力、魔晶。上古封印先封技能，再叠奥法鹰隼与神秘之耀；阿托斯定住保证法阵命中，原力/微光保命，跳刀找角度。魔晶让奥法鹰隼分裂成三枚，神杖让神秘之耀在附近额外落点；对面强开换幽魂/永恒之盘，需要驱散换尤尔。'},
+ 'silencer': {'core': ['arcane-boots', 'force-staff', 'glimmer-cape', 'pavise', 'refresher-orb'],
+              'sit': ['aghanims-scepter', 'solar-crest', 'hurricane-pike', 'octarine-core', 'aghanims-shard'],
+              'early': ['null-talisman'],
+              'note': '法伤 / 反手 / '
+                      '全局沉默：秘法鞋、原力、微光、铁盾、刷新。全领域静默封全图施法，刷新打双沉默；遗言在目标施法后触发，奥术诅咒惩罚连续施法。原力/微光/铁盾优先保核心，不是自己先手；神杖让全领域静默附带奥术诅咒，魔晶让智慧之刃弹射并多偷智力。对面物理多换炎阳，需要驱散换长戟/玲珑心。'},
+ 'ancient-apparition': {'core': ['arcane-boots', 'glimmer-cape', 'force-staff', 'blink-dagger', 'aghanims-shard'],
+                        'sit': ['rod-of-atos', 'solar-crest', 'pavise', 'aeon-disk', 'ghost-scepter'],
+                        'early': [],
+                        'note': '全图斩杀 / 减疗 / '
+                                '控制：秘法鞋、微光、原力、跳刀、魔晶。冰晶爆轰先手封回复，寒霜诅咒期间低血即死；冰涡叠法伤，阿托斯是保证冰爆落点的情境位。跳刀只为找施法角度，别站第一排；魔晶让冰爆冻结命中敌人。对面物理换炎阳/铁盾，强开换永恒/幽魂。'},
+ 'dragon-knight': {'core': ['power-treads', 'blink-dagger', 'black-king-bar', 'aghanims-shard', 'aghanims-scepter'],
+                   'sit': ['octarine-core', 'overwhelming-blink', 'orchid-malevolence', 'shivas-guard', 'radiance'],
+                   'early': ['soul-ring'],
+                   'note': '推进 / 肉盾 / '
+                           '先手：动力鞋、跳刀、黑皇杖、魔晶、神杖。神杖把古龙形态提升一级，黑龙获得自由移动与更高加成；魔晶解锁火球，给持续区域伤害，变身后施法距离更远；黑皇杖保变身站桩。灵魂之戒先解决变身前蓝耗，别拿来抵消致命伤害。跳刀接神龙摆尾开团，玲珑心压大招冷却，压倒性闪烁是后期升级；对面高物理换希瓦/强袭，需要单点沉默换紫怨。'},
+ 'lich': {'core': ['tranquil-boots', 'aghanims-shard', 'blink-dagger', 'glimmer-cape', 'aghanims-scepter'],
+          'sit': ['force-staff', 'aeon-disk', 'solar-crest', 'ghost-scepter', 'refresher-orb'],
+          'early': [],
+          'note': '护盾 / 减速 / '
+                  '反手：静谧鞋、魔晶、跳刀、微光、神杖。冰霜魔盾减普攻并持续减速周围敌人，可给建筑；魔晶给冰柱，持续减速并可被连环霜冻弹射或承接冰霜魔盾；神杖让阴邪凝视变范围并允许引导中放其他技能。跳刀接凝视/大招，微光与原力保队友；大招怕分散，尽量在兵线/英雄密集时放。'},
+ 'vengeful-spirit': {'core': ['power-treads', 'aghanims-scepter', 'pavise', 'force-staff', 'glimmer-cape'],
+                     'sit': ['solar-crest', 'black-king-bar', 'hurricane-pike', 'lotus-orb', 'aghanims-shard'],
+                     'early': [],
+                     'note': '光环 / 换位 / '
+                             '反手：动力鞋、神杖、铁盾、原力、微光。复仇光环给全队攻击力，移形换位把被切的核心换出来，或把敌人换进来；神杖强化光环并在死亡时留下强幻象，魔晶让魔法箭多弹一次。原力/铁盾/微光先保队友，别把换位只当逃生；黑皇杖只在你必须进场换人时补，长戟用于拉开射程，炎阳/莲花按物理与驱散替换。'},
+ 'undying': {'core': ['phase-boots', 'blink-dagger', 'aghanims-shard', 'aghanims-scepter', 'black-king-bar'],
+             'sit': ['octarine-core', 'shivas-guard', 'glimmer-cape', 'lotus-orb', 'heart-of-tarrasque'],
+             'early': ['soul-ring'],
+             'note': '前排 / 偷力量 / '
+                     '墓碑：相位鞋、跳刀、魔晶、神杖、黑皇杖。腐朽偷力量，墓碑持续产僵尸，血肉傀儡放大伤害与治疗；魔晶让队友躲进墓碑，神杖提升腐朽偷取。跳刀把墓碑放到后排或封路，黑皇杖保放墓碑与站桩；灵魂之戒先解决蓝耗。对面高物理换希瓦/恐鳌，需要冷却换玲珑心，救人换微光/莲花。'}})
+
 REVIEWED |= set(MANUAL)
 
 
