@@ -565,6 +565,64 @@ MANUAL.update(
 
 REVIEWED |= set(MANUAL)
 
+REVIEW_DATES.update({
+ 'doom': '2026-12-09',
+ 'alchemist': '2026-12-09',
+ 'oracle': '2026-12-09',
+ 'keeper-of-the-light': '2026-12-09',
+ 'enigma': '2026-12-09',
+ 'io': '2026-12-09',
+ 'enchantress': '2026-12-09',
+ 'phoenix': '2026-12-09',
+ 'muerta': '2026-12-09',
+ 'dark-seer': '2026-12-09',
+})
+
+MANUAL.update(
+{'doom': {'core': ['phase-boots', 'blink-dagger', 'black-king-bar', 'shivas-guard', 'aghanims-shard'],
+          'sit': ['radiance', 'aghanims-scepter', 'overwhelming-blink', 'heart-of-tarrasque', 'refresher-orb'],
+          'early': ['bracer'],
+          'note': '末日/禁疗/肉核：相位、跳刀、BKB、希瓦、魔晶。吞噬魔晶给充能并能吃远古，野怪技能额外 15% 范围与 40% 技能增强，是中期节奏点；末日弱驱散并禁疗，阎刃 0.66 秒眩晕可断引导，焦土跟随自身。跳刀受伤即断 3 秒，开团前别吃无谓伤害；辉耀/神杖/压倒性闪烁/恐鳌/刷新按刷钱、破坏光环、先手与双大替换。神杖让末日带破坏并扩散给周围友军。'},
+ 'alchemist': {'core': ['phase-boots', 'radiance', 'blink-dagger', 'black-king-bar', 'aghanims-scepter'],
+               'sit': ['assault-cuirass', 'abyssal-blade', 'overwhelming-blink', 'orchid-malevolence', 'bloodthorn'],
+               'early': ['soul-ring'],
+               'note': '刷钱/变身/养A：相位、辉耀、跳刀、BKB、神杖。灵魂之戒补酸雾与变身前蓝量，辉耀约 20 分钟决定刷钱曲线；化学狂暴降攻击间隔并回血，变身 0.35 秒可躲弹道/眩晕。神杖给队友并叠攻击与贪魔金钱，优先给最吃神杖的队友；强袭/深渊/压倒性闪烁/紫怨/血棘按物理、免控、先手与沉默替换。不稳定化合物蓄满 5 秒，过 5.5 秒自爆。'},
+ 'oracle': {'core': ['arcane-boots', 'blink-dagger', 'aether-lens', 'glimmer-cape', 'ghost-scepter'],
+            'sit': ['aeon-disk', 'force-staff', 'aghanims-scepter', 'solar-crest', 'holy-locket'],
+            'early': [],
+            'note': '治疗/净化/保人：秘法、跳刀、以太、微光、幽魂。虚妄之诺强驱散并延迟结算，结束治疗 +100%，先贴涤罪之焰/天命之雨再给大；命运敕令缴械并 +100% 魔抗，可保队友也可限制物理核；气运之末对友军只驱散。卫士胫甲是秘法鞋的团队升级，需要群体回复时替换秘法，不双列；永恒之盘/原力/神杖/炎阳/圣洁吊坠按强开、救人、距离与治疗增幅替换。'},
+ 'keeper-of-the-light': {'core': ['boots-of-travel', 'octarine-core', 'force-staff', 'spirit-vessel', 'orchid-malevolence'],
+                         'sit': ['scythe-of-vyse', 'black-king-bar', 'aghanims-scepter', 'glimmer-cape', 'euls-scepter'],
+                         'early': [],
+                         'note': '回蓝/清线/全球：远行鞋、玲珑心、原力、灵魂之瓮、紫怨。查克拉回蓝并减基础技能冷却，冲击波蓄力越久越痛，灵魂形态让灵魂单独施法并治疗友军；致盲击退并降命中，灵光牵引。远行鞋负责分带回防，玲珑心压冷却，原力/微光/以太保人。羊刀/BKB/神杖/微光/尤尔按单点、法系爆发、治疗与解状态替换；神杖具体升级当前技能库未标清，保留为公开后期样本位，未核清前不当必出。'},
+ 'enigma': {'core': ['tranquil-boots', 'blink-dagger', 'black-king-bar', 'aghanims-scepter', 'aghanims-shard'],
+            'sit': ['shivas-guard', 'octarine-core', 'refresher-orb', 'spirit-vessel', 'linkens-sphere'],
+            'early': ['drum-of-endurance'],
+            'note': '团控/召唤/黑洞：静谧、跳刀、BKB、神杖、魔晶。魔晶延长憎恶眩晕并在每次眩晕于目标身边生成虚灵，是中期控场升级；恶魔召唤虚灵攻击 6 次分裂并回满，午夜凋零按当前生命 4/6/8/10%。跳刀 BKB 保黑洞 4 秒引导，神杖给黑洞按最大生命每秒伤害与 1000 范围牵引；希瓦/玲珑心/刷新/灵魂之瓮/林肯按护甲、冷却、双大、反治疗与点名替换。战鼓前期给团队移速攻速。'},
+ 'io': {'core': ['tranquil-boots', 'aghanims-scepter', 'black-king-bar', 'shivas-guard', 'aghanims-shard'],
+        'sit': ['mjollnir', 'satanic', 'daedalus', 'scythe-of-vyse', 'euls-scepter'],
+        'early': ['helm-of-the-dominator', 'soul-ring'],
+        'note': '连接/传送/增益：静谧、神杖、BKB、希瓦、魔晶。羁绊按艾欧回复的 55/75/95/115% 传递给友军，魔晶让羁绊触碰敌人造成伤害并按伤害回复生命；幽魂撞英雄爆炸，神杖每秒被动生成幽魂并减速；降临 12 秒后返回，传送前先确认队友落点。过载同时给艾欧与羁绊友军攻速/技能增强/最大生命回复。雷神/撒旦/代达罗斯/羊刀/尤尔按输出、续航、单点与解状态替换。'},
+ 'enchantress': {'core': ['power-treads', 'aghanims-scepter', 'hurricane-pike', 'solar-crest', 'drum-of-endurance'],
+                 'sit': ['black-king-bar', 'blink-dagger', 'assault-cuirass', 'glimmer-cape', 'pavise'],
+                 'early': ['bloodslinger'],
+                 'note': '魅惑/推进/远程：动力鞋、神杖、飓风长戟、炎阳、战鼓。魅惑对英雄减速并给自身与受控单位 +50~200 攻击距离，神杖可同时控制多个非英雄；推进按距离最多 +20% 伤害且对幻象双倍，不可侵犯降攻速 110/160/210，自然之助群体治疗。原力与长戟同链，只保留长戟；战鼓给推进与团队攻速，炎阳/铁盾保核心。BKB/跳刀/强袭/微光/铁盾按控制、先手、物理与救人替换。'},
+ 'phoenix': {'core': ['tranquil-boots', 'shivas-guard', 'spirit-vessel', 'aghanims-shard', 'pavise'],
+             'sit': ['solar-crest', 'refresher-orb', 'aeon-disk', 'scythe-of-vyse', 'aghanims-scepter'],
+             'early': ['bracer'],
+             'note': '治疗/AOE/重生：静谧、希瓦、灵魂之瓮、魔晶、铁盾。魔晶同时让烈日炙烤可在超新星期间施放、烈火精灵变充能；超新星 6 秒后爆炸并满血满蓝、刷新全部技能，非英雄/幻象只打 25% 恒星生命。烈日炙烤每秒耗 5% 生命、按目标最大生命增伤/治疗，消逝之光按自身缺失生命打周围。希瓦/炎阳/刷新/永恒之盘/羊刀/神杖按护甲、团队、双大、强开、单点与共生替换。'},
+ 'muerta': {'core': ['power-treads', 'mjollnir', 'mask-of-madness', 'hurricane-pike', 'black-king-bar'],
+            'sit': ['blink-dagger', 'daedalus', 'silver-edge', 'satanic', 'monkey-king-bar'],
+            'early': ['falcon-blade', 'null-talisman'],
+            'note': '远程/混伤/虚无：动力鞋、雷神、疯狂面具、飓风长戟、BKB。越界 8 秒把攻击转魔法并获得 70/85/100% 基础攻击加成，虚无中可攻击虚无目标；神枪在手可对第二目标再射一枪；幽魂子弹把敌人虚无 2.25 秒并加深魔法伤害，弹无虚发跳弹恐惧。猎鹰战刃补前期 200 血/1.8 回蓝/14 攻，是占线过渡；原力与长戟同链，只保留长戟。跳刀/代达罗斯/银影/撒旦/金箍棒按切入、暴击、破被动、续航与闪避替换；开疯狂面具前先确认不需要交技能。'},
+ 'dark-seer': {'core': ['arcane-boots', 'shivas-guard', 'blink-dagger', 'aghanims-shard', 'black-king-bar'],
+               'sit': ['aghanims-scepter', 'scythe-of-vyse', 'linkens-sphere', 'octarine-core', 'aeon-disk'],
+               'early': ['helm-of-the-dominator', 'null-talisman'],
+               'note': '加速/幻象/团控：秘法、希瓦、跳刀、魔晶、BKB。真空聚拢并打断，离子外壳给召唤物/队友烫周围，奔腾给 550 移速与相位并免疫减速，魔晶在身后留减速伤害路径；复制之墙生成 70/80/90% 攻击、200% 承伤的敌方幻象，普通一拳按 3 秒移动距离最多 400 伤害/1.25 秒眩晕。统御头盔前期拿野怪配合离子外壳，希瓦/跳刀/BKB 保团战；神杖/羊刀/林肯/玲珑心/永恒之盘按幻象、单点、点名、冷却与强开替换。'}}
+)
+
+REVIEWED |= set(MANUAL)
+
 
 def norm(s: str) -> str:
     return re.sub(r"[^a-z0-9]", "", s.lower().replace("’", "'"))
