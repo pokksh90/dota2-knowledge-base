@@ -5390,8 +5390,8 @@ def main():
         _r254_ov = ability_base.get("meta", {}).get("patch_overrides", {})
         if "fields_count" in _r254_ov:
             err("ability_base.json: patch_overrides 不应含 fields_count")
-        if len(_r254_ov.get("fields") or []) < 816:
-            err("ability_base.json: patch_overrides.fields 少于 816")
+        if len(_r254_ov.get("fields") or []) < 826:
+            err("ability_base.json: patch_overrides.fields 少于 826")
         _r255_field_needles = [
             "treant_natures_guise.attrib.grace_time = 2.75",
             "treant_natures_guise.attrib.radius = 200",
@@ -6286,6 +6286,91 @@ def main():
     _r268_missing = [s for s in _r268_field_needles if s not in _r268_fields]
     if _r268_missing:
         err(f"ability_base.json: patch_overrides 缺少第268轮字段 {_r268_missing}")
+
+
+    # ---- 第269轮：继续补最短 hero coach_note + 基础层 ----
+    if heroes:
+        _r269_heroes = {x.get("id"): x for x in heroes.get("heroes", [])}
+        _r269_notes = {
+            "night-stalker": ["伤残0.1秒跳", "虚空 525 施法"],
+            "nyx-assassin": ["神智爆裂800施法", "定位抓单破被动"],
+            "pangolier": ["虚张声势0.15前摇", "高爆发"],
+            "phoenix": ["烈日炙烤1200施法", "冲击耗15% 生命", "每只精灵可持续 20 秒"],
+            "queen-of-pain": ["痛苦尖叫瞬发120 蓝", "尖叫 900 弹速"],
+            "rubick": ["弱化能流0.25秒跳", "脆/吃技池", "窃法弹速 1500"],
+            "shadow-fiend": ["盛宴瞬发60~75 蓝"],
+            "shadow-shaman": ["枷锁0.3前摇", "不穿减益免疫"],
+            "silencer": ["Last Word900施法", "小技能不穿减益免疫"],
+            "skywrath-mage": ["震荡光弹瞬发80~95 蓝", "鹰隼0.1前摇"],
+        }
+        for hid, needles in _r269_notes.items():
+            obj = _r269_heroes.get(hid)
+            if not obj:
+                err(f"heroes.json: 缺少第269轮核对英雄 {hid}")
+                continue
+            text = (obj.get("coach_note") or "") + " " + " ".join(obj.get("strengths") or []) + " " + " ".join(obj.get("weaknesses") or [])
+            miss = [n for n in needles if n not in text]
+            if miss:
+                err(f"heroes.json: {hid} 缺少第269轮精确口径 {miss}")
+            length = len(obj.get("coach_note") or "")
+            if length != 400:
+                err(f"heroes.json: {hid}.coach_note 长度 {length}，应为 400")
+            if len(obj.get("strengths") or []) != 4 or len(obj.get("weaknesses") or []) != 4:
+                err(f"heroes.json: {hid} strengths/weaknesses 不是 4 条")
+        _r269_names = {
+            "night-stalker": "暗夜魔王",
+            "nyx-assassin": "司夜刺客",
+            "pangolier": "石鳞剑士",
+            "phoenix": "凤凰",
+            "queen-of-pain": "痛苦女王",
+            "rubick": "拉比克",
+            "shadow-fiend": "影魔",
+            "shadow-shaman": "暗影萨满",
+            "silencer": "沉默术士",
+            "skywrath-mage": "天怒法师",
+        }
+        for hid, want in _r269_names.items():
+            obj = _r269_heroes.get(hid) or {}
+            if obj.get("name_zh") != want:
+                err(f"heroes.json: {hid}.name_zh={obj.get('name_zh')!r}，应为「{want}」")
+
+    _r269_base_checks = [
+        ("night_stalker_crippling_fear", "tick_rate", "0.1", "伤残恐惧伤害间隔"),
+        ("nyx_assassin_jolt", "cast_range", "800", "神智爆裂施法距离"),
+        ("pangolier_swashbuckle", "cast_point", "0.15", "虚张声势前摇"),
+        ("phoenix_sun_ray", "cast_range", "1200", "烈日炙烤施法距离"),
+        ("queenofpain_scream_of_pain", "cast_point", "0", "痛苦尖叫前摇"),
+        ("rubick_fade_bolt", "jump_delay", "0.25", "弱化能流弹跳间隔"),
+        ("nevermore_frenzy", "cast_point", "0", "灵魂盛宴前摇"),
+        ("shadow_shaman_shackles", "cast_point", "0.3", "枷锁前摇"),
+        ("silencer_last_word", "cast_range", "900", "遗言施法距离"),
+        ("skywrath_mage_concussive_shot", "cast_point", "0", "震荡光弹前摇"),
+    ]
+    for key, field, want, why in _r269_base_checks:
+        entry = ability_base.get("abilities", {}).get(key) if ability_base else None
+        if not entry:
+            err(f"ability_base.json: 缺少第269轮核对条目 {key}")
+            continue
+        got = _field(entry, field)
+        if got != want:
+            err(f"ability_base.json: {key}.{field}={got!r}，{why} 应为 {want}")
+
+    _r269_field_needles = [
+        "night_stalker_crippling_fear.attrib.tick_rate = 0.1",
+        "nyx_assassin_jolt.cast_range = 800",
+        "pangolier_swashbuckle.cast_point = 0.15",
+        "phoenix_sun_ray.cast_range = 1200",
+        "queenofpain_scream_of_pain.cast_point = 0",
+        "rubick_fade_bolt.attrib.jump_delay = 0.25",
+        "nevermore_frenzy.cast_point = 0",
+        "shadow_shaman_shackles.cast_point = 0.3",
+        "silencer_last_word.cast_range = 900",
+        "skywrath_mage_concussive_shot.cast_point = 0",
+    ]
+    _r269_fields = _r254_ov.get("fields") or []
+    _r269_missing = [s for s in _r269_field_needles if s not in _r269_fields]
+    if _r269_missing:
+        err(f"ability_base.json: patch_overrides 缺少第269轮字段 {_r269_missing}")
 
 
     report = {
