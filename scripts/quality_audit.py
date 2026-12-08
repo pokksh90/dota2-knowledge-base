@@ -3121,7 +3121,7 @@ def main():
             "lycan": ("分带推塔", "怕 AOE 清狼"),
             "spectre": ("全图支援", "前期刷得慢"),
             "undying": ("墓碑阵地", "怕清墓碑"),
-            "ursa": ("Enrage 减伤", "怕缴械/减攻速"),
+            "ursa": ("激怒 减伤", "怕缴械/减攻速"),
             "void-spirit": ("太虚之径穿减益免疫", "小技能不穿减益免疫"),
         }
         for hid, (sneed, wneed) in _r237_sw.items():
@@ -3187,7 +3187,7 @@ def main():
             "silencer": ("全图沉默", "大招 120 秒/600 蓝"),
             "tiny": ("树抓推塔", "攻速 -35%"),
             "weaver": ("缩地机动/逃生", "怕真视/粉"),
-            "bloodseeker": ("Rupture 克制位移", "依赖残血"),
+            "bloodseeker": ("割裂 克制位移", "依赖残血"),
         }
         for hid, (sneed, wneed) in _r238_sw.items():
             obj = _r238_heroes.get(hid) or {}
@@ -6852,6 +6852,56 @@ def main():
             for bad in bads:
                 if bad in text:
                     err(f"heroes.json: {hid} strengths/weaknesses 仍含第275轮前英文技能名「{bad}」")
+
+
+    # ---- 第276轮：10 位英雄 strengths/weaknesses 英文技能名中文化 ----
+    if heroes:
+        _r276_heroes = {x.get("id"): x for x in heroes.get("heroes", [])}
+        _r276_sw = {
+            "natures-prophet": ["发芽 围杀", "自然之怒 全图收线", "总甲 2.3/295 移速"],
+            "chaos-knight": ["实相裂隙 拉人减甲", "混沌一击 吸血"],
+            "ursa": ["激怒 减伤", "激怒 空窗"],
+            "tiny": ["长大 肉度", "山崩 团控", "山崩投掷爆发"],
+            "marci": ["护卫术 共享盾", "怒拳破 爆发"],
+            "lycan": ["嗥叫 削攻甲", "变狼强拆"],
+            "clinkz": ["死亡契约 生命", "骷髅弓手拆塔"],
+            "bloodseeker": ["割裂 克制位移", "血怒 攻速"],
+            "weaver": ["时光倒流 回血", "虫群削甲"],
+            "undying": ["噬魂 奶墓碑", "僵尸咬人沉默"],
+        }
+        for hid, needles in _r276_sw.items():
+            obj = _r276_heroes.get(hid)
+            if not obj:
+                err(f"heroes.json: 缺少第276轮核对英雄 {hid}")
+                continue
+            text = " ".join((obj.get("strengths") or []) + (obj.get("weaknesses") or []))
+            miss = [n for n in needles if n not in text]
+            if miss:
+                err(f"heroes.json: {hid} strengths/weaknesses 缺少第276轮中文口径 {miss}")
+            if len(obj.get("strengths") or []) != 4 or len(obj.get("weaknesses") or []) != 4:
+                err(f"heroes.json: {hid} strengths/weaknesses 不是 4 条")
+            length = len(obj.get("coach_note") or "")
+            if length < 400 or length > 420:
+                err(f"heroes.json: {hid}.coach_note 长度 {length}，应在 400~420（第276轮未改说明）")
+        _r276_forbidden = {
+            "natures-prophet": ["Sprout", "Wrath of Nature", "Wrath"],
+            "chaos-knight": ["Reality Rift", "Chaos Strike"],
+            "ursa": ["Enrage"],
+            "tiny": ["Grow", "Avalanche"],
+            "marci": ["Bodyguard", "Unleash"],
+            "lycan": ["Howl"],
+            "clinkz": ["Death Pact"],
+            "bloodseeker": ["Rupture", "Bloodrage"],
+            "weaver": ["Time Lapse"],
+            "undying": ["Soul Rip"],
+        }
+        for hid, bads in _r276_forbidden.items():
+            obj = _r276_heroes.get(hid) or {}
+            text = " ".join((obj.get("strengths") or []) + (obj.get("weaknesses") or []))
+            for bad in bads:
+                if bad in text:
+                    err(f"heroes.json: {hid} strengths/weaknesses 仍含第276轮前英文技能名「{bad}」")
+
 
     report = {
         "generated_by": "scripts/quality_audit.py",
