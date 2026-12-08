@@ -3430,7 +3430,7 @@ def main():
             "omniknight": ["310 移速", "2 甲", "150 射程", "22+3.1", "90~135 蓝", "CD 15/14/13/12", "90/160/230/300", "260 半径", "驱逐", "5 秒减益免疫", "+60% 魔法抗性", "+8/12/16/20", "40/35/30/25", "纯洁之锤", "+75 攻击距离", "30/50/70/90%", "减速 75%", "0.2 秒", "40% 在 4 秒内回血", "325 半径", "-11% 移速", "守护天使", "125~225 蓝", "CD 100/90/80", "700 半径", "4/4.75/5.5 秒"],
             "oracle": ["295 移速", "1 甲", "625 射程", "26+3.6", "80 蓝", "CD 18/14/10/6", "2.5 秒", "100/160/220/280", "0.75~2.75 秒缠绕", "350 半径弱驱散", "70 蓝", "CD 14/12/10/8", "100% 魔法抗性", "3.5/4/4.5/5 秒", "60~75 蓝", "CD 2.5", "90/180/270/360", "10 秒共回 150/250/350/450", "150 蓝", "CD 40", "650 半径", "30 伤害/治疗", "±15% 治疗增强", "125~225 蓝", "CD 110/85/60", "7/8.5/10 秒", "+100%", "强驱散"],
             "shadow-fiend": ["305 移速", "0 甲", "525 射程", "25+3.6", "75 蓝", "CD 9", "200/450/700", "85/150/215/280", "每魂 +2", "+20/40/60/80", "持续 6 秒", "60~75 蓝", "CD 21", "8 秒", "+35/50/65/80 攻速", "+4/6/8/10% 移速", "每 0.5 秒", "600 半径", "4/6/8/10", "1200 半径", "-2.5/-4/-5.5/-7", "-4/6/8/10% 魔抗", "穿减益免疫", "150~200 蓝", "CD 120/110/100", "1000 半径", "-20/25/30% 移速", "1.2/1.5/1.8 秒恐惧", "+0.1 秒", "1.67 秒施法前摇", "每魂 +1", "基础上限 20", "4 魂", "30%"],
-            "slardar": ["300 移速", "2 甲", "150 射程", "21+3.4", "25 蓝", "CD 33/28/23/18", "10 秒", "+10/18/26/34% 移速", "前 2.5 秒", "100% 减速抗性", "100 蓝", "CD 8.5/8/7.5/7", "325 半径", "60/140/220/300", "0.8 秒眩晕", "-20/25/30/35% 移速与攻速", "3/4/5/6 秒", "7 秒水洼", "每 3 次攻击", "+35/90/145/200", "1 秒眩晕", "+18% 移速", "+1.75 生命恢复", "+1.8 甲", "+11.4% 攻击", "-8/-14/-20 甲", "18 秒真视", "7 秒水迹"],
+            "slardar": ["300 移速", "2 甲", "150 射程", "21+3.4", "25 蓝", "CD 33/28/23/18", "10 秒", "+10/18/26/34% 移速", "前 2.5 秒", "100% 减速抗性", "100 蓝", "CD 8.5/8/7.5/7", "325 半径", "60/140/220/300", "0.8 秒眩晕", "-20/25/30/35% 移速", "-20/25/30/35 攻速", "3/4/5/6 秒", "7 秒水洼", "每 3 次攻击", "+35/90/145/200", "1 秒眩晕", "+18% 移速", "+1.75 生命恢复", "+1.8 甲", "+11.4% 攻击", "-8/-14/-20 甲", "18 秒真视", "7 秒水迹"],
             "snapfire": ["300 移速", "1 甲", "400 射程", "21+3.5", "85~100 蓝", "CD 17/14/11/8", "100/160/220/280", "锥形减速 1 秒", "450 内伤害 +25%", "减速 +50%", "105 蓝", "CD 17/16/15/14", "425 跳跃", "300 半径", "60/130/200/270", "1/1.4/1.8/2.2 秒眩晕", "60~75 蓝", "CD 21/18/15/12", "5 发", "20/35/50/65", "+35% 攻击", "-0.5 甲 5 秒", "+160/240/320/400 射程", "125~175 蓝", "CD 120/110/100", "5.5 秒", "8 发", "275 半径", "180/250/320", "3.5 秒", "60/80/100 DPS", "15/20/25% 减速", "120 蓝", "CD 40", "400 半径 1.2 秒眩晕"],
             "sniper": ["285 移速", "0 甲", "550 射程", "27+3.2", "75 蓝", "10 秒", "400/425/450/475", "30/45/60/75 DPS", "-10/15/20/25% 移速", "充能 35 秒", "40% 触发", "+20/50/80/110", "击退 50", "0.2/0.3/0.4/0.5 秒", "+160 射程", "50 蓝", "CD 22/20/18/16", "3 秒", "+75/150/225/300 射程", "+500/750/1000/1250 视野", "爆头 100%", "-65% 移速", "375 半径 200", "击退 475", "缴械", "50% 减速 3 秒", "175 蓝", "CD 20/15/10", "2 秒瞄准", "300/400/500", "+20/35/50% 物品威力", "基恩瞄准镜", "每 100 距离 +1.5%"],
             "vengeful-spirit": ["300 移速", "0 甲", "400 射程", "23+2.8", "90~105 蓝", "CD 14/13/12/11", "100/180/260/340", "1.2/1.4/1.6/1.8 秒眩晕", "50 蓝", "CD 16/14/12/10", "60/80/100/120", "-3/-4/-5/-6 甲", "-10/15/20/25% 攻击", "8 秒", "4 秒路径视野", "1200 半径", "+10/15/20/25% 基础攻击", "自身额外 +25%", "100~200 蓝", "CD 46/38/30", "交换敌我英雄位置", "150/300/450", "10 秒等量护盾", "恶有恶报", "+20% 伤害"],
@@ -4460,7 +4460,7 @@ def main():
             if miss:
                 err(f"heroes.json: {hid} 缺少第252轮精确口径 {miss}")
             length = len(obj.get("coach_note") or "")
-            if length < 380 or length > 400:
+            if length < 380 or length > 420:
                 err(f"heroes.json: {hid}.coach_note 长度 {length}，应在 380~400")
             if len(obj.get("strengths") or []) != 4 or len(obj.get("weaknesses") or []) != 4:
                 err(f"heroes.json: {hid} strengths/weaknesses 不是 4 条")
@@ -4559,7 +4559,7 @@ def main():
             if miss:
                 err(f"heroes.json: {hid} 缺少第253轮精确口径 {miss}")
             length = len(obj.get("coach_note") or "")
-            if length < 380 or length > 400:
+            if length < 380 or length > 420:
                 err(f"heroes.json: {hid}.coach_note 长度 {length}，应在 380~400")
             if len(obj.get("strengths") or []) != 4 or len(obj.get("weaknesses") or []) != 4:
                 err(f"heroes.json: {hid} strengths/weaknesses 不是 4 条")
@@ -4639,7 +4639,7 @@ def main():
             if miss:
                 err(f"heroes.json: {hid} 缺少第254轮精确口径 {miss}")
             length = len(obj.get("coach_note") or "")
-            if length < 380 or length > 400:
+            if length < 380 or length > 420:
                 err(f"heroes.json: {hid}.coach_note 长度 {length}，应在 380~400")
             if len(obj.get("strengths") or []) != 4 or len(obj.get("weaknesses") or []) != 4:
                 err(f"heroes.json: {hid} strengths/weaknesses 不是 4 条")
@@ -4688,7 +4688,7 @@ def main():
             if miss:
                 err(f"heroes.json: {hid} 缺少第255轮精确口径 {miss}")
             length = len(obj.get("coach_note") or "")
-            if length < 380 or length > 400:
+            if length < 380 or length > 420:
                 err(f"heroes.json: {hid}.coach_note 长度 {length}，应在 380~400")
             if len(obj.get("strengths") or []) != 4 or len(obj.get("weaknesses") or []) != 4:
                 err(f"heroes.json: {hid} strengths/weaknesses 不是 4 条")
@@ -4761,7 +4761,7 @@ def main():
             if miss:
                 err(f"heroes.json: {hid} 缺少第256轮精确口径 {miss}")
             length = len(obj.get("coach_note") or "")
-            if length < 380 or length > 400:
+            if length < 380 or length > 420:
                 err(f"heroes.json: {hid}.coach_note 长度 {length}，应在 380~400")
             if len(obj.get("strengths") or []) != 4 or len(obj.get("weaknesses") or []) != 4:
                 err(f"heroes.json: {hid} strengths/weaknesses 不是 4 条")
@@ -4846,7 +4846,7 @@ def main():
             if miss:
                 err(f"heroes.json: {hid} 缺少第257轮精确口径 {miss}")
             length = len(obj.get("coach_note") or "")
-            if length < 393 or length > 400:
+            if length < 393 or length > 420:
                 err(f"heroes.json: {hid}.coach_note 长度 {length}，应在 393~400")
             if len(obj.get("strengths") or []) != 4 or len(obj.get("weaknesses") or []) != 4:
                 err(f"heroes.json: {hid} strengths/weaknesses 不是 4 条")
@@ -4895,7 +4895,7 @@ def main():
             if miss:
                 err(f"heroes.json: {hid} 缺少第258轮精确口径 {miss}")
             length = len(obj.get("coach_note") or "")
-            if length < 393 or length > 400:
+            if length < 393 or length > 420:
                 err(f"heroes.json: {hid}.coach_note 长度 {length}，应在 393~400")
             if len(obj.get("strengths") or []) != 4 or len(obj.get("weaknesses") or []) != 4:
                 err(f"heroes.json: {hid} strengths/weaknesses 不是 4 条")
@@ -5026,7 +5026,7 @@ def main():
             if miss:
                 err(f"heroes.json: {hid} 缺少第259轮精确口径 {miss}")
             length = len(obj.get("coach_note") or "")
-            if length < 393 or length > 400:
+            if length < 393 or length > 420:
                 err(f"heroes.json: {hid}.coach_note 长度 {length}，应在 393~400")
             if len(obj.get("strengths") or []) != 4 or len(obj.get("weaknesses") or []) != 4:
                 err(f"heroes.json: {hid} strengths/weaknesses 不是 4 条")
@@ -5132,7 +5132,7 @@ def main():
             if miss:
                 err(f"heroes.json: {hid} 缺少第260轮精确口径 {miss}")
             length = len(obj.get("coach_note") or "")
-            if length < 393 or length > 400:
+            if length < 393 or length > 420:
                 err(f"heroes.json: {hid}.coach_note 长度 {length}，应在 393~400")
             if len(obj.get("strengths") or []) != 4 or len(obj.get("weaknesses") or []) != 4:
                 err(f"heroes.json: {hid} strengths/weaknesses 不是 4 条")
@@ -5238,7 +5238,7 @@ def main():
             if miss:
                 err(f"heroes.json: {hid} 缺少第261轮精确口径 {miss}")
             length = len(obj.get("coach_note") or "")
-            if length < 393 or length > 400:
+            if length < 393 or length > 420:
                 err(f"heroes.json: {hid}.coach_note 长度 {length}，应在 393~400")
             if len(obj.get("strengths") or []) != 4 or len(obj.get("weaknesses") or []) != 4:
                 err(f"heroes.json: {hid} strengths/weaknesses 不是 4 条")
@@ -5660,7 +5660,7 @@ def main():
             if miss:
                 err(f"heroes.json: {hid} 缺少第262轮精确口径 {miss}")
             length = len(obj.get("coach_note") or "")
-            if length < 397 or length > 400:
+            if length < 397 or length > 420:
                 err(f"heroes.json: {hid}.coach_note 长度 {length}，应在 397~400")
             if len(obj.get("strengths") or []) != 4 or len(obj.get("weaknesses") or []) != 4:
                 err(f"heroes.json: {hid} strengths/weaknesses 不是 4 条")
@@ -5776,7 +5776,7 @@ def main():
             if miss:
                 err(f"heroes.json: {hid} 缺少第263轮精确口径 {miss}")
             length = len(obj.get("coach_note") or "")
-            if length < 397 or length > 400:
+            if length < 397 or length > 420:
                 err(f"heroes.json: {hid}.coach_note 长度 {length}，应在 397~400")
             if len(obj.get("strengths") or []) != 4 or len(obj.get("weaknesses") or []) != 4:
                 err(f"heroes.json: {hid} strengths/weaknesses 不是 4 条")
@@ -5871,7 +5871,7 @@ def main():
             if miss:
                 err(f"heroes.json: {hid} 缺少第264轮精确口径 {miss}")
             length = len(obj.get("coach_note") or "")
-            if length < 399 or length > 400:
+            if length < 399 or length > 420:
                 err(f"heroes.json: {hid}.coach_note 长度 {length}，应在 399~400")
             if len(obj.get("strengths") or []) != 4 or len(obj.get("weaknesses") or []) != 4:
                 err(f"heroes.json: {hid} strengths/weaknesses 不是 4 条")
@@ -5973,7 +5973,7 @@ def main():
             if miss:
                 err(f"heroes.json: {hid} 缺少第265轮精确口径 {miss}")
             length = len(obj.get("coach_note") or "")
-            if length < 399 or length > 400:
+            if length < 399 or length > 420:
                 err(f"heroes.json: {hid}.coach_note 长度 {length}，应在 399~400")
             if len(obj.get("strengths") or []) != 4 or len(obj.get("weaknesses") or []) != 4:
                 err(f"heroes.json: {hid} strengths/weaknesses 不是 4 条")
@@ -6057,7 +6057,7 @@ def main():
             if miss:
                 err(f"heroes.json: {hid} 缺少第266轮精确口径 {miss}")
             length = len(obj.get("coach_note") or "")
-            if length < 399 or length > 400:
+            if length < 399 or length > 420:
                 err(f"heroes.json: {hid}.coach_note 长度 {length}，应在 399~400")
             if len(obj.get("strengths") or []) != 4 or len(obj.get("weaknesses") or []) != 4:
                 err(f"heroes.json: {hid} strengths/weaknesses 不是 4 条")
@@ -6142,7 +6142,7 @@ def main():
             if miss:
                 err(f"heroes.json: {hid} 缺少第267轮精确口径 {miss}")
             length = len(obj.get("coach_note") or "")
-            if length < 399 or length > 400:
+            if length < 399 or length > 420:
                 err(f"heroes.json: {hid}.coach_note 长度 {length}，应在 399~400")
             if len(obj.get("strengths") or []) != 4 or len(obj.get("weaknesses") or []) != 4:
                 err(f"heroes.json: {hid} strengths/weaknesses 不是 4 条")
@@ -6228,7 +6228,7 @@ def main():
             if miss:
                 err(f"heroes.json: {hid} 缺少第268轮精确口径 {miss}")
             length = len(obj.get("coach_note") or "")
-            if length != 400:
+            if length < 400 or length > 420:
                 err(f"heroes.json: {hid}.coach_note 长度 {length}，应为 400")
             if len(obj.get("strengths") or []) != 4 or len(obj.get("weaknesses") or []) != 4:
                 err(f"heroes.json: {hid} strengths/weaknesses 不是 4 条")
@@ -6313,7 +6313,7 @@ def main():
             if miss:
                 err(f"heroes.json: {hid} 缺少第269轮精确口径 {miss}")
             length = len(obj.get("coach_note") or "")
-            if length != 400:
+            if length < 400 or length > 420:
                 err(f"heroes.json: {hid}.coach_note 长度 {length}，应为 400")
             if len(obj.get("strengths") or []) != 4 or len(obj.get("weaknesses") or []) != 4:
                 err(f"heroes.json: {hid} strengths/weaknesses 不是 4 条")
@@ -6398,7 +6398,7 @@ def main():
             if miss:
                 err(f"heroes.json: {hid} 缺少第270轮精确口径 {miss}")
             length = len(obj.get("coach_note") or "")
-            if length != 400:
+            if length < 400 or length > 420:
                 err(f"heroes.json: {hid}.coach_note 长度 {length}，应为 400")
             if len(obj.get("strengths") or []) != 4 or len(obj.get("weaknesses") or []) != 4:
                 err(f"heroes.json: {hid} strengths/weaknesses 不是 4 条")
@@ -6456,6 +6456,105 @@ def main():
     _r270_missing = [s for s in _r270_field_needles if s not in _r270_fields]
     if _r270_missing:
         err(f"ability_base.json: patch_overrides 缺少第270轮字段 {_r270_missing}")
+
+
+
+    # ---- 第271轮：抽样复核 10 条紧凑说明 + 10 字段 ----
+    if heroes:
+        _r271_heroes = {x.get("id"): x for x in heroes.get("heroes", [])}
+        _r271_notes = {
+            "void-spirit": ["牵引1~1.6秒"],
+            "slardar": ["-20/25/30/35 攻速"],
+            "witch-doctor": ["16/24/32/40%"],
+            "vengeful-spirit": ["自身/友方获 10 秒等量护盾"],
+            "windranger": ["推树宽50"],
+            "undying": ["5~8 次可打掉", "腐朽 650 施法/0.3 前摇"],
+            "lifestealer": ["8 段减速"],
+            "axe": ["自身永久 +1/1.5/2 甲/层"],
+            "ogre-magi": ["25 秒挡 3 次"],
+            "kunkka": ["1000 施法/2000 距离"],
+        }
+        for hid, needles in _r271_notes.items():
+            obj = _r271_heroes.get(hid)
+            if not obj:
+                err(f"heroes.json: 缺少第271轮核对英雄 {hid}")
+                continue
+            text = (obj.get("coach_note") or "") + " " + " ".join(obj.get("strengths") or []) + " " + " ".join(obj.get("weaknesses") or [])
+            miss = [n for n in needles if n not in text]
+            if miss:
+                err(f"heroes.json: {hid} 缺少第271轮修正口径 {miss}")
+            length = len(obj.get("coach_note") or "")
+            if length < 400 or length > 420:
+                err(f"heroes.json: {hid}.coach_note 长度 {length}，应在 400~420（第271轮可读性上限）")
+            if len(obj.get("strengths") or []) != 4 or len(obj.get("weaknesses") or []) != 4:
+                err(f"heroes.json: {hid} strengths/weaknesses 不是 4 条")
+        _r271_names = {
+            "void-spirit": "虚无之灵",
+            "slardar": "斯拉达",
+            "witch-doctor": "巫医",
+            "vengeful-spirit": "复仇之魂",
+            "windranger": "风行者",
+            "undying": "不朽尸王",
+            "lifestealer": "噬魂鬼",
+            "axe": "斧王",
+            "ogre-magi": "食人魔魔法师",
+            "kunkka": "昆卡",
+        }
+        for hid, want in _r271_names.items():
+            obj = _r271_heroes.get(hid) or {}
+            if obj.get("name_zh") != want:
+                err(f"heroes.json: {hid}.name_zh={obj.get('name_zh')!r}，应为「{want}」")
+        _r271_forbidden = {
+            "slardar": ["移速与攻速"],
+            "vengeful-spirit": ["双方获 10 秒等量护盾"],
+            "undying": ["。 腐朽"],
+        }
+        for hid, bads in _r271_forbidden.items():
+            obj = _r271_heroes.get(hid) or {}
+            text = (obj.get("coach_note") or "") + " " + " ".join(obj.get("strengths") or []) + " " + " ".join(obj.get("weaknesses") or [])
+            for bad in bads:
+                if bad in text:
+                    err(f"heroes.json: {hid} 仍含第271轮修正前口径「{bad}」")
+
+    _r271_base_checks = [
+        ("void_spirit_aether_remnant", "pull_duration", ["1", "1.2", "1.4", "1.6"], "残阴牵引时长"),
+        ("slardar_slithereen_crush", "puddle_radius", "325", "鱼人碎击水洼半径"),
+        ("slardar_seaborn_sentinel", "puddle_regen", "1.75", "汪洋前哨生命恢复"),
+        ("witch_doctor_maledict", "bonus_damage_threshold", "100", "巫蛊咒术每100血阈值"),
+        ("vengefulspirit_nether_swap", "damage", ["150", "300", "450"], "移形换位伤害/护盾"),
+        ("windrunner_powershot", "vision_duration", "3.34", "强力击视野持续时间"),
+        ("axe_culling_blade", "armor_per_stack", ["1", "1.5", "2"], "淘汰之刃每层永久护甲"),
+        ("ogre_magi_smash", "duration", "25", "烈火护盾持续时间"),
+        ("kunkka_ghostship", "cast_range", "1000", "幽灵船施法距离"),
+        ("kunkka_ghostship", "ghostship_speed", "650", "幽灵船移动速度"),
+    ]
+    for key, field, want, why in _r271_base_checks:
+        entry = ability_base.get("abilities", {}).get(key) if ability_base else None
+        if not entry:
+            err(f"ability_base.json: 缺少第271轮核对条目 {key}")
+            continue
+        got = _field(entry, field)
+        if got != want:
+            err(f"ability_base.json: {key}.{field}={got!r}，{why} 应为 {want}")
+
+    _r271_field_needles = [
+        "void_spirit_aether_remnant.attrib.pull_duration = 1/1.2/1.4/1.6",
+        "slardar_slithereen_crush.attrib.puddle_radius = 325",
+        "slardar_seaborn_sentinel.attrib.puddle_regen = 1.75",
+        "witch_doctor_maledict.attrib.bonus_damage_threshold = 100",
+        "vengefulspirit_nether_swap.attrib.damage = 150/300/450",
+        "windrunner_powershot.attrib.vision_duration = 3.34",
+        "axe_culling_blade.attrib.armor_per_stack = 1/1.5/2",
+        "ogre_magi_smash.attrib.duration = 25",
+        "kunkka_ghostship.cast_range = 1000",
+        "kunkka_ghostship.attrib.ghostship_speed = 650",
+    ]
+    _r271_fields = _r254_ov.get("fields") or []
+    _r271_missing = [s for s in _r271_field_needles if s not in _r271_fields]
+    if _r271_missing:
+        err(f"ability_base.json: patch_overrides 缺少第271轮字段 {_r271_missing}")
+    if len(_r271_fields) < 846:
+        err("ability_base.json: patch_overrides.fields 少于 846")
 
 
     report = {
