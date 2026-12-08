@@ -339,5 +339,88 @@
         "description": "按胜率降序排名"
       }
     }
+  },
+  "hero_build": {
+    "type": "object",
+    "required": [
+      "hero_id",
+      "position",
+      "core_items",
+      "situational",
+      "coach_note",
+      "source",
+      "review"
+    ],
+    "properties": {
+      "hero_id": {
+        "type": "string",
+        "description": "对应 heroes.json 的稳定 id"
+      },
+      "hero_num": {
+        "type": "integer",
+        "description": "OpenDota/官方数字英雄 id"
+      },
+      "position": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 5
+      },
+      "early_items": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "前期/对线件，引用 items.json id"
+      },
+      "core_items": {
+        "type": "array",
+        "minItems": 4,
+        "items": {
+          "type": "string"
+        },
+        "description": "核心成型件，含且仅含一双鞋"
+      },
+      "situational": {
+        "type": "array",
+        "minItems": 3,
+        "items": {
+          "type": "string"
+        },
+        "description": "按对局替换的情境件"
+      },
+      "coach_note": {
+        "type": "string",
+        "description": "英雄专属出装说明，含可执行顺序与边界"
+      },
+      "public_counts": {
+        "type": "object",
+        "description": "所选装备在公开样本 early/mid/late 的出现次数，不是胜率"
+      },
+      "source": {
+        "type": "object",
+        "required": [
+          "type",
+          "provider",
+          "endpoint",
+          "fetched_at",
+          "patch"
+        ]
+      },
+      "review": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "logic-reviewed",
+              "generated"
+            ]
+          }
+        }
+      }
+    }
   }
 }

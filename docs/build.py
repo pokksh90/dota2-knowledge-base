@@ -33,6 +33,7 @@ def main() -> None:
     patch_doc = load("patch_stats.json")
     matchup_stats = load("matchup_stats.json")
     neutral_doc = load("neutral_items.json")
+    hero_build_doc = load("hero_builds.json")
     quality = load("quality_report.json")
 
     abilities = ability_doc.get("abilities", {})
@@ -136,9 +137,12 @@ def main() -> None:
         items.append(row)
 
     hero_ids = {h["id"] for h in hero_list}
+    hero_builds = hero_build_doc.get("heroes", {})
     # 数据完整性守卫：不改文件，只在生成时报告。
     unknown = sorted({m["hero_id"] for m in matchups} - hero_ids | {m["target_id"] for m in matchups} - hero_ids)
-    unknown_items = sorted({bid for b in item_doc.get("builds", []) for bid in b.get("core_items", []) + b.get("situational", []) if bid not in {i["id"] for i in items}})
+    item_ids_set = {i["id"] for i in items}
+    unknown_items = sorted({bid for b in item_doc.get("builds", []) for bid in b.get("core_items", []) + b.get("situational", []) if bid not in item_ids_set})
+    unknown_hero_build_items = sorted({bid for b in hero_builds.values() for bid in (b.get("core_items", []) + b.get("situational", []) + b.get("early_items", [])) if bid not in item_ids_set})
 
     rel_counts = {"counter": 0, "countered_by": 0, "synergy": 0}
     basis_counts = {}
@@ -179,6 +183,7 @@ def main() -> None:
             "talents_zh": sum(1 for h in hero_list for l in h.get("talents", []) for o in l.get("options", []) if o.get("text_zh")),
             "neutral": sum(len(option.get("options", [])) for groups in neutral_doc.get("classes", {}).values() for option in groups),
             "tactics": len(tactics_sections),
+            "hero_builds": len(hero_builds),
             "positions": positions,
             "relations": rel_counts,
             "basis": basis_counts,
@@ -186,6 +191,8 @@ def main() -> None:
         "heroes": hero_list,
         "items": items,
         "builds": item_doc.get("builds", []),
+        "heroBuilds": hero_builds,
+        "heroBuildsMeta": hero_build_doc.get("meta", {}),
         "items_meta": item_doc.get("meta", {}),
         "matchups": matchups,
         "rules": rules_doc.get("principles", []),
@@ -197,7 +204,7 @@ def main() -> None:
         "matchup_validation": matchup_stats.get("validation", {}),
         "neutral": neutral_doc,
         "quality": quality,
-        "warnings": {"unknown_hero_refs": unknown, "unknown_build_items": unknown_items},
+        "warnings": {"unknown_hero_refs": unknown, "unknown_build_items": unknown_items, "unknown_hero_build_items": unknown_hero_build_items},
     }
 
     template = (SITE_DIR / "template.html").read_text(encoding="utf-8")
@@ -213,6 +220,8 @@ def main() -> None:
         print("WARNING unknown hero refs", unknown)
     if unknown_items:
         print("WARNING unknown build items", unknown_items)
+    if unknown_hero_build_items:
+        print("WARNING unknown hero build items", unknown_hero_build_items)
 
 
 if __name__ == "__main__":

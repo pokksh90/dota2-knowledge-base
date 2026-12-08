@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-08 20:20",
+    "updated_at": "2026-12-08 21:20",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "build-template-depth 已达成 21/20；下一轮转 quality-audit，优先审查新增模板与英雄页中文/英文边界。"
+    "next": "hero-specific-build-review 15/127：下一轮优先逐英雄机制复核，先补高频 1/2 号位；通用模板只做兜底。"
   },
   "queue": [
     {
@@ -3012,6 +3012,26 @@
       "status": "done",
       "desc": "用户反馈推荐出装模板单调、过时；把位置通用骨架扩展为位置×英雄原型分支，至少 20 套，并保留现有 builds.position 兼容。",
       "note": "注册于第277轮。第278轮完成 6 套：pos1-illusion-onhit、pos1-summon-push、pos2-tempo-caster、pos3-initiator-tank、pos4-roam-initiator、pos5-defensive-support；原 5 套骨架补 variant/applies_to_tags/source。第279轮完成 5 套：pos1-farming-carry、pos2-burst-mage、pos3-summon-aura-push、pos4-teamfight-roam、pos5-vision-aura-support。第280轮完成 5 套：pos1-hypercarry、pos2-control-mage、pos3-pure-tank、pos4-mobile-playmaker、pos5-teamfight-support；实际 21/20，超额达成，转质量审查。"
+    },
+    {
+      "id": "hero-specific-build-coverage",
+      "title": "每个英雄一套专属出装主方案",
+      "file": "data/hero_builds.json + docs/build.py + docs/template.html + index.json + README.md",
+      "current": 127,
+      "target": 127,
+      "status": "done",
+      "desc": "用户反馈通用模板过于单调，更希望每个英雄有专属最优方案；建立 127/127 英雄专属出装数据，通用模板降为兜底。",
+      "note": "第281轮完成：OpenDota 公开聚合 itemPopularity 拉取 127 英雄，按唯一鞋/成品优先/中后期权重生成前期-核心-情境三段；未编造版本胜率，patch 标 pending。"
+    },
+    {
+      "id": "hero-specific-build-review",
+      "title": "逐英雄机制复核专属出装",
+      "file": "data/hero_builds.json",
+      "current": 15,
+      "target": 127,
+      "status": "in_progress",
+      "desc": "自动生成的英雄专属方案需要逐个核对核心/情境装是否符合英雄机制与当前对局分支；先复核高频 1/2 号位与高争议英雄。",
+      "note": "第281轮已复核 15 位：anti-mage、juggernaut、phantom-assassin、medusa、invoker、puck、crystal-maiden、axe、mars、storm-spirit、earthshaker、tinker、slark、spectre、queen-of-pain；其余 112 位标 generated。"
     }
   ],
   "completed": [],
@@ -5541,8 +5561,16 @@
       "note": "新增 1 号位站桩后期核、2 号位机动控场法核、3 号位反伤纯肉盾、4 号位机动控制游走、5 号位团队团战辅助；模板 16→21，source 引用 rules/inference，按位置+全部标签匹配。",
       "result": "builds 16→21；审计 0/0/1；页面重建并核验；未编造版本胜率，未新增未核实数值。",
       "next": "build-template-depth 已达成 21/20；下一轮转 quality-audit，优先审查新增模板与英雄页中文/英文边界。"
+    },
+    {
+      "time": "2026-12-08 21:20",
+      "task": "第281轮 英雄专属出装优先（0.9.09）",
+      "added": 127,
+      "note": "新增 data/hero_builds.json：127/127 英雄各一套前期/核心/情境出装；装备库补 phase-boots，items 73→74；英雄页优先专属方案，21 套通用模板降为兜底；15 套机制复核，112 套 generated。",
+      "result": "hero_builds 0→127；items 73→74；模板 21 保留兜底；审计新增覆盖/字段/鞋唯一校验。",
+      "next": "逐英雄机制复核 15/127，优先高频 1/2 号位；复核后再考虑技能加点与对线分支。"
     }
   ],
-  "next": "build-template-depth 已达成 21/20；下一轮转 quality-audit，优先审查新增模板与英雄页中文/英文边界。",
-  "updated_at": "2026-12-08 20:20"
+  "next": "hero-specific-build-review 15/127：下一轮优先逐英雄机制复核，先补高频 1/2 号位；通用模板只做兜底。",
+  "updated_at": "2026-12-08 21:20"
 }

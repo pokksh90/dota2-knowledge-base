@@ -47,6 +47,7 @@ def main():
     talents = load("talents.json")
     neutral = load("neutral_items.json")
     patch_stats = load("patch_stats.json")
+    hero_builds = load("hero_builds.json")
 
     # ---- 基础结构 ----
     hero_ids = set()
@@ -245,6 +246,51 @@ def main():
                 err(f"items.json: build_expansion.current_templates={exp.get('current_templates')} != 实际 builds {len(items.get('builds', []))}")
             if exp.get("target_templates") != 20:
                 warn(f"items.json: build_expansion.target_templates 不是 20")
+
+    # ---- 第281轮：英雄专属出装 ----
+    if hero_builds:
+        hb = hero_builds.get("heroes", {})
+        if not isinstance(hb, dict) or not hb:
+            err("hero_builds.json: heroes 不是对象或为空")
+        else:
+            if (hero_builds.get("meta") or {}).get("count") != len(hb):
+                err("hero_builds.json: meta.count 与实际英雄数不一致")
+            if set(hb) != hero_ids:
+                miss = sorted(hero_ids - set(hb))
+                extra = sorted(set(hb) - hero_ids)
+                err(f"hero_builds.json: 英雄覆盖不完整 missing={miss[:5]} extra={extra[:5]}")
+            boots = {"power-treads", "tranquil-boots", "arcane-boots", "phase-boots", "boots-of-travel", "sabatons-of-mordiggian"}
+            for hid, v in hb.items():
+                if hid not in hero_ids:
+                    continue
+                for f in ("hero_id", "position", "core_items", "situational", "coach_note", "source", "review"):
+                    if not v.get(f):
+                        err(f"hero_builds.json: {hid} 缺少字段 {f}")
+                core = v.get("core_items") or []
+                sit = v.get("situational") or []
+                early = v.get("early_items") or []
+                if len(core) < 4:
+                    err(f"hero_builds.json: {hid} core_items 少于 4")
+                if len(sit) < 3:
+                    err(f"hero_builds.json: {hid} situational 少于 3")
+                for iid in core + sit + early:
+                    if iid not in item_ids:
+                        err(f"hero_builds.json: {hid} 引用不存在装备 {iid}")
+                if len(set(core)) != len(core):
+                    err(f"hero_builds.json: {hid} core_items 有重复")
+                if set(core) & set(sit):
+                    err(f"hero_builds.json: {hid} core/situational 有交叉")
+                if len([i for i in core if i in boots]) != 1:
+                    err(f"hero_builds.json: {hid} 必须且只能有一双鞋，实际 {[i for i in core if i in boots]}")
+                src = v.get("source") or {}
+                for f in ("type", "provider", "endpoint", "fetched_at", "patch"):
+                    if not src.get(f):
+                        err(f"hero_builds.json: {hid}.source 缺少 {f}")
+                if src.get("patch") != "pending":
+                    warn(f"hero_builds.json: {hid}.source.patch 不是 pending，需核实版本")
+                rv = v.get("review") or {}
+                if rv.get("status") not in ("logic-reviewed", "generated"):
+                    err(f"hero_builds.json: {hid}.review.status 非法 {rv.get('status')}")
 
     # ---- 战术层 ----
     if tactics:
@@ -4472,6 +4518,7 @@ def main():
             "data/talents.json": talent_count,
             "data/neutral_items.json": neutral_count,
             "data/matchup_stats.json": len(matchup_stats.get("heroes", {})) if matchup_stats else 0,
+            "data/hero_builds.json": len(hero_builds.get("heroes", {})) if hero_builds else 0,
         }
         for mod in idx.get("modules", []):
             f = mod.get("file")
