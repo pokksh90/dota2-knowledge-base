@@ -5390,8 +5390,8 @@ def main():
         _r254_ov = ability_base.get("meta", {}).get("patch_overrides", {})
         if "fields_count" in _r254_ov:
             err("ability_base.json: patch_overrides 不应含 fields_count")
-        if len(_r254_ov.get("fields") or []) < 826:
-            err("ability_base.json: patch_overrides.fields 少于 826")
+        if len(_r254_ov.get("fields") or []) < 836:
+            err("ability_base.json: patch_overrides.fields 少于 836")
         _r255_field_needles = [
             "treant_natures_guise.attrib.grace_time = 2.75",
             "treant_natures_guise.attrib.radius = 200",
@@ -6371,6 +6371,91 @@ def main():
     _r269_missing = [s for s in _r269_field_needles if s not in _r269_fields]
     if _r269_missing:
         err(f"ability_base.json: patch_overrides 缺少第269轮字段 {_r269_missing}")
+
+
+    # ---- 第270轮：收尾 10 条 399/401~402 字 + 基础层 ----
+    if heroes:
+        _r270_heroes = {x.get("id"): x for x in heroes.get("heroes", [])}
+        _r270_notes = {
+            "void-spirit": ["伤害量为105~345", "异化圈 275"],
+            "slardar": ["碎击0.25秒前摇", "100 宽"],
+            "witch-doctor": ["3跳/4秒", "1200 弹速"],
+            "vengeful-spirit": ["波速为2000", "650 施法"],
+            "windranger": ["树宽50", "未连到仅 0.6 秒"],
+            "undying": ["对小兵双倍伤害", "腐朽 650 施法/0.3 前摇"],
+            "lifestealer": ["施法300~600，0.2 前摇"],
+            "axe": ["吼0.3前摇", "战斗饥渴50~80蓝/CD20~5秒/600~900施法"],
+            "ogre-magi": ["爆轰0.45前摇"],
+            "kunkka": ["1300 施法"],
+        }
+        for hid, needles in _r270_notes.items():
+            obj = _r270_heroes.get(hid)
+            if not obj:
+                err(f"heroes.json: 缺少第270轮核对英雄 {hid}")
+                continue
+            text = (obj.get("coach_note") or "") + " " + " ".join(obj.get("strengths") or []) + " " + " ".join(obj.get("weaknesses") or [])
+            miss = [n for n in needles if n not in text]
+            if miss:
+                err(f"heroes.json: {hid} 缺少第270轮精确口径 {miss}")
+            length = len(obj.get("coach_note") or "")
+            if length != 400:
+                err(f"heroes.json: {hid}.coach_note 长度 {length}，应为 400")
+            if len(obj.get("strengths") or []) != 4 or len(obj.get("weaknesses") or []) != 4:
+                err(f"heroes.json: {hid} strengths/weaknesses 不是 4 条")
+        _r270_names = {
+            "void-spirit": "虚无之灵",
+            "slardar": "斯拉达",
+            "witch-doctor": "巫医",
+            "vengeful-spirit": "复仇之魂",
+            "windranger": "风行者",
+            "undying": "不朽尸王",
+            "lifestealer": "噬魂鬼",
+            "axe": "斧王",
+            "ogre-magi": "食人魔魔法师",
+            "kunkka": "昆卡",
+        }
+        for hid, want in _r270_names.items():
+            obj = _r270_heroes.get(hid) or {}
+            if obj.get("name_zh") != want:
+                err(f"heroes.json: {hid}.name_zh={obj.get('name_zh')!r}，应为「{want}」")
+
+    _r270_base_checks = [
+        ("void_spirit_dissimilate", "ability_damage", ["105", "185", "265", "345"], "异化伤害"),
+        ("slardar_slithereen_crush", "cast_point", "0.25", "鱼人碎击前摇"),
+        ("witch_doctor_maledict", "ticks", "3", "巫蛊咒术爆发跳数"),
+        ("vengefulspirit_retribution", "bonus_damage", "20%", "恶有恶报增伤"),
+        ("windrunner_powershot", "tree_width", "50", "强力击推树宽度"),
+        ("undying_decay", "creep_damage_multiplier", "2", "腐朽对小兵伤害倍率"),
+        ("life_stealer_open_wounds", "cast_point", "0.2", "撕裂伤口前摇"),
+        ("axe_berserkers_call", "cast_point", "0.3", "狂战士之吼前摇"),
+        ("ogre_magi_fireblast", "cast_point", "0.45", "火焰爆轰前摇"),
+        ("kunkka_torrent", "cast_range", "1300", "洪流施法距离"),
+    ]
+    for key, field, want, why in _r270_base_checks:
+        entry = ability_base.get("abilities", {}).get(key) if ability_base else None
+        if not entry:
+            err(f"ability_base.json: 缺少第270轮核对条目 {key}")
+            continue
+        got = _field(entry, field)
+        if got != want:
+            err(f"ability_base.json: {key}.{field}={got!r}，{why} 应为 {want}")
+
+    _r270_field_needles = [
+        "void_spirit_dissimilate.attrib.ability_damage = 105/185/265/345",
+        "slardar_slithereen_crush.cast_point = 0.25",
+        "witch_doctor_maledict.attrib.ticks = 3",
+        "vengefulspirit_retribution.attrib.bonus_damage = 20%",
+        "windrunner_powershot.attrib.tree_width = 50",
+        "undying_decay.attrib.creep_damage_multiplier = 2",
+        "life_stealer_open_wounds.cast_point = 0.2",
+        "axe_berserkers_call.cast_point = 0.3",
+        "ogre_magi_fireblast.cast_point = 0.45",
+        "kunkka_torrent.cast_range = 1300",
+    ]
+    _r270_fields = _r254_ov.get("fields") or []
+    _r270_missing = [s for s in _r270_field_needles if s not in _r270_fields]
+    if _r270_missing:
+        err(f"ability_base.json: patch_overrides 缺少第270轮字段 {_r270_missing}")
 
 
     report = {
