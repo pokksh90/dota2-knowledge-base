@@ -182,11 +182,69 @@ def main():
         unknown = cats - allowed_extra - {"defensive", "utility", "support", "damage", "offensive"}
         if unknown:
             warn(f"items.json: 未登记的 category {unknown}")
+        build_variants = set()
+        hero_tags = {t for h in (heroes or {}).get("heroes", []) for t in (h.get("tags") or [])}
         for b in items.get("builds", []):
+            variant = b.get("variant")
+            if not variant:
+                err(f"items.json: builds[{b.get('position')}] 缺少 variant")
+            if b.get("position") not in (1, 2, 3, 4, 5):
+                err(f"items.json: builds[{b.get('position')}] position 非法")
+            for f in ("role_name", "coach_note", "patch"):
+                if not b.get(f):
+                    err(f"items.json: builds[{variant}] 缺少字段 {f}")
             for field in ("core_items", "situational"):
-                for iid in b.get(field, []) or []:
+                vals = b.get(field, []) or []
+                if not isinstance(vals, list) or len(vals) < (3 if field == "core_items" else 2):
+                    err(f"items.json: builds[{variant}] {field} 数量不足")
+                for iid in vals:
                     if item_ids and iid not in item_ids:
                         err(f"items.json: builds[{b.get('position')}] {field} 引用不存在装备 {iid}")
+            all_ids = (b.get("core_items", []) or []) + (b.get("situational", []) or [])
+            if len(all_ids) != len(set(all_ids)):
+                warn(f"items.json: builds[{variant}] core/situational 有重复装备")
+            applies = b.get("applies_to_tags", []) or []
+            if not isinstance(applies, list):
+                err(f"items.json: builds[{variant}] applies_to_tags 不是数组")
+                applies = []
+            if not applies and not str(variant).endswith("-skeleton"):
+                err(f"items.json: builds[{variant}] 非骨架模板缺少 applies_to_tags")
+            for tag in applies:
+                if hero_tags and tag not in hero_tags:
+                    err(f"items.json: builds[{variant}] applies_to_tags 引用不存在英雄标签 {tag}")
+            if applies:
+                matched_heroes = [h for h in (heroes or {}).get("heroes", []) if h.get("position") == b.get("position") and set(applies).issubset(set(h.get("tags") or []))]
+                if not matched_heroes:
+                    err(f"items.json: builds[{variant}] 没有同位置英雄满足全部 applies_to_tags")
+            src = b.get("source")
+            if not isinstance(src, dict):
+                err(f"items.json: builds[{variant}] source 不是对象")
+            else:
+                if src.get("type") not in ("stable", "reasoned", "verified", "assumption"):
+                    err(f"items.json: builds[{variant}] source.type 非法 {src.get('type')}")
+                refs = src.get("refs") or []
+                if not isinstance(refs, list) or not refs:
+                    err(f"items.json: builds[{variant}] source.refs 为空")
+                for ref in refs:
+                    if not isinstance(ref, str) or ":" not in ref:
+                        err(f"items.json: builds[{variant}] source.ref 格式非法 {ref}")
+                        continue
+                    kind, ref_id = ref.split(":", 1)
+                    if kind == "rules" and ref_id not in rule_ids:
+                        err(f"items.json: builds[{variant}] source 引用不存在规则 {ref_id}")
+                    elif kind == "inference" and ref_id not in inf_ids:
+                        err(f"items.json: builds[{variant}] source 引用不存在推理 {ref_id}")
+                    elif kind not in ("rules", "inference"):
+                        err(f"items.json: builds[{variant}] source.ref 前缀非法 {ref}")
+            build_variants.add(variant)
+        if len(build_variants) != len(items.get("builds", [])):
+            err("items.json: builds variant 重复")
+        exp = (items.get("meta") or {}).get("build_expansion") or {}
+        if exp:
+            if exp.get("current_templates") != len(items.get("builds", [])):
+                err(f"items.json: build_expansion.current_templates={exp.get('current_templates')} != 实际 builds {len(items.get('builds', []))}")
+            if exp.get("target_templates") != 20:
+                warn(f"items.json: build_expansion.target_templates 不是 20")
 
     # ---- 战术层 ----
     if tactics:

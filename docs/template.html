@@ -1222,10 +1222,17 @@ function itemChip(id){
   return `<a class="item-chip" href="${itemHref(id)}">${esc(itemName(id))}<span>${esc((ITEM[id]?.category && CATEGORY[ITEM[id].category]) || '')}</span></a>`;
 }
 function heroBuild(h){
-  const b = DATA.builds.find(x => x.position === h.position) || DATA.builds[0];
+  const posBuilds = DATA.builds.filter(x => x.position === h.position);
+  const tags = new Set(h.tags || []);
+  const matched = posBuilds
+    .filter(b => (b.applies_to_tags || []).length && b.applies_to_tags.every(t => tags.has(t)))
+    .sort((a,b) => (b.applies_to_tags || []).length - (a.applies_to_tags || []).length);
+  const b = matched[0] || posBuilds.find(x => !(x.applies_to_tags || []).length) || posBuilds[0] || DATA.builds[0];
   if(!b) return '<div class="empty">本库暂无出装模板。</div>';
   const total = DATA.builds.length;
-  return `<div class="core-build"><div class="reading-panel"><div class="build-panel-head"><h3>${esc(b.role_name)} · 位置通用骨架</h3><span class="pill">模板库 ${total} 套</span></div><p>${esc(b.coach_note)}</p><div class="build-line" style="margin-top:12px">${(b.core_items || []).map(itemChip).join('')}</div><div class="build-line" style="margin-top:6px">${(b.situational || []).map(itemChip).join('')}</div></div><div class="note-line">该英雄暂未收录专属出装，这里展示的是 ${esc(positionOf(h))} 通用骨架；模板库当前共 ${total} 套，后续按英雄原型与对局分支继续积累。具体对局仍要结合敌方伤害类型、控制数量与节奏点调整。</div></div>`;
+  const isArchetype = matched.length > 0 && b === matched[0];
+  const tagLine = (b.applies_to_tags || []).length ? `<div class="build-line" style="margin-top:8px">${b.applies_to_tags.map(t => `<span class="pill teal">${esc(t)}</span>`).join('')}</div>` : '';
+  return `<div class="core-build"><div class="reading-panel"><div class="build-panel-head"><h3>${esc(b.role_name)}${isArchetype ? '' : ' · 位置通用骨架'}</h3><span class="pill ${isArchetype ? 'teal' : ''}">${isArchetype ? '原型模板' : '位置骨架'} · 共 ${total} 套</span></div><p>${esc(b.coach_note)}</p>${tagLine}<div class="build-line" style="margin-top:12px">${(b.core_items || []).map(itemChip).join('')}</div><div class="build-line" style="margin-top:6px">${(b.situational || []).map(itemChip).join('')}</div></div><div class="note-line">${isArchetype ? `已按英雄标签匹配到「${esc(b.role_name)}」原型（${esc(b.applies_to_tags.join(' / '))}）；模板是起点不是唯一答案，具体对局按敌方伤害类型、控制数量与节奏点调整。` : `该英雄暂未匹配到专属原型，这里展示的是 ${esc(positionOf(h))} 通用骨架；模板库当前共 ${total} 套，后续继续按英雄原型与对局分支积累。`}</div></div>`;
 }
 function renderHero(id){
   const h = HERO[id];
@@ -1273,7 +1280,7 @@ function renderHero(id){
 
     <section class="detail-section"><div class="detail-section-head"><span class="sec-no">04</span><h2>对位关系</h2><span>记录可反向换算，理由可展开</span></div>${heroRelationships(id)}</section>
 
-    <section class="detail-section"><div class="detail-section-head"><span class="sec-no">05</span><h2>出装模板</h2><span>当前 ${DATA.builds.length} 套位置通用骨架 · 专属模板待积累</span></div>${heroBuild(h)}</section>
+    <section class="detail-section"><div class="detail-section-head"><span class="sec-no">05</span><h2>出装模板</h2><span>当前 ${DATA.builds.length} 套（骨架+原型） · 按英雄标签匹配</span></div>${heroBuild(h)}</section>
   </section>`;
 }
 
@@ -1368,7 +1375,7 @@ function renderItems(tab, params){
   app.innerHTML = `
   <section class="view">
     <div class="page-head"><span class="kicker"><span class="dot"></span>ITEM CODEX</span><h1>装备图鉴</h1><p>${fmt(DATA.counts.items)} 件装备的目的、教练注与克制目标。价格与机制来自公开数据；不确定的条目标注 pending，不猜。</p>
-      <div class="page-meta"><span class="pill gold">${fmt(DATA.counts.items)} 件</span><span class="pill">${fmt(DATA.counts.neutral)} 件中立装备</span><span class="pill teal">${DATA.builds.length} 套位置模板</span></div>
+      <div class="page-meta"><span class="pill gold">${fmt(DATA.counts.items)} 件</span><span class="pill">${fmt(DATA.counts.neutral)} 件中立装备</span><span class="pill teal">${DATA.builds.length} 套模板</span></div>
     </div>
     <div class="tabs"><a class="active" href="#/items">常规装备</a><a href="#/items/neutral">中立装备</a><a href="#/items/builds">出装模板</a></div>
     <div class="filterbar">
@@ -1415,11 +1422,12 @@ function renderNeutral(){
   </section>`;
 }
 function renderBuilds(){
+  const builds = DATA.builds.slice().sort((a,b) => a.position - b.position || (!(a.applies_to_tags || []).length ? -1 : 1) - (!(b.applies_to_tags || []).length ? -1 : 1));
   app.innerHTML = `
   <section class="view">
-    <div class="page-head"><span class="kicker"><span class="dot"></span>BUILD TEMPLATES</span><h1>出装模板</h1><p>按位置的通用骨架，不是唯一答案。核心装解决「怎么启动」，情境装解决「这一局对面是什么」。</p><div class="page-meta"><span class="pill gold">${DATA.builds.length} 套模板</span><span class="pill">${fmt(DATA.counts.items)} 件装备</span></div></div>
+    <div class="page-head"><span class="kicker"><span class="dot"></span>BUILD TEMPLATES</span><h1>出装模板</h1><p>位置骨架解决通用启动，英雄原型解决这一局该走哪条线；都不是唯一答案。核心装解决「怎么启动」，情境装解决「这一局对面是什么」。</p><div class="page-meta"><span class="pill gold">${DATA.builds.length} 套模板</span><span class="pill">${fmt(DATA.counts.items)} 件装备</span></div></div>
     <div class="tabs"><a href="#/items">常规装备</a><a href="#/items/neutral">中立装备</a><a class="active" href="#/items/builds">出装模板</a></div>
-    <div class="item-grid">${DATA.builds.map(b => `<article class="item-card" style="min-height:220px"><div class="item-top"><span class="item-glyph">${esc(String(b.position).padStart(2,'0'))}</span><span class="pill">${esc(POS[b.position] || '')}</span></div><h3>${esc(b.role_name)}</h3><p>${esc(b.coach_note)}</p><div class="build-line" style="margin-top:12px">${(b.core_items || []).map(itemChip).join('')}</div><div class="build-line" style="margin-top:5px">${(b.situational || []).map(itemChip).join('')}</div></article>`).join('')}</div>
+    <div class="item-grid">${builds.map(b => `<article class="item-card" style="min-height:240px"><div class="item-top"><span class="item-glyph">${esc(String(b.position).padStart(2,'0'))}</span><span class="pill">${esc(POS[b.position] || '')}</span><span class="pill ${(b.applies_to_tags || []).length ? 'teal' : ''}">${(b.applies_to_tags || []).length ? '原型' : '骨架'}</span></div><h3>${esc(b.role_name)}</h3><p>${esc(b.coach_note)}</p>${(b.applies_to_tags || []).length ? `<div class="build-line" style="margin-top:8px">${b.applies_to_tags.map(t => `<span class="pill teal">${esc(t)}</span>`).join('')}</div>` : ''}<div class="build-line" style="margin-top:12px">${(b.core_items || []).map(itemChip).join('')}</div><div class="build-line" style="margin-top:5px">${(b.situational || []).map(itemChip).join('')}</div></article>`).join('')}</div>
   </section>`;
 }
 function renderItem(id){

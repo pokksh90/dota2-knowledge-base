@@ -1,9 +1,9 @@
 {
   "meta": {
     "title": "装备与出装",
-    "description": "装备分类、用途、分位置核心出装思路。coach_note 供 LLM 消费：什么情况出、克制什么、给谁出。cost 为 dotaconstants 总价，已与 7.42 新道具价格交叉核对。当前出装模板仅 5 套位置通用骨架，英雄原型扩展计划见 meta.build_expansion。",
+    "description": "装备分类、用途、分位置核心出装思路。coach_note 供 LLM 消费：什么情况出、克制什么、给谁出。cost 为 dotaconstants 总价，已与 7.42 新道具价格交叉核对。当前出装模板 11 套（5 套位置通用骨架 + 6 套英雄原型），扩展计划见 meta.build_expansion。",
     "source_note": "用途/克制为稳定常识(source=stable)；cost 取自 dotaconstants build/items.json 的 cost 字段(总价)，并用 7.42 新道具(bloodslinger 925 / caduceus 5400 / ristuls_devotion 3800 / sabatons 5950 / skypiercer 6000 / starforge 6000)对齐验证，确认该数据集已更新到 7.42。 第215轮以 item_base 的 7.42 基线核对 10 件装备的 cost/attrib；7.42a 仅对血腥投带/斯嘉蒂等少量道具做覆盖，其余按 7.42 基线。 第216轮按 item_base 的 7.42 基线复核 10 件基础装备（黯灭/代达罗斯/微光/原力/虚灵/狂战/飓风长戟/希瓦/魔棒/玲珑心）的 cost/attrib，并对齐 7.42 的幻象/物品效能、推力不可驱散、虚灵 +25 全属性/CD20、长戟推力、希瓦 +60 范围/840/30%、玲珑心 20% CDR 改动。 第217轮按 7.42a 当前口径复核 8 件常用装备（恐鳌之心/辉耀/强袭/撒旦/神杖/动力鞋/尤尔/羊刀）；恐鳌之心 5300 已确认是 7.41f 配方 700→800 后的当前价，早先 5100 属 7.40 旧条目。 第218轮按 item_base 与官方 7.42/7.42a 资料复核 8 件短 purpose 装备（卫士胫甲/深渊之刃/赤红甲/散夜对剑/以太之镜/林肯法球/莲花/鱼叉）；修正以太之镜旧「+50 移速」、鱼叉「单方面把敌人拉向自己」与林肯/莲花的技能边界，items 仍 73。 第219轮按 item_base 与官方 7.42/7.42a 资料复核 8 件短 purpose 装备（破天/回音战刃/阿托斯之杖/永恒之盘/血鞭/双蛇杖/瑞斯托的虔诚/金箍棒）；明确阿托斯 7.42 智力 +12→+15、永恒之盘 CD 逐次递增、回音战刃仅近战、血鞭生命消耗 100、金箍棒 80% 穿透非必中。items 仍 73。 第220轮按 item_base 与官方 7.42/7.42a 资料复核 8 件短 purpose 装备（否决坠饰/远行鞋/锻星炉/天堂之戟/法师克星/莫尔迪基安护足/大战号角/刃甲）；重点修正否决坠饰「让目标无法被友军驱散」的旧口径为「4 秒内每 0.2 秒持续驱散增益、减速 10%、友军强制位移削弱 60%，Nullify 本身不可驱散」，并补齐远行鞋 2 级、锻星炉 CD24/175 蓝、天堂之戟 7.42 属性与共享 CD、法师克星 debuff 可基本驱散、护足 7.42 新装、号角 7.42a 高级士兵/超级士兵、刃甲 85%/5.5 秒与被动 10+15%。items 仍 73。 第221轮按 item_base 与官方 7.42 资料复核 8 件最短 purpose 装备（撒旦/动力鞋/神杖/羊刀/辉耀/林肯/回音战刃/金箍棒）；确认撒旦 7.41f 后为 25% 被动/CD40（Liquipedia 主条目 30% 是 7.41f 前旧值）、林肯 7.42 全属性 +16→+17、羊刀 Hex 可被强驱散且不施加 break、金箍棒只穿闪避不提供真视。items 仍 73。 第222轮按 item_base 与官方 7.42/7.42a 资料复核 9 件最短 purpose 装备（阿托斯/尤尔/以太之镜/铁盾/闪烁匕首/鱼叉/双蛇杖/血鞭/瑞斯托的虔诚）；重点修正阿托斯投射物速度 1500→1900、闪烁匕首受伤后是 3 秒固定禁用而非只降到 960、双蛇杖主动 Force 会附加且不消耗 Empower 内部 CD，并补齐尤尔 550 距离/落地 50、铁盾 1000/250/7 秒、鱼叉 7.42 +30/+15/+2.5、血鞭 7.42a 生命消耗 100。items 仍 73。 第223轮按 item_base 与官方 7.42/7.42a 资料复核 8 件最短 purpose 装备（巫术之刃/莲花/蝴蝶/恐鳌之心/强袭/永恒之盘/灵魂之瓮/卫士胫甲）；重点修正莲花把基础驱散写成「解控」、蝴蝶 purpose 漏写 30% 闪避、卫士胫甲「44 秒内只能再吃一次 Mend」的歧义，并补齐永恒之盘触发来源、巫术之刃弹速/毒伤跳数、恐鳌之心幻象边界、灵魂之瓮 8 跳与共享冷却等。items 仍 73。 第224轮按 item_base 与官方 7.42/7.42a 资料复核 8 件最短 purpose 装备（代达罗斯/破天/赤红甲/刷新球/散夜对剑/炎阳纹章/玲珑心/静谧之靴）；重点修正刷新球 7.41 起不再刷新物品冷却、静谧之靴触发条件是命中事件而非 20 伤害阈值、赤红甲 Guard 7.42 可驱散且 39 秒内不可重复获得、代达罗斯暴击不提供必中、散夜对剑 +20% 为治疗增幅；items 仍 73。 第225轮按 item_base 与官方 7.42/7.42a 资料复核 8 件最短 purpose 装备（血棘/深渊之刃/散失之刃/魔棒/银影之刃/紫怨/斯嘉蒂之眼/魔瓶）；重点修正散失之刃没有驱散/定身、魔瓶是 2.7 秒内回复且存符 90 秒不是 90 分钟、斯嘉蒂 +32 全属性且 7.42 幻象可继承但仅 20% 效能、紫怨 30% 为沉默结束后的延迟伤害，并补血棘与紫怨共享 CD、深渊主动触发 Bash CD、银影 Break 不穿减益免疫；items 仍 73。 第226轮按 item_base 与官方 7.42/7.42a 资料复核 8 件最短 purpose 装备（微光披风/原力法杖/以太之镜/闪烁匕首/辉耀/尤尔权杖/金箍棒/压倒性闪烁）；重点修正压倒性闪烁「受伤后缩短到 960」旧口径为 3 秒固定禁用且 7.42 超距不再按 4/5 截短，补齐落地 100+50% 力量伤害与 4.5 秒 100% 力量持续伤害；闪烁匕首同步 7.39 起超距跳满 1200；金箍棒幻象按 20% 物品效能约 16% 穿透，7.42 不再提供近战攻击距离；微光无驱散、原力不能推 Roshan、尤尔不能吹 Roshan、以太只加施法距离；items 仍 73。 第227轮按 item_base 与官方 7.42 资料复核 8 件最短 purpose 装备（瑞斯托的虔诚/回音战刃/鱼叉/玲珑心/强袭胸甲/刷新球/黯灭/天堂之戟）；重点修正瑞斯托的虔诚 18% 是攻击力、非英雄单位法术吸血 3.6%，黯灭补助攻 +1 与幻象 20% 效能、天堂之戟补 7.42 移除闪避与破天 Riposte 不加速共享 CD；items 仍 73。 第228轮继续 quality-audit：复核永恒之盘/铁盾/洞察烟斗/圣剑/大战号角/阿托斯之杖/蝴蝶/恐鳌之心 8 件最短 purpose 装备；修正圣剑「两种加成同时生效」旧口径为 7.35d Transmute 二选一（基础 +100 攻击常驻），永恒之盘组件价 1000+800+1200，洞察烟斗 7.42 屏障 CD50 且可驱散，阿托斯条目内 1500→1900 弹速；items 仍 73。 第229轮继续 quality-audit：复核静谧之靴/莲花/代达罗斯之殇/远行鞋/希瓦的守护/血鞭/虚灵之刃/邪恶镰刀 8 件最短 purpose 装备；修正莲花可给克隆体/幻象但 creep-hero 不反弹、希瓦主动基础 840 叠加 +60 范围后实际约 900 且光环穿减益免疫、虚灵友军同样 +30% 魔法易伤且减益免疫时虚化不生效、羊刀强幻象不被秒杀；items 仍 73。 第230轮按 item_base 与官方 7.42/7.42a 复核 8 件最短 purpose 装备（林肯/刃甲/狂战/玲珑心/法师克星/卫士胫甲/双蛇杖/观察者守卫）；修正法师克星攻击 +12→+15、DoT 35→40，观察者守卫非英雄拆除 10→8 并补 pip 生命与基础赏金，林肯补克隆体/creep-hero 可转移、幻象不获得格挡。 第231轮继续 quality-audit：复核撒旦/蝴蝶/魔棒/辉耀/灵魂之瓮/巫术之刃/动力鞋/魔瓶 8 件最短 purpose 装备，补齐属性收益、充能、存符、建筑/守卫边界与 7.42 口径；items 仍 73。 第232轮继续 quality-audit：复核哨兵守卫/幻影斧/散夜对剑/雷神之锤/疯狂面具/统御头盔/陨星锤/永世之蔽 8 件，重点修正幻影斧幻象总承伤 300%（不是 200%）与 35% 物品效能、疯狂面具主动沉默自身、雷神之锤静电「4 个额外目标」不是 4 次、统御头盔可支配线上小兵/召唤物、陨星锤 7.42 2750/150/60、永世之蔽 purpose 标明已移除；items 仍 73。 第233轮继续 quality-audit：复核紫怨/莫迪吉安战靴/原力法杖/微光披风/斯嘉蒂之眼/代达罗斯之殇/赤红甲/强袭胸甲 8 件；重点修正紫怨延迟伤害只在自然结束结算、原力不能推缠绕/被黑洞等固定的单位、微光只能给英雄单位、斯嘉蒂 7.42a +32 全属性、赤红甲 7.42 Buckler Aura 与 Guard 可驱散、强袭只与基础 Buckler 互斥且与赤红甲可叠；items 仍 73。 第234轮按 item_base 与官方 7.42/7.42a 资料复核远行鞋/法师克星/黯灭/以太之镜/否决坠饰/阿哈利姆神杖/玲珑心/散失之刃 8 件短 purpose 装备，补齐引导时间、施法距离、幻象 Item Potency、CDR 乘算与神杖祝福消耗等边界；items 仍 73。 第235轮复核刷新球/回音战刃/大战号角/飓风长戟/阿托斯/铁盾/刃甲/瑞斯托的虔诚：补大战号角 CD30 与 1 充能、飓风长戟敌/友施法距离与仅远程攻击 buff、阿托斯 1100/1900/真视边界、刷新球不刷物品、回音战刃 490 攻速与攻击点触发、铁盾 1000 距离、刃甲同类型反弹、瑞斯托 3.6% 法术吸血与 0.5 秒残留；items 仍 73。",
-    "last_updated": "2026-12-07 00:20",
+    "last_updated": "2026-12-08 18:33",
     "corrections": [
       "删除误录的「永恒战靴 Eon Boots」：7.42 道具全表(dotaconstants items.json 已含 7.42 全部新道具)无此条目，替换为实际存在的「永世之蔽 Eternal Shroud」。",
       {
@@ -331,12 +331,27 @@
     ],
     "counter_targets_note": "items[].counter_targets 为装备→英雄克制（hero_id/relation/reason/basis/source），basis 沿用 matchups 的 8 类；只写公开机制与逻辑，不含胜率统计。",
     "build_expansion": {
-      "status": "pending",
+      "status": "in_progress",
       "registered_at": "2026-12-08",
-      "current_templates": 5,
+      "current_templates": 11,
       "target_templates": 20,
       "design": "按位置×英雄原型扩展：1号位（普攻核/幻象核/法术核/刷钱核）、2号位（节奏/爆发/法核）、3号位（先手/肉盾/推进）、4号位（游走/先手/团队）、5号位（保人/团队/视野）。每套至少含 variant、applies_to_tags、core_items、situational、coach_note、source；保留现有 position 字段兼容旧页面。",
-      "quality_gate": "英雄专属模板必须来自可核实公开资料；未核实的数值或分支标 pending，不编造。"
+      "quality_gate": "英雄专属模板必须来自可核实公开资料；未核实的数值或分支标 pending，不编造。",
+      "last_updated": "2026-12-08 18:33",
+      "last_round": {
+        "round": 278,
+        "added": 6,
+        "variants": [
+          "pos1-illusion-onhit",
+          "pos1-summon-push",
+          "pos2-tempo-caster",
+          "pos3-initiator-tank",
+          "pos4-roam-initiator",
+          "pos5-defensive-support"
+        ],
+        "note": "新增 1 号位幻象消耗/召唤推进、2 号位机动法系、3 号位先手肉盾、4 号位游走先手、5 号位治疗保人；原 5 套骨架补 variant/applies_to_tags/source，页面按英雄标签优先匹配原型。"
+      },
+      "next": "下一轮继续补 1 号位普攻/刷钱核、2 号位爆发/法核、3 号位推进、4 号位团队、5 号位视野，目标 20 套；未核实分支标 pending。"
     }
   },
   "items": [
@@ -1559,7 +1574,19 @@
         "eye-of-skadi",
         "daedalus"
       ],
-      "coach_note": "发育装→保命装(BKB)→输出装。核心思路：先保证刷钱速度，再补BKB保证团战输出，最后堆输出/克制装。对阵闪避出金箍棒、对阵回复出斯嘉蒂。"
+      "coach_note": "发育装→保命装(BKB)→输出装。核心思路：先保证刷钱速度，再补BKB保证团战输出，最后堆输出/克制装。对阵闪避出金箍棒、对阵回复出斯嘉蒂。",
+      "variant": "pos1-skeleton",
+      "applies_to_tags": [],
+      "patch": "7.42/7.42a",
+      "source": {
+        "type": "stable",
+        "refs": [
+          "rules:item-slots",
+          "inference:slot-is-hard-constraint"
+        ],
+        "reviewed_at": "2026-12-08",
+        "note": "位置通用骨架，不是英雄专属；装备存在性与数值见 data/items.json，未使用版本胜率。"
+      }
     },
     {
       "position": 2,
@@ -1575,7 +1602,19 @@
         "linkens-sphere",
         "blink-dagger"
       ],
-      "coach_note": "前期节奏装→中期爆发/控制装。中单核心是带节奏游走，优先机动+爆发装，中期补控制(变羊/紫怨)克制关键英雄。"
+      "coach_note": "前期节奏装→中期爆发/控制装。中单核心是带节奏游走，优先机动+爆发装，中期补控制(变羊/紫怨)克制关键英雄。",
+      "variant": "pos2-skeleton",
+      "applies_to_tags": [],
+      "patch": "7.42/7.42a",
+      "source": {
+        "type": "stable",
+        "refs": [
+          "rules:item-slots",
+          "inference:slot-is-hard-constraint"
+        ],
+        "reviewed_at": "2026-12-08",
+        "note": "位置通用骨架，不是英雄专属；装备存在性与数值见 data/items.json，未使用版本胜率。"
+      }
     },
     {
       "position": 3,
@@ -1590,7 +1629,19 @@
         "crimson-guard",
         "guardian-greaves"
       ],
-      "coach_note": "先手/肉盾装。劣势路核心是团战前排与先手，优先跳刀开团，再补肉装/团队抗性(烟斗克法系、赤红甲克物理)。"
+      "coach_note": "先手/肉盾装。劣势路核心是团战前排与先手，优先跳刀开团，再补肉装/团队抗性(烟斗克法系、赤红甲克物理)。",
+      "variant": "pos3-skeleton",
+      "applies_to_tags": [],
+      "patch": "7.42/7.42a",
+      "source": {
+        "type": "stable",
+        "refs": [
+          "rules:item-slots",
+          "inference:slot-is-hard-constraint"
+        ],
+        "reviewed_at": "2026-12-08",
+        "note": "位置通用骨架，不是英雄专属；装备存在性与数值见 data/items.json，未使用版本胜率。"
+      }
     },
     {
       "position": 4,
@@ -1604,7 +1655,19 @@
         "ghost-scepter",
         "scythe-of-vyse"
       ],
-      "coach_note": "游走先手装。软辅负责游走gank与视野，优先跳刀/机动装先手，再补保人装(推推/微光)。"
+      "coach_note": "游走先手装。软辅负责游走gank与视野，优先跳刀/机动装先手，再补保人装(推推/微光)。",
+      "variant": "pos4-skeleton",
+      "applies_to_tags": [],
+      "patch": "7.42/7.42a",
+      "source": {
+        "type": "stable",
+        "refs": [
+          "rules:item-slots",
+          "inference:support-income-is-event-driven"
+        ],
+        "reviewed_at": "2026-12-08",
+        "note": "位置通用骨架，不是英雄专属；装备存在性与数值见 data/items.json，未使用版本胜率。"
+      }
     },
     {
       "position": 5,
@@ -1619,7 +1682,235 @@
         "ghost-scepter",
         "scythe-of-vyse"
       ],
-      "coach_note": "保人+视野装。硬辅核心是保护核心与团队装，优先推推/微光保人，再补卫士胫甲等团队装，经济用于眼/反隐。"
+      "coach_note": "保人+视野装。硬辅核心是保护核心与团队装，优先推推/微光保人，再补卫士胫甲等团队装，经济用于眼/反隐。",
+      "variant": "pos5-skeleton",
+      "applies_to_tags": [],
+      "patch": "7.42/7.42a",
+      "source": {
+        "type": "stable",
+        "refs": [
+          "rules:item-slots",
+          "inference:support-income-is-event-driven"
+        ],
+        "reviewed_at": "2026-12-08",
+        "note": "位置通用骨架，不是英雄专属；装备存在性与数值见 data/items.json，未使用版本胜率。"
+      }
+    },
+    {
+      "position": 1,
+      "role_name": "1 号位 · 幻象消耗核",
+      "variant": "pos1-illusion-onhit",
+      "applies_to_tags": [
+        "幻象",
+        "消耗"
+      ],
+      "patch": "7.42/7.42a",
+      "core_items": [
+        "power-treads",
+        "diffusal-blade",
+        "manta-style",
+        "black-king-bar",
+        "butterfly"
+      ],
+      "situational": [
+        "eye-of-skadi",
+        "heart-of-tarrasque",
+        "abyssal-blade",
+        "satanic",
+        "nullifier"
+      ],
+      "coach_note": "适合以幻象/分身打消耗的敏捷核心。顺序：动力鞋→散失→幻影斧→BKB→蝴蝶。散失 7.42 没有驱散/定身，只有烧蓝与 4 秒递减减速，不能当控制；普通幻象按 20% 物品效能只烧约 8 蓝，幻影斧幻象是 35% 效能约 14 蓝，不能按本体 40 蓝估价。幻影斧第一价值是基础驱散与 0.1 秒无敌，其次才是分身推线；对面有雷神之锤/辉耀/巫医等清幻象手段时，BKB 与蝴蝶的顺位高于继续堆幻象。缺回复换恐鳌/撒旦，缺留人换深渊/否决。",
+      "source": {
+        "type": "reasoned",
+        "refs": [
+          "rules:item-potency-scales-on-hit",
+          "rules:illusion-rules",
+          "inference:item-potency-makes-illusion-on-hit-weak",
+          "inference:bkb-window-game"
+        ],
+        "reviewed_at": "2026-12-08",
+        "note": "装备存在性与数值见 data/items.json；未使用版本胜率；模板不是唯一答案。"
+      }
+    },
+    {
+      "position": 1,
+      "role_name": "1 号位 · 召唤推进核",
+      "variant": "pos1-summon-push",
+      "applies_to_tags": [
+        "召唤",
+        "推进"
+      ],
+      "patch": "7.42/7.42a",
+      "core_items": [
+        "helm-of-the-dominator",
+        "boots-of-travel",
+        "assault-cuirass",
+        "black-king-bar",
+        "heart-of-tarrasque"
+      ],
+      "situational": [
+        "satanic",
+        "abyssal-blade",
+        "pipe-of-insight",
+        "solar-crest",
+        "crimson-guard"
+      ],
+      "coach_note": "适合狼人这类以召唤物/变身拆塔为赢法的 1 号位。顺序：统御头盔→远行鞋→强袭→BKB→恐鳌。统御头盔借一个非远古野怪、线上小兵或召唤物，变成 Creep-Hero，同时只能 1 个，换目标旧单位即死；远行鞋买的是全图到场率、不给属性，1 级只能传非英雄单位，2 级才能传友方英雄。强袭光环给友军/建筑 +5 甲/+30 攻速并削敌方建筑 5 甲，推进时优先摸能到兵营的那一路。召唤物不是第六个人：对面清召唤/范围爆发强时先 BKB/烟斗，不要只堆输出；后期用恐鳌/撒旦维持本体站桩。",
+      "source": {
+        "type": "reasoned",
+        "refs": [
+          "rules:building-gating",
+          "inference:tower-triple-compounding",
+          "inference:clear-speed-sets-push-ceiling",
+          "inference:roshan-timing-locks-to-item-spike"
+        ],
+        "reviewed_at": "2026-12-08",
+        "note": "装备存在性与数值见 data/items.json；未使用版本胜率；模板不是唯一答案。"
+      }
+    },
+    {
+      "position": 2,
+      "role_name": "2 号位 · 机动法系节奏核",
+      "variant": "pos2-tempo-caster",
+      "applies_to_tags": [
+        "机动",
+        "爆发"
+      ],
+      "patch": "7.42/7.42a",
+      "core_items": [
+        "bottle",
+        "power-treads",
+        "orchid-malevolence",
+        "black-king-bar",
+        "scythe-of-vyse"
+      ],
+      "situational": [
+        "linkens-sphere",
+        "ethereal-blade",
+        "shivas-guard",
+        "bloodstone",
+        "octarine-core"
+      ],
+      "coach_note": "适合风暴之灵/痛苦女王这类靠机动与爆发打时间差的中单。顺序：魔瓶→动力鞋→紫怨→BKB→羊刀。紫怨是 5 秒沉默+延迟结算，不是即时易伤：先破林肯/BKB，再在队友爆发前 0.5~1 秒给，目标用吹风/分身/莲花解掉沉默则累计伤害归零；羊刀 2.8 秒 Hex 不穿 BKB，先逼盾。BKB 的 7~9 秒要换到人/塔/肉山，不是开盾刷钱。缺蓝/续航换血精石/玲珑心；对面物理爆发高时希瓦/虚灵优先于继续堆智力。",
+      "source": {
+        "type": "reasoned",
+        "refs": [
+          "inference:mana-is-cast-budget",
+          "inference:silence-as-one-sided-first-move",
+          "inference:bkb-window-game",
+          "inference:key-level-tempo-window"
+        ],
+        "reviewed_at": "2026-12-08",
+        "note": "装备存在性与数值见 data/items.json；未使用版本胜率；模板不是唯一答案。"
+      }
+    },
+    {
+      "position": 3,
+      "role_name": "3 号位 · 先手肉盾",
+      "variant": "pos3-initiator-tank",
+      "applies_to_tags": [
+        "肉",
+        "团控"
+      ],
+      "patch": "7.42/7.42a",
+      "core_items": [
+        "blink-dagger",
+        "blade-mail",
+        "black-king-bar",
+        "shivas-guard",
+        "heart-of-tarrasque"
+      ],
+      "situational": [
+        "crimson-guard",
+        "pipe-of-insight",
+        "refresher-orb",
+        "aeon-disk",
+        "lotus-orb"
+      ],
+      "coach_note": "适合潮汐猎人/玛尔斯/孽主这类需要进场开团并吃伤害的 3 号位。顺序：跳刀→刃甲/BKB→希瓦→恐鳌。跳刀 1200/CD15，但受到敌方英雄或 Roshan 伤害会 3 秒禁用，先手前别站前排挨点；刃甲 5.5 秒反弹 85% 且自己仍吃伤害，开团要配合控制/回复，不是免伤。希瓦光环只减攻速、可穿减益免疫；主动约 900 半径、225 魔法、-30% 移速 4 秒。对面法系爆发先烟斗/BKB，纯伤/百分比伤害多时不要只堆护甲，按有效生命搭配血量与抗性。",
+      "source": {
+        "type": "reasoned",
+        "refs": [
+          "rules:first-move-value",
+          "inference:first-move-damage-window",
+          "inference:ehp-balance-hp-armor",
+          "inference:defense-specialization-vs-damage-mix"
+        ],
+        "reviewed_at": "2026-12-08",
+        "note": "装备存在性与数值见 data/items.json；未使用版本胜率；模板不是唯一答案。"
+      }
+    },
+    {
+      "position": 4,
+      "role_name": "4 号位 · 游走先手",
+      "variant": "pos4-roam-initiator",
+      "applies_to_tags": [
+        "先手",
+        "控制"
+      ],
+      "patch": "7.42/7.42a",
+      "core_items": [
+        "tranquil-boots",
+        "magic-wand",
+        "spirit-vessel",
+        "blink-dagger",
+        "force-staff"
+      ],
+      "situational": [
+        "glimmer-cape",
+        "ghost-scepter",
+        "aeon-disk",
+        "scythe-of-vyse",
+        "lotus-orb"
+      ],
+      "coach_note": "适合巨牙海民/裂魂人这类靠先手与游走打开局面的 4 号位。顺序：静谧鞋/魔棒→灵魂之瓮→跳刀/推推。静谧鞋被打就进 13 秒 Respite，别在挨点射时指望回血；灵魂之瓮核心是 70% 减治疗，越早出越能压戴泽/神谕/哈斯卡/肉山回复，充能有限不要每次都丢满血敌人。自带冲锋/位移的英雄（如裂魂人）可把跳刀换成刃甲/永恒之盘，别为了模板硬买重复机动。游走会分摊经验，抓人前先算线权与等级，不要为一次无收益 gank 放掉两波线。",
+      "source": {
+        "type": "reasoned",
+        "refs": [
+          "inference:support-income-is-event-driven",
+          "inference:roam-xp-is-split-not-free",
+          "rules:first-move-value",
+          "inference:smoke-is-a-path-not-a-buff"
+        ],
+        "reviewed_at": "2026-12-08",
+        "note": "装备存在性与数值见 data/items.json；未使用版本胜率；模板不是唯一答案。"
+      }
+    },
+    {
+      "position": 5,
+      "role_name": "5 号位 · 治疗保人",
+      "variant": "pos5-defensive-support",
+      "applies_to_tags": [
+        "治疗",
+        "保人"
+      ],
+      "patch": "7.42/7.42a",
+      "core_items": [
+        "magic-wand",
+        "tranquil-boots",
+        "glimmer-cape",
+        "force-staff",
+        "aether-lens"
+      ],
+      "situational": [
+        "guardian-greaves",
+        "ghost-scepter",
+        "lotus-orb",
+        "aeon-disk",
+        "aghanims-scepter"
+      ],
+      "coach_note": "适合戴泽/神谕者/全能骑士/寒冬飞龙这类以治疗和救人为核心的 5 号位。顺序：魔棒/静谧鞋→微光/推推→以太→团队装。微光只吸魔法伤害、没有驱散，0.5 秒渐隐给晚了救不到；推推不改目标朝向、对缠绕单位不能施放，对黑洞/决斗中的单位只耗蓝不位移，别当解控。卫士胫甲治疗全队但驱散只清自己，且同一单位 44 秒内不会被第二次 Mend 治疗；以太只加施法距离，不加作用范围。保人装要按对方爆发段数提前开，等血条见底再给通常已经亏。",
+      "source": {
+        "type": "reasoned",
+        "refs": [
+          "inference:trigger-items-must-be-precommitted",
+          "inference:dispel-tier-decides-item-value",
+          "inference:support-income-is-event-driven",
+          "inference:save-effect-scope-is-not-absolute"
+        ],
+        "reviewed_at": "2026-12-08",
+        "note": "装备存在性与数值见 data/items.json；未使用版本胜率；模板不是唯一答案。"
+      }
     }
   ]
 }
