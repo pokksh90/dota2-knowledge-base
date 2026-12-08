@@ -333,25 +333,24 @@
     "build_expansion": {
       "status": "in_progress",
       "registered_at": "2026-12-08",
-      "current_templates": 11,
+      "current_templates": 16,
       "target_templates": 20,
       "design": "按位置×英雄原型扩展：1号位（普攻核/幻象核/法术核/刷钱核）、2号位（节奏/爆发/法核）、3号位（先手/肉盾/推进）、4号位（游走/先手/团队）、5号位（保人/团队/视野）。每套至少含 variant、applies_to_tags、core_items、situational、coach_note、source；保留现有 position 字段兼容旧页面。",
       "quality_gate": "英雄专属模板必须来自可核实公开资料；未核实的数值或分支标 pending，不编造。",
-      "last_updated": "2026-12-08 18:33",
+      "last_updated": "2026-12-08 19:19",
       "last_round": {
-        "round": 278,
-        "added": 6,
+        "round": 279,
+        "added": 5,
         "variants": [
-          "pos1-illusion-onhit",
-          "pos1-summon-push",
-          "pos2-tempo-caster",
-          "pos3-initiator-tank",
-          "pos4-roam-initiator",
-          "pos5-defensive-support"
+          "pos1-farming-carry",
+          "pos2-burst-mage",
+          "pos3-summon-aura-push",
+          "pos4-teamfight-roam",
+          "pos5-vision-aura-support"
         ],
-        "note": "新增 1 号位幻象消耗/召唤推进、2 号位机动法系、3 号位先手肉盾、4 号位游走先手、5 号位治疗保人；原 5 套骨架补 variant/applies_to_tags/source，页面按英雄标签优先匹配原型。"
+        "note": "新增 1 号位普攻刷钱核、2 号位爆发法核、3 号位召唤光环推进、4 号位团队爆发游走、5 号位视野光环辅助；模板库 11→16，页面按标签自动匹配，未新增任何未核实数值。"
       },
-      "next": "下一轮继续补 1 号位普攻/刷钱核、2 号位爆发/法核、3 号位推进、4 号位团队、5 号位视野，目标 20 套；未核实分支标 pending。"
+      "next": "下一轮继续补 1 号位法术核、3 号位纯肉盾、4 号位游走、5 号位团队，目标 20 套；未核实分支标 pending。"
     }
   },
   "items": [
@@ -1907,6 +1906,197 @@
           "inference:dispel-tier-decides-item-value",
           "inference:support-income-is-event-driven",
           "inference:save-effect-scope-is-not-absolute"
+        ],
+        "reviewed_at": "2026-12-08",
+        "note": "装备存在性与数值见 data/items.json；未使用版本胜率；模板不是唯一答案。"
+      }
+    },
+    {
+      "position": 1,
+      "role_name": "1 号位 · 普攻刷钱核",
+      "variant": "pos1-farming-carry",
+      "applies_to_tags": [
+        "刷钱",
+        "后期"
+      ],
+      "patch": "7.42/7.42a",
+      "core_items": [
+        "battle-fury",
+        "power-treads",
+        "manta-style",
+        "black-king-bar",
+        "abyssal-blade"
+      ],
+      "situational": [
+        "butterfly",
+        "satanic",
+        "heart-of-tarrasque",
+        "monkey-king-bar",
+        "eye-of-skadi"
+      ],
+      "coach_note": "适合敌法师这类以安全区刷钱、再用普攻与机动压制收尾的 1 号位。顺序：狂战斧→动力鞋→幻影斧→BKB→深渊。狂战斧只有近战有 650 锥形 Cleave（对英雄 60%、对非英雄 40%），不伤建筑/守卫，打单体时只剩属性；先有基础攻击力再出，否则清不动。动力鞋可切力量/敏捷/智力，切属性会打断持续施法。幻影斧第一价值是基础驱散+0.1 秒无敌，不解眩晕/妖术/末日，幻象吃 300% 伤害，不能当半个人带线。BKB 只有 7~9 秒且固定递减，开盾前先定好要拿的人/塔/肉山。深渊主动 1.6 秒眩晕穿 BKB，但 175 距离很短，必须先用位移贴身；被动击晕近战 25%、内置 2.3 秒 CD，不能赌连续控。刷钱上限由可安全刷的区域决定，线被压回高地时先控图再谈装备。",
+      "source": {
+        "type": "reasoned",
+        "refs": [
+          "rules:income-sources",
+          "rules:item-slots",
+          "inference:safe-farm-area-sets-gpm",
+          "inference:attack-speed-attack-damage-balance",
+          "inference:early-gold-time-value"
+        ],
+        "reviewed_at": "2026-12-08",
+        "note": "装备存在性与数值见 data/items.json；未使用版本胜率；模板不是唯一答案。"
+      }
+    },
+    {
+      "position": 2,
+      "role_name": "2 号位 · 爆发法核",
+      "variant": "pos2-burst-mage",
+      "applies_to_tags": [
+        "法系爆发",
+        "脆"
+      ],
+      "patch": "7.42/7.42a",
+      "core_items": [
+        "bottle",
+        "arcane-boots",
+        "veil-of-discord",
+        "aether-lens",
+        "black-king-bar"
+      ],
+      "situational": [
+        "euls-scepter",
+        "ghost-scepter",
+        "scythe-of-vyse",
+        "bloodstone",
+        "octarine-core",
+        "linkens-sphere",
+        "shivas-guard"
+      ],
+      "coach_note": "适合宙斯/莉娜这类靠一套技能爆发秒人、但身板脆的中单。顺序：魔瓶/秘法鞋→纷争面纱→以太→BKB。魔瓶 3 格、每格 2.7 秒回 110 血 60 蓝，挨英雄或 Roshan 伤害会断，别在对方能点你时喝。秘法鞋主动给 1200 内友军各 150 蓝、CD50，开团前按，不是缺蓝才按。纷争面纱只放大技能伤害 8%（对普攻无效），900 半径内覆盖多人再接爆发；与血精石光环不叠加，别两人重复买。以太只加 200 施法距离，不加作用范围，矢量技能只飞得更远。BKB 的 7~9 秒是唯一稳定输出窗，开盾前先确认对方 BKB/林肯与关键反手，窗口用来打满一套而不是追人。对面物理突进多时，幽魂/吹风优先于继续堆智力。",
+      "source": {
+        "type": "reasoned",
+        "refs": [
+          "rules:magic-resistance",
+          "inference:mana-is-cast-budget",
+          "inference:magic-resist-multiplicative",
+          "inference:cooldown-is-the-real-permission",
+          "inference:bkb-window-game"
+        ],
+        "reviewed_at": "2026-12-08",
+        "note": "装备存在性与数值见 data/items.json；未使用版本胜率；模板不是唯一答案。"
+      }
+    },
+    {
+      "position": 3,
+      "role_name": "3 号位 · 召唤光环推进",
+      "variant": "pos3-summon-aura-push",
+      "applies_to_tags": [
+        "召唤",
+        "光环"
+      ],
+      "patch": "7.42/7.42a",
+      "core_items": [
+        "helm-of-the-dominator",
+        "boots-of-travel",
+        "assault-cuirass",
+        "pipe-of-insight",
+        "solar-crest"
+      ],
+      "situational": [
+        "crimson-guard",
+        "shivas-guard",
+        "blade-mail",
+        "heart-of-tarrasque",
+        "lotus-orb",
+        "aeon-disk"
+      ],
+      "coach_note": "适合兽王这类用召唤物/光环把线推过塔的 3 号位。顺序：统御头盔→远行鞋→强袭→烟斗/炎阳。统御头盔只能同时支配 1 个单位，换目标旧单位即死，可拿非远古野怪/线上小兵/召唤物；被英雄或 Roshan 打后 3 秒内不能再支配。远行鞋 1 级只能传非英雄单位、2 级才能传英雄，买的是全图到场率，不给属性。强袭 1200 光环给友军/建筑 +5 甲/+30 攻速并削敌建筑 5 甲，团队一件就够；烟斗 1200 光环 +8% 魔抗、主动 425 魔法屏障 8 秒/CD50，同名烟斗不叠，且不挡纯粹。炎阳给友军 +5 甲/+60 攻速/+15% 移速与 350 物理盾 7 秒，给自己只按 50% 属性、盾仍全额；它不挡魔法。推进优先摸能到兵营的那一路，无兵线硬点塔会被背门保护与自愈拖死；召唤物不是第六个人，对面清召唤强时先补烟斗/赤红甲。",
+      "source": {
+        "type": "reasoned",
+        "refs": [
+          "rules:building-gating",
+          "inference:tower-triple-compounding",
+          "inference:clear-speed-sets-push-ceiling",
+          "inference:barracks-is-the-only-permanent-yield",
+          "inference:defense-specialization-vs-damage-mix"
+        ],
+        "reviewed_at": "2026-12-08",
+        "note": "装备存在性与数值见 data/items.json；未使用版本胜率；模板不是唯一答案。"
+      }
+    },
+    {
+      "position": 4,
+      "role_name": "4 号位 · 团队爆发游走",
+      "variant": "pos4-teamfight-roam",
+      "applies_to_tags": [
+        "辅助",
+        "爆发"
+      ],
+      "patch": "7.42/7.42a",
+      "core_items": [
+        "tranquil-boots",
+        "magic-wand",
+        "spirit-vessel",
+        "blink-dagger",
+        "lotus-orb"
+      ],
+      "situational": [
+        "force-staff",
+        "glimmer-cape",
+        "ghost-scepter",
+        "aeon-disk",
+        "scythe-of-vyse",
+        "guardian-greaves"
+      ],
+      "coach_note": "适合玛西/邪影芳灵这类有爆发、需要先手后立刻为团队创造窗口的 4 号位。顺序：静谧鞋/魔棒→灵魂之瓮→跳刀→莲花。静谧鞋被任意单位攻击命中就进 13 秒 Respite（移速 65→40、回血 14→2），被远程点射时别指望它回血；它不给护甲/回蓝。灵魂之瓮 8 秒内每秒 4% 当前生命+25，并削 70% 治疗/回复，越早出越能压戴泽/神谕/哈斯卡/肉山；充能有限，别每次丢满血。跳刀 1200/CD15，但受到敌方英雄或 Roshan 伤害会 3 秒禁用，先手前别站前排挨点。莲花只反弹单体指向技能，不取消原技能，目标仍吃决斗/末日/妖术；基础驱散解不了眩晕/末日/妖术，别当强驱散。开雾买的是避开 1025 检测圈的路径，绕远但无视野的路线优于直线贴塔；游走会分摊经验，抓人前先算线权。",
+      "source": {
+        "type": "reasoned",
+        "refs": [
+          "rules:first-move-value",
+          "inference:first-move-damage-window",
+          "inference:smoke-is-a-path-not-a-buff",
+          "inference:support-income-is-event-driven",
+          "inference:dispel-tier-decides-item-value"
+        ],
+        "reviewed_at": "2026-12-08",
+        "note": "装备存在性与数值见 data/items.json；未使用版本胜率；模板不是唯一答案。"
+      }
+    },
+    {
+      "position": 5,
+      "role_name": "5 号位 · 视野光环辅助",
+      "variant": "pos5-vision-aura-support",
+      "applies_to_tags": [
+        "辅助",
+        "光环"
+      ],
+      "patch": "7.42/7.42a",
+      "core_items": [
+        "magic-wand",
+        "tranquil-boots",
+        "observer-ward",
+        "sentry-ward",
+        "glimmer-cape",
+        "force-staff"
+      ],
+      "situational": [
+        "guardian-greaves",
+        "lotus-orb",
+        "aether-lens",
+        "ghost-scepter",
+        "aeon-disk"
+      ],
+      "coach_note": "适合水晶室女/复仇之魂这类带光环、要用视野把团队节奏串起来的 5 号位。顺序：魔棒/静谧鞋→假眼常亮→微光/推推→团队装。假眼是配额不是钱：0 金、初始库存 2/上限 4、每 135 秒补 1，1600 半径/360 秒，别把 4 只全倒在同一路线口；目标眼提前 30~60 秒布，先反对方入口真眼。真眼 50 金是事件工具，只解决隐身/守卫，不替代假眼；真视 1050 小于观察者 1600，反眼必须走进危险区，先算接应与退出路径。眼位深度跟安全区边界走：顺风推对方野区/目标区，均势守河道/己方入口，逆风收回高地坡道。微光只吸魔法、没有驱散，0.5 秒渐隐给晚救不到；推推方向按施放瞬间朝向固定，对缠绕单位不能施放，对黑洞/决斗中的单位只耗蓝不位移。卫士胫甲全队治疗但驱散只清自己，同一单位 44 秒内不会二次 Mend。",
+      "source": {
+        "type": "reasoned",
+        "refs": [
+          "rules:warding-basics",
+          "rules:vision-blocking",
+          "inference:ward-purpose-taxonomy",
+          "inference:vision-budget-is-two-accounts",
+          "inference:sentry-does-not-replace-observer",
+          "inference:support-vision-cadence"
         ],
         "reviewed_at": "2026-12-08",
         "note": "装备存在性与数值见 data/items.json；未使用版本胜率；模板不是唯一答案。"
