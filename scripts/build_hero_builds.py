@@ -32,6 +32,65 @@ REVIEWED = {
     "earthshaker", "tinker", "slark", "spectre", "queen-of-pain",
 }
 
+MANUAL = {'wraith-king': {'core': ['phase-boots', 'armlet-of-mordiggian', 'radiance', 'blink-dagger', 'assault-cuirass'],
+                 'sit': ['black-king-bar', 'aghanims-scepter', 'abyssal-blade', 'echo-sabre', 'harpoon'],
+                 'early': [],
+                 'note': '复活 / 吸血 / 站桩：主路线 相位鞋、臂章、辉耀、闪烁匕首、强袭。臂章提供残血反打的攻击与力量，但每秒 45 '
+                         '血，靠吸血与辉耀环境回复，不是免死；辉耀先解决刷钱与团战灼烧；跳刀开团前别吃无谓伤害，复活起身前先看队友能否接。'},
+ 'lifestealer': {'core': ['phase-boots', 'armlet-of-mordiggian', 'radiance', 'abyssal-blade', 'assault-cuirass'],
+                 'sit': ['black-king-bar', 'echo-sabre', 'nullifier', 'monkey-king-bar', 'aghanims-scepter'],
+                 'early': [],
+                 'note': '吸血 / 抗性 / 切入：相位鞋、臂章、辉耀、深渊、强袭；臂章每秒 45 '
+                         '血靠盛宴吸血补回，狂暴窗口用来吃控制与爆发，不是先手。辉耀先解决刷钱与灼烧，深渊留给关键核心；BKB/回音/金箍棒按控制与闪避替换。'},
+ 'terrorblade': {'core': ['power-treads', 'manta-style', 'eye-of-skadi', 'butterfly', 'satanic'],
+                 'sit': ['black-king-bar', 'daedalus', 'monkey-king-bar', 'hurricane-pike', 'linkens-sphere'],
+                 'early': [],
+                 'note': '幻象 / 变身 / '
+                         '高攻：动力鞋、幻影斧、斯嘉蒂、蝴蝶、撒旦；幻影斧的驱散不解眩晕/妖术，别当万能解控。变身期间优先推塔与远古，没变身别硬接团；BKB/长戟/林肯按控制与点名替换。'},
+ 'luna': {'core': ['power-treads', 'manta-style', 'black-king-bar', 'butterfly', 'satanic'],
+          'sit': ['blink-dagger', 'daedalus', 'eye-of-skadi', 'hurricane-pike', 'monkey-king-bar'],
+          'early': [],
+          'note': '月刃 / 月蚀 / 推进：动力鞋、幻影斧、BKB、蝴蝶、撒旦；月刃清线，幻影斧分身推线，BKB 保月蚀与站桩窗口。别裸憋蝴蝶，先确保 BKB 能开出来；跳刀/代达罗斯/长戟按需要替换。'},
+ 'weaver': {'core': ['power-treads', 'diffusal-blade', 'manta-style', 'linkens-sphere', 'black-king-bar'],
+            'sit': ['daedalus', 'butterfly', 'monkey-king-bar', 'nullifier', 'hurricane-pike'],
+            'early': [],
+            'note': '缩地 / 连击 / 时光倒流：动力鞋、散失、幻影斧、林肯、BKB；散失先看对面蓝量依赖，没蓝可烧时价值下降。缩地是位移不是无敌，显形后先判断控制；时光倒流回 5 秒前位置与状态，不能替代 '
+                    'BKB。'},
+ 'naga-siren': {'core': ['power-treads', 'manta-style', 'diffusal-blade', 'heart-of-tarrasque', 'butterfly'],
+                'sit': ['black-king-bar', 'eye-of-skadi', 'assault-cuirass', 'bloodthorn', 'scythe-of-vyse'],
+                'early': [],
+                'note': '分身 / 网 / '
+                        '海妖之歌：动力鞋、幻影斧、散失、恐鳌、蝴蝶；散失配分身压蓝与留人，网用来锁关键目标。海妖之歌是撤退与重置工具，开团前先确认队友能跟上，别把睡眠当开团控；BKB/斯嘉蒂/强袭按控制与物理压力替换。'},
+ 'ember-spirit': {'core': ['phase-boots', 'mjollnir', 'black-king-bar', 'aghanims-scepter', 'shivas-guard'],
+                  'sit': ['euls-scepter', 'linkens-sphere', 'refresher-orb', 'bloodstone', 'mage-slayer'],
+                  'early': [],
+                  'note': '无影拳 / 火盾 / 残焰：相位鞋、雷神之锤、BKB、神杖、希瓦；无影拳带攻击特效，雷神补清线与链电；火焰护罩先开再进场，残焰是位移不是无敌。BKB '
+                          '保无影拳循环，Eul/林肯/血精按沉默与点名替换。'},
+ 'centaur-warrunner': {'core': ['phase-boots',
+                                'blink-dagger',
+                                'heart-of-tarrasque',
+                                'black-king-bar',
+                                'crimson-guard'],
+                       'sit': ['shivas-guard',
+                               'aghanims-scepter',
+                               'lotus-orb',
+                               'overwhelming-blink',
+                               'pipe-of-insight'],
+                       'early': [],
+                       'note': '踩 / 双刃剑 / '
+                               '反伤：相位、跳刀、恐鳌、BKB、赤红甲；赤红甲团队物理格挡，和烟斗分别应对物理/魔法爆发。双刃剑自伤可用高回复抵消，但别在残血乱踩；跳刀先手前确认队友跟进。'},
+ 'tidehunter': {'core': ['phase-boots', 'blink-dagger', 'aghanims-scepter', 'shivas-guard', 'refresher-orb'],
+                'sit': ['black-king-bar', 'pipe-of-insight', 'lotus-orb', 'euls-scepter', 'scythe-of-vyse'],
+                'early': [],
+                'note': '毁灭 / 锚击 / '
+                        '甲壳：相位、跳刀、神杖、希瓦、刷新；跳刀加神杖/刷新双大是团战核心，但刷新球贵、冷却长，别为刷而刷。锚击降攻击，甲壳提供减伤与抗性；BKB/烟斗/莲花按控制与魔法爆发替换。'},
+ 'underlord': {'core': ['phase-boots', 'aghanims-scepter', 'shivas-guard', 'pipe-of-insight', 'black-king-bar'],
+               'sit': ['lotus-orb', 'octarine-core', 'scythe-of-vyse', 'refresher-orb', 'guardian-greaves'],
+               'early': [],
+               'note': '火雨 / 坑 / 衰退光环：相位、神杖、希瓦、烟斗、BKB；烟斗屏障要在敌方魔法爆发前开，别等残血。衰退光环压对面补刀与团战攻击，推线时先站前排；莲花/玲珑心/卫士按驱散与冷却替换。'}}
+REVIEWED |= set(MANUAL)
+
+
 
 def norm(s: str) -> str:
     return re.sub(r"[^a-z0-9]", "", s.lower().replace("’", "'"))
@@ -176,6 +235,13 @@ def main() -> None:
             "manta-style": "幻影斧的驱散不解眩晕/妖术，别当万能解控。",
         }.get(first, "核心装先落地，再按敌方伤害与控制补情境位。")
         note += " " + tip
+
+        override = MANUAL.get(hid)
+        if override:
+            core = list(override["core"])
+            sit = list(override["sit"])
+            early = list(override.get("early") or [])
+            note = override["note"]
 
         picked_counts = {iid: rows[iid] for iid in set(core + sit + early)}
         hero_rows[hid] = {

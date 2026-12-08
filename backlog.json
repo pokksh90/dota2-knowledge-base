@@ -3,7 +3,7 @@
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
     "updated_at": "2026-12-08 21:20",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "hero-specific-build-review 15/127：下一轮优先逐英雄机制复核，先补高频 1/2 号位；通用模板只做兜底。"
+    "next": "hero-specific-build-review 25/127：继续逐英雄机制复核，优先高频 1/2 号位；通用模板只做兜底。"
   },
   "queue": [
     {
@@ -3027,11 +3027,11 @@
       "id": "hero-specific-build-review",
       "title": "逐英雄机制复核专属出装",
       "file": "data/hero_builds.json",
-      "current": 15,
+      "current": 25,
       "target": 127,
       "status": "in_progress",
       "desc": "自动生成的英雄专属方案需要逐个核对核心/情境装是否符合英雄机制与当前对局分支；先复核高频 1/2 号位与高争议英雄。",
-      "note": "第281轮已复核 15 位：anti-mage、juggernaut、phantom-assassin、medusa、invoker、puck、crystal-maiden、axe、mars、storm-spirit、earthshaker、tinker、slark、spectre、queen-of-pain；其余 112 位标 generated。"
+      "note": "第282轮复核 10 位：wraith-king、lifestealer、terrorblade、luna、weaver、naga-siren、ember-spirit、centaur-warrunner、tidehunter、underlord；累计 25 位（15 位旧复核 + 10 位新复核），其余 102 位标 generated。"
     }
   ],
   "completed": [],
@@ -5569,6 +5569,14 @@
       "note": "新增 data/hero_builds.json：127/127 英雄各一套前期/核心/情境出装；装备库补 phase-boots，items 73→74；英雄页优先专属方案，21 套通用模板降为兜底；15 套机制复核，112 套 generated。",
       "result": "hero_builds 0→127；items 73→74；模板 21 保留兜底；审计新增覆盖/字段/鞋唯一校验。",
       "next": "逐英雄机制复核 15/127，优先高频 1/2 号位；复核后再考虑技能加点与对线分支。"
+    },
+    {
+      "time": "2026-12-08 22:05",
+      "task": "第282轮 英雄专属出装复核 + 臂章",
+      "added": 10,
+      "note": "修正 10 套与英雄机制冲突的专属出装（冥魂大帝紫怨、噬魂鬼幻影斧、恐怖利刃原力核心、露娜疯狂面具、编织者灵魂之瓮、娜迦紫怨、灰烬灵魂之瓮、半人马统御、潮汐法师克星、孽主阿托斯）；补臂章并用于力量核心。",
+      "result": "hero_builds 复核 15→25/127；items 74→75；10 套核心/情境手工覆盖，审计通过后重建页面。",
+      "next": "继续逐英雄复核 25/127，优先处理剩余 1/2 号位与高争议核心；不把公开样本排序当版本最优。"
     }
   ],
   "next": "hero-specific-build-review 15/127：下一轮优先逐英雄机制复核，先补高频 1/2 号位；通用模板只做兜底。",
