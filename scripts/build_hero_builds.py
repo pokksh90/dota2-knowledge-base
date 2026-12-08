@@ -495,6 +495,77 @@ MANUAL.update(
 REVIEWED |= set(MANUAL)
 
 
+REVIEW_DATES.update({
+ 'arc-warden': '2026-12-09',
+ 'batrider': '2026-12-09',
+ 'winter-wyvern': '2026-12-09',
+ 'marci': '2026-12-09',
+ 'bloodseeker': '2026-12-09',
+ 'lycan': '2026-12-09',
+ 'tusk': '2026-12-09',
+ 'timbersaw': '2026-12-09',
+ 'shadow-demon': '2026-12-09',
+ 'beastmaster': '2026-12-09',
+})
+
+MANUAL.update(
+{'arc-warden': {'core': ['boots-of-travel', 'mjollnir', 'orchid-malevolence', 'aghanims-shard', 'blink-dagger'],
+                'sit': ['bloodthorn', 'hurricane-pike', 'manta-style', 'black-king-bar', 'scythe-of-vyse'],
+                'early': ['bottle', 'wraith-band'],
+                'note': '分身/磁场/全球：远行鞋、雷神之锤、紫怨、魔晶、跳刀。复制体可独立使用基础技能与物品且冷却分开，所以雷神/紫怨/跳刀能形成双份压力；魔晶给复制体奥术/急速/隐身神符，落地即能打一套且不触发神符灌注。磁场给攻速并对场外攻击闪避，乱流只打落单目标，先逼对手分散。血棘是紫怨升级，长戟/幻影斧/BKB/羊刀按驱散、保命与单点替换；本体与复制体都怕被集火，别把分身当第二条命。'},
+ 'batrider': {'core': ['tranquil-boots', 'blink-dagger', 'black-king-bar', 'force-staff', 'drum-of-endurance'],
+              'sit': ['aghanims-scepter', 'witch-blade', 'aether-lens', 'linkens-sphere', 'consecrated-wraps'],
+              'early': ['bottle', 'null-talisman'],
+              'note': '先手/拉人/飞行：静谧、跳刀、BKB、原力、战鼓。粘性燃油叠满后放大蝙蝠的后续伤害并压转身，火焰飞行穿地形找角度，燃烧枷锁拖回目标；跳刀/原力负责进场与退场，BKB '
+                      '防被秒控，战鼓给团队追击。神杖可多抓一名附近友军，属于后期团战升级；巫术之刃、以太、林肯、圣化护服按输出、距离、点名与魔法爆发替换。枷锁会被传送/闪烁打断，拉人前先确认队友能接。'},
+ 'winter-wyvern': {'core': ['power-treads', 'blink-dagger', 'force-staff', 'glimmer-cape', 'aeon-disk'],
+                   'sit': ['aether-lens', 'refresher-orb', 'linkens-sphere', 'lotus-orb', 'consecrated-wraps'],
+                   'early': ['bloodslinger'],
+                   'note': '治疗/控制/保人：动力鞋、跳刀、原力、微光、永恒之盘。极寒之拥把友军冻住并阻隔一切物理伤害，但目标是静止的，别用它躲魔法爆发；碎裂冲击打目标周围而不是目标本身，寒冬诅咒先驱散再冻结，附近敌人转而攻击被冻队友。跳刀找诅咒角度，微光/原力/永恒之盘形成多层救人，以太/刷新/林肯/莲花/圣化护服按距离、双大、点名与魔抗替换。诅咒期间只有寒冬飞龙或她控制的单位能伤害被冻目标。'},
+ 'marci': {'core': ['phase-boots', 'black-king-bar', 'blink-dagger', 'pavise', 'solar-crest'],
+           'sit': ['abyssal-blade', 'nullifier', 'aghanims-scepter', 'glimmer-cape', 'aghanims-shard'],
+           'early': ['bottle', 'helm-of-the-dominator'],
+           'note': '机动/爆发/护人：相位、BKB、跳刀、铁盾、炎阳。护卫术被动给吸血与攻击，套给友军时共享 75% 加成并生成共用护盾，玛西打英雄可回填护盾；回身踢可带友军并给 25% '
+                   '移速，怒拳破是短打窗口，连段间有 1.5 秒不能普攻，别在这段硬追。BKB '
+                   '保进场，铁盾/炎阳保队友；深渊、否决、神杖、微光、魔晶按控制、驱散、沉默脉冲、救人、先手替换。神杖会弱驱散自身并让技能脉冲沉默，魔晶让回身踢可对敌人施放。'},
+ 'bloodseeker': {'core': ['phase-boots', 'mjollnir', 'black-king-bar', 'aghanims-shard', 'blink-dagger'],
+                 'sit': ['manta-style', 'butterfly', 'aghanims-scepter', 'abyssal-blade', 'sange-and-yasha'],
+                 'early': ['magic-wand', 'wraith-band'],
+                 'note': '攻速/全球/反隐：相位、雷神、BKB、魔晶、跳刀。血怒以每秒失血换攻速与技能增强，魔晶让血怒中的攻击附加目标最大生命纯粹伤害；焦渴按敌人缺失生命给移速，低于 25% '
+                         '还给视野与真视；割裂按移动距离结算，跳刀先手后逼对方不能跑。雷神补刷钱与链电，BKB '
+                         '防被控，幻影斧只做驱散与属性，蝴蝶/神杖/深渊/散夜按闪避、双割裂、免控与状态抗性替换。血怒持续掉血，残血别硬开。'},
+ 'lycan': {'core': ['power-treads', 'aghanims-shard', 'assault-cuirass', 'black-king-bar', 'nullifier'],
+           'sit': ['aghanims-scepter', 'blink-dagger', 'harpoon', 'scythe-of-vyse', 'armlet-of-mordiggian'],
+           'early': ['helm-of-the-dominator', 'wraith-band'],
+           'note': '召唤/推进/变身：动力鞋、魔晶、强袭、BKB、否决。野性驱使同时加狼人与所有受控单位，狼群猎手靠受控单位叠标记打额外伤害并回血；变身给 550 '
+                   '移速与暴击且不被减速，拆塔时先开。魔晶增加精灵狼并给相位/闪避/攻速主动，统御头盔是前期拿野怪节奏，强袭放大召唤物攻速。神杖饿狼撕咬让友军获得变身并计入狼群猎手，跳刀/鱼叉/羊刀/臂章按切入、留人、单点与力量替换；变身 '
+                   'CD 长，别为空塔交。'},
+ 'tusk': {'core': ['phase-boots', 'blink-dagger', 'euls-scepter', 'black-king-bar', 'aghanims-scepter'],
+          'sit': ['force-staff', 'aeon-disk', 'solar-crest', 'lotus-orb', 'consecrated-wraps'],
+          'early': [],
+          'note': '控制/先手/护盾：相位、跳刀、尤尔、BKB、神杖。寒冰碎片落地生成障碍，雪球可带友军并随卷入人数增加伤害/眩晕，摔角行家让敌人被普攻时吃额外物理，海象神拳把目标打浮空。跳刀接雪球/碎片，尤尔解状态并做第二段控制，BKB '
+                  '保连招，神杖给海象飞踢做位移/救人。原力、永恒之盘、炎阳、莲花、圣化护服按救人、强开、团队与魔抗替换。雪球被打断会落地，先看对面打断。'},
+ 'timbersaw': {'core': ['phase-boots', 'kaya-and-sange', 'black-king-bar', 'blink-dagger', 'shivas-guard'],
+               'sit': ['heart-of-tarrasque', 'scythe-of-vyse', 'euls-scepter', 'aghanims-scepter', 'lotus-orb'],
+               'early': ['soul-ring', 'bracer'],
+               'note': '肉/法伤/克制高甲：相位、散慧对剑、BKB、跳刀、希瓦。活性护甲按受攻击叠甲与回血，英雄攻击 4 '
+                       '倍；死亡旋风削主属性，砍树还能加伤，伐木锯链必须挂树，锯齿飞轮按目标缺失生命加深减速并持续耗蓝。散慧对剑同时给力量、智力、法伤、回蓝与法力消耗降低，是伐木机最顺的混合升级；BKB '
+                       '防被控，希瓦补甲与减速。恐鳌、羊刀、尤尔、神杖、莲花按持续回复、单点、解状态、护盾与驱散替换；没树时锯链不能用。'},
+ 'shadow-demon': {'core': ['arcane-boots', 'blink-dagger', 'aether-lens', 'aghanims-scepter', 'pavise'],
+                  'sit': ['aeon-disk', 'glimmer-cape', 'solar-crest', 'force-staff', 'consecrated-wraps'],
+                  'early': [],
+                  'note': '干扰/净化/幻象：秘法、跳刀、以太、神杖、铁盾。崩裂禁锢放逐目标并在回归时生成两个受控幻象，可对友军用于救人；暗影剧毒按层数 1/2/4/8/16 '
+                          '倍结算，散播把目标所受伤害分享给周围；邪恶净化驱散增益并减速，伤害在结束时结算。以太拉距离，跳刀找禁锢/净化角度，神杖给净化破坏与充能，铁盾挡物理。永恒之盘/微光/炎阳/原力/圣化护服按强开、救人、团队与魔抗替换；禁锢期间目标不可选中，别把队友爆发打空。'},
+ 'beastmaster': {'core': ['arcane-boots', 'black-king-bar', 'blink-dagger', 'aghanims-scepter', 'assault-cuirass'],
+                 'sit': ['refresher-orb', 'nullifier', 'scythe-of-vyse', 'orchid-malevolence', 'pipe-of-insight'],
+                 'early': ['helm-of-the-dominator', 'bottle'],
+                 'note': '召唤/光环/控制：秘法、BKB、跳刀、神杖、强袭。野性之斧会让兽王和其单位对该目标伤害加深，召唤物与野性之心提供持续物理压力；原始咆哮清出通道、击退并给兽王与召唤物加速。秘法撑蓝，跳刀先手，BKB '
+                         '保咆哮，神杖/强袭放大团战与召唤物输出。刷新球打双咆哮，否决/羊刀/紫怨/烟斗按驱散、单点、沉默与魔法爆发替换。没有召唤物时兽王输出明显下降，推塔前先补召唤。'}}
+)
+
+REVIEWED |= set(MANUAL)
+
+
 def norm(s: str) -> str:
     return re.sub(r"[^a-z0-9]", "", s.lower().replace("’", "'"))
 
