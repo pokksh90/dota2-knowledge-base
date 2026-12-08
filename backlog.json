@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-08 17:19",
+    "updated_at": "2026-12-08 18:25",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第277轮继续 quality-audit：将沉默术士 strengths/weaknesses 中的 Arcane Curse 统一为官方中文名「奥术诅咒」，并清理残留的 miss/Break/CD- 等非技能英文片段（天穹守望者/司夜刺客/幽鬼/剧毒术士），同时判断 AOE/BKB/DPS/BAT 等通用缩写是否保留；queue 全 done。"
+    "next": "第278轮优先 build-template-depth：出装模板 5→20 套（位置×英雄原型），先补 variant/applies_to_tags/source，再做页面选择；未核实内容标 pending。"
   },
   "queue": [
     {
@@ -2992,6 +2992,26 @@
       "status": "done",
       "desc": "queue 全 done，继续 quality-audit；清理 strengths/weaknesses 中残留的完整英文技能名，统一官方中文名，并修正与 coach_note 冲突的护甲值。",
       "note": "10 组：①先知 发芽/自然之怒，0 甲→总甲 2.3；②混沌骑士 实相裂隙/混沌一击；③熊战士 激怒（减伤/空窗）；④小小 长大/山崩；⑤玛西 护卫术/怒拳破；⑥狼人 嗥叫；⑦克林克兹 死亡契约；⑧血魔 割裂/血怒；⑨编织者 时光倒流；⑩不朽尸王 噬魂。各 4+4 条。"
+    },
+    {
+      "id": "hero-page-i18n-r277",
+      "title": "英雄页去重与中英双语（第277轮）",
+      "file": "docs/template.html + docs/build.py + data/ability_base.json + data/talents.json + index.json + backlog.json + README.md + docs/index.html",
+      "current": 1,
+      "target": 1,
+      "status": "done",
+      "desc": "用户反馈英雄页重复冗余、存在英文；去除重复 coach_note/定位，隐藏无中文字段子技能，技能名/描述/属性标签与天赋全部中文化，并提供中文/中英切换。",
+      "note": "127 英雄：731 条技能中文名、730 条中文描述、2582 个属性中文标签、1016 条天赋中文；替换 295 条描述占位符与 285 处 HTML；技能组按 name_zh+desc_zh 过滤隐藏子技能；中文模式隐藏英文名称/描述，中英模式显示原文；静态站 2.80 MiB。"
+    },
+    {
+      "id": "build-template-depth",
+      "title": "出装模板从 5 套位置骨架扩展到 20 套（位置×英雄原型）",
+      "file": "data/items.json + docs/build.py + docs/template.html + README.md + index.json + backlog.json",
+      "current": 5,
+      "target": 20,
+      "status": "pending",
+      "desc": "用户反馈推荐出装模板单调、过时；把位置通用骨架扩展为位置×英雄原型分支，至少 20 套，并保留现有 builds.position 兼容。",
+      "note": "注册于第277轮。扩展方向：1号位普攻核/幻象核/法术核/刷钱核；2号位节奏/爆发/法核；3号位先手/肉盾/推进；4号位游走/先手/团队；5号位保人/团队/视野。每套含 variant、applies_to_tags、core_items、situational、coach_note、source；未核实内容标 pending，不编造。"
     }
   ],
   "completed": [],
@@ -5489,8 +5509,16 @@
       "note": "10 组：①先知 发芽/自然之怒，0 甲→总甲 2.3；②混沌骑士 实相裂隙/混沌一击；③熊战士 激怒（减伤/空窗）；④小小 长大/山崩；⑤玛西 护卫术/怒拳破；⑥狼人 嗥叫；⑦克林克兹 死亡契约；⑧血魔 割裂/血怒；⑨编织者 时光倒流；⑩不朽尸王 噬魂。各 4+4 条。",
       "result": "10 组 strengths/weaknesses 共 16 处英文技能名改为官方中文名；先知 0 甲修正为总甲 2.3；coach_note 长度 400~417 未变；JSON 校验通过，审计 0/0/1。",
       "next": "第277轮继续 quality-audit：将沉默术士 strengths/weaknesses 中的 Arcane Curse 统一为官方中文名「奥术诅咒」，并清理残留的 miss/Break/CD- 等非技能英文片段（天穹守望者/司夜刺客/幽鬼/剧毒术士），同时判断 AOE/BKB/DPS/BAT 等通用缩写是否保留；queue 全 done。"
+    },
+    {
+      "time": "2026-12-08 18:25",
+      "task": "第277轮 英雄页去重、中文化与中英双语（0.9.05）",
+      "added": 1,
+      "note": "去除 coach_note/定位重复；技能/属性/天赋按官方中文 datafeed 回填；新增内容语言切换；出装模板扩展登记 build-template-depth。",
+      "result": "731 条技能名、730 条描述、2582 个属性标签、1016 条天赋中文化；295 条描述占位符与 285 处 HTML 清理；审计 0/0/1；静态站 2.80 MiB 重建；6 个文件提交并 push。",
+      "next": "第278轮优先执行 build-template-depth：将 5 套位置通用骨架扩展到 20 套（位置×英雄原型），先补 variant/applies_to_tags 与来源字段，再做页面选择；不伪造英雄专属数据。"
     }
   ],
-  "next": "第277轮继续 quality-audit：将沉默术士 strengths/weaknesses 中的 Arcane Curse 统一为官方中文名「奥术诅咒」，并清理残留的 miss/Break/CD- 等非技能英文片段（天穹守望者/司夜刺客/幽鬼/剧毒术士），同时判断 AOE/BKB/DPS/BAT 等通用缩写是否保留；queue 全 done。",
-  "updated_at": "2026-12-08 17:19"
+  "next": "第278轮优先 build-template-depth：出装模板 5→20 套（位置×英雄原型），先补 variant/applies_to_tags/source，再做页面选择；未核实内容标 pending。",
+  "updated_at": "2026-12-08 18:25"
 }

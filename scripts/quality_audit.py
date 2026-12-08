@@ -6,6 +6,7 @@
 """
 import json
 import os
+import re
 import sys
 from collections import Counter
 from pathlib import Path
@@ -6901,6 +6902,43 @@ def main():
             for bad in bads:
                 if bad in text:
                     err(f"heroes.json: {hid} strengths/weaknesses 仍含第276轮前英文技能名「{bad}」")
+
+
+    # ---- 第277轮：英雄页中文技能/天赋数据完整性 ----
+    if ability_base:
+        _r277_abs = ability_base.get("abilities", {})
+        _r277_names = [k for k, a in _r277_abs.items() if a.get("name_zh")]
+        _r277_descs = [k for k, a in _r277_abs.items() if a.get("desc_zh")]
+        _r277_heads = sum(1 for a in _r277_abs.values() for x in (a.get("attrib") or []) if x.get("header_zh"))
+        if len(_r277_names) < 700:
+            err(f"ability_base.json: name_zh 仅 {len(_r277_names)} 条，少于 700")
+        if len(_r277_descs) < 700:
+            err(f"ability_base.json: desc_zh 仅 {len(_r277_descs)} 条，少于 700")
+        if _r277_heads < 2400:
+            err(f"ability_base.json: attrib.header_zh 仅 {_r277_heads} 条，少于 2400")
+        _r277_bad = [k for k in _r277_names + _r277_descs if "{s:" in (_r277_abs[k].get("name_zh", "") + _r277_abs[k].get("desc_zh", ""))]
+        if _r277_bad:
+            err(f"ability_base.json: 中文文本残留占位符 {_r277_bad[:5]}")
+        _r277_no_desc = [k for k, a in _r277_abs.items() if a.get("name_zh") and not a.get("desc_zh") and a.get("desc")]
+        if _r277_no_desc:
+            err(f"ability_base.json: 有中文名但缺中文描述 {_r277_no_desc[:5]}")
+        _r277_html = [k for k, a in _r277_abs.items() if "<font" in (a.get("desc_zh") or "") or "<br" in (a.get("desc_zh") or "") or any("<font" in (x.get("header_zh") or "") for x in (a.get("attrib") or []))]
+        if _r277_html:
+            err(f"ability_base.json: 中文描述/属性标签残留 HTML {_r277_html[:5]}")
+        _r277_ph2 = [k for k, a in _r277_abs.items() if re.search(r"%[A-Za-z0-9_]+%", a.get("desc_zh") or "")]
+        if _r277_ph2:
+            err(f"ability_base.json: 中文描述残留占位符 {_r277_ph2[:5]}")
+
+    if talents:
+        _r277_opts = [o for v in talents.get("heroes", {}).values() for lv in v.get("levels", []) for o in lv.get("options", [])]
+        _r277_tzh = [o for o in _r277_opts if o.get("text_zh")]
+        if len(_r277_opts) != 1016:
+            err(f"talents.json: 天赋选项数 {len(_r277_opts)} != 1016")
+        if len(_r277_tzh) < 1016:
+            err(f"talents.json: 缺 text_zh 的天赋 {len(_r277_opts) - len(_r277_tzh)} 条")
+        _r277_tbad = [o.get("name") for o in _r277_tzh if "{" in o.get("text_zh", "") or "}" in o.get("text_zh", "")]
+        if _r277_tbad:
+            err(f"talents.json: 中文天赋残留占位符 {_r277_tbad[:5]}")
 
 
     report = {
