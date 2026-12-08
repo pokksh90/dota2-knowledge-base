@@ -5390,8 +5390,8 @@ def main():
         _r254_ov = ability_base.get("meta", {}).get("patch_overrides", {})
         if "fields_count" in _r254_ov:
             err("ability_base.json: patch_overrides 不应含 fields_count")
-        if len(_r254_ov.get("fields") or []) < 806:
-            err("ability_base.json: patch_overrides.fields 少于 806")
+        if len(_r254_ov.get("fields") or []) < 816:
+            err("ability_base.json: patch_overrides.fields 少于 816")
         _r255_field_needles = [
             "treant_natures_guise.attrib.grace_time = 2.75",
             "treant_natures_guise.attrib.radius = 200",
@@ -6201,6 +6201,91 @@ def main():
     _r267_missing = [s for s in _r267_field_needles if s not in _r267_fields]
     if _r267_missing:
         err(f"ability_base.json: patch_overrides 缺少第267轮字段 {_r267_missing}")
+
+
+    # ---- 第268轮：继续补最短 hero coach_note + 基础层 ----
+    if heroes:
+        _r268_heroes = {x.get("id"): x for x in heroes.get("heroes", [])}
+        _r268_notes = {
+            "ancient-apparition": ["冰涡 275 半径", "200~260 的视野", "穿减益免疫"],
+            "arc-warden": ["0.3 秒前摇", "35% 的 miss"],
+            "bane": ["蚀脑 0.2 前摇", "直击转噩梦"],
+            "batrider": ["0.5 秒一跳", "最多 10 层", "燃烧枷锁"],
+            "dazzle": ["450 施法/0.2 前摇", "戴泽必治疗"],
+            "death-prophet": ["驱使恶灵", "0.25 秒/个", "1100 弹速"],
+            "gyrocopter": ["800 弹速", "高射炮"],
+            "lone-druid": ["0.5 秒的前摇", "商店附近转移免冷却"],
+            "lycan": ["0.3 前摇", "持续 50 秒"],
+            "necrophos": ["死亡搜寻 160 蓝/CD 20/600 施法/0.2 前摇", "45% 加伤"],
+        }
+        for hid, needles in _r268_notes.items():
+            obj = _r268_heroes.get(hid)
+            if not obj:
+                err(f"heroes.json: 缺少第268轮核对英雄 {hid}")
+                continue
+            text = (obj.get("coach_note") or "") + " " + " ".join(obj.get("strengths") or []) + " " + " ".join(obj.get("weaknesses") or [])
+            miss = [n for n in needles if n not in text]
+            if miss:
+                err(f"heroes.json: {hid} 缺少第268轮精确口径 {miss}")
+            length = len(obj.get("coach_note") or "")
+            if length != 400:
+                err(f"heroes.json: {hid}.coach_note 长度 {length}，应为 400")
+            if len(obj.get("strengths") or []) != 4 or len(obj.get("weaknesses") or []) != 4:
+                err(f"heroes.json: {hid} strengths/weaknesses 不是 4 条")
+        _r268_names = {
+            "ancient-apparition": "远古冰魄",
+            "arc-warden": "天穹守望者",
+            "bane": "祸乱之源",
+            "batrider": "蝙蝠骑士",
+            "dazzle": "戴泽",
+            "death-prophet": "死亡先知",
+            "gyrocopter": "矮人直升机",
+            "lone-druid": "独行德鲁伊",
+            "lycan": "狼人",
+            "necrophos": "瘟疫法师",
+        }
+        for hid, want in _r268_names.items():
+            obj = _r268_heroes.get(hid) or {}
+            if obj.get("name_zh") != want:
+                err(f"heroes.json: {hid}.name_zh={obj.get('name_zh')!r}，应为「{want}」")
+
+    _r268_base_checks = [
+        ("ancient_apparition_ice_vortex", "vision_aoe", "200/220/240/260", "冰涡视野半径"),
+        ("arc_warden_spark_wraith", "cast_point", "0.3", "闪光幽魂前摇"),
+        ("bane_fiends_grip", "tick_interval", "0.5", "魔爪伤害间隔"),
+        ("batrider_firefly", "tick_interval", "0.5", "火焰飞行伤害间隔"),
+        ("dazzle_nothl_projection", "cast_point", "0.2", "虚无投影前摇"),
+        ("death_prophet_exorcism", "ghost_spawn_rate", "0.25", "恶灵生成间隔"),
+        ("gyrocopter_flak_cannon", "projectile_speed", "800", "高射火炮弹速"),
+        ("lone_druid_spirit_bear", "cast_point", "0.5", "熊灵召唤前摇"),
+        ("lycan_howl", "cast_point", "0.3", "嚎叫前摇"),
+        ("necrolyte_heartstopper_aura", "heal_regen_to_damage", "45%", "竭心光环神杖回复转伤"),
+    ]
+    for key, field, want, why in _r268_base_checks:
+        entry = ability_base.get("abilities", {}).get(key) if ability_base else None
+        if not entry:
+            err(f"ability_base.json: 缺少第268轮核对条目 {key}")
+            continue
+        got = _field(entry, field)
+        if got != want:
+            err(f"ability_base.json: {key}.{field}={got!r}，{why} 应为 {want}")
+
+    _r268_field_needles = [
+        "ancient_apparition_ice_vortex.attrib.vision_aoe = 200/220/240/260",
+        "arc_warden_spark_wraith.cast_point = 0.3",
+        "bane_fiends_grip.attrib.tick_interval = 0.5",
+        "batrider_firefly.attrib.tick_interval = 0.5",
+        "dazzle_nothl_projection.cast_point = 0.2",
+        "death_prophet_exorcism.attrib.ghost_spawn_rate = 0.25",
+        "gyrocopter_flak_cannon.attrib.projectile_speed = 800",
+        "lone_druid_spirit_bear.cast_point = 0.5",
+        "lycan_howl.cast_point = 0.3",
+        "necrolyte_heartstopper_aura.attrib.heal_regen_to_damage = 45%",
+    ]
+    _r268_fields = _r254_ov.get("fields") or []
+    _r268_missing = [s for s in _r268_field_needles if s not in _r268_fields]
+    if _r268_missing:
+        err(f"ability_base.json: patch_overrides 缺少第268轮字段 {_r268_missing}")
 
 
     report = {
