@@ -296,6 +296,65 @@ MANUAL.update({'abaddon': {'core': ['phase-boots', 'radiance', 'blink-dagger', '
              'note': '前排 / 偷力量 / '
                      '墓碑：相位鞋、跳刀、魔晶、神杖、黑皇杖。腐朽偷力量，墓碑持续产僵尸，血肉傀儡放大伤害与治疗；魔晶让队友躲进墓碑，神杖提升腐朽偷取。跳刀把墓碑放到后排或封路，黑皇杖保放墓碑与站桩；灵魂之戒先解决蓝耗。对面高物理换希瓦/恐鳌，需要冷却换玲珑心，救人换微光/莲花。'}})
 
+
+REVIEW_DATES.update(
+{'lina': '2026-12-09',
+ 'dazzle': '2026-12-09',
+ 'hoodwink': '2026-12-09',
+ 'techies': '2026-12-09',
+ 'bristleback': '2026-12-09',
+ 'venomancer': '2026-12-09',
+ 'viper': '2026-12-09',
+ 'mirana': '2026-12-09',
+ 'grimstroke': '2026-12-09',
+ 'night-stalker': '2026-12-09'}
+)
+
+MANUAL.update(
+{'lina': {'core': ['boots-of-travel', 'yasha-and-kaya', 'aghanims-scepter', 'black-king-bar', 'blink-dagger'],
+          'sit': ['force-staff', 'hurricane-pike', 'shivas-guard', 'daedalus', 'scythe-of-vyse'],
+          'early': ['bottle', 'null-talisman'],
+          'note': '法核/右键双线：远行鞋、慧夜对剑、神杖、黑皇杖、跳刀。慧夜对剑同时给智力、敏捷、技能增强、施法速度与移速，配合炽魂在技能间穿插普攻；神杖解锁腾焰斗篷，8 秒内给自由移动、30% 技能增强与 40% '
+                  '魔抗，是法系路线的核心生存件。跳刀先手光击阵，黑皇杖保神灭斩施法窗口；需要单点秒杀换羊刀，纯右键补代达罗斯/飓风长戟，对面物理多换希瓦；别在法强和物理两条线上各买一半。'},
+ 'dazzle': {'core': ['arcane-boots', 'holy-locket', 'blink-dagger', 'glimmer-cape', 'force-staff'],
+            'sit': ['aeon-disk', 'solar-crest', 'guardian-greaves', 'octarine-core', 'aghanims-scepter'],
+            'early': [],
+            'note': '治疗/保人：秘法鞋、圣洁吊坠、跳刀、微光、原力。圣洁吊坠的被动治疗增强与充能瞬回直接放大暗影波，配合薄葬把被切核心拖过爆发窗口；跳刀用于把薄葬或暗影波给到最远的核心，微光/原力补位。薄葬不是无敌，提前给、别等血条见底；对面强开换永恒之盘，团队续航换炎阳/卫士胫甲，神杖让暗影波弹敌人并治疗周围友军，属于后期情境。'},
+ 'hoodwink': {'core': ['arcane-boots', 'essence-distiller', 'blink-dagger', 'force-staff', 'glimmer-cape'],
+              'sit': ['scythe-of-vyse', 'euls-scepter', 'aeon-disk', 'aghanims-scepter', 'aghanims-shard'],
+              'early': [],
+              'note': '游击/控制：秘法鞋、精之灵器、跳刀、原力、微光。精之灵器补护甲、魔量和回蓝，灵魂释放可给队友回血，也可埋地或挂敌人提供真实视野，配合密林奔走与野地奇袭先手；跳刀/原力调狙击与野地奇袭角度，微光保命。羊刀把单抓变稳定必杀，尤尔解沉默并留人，永恒之盘防反手；不要把跳刀当每波先手，先确认树线站位和队友能跟上。'},
+ 'techies': {'core': ['arcane-boots', 'pavise', 'force-staff', 'glimmer-cape', 'consecrated-wraps'],
+             'sit': ['solar-crest', 'octarine-core', 'scythe-of-vyse', 'euls-scepter', 'black-king-bar'],
+             'early': [],
+             'note': '远程消耗/爆破：秘法鞋、铁盾、原力、微光、圣化护服。圣化护服给魔抗、生命和受伤触发的全伤害护盾，补工程师被切入后的生存；铁盾只挡物理，别拿它当魔法保命。原力/微光负责拉开距离，炎阳与玲珑心拉高技能频率，羊刀/尤尔补控制；先保证自己不被秒，再谈埋雷与输出。'},
+ 'bristleback': {'core': ['power-treads', 'aghanims-shard', 'sange-and-yasha', 'lotus-orb', 'heart-of-tarrasque'],
+                 'sit': ['black-king-bar', 'assault-cuirass', 'aghanims-scepter', 'blade-mail', 'consecrated-wraps'],
+                 'early': ['bracer', 'soul-ring'],
+                 'note': '肉盾/反伤：动力鞋、魔晶、散夜对剑、莲花、恐鳌之心。魔晶给毛团，向目标地点打出鼻液叠加与针刺扫射，补远程先手与叠层；钢毛后背的减伤要求先转身再吃技能，散夜对剑给力量、状态抗性与移速，莲花反弹指向性控制，恐鳌之心把持续回复拉满。对面法系爆发高换黑皇杖/圣化护服，需要团队攻速换强袭，刃甲针对高物理爆发；不要先手追深，保持背朝敌人。'},
+ 'venomancer': {'core': ['arcane-boots', 'force-staff', 'spirit-vessel', 'glimmer-cape', 'solar-crest'],
+                'sit': ['aghanims-scepter', 'guardian-greaves', 'blink-dagger', 'pavise', 'lotus-orb'],
+                'early': [],
+                'note': '毒伤/推进：秘法鞋、灵魂之瓮、原力、微光、炎阳纹章。灵魂之瓮把持续伤害转成减疗，配合毒刺与瘟疫守卫压回复；原力/微光保命，炎阳补团队护甲与闪避。神杖让恶性瘟疫减魔抗并在传播时保留初始伤害，属于后期团战升级；魔晶让瘴气路径生成瘟疫守卫，是抓人向情境。对面物理多换铁盾/莲花，需要团队续航换卫士胫甲。'},
+ 'viper': {'core': ['power-treads', 'force-staff', 'hurricane-pike', 'manta-style', 'black-king-bar'],
+           'sit': ['eye-of-skadi', 'blink-dagger', 'linkens-sphere', 'butterfly', 'mage-slayer'],
+           'early': ['wraith-band'],
+           'note': '远程毒耗：动力鞋、原力、飓风长戟、幻影斧、黑皇杖。原力先解决位移，飓风长戟再把射程转成推拉；毒伤与减速要求站住输出，幻影斧解减速和致盲并给分身，黑皇杖防控制。斯嘉蒂之眼负责粘人与减疗，林肯防单体先手，蝴蝶/法师克星按物理或法系威胁补；别只堆攻速不管魔抗。'},
+ 'mirana': {'core': ['arcane-boots', 'essence-distiller', 'euls-scepter', 'aghanims-scepter', 'force-staff'],
+            'sit': ['blink-dagger', 'pavise', 'solar-crest', 'guardian-greaves', 'lotus-orb'],
+            'early': [],
+            'note': '游走/先手：秘法鞋、精之灵器、尤尔、神杖、原力。神杖让月神之箭沿飞行路径触发群星风暴，并在命中后再落一次，长箭从单控变成开团爆发；精之灵器补护甲和回蓝，并提供视野与回血，尤尔解状态并保证箭的定位。原力/跳刀调角度，微光/铁盾保命；需要团队续航换卫士胫甲，后期羊刀补控制，原力可升飓风长戟。'},
+ 'grimstroke': {'core': ['arcane-boots', 'blink-dagger', 'aghanims-scepter', 'glimmer-cape', 'aeon-disk'],
+                'sit': ['scythe-of-vyse', 'aether-lens', 'force-staff', 'octarine-core', 'aghanims-shard'],
+                'early': [],
+                'note': '团控/反手：秘法鞋、跳刀、神杖、微光、永恒之盘。绝笔与墨涌负责清线和团战控制，跳刀找角度，微光/盘保自己被切；神杖的暗绘复制敌方核心，幻象带减益免疫与高魔抗，是后期团战放大器。魔晶让墨涌给友军基础驱散、增伤并治疗，优先于纯法强；羊刀/以太/原力按控制距离替换，别把神杖当第一件。'},
+ 'night-stalker': {'core': ['phase-boots', 'blink-dagger', 'black-king-bar', 'echo-sabre', 'nullifier'],
+                   'sit': ['abyssal-blade', 'harpoon', 'overwhelming-blink', 'assault-cuirass', 'aghanims-shard'],
+                   'early': ['bracer', 'soul-ring'],
+                   'note': '夜间压制：相位鞋、跳刀、黑皇杖、回音战刃、否决坠饰。白天弱，入夜前把线推好并提前占位；跳刀接虚空与伤残恐惧先手，回音给爆发，否决驱散吹风/绿杖/微光。魔晶把虚空扩成范围控制，黑皇杖防反手；对面物理多换强袭/希瓦，需要留人补深渊/鱼叉，压倒性闪烁提供位移与控制。'}}
+)
+
+
 REVIEWED |= set(MANUAL)
 
 

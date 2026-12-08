@@ -5,15 +5,15 @@
     "source": {
       "provider": "OpenDota",
       "endpoint": "/api/heroes/{id}/itemPopularity",
-      "fetched_at": "2026-12-09 01:35（本轮重算 10 位英雄；其余沿用 2026-12-09 00:20）",
+      "fetched_at": "2026-12-09 02:20（本轮重算 10 位英雄；其余沿用 2026-12-09 01:35）",
       "patch": "pending"
     },
     "method": "core = 唯一鞋 + 中后期得分最高的 4 件成品；situational = 后期权重最高的剩余成品；early = 前期样本足够的非鞋成品。",
     "count": 127,
     "coverage": {
       "heroes": 127,
-      "logic_reviewed": 65,
-      "generated": 62
+      "logic_reviewed": 75,
+      "generated": 52
     },
     "patch_note": "OpenDota 聚合接口未返回明确版本号，patch 标 pending；不据此宣称版本最优。",
     "review_note": "65 套已按英雄机制手工复核；其余 62 套仅按公开样本排序，不等同版本最优。"
@@ -2265,81 +2265,95 @@
       "position": 2,
       "core_items": [
         "boots-of-travel",
+        "yasha-and-kaya",
         "aghanims-scepter",
         "black-king-bar",
-        "blink-dagger",
-        "force-staff"
+        "blink-dagger"
       ],
       "situational": [
+        "force-staff",
         "hurricane-pike",
         "shivas-guard",
         "daedalus",
         "scythe-of-vyse"
       ],
       "early_items": [
-        "bottle"
+        "bottle",
+        "null-talisman"
       ],
-      "coach_note": "法系爆发 / 攻速 / 眩晕：主路线 远行鞋、阿哈利姆神杖，黑皇杖、闪烁匕首、原力法杖 补成型；情境位优先 飓风长戟、希瓦的守护、代达罗斯之殇。 神杖 4200 只升级指定技能，先确认升级值不值。",
+      "coach_note": "法核/右键双线：远行鞋、慧夜对剑、神杖、黑皇杖、跳刀。慧夜对剑同时给智力、敏捷、技能增强、施法速度与移速，配合炽魂在技能间穿插普攻；神杖解锁腾焰斗篷，8 秒内给自由移动、30% 技能增强与 40% 魔抗，是法系路线的核心生存件。跳刀先手光击阵，黑皇杖保神灭斩施法窗口；需要单点秒杀换羊刀，纯右键补代达罗斯/飓风长戟，对面物理多换希瓦；别在法强和物理两条线上各买一半。",
       "public_counts": {
-        "daedalus": {
-          "start": 0,
-          "early": 0,
-          "mid": 0,
-          "late": 12
+        "shivas-guard": {
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 0,
+          "late_game_items": 15
         },
         "boots-of-travel": {
-          "start": 0,
-          "early": 31,
-          "mid": 59,
-          "late": 3
+          "start_game_items": 0,
+          "early_game_items": 31,
+          "mid_game_items": 59,
+          "late_game_items": 3
         },
-        "aghanims-scepter": {
-          "start": 0,
-          "early": 0,
-          "mid": 48,
-          "late": 11
-        },
-        "bottle": {
-          "start": 0,
-          "early": 94,
-          "mid": 0,
-          "late": 0
-        },
-        "blink-dagger": {
-          "start": 0,
-          "early": 0,
-          "mid": 17,
-          "late": 22
-        },
-        "scythe-of-vyse": {
-          "start": 0,
-          "early": 0,
-          "mid": 0,
-          "late": 12
+        "yasha-and-kaya": {
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 52,
+          "late_game_items": 22
         },
         "force-staff": {
-          "start": 0,
-          "early": 1,
-          "mid": 21,
-          "late": 6
-        },
-        "shivas-guard": {
-          "start": 0,
-          "early": 0,
-          "mid": 0,
-          "late": 15
+          "start_game_items": 0,
+          "early_game_items": 1,
+          "mid_game_items": 21,
+          "late_game_items": 6
         },
         "black-king-bar": {
-          "start": 0,
-          "early": 0,
-          "mid": 16,
-          "late": 51
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 16,
+          "late_game_items": 51
+        },
+        "bottle": {
+          "start_game_items": 0,
+          "early_game_items": 94,
+          "mid_game_items": 0,
+          "late_game_items": 0
+        },
+        "daedalus": {
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 0,
+          "late_game_items": 12
+        },
+        "aghanims-scepter": {
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 48,
+          "late_game_items": 11
         },
         "hurricane-pike": {
-          "start": 0,
-          "early": 0,
-          "mid": 13,
-          "late": 12
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 13,
+          "late_game_items": 12
+        },
+        "null-talisman": {
+          "start_game_items": 0,
+          "early_game_items": 80,
+          "mid_game_items": 0,
+          "late_game_items": 0
+        },
+        "scythe-of-vyse": {
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 0,
+          "late_game_items": 12
+        },
+        "blink-dagger": {
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 17,
+          "late_game_items": 22
         }
       },
       "source": {
@@ -2351,9 +2365,9 @@
         "note": "公开对局物品出现次数聚合，非版本胜率；只用于候选排序。"
       },
       "review": {
-        "status": "generated",
-        "reviewed_at": null,
-        "note": "按公开样本生成，待逐英雄机制复核"
+        "status": "logic-reviewed",
+        "reviewed_at": "2026-12-09",
+        "note": "已按英雄机制复核核心/情境组合"
       }
     },
     "puck": {
@@ -3629,88 +3643,95 @@
       "position": 3,
       "core_items": [
         "power-treads",
+        "aghanims-shard",
         "sange-and-yasha",
         "lotus-orb",
-        "black-king-bar",
         "heart-of-tarrasque"
       ],
       "situational": [
+        "black-king-bar",
         "assault-cuirass",
         "aghanims-scepter",
         "blade-mail",
-        "linkens-sphere",
-        "nullifier"
+        "consecrated-wraps"
       ],
       "early_items": [
-        "bottle"
+        "bracer",
+        "soul-ring"
       ],
-      "coach_note": "肉 / 反伤 / 持续伤害：主路线 动力鞋、散夜对剑，莲花、黑皇杖、恐鳌之心 补成型；情境位优先 强袭、阿哈利姆神杖、刃甲。 核心装先落地，再按敌方伤害与控制补情境位。",
+      "coach_note": "肉盾/反伤：动力鞋、魔晶、散夜对剑、莲花、恐鳌之心。魔晶给毛团，向目标地点打出鼻液叠加与针刺扫射，补远程先手与叠层；钢毛后背的减伤要求先转身再吃技能，散夜对剑给力量、状态抗性与移速，莲花反弹指向性控制，恐鳌之心把持续回复拉满。对面法系爆发高换黑皇杖/圣化护服，需要团队攻速换强袭，刃甲针对高物理爆发；不要先手追深，保持背朝敌人。",
       "public_counts": {
-        "blade-mail": {
-          "start": 0,
-          "early": 0,
-          "mid": 11,
-          "late": 2
-        },
-        "assault-cuirass": {
-          "start": 0,
-          "early": 0,
-          "mid": 1,
-          "late": 19
-        },
-        "aghanims-scepter": {
-          "start": 0,
-          "early": 0,
-          "mid": 10,
-          "late": 7
-        },
-        "bottle": {
-          "start": 0,
-          "early": 7,
-          "mid": 0,
-          "late": 0
-        },
-        "lotus-orb": {
-          "start": 0,
-          "early": 0,
-          "mid": 39,
-          "late": 4
-        },
-        "heart-of-tarrasque": {
-          "start": 0,
-          "early": 0,
-          "mid": 4,
-          "late": 32
-        },
-        "linkens-sphere": {
-          "start": 0,
-          "early": 0,
-          "mid": 3,
-          "late": 5
-        },
         "power-treads": {
-          "start": 0,
-          "early": 73,
-          "mid": 16,
-          "late": 0
-        },
-        "nullifier": {
-          "start": 0,
-          "early": 0,
-          "mid": 0,
-          "late": 5
-        },
-        "black-king-bar": {
-          "start": 0,
-          "early": 0,
-          "mid": 8,
-          "late": 32
+          "start_game_items": 0,
+          "early_game_items": 73,
+          "mid_game_items": 16,
+          "late_game_items": 0
         },
         "sange-and-yasha": {
-          "start": 0,
-          "early": 0,
-          "mid": 37,
-          "late": 24
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 37,
+          "late_game_items": 24
+        },
+        "bracer": {
+          "start_game_items": 2,
+          "early_game_items": 90,
+          "mid_game_items": 0,
+          "late_game_items": 0
+        },
+        "lotus-orb": {
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 39,
+          "late_game_items": 4
+        },
+        "black-king-bar": {
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 8,
+          "late_game_items": 32
+        },
+        "assault-cuirass": {
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 1,
+          "late_game_items": 19
+        },
+        "heart-of-tarrasque": {
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 4,
+          "late_game_items": 32
+        },
+        "soul-ring": {
+          "start_game_items": 0,
+          "early_game_items": 45,
+          "mid_game_items": 0,
+          "late_game_items": 0
+        },
+        "aghanims-scepter": {
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 10,
+          "late_game_items": 7
+        },
+        "blade-mail": {
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 11,
+          "late_game_items": 2
+        },
+        "consecrated-wraps": {
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 38,
+          "late_game_items": 2
+        },
+        "aghanims-shard": {
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 85,
+          "late_game_items": 0
         }
       },
       "source": {
@@ -3722,9 +3743,9 @@
         "note": "公开对局物品出现次数聚合，非版本胜率；只用于候选排序。"
       },
       "review": {
-        "status": "generated",
-        "reviewed_at": null,
-        "note": "按公开样本生成，待逐英雄机制复核"
+        "status": "logic-reviewed",
+        "reviewed_at": "2026-12-09",
+        "note": "已按英雄机制复核核心/情境组合"
       }
     },
     "timbersaw": {
@@ -4031,70 +4052,85 @@
         "harpoon",
         "overwhelming-blink",
         "assault-cuirass",
-        "shivas-guard"
+        "aghanims-shard"
       ],
-      "early_items": [],
-      "coach_note": "夜间 / 压制 / 视野：主路线 相位鞋、闪烁匕首，黑皇杖、回音战刃、否决坠饰 补成型；情境位优先 深渊之刃、鱼叉、压倒性闪烁。 跳刀受伤即断 3 秒，开团前别吃无谓伤害。",
+      "early_items": [
+        "bracer",
+        "soul-ring"
+      ],
+      "coach_note": "夜间压制：相位鞋、跳刀、黑皇杖、回音战刃、否决坠饰。白天弱，入夜前把线推好并提前占位；跳刀接虚空与伤残恐惧先手，回音给爆发，否决驱散吹风/绿杖/微光。魔晶把虚空扩成范围控制，黑皇杖防反手；对面物理多换强袭/希瓦，需要留人补深渊/鱼叉，压倒性闪烁提供位移与控制。",
       "public_counts": {
-        "assault-cuirass": {
-          "start": 0,
-          "early": 0,
-          "mid": 0,
-          "late": 8
-        },
         "overwhelming-blink": {
-          "start": 0,
-          "early": 0,
-          "mid": 0,
-          "late": 9
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 0,
+          "late_game_items": 9
         },
-        "abyssal-blade": {
-          "start": 0,
-          "early": 0,
-          "mid": 0,
-          "late": 10
+        "bracer": {
+          "start_game_items": 0,
+          "early_game_items": 71,
+          "mid_game_items": 0,
+          "late_game_items": 0
         },
         "phase-boots": {
-          "start": 0,
-          "early": 76,
-          "mid": 4,
-          "late": 0
-        },
-        "blink-dagger": {
-          "start": 0,
-          "early": 1,
-          "mid": 87,
-          "late": 5
-        },
-        "echo-sabre": {
-          "start": 0,
-          "early": 0,
-          "mid": 25,
-          "late": 9
-        },
-        "shivas-guard": {
-          "start": 0,
-          "early": 0,
-          "mid": 0,
-          "late": 6
-        },
-        "nullifier": {
-          "start": 0,
-          "early": 0,
-          "mid": 0,
-          "late": 27
+          "start_game_items": 0,
+          "early_game_items": 77,
+          "mid_game_items": 4,
+          "late_game_items": 0
         },
         "black-king-bar": {
-          "start": 0,
-          "early": 0,
-          "mid": 26,
-          "late": 51
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 26,
+          "late_game_items": 51
+        },
+        "assault-cuirass": {
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 0,
+          "late_game_items": 9
+        },
+        "echo-sabre": {
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 26,
+          "late_game_items": 9
+        },
+        "soul-ring": {
+          "start_game_items": 0,
+          "early_game_items": 19,
+          "mid_game_items": 0,
+          "late_game_items": 0
+        },
+        "nullifier": {
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 0,
+          "late_game_items": 27
         },
         "harpoon": {
-          "start": 0,
-          "early": 0,
-          "mid": 4,
-          "late": 8
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 4,
+          "late_game_items": 9
+        },
+        "abyssal-blade": {
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 0,
+          "late_game_items": 10
+        },
+        "aghanims-shard": {
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 38,
+          "late_game_items": 0
+        },
+        "blink-dagger": {
+          "start_game_items": 0,
+          "early_game_items": 1,
+          "mid_game_items": 87,
+          "late_game_items": 5
         }
       },
       "source": {
@@ -4106,9 +4142,9 @@
         "note": "公开对局物品出现次数聚合，非版本胜率；只用于候选排序。"
       },
       "review": {
-        "status": "generated",
-        "reviewed_at": null,
-        "note": "按公开样本生成，待逐英雄机制复核"
+        "status": "logic-reviewed",
+        "reviewed_at": "2026-12-09",
+        "note": "已按英雄机制复核核心/情境组合"
       }
     },
     "beastmaster": {
@@ -4710,80 +4746,80 @@
       "position": 4,
       "core_items": [
         "arcane-boots",
+        "essence-distiller",
         "euls-scepter",
         "aghanims-scepter",
-        "pavise",
         "force-staff"
       ],
       "situational": [
         "blink-dagger",
+        "pavise",
         "solar-crest",
         "guardian-greaves",
-        "rod-of-atos",
         "lotus-orb"
       ],
       "early_items": [],
-      "coach_note": "远程 / 眩晕 / 隐身：主路线 秘法鞋、尤尔权杖，阿哈利姆神杖、铁盾、原力法杖 补成型；情境位优先 闪烁匕首、炎阳纹章、卫士胫甲。 核心装先落地，再按敌方伤害与控制补情境位。",
+      "coach_note": "游走/先手：秘法鞋、精之灵器、尤尔、神杖、原力。神杖让月神之箭沿飞行路径触发群星风暴，并在命中后再落一次，长箭从单控变成开团爆发；精之灵器补护甲和回蓝，并提供视野与回血，尤尔解状态并保证箭的定位。原力/跳刀调角度，微光/铁盾保命；需要团队续航换卫士胫甲，后期羊刀补控制，原力可升飓风长戟。",
       "public_counts": {
-        "rod-of-atos": {
-          "start": 0,
-          "early": 0,
-          "mid": 4,
-          "late": 3
-        },
-        "aghanims-scepter": {
-          "start": 0,
-          "early": 0,
-          "mid": 3,
-          "late": 39
-        },
-        "blink-dagger": {
-          "start": 0,
-          "early": 0,
-          "mid": 0,
-          "late": 14
-        },
-        "lotus-orb": {
-          "start": 0,
-          "early": 0,
-          "mid": 1,
-          "late": 3
-        },
-        "force-staff": {
-          "start": 0,
-          "early": 0,
-          "mid": 1,
-          "late": 18
-        },
-        "guardian-greaves": {
-          "start": 0,
-          "early": 0,
-          "mid": 4,
-          "late": 6
-        },
-        "arcane-boots": {
-          "start": 0,
-          "early": 3,
-          "mid": 35,
-          "late": 0
-        },
-        "solar-crest": {
-          "start": 0,
-          "early": 0,
-          "mid": 8,
-          "late": 6
+        "essence-distiller": {
+          "start_game_items": 0,
+          "early_game_items": 1,
+          "mid_game_items": 46,
+          "late_game_items": 0
         },
         "euls-scepter": {
-          "start": 0,
-          "early": 0,
-          "mid": 25,
-          "late": 20
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 25,
+          "late_game_items": 20
         },
         "pavise": {
-          "start": 0,
-          "early": 0,
-          "mid": 12,
-          "late": 0
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 11,
+          "late_game_items": 0
+        },
+        "force-staff": {
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 1,
+          "late_game_items": 17
+        },
+        "arcane-boots": {
+          "start_game_items": 0,
+          "early_game_items": 3,
+          "mid_game_items": 34,
+          "late_game_items": 0
+        },
+        "solar-crest": {
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 7,
+          "late_game_items": 6
+        },
+        "lotus-orb": {
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 1,
+          "late_game_items": 3
+        },
+        "aghanims-scepter": {
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 3,
+          "late_game_items": 38
+        },
+        "guardian-greaves": {
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 4,
+          "late_game_items": 6
+        },
+        "blink-dagger": {
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 0,
+          "late_game_items": 14
         }
       },
       "source": {
@@ -4795,9 +4831,9 @@
         "note": "公开对局物品出现次数聚合，非版本胜率；只用于候选排序。"
       },
       "review": {
-        "status": "generated",
-        "reviewed_at": null,
-        "note": "按公开样本生成，待逐英雄机制复核"
+        "status": "logic-reviewed",
+        "reviewed_at": "2026-12-09",
+        "note": "已按英雄机制复核核心/情境组合"
       }
     },
     "pudge": {
@@ -5390,88 +5426,80 @@
       "position": 5,
       "core_items": [
         "arcane-boots",
+        "holy-locket",
         "blink-dagger",
         "glimmer-cape",
-        "force-staff",
-        "aeon-disk"
+        "force-staff"
       ],
       "situational": [
+        "aeon-disk",
         "solar-crest",
-        "aether-lens",
         "guardian-greaves",
         "octarine-core",
-        "ristuls-devotion"
+        "aghanims-scepter"
       ],
-      "early_items": [
-        "bloodslinger"
-      ],
-      "coach_note": "治疗 / 减甲 / 保人：主路线 秘法鞋、闪烁匕首，微光披风、原力法杖、永恒之盘 补成型；情境位优先 炎阳纹章、以太之镜、卫士胫甲。 跳刀受伤即断 3 秒，开团前别吃无谓伤害。",
+      "early_items": [],
+      "coach_note": "治疗/保人：秘法鞋、圣洁吊坠、跳刀、微光、原力。圣洁吊坠的被动治疗增强与充能瞬回直接放大暗影波，配合薄葬把被切核心拖过爆发窗口；跳刀用于把薄葬或暗影波给到最远的核心，微光/原力补位。薄葬不是无敌，提前给、别等血条见底；对面强开换永恒之盘，团队续航换炎阳/卫士胫甲，神杖让暗影波弹敌人并治疗周围友军，属于后期情境。",
       "public_counts": {
         "aeon-disk": {
-          "start": 0,
-          "early": 0,
-          "mid": 0,
-          "late": 12
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 0,
+          "late_game_items": 12
         },
-        "octarine-core": {
-          "start": 0,
-          "early": 0,
-          "mid": 0,
-          "late": 3
-        },
-        "bloodslinger": {
-          "start": 0,
-          "early": 11,
-          "mid": 0,
-          "late": 0
-        },
-        "blink-dagger": {
-          "start": 0,
-          "early": 0,
-          "mid": 8,
-          "late": 56
+        "holy-locket": {
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 77,
+          "late_game_items": 12
         },
         "force-staff": {
-          "start": 0,
-          "early": 0,
-          "mid": 1,
-          "late": 11
-        },
-        "guardian-greaves": {
-          "start": 0,
-          "early": 0,
-          "mid": 0,
-          "late": 3
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 1,
+          "late_game_items": 10
         },
         "arcane-boots": {
-          "start": 0,
-          "early": 2,
-          "mid": 15,
-          "late": 0
+          "start_game_items": 0,
+          "early_game_items": 2,
+          "mid_game_items": 17,
+          "late_game_items": 0
         },
         "glimmer-cape": {
-          "start": 0,
-          "early": 0,
-          "mid": 5,
-          "late": 13
-        },
-        "aether-lens": {
-          "start": 0,
-          "early": 0,
-          "mid": 0,
-          "late": 6
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 5,
+          "late_game_items": 14
         },
         "solar-crest": {
-          "start": 0,
-          "early": 0,
-          "mid": 1,
-          "late": 9
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 1,
+          "late_game_items": 9
         },
-        "ristuls-devotion": {
-          "start": 0,
-          "early": 0,
-          "mid": 0,
-          "late": 2
+        "aghanims-scepter": {
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 1,
+          "late_game_items": 1
+        },
+        "octarine-core": {
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 0,
+          "late_game_items": 3
+        },
+        "guardian-greaves": {
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 0,
+          "late_game_items": 4
+        },
+        "blink-dagger": {
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 7,
+          "late_game_items": 55
         }
       },
       "source": {
@@ -5483,9 +5511,9 @@
         "note": "公开对局物品出现次数聚合，非版本胜率；只用于候选排序。"
       },
       "review": {
-        "status": "generated",
-        "reviewed_at": null,
-        "note": "按公开样本生成，待逐英雄机制复核"
+        "status": "logic-reviewed",
+        "reviewed_at": "2026-12-09",
+        "note": "已按英雄机制复核核心/情境组合"
       }
     },
     "witch-doctor": {
@@ -6569,70 +6597,70 @@
         "aether-lens",
         "force-staff",
         "octarine-core",
-        "ghost-scepter"
+        "aghanims-shard"
       ],
       "early_items": [],
-      "coach_note": "团控 / 大招 / 沉默：主路线 秘法鞋、闪烁匕首，阿哈利姆神杖、微光披风、永恒之盘 补成型；情境位优先 邪恶镰刀、以太之镜、原力法杖。 跳刀受伤即断 3 秒，开团前别吃无谓伤害。",
+      "coach_note": "团控/反手：秘法鞋、跳刀、神杖、微光、永恒之盘。绝笔与墨涌负责清线和团战控制，跳刀找角度，微光/盘保自己被切；神杖的暗绘复制敌方核心，幻象带减益免疫与高魔抗，是后期团战放大器。魔晶让墨涌给友军基础驱散、增伤并治疗，优先于纯法强；羊刀/以太/原力按控制距离替换，别把神杖当第一件。",
       "public_counts": {
         "aeon-disk": {
-          "start": 0,
-          "early": 0,
-          "mid": 0,
-          "late": 12
-        },
-        "aghanims-scepter": {
-          "start": 0,
-          "early": 0,
-          "mid": 4,
-          "late": 35
-        },
-        "octarine-core": {
-          "start": 0,
-          "early": 0,
-          "mid": 0,
-          "late": 3
-        },
-        "blink-dagger": {
-          "start": 0,
-          "early": 1,
-          "mid": 35,
-          "late": 45
-        },
-        "scythe-of-vyse": {
-          "start": 0,
-          "early": 0,
-          "mid": 0,
-          "late": 11
-        },
-        "force-staff": {
-          "start": 0,
-          "early": 0,
-          "mid": 4,
-          "late": 3
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 0,
+          "late_game_items": 12
         },
         "arcane-boots": {
-          "start": 0,
-          "early": 11,
-          "mid": 71,
-          "late": 0
+          "start_game_items": 0,
+          "early_game_items": 11,
+          "mid_game_items": 71,
+          "late_game_items": 0
+        },
+        "force-staff": {
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 4,
+          "late_game_items": 3
         },
         "glimmer-cape": {
-          "start": 0,
-          "early": 0,
-          "mid": 3,
-          "late": 10
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 2,
+          "late_game_items": 10
         },
-        "ghost-scepter": {
-          "start": 0,
-          "early": 0,
-          "mid": 6,
-          "late": 0
+        "aghanims-scepter": {
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 4,
+          "late_game_items": 34
         },
         "aether-lens": {
-          "start": 0,
-          "early": 0,
-          "mid": 1,
-          "late": 7
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 1,
+          "late_game_items": 7
+        },
+        "octarine-core": {
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 0,
+          "late_game_items": 3
+        },
+        "scythe-of-vyse": {
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 0,
+          "late_game_items": 11
+        },
+        "aghanims-shard": {
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 15,
+          "late_game_items": 0
+        },
+        "blink-dagger": {
+          "start_game_items": 0,
+          "early_game_items": 1,
+          "mid_game_items": 36,
+          "late_game_items": 43
         }
       },
       "source": {
@@ -6644,9 +6672,9 @@
         "note": "公开对局物品出现次数聚合，非版本胜率；只用于候选排序。"
       },
       "review": {
-        "status": "generated",
-        "reviewed_at": null,
-        "note": "按公开样本生成，待逐英雄机制复核"
+        "status": "logic-reviewed",
+        "reviewed_at": "2026-12-09",
+        "note": "已按英雄机制复核核心/情境组合"
       }
     },
     "phantom-lancer": {
@@ -7932,68 +7960,76 @@
         "butterfly",
         "mage-slayer"
       ],
-      "early_items": [],
-      "coach_note": "毒 / 减速 / 反伤：主路线 动力鞋、原力法杖，飓风长戟、幻影斧、黑皇杖 补成型；情境位优先 斯嘉蒂之眼、闪烁匕首、林肯法球。 核心装先落地，再按敌方伤害与控制补情境位。",
+      "early_items": [
+        "wraith-band"
+      ],
+      "coach_note": "远程毒耗：动力鞋、原力、飓风长戟、幻影斧、黑皇杖。原力先解决位移，飓风长戟再把射程转成推拉；毒伤与减速要求站住输出，幻影斧解减速和致盲并给分身，黑皇杖防控制。斯嘉蒂之眼负责粘人与减疗，林肯防单体先手，蝴蝶/法师克星按物理或法系威胁补；别只堆攻速不管魔抗。",
       "public_counts": {
-        "eye-of-skadi": {
-          "start": 0,
-          "early": 0,
-          "mid": 0,
-          "late": 33
-        },
-        "mage-slayer": {
-          "start": 0,
-          "early": 2,
-          "mid": 15,
-          "late": 0
-        },
-        "butterfly": {
-          "start": 0,
-          "early": 0,
-          "mid": 0,
-          "late": 10
-        },
-        "blink-dagger": {
-          "start": 0,
-          "early": 0,
-          "mid": 11,
-          "late": 14
+        "power-treads": {
+          "start_game_items": 0,
+          "early_game_items": 71,
+          "mid_game_items": 4,
+          "late_game_items": 0
         },
         "force-staff": {
-          "start": 0,
-          "early": 1,
-          "mid": 65,
-          "late": 10
+          "start_game_items": 0,
+          "early_game_items": 1,
+          "mid_game_items": 65,
+          "late_game_items": 11
         },
-        "manta-style": {
-          "start": 0,
-          "early": 0,
-          "mid": 38,
-          "late": 18
-        },
-        "power-treads": {
-          "start": 0,
-          "early": 71,
-          "mid": 4,
-          "late": 0
-        },
-        "linkens-sphere": {
-          "start": 0,
-          "early": 0,
-          "mid": 1,
-          "late": 15
+        "mage-slayer": {
+          "start_game_items": 0,
+          "early_game_items": 2,
+          "mid_game_items": 15,
+          "late_game_items": 0
         },
         "black-king-bar": {
-          "start": 0,
-          "early": 0,
-          "mid": 9,
-          "late": 59
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 9,
+          "late_game_items": 60
+        },
+        "linkens-sphere": {
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 1,
+          "late_game_items": 16
+        },
+        "butterfly": {
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 0,
+          "late_game_items": 10
+        },
+        "eye-of-skadi": {
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 0,
+          "late_game_items": 33
+        },
+        "wraith-band": {
+          "start_game_items": 0,
+          "early_game_items": 74,
+          "mid_game_items": 0,
+          "late_game_items": 0
+        },
+        "manta-style": {
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 38,
+          "late_game_items": 18
         },
         "hurricane-pike": {
-          "start": 0,
-          "early": 0,
-          "mid": 61,
-          "late": 14
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 61,
+          "late_game_items": 15
+        },
+        "blink-dagger": {
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 11,
+          "late_game_items": 14
         }
       },
       "source": {
@@ -8005,9 +8041,9 @@
         "note": "公开对局物品出现次数聚合，非版本胜率；只用于候选排序。"
       },
       "review": {
-        "status": "generated",
-        "reviewed_at": null,
-        "note": "按公开样本生成，待逐英雄机制复核"
+        "status": "logic-reviewed",
+        "reviewed_at": "2026-12-09",
+        "note": "已按英雄机制复核核心/情境组合"
       }
     },
     "batrider": {
@@ -9438,67 +9474,67 @@
         "lotus-orb"
       ],
       "early_items": [],
-      "coach_note": "毒 / 持续伤害 / 减速：主路线 秘法鞋、原力法杖，灵魂之瓮、微光披风、炎阳纹章 补成型；情境位优先 阿哈利姆神杖、卫士胫甲、闪烁匕首。 核心装先落地，再按敌方伤害与控制补情境位。",
+      "coach_note": "毒伤/推进：秘法鞋、灵魂之瓮、原力、微光、炎阳纹章。灵魂之瓮把持续伤害转成减疗，配合毒刺与瘟疫守卫压回复；原力/微光保命，炎阳补团队护甲与闪避。神杖让恶性瘟疫减魔抗并在传播时保留初始伤害，属于后期团战升级；魔晶让瘴气路径生成瘟疫守卫，是抓人向情境。对面物理多换铁盾/莲花，需要团队续航换卫士胫甲。",
       "public_counts": {
-        "spirit-vessel": {
-          "start": 0,
-          "early": 1,
-          "mid": 30,
-          "late": 4
-        },
-        "aghanims-scepter": {
-          "start": 0,
-          "early": 0,
-          "mid": 3,
-          "late": 22
-        },
-        "blink-dagger": {
-          "start": 0,
-          "early": 0,
-          "mid": 2,
-          "late": 9
-        },
-        "lotus-orb": {
-          "start": 0,
-          "early": 0,
-          "mid": 1,
-          "late": 9
+        "pavise": {
+          "start_game_items": 0,
+          "early_game_items": 1,
+          "mid_game_items": 21,
+          "late_game_items": 0
         },
         "force-staff": {
-          "start": 0,
-          "early": 0,
-          "mid": 20,
-          "late": 21
-        },
-        "guardian-greaves": {
-          "start": 0,
-          "early": 0,
-          "mid": 8,
-          "late": 8
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 20,
+          "late_game_items": 21
         },
         "arcane-boots": {
-          "start": 0,
-          "early": 21,
-          "mid": 49,
-          "late": 0
+          "start_game_items": 0,
+          "early_game_items": 21,
+          "mid_game_items": 49,
+          "late_game_items": 0
         },
         "glimmer-cape": {
-          "start": 0,
-          "early": 0,
-          "mid": 17,
-          "late": 11
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 17,
+          "late_game_items": 11
         },
         "solar-crest": {
-          "start": 0,
-          "early": 0,
-          "mid": 18,
-          "late": 8
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 18,
+          "late_game_items": 8
         },
-        "pavise": {
-          "start": 0,
-          "early": 1,
-          "mid": 21,
-          "late": 0
+        "lotus-orb": {
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 1,
+          "late_game_items": 9
+        },
+        "aghanims-scepter": {
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 3,
+          "late_game_items": 22
+        },
+        "spirit-vessel": {
+          "start_game_items": 0,
+          "early_game_items": 1,
+          "mid_game_items": 30,
+          "late_game_items": 4
+        },
+        "guardian-greaves": {
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 8,
+          "late_game_items": 8
+        },
+        "blink-dagger": {
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 2,
+          "late_game_items": 9
         }
       },
       "source": {
@@ -9510,9 +9546,9 @@
         "note": "公开对局物品出现次数聚合，非版本胜率；只用于候选排序。"
       },
       "review": {
-        "status": "generated",
-        "reviewed_at": null,
-        "note": "按公开样本生成，待逐英雄机制复核"
+        "status": "logic-reviewed",
+        "reviewed_at": "2026-12-09",
+        "note": "已按英雄机制复核核心/情境组合"
       }
     },
     "abaddon": {
@@ -11796,80 +11832,80 @@
       "position": 4,
       "core_items": [
         "arcane-boots",
+        "essence-distiller",
         "blink-dagger",
         "force-staff",
-        "glimmer-cape",
-        "scythe-of-vyse"
+        "glimmer-cape"
       ],
       "situational": [
+        "scythe-of-vyse",
         "euls-scepter",
         "aeon-disk",
         "aghanims-scepter",
-        "lotus-orb",
-        "solar-crest"
+        "aghanims-shard"
       ],
       "early_items": [],
-      "coach_note": "远程 / 眩晕 / 机动：主路线 秘法鞋、闪烁匕首，原力法杖、微光披风、邪恶镰刀 补成型；情境位优先 尤尔权杖、永恒之盘、阿哈利姆神杖。 跳刀受伤即断 3 秒，开团前别吃无谓伤害。",
+      "coach_note": "游击/控制：秘法鞋、精之灵器、跳刀、原力、微光。精之灵器补护甲、魔量和回蓝，灵魂释放可给队友回血，也可埋地或挂敌人提供真实视野，配合密林奔走与野地奇袭先手；跳刀/原力调狙击与野地奇袭角度，微光保命。羊刀把单抓变稳定必杀，尤尔解沉默并留人，永恒之盘防反手；不要把跳刀当每波先手，先确认树线站位和队友能跟上。",
       "public_counts": {
-        "aeon-disk": {
-          "start": 0,
-          "early": 0,
-          "mid": 0,
-          "late": 7
-        },
-        "aghanims-scepter": {
-          "start": 0,
-          "early": 0,
-          "mid": 1,
-          "late": 3
-        },
-        "blink-dagger": {
-          "start": 0,
-          "early": 0,
-          "mid": 14,
-          "late": 42
-        },
-        "scythe-of-vyse": {
-          "start": 0,
-          "early": 0,
-          "mid": 0,
-          "late": 11
-        },
-        "force-staff": {
-          "start": 0,
-          "early": 0,
-          "mid": 6,
-          "late": 24
-        },
-        "lotus-orb": {
-          "start": 0,
-          "early": 0,
-          "mid": 0,
-          "late": 3
-        },
-        "arcane-boots": {
-          "start": 0,
-          "early": 2,
-          "mid": 18,
-          "late": 0
-        },
-        "glimmer-cape": {
-          "start": 0,
-          "early": 0,
-          "mid": 6,
-          "late": 8
-        },
-        "solar-crest": {
-          "start": 0,
-          "early": 0,
-          "mid": 1,
-          "late": 2
+        "essence-distiller": {
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 76,
+          "late_game_items": 0
         },
         "euls-scepter": {
-          "start": 0,
-          "early": 0,
-          "mid": 2,
-          "late": 7
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 2,
+          "late_game_items": 7
+        },
+        "aeon-disk": {
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 0,
+          "late_game_items": 7
+        },
+        "force-staff": {
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 6,
+          "late_game_items": 24
+        },
+        "arcane-boots": {
+          "start_game_items": 0,
+          "early_game_items": 2,
+          "mid_game_items": 18,
+          "late_game_items": 0
+        },
+        "glimmer-cape": {
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 6,
+          "late_game_items": 8
+        },
+        "aghanims-scepter": {
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 1,
+          "late_game_items": 3
+        },
+        "scythe-of-vyse": {
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 0,
+          "late_game_items": 11
+        },
+        "aghanims-shard": {
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 15,
+          "late_game_items": 0
+        },
+        "blink-dagger": {
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 14,
+          "late_game_items": 42
         }
       },
       "source": {
@@ -11881,9 +11917,9 @@
         "note": "公开对局物品出现次数聚合，非版本胜率；只用于候选排序。"
       },
       "review": {
-        "status": "generated",
-        "reviewed_at": null,
-        "note": "按公开样本生成，待逐英雄机制复核"
+        "status": "logic-reviewed",
+        "reviewed_at": "2026-12-09",
+        "note": "已按英雄机制复核核心/情境组合"
       }
     },
     "techies": {
@@ -11893,79 +11929,79 @@
       "core_items": [
         "arcane-boots",
         "pavise",
-        "solar-crest",
         "force-staff",
-        "glimmer-cape"
+        "glimmer-cape",
+        "consecrated-wraps"
       ],
       "situational": [
+        "solar-crest",
         "octarine-core",
         "scythe-of-vyse",
         "euls-scepter",
-        "blink-dagger",
-        "ristuls-devotion"
+        "black-king-bar"
       ],
       "early_items": [],
-      "coach_note": "地雷 / 远程 / 爆发：主路线 秘法鞋、铁盾，炎阳纹章、原力法杖、微光披风 补成型；情境位优先 玲珑心、邪恶镰刀、尤尔权杖。 核心装先落地，再按敌方伤害与控制补情境位。",
+      "coach_note": "远程消耗/爆破：秘法鞋、铁盾、原力、微光、圣化护服。圣化护服给魔抗、生命和受伤触发的全伤害护盾，补工程师被切入后的生存；铁盾只挡物理，别拿它当魔法保命。原力/微光负责拉开距离，炎阳与玲珑心拉高技能频率，羊刀/尤尔补控制；先保证自己不被秒，再谈埋雷与输出。",
       "public_counts": {
-        "octarine-core": {
-          "start": 0,
-          "early": 0,
-          "mid": 0,
-          "late": 17
-        },
-        "blink-dagger": {
-          "start": 0,
-          "early": 0,
-          "mid": 0,
-          "late": 8
-        },
-        "scythe-of-vyse": {
-          "start": 0,
-          "early": 0,
-          "mid": 0,
-          "late": 12
-        },
-        "force-staff": {
-          "start": 0,
-          "early": 0,
-          "mid": 8,
-          "late": 25
-        },
-        "arcane-boots": {
-          "start": 0,
-          "early": 5,
-          "mid": 83,
-          "late": 0
-        },
-        "glimmer-cape": {
-          "start": 0,
-          "early": 0,
-          "mid": 2,
-          "late": 14
-        },
-        "ristuls-devotion": {
-          "start": 0,
-          "early": 0,
-          "mid": 0,
-          "late": 6
-        },
-        "solar-crest": {
-          "start": 0,
-          "early": 0,
-          "mid": 15,
-          "late": 17
-        },
         "euls-scepter": {
-          "start": 0,
-          "early": 0,
-          "mid": 1,
-          "late": 9
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 1,
+          "late_game_items": 9
         },
         "pavise": {
-          "start": 0,
-          "early": 0,
-          "mid": 27,
-          "late": 0
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 26,
+          "late_game_items": 0
+        },
+        "force-staff": {
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 9,
+          "late_game_items": 24
+        },
+        "arcane-boots": {
+          "start_game_items": 0,
+          "early_game_items": 5,
+          "mid_game_items": 82,
+          "late_game_items": 0
+        },
+        "glimmer-cape": {
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 2,
+          "late_game_items": 14
+        },
+        "solar-crest": {
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 15,
+          "late_game_items": 16
+        },
+        "black-king-bar": {
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 0,
+          "late_game_items": 6
+        },
+        "octarine-core": {
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 0,
+          "late_game_items": 17
+        },
+        "consecrated-wraps": {
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 16,
+          "late_game_items": 22
+        },
+        "scythe-of-vyse": {
+          "start_game_items": 0,
+          "early_game_items": 0,
+          "mid_game_items": 0,
+          "late_game_items": 12
         }
       },
       "source": {
@@ -11977,9 +12013,9 @@
         "note": "公开对局物品出现次数聚合，非版本胜率；只用于候选排序。"
       },
       "review": {
-        "status": "generated",
-        "reviewed_at": null,
-        "note": "按公开样本生成，待逐英雄机制复核"
+        "status": "logic-reviewed",
+        "reviewed_at": "2026-12-09",
+        "note": "已按英雄机制复核核心/情境组合"
       }
     },
     "nyx-assassin": {
