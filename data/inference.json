@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-06"
+    "last_updated": "2026-12-10"
   },
   "inferences": [
     {
@@ -1369,6 +1369,137 @@
       "derivation": "barracks-effect 规定每方每线 2 座兵营、共 6 座；拆任意 1 座该线变超级兵，6 座全拆才全线超级兵强化。building-gating 又规定兵营只有在对应 T3 被拆后才能攻击。号角使用后三线各召一波高级士兵，但不会替你拆兵营，所以只有当前已满足 6 座全破时才召 Mega。",
       "conclusion": "号角不是「开一次就 Mega」：0~5 座兵营时只给高级士兵，6 座全破才给超级士兵。它的价值主要是三线同时施压、逼塔防/换外塔，不是替代拆兵营。",
       "application": "拿到号角先看兵营计数：未全破就把它当三线推进波，优先配合有 T3 缺口的路；不要把「号角=超级兵」写成保证，也不要用它替代带线拆兵营。",
+      "confidence": "verified"
+    },
+    {
+      "id": "illusion-bonus-armor-is-nullified",
+      "title": "给幻象加护甲是零收益：bonus 护甲被 100% 否定",
+      "premises": [
+        "illusion-rules",
+        "armor-formula",
+        "effective-hp"
+      ],
+      "derivation": "illusion-rules 明确幻象的 bonus 护甲与 bonus 魔抗被 100% 否定，只保留基础值；armor-formula 把物理 EHP 写成 HP×(1+0.06A)，effective-hp 又给出每点护甲等价 6% 基础有效物理生命。于是给幻象加 10 点 bonus 护甲，按公式本应 +60% 物理 EHP，但规则把这份增量直接清零，幻象只按本体基础护甲结算。",
+      "conclusion": "以加甲为目的的光环/装备对幻象无效；幻象的物理耐久只由创建技能的生命/承伤倍率与本体基础护甲决定，不随强袭、希瓦、赤红甲等 bonus 护甲提高。",
+      "application": "对面是幻影长矛手/恐怖利刃/娜迦海妖的幻象线时，不要用加甲光环去保自家幻象；要提升幻象输出应换攻速/攻击力/吸血类，要防幻象则优先清幻象、减攻速或固定格挡，而不是堆护甲。",
+      "confidence": "verified"
+    },
+    {
+      "id": "armor-aura-protects-summons-not-illusions",
+      "title": "同一件加甲光环，保召唤物有效、保幻象无效",
+      "premises": [
+        "illusion-rules",
+        "armor-formula",
+        "effective-hp"
+      ],
+      "derivation": "illusion-rules 把幻象与召唤物分开：幻象否定 bonus 护甲/魔抗，而召唤物是真实单位，正常吃护甲与魔抗。armor-formula 与 effective-hp 给出每点护甲 +6% 基础物理 EHP。同一件 +5 甲光环，给召唤物是实打实的 +30% 物理 EHP，给幻象则被规则清零。",
+      "conclusion": "「召唤物海」与「幻象海」不能用同一套防御装处理：强袭/赤红甲的护甲光环能保陈、维萨吉、兽王、先知树人的召唤物，却保不了幻影长矛手、恐怖利刃、娜迦海妖的幻象。",
+      "application": "对面是召唤推进时，可以出强袭/赤红甲给己方前排与召唤物加甲；对面是幻象阵容时，把同样的钱换成清幻象的 AoE、希瓦的减攻速或赤红甲的固定格挡，别用护甲光环当答案。",
+      "confidence": "verified"
+    },
+    {
+      "id": "crimson-guard-taxes-many-small-hits",
+      "title": "赤红甲的固定格挡是「削数量」装，不是「抗爆发」装",
+      "premises": [
+        "damage-block-per-instance",
+        "illusion-rules",
+        "damage-pipeline"
+      ],
+      "derivation": "damage-block-per-instance 规定格挡逐段结算且在护甲之前；illusion-rules 规定幻象攻击按创建技能倍率打折；damage-pipeline 又把固定格挡排在百分比减免之前。一次 60 点的幻象普攻先被 70 点格挡吃掉就是 0，而一次 300 点的本体普攻只被吃掉 70，剩余 230 再进护甲。",
+      "conclusion": "赤红甲/先锋盾类固定格挡对幻象、召唤物、多段攻击的收益远高于对单发高伤核心；它的强项是把「数量」变成无效伤害，而不是把「一发大伤害」变没。",
+      "application": "对面是幻影长矛手/娜迦海妖/恐怖利刃或陈/兽王召唤海时，赤红甲的期望减伤最高；对面是幻影刺客暴击、小小投掷这类单发高伤时，固定格挡占比低，应优先护甲、闪避、绿杖或直接控住。",
+      "confidence": "verified"
+    },
+    {
+      "id": "shivas-attack-slow-relative-value-falls-with-ias",
+      "title": "希瓦的 -40 攻速，对低攻速幻象/召唤物削弱更大",
+      "premises": [
+        "attack-speed",
+        "illusion-rules",
+        "effective-hp"
+      ],
+      "derivation": "attack-speed 给出 DPS ∝ (1+IAS)/BAT；希瓦光环 -40 攻速等于 IAS 减 0.40，相对 DPS 降幅 = 0.40/(1+IAS)。IAS=0.5 时降 26.7%，IAS=1.0 时降 20%，IAS=2.0 时只降 13.3%。illusion-rules 又说明幻象本身输出已被创建技能倍率压低，低攻速目标被同一 -40 削掉的相对比例更高。",
+      "conclusion": "希瓦光环是「节奏税」，不是清场技能：它压幻象/召唤物的攻击频率最明显，对已经堆到高攻速的单核只是小比例削弱，不能替代控制或清场。",
+      "application": "对面幻象/召唤物攻速低、数量多时，希瓦光环的相对收益最高；对面是单核高攻速时，别指望 -40 攻速锁死输出，仍要接控制、绿杖、护甲或直接秒核心。",
+      "confidence": "verified"
+    },
+    {
+      "id": "antiheal-only-converts-with-burst",
+      "title": "反治疗只压「恢复速度」，必须跟爆发才能变成击杀",
+      "premises": [
+        "lifesteal-types",
+        "effective-hp",
+        "damage-types"
+      ],
+      "derivation": "lifesteal-types 说明恢复来自普攻/技能伤害；effective-hp 说明当前血量与有效生命是两回事；damage-types 说明爆发可以在一秒内结算。灵魂之瓮的 -70% 治疗/回复只作用于后续恢复，不扣当前血、也不减伤害；目标满血时它只造成每秒 4% 当前生命 +25 的伤害。",
+      "conclusion": "反治疗不是伤害技：没有爆发跟伤，瓮不能单独把高回复核心打死；它的价值是在 8 秒窗口里把对方的吸血/治疗按回血速度压下去，为集火创造净伤害。",
+      "application": "先挂瓮再集火，让 8 秒覆盖对方的吸血/治疗高峰；不要以为 -70% 治疗等于 -70% 伤害，也不要对满血 BKB 核心只丢瓮不跟伤害。",
+      "confidence": "verified"
+    },
+    {
+      "id": "vessel-uptime-tracks-nearby-kills",
+      "title": "灵魂之瓮的可用次数由「附近英雄死亡」决定，不由时间决定",
+      "premises": [
+        "economy-sources",
+        "kill-gold-formula",
+        "match-phases"
+      ],
+      "derivation": "economy-sources 把击杀列为风险收入、补刀与野区列为稳定收入；kill-gold-formula 说明英雄死亡是经济事件；match-phases 说明中期围绕小规模团与目标争夺。灵魂之瓮初始 2 充能，只有 1500 内敌方英雄死亡才补（空瓶补 2、非空补 1）。",
+      "conclusion": "瓮的强度跟「击杀密度」绑定：低击杀的带线局里 2 次用完就空，高击杀团战局里可以持续续杯；把它当固定 CD 的团队装会低估它的使用门槛。",
+      "application": "买瓮的四五号位要跟团、参与击杀，不要拿去单带；低击杀局把瓮当两次性的关键团道具，别在抓单前随手交掉，留给对面的高回复核心或关键团。",
+      "confidence": "reasoned"
+    },
+    {
+      "id": "kill-summoner-not-the-summons",
+      "title": "清召唤物是止损，杀召唤师才是收益",
+      "premises": [
+        "economy-sources",
+        "respawn-timer",
+        "game-objective"
+      ],
+      "derivation": "economy-sources 把补刀/野区当稳定收入、击杀当风险收入；respawn-timer 给出 25 级 100 秒的死亡代价；game-objective 规定胜利只取决于遗迹。召唤物本身通常只给极低或无 bounty，且多数会随持续时间结束或重召消失；击杀召唤师则同时拿走击杀金/经验、让下一波召唤断档，并关掉对方一个复活窗口的推进。",
+      "conclusion": "把全部爆发交给召唤物，通常只换来「这一波兵线晚到几秒」；能摸到陈/维萨吉/兽王/先知本体时，优先杀本体，才能把召唤压力连根拔掉。",
+      "application": "对面召唤推进时，先判断能不能摸到本体；摸不到才用 AoE 清召唤物拖时间。别为了清几只召唤物交掉全部大招，除非它们正在拆兵营或杀队友。",
+      "confidence": "reasoned"
+    },
+    {
+      "id": "illusion-building-damage-is-chip-only",
+      "title": "幻象拆塔只有 40%/25% 伤害，不能替代兵线与本体",
+      "premises": [
+        "illusion-rules",
+        "building-gating",
+        "barracks-effect"
+      ],
+      "derivation": "illusion-rules 规定幻象对建筑只造成 40% 伤害，对受保护建筑只 25%；building-gating 规定必须按 T1→T2→T3→兵营顺序拆；barracks-effect 规定兵营不可逆。幻象可以磨外塔/带线，但无法绕过顺序，也无法用 25% 的伤害替代小兵和本体完成临门一脚。",
+      "conclusion": "幻象线压是「chip damage」：它能逼塔防、逼回防、磨掉外塔血量，但不能替代真实兵线破塔，更不能靠幻象单独拆兵营。",
+      "application": "娜迦/幻影长矛手/恐怖利刃的幻象压到塔下时，仍要等真实兵线或本体跟进；防守方可以用 AoE/塔防拖过幻象持续时间，不必为幻象交全部大招。",
+      "confidence": "verified"
+    },
+    {
+      "id": "heal-value-scales-with-target-resistances",
+      "title": "同样的治疗，给高抗性前排的价值是给 0 甲后排的数倍",
+      "premises": [
+        "effective-hp",
+        "armor-formula",
+        "magic-resistance",
+        "damage-pipeline"
+      ],
+      "derivation": "effective-hp 规定物理 EHP = HP×(1+0.06A)、魔法 EHP = HP/(1-MR)；armor-formula 与 magic-resistance 给出百分比减免；damage-pipeline 说明伤害先过格挡再进百分比减免。一次 325 点治疗给 0 甲目标对物理只等于 325 EHP，给 60% 物理减伤目标等于 325/0.4≈812 物理 EHP。",
+      "conclusion": "治疗/回蓝的战场价值取决于接受者的抗性：同样的 325 血，给前排高甲高魔抗是双倍甚至三倍的有效生命，给 0 甲辅助只是一层纸；团队治疗不该平均撒。",
+      "application": "卫士胫甲/圣洁吊坠优先覆盖前排与高抗性核心；对面物理爆发时先给高甲目标治疗，对面魔法爆发时先给高魔抗/烟斗覆盖目标，0 甲后排优先靠站位与绿杖而不是奶量。",
+      "confidence": "verified"
+    },
+    {
+      "id": "greaves-mend-is-a-reset-not-sustained-hps",
+      "title": "卫士胫甲的 Mend 是 45 秒一次的重置，不是持续奶量",
+      "premises": [
+        "damage-pipeline",
+        "effective-hp",
+        "match-phases"
+      ],
+      "derivation": "damage-pipeline 把一次伤害拆成前置格挡→固定格挡→增伤→百分比减免→通用格挡；effective-hp 说明 EHP 由 HP 与抗性共同决定；match-phases 说明团战窗口由关键技能/装备 CD 驱动。卫士胫甲 Mend 是 1200 半径 325 血+200 蓝、CD45，且同一单位 44 秒内不会第二次 Mend。325 血摊到 45 秒只有约 7.2 原生 HPS。",
+      "conclusion": "它是每 45 秒一次的「团战重置」，不是持续 HPS：单靠它压不住持续输出，价值在于把一波爆发后的血线拉回来，并给团队补 200 蓝。",
+      "application": "把 Mend 留给爆发结束后的统一回复，而不是在持续掉血时当奶妈；对面有持续 DoT/召唤物磨血时，仍要烟斗、赤红甲或清召唤物，不能只靠卫士胫甲。",
       "confidence": "verified"
     }
   ]
