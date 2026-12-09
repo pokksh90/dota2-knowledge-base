@@ -259,7 +259,7 @@ def main():
                 miss = sorted(hero_ids - set(hb))
                 extra = sorted(set(hb) - hero_ids)
                 err(f"hero_builds.json: 英雄覆盖不完整 missing={miss[:5]} extra={extra[:5]}")
-            boots = {"power-treads", "tranquil-boots", "arcane-boots", "phase-boots", "boots-of-travel", "sabatons-of-mordiggian"}
+            boots = {"power-treads", "tranquil-boots", "arcane-boots", "phase-boots", "boots-of-travel", "sabatons-of-mordiggian", "guardian-greaves"}
             for hid, v in hb.items():
                 if hid not in hero_ids:
                     continue

@@ -22,6 +22,7 @@ UA = {"User-Agent": "Mozilla/5.0 dota2-kb/1.0"}
 BOOTS = {
     "power-treads", "tranquil-boots", "arcane-boots",
     "phase-boots", "boots-of-travel", "sabatons-of-mordiggian",
+    "guardian-greaves",
 }
 EXCLUDE = {"observer-ward", "sentry-ward", "greater-horn-of-battle", "divine-rapier"}
 
@@ -694,6 +695,21 @@ MANUAL.update(
                     '4 层、每层减 8~20%，最高 32~80%，佣兽共享；佣兽 450~750 血、25~75 攻、430 移速，石像 6 秒无敌并 375 范围眩晕。魔晶让本体也能石像化，6 秒无敌并回 25% '
                     '生命；神杖强化静如古墓的移速/攻击/隐身。战鼓/强袭放大佣兽物理，紫怨/血棘/羊刀/烟斗/BKB 按沉默、单点、魔法防御与免控替换。'}}
 )
+
+REVIEW_DATES.update({'chen': '2026-12-09', 'lone-druid': '2026-12-09'})
+
+MANUAL.update({
+ 'chen': {
+     'core': ['guardian-greaves', 'solar-crest', 'pavise', 'pipe-of-insight', 'vladmirs-offering'],
+     'sit': ['aghanims-scepter', 'force-staff', 'glimmer-cape', 'drum-of-endurance', 'aghanims-shard'],
+     'early': ['bloodslinger', 'arcane-boots'],
+     'note': '召唤/治疗/全球：卫士胫甲、炎阳、铁盾、烟斗、弗拉基米尔祭品。秘法鞋是卫士胫甲组件，只占一个核心鞋位；祭品 1200 光环给陈的召唤物 +20% 吸血/+18% 攻击力/+1 甲，配合神力恩泽回复与炎阳/铁盾保人。赎罪降攻并给友军攻速，神圣劝化控野怪/小兵、对自身施放可全球召回，上帝之手全球先大治疗再持续 10 秒。神杖把上帝之手改为持续施法并给附近友军减益免疫/魔抗（具体秒数技能库未解析），魔晶可劝化远古、数量随大招 1/2/3。BKB/强袭/微光/原力/战鼓按魔法爆发、物理、救人、位移与团队节奏替换。'},
+ 'lone-druid': {
+     'core': ['power-treads', 'mjollnir', 'aghanims-scepter', 'black-king-bar', 'silver-edge'],
+     'sit': ['blink-dagger', 'butterfly', 'monkey-king-bar', 'aghanims-shard', 'abyssal-blade'],
+     'early': ['orb-of-corrosion'],
+     'note': '召唤熊/推塔/肉：动力鞋、雷神、神杖、BKB、银影。雷神放熊身上补攻速与链电，神杖让本体/熊转移装备（6 秒 CD，商店附近免冷却），银影给破被动与切入；熊灵 1500 血、25% 魔抗、可带装备，死亡反噬本体 20% 最大生命，离本体 1100 外不能攻击。缠绕之根 5 层触发 1.2~2.4 秒缠绕，灵魂链接共享移速/吸血，真熊形态 +甲/+血/+攻。魔晶野蛮咆哮加弱驱散并给友军移速/攻速，且在本体与熊之间复制；深渊主动穿减益免疫补硬控，跳刀/蝴蝶/金箍棒按切入、闪避与必中替换，散失/斯嘉蒂按蓝量依赖与减速替换。'},
+})
 
 REVIEWED |= set(MANUAL)
 

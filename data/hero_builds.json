@@ -5,18 +5,18 @@
     "source": {
       "provider": "OpenDota",
       "endpoint": "/api/heroes/{id}/itemPopularity",
-      "fetched_at": "2026-12-09 07:24（本轮重算 10 位英雄；其余沿用 2026-12-09 06:24 前值）",
+      "fetched_at": "2026-12-09 08:34（本轮重算陈/独行德鲁伊 2 位；其余沿用 2026-12-09 07:24 前值）",
       "patch": "pending"
     },
     "method": "core = 唯一鞋 + 中后期得分最高的 4 件成品；situational = 后期权重最高的剩余成品；early = 前期样本足够的非鞋成品。",
     "count": 127,
     "coverage": {
       "heroes": 127,
-      "logic_reviewed": 125,
-      "generated": 2
+      "logic_reviewed": 127,
+      "generated": 0
     },
     "patch_note": "OpenDota 聚合接口未返回明确版本号，patch 标 pending；不据此宣称版本最优。",
-    "review_note": "125 套已按英雄机制手工复核；其余 2 套仅按公开样本排序，不等同版本最优。"
+    "review_note": "127 套已按英雄机制手工复核；公开样本排序仅作候选，不等同版本最优。"
   },
   "heroes": {
     "anti-mage": {
@@ -1670,7 +1670,7 @@
         "shivas-guard"
       ],
       "early_items": [],
-      "coach_note": "机动 / 爆发 / 切入：主路线 动力鞋、巫术之刃，黑皇杖、林肯法球、魔瓶 补成型；情境位优先 阿哈利姆神杖、邪恶镰刀、斯嘉蒂之眼。 核心装先落地，再按敌方伤害与控制补情境位。",
+      "coach_note": "机动/爆发/切入：动力鞋、巫术之刃、BKB、林肯、魔瓶。残影 0.75 秒后爆、300 半径；电子涡流拉 180~300 并拴链 1200；超负荷给 300 半径伤害与 -80% 移速/-90 攻速 0.8 秒；球状闪电启动 25+7.5% 总蓝、每 100 距离再吃 10+0.65% 总蓝，蓝量就是命。巫术之刃补攻速/毒减速，BKB/林肯保球闪进场，魔瓶撑线；神杖/羊刀/斯嘉蒂/紫怨/希瓦按双大、单点、蓝量、沉默与护甲替换。",
       "public_counts": {
         "orchid-malevolence": {
           "start": 0,
@@ -2390,7 +2390,7 @@
       "early_items": [
         "bottle"
       ],
-      "coach_note": "机动 / 控制 / 躲技能：主路线 动力鞋、巫术之刃，闪烁匕首、玲珑心、林肯法球 补成型；情境位优先 压倒性闪烁、永恒之盘、阿哈利姆神杖。 核心装先落地，再按敌方伤害与控制补情境位。",
+      "coach_note": "机动/控制/躲技能：动力鞋、巫术之刃、跳刀、玲珑心、林肯。幻象法球最远 1950、225 半径，新月之痕沉默 2~3.5 秒；相位转移 1~3.25 秒无敌，梦境缠绕 375 半径、5~6 秒，挣脱 600 外才吃 1.5~2.5 秒眩晕与追加伤害。跳刀/法球双切入，玲珑心压 CD，林肯挡指向；BKB/永恒之盘/神杖/尤尔/压倒性闪烁按沉默、先手、双大、解状态与超距替换。",
       "public_counts": {
         "aeon-disk": {
           "start": 0,
@@ -5461,7 +5461,7 @@
         "aether-lens"
       ],
       "early_items": [],
-      "coach_note": "光环 / 控制 / AOE：主路线 静谧之靴、闪烁匕首，微光披风、原力法杖、铁盾 补成型；情境位优先 黑皇杖、炎阳纹章、尤尔权杖。 跳刀受伤即断 3 秒，开团前别吃无谓伤害。",
+      "coach_note": "光环/控制/AOE：静谧、跳刀、微光、原力、铁盾。冰霜新星 425 半径并减速/减攻 4 秒，冰封禁制定身 1.5~3 秒、对小兵每秒 100；奥术光环全图回蓝、1200 内更高；极寒领域引导 10 秒、810 半径 100 次冰爆。静谧撑续航，跳刀/微光/原力/铁盾保先手与救人；BKB/炎阳/尤尔/神杖/以太按免控、团队攻速、解状态、大招与施法距离替换。0 甲 280 移速，别先手裸跳。",
       "public_counts": {
         "aghanims-scepter": {
           "start": 0,
@@ -7940,18 +7940,26 @@
       "situational": [
         "blink-dagger",
         "butterfly",
-        "diffusal-blade",
         "monkey-king-bar",
-        "eye-of-skadi"
+        "aghanims-shard",
+        "abyssal-blade"
       ],
-      "early_items": [],
-      "coach_note": "召唤熊 / 推塔 / 肉：主路线 动力鞋、雷神之锤，阿哈利姆神杖、黑皇杖、银影之刃 补成型；情境位优先 闪烁匕首、蝴蝶、散失之刃。 核心装先落地，再按敌方伤害与控制补情境位。",
+      "early_items": [
+        "orb-of-corrosion"
+      ],
+      "coach_note": "召唤熊/推塔/肉：动力鞋、雷神、神杖、BKB、银影。雷神放熊身上补攻速与链电，神杖让本体/熊转移装备（6 秒 CD，商店附近免冷却），银影给破被动与切入；熊灵 1500 血、25% 魔抗、可带装备，死亡反噬本体 20% 最大生命，离本体 1100 外不能攻击。缠绕之根 5 层触发 1.2~2.4 秒缠绕，灵魂链接共享移速/吸血，真熊形态 +甲/+血/+攻。魔晶野蛮咆哮加弱驱散并给友军移速/攻速，且在本体与熊之间复制；深渊主动穿减益免疫补硬控，跳刀/蝴蝶/金箍棒按切入、闪避与必中替换，散失/斯嘉蒂按蓝量依赖与减速替换。",
       "public_counts": {
-        "eye-of-skadi": {
+        "power-treads": {
+          "start": 0,
+          "early": 98,
+          "mid": 0,
+          "late": 0
+        },
+        "mjollnir": {
           "start": 0,
           "early": 0,
-          "mid": 0,
-          "late": 9
+          "mid": 96,
+          "late": 2
         },
         "aghanims-scepter": {
           "start": 0,
@@ -7959,17 +7967,11 @@
           "mid": 85,
           "late": 11
         },
-        "butterfly": {
+        "black-king-bar": {
           "start": 0,
           "early": 0,
-          "mid": 0,
-          "late": 26
-        },
-        "mjollnir": {
-          "start": 0,
-          "early": 0,
-          "mid": 96,
-          "late": 2
+          "mid": 4,
+          "late": 71
         },
         "silver-edge": {
           "start": 0,
@@ -7983,29 +7985,35 @@
           "mid": 2,
           "late": 28
         },
-        "diffusal-blade": {
+        "butterfly": {
           "start": 0,
           "early": 0,
-          "mid": 1,
-          "late": 14
-        },
-        "power-treads": {
-          "start": 0,
-          "early": 98,
           "mid": 0,
-          "late": 0
-        },
-        "black-king-bar": {
-          "start": 0,
-          "early": 0,
-          "mid": 4,
-          "late": 71
+          "late": 26
         },
         "monkey-king-bar": {
           "start": 0,
           "early": 0,
           "mid": 0,
           "late": 13
+        },
+        "aghanims-shard": {
+          "start": 0,
+          "early": 0,
+          "mid": 27,
+          "late": 0
+        },
+        "abyssal-blade": {
+          "start": 0,
+          "early": 0,
+          "mid": 0,
+          "late": 6
+        },
+        "orb-of-corrosion": {
+          "start": 0,
+          "early": 18,
+          "mid": 0,
+          "late": 0
         }
       },
       "source": {
@@ -8017,9 +8025,9 @@
         "note": "公开对局物品出现次数聚合，非版本胜率；只用于候选排序。"
       },
       "review": {
-        "status": "generated",
-        "reviewed_at": null,
-        "note": "按公开样本生成，待逐英雄机制复核"
+        "status": "logic-reviewed",
+        "reviewed_at": "2026-12-09",
+        "note": "已按英雄机制复核：保留雷神/神杖/BKB/银影主线，情境补魔晶与深渊，前期补腐蚀之球；魔晶咆哮驱散与神杖转移窗口均按技能库/英雄说明原文。"
       }
     },
     "lycan": {
@@ -9501,7 +9509,7 @@
       "early_items": [
         "bottle"
       ],
-      "coach_note": "团控 / 沟壑 / 大招：主路线 动力鞋、闪烁匕首，阿哈利姆神杖、黑皇杖、刷新球 补成型；情境位优先 玲珑心、林肯法球、永恒之盘。 跳刀受伤即断 3 秒，开团前别吃无谓伤害。",
+      "coach_note": "团控/沟壑/大招：动力鞋、跳刀、神杖、BKB、刷新。沟壑 6.5~8 秒石墙、1~1.6 秒眩晕；余震 350 半径、施放技能即触发 1~1.3 秒眩晕；回音击 700 半径，每个单位回响、真英雄两次。神杖把强化图腾改为可对地跳跃并带分裂，补先手/逃生；跳刀后接沟壑/余震，刷新打双回音，BKB 保进场。玲珑心/林肯/永恒之盘/恐鳌按 CD、点名、强开与肉度替换；沟壑可封队友，别把路封死。",
       "public_counts": {
         "aeon-disk": {
           "start": 0,
@@ -10737,77 +10745,30 @@
       "hero_num": 66,
       "position": 5,
       "core_items": [
-        "arcane-boots",
         "guardian-greaves",
         "solar-crest",
         "pavise",
-        "pipe-of-insight"
+        "pipe-of-insight",
+        "vladmirs-offering"
       ],
       "situational": [
         "aghanims-scepter",
         "force-staff",
         "glimmer-cape",
-        "assault-cuirass",
-        "ristuls-devotion"
+        "drum-of-endurance",
+        "aghanims-shard"
       ],
       "early_items": [
-        "bloodslinger"
+        "bloodslinger",
+        "arcane-boots"
       ],
-      "coach_note": "召唤 / 治疗 / 全球：主路线 秘法鞋、卫士胫甲，炎阳纹章、铁盾、洞察烟斗 补成型；情境位优先 阿哈利姆神杖、原力法杖、微光披风。 核心装先落地，再按敌方伤害与控制补情境位。",
+      "coach_note": "召唤/治疗/全球：卫士胫甲、炎阳、铁盾、烟斗、弗拉基米尔祭品。秘法鞋是卫士胫甲组件，只占一个核心鞋位；祭品 1200 光环给陈的召唤物 +20% 吸血/+18% 攻击力/+1 甲，配合神力恩泽回复与炎阳/铁盾保人。赎罪降攻并给友军攻速，神圣劝化控野怪/小兵、对自身施放可全球召回，上帝之手全球先大治疗再持续 10 秒。神杖把上帝之手改为持续施法并给附近友军减益免疫/魔抗（具体秒数技能库未解析），魔晶可劝化远古、数量随大招 1/2/3。BKB/强袭/微光/原力/战鼓按魔法爆发、物理、救人、位移与团队节奏替换。",
       "public_counts": {
-        "aghanims-scepter": {
-          "start": 0,
-          "early": 0,
-          "mid": 0,
-          "late": 18
-        },
-        "bloodslinger": {
-          "start": 0,
-          "early": 8,
-          "mid": 0,
-          "late": 0
-        },
-        "force-staff": {
-          "start": 0,
-          "early": 0,
-          "mid": 2,
-          "late": 7
-        },
         "guardian-greaves": {
           "start": 0,
           "early": 0,
           "mid": 30,
           "late": 26
-        },
-        "arcane-boots": {
-          "start": 0,
-          "early": 21,
-          "mid": 68,
-          "late": 0
-        },
-        "pipe-of-insight": {
-          "start": 0,
-          "early": 0,
-          "mid": 5,
-          "late": 25
-        },
-        "glimmer-cape": {
-          "start": 0,
-          "early": 0,
-          "mid": 3,
-          "late": 6
-        },
-        "assault-cuirass": {
-          "start": 0,
-          "early": 0,
-          "mid": 0,
-          "late": 4
-        },
-        "ristuls-devotion": {
-          "start": 0,
-          "early": 0,
-          "mid": 0,
-          "late": 4
         },
         "solar-crest": {
           "start": 0,
@@ -10820,6 +10781,60 @@
           "early": 0,
           "mid": 22,
           "late": 0
+        },
+        "pipe-of-insight": {
+          "start": 0,
+          "early": 0,
+          "mid": 5,
+          "late": 25
+        },
+        "vladmirs-offering": {
+          "start": 0,
+          "early": 0,
+          "mid": 11,
+          "late": 19
+        },
+        "aghanims-scepter": {
+          "start": 0,
+          "early": 0,
+          "mid": 0,
+          "late": 18
+        },
+        "force-staff": {
+          "start": 0,
+          "early": 0,
+          "mid": 2,
+          "late": 7
+        },
+        "glimmer-cape": {
+          "start": 0,
+          "early": 0,
+          "mid": 3,
+          "late": 6
+        },
+        "drum-of-endurance": {
+          "start": 0,
+          "early": 0,
+          "mid": 46,
+          "late": 0
+        },
+        "aghanims-shard": {
+          "start": 0,
+          "early": 0,
+          "mid": 5,
+          "late": 0
+        },
+        "bloodslinger": {
+          "start": 0,
+          "early": 8,
+          "mid": 0,
+          "late": 0
+        },
+        "arcane-boots": {
+          "start": 0,
+          "early": 21,
+          "mid": 68,
+          "late": 0
         }
       },
       "source": {
@@ -10831,9 +10846,9 @@
         "note": "公开对局物品出现次数聚合，非版本胜率；只用于候选排序。"
       },
       "review": {
-        "status": "generated",
-        "reviewed_at": null,
-        "note": "按公开样本生成，待逐英雄机制复核"
+        "status": "logic-reviewed",
+        "reviewed_at": "2026-12-09",
+        "note": "已按英雄机制复核：卫士胫甲替代秘法/梅肯双占格，祭品补召唤物光环；神杖/魔晶列入情境并按技能库原文标注未解析数值。"
       }
     },
     "enchantress": {
