@@ -1554,6 +1554,57 @@
       "conclusion": "反隐道具的产出是信息，不是控制；没有后续眩晕/减速/爆发，显形只会让目标提前跑，甚至浪费 80 金/50 金。",
       "application": "抓隐身核时先确认队友有先手/减速再撒粉；辅助买真眼是为了让核心能接技能，不是买完就自己追。对有位移/驱散的目标，先逼技能再撒粉。",
       "confidence": "reasoned"
+    },
+    {
+      "id": "observer-and-sentry-cover-different-layers",
+      "title": "观察者管信息、哨兵管侦测：两者不能互相替代",
+      "premises": [
+        "warding-basics",
+        "vision-information",
+        "smoke-detection"
+      ],
+      "derivation": "warding-basics：观察者 1600 半径地面视野/360 秒，哨兵 1050 半径真视/420 秒且不提供持续地面视野（落点只有 150 半径/12 秒飞行视野）。vision-information：视野产出敌方位置与动向，真视只对普通隐身/隐匿生效；smoke-detection：烟雾免疫真视，破雾靠攻击或进入 1025 检测圈。观察者的产出是地图信息，哨兵的产出是隐身单位/守卫可见；前者不能揭隐身，后者不能铺地面视野。",
+      "conclusion": "观察者与哨兵是两个独立层：只插观察者会看不见隐身单位，只插哨兵会失去雾外与线上的普通动向。",
+      "application": "每个眼位先问要信息还是要侦测：抓隐身/反眼带哨兵，测动向/保线带观察者；团战前两者配对，不要用哨兵替代假眼。",
+      "confidence": "verified"
+    },
+    {
+      "id": "sentry-true-sight-is-a-1050-circle",
+      "title": "哨兵真视是 1050 圆，不是全图或全战场反隐",
+      "premises": [
+        "warding-basics",
+        "vision-information",
+        "smoke-detection"
+      ],
+      "derivation": "warding-basics 给出哨兵真视 1050、观察者地面视野 1600；vision-information 说明真视只让半径内的普通隐身/隐匿可见，半径外仍在战争迷雾/隐身状态；smoke-detection 给出烟雾检测圈 1025。观察者比哨兵大 550，敌方观察者能先看到你接近，而你的哨兵还照不到它。",
+      "conclusion": "一个哨兵只覆盖落点周围 1050，不能覆盖整条兵线或整个团战，也不能提前揭雾。",
+      "application": "真眼放在敌人必经的侧翼入口、退路或已知眼位，不要放兵线正中；反眼必须走进 1050，先算接应与退出路径。",
+      "confidence": "verified"
+    },
+    {
+      "id": "sentry-plant-vision-is-only-150-for-12s",
+      "title": "哨兵落点视野只有 150/12 秒，不能当假眼用",
+      "premises": [
+        "warding-basics",
+        "vision-information"
+      ],
+      "derivation": "warding-basics：哨兵提供 1050 真视、420 秒，但没有持续地面视野，只在落点 150 半径给 12 秒飞行视野；观察者则是 1600 半径/360 秒持续地面视野。vision-information：地面视野会被树林/高地/视野阻挡物切断，真视不等于普通视野。",
+      "conclusion": "哨兵的落点视野是瞬时确认，不是持续地图信息；没有观察者、英雄或兵线视野时，它照不到远处。",
+      "application": "插真眼时别指望它顺便看线；要信息另插假眼。反眼时先让队友/兵线提供视野，再进 1050 拆，别单人裸走。",
+      "confidence": "verified"
+    },
+    {
+      "id": "smoke-break-radius-forces-commitment",
+      "title": "烟雾的 1025 检测圈决定开雾必须一次进场",
+      "premises": [
+        "smoke-detection",
+        "first-move-value",
+        "vision-information"
+      ],
+      "derivation": "smoke-detection：烟雾免疫真视、持续 50 秒并给 +25% 移速，破雾只有攻击或进入敌方英雄/防御塔 1025 半径；first-move-value：先手控制压缩对手反应时间，先手方先输出一轮；vision-information：信息优势决定谁先手。1025 外真眼/宝石都看不见，进入 1025 即破雾，检测圈是硬边界。",
+      "conclusion": "开雾的价值在未被发现地接近到 1025；最后一段必须靠移速与先手一次跨过，停在检测圈内等于放弃隐身。",
+      "application": "开雾路线绕开塔与敌方英雄 1025，贴边用 +25% 移速进场；先手技能在跨圈前准备好，破雾瞬间就落地。防守方把真眼/站位放在检测圈外沿，不追雾。",
+      "confidence": "verified"
     }
   ]
 }
