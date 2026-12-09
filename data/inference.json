@@ -1501,6 +1501,59 @@
       "conclusion": "它是每 45 秒一次的「团战重置」，不是持续 HPS：单靠它压不住持续输出，价值在于把一波爆发后的血线拉回来，并给团队补 200 蓝。",
       "application": "把 Mend 留给爆发结束后的统一回复，而不是在持续掉血时当奶妈；对面有持续 DoT/召唤物磨血时，仍要烟斗、赤红甲或清召唤物，不能只靠卫士胫甲。",
       "confidence": "verified"
+    },
+    {
+      "id": "lotus-echo-is-basic-dispel-not-strong",
+      "title": "莲花是基础驱散+单体指向反弹，不是强驱散/免控",
+      "premises": [
+        "dispel-tiers",
+        "disable-taxonomy",
+        "first-move-value"
+      ],
+      "derivation": "dispel-tiers 规定基础驱散清不掉眩晕、妖术、末日这类强减益；disable-taxonomy 说明眩晕/妖术同时停止移动、攻击与施法，沉默只封技能不封道具。莲花 Echo Shell 的驱散类型是 Basic Dispel：施放时先对友方单位做一次基础驱散，再套 5 秒盾；目标仍会吃原技能，只把大多数单体指向技能反弹给施法者。first-move-value 说明先手窗口由反应时间决定，套盾必须发生在控制落地前。",
+      "conclusion": "莲花不能当强驱散或免控：队友已被眩晕/妖术/末日时再套，清不掉这些控制；它的价值在开打前给核心/前排套盾，把对方的单体先手反弹回去。",
+      "application": "对面靠妖术/末日/决斗等单体指向先手时，莲花提前套给会被点的人，而不是等控制落地再救；AoE/点地技能不反弹，别把它当团队魔抗。被控住的人自己按不出莲花，辅助要在视野外预读。",
+      "confidence": "verified"
+    },
+    {
+      "id": "silence-does-not-stop-item-dispels",
+      "title": "沉默封的是技能，不是道具：血棘/紫怨不能阻止 BKB、莲花、分身解状态",
+      "premises": [
+        "disable-taxonomy",
+        "dispel-tiers",
+        "first-move-value"
+      ],
+      "derivation": "disable-taxonomy 明确 Silence 只禁用主动技能并打断技能引导，不封主动道具；Mute 才封道具。dispel-tiers 说明强驱散能清可驱散负面；first-move-value 说明先手窗口有限，目标只要按出道具就能重置局面。血棘/紫怨给的是沉默而非 Mute，目标仍能按 BKB、莲花、幻影斧、尤尔。",
+      "conclusion": "以沉默为核心的「反强驱散」不成立：沉默只延迟对方的技能解，不阻止道具解；要真正压住强驱散，得靠 Mute、击杀窗口或先逼掉道具 CD。",
+      "application": "给血棘/紫怨前先看目标有没有 BKB/分身/莲花，并记 CD；沉默期间把爆发打完，不要以为沉默等于断掉所有解。",
+      "confidence": "verified"
+    },
+    {
+      "id": "smoke-is-immune-to-true-sight",
+      "title": "烟雾免疫真视：真眼/宝石不能提前揭雾，只有 1025 检测圈和攻击能破",
+      "premises": [
+        "smoke-detection",
+        "vision-information",
+        "warding-basics"
+      ],
+      "derivation": "smoke-detection 明确烟雾隐身档位为免疫真视，破雾只有攻击或进入敌方英雄/塔 1025 半径；warding-basics 给出哨兵 1050 真视、观察者 1600 地面视野；vision-information 说明真视只对普通隐身/隐匿生效，免疫侦测的技能不吃真视。",
+      "conclusion": "对开雾队伍，真眼/宝石的真视不会提前显形；反隐投入不能替代站位、塔视野和范围伤害。",
+      "application": "防守开雾时把真眼放在己方退路/目标口，靠观察者与塔先拿信息；不要指望插真眼就安全。进攻开雾时避开 1025 检测圈，别在塔下或敌方英雄脸上破雾。",
+      "confidence": "verified"
+    },
+    {
+      "id": "detection-without-control-is-not-a-kill",
+      "title": "反隐只去掉隐身，不等于击杀：没有控制/爆发，真视只是信息",
+      "premises": [
+        "vision-information",
+        "first-move-value",
+        "damage-pipeline",
+        "effective-hp"
+      ],
+      "derivation": "vision-information 说明真视只揭示隐形单位与守卫，不提供控制；first-move-value 把先手价值写成控制时长×有效输出；damage-pipeline/effective-hp 说明要完成击杀还得把伤害打过护甲/魔抗/格挡。显影之尘/哨兵只解决「看得见」，目标仍可移动、施法、TP。",
+      "conclusion": "反隐道具的产出是信息，不是控制；没有后续眩晕/减速/爆发，显形只会让目标提前跑，甚至浪费 80 金/50 金。",
+      "application": "抓隐身核时先确认队友有先手/减速再撒粉；辅助买真眼是为了让核心能接技能，不是买完就自己追。对有位移/驱散的目标，先逼技能再撒粉。",
+      "confidence": "reasoned"
     }
   ]
 }
