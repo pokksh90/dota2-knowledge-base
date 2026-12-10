@@ -2274,6 +2274,48 @@
       "conclusion": "宝石的定价不是「900 金换永久真视」，而是「900 金 + 一次死亡风险」换跟随式大半径。领先才买，落后买粉。",
       "application": "己方领先且对方没有跳刀型/隐身型强突进时，核心可以接宝石；否则保持粉，把 900 金换成输出件。",
       "confidence": "reasoned"
+    },
+    {
+      "id": "body-vision-answers-presence-not-invisibility",
+      "title": "幻象/召唤物的视野只回答「这里有没有人」，不回答「隐身的人在哪」",
+      "premises": [
+        "illusion-rules",
+        "vision-blocking",
+        "sentry-true-sight-is-a-1050-circle",
+        "vision-information"
+      ],
+      "derivation": "幻象与召唤物的公认用途之一是探视野（illusion-rules 的 key_implication 把「探视野」列为幻象价值之一），于是蜘蛛、树人、幻象这类身体被大量派去探树林与高台。但视野与真视是两个不同的层：单位视野只把「可见对象」放进画面（vision-blocking 给出 1800/800 的昼夜档位），隐身单位根本不会进入这一层；真视是附加层，只来自哨兵 1050 圆、宝石 900 圆与部分技能/药品（sentry-true-sight-is-a-1050-circle）。所以派一个身体进树林，产出的是「这片有/没有可见单位」的结论（vision-information 里的信息价值），不是「力丸或赏金在不在」的答案。",
+      "conclusion": "身体探路只能排除可见单位；要回答「隐身单位在哪」必须另带真视。反过来，身体已经把视野铺开的地方，正是真视件边际价值最高的地方。",
+      "application": "育母蜘蛛/先知/米波/娜迦这类有身体的英雄，先派身体把区域点亮，再在身体已经能看见的落点上撒粉或插哨兵；别指望蜘蛛或树人本身抓到隐身切入——它们连「这片有隐身单位」都看不见。",
+      "confidence": "reasoned"
+    },
+    {
+      "id": "sentry-pays-off-only-where-you-already-have-vision",
+      "title": "哨兵的真视只在「已有友方视野」里生效，所以布点前提是先有身体在那儿",
+      "premises": [
+        "warding-basics",
+        "sentry-true-sight-is-a-1050-circle",
+        "vision-blocking",
+        "body-vision-answers-presence-not-invisibility"
+      ],
+      "derivation": "哨兵不提供普通地面视野，只给 1050 内的真视，且真视只作用于已有友方视野的对象（warding-basics）；插在一片队伍没有单位的野区，它照不到任何东西，只留下一个 200 血可被拆的靶子。而身体视野普遍小于哨兵半径：先知的树人是 2/3/4/5 只、视野昼夜都只有 500（ability_base 的 TREANT VISION），不到 1050 的一半，所以身体越贴近哨兵位置，1050 圈被填满的比例越高；插在离身体 600 的地方，有效覆盖已经不到一半。",
+      "conclusion": "哨兵该插在「自己的单位已经在看的地方」（线上、营地中心、推进线侧翼），不该插在「希望有人来的地方」。有身体英雄的野区因此是哨兵效率最高的位置。",
+      "application": "育母的蛛网（半径 1200）、先知树人所在的推进线、米波分身常驻的营地中心各插一颗；插点选「身体视野的圆心」，不是地图上看起来重要的路口。",
+      "confidence": "reasoned"
+    },
+    {
+      "id": "invisible-heroes-position-is-fixed-by-their-job",
+      "title": "隐身英雄的位置由他的任务决定，所以反隐该盖「他必须到的点」",
+      "premises": [
+        "vision-information",
+        "map-control",
+        "economy-sources",
+        "enemy-ward-position-follows-what-they-must-see"
+      ],
+      "derivation": "隐身只改变「是否被看见」，不改变他要赚的钱与要拿的资源（economy-sources、map-control）。以猎人为收益的隐身英雄（赏金、力丸、司夜刺客）位置被「哪条线有人、哪个野区有人在刷」固定；以贴身输出为收益的隐身英雄（克林克兹、斯拉克）位置被「他要打的那个人在哪」固定。对手插眼的位置可以被同一逻辑反推：眼位跟着「他必须看到什么」走（enemy-ward-position-follows-what-they-must-see）。反隐是同一套信息需求的镜像，因此命中率由他的任务决定，不由撒粉的运气决定。",
+      "conclusion": "反隐的准度来自预测他的任务，不来自覆盖更大面积：把 1050 圆盖在他必经的点上（你正在刷的营地入口、符点、肉山门口、你要推的那座塔侧），比在任意路口撒十次更有效。",
+      "application": "己方核心在某片野区刷钱时，最该防的是「跟着钱走」的隐身英雄，反隐放在营地入口与撤退方向；自己转线推进时，反隐跟着「新出现的钱」一起搬，不要在已经刷空的一侧留着。",
+      "confidence": "reasoned"
     }
   ]
 }
