@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-10 19:40",
+    "updated_at": "2026-12-10 20:20",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "复核第328轮 7 条 vision 类克制在克制页与英雄页的展示口径（尤其 n1 的幽鬼→力丸与反向的斯拉达→司夜刺客是否正确标注条件克制）；继续 1~3 号位视野/反眼缺口（已覆盖 32 位、剩余约 53 位未评估）；评估把技能加点/天赋纳入英雄专属方案的最低可行结构。"
+    "next": "继续补零弱点英雄（剩余 24 位，优先有公开统计支持且机制可回溯的：mars←spectre n18 27.78%、tiny←enigma n52 30.77%、kunkka←earth-spirit n25 32.00%、leshrac←treant-protector n41 36.59%、warlock←bane n51 29.41%、spirit-breaker←io n26 23.08%、shadow-demon←io n26 19.23%、bloodseeker←rubick n24 25.00%、techies←oracle n17 23.53%、bane←death-prophet n22 31.82%）；复核本轮 7 条在克制页/英雄页的 countered_by 展示方向是否正确（必须显示为「该英雄被 X 克制」）；1~3 号位视野/反眼仍有约 53 位未评估；评估把技能加点/天赋纳入英雄专属方案的最低可行结构。"
   },
   "queue": [
     {
@@ -3378,6 +3378,16 @@
       "status": "done",
       "desc": "queue 全 done 后继续质量审查；发现 matchups 的 basis 分布里 vision 仅 20/400 为最薄一层，本轮不新增推理，改补 7 条视野/侦测类对位（400→407），全部 pair 去重，逐条对照 ability_base 数值并写入公开统计与基线 caveat；不改英雄数值、不改已有条目。",
       "note": "新增 7 条 matchups（basis=vision）：slardar→sand-king（n64 57.81/50.08，+7.73）、bounty-hunter→sand-king（n19 63.16/54.61）、slardar→nyx-assassin（n87 43.68/50.08，反向，降条件克制）、zeus→mirana（n32 53.12/47.75）、bounty-hunter→mirana（n26 57.69/54.61）、spectre→riki（n1 不作证据）、zeus→clinkz（n38 47.37/47.75，近中性）。matchups 400→407、407 条/406 个唯一无序 pair；inference 仍 169、items 仍 99、hero_builds 127/127。"
+    },
+    {
+      "id": "quality-audit-weakness-coverage-r329",
+      "title": "质量审查：按「每个英雄至少一条被谁克制」重算覆盖面，补 7 位零弱点英雄",
+      "file": "data/matchups.json",
+      "current": 7,
+      "target": 7,
+      "status": "done",
+      "desc": "上轮补完 vision 后 basis 分布已不薄（control 114 / aoe 70 / mobility 58 / physical 48 / sustain 40 / damage-type 32 / vision 27 / resource 25），改按覆盖维度审查：用 hero_id=countered_by 与 target_id=counter 的并集统计「某英雄的弱点是否已知」，发现 31 位英雄完全没有弱点条目。本轮从这 31 位里挑机制最清楚、且公开统计方向一致的 7 位补齐，全部 relation=countered_by、pair 双向去重、附 n 与基线 caveat；不改既有条目。",
+      "note": "新增 7 条：death-prophet←sniper（n39 20.51/46.40，-25.9pp，支持）、ogre-magi←enigma（n21 19.05/48.80）、earthshaker←gyrocopter（n26 23.08/46.49）、winter-wyvern←pudge（n32 25.00/50.79）、outworld-destroyer←anti-mage（n16 25.00/46.29）、viper←omniknight（n20 30.00/49.60）、spectre←doom（n17 29.41/43.00）。matchups 407→414、413 个唯一无序 pair；basis 变为 control 114 / aoe 70 / mobility 58 / physical 48 / sustain 40 / damage-type 32 / vision 27 / resource 25；零弱点英雄 31→24。"
     }
   ],
   "completed": [],
@@ -6289,8 +6299,15 @@
       "added": 7,
       "result": "新增 7 条视野/侦测类克制（basis=vision，matchups 400→407、406 个唯一无序 pair）：斯拉达→沙王、赏金→沙王、斯拉达→司夜刺客、宙斯→米拉娜、赏金→米拉娜、幽鬼→力丸、宙斯→骨弓；逐条对照 ability_base 数值（腐蚀之雾 900/5 秒 CD/18 秒/-8~-20 甲、沙尘暴 475~700/30~90 DPS/16~28 秒/0.7 秒渐隐、追踪 1000/25 秒/6~14%、雷击 600 真视 5 秒/CD6、月之暗面 18 秒/CD120~100、骨隐步 35~45 秒/CD24~18、鬼影 6 秒/200% 承伤、复仇 45~55 秒/300~500、尖刺外壳 2 秒/140%/0.7~1.6 秒）并写入公开统计与基线；反向与极小样本均标 caveat（n87 -6.40pp 降为条件克制、n1 不作证据）。inference 169、items 99、hero_builds 127/127 未改；审计 0 error / 0 warning / 1 info，页面 0.9.56。",
       "next": "复核第328轮 7 条 vision 类克制在克制页与英雄页的展示口径（尤其 n1 的幽鬼→力丸与反向的斯拉达→司夜刺客是否正确标注条件克制）；继续 1~3 号位视野/反眼缺口（已覆盖 32 位、剩余约 53 位未评估）；评估把技能加点/天赋纳入英雄专属方案的最低可行结构。"
+    },
+    {
+      "time": "2026-12-10 20:20",
+      "task": "第329轮 质量审查：补 7 位零弱点英雄的被克制条目",
+      "added": 7,
+      "result": "按「每个英雄至少一条被谁克制」重算覆盖，31 位英雄零弱点；新增 7 条 countered_by（death-prophet←sniper、ogre-magi←enigma、earthshaker←gyrocopter、winter-wyvern←pudge、outworld-destroyer←anti-mage、viper←omniknight、spectre←doom），matchups 407→414、413 个唯一无序 pair，零弱点 31→24。逐条对照 ability_base：死亡先知 450 半径沉默/恶灵 700 半径与狙击手 +160~400 加瞄准 +75~300 射程；食人魔血池对谜团午夜凋零按当前生命 4%~10% 每秒与黑洞 420 半径纯粹；撼地者跳刀进场对高射火炮 1050 半径溅射（跳刀 3 秒伤害冷却）；寒冬飞龙极寒之拥只挡物理对帕吉纯粹肉钩 150~360 与肢解引导；殁境神蚀者魔法池对敌法每击 25~40 + 1.8%~4.5% 最大魔法（65% 折物理）；冥界亚龙 DoT 对全能驱逐 5 秒减益免疫 + 60% 魔抗；幽鬼换位/鬼影对末日 12~16 秒禁施法禁治疗。统计均为 n16~n39 小样本、patch pending。inference 169 / items 99 / hero_builds 127 未改；审计 0 error / 0 warning / 1 info，页面 0.9.57。",
+      "next": "继续补零弱点英雄（剩余 24 位，优先有公开统计支持且机制可回溯的：mars←spectre n18 27.78%、tiny←enigma n52 30.77%、kunkka←earth-spirit n25 32.00%、leshrac←treant-protector n41 36.59%、warlock←bane n51 29.41%、spirit-breaker←io n26 23.08%、shadow-demon←io n26 19.23%、bloodseeker←rubick n24 25.00%、techies←oracle n17 23.53%、bane←death-prophet n22 31.82%）；复核本轮 7 条在克制页/英雄页的 countered_by 展示方向是否正确（必须显示为「该英雄被 X 克制」）；1~3 号位视野/反眼仍有约 53 位未评估；评估把技能加点/天赋纳入英雄专属方案的最低可行结构。"
     }
   ],
-  "next": "复核第328轮 7 条 vision 类克制在克制页与英雄页的展示口径（尤其 n1 的幽鬼→力丸与反向的斯拉达→司夜刺客是否正确标注条件克制）；继续 1~3 号位视野/反眼缺口（已覆盖 32 位、剩余约 53 位未评估）；评估把技能加点/天赋纳入英雄专属方案的最低可行结构。",
-  "updated_at": "2026-12-10 19:40"
+  "next": "继续补零弱点英雄（剩余 24 位，优先有公开统计支持且机制可回溯的：mars←spectre n18 27.78%、tiny←enigma n52 30.77%、kunkka←earth-spirit n25 32.00%、leshrac←treant-protector n41 36.59%、warlock←bane n51 29.41%、spirit-breaker←io n26 23.08%、shadow-demon←io n26 19.23%、bloodseeker←rubick n24 25.00%、techies←oracle n17 23.53%、bane←death-prophet n22 31.82%）；复核本轮 7 条在克制页/英雄页的 countered_by 展示方向是否正确（必须显示为「该英雄被 X 克制」）；1~3 号位视野/反眼仍有约 53 位未评估；评估把技能加点/天赋纳入英雄专属方案的最低可行结构。",
+  "updated_at": "2026-12-10 20:20"
 }
