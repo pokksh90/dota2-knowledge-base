@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-11 06:18",
+    "updated_at": "2026-12-11 07:17",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "零弱点英雄 9→1，仅剩 techies（kunkka→techies 机制方向已核：X 标记 3 秒送回废掉爆破的位移逃生、洪流 1.6 秒延迟可预判布雷站位，n31 -13.8pp），下轮清掉即全库零弱点归零；推理层最薄公理：game-objective 已升到 3 条，attack-speed / buyback-rules 等若仍只有 1 条则轮到它们（下轮以脚本实测为准）；busy 项：远古冰魄→血魔、沉默术士→上古巨神两条缺少公开对位样本，后续若拉到样本应回填 n/delta 或降级说明；持续未开始项：评估把技能加点/天赋纳入英雄专属方案的最低可行结构。"
+    "next": "零弱点已归零，下轮继续「源覆盖」：仍有 22 位没有「我克制谁」的结论（wraith-king / terrorblade / luna / weaver / morphling / shadow-fiend / centaur-warrunner / mirana / io / vengeful-spirit / grimstroke / phantom-lancer / chaos-knight / riki / arc-warden / meepo / lone-druid / natures-prophet / visage / broodmother / chen / largo），其中 riki / arc-warden / meepo / visage 在 matchup_stats 里没有 n≥40 样本，需换「机制可解释的对位」口径；推理层引用仍为 2 条的公理：drafting-modes / attack-speed-cap / innate-abilities / map-symmetry，下轮可从这里切；持续未开始项：评估把技能加点/天赋纳入英雄专属方案的最低可行结构。"
   },
   "queue": [
     {
@@ -3488,6 +3488,16 @@
       "status": "done",
       "desc": "零弱点口径剩 9 位，先按 matchup_stats n≥25 delta 最负筛候选，再按 pair 去重剔除已存在同对记录（tree→gyro、enigma→tiny）改用次优项，补 8 条 counter；另针对推理层引用最薄的 game-objective 补 2 条。不新增装备、不改公理。",
       "note": "matchups 429→437（436 唯一 pair），零弱点 9→1（仅剩 techies）；推理 191→193；game-objective 推理引用 1→3；远古冰魄→血魔、沉默术士→上古巨神两条缺 n≥20 样本，已标弱证据。"
+    },
+    {
+      "id": "quality-audit-source-coverage-r340",
+      "title": "质量审查：零弱点归零 + 源覆盖 27→22 + 两条推理",
+      "file": "data/matchups.json",
+      "current": 6,
+      "target": 6,
+      "status": "done",
+      "desc": "先补齐最后一位零弱点英雄（techies），再把审查维度换成「每个英雄是否至少有一条『我克制谁』的结论」，按 matchup_stats n≥40 delta 最正筛候选并反验机制，补 5 条 counter；推理层针对并列最薄的闪避/装备效能公理各补 1 条。不改公理、不新增装备。",
+      "note": "matchups 437→443（442 唯一 pair），零弱点 1→0，源覆盖 27→22；推理 193→195；evasion-blind-stacking / item-potency-scales-on-hit 引用各 2→3。"
     }
   ],
   "completed": [],
@@ -6476,8 +6486,15 @@
       "target": "quality-audit-zero-weakness-r339",
       "summary": "零弱点英雄续补 8 条 counter（9→1）+ 对局目标 2 条推理（191→193）",
       "result": "audit 0 error / 0 warning / 1 info; version 0.9.67"
+    },
+    {
+      "round": 340,
+      "at": "2026-12-11 07:17",
+      "target": "quality-audit-source-coverage-r340",
+      "summary": "零弱点归零（techies）+ 源覆盖 27→22 补 5 条 counter + 闪避/装备效能 2 条推理（193→195）",
+      "result": "audit 0 error / 0 warning / 1 info; version 0.9.68"
     }
   ],
-  "next": "零弱点英雄 9→1，仅剩 techies（kunkka→techies 机制方向已核：X 标记 3 秒送回废掉爆破的位移逃生、洪流 1.6 秒延迟可预判布雷站位，n31 -13.8pp），下轮清掉即全库零弱点归零；推理层最薄公理：game-objective 已升到 3 条，attack-speed / buyback-rules 等若仍只有 1 条则轮到它们（下轮以脚本实测为准）；busy 项：远古冰魄→血魔、沉默术士→上古巨神两条缺少公开对位样本，后续若拉到样本应回填 n/delta 或降级说明；持续未开始项：评估把技能加点/天赋纳入英雄专属方案的最低可行结构。",
-  "updated_at": "2026-12-11 06:18"
+  "next": "零弱点已归零，下轮继续「源覆盖」：仍有 22 位没有「我克制谁」的结论（wraith-king / terrorblade / luna / weaver / morphling / shadow-fiend / centaur-warrunner / mirana / io / vengeful-spirit / grimstroke / phantom-lancer / chaos-knight / riki / arc-warden / meepo / lone-druid / natures-prophet / visage / broodmother / chen / largo），其中 riki / arc-warden / meepo / visage 在 matchup_stats 里没有 n≥40 样本，需换「机制可解释的对位」口径；推理层引用仍为 2 条的公理：drafting-modes / attack-speed-cap / innate-abilities / map-symmetry，下轮可从这里切；持续未开始项：评估把技能加点/天赋纳入英雄专属方案的最低可行结构。",
+  "updated_at": "2026-12-11 07:17"
 }
