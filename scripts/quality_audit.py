@@ -7046,6 +7046,54 @@ def main():
             err(f"talents.json: 中文天赋残留占位符 {_r277_tbad[:5]}")
 
 
+    # ---- 第335轮：把「公理零引用」与「已移除装备被引用」并入审计 ----
+    _r335_refs = set()
+    if inference:
+        for _i in inference.get("inferences", []):
+            _r335_refs |= set(_i.get("premises") or [])
+    if tactics:
+        for _sec, _v in tactics.items():
+            if not isinstance(_v, dict):
+                continue
+            _r335_refs |= set(_v.get("premises") or [])
+            for _k in ("counters", "combos"):
+                for _c in (_v.get(_k) or []):
+                    if isinstance(_c, dict):
+                        _r335_refs |= set(_c.get("premises") or [])
+    _r335_orphans = sorted(r for r in rule_ids if r not in _r335_refs)
+    if _r335_orphans:
+        warn(
+            f"rules.json: 公理零引用 {len(_r335_orphans)} 条 {_r335_orphans[:8]}"
+            "（推理与战术层 premises 均未引用，等于死条目）"
+        )
+
+    _r335_removed = set()
+    if items:
+        for _it in items.get("items", []):
+            if _it.get("status") == "removed" and _it.get("id"):
+                _r335_removed.add(_it["id"])
+    if _r335_removed:
+        _r335_bad = []
+        if hero_builds:
+            for _hid, _v in (hero_builds.get("heroes") or {}).items():
+                for _f in ("core_items", "situational", "early_items"):
+                    for _iid in (_v.get(_f) or []):
+                        if _iid in _r335_removed:
+                            _r335_bad.append(f"hero_builds:{_hid}.{_f}:{_iid}")
+        for _b in ((items.get("builds") or []) if items else []):
+            if not isinstance(_b, dict):
+                continue
+            _var = _b.get("variant") or _b.get("position")
+            for _f in ("core_items", "situational", "early_items"):
+                for _iid in (_b.get(_f) or []):
+                    if _iid in _r335_removed:
+                        _r335_bad.append(f"items.builds:{_var}.{_f}:{_iid}")
+        if _r335_bad:
+            err(
+                "装备引用悬空：hero_builds/items.builds 引用了 status=removed 的装备 "
+                f"{sorted(set(_r335_bad))[:8]}"
+            )
+
     report = {
         "generated_by": "scripts/quality_audit.py",
         "error_count": len(ERRORS),
