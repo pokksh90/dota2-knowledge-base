@@ -2521,6 +2521,34 @@
       "conclusion": "「这招能不能关掉某个英雄的能力」要先分三层问：主动技能看沉默/眩晕，buff 看驱散，被动看 Break。先天技能属于被动层，且只有标记可 Break 的才吃 Break；不能因为它是「技能」就说能被沉默，也不能因为它是「能力」就说能被驱散。",
       "application": "教练对线/BP 时按层选手段：对手靠 buff 吃饭（离子外壳、奔腾、护盾）→ 选基础驱散；靠被动吃饭 → 找 Break 来源（蝮蛇突袭、Vendetta 破隐一击、白银之锋这类），并注意技能免疫挡不挡；面对先天技能先确认是否可 Break，无法确认就明说「不确定」，不要写成「驱散掉」。",
       "confidence": "reasoned"
+    },
+    {
+      "id": "winning-a-fight-pays-nothing-until-a-building-takes-damage",
+      "title": "团赢不等于推进：收益上限是窗口内落到建筑上的有效伤害",
+      "premises": [
+        "game-objective",
+        "building-gating",
+        "tower-aggro-and-damage",
+        "backdoor-protection"
+      ],
+      "derivation": "公理 game-objective：唯一胜利条件是摧毁遗迹，击杀数、经济领先、控图都只是手段，本身不计分。公理 building-gating：建筑有前置门槛（外塔不倒则内塔不可拆），所以「这波能打到哪个建筑」由已拆塔数决定，不由人头数决定。公理 tower-aggro-and-damage：塔对英雄的仇恨与伤害意味着无小兵强拆要额外付血量成本。公理 backdoor-protection：无敌方小兵在场时建筑获得 50% 伤害减免与 180/s 回复。四者相乘得到：一次团胜能兑现的价值 = 人数优势窗口内实际打掉的建筑血量；残血塔若在窗口内没被拆掉，会随回复回到接近原状，等于这一波只换到对方的复活时间。",
+      "conclusion": "团战收益不是人头数，而是「窗口内落到建筑上的有效伤害」。没有兵线、或没有能持续输出的单位时，赢团的期望收益趋近于零；反之，即使没打成团，只要兵线到位且对方无法清线，推塔照样结算。",
+      "application": "教练在团战结束时按三问决定是否喊 push：①下一波兵线到目标塔还有多久；②己方还能正常输出建筑的有几人（含活着的召唤物/幻象、以及蓝量与血量）；③对方买活与复活倒计时。三问任一为空就不该转推，改为控图、打野、布视野，把优势换成下一波兵线。",
+      "confidence": "reasoned"
+    },
+    {
+      "id": "creep-arrival-time-is-the-real-push-deadline",
+      "title": "兵线到达时刻才是推进窗口的开关，不是大招好了",
+      "premises": [
+        "lane-equilibrium",
+        "backdoor-protection",
+        "building-gating",
+        "game-objective"
+      ],
+      "derivation": "公理 lane-equilibrium：首波 0:00、之后每 30 秒一波的固定节拍，兵线从基地到各塔的时间近似恒定，因此「我方小兵在塔下」是一个可以提前算出的时间区间。公理 backdoor-protection：无己方小兵时建筑 50% 减伤 + 180/s 回复，把这个区间之外的时间变成负收益。公理 building-gating：同一波兵只能推进到下一层尚未解锁的建筑之前，多出来的时间不会自动转成下一座塔的伤害。公理 game-objective：收益只从建筑血量结算。于是推进窗口 = 兵线在塔下的那段时间，与「我方大招是否好了」无必然关系；先开团再等兵，等于用 50% 减伤打建筑。",
+      "conclusion": "开团时刻应倒推自兵线节奏：先算下一波兵到目标塔的时刻，再把开雾、TP、团战排进那个区间。顺推（先接团再看兵）会把人数优势消耗在减伤建筑上。",
+      "application": "高地上先看兵线颜色与位置，再决定是否开雾开团；守方同理——若对方兵线已到而己方兵未到，退守二塔、等己方兵线顶出去，比在塔下接团更划算。",
+      "confidence": "reasoned"
     }
   ]
 }
