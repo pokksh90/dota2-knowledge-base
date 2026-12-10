@@ -1912,6 +1912,62 @@
       "conclusion": "核心只在「这只眼覆盖队伍下一个目标、且自己去拆不会丢一波兵或一个野区节奏」时反眼；否则把眼位报给辅助，继续刷钱。",
       "application": "打肉山/推塔前，若敌方观察者就在进场高台且辅助不在，核心可以带哨兵顺手拆；拆完立刻回线/回野，不要接着巡逻找眼。为了一只与当前目标无关的旧眼穿过无视野区域，是负收益；反眼后也要把「眼位已清」告诉队友，别让队伍继续按旧信息进场。",
       "confidence": "reasoned"
+    },
+    {
+      "id": "unit-target-initiator-pays-vision-tax-before-commit",
+      "title": "单位指向先手的成本不在控制，在“让控制可用”的那份视野",
+      "premises": [
+        "vision-information",
+        "first-move-value",
+        "disable-taxonomy",
+        "warding-basics"
+      ],
+      "derivation": "ability_base 里这几张先手牌都是单位指向：末日 cast_range 400、前摇 0.5 秒；燃烧枷锁 200；无敌斩 450、前摇 0.3 秒；侵蚀雾霭 900。单位指向技能在目标没有视野时根本不可施放，所以这条链的第一环不是控制命中，而是「目标可被点选」。vision-information 说明视野本身是可用作交换的信息；first-move-value 说明先手方先出手换到的是不可逆的一拍节奏；disable-taxonomy 把控制按「需不需要点选目标」分成点控与 AOE 两类。于是对点控先手来说，粉/哨兵买到的不是额外输出，而是施法资格。",
+      "conclusion": "依赖单位指向先手的核心，反隐支出要记在「先手链第一环」：没视野时末日、枷锁、无敌斩、暗杀都按不出来，粉是让技能变得可用的前置条件。",
+      "application": "对面有隐身核心时要先撒粉确认落点，再交跳刀+末日/枷锁，不要跳过去才发现点不到人。反过来，纯 AOE 先手（狂战士之吼 315 无目标、鱼人碎击、毁灭、回音重踏）不靠点选，粉对它们只是定位辅助，不是施法前提，别用同一条标准要求它们背粉。",
+      "confidence": "reasoned"
+    },
+    {
+      "id": "self-supplied-true-sight-cannot-solve-first-contact",
+      "title": "自带真视只省“维持”成本，不省“第一次锁敌”成本",
+      "premises": [
+        "vision-information",
+        "static-vs-mobile-detection-is-a-target-classification",
+        "dust-zone-is-fixed-not-following",
+        "warding-basics"
+      ],
+      "derivation": "两侧数据对得上：显影之尘 Instant Cast / No Target / 1050 半径 / 12 秒 / CD 30；斯拉达侵蚀雾霭 900 距离、单位指向、CD 5、持续 18 秒且给目标真视，并在身后留 7 秒水迹。18 秒长于粉的 12 秒，CD 5 秒还能在水迹上补第二次，所以「维持真视」这件事他自己就能闭环；但单位指向要求先有视野，第一次接触仍然要粉或哨兵。static-vs-mobile-detection-is-a-target-classification 区分静态守卫与移动隐身英雄；dust-zone-is-fixed-not-following 说明粉区固定不跟随，追人时注意目标会走出 1050。",
+      "conclusion": "自带真视的英雄只消掉「维持」成本，第一次锁敌仍要外部视野；因此粉要带，但一次只用来开启第一次接触，不必整局反复买。",
+      "application": "斯拉达进场前先用一次粉把隐身目标显形，随后用 18 秒侵蚀雾霭连续维持，5 秒 CD 可补第二次；不要因为「我大招有真视」就空手进场——没视野时雾霭点不出来。同理，任何靠技能自带真视的英雄都要把「第一次」和「之后」分开算账。",
+      "confidence": "verified"
+    },
+    {
+      "id": "instant-cast-dust-must-precede-cast-point-control",
+      "title": "粉是瞬发无目标，所以只能“先撒后交控制”",
+      "premises": [
+        "first-move-value",
+        "vision-information",
+        "item-slots",
+        "warding-basics"
+      ],
+      "derivation": "item_base 的 dust behavior 是 Instant Cast + No Target，即没有施法前摇；而 ability_base 里末日前摇 0.5 秒、狂战士之吼 0.3 秒、无敌斩 0.3 秒。first-move-value 说明先手窗口只有一拍，0.3~0.5 秒已经够对手反应；粉 0 前摇，可塞进「跳刀落地到控制命中」的空档，但不能倒过来：控制交完再撒粉，隐身目标可能已经位移或交掉技能。item-slots 说明带粉要占主栏一格，30 秒 CD 意味着一波团只有一次机会，所以顺序错一次就整波没有第二发。",
+      "conclusion": "粉的正确用法是先撒、后交控制；把它当成事后确认或补刀式动作，等于放弃它唯一的时间优势。",
+      "application": "跳刀先手时在落点确定前后撒粉，再立刻末日/吼/斩；不要在末日 0.5 秒前摇走完后再撒。也别提前十几秒在空地上撒，粉区固定、CD 30 秒，撒早了团开时正好没有。",
+      "confidence": "reasoned"
+    },
+    {
+      "id": "detection-budget-follows-who-dies-to-invis",
+      "title": "反隐采购按“谁会死”分配，不按位置分配",
+      "premises": [
+        "core-detection-is-a-slot-tax-not-a-default-purchase",
+        "effective-hp",
+        "positioning-economy",
+        "drafting-modes"
+      ],
+      "derivation": "core-detection-is-a-slot-tax-not-a-default-purchase 已经把核心带反隐的成本定成主栏一格加一段行程；effective-hp 说明有效生命由生命与减伤共同决定，脆皮长手的容错窗口远小于肉核；positioning-economy 说明站位换到的是刷钱效率与生还率；drafting-modes 说明 1~3 号位承担的输出职责不同。同样一格粉，放在没有位移的长射程核心身上买到的是「不被隐身一刀带走」，放在有效生命三倍的肉核身上只买到「少挨一次先手」，边际价值差一个数量级。",
+      "conclusion": "反隐采购按「谁会被隐身直接杀死、谁的技能会因无视野失效」排序：脆皮长手与单位指向先手优先，肉核最后；位置只决定谁付钱，不决定谁该带。",
+      "application": "队伍里同时有狙击手和半人马时，粉给狙击手或辅助，不要给半人马凑数。判断标准是「这一格粉是否改变我死/不死的结论」，而不是「我是核心所以我该背」。带粉前先问：我的有效生命够不够撑过一次隐身先手。",
+      "confidence": "reasoned"
     }
   ]
 }
