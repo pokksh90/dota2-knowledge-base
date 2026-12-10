@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-10"
+    "last_updated": "2026-12-11"
   },
   "inferences": [
     {
@@ -2315,6 +2315,45 @@
       "derivation": "隐身只改变「是否被看见」，不改变他要赚的钱与要拿的资源（economy-sources、map-control）。以猎人为收益的隐身英雄（赏金、力丸、司夜刺客）位置被「哪条线有人、哪个野区有人在刷」固定；以贴身输出为收益的隐身英雄（克林克兹、斯拉克）位置被「他要打的那个人在哪」固定。对手插眼的位置可以被同一逻辑反推：眼位跟着「他必须看到什么」走（enemy-ward-position-follows-what-they-must-see）。反隐是同一套信息需求的镜像，因此命中率由他的任务决定，不由撒粉的运气决定。",
       "conclusion": "反隐的准度来自预测他的任务，不来自覆盖更大面积：把 1050 圆盖在他必经的点上（你正在刷的营地入口、符点、肉山门口、你要推的那座塔侧），比在任意路口撒十次更有效。",
       "application": "己方核心在某片野区刷钱时，最该防的是「跟着钱走」的隐身英雄，反隐放在营地入口与撤退方向；自己转线推进时，反隐跟着「新出现的钱」一起搬，不要在已经刷空的一侧留着。",
+      "confidence": "reasoned"
+    },
+    {
+      "id": "attack-speed-cap-turns-stacking-attack-speed-into-diminishing-buy",
+      "title": "攻速封顶 700，后期再堆攻速是买空气；而闪避不随对手攻速失效",
+      "premises": [
+        "attack-speed-cap",
+        "attack-speed",
+        "evasion-blind-stacking"
+      ],
+      "derivation": "总攻速含基础 100、取值区间 20–700，出手频率 r=AS/(100×BAT)（attack-speed-cap）。因此从 600 加到 700 这一步，r 只从 6.0/BAT 提到 7.0/BAT（+16.7%），再往上没有空间；越接近 700，单件攻速装换来的额外出手次数越少，而攻击力、暴击、减甲这些乘数不封顶（attack-speed）。反过来看防守侧：闪避与致盲的结算方式是「这一次攻击判不判命中」，与攻击者的攻速无关（evasion-blind-stacking）。对手攻速越高，被闪掉的绝对攻击次数越多，但削减比例始终等于闪避率本身，不会因为他堆攻速而缩水。",
+      "conclusion": "攻速是「有天花板」的乘数，闪避是「按比例、不封顶」的减伤：700 附近继续买攻速等于浪费，而闪避/致盲的价值不会因为对面攻速高而失效。对抗堆攻速的物理核心，正确顺序是先压命中率，再谈护甲。",
+      "application": "自己的攻速流核心在 600 之后把钱转到攻击力/暴击/减甲；对面是巨魔（战斗专注 +140/170/200 攻速）、剑圣（BAT 1.4，同样攻速下出手更多）这类容易顶到上限的核心时，用闪避类装备与致盲压命中，比继续堆甲省；反过来要破对面的闪避，靠穿透（金箍棒类 80% 穿透命中判定）而不是堆攻速去撞概率。",
+      "confidence": "verified"
+    },
+    {
+      "id": "innate-abilities-only-answer-to-break-or-level-suppression",
+      "title": "先天技能不吃技能点也不吃沉默，只吃破坏与等级差",
+      "premises": [
+        "innate-abilities",
+        "disable-taxonomy",
+        "xp-level-scaling"
+      ],
+      "derivation": "先天技能是固定加成或按英雄等级缩放，不占技能点、不随其他基础技能等级提升（innate-abilities）；它给多少量由英雄等级决定（xp-level-scaling），与「主加哪个技能」无关。控制的作用面里，沉默只关主动施法、眩晕关动作与施法，只有破坏（Break）关被动（disable-taxonomy）。先天技能属于纯被动层，所以沉默与眩晕对它零作用，能临时关掉它的只有 Break。",
+      "conclusion": "一个英雄的强度基线里，先天技能那一块是「按等级付费」的固定收益：削弱它只有两条路——Break，或用等级差把它的缩放压回去；控住他并不等于关掉那层加成。",
+      "application": "对线判断不要再用「他主加哪个技能」估强度，要看等级曲线与补刀经验；对面靠先天技能吃固定收益时，把资源投在等级差（经验区、反补、封野）与带 Break 的手段上。己方这类英雄则优先保等级不落后——先天技能的强度是等级给的，不是装备给的。",
+      "confidence": "reasoned"
+    },
+    {
+      "id": "map-symmetry-copies-wards-but-not-roshan-doors",
+      "title": "换边可以 180° 照搬整套布点，但肉山门口必须按阵营与时间重算",
+      "premises": [
+        "map-symmetry",
+        "warding-basics",
+        "sentry-pays-off-only-where-you-already-have-vision"
+      ],
+      "derivation": "地图近似镜像：天辉基地在左下、安全线在下；夜魇基地在右上、安全线在上；双生门在西北与东南对角（map-symmetry）。所以把一侧整套眼位整体旋转 180°，落点仍落在等价位置，可以直接照搬——守卫的作用半径与放置距离都是固定值，旋转不改变覆盖几何（warding-basics）。但有两处非对称：肉山有两个坑，15:00 前不换坑，之后白天在夜魇坑、夜晚在天辉坑；而真视只在已有友方视野处生效（sentry-pays-off-only-where-you-already-have-vision），所以「肉山门口」不是一个固定坐标，而是随阵营与时间在两个点之间切换的目标。",
+      "conclusion": "眼位模板可以镜像复用，但「必经点」这一层必须重算：照搬最常见的错误，是哨兵盖在了空地上——几何对了，但对应的坑换了。",
+      "application": "换边后先整体旋转 180° 照搬眼位，再单独修三处：肉山门口（15:00 前按本方半区那一侧，之后跟着白天/夜晚换坑）、双生门、自己安全线一侧的野区入口。到 15:00，原本看肉山的那颗哨兵信息价值掉一半，应该跟着坑搬而不是原地续。",
       "confidence": "reasoned"
     }
   ]
