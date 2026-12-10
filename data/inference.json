@@ -2231,6 +2231,49 @@
       "conclusion": "要不要补第二颗，看的是「目标是否还在原圈内、这片区域是否已有覆盖」，不是「刚才没抓到」。没抓到就换点，换到他必须去的地方。",
       "application": "团战撒空一次后，下一次撒在撤退方向或下一个必经点（符点、拉野口、肉山门口）；防守时也别在同一个 1050 圆里插第二颗哨兵，把它留到对手换路线的那一侧。",
       "confidence": "reasoned"
+    },
+    {
+      "id": "core-detection-budget-is-priced-off-one-death",
+      "title": "核心的反隐预算按「一次死亡的期望损失」定价，不按「抓没抓到」定价",
+      "premises": [
+        "economy-sources",
+        "respawn-timer",
+        "kill-gold-formula",
+        "vision-information"
+      ],
+      "derivation": "核心的收益是每分钟的稳定现金流（economy-sources），一次死亡的代价是「复活时间 × 单位时间收益 + 连杀赏金归零 + 期间让出的地图资源」（respawn-timer、kill-gold-formula）。粉 80 金只相当于核心十几秒的收益；只要对方阵容里有一个能把核心在几秒内带走的隐身切入，那一次成功先手的期望损失就远超一整局买十颗粉的钱。反隐的产出是信息（vision-information），而信息的作用在这里是「提前 1 秒看见他」，也就是把死亡与否的判定从对方手里拿回来。",
+      "conclusion": "反隐该不该买，看的是「一次死亡的期望损失」，不是「上把有没有抓到」。核心常备一颗粉的成本上限是一局几百金，远低于一次死亡。",
+      "application": "对方出现隐形刺客、赏金、暗影恶魔、斯拉克、克林克兹这类切入型隐身时，核心从第一次被抓起就该常备粉；对方没有隐身时这一格留给输出或生存件。",
+      "confidence": "reasoned"
+    },
+    {
+      "id": "core-buys-contact-detection-supports-buy-placement-detection",
+      "title": "核心带粉、辅助带哨兵：差别在「位置由什么决定」",
+      "premises": [
+        "warding-basics",
+        "vision-information",
+        "item-slots",
+        "positioning-economy",
+        "sentry-cannot-stack-on-one-spot-since-7-40"
+      ],
+      "derivation": "哨兵是布点式工具：必须在「敌人会经过的位置」提前插，真视只作用于已有友方视野、持续有限的秒数，且同类守卫不能同点叠放（warding-basics、sentry-cannot-stack-on-one-spot-since-7-40）。粉是接触式工具：无目标瞬发、圈跟着施法点、覆盖一次交战的时间。核心的位置由自己的刷钱路线决定，他无法预知敌人从哪来；四/五号位的位置由「队伍需要视野的地方」决定，才具备布点前提。物品栏是稀缺资源（item-slots），核心每一格都要能换成战力（positioning-economy）。",
+      "conclusion": "核心带粉、辅助带哨兵，是「位置由什么决定」推出来的分工，不是习惯。核心需要的是「接触瞬间能看见」，辅助需要的是「提前把某片区域点亮」。",
+      "application": "核心情境位优先粉；要长期压制某片野区时才升级到宝石；哨兵与观察者留在四/五号位的格子里。",
+      "confidence": "reasoned"
+    },
+    {
+      "id": "gem-is-a-tempo-bet-not-an-upgrade",
+      "title": "宝石不是粉的上位替代，而是「节奏赌注」",
+      "premises": [
+        "gem-carrier-is-the-detection-center",
+        "respawn-timer",
+        "buyback-rules",
+        "snowball-feedback"
+      ],
+      "derivation": "宝石把「真视中心」绑在一个活人身上，半径跟随持有者（gem-carrier-is-the-detection-center）；代价是死亡掉落，而核心的死亡概率与「是否领先」负相关（snowball-feedback），死后还要面对买活成本（buyback-rules、respawn-timer）。所以在落后或均势时，宝石等于把一笔视野资产押在一次可能的死亡上；只有在己方已经能保护持有者（领先、有前排、对方没有强突进）时，它跟随式的大半径才是净收益。",
+      "conclusion": "宝石的定价不是「900 金换永久真视」，而是「900 金 + 一次死亡风险」换跟随式大半径。领先才买，落后买粉。",
+      "application": "己方领先且对方没有跳刀型/隐身型强突进时，核心可以接宝石；否则保持粉，把 900 金换成输出件。",
+      "confidence": "reasoned"
     }
   ]
 }
