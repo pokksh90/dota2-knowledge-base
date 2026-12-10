@@ -2024,6 +2024,75 @@
       "conclusion": "固定区反隐只对「被控住或被迫留在区内」的目标成立；对靠位移进出的隐身核心，反隐必须和控制/减速绑定，否则只是短暂显形。",
       "application": "抓力丸/斯拉克/克林克兹时先手控再撒粉，顺序反了目标一出 1050 就只剩 8 秒残留；守区用哨兵而不是粉；要真正跟人走只有宝石，但 900 被动只在已有视野内生效且死亡掉落，别让辅助单带。",
       "confidence": "reasoned"
+    },
+    {
+      "id": "observer-bounty-scales-so-early-deward-pays-in-vision-not-gold",
+      "title": "拆眼赏金随分钟增长，早期排眼换的是视野配额而不是钱",
+      "premises": [
+        "warding-basics",
+        "deward-value-is-vision-denial-not-bounty",
+        "vision-information",
+        "observer-lifetime-360-forces-six-minute-rotation"
+      ],
+      "derivation": "warding-basics 记录观察者守卫被拆的赏金按游戏时间增长（每分钟 +4 金、+8 经验），而英雄拆守卫只需 2 下；同一颗守卫 10 分钟被拆和 40 分钟被拆，金币差额只是每分钟 4 金。deward-value-is-vision-denial-not-bounty 指出反眼收益主体是剥夺对方 1600 半径视野，不是赏金本身。observer-lifetime-360-forces-six-minute-rotation 说明真正被剥夺的资产是这颗眼的「剩余寿命」，而它最长 360 秒、6 分钟一轮换。于是早拆一颗刚插上的观察者，钱几乎为零，拿走的是对手本轮的 6 分钟视野预算；晚拆一颗快过期的守卫，赏金最高，但被剥夺的剩余视野最少。",
+      "conclusion": "排眼选目标先按「这颗守卫还剩多少寿命、压的是哪条路」排序，最后才看「顺不顺路」；把排眼当赚钱动作是错的，它抢的是对方的视野配额。",
+      "application": "6 分钟一轮的眼节奏里，优先拆刚插上、正压在我方要去的路上那颗观察者；快过期的眼可以让它自己烂掉，除非它就卡在肉山/高台门口。核心完全不必为每分钟 4 金绕路去拆。",
+      "confidence": "reasoned"
+    },
+    {
+      "id": "deward-is-a-two-hit-standing-commitment",
+      "title": "拆眼是「站定 2 下」的固定动作，本身就是被先手窗口",
+      "premises": [
+        "warding-basics",
+        "vision-information",
+        "positioning-economy",
+        "first-move-value"
+      ],
+      "derivation": "守卫隐形且相位，必须先有真视才能看见并攻击；拆除按固定次数——英雄 2 下、非英雄 10 下。所以排眼无论何时都是一段「位置固定、要连续两次攻击间隔」的动作。positioning-economy 说站位风险 ≈ 被先手概率 × 被集火期间每秒伤害 × 队友可救援时间，静止 2 下把这个概率推到最高；first-move-value 说先手价值来自压缩对手反应窗口，而正在排眼的人等于把自己的反应窗口交给对方。",
+      "conclusion": "排眼收益必须扣掉暴露成本：在敌方能一秒内到达、且我方没有视野掩护的位置排眼是负收益动作，对核心尤其如此——站着不动 2 下等于放弃走位。",
+      "application": "排眼前问三句：这片有没有敌方视野能看见我、敌方离这多远、我能不能两下打完就走。核心把排眼塞进既有行程（打完野顺手、推完线顺手），不要在敌方视野里专门停下 2 下；幻象/小兵/野怪要 10 下才能拆，别指望它们代拆。",
+      "confidence": "reasoned"
+    },
+    {
+      "id": "deward-priority-follows-own-existing-vision",
+      "title": "反眼按「我方已有视野的区域」排优先级，深野最后",
+      "premises": [
+        "sentry-true-sight-requires-existing-allied-vision",
+        "vision-budget-is-two-accounts",
+        "map-control",
+        "warding-basics"
+      ],
+      "derivation": "哨兵真视只对 1050 内已有友方视野的东西生效，它自己不给持续地面视野（落点只有 150 半径 12 秒飞行视野）。因此在己方塔前、己方兵线、已插观察者的区域，落一颗 50 金哨兵就能直接看见敌方守卫；而在完全无视野的深野，要先付一颗观察者（免费但耗眼权与库存）并等它生效，才轮到哨兵上场。vision-budget-is-two-accounts 说明「看清」与「揭隐」是两笔账；map-control 说明视野覆盖与线权互相喂养，我方本就该先守住已有视野区。",
+      "conclusion": "反眼成本随「离我方已有视野的距离」上升，优先级是：正在推的塔前 > 己方野区入口 > 河道神符/肉山门口 > 敌方深野。深野反眼要么整队去，要么放弃。",
+      "application": "推塔前第一件事是塔前落哨兵（塔与兵线已给视野，哨兵立即生效）；深野反眼必须先由观察者或技能视野开路，否则 50 金只买到一个看不见任何东西的圈。四五号位把哨兵预算花在「马上要打的地方」，不是「对面野区深处」。",
+      "confidence": "reasoned"
+    },
+    {
+      "id": "sentry-cannot-stack-on-one-spot-since-7-40",
+      "title": "哨兵不能同点叠放，真视覆盖只能靠人分散去插",
+      "premises": [
+        "warding-basics",
+        "sentry-does-not-replace-observer",
+        "sentry-plant-vision-is-only-150-for-12s"
+      ],
+      "derivation": "warding-basics 记录 7.40 起守卫不能放在「友方 1 秒内放置的同类守卫 300 半径内」——也就是不能在同一个点连插两颗来堆真视；而哨兵本身又不提供持续地面视野，落点只有 150 半径 12 秒飞行视野。两条合起来：想扩大真视覆盖面积，唯一办法是人走到另一个点再插，成本是走位时间与 420 秒寿命预算，不是金币。",
+      "conclusion": "真视覆盖 = 人数 × 走位时间，不是钱；一颗哨兵 1050 只守一个「点 + 它的进出通道」，两点之间靠人或观察者补视野，同点叠眼无效。",
+      "application": "守高地/守肉山把两颗哨兵分别落在两个入口，别叠在同一个高台；推进时前后各一颗比同点两颗有用；同点补第二颗只会白吃库存与 70 秒补货节奏。",
+      "confidence": "verified"
+    },
+    {
+      "id": "detection-goes-to-whoever-already-stands-at-contact",
+      "title": "反隐道具给「已经站在接触点的人」，不是按位置编号发",
+      "premises": [
+        "dust-zone-is-fixed-not-following",
+        "detection-budget-follows-who-dies-to-invis",
+        "positioning-economy",
+        "first-move-value"
+      ],
+      "derivation": "detection-budget-follows-who-dies-to-invis 只解决「要不要带」（按谁会死于隐身）；但粉是固定区、1050 半径、以施放点为中心、不跟随，所以「谁带」取决于接触发生那一刻谁已经在那圈里。前排/先手天然站在敌方进场路径上，他的 1050 就是以战场为中心；一号位在后排，粉从他身上撒出去首先覆盖的是己方阵型。positioning-economy 与 first-move-value 都指向同一件事：接触点位置由前排决定。",
+      "conclusion": "反隐按接触点站位分配：前排与先手带粉或哨兵，后排只在「他要独自进野、推线、打盾」时自带一份，不替全队兜底。",
+      "application": "三号位与四号位各带一份；一号位带粉时把它当「我这片野区」的自保，别指望它救前排；粉永远按「敌方会从哪进来」撒，不按自己在哪撒。",
+      "confidence": "reasoned"
     }
   ]
 }
