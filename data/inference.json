@@ -1968,6 +1968,62 @@
       "conclusion": "反隐采购按「谁会被隐身直接杀死、谁的技能会因无视野失效」排序：脆皮长手与单位指向先手优先，肉核最后；位置只决定谁付钱，不决定谁该带。",
       "application": "队伍里同时有狙击手和半人马时，粉给狙击手或辅助，不要给半人马凑数。判断标准是「这一格粉是否改变我死/不死的结论」，而不是「我是核心所以我该背」。带粉前先问：我的有效生命够不够撑过一次隐身先手。",
       "confidence": "reasoned"
+    },
+    {
+      "id": "point-target-spells-can-be-cast-into-fog",
+      "title": "没有道具时，只有点地/无目标技能能对着黑区出手",
+      "premises": [
+        "vision-information",
+        "disable-taxonomy",
+        "vision-blocking",
+        "first-move-value"
+      ],
+      "derivation": "ability_base 的 behavior 把技能分成两类：tinker_laser 只有 Unit Target；zuus_lightning_bolt 是 Unit Target + Point Target；lina_light_strike_array、kunkka_torrent、faceless_void_chronosphere 都是 Point Target/AOE；axe_berserkers_call 是 No Target。单位指向技能在目标没有视野时不可施放，点在没有目标的黑区连按都按不下去；点地/无目标技能只要有合法落点，就能对战争迷雾出手。vision-information 说明视野本身是可交换的信息，vision-blocking 说明地形/树/高台会切断视野，first-move-value 说明先手窗口只有一拍。于是点地技能成了不用道具的「黑区探路」：不需要先看到人，先落一拍覆盖，再用命中与否反推位置。",
+      "conclusion": "反隐在技能层有明确分界：点地/无目标技能可以先手探黑区，单位指向技能必须等外部视野；这就是先手链第一环在技能层面的落点。",
+      "application": "对面隐身游走时，莉娜/昆卡/沙王/虚空可以先把光击阵/洪流/掘地穿刺/时间结界落到黑区入口探路，再补粉确认；修补匠的激光、末日、燃烧枷锁这类单位指向就必须等粉或哨兵。点地技能只按落点覆盖、不是真视，命中靠预测，别把它当成反隐替代品。",
+      "confidence": "verified"
+    },
+    {
+      "id": "thunderbolt-ground-cast-is-a-600-true-sight-probe",
+      "title": "宙斯雷击点地是零成本、600 半径、5 秒的真视探针",
+      "premises": [
+        "warding-basics",
+        "sentry-true-sight-is-a-1050-circle",
+        "vision-information",
+        "gold-reliable-vs-unreliable"
+      ],
+      "derivation": "zuus_lightning_bolt 说明：可对地施放，自动作用于 325 范围内最近敌方英雄；施放后 600 范围提供空中视野与真实视域，持续 5 秒。面积比 600²/1050²≈0.327，即约哨兵真视圈的 32.7%；寿命比 5/420≈1.2%。warding-basics 与 sentry-true-sight-is-a-1050-circle 给出哨兵 50 金、1050 真视、420 秒的基准，且哨兵不提供持续地面视野。所以雷击点地是零金币、约三分之一面积、约百分之一寿命的即时探针：适合回答「这一拍黑区里有没有人」，不适合回答「这片区域要不要长期驻留」。",
+      "conclusion": "雷击点地能自供真视且不需要先有视野，但只有 600 半径、5 秒，属于即时探针；哨兵的 420 秒驻留与反眼功能它替代不了。",
+      "application": "宙斯进场前对高台/树林入口点一发雷击，拿到 5 秒真视再决定交不交后续技能；CD 与蓝耗按等级表，别把雷击交给空地导致团战没打断。反眼、守区、肉山视野仍要哨兵，别用雷击省这 50 金。",
+      "confidence": "verified"
+    },
+    {
+      "id": "chronosphere-reveals-inside-so-dust-covers-approach-only",
+      "title": "时间结界内隐身自动显形，粉只买“进场前”那一段",
+      "premises": [
+        "vision-information",
+        "static-vs-mobile-detection-is-a-target-classification",
+        "dust-zone-is-fixed-not-following",
+        "item-slots"
+      ],
+      "derivation": "faceless_void_chronosphere 的说明写明「在其中的隐形敌人会显形」，半径 500、持续 3.75/4.25/4.75 秒、视野 475：结界自己就是一个区域内强制显形判定，不依赖真视道具。static-vs-mobile-detection-is-a-target-classification 与 dust-zone-is-fixed-not-following 说明粉是固定区、只显隐身英雄。于是虚空的反隐需求被切成两段：结界外（跳不跳、跳哪里）需要外部视野；结界内隐身已被技能解除。item-slots 说明主栏一格有机会成本，同一段时间叠两层反隐是浪费。",
+      "conclusion": "虚空的反隐支出只该买进场前那一段：粉用来确认跳刀落点与结界边界；结界内的显形是技能自带的，不需要再补一层道具。",
+      "application": "对面有隐身核心时，虚空在跳之前撒粉确认人在 500 半径内，然后直接交结界，别在结界里再撒一次；结界结束后隐身恢复，追击仍要靠粉或哨兵，因为显形只在结界内有效。",
+      "confidence": "verified"
+    },
+    {
+      "id": "fixed-zone-detection-is-broken-by-leaving-the-zone",
+      "title": "固定区反隐只对“走不掉的目标”有效",
+      "premises": [
+        "dust-zone-is-fixed-not-following",
+        "mobility-value-is-distance-plus-vision",
+        "gem-risk-is-paid-by-the-team-not-the-carrier",
+        "vision-information"
+      ],
+      "derivation": "粉以施放点为中心 1050、12 秒、离开后残留 8 秒且不跟随；哨兵 1050、420 秒同样是固定点；只有宝石被动 900 跟人，但只在已有视野内生效且死亡掉落。mobility-value-is-distance-plus-vision 说明位移本质是距离与视野的换算；gem-risk-is-paid-by-the-team-not-the-carrier 说明跟人型反隐的风险由全队承担。于是隐身核心对固定区反隐的最优解是「走出 1050 再回来」，代价只是一段位移，而反隐方要重新补一发消耗品。",
+      "conclusion": "固定区反隐只对「被控住或被迫留在区内」的目标成立；对靠位移进出的隐身核心，反隐必须和控制/减速绑定，否则只是短暂显形。",
+      "application": "抓力丸/斯拉克/克林克兹时先手控再撒粉，顺序反了目标一出 1050 就只剩 8 秒残留；守区用哨兵而不是粉；要真正跟人走只有宝石，但 900 被动只在已有视野内生效且死亡掉落，别让辅助单带。",
+      "confidence": "reasoned"
     }
   ]
 }
