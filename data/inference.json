@@ -1605,6 +1605,58 @@
       "conclusion": "开雾的价值在未被发现地接近到 1025；最后一段必须靠移速与先手一次跨过，停在检测圈内等于放弃隐身。",
       "application": "开雾路线绕开塔与敌方英雄 1025，贴边用 +25% 移速进场；先手技能在跨圈前准备好，破雾瞬间就落地。防守方把真眼/站位放在检测圈外沿，不追雾。",
       "confidence": "verified"
+    },
+    {
+      "id": "sentry-true-sight-requires-existing-allied-vision",
+      "title": "哨兵真视只能作用于已有友方视野，不能自己照亮迷雾",
+      "premises": [
+        "warding-basics",
+        "vision-information",
+        "vision-blocking"
+      ],
+      "derivation": "warding-basics 给出哨兵 1050 真视/420 秒，但不提供持续地面视野；item_base 的 ward_sentry 描述明确：真视只作用于 1050 半径内「any existing allied vision」。vision-information 与 vision-blocking 进一步说明地面视野会被树林、高地和视野遮挡物切断，战争迷雾内单位不能被指定为目标。没有观察者、小兵、英雄或技能提供视野时，哨兵的 1050 只是一个真视附着范围，不会生成新的地面视野。",
+      "conclusion": "哨兵不照亮战争迷雾；在看不见的区域里，隐身单位或守卫不会仅因插了真眼而显形。",
+      "application": "反眼前先确认目标区域已有友方视野：观察者/兵线/英雄/技能先给视野，再把哨兵放到 1050 内；高台或树林后的眼位没有视野时，先补观察者或用宝石主动，别在坡下盲插真眼等它自己亮。",
+      "confidence": "verified"
+    },
+    {
+      "id": "gem-active-is-the-fog-piercing-ward-reveal",
+      "title": "宝石主动是唯一能在战争迷雾里直接照出守卫的装备道具",
+      "premises": [
+        "warding-basics",
+        "vision-information",
+        "vision-blocking"
+      ],
+      "derivation": "item_base 的 gem 描述：被动真视只让 900 半径内、且已处于友方视野的隐身单位与守卫可见；主动 Reveal 在 300 半径/4 秒/CD12 内可照出战争迷雾中的隐身单位与守卫，死亡掉落且不可摧毁。warding-basics 给出哨兵 1050 真视但不提供地面视野；vision-blocking 说明普通地面视野会被树林/高地/遮挡切断。",
+      "conclusion": "没有友方视野的高台/树林守卫，哨兵与宝石被动都照不出；只有宝石主动能在 300 半径内直接照出。",
+      "application": "高台眼无视野时，带宝石的人走到 300 内开主动再拆；没宝石就先插观察者或让兵线给视野，别把真眼插在坡下等它自己亮。宝石死亡掉落，开主动前先确认队友能保。",
+      "confidence": "verified"
+    },
+    {
+      "id": "observer-lifetime-360-forces-six-minute-rotation",
+      "title": "观察者 360 秒寿命把布眼变成 6 分钟排期",
+      "premises": [
+        "warding-basics",
+        "tormentor-cycle",
+        "map-control"
+      ],
+      "derivation": "warding-basics 给出观察者持续 360 秒=6 分钟；tormentor-cycle 给出 7.42 魔方 15:00 首现，是中期必须争夺的节奏点；map-control 说明视野覆盖与目标压力互相喂养，目标前必须先有眼。若在目标时刻 T 前 6 分钟之前插，T 时已过期；目标前 30~60 秒插，才能在 T 时仍亮且不过早浪费寿命。",
+      "conclusion": "同一只观察者的有效覆盖窗口只有 6 分钟；目标前 30~60 秒插，才能在目标时刻仍亮，早于 T-6:00 插则在目标前过期。",
+      "application": "按目标时间倒推：15:00 魔方，14:00~14:30 插；9:00 插的眼在 15:00 前已死，别拿它当魔方眼。每 2 分钟审计时记下每只眼的死亡时间，先补将死的战略眼。",
+      "confidence": "verified"
+    },
+    {
+      "id": "sentry-lifetime-420-outlasts-observer-by-60s",
+      "title": "哨兵比观察者多活 60 秒，不该同步换眼",
+      "premises": [
+        "warding-basics",
+        "map-control",
+        "vision-information"
+      ],
+      "derivation": "warding-basics 给出观察者 360 秒、哨兵 420 秒，两者放置范围都是 500；map-control 说明眼要服务目标压力，不是按物品栏同步；vision-information 说明真视是信息投入。同一时间插下的观察者会比哨兵早 60 秒消失；若按同一个 6 分钟计时一起换，会提前丢掉哨兵剩余 60 秒真视并多花 50 金。",
+      "conclusion": "哨兵与观察者寿命不同，不能共用同一个换眼计时；观察者到期时，仍在覆盖事件的哨兵应保留。",
+      "application": "给每只眼单独记到期时间；观察者到点换，哨兵只在事件结束、覆盖失效或需要搬家时换。真眼库存 70 秒补 1、上限 8，别为了同步计时把剩余 60 秒的真视扔掉。",
+      "confidence": "verified"
     }
   ]
 }
