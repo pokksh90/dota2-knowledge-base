@@ -1814,6 +1814,48 @@
       "conclusion": "对钩/冲脸先手，资源应先花在「接触前的区域真视」；粉留到目标被钩中/被撞晕并且可能二次隐身时再用，顺序不能倒。",
       "application": "帕吉/裂魂人/发条一类先手，先在钩线或冲锋入口放哨兵，再决定出钩/开冲；不要把粉当成「提高命中率」的道具。目标落地后若还有隐身逃生，才补粉压二次隐身；区域反眼仍用哨兵。",
       "confidence": "reasoned"
+    },
+    {
+      "id": "static-vs-mobile-detection-is-a-target-classification",
+      "title": "反隐先分目标类型：静态守卫用哨兵，移动隐身英雄用粉",
+      "premises": [
+        "dust-reveals-heroes-not-wards",
+        "sentry-true-sight-is-a-1050-circle",
+        "gem-active-is-the-fog-piercing-ward-reveal",
+        "warding-basics"
+      ],
+      "derivation": "dust-reveals-heroes-not-wards 说明显影之尘只回答「附近有没有隐身英雄」，不回答「这里有没有守卫」；sentry-true-sight-is-a-1050-circle 说明哨兵是 1050 固定圆形、420 秒，适合守一个已知入口或目标点；gem-active-is-the-fog-piercing-ward-reveal 说明宝石主动只有 300 半径/4 秒/CD12，能照迷雾但覆盖小，被动 900 又依赖已有友方视野。warding-basics 把普通视野与真视拆开：排眼需要先有普通视野，追隐身英雄则需要在它移动的路径上持续显形。守卫不会移动、隐身英雄会移动，因此反隐的第一问不是「买哪个更便宜」，而是「我要找的是静态守卫还是移动英雄」。",
+      "conclusion": "反隐按目标类型分流：排守卫/守目标点用哨兵，追移动隐身英雄用显影之尘，宝石只在需要两者兼顾且团队能护住携带者时买；用粉排眼或用哨兵追人都是错配。",
+      "application": "四五号位默认按敌方阵容带：对面有隐身核心/后手就留一格粉，要打肉山/推塔/排眼就留一格哨兵；只有一格时按本轮最可能发生的事件选，不要两件都指望队友。粉撒在隐身英雄将要移动的方向，哨兵放在守卫可能存在的入口/高台；宝石不要把「能反两者」当成「必须自己买」。",
+      "confidence": "reasoned"
+    },
+    {
+      "id": "deward-timing-follows-observer-remaining-life",
+      "title": "反眼时机看敌方观察者剩余寿命，不是见眼就拆",
+      "premises": [
+        "observer-lifetime-360-forces-six-minute-rotation",
+        "deward-value-is-vision-denial-not-bounty",
+        "sentry-stock-pacing-caps-double-sentry",
+        "map-control"
+      ],
+      "derivation": "observer-lifetime-360-forces-six-minute-rotation 说明观察者只有 360 秒有效视野；deward-value-is-vision-denial-not-bounty 说明反眼收益是剥夺剩余视野，不是赏金；sentry-stock-pacing-caps-double-sentry 说明哨兵 70 秒补 1、库存有限，不能无限试错；map-control 说明视野价值集中在争夺目标的时间窗。若守卫只剩几十秒就自然到期，用一只哨兵加走位去拆，只买到很短的剩余视野；若守卫刚放且己方马上要打肉山/推塔，拆掉它能在关键窗口剥夺数百秒视野。反眼的价值随「剩余寿命 × 目标窗口」变化，不随「看到眼」这个动作本身变化。",
+      "conclusion": "反眼优先拆「剩余寿命还长、且己方马上要用这片区域」的观察者；接近自然到期的眼可以放过，除非同一趟还要清哨兵或为立即的目标扫路。不要一见眼就交哨兵，也不要把反眼当固定巡逻。",
+      "application": "辅助记敌方观察者的大致放置时间：刚放的新眼优先在下一波目标前拆；剩不到一分钟的眼，除非马上开团/打盾，否则留给它自己到期。拆眼路线要跟即将争夺的肉山、塔或高台走，不要为了地图另一侧的一只旧眼穿过没有视野的区域。",
+      "confidence": "reasoned"
+    },
+    {
+      "id": "charge-vision-radius-cannot-substitute-area-sentry",
+      "title": "裂魂人冲刺的 400 视野半径不能替代 1050 哨兵",
+      "premises": [
+        "vision-information",
+        "warding-basics",
+        "sentry-true-sight-is-a-1050-circle",
+        "first-move-value"
+      ],
+      "derivation": "ability_base 的 spirit_breaker_charge_of_darkness 给出冲刺视野半径为 400；sentry-true-sight-is-a-1050-circle 给出哨兵真视半径为 1050。两者面积比约为 400²/1050²≈14.5%，且冲刺视野跟着被点目标移动，只覆盖目标周围，不覆盖身后进场路径与侧翼高台。vision-information 说明视野要覆盖决策所需区域；first-move-value 说明先手前要知道路上有没有眼与隐身。冲刺能确认被点目标附近，却不能回答「这条冲锋路线两侧 1050 内有没有守卫」，因此不能替代提前放的哨兵。",
+      "conclusion": "冲刺是目标锁定与进场工具，不是区域反眼工具；需要清进场路线或守高台时，仍要先用 1050 哨兵铺视野，再决定冲谁。",
+      "application": "裂魂人打四号位时，先在小地图上标出敌方退路/高台入口，把哨兵放在冲锋会经过的边缘，再开冲刺；冲刺的 400 视野只用来确认目标落点，不用来宣称「路上没眼」。目标落地后若还有隐身逃生，再补粉；不要把哨兵丢在团战中心，也不要用冲刺代替观察者的普通视野。",
+      "confidence": "verified"
     }
   ]
 }
