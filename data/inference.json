@@ -2093,6 +2093,74 @@
       "conclusion": "反隐按接触点站位分配：前排与先手带粉或哨兵，后排只在「他要独自进野、推线、打盾」时自带一份，不替全队兜底。",
       "application": "三号位与四号位各带一份；一号位带粉时把它当「我这片野区」的自保，别指望它救前排；粉永远按「敌方会从哪进来」撒，不按自己在哪撒。",
       "confidence": "reasoned"
+    },
+    {
+      "id": "true-sight-does-not-pierce-terrain",
+      "title": "真视只揭隐形，不穿透地形与树林",
+      "premises": [
+        "vision-blocking",
+        "warding-basics",
+        "sentry-true-sight-is-a-1050-circle",
+        "vision-information"
+      ],
+      "derivation": "vision-blocking 记录地面视野会被树林、高地和视野阻挡物切断，只有飞行视野不受阻挡；warding-basics 说哨兵给的是 1050 半径真视，而真视的作用是让隐形单位与守卫「可被看见」，它没有改写视线判定。sentry-true-sight-is-a-1050-circle 说明这就是一个以守卫为圆心的固定圆。因此 1050 内被高地、树墙或台缘挡住的位置，即使有真视也看不见东西；把眼睛放在坡下往上仰视高台，圈里那颗眼照样是「在范围内但不在视线里」。",
+      "conclusion": "真视解决「隐形」这一层，不解决「视线」那一层：反高台眼、树后眼必须先解决视线（落点在能俯视的位置，或用飞行视野），再谈真视。",
+      "application": "拆高台上的观察者时哨兵往高台边缘落、人跟着上坡，别在坡脚插一颗就等着它还钱；飞行视野来源（战鹰、宙斯雷击 600 空中视野）不受阻挡，是唯一能越过地形的看法；「它有真视」不等于「它看得见」。",
+      "confidence": "verified"
+    },
+    {
+      "id": "dewarder-must-enter-his-own-true-sight-circle",
+      "title": "拆眼的人必须站进自己的真视圈，落点要同时盖住眼和人",
+      "premises": [
+        "sentry-true-sight-is-a-1050-circle",
+        "warding-basics",
+        "deward-value-is-vision-denial-not-bounty"
+      ],
+      "derivation": "真视由哨兵（1050 以守卫为圆心）、宝石（900 跟人）或个别技能给出，都不改写攻击规则：守卫隐形且相位，看不见就打不到，而英雄要打 2 下。所以「看得见敌人的眼」和「我自己站在看得见的位置」必须是同一个圈：哨兵落在敌方守卫正中心、人却停在 1050 外，结果是圈里空的、人还是瞎的。",
+      "conclusion": "排眼落点的最优解不是「压在敌方眼上」，而是「压在我和那颗眼的中间」——让 1050 同时覆盖目标守卫与拆眼人的站位。",
+      "application": "辅助单走时先落哨兵再走进圈，别先走近再落眼；两颗眼相距超过 1050 就得分两次、两个落点；宝石 900 跟人，人走到哪圈到哪，这是它唯一比哨兵强的地方。",
+      "confidence": "reasoned"
+    },
+    {
+      "id": "high-ground-ward-foot-blind-spot",
+      "title": "高台上的眼看不见自己脚下，反高台眼要先占死角",
+      "premises": [
+        "vision-blocking",
+        "positioning-economy",
+        "tree-removal-is-a-vision-tool"
+      ],
+      "derivation": "地面视野被高地与树木切断（vision-blocking），所以高台上的观察者俯瞰坡下时，覆盖的是「坡下能被俯视的那部分」；紧贴台缘下方、树墙背面属于死角。positioning-economy 把地形列为风险锚点之一，说明同一片地形对双方视野是不对称的。tree-removal-is-a-vision-tool 说明清树会改写这条边界。于是要拆高台眼，从坡下正面仰视是最差路线（你看不到它、它全程看着你），沿台缘死角摸上去或先清掉挡住视线的树才成立。",
+      "conclusion": "反高台眼是「先占死角、再落真视」的两步动作；从低处正面推进高台，永远是我方被看、对方不被看。",
+      "application": "推进高台前先在台缘后方或树后落哨兵，人贴着台缘走上去；拉席克撕裂大地点地会摧毁范围内树木（可用来开视线），但别忘了它同时给对面一个 150~210 半径的信号；「高台被插了眼」不等于「坡下全是眼」。",
+      "confidence": "reasoned"
+    },
+    {
+      "id": "enemy-ward-position-follows-what-they-must-see",
+      "title": "敌方眼位由「他必须看见什么」决定，反眼是可预测的",
+      "premises": [
+        "warding-basics",
+        "map-control",
+        "vision-depth-follows-map-control",
+        "deward-priority-follows-own-existing-vision"
+      ],
+      "derivation": "观察者免费但库存仅 2、上限 4、135 秒补货，是一种配额而不是钱（warding-basics）；map-control 把视野覆盖与线权、目标压力绑成互相喂养的三件事，vision-depth-follows-map-control 说眼深跟着塔线与安全区边界走。对手要在有限的 2 颗里选出最有用的位置，就必然选「我方下一步要打的东西」：正在被推的塔后、肉山门口、我方野区入口。所以反眼不是扫全图，而是从「我们接下来要做什么」反推对手必须看什么。",
+      "conclusion": "反眼位置可以事前推出来：按我方下一个目标（推塔/打盾/开雾）列出对手必须插的 2~3 个点，直接带哨兵去这些点，命中率远高于随机扫野。",
+      "application": "决定推哪座塔之前就把哨兵带上；打盾前先拆盾口两侧的观察者而不是先开雾；对手刚换完一轮眼（6 分钟节奏）是反眼命中率最高的窗口。",
+      "confidence": "reasoned"
+    },
+    {
+      "id": "defensive-detection-outearns-offensive-detection",
+      "title": "同一笔反隐预算，防守方比进攻方更值",
+      "premises": [
+        "warding-basics",
+        "map-control",
+        "positioning-economy",
+        "sentry-lifetime-420-outlasts-observer-by-60s"
+      ],
+      "derivation": "哨兵 50 金、420 秒、1050 真视，粉 80 金、12 秒、1050——都是「时间窗口型」消耗品。防守时我方站位固定、塔与己方兵线本来就在给视野（真视立刻生效），一颗哨兵能吃满 420 秒并在整段时间里清零对手的进攻信息；进攻时这些圈要跟着推进不断重插，寿命被行走与换位吃掉，且对手站在自己塔线后本来就有视野优势（map-control、positioning-economy）。",
+      "conclusion": "反隐预算优先花在「我们要守的那片」；进攻方向的反隐只在已经拿到塔线、或明确知道对手在某点插了眼时才值得投，否则是用寿命最短的方式买最难兑现的信息。",
+      "application": "劣势期把哨兵花在己方高地口、野区双入口，别花在对面深野；要进攻深野时改用「整队 + 一颗哨兵 + 已方观察者开路」，不要单人扛着粉进去；守高地那一轮反眼收益最高，因为对手必须走进来看。",
+      "confidence": "reasoned"
     }
   ]
 }
