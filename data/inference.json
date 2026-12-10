@@ -1856,6 +1856,62 @@
       "conclusion": "冲刺是目标锁定与进场工具，不是区域反眼工具；需要清进场路线或守高台时，仍要先用 1050 哨兵铺视野，再决定冲谁。",
       "application": "裂魂人打四号位时，先在小地图上标出敌方退路/高台入口，把哨兵放在冲锋会经过的边缘，再开冲刺；冲刺的 400 视野只用来确认目标落点，不用来宣称「路上没眼」。目标落地后若还有隐身逃生，再补粉；不要把哨兵丢在团战中心，也不要用冲刺代替观察者的普通视野。",
       "confidence": "verified"
+    },
+    {
+      "id": "night-vision-drop-compresses-core-safe-farming-radius",
+      "title": "夜晚视野 800：核心的安全刷钱半径不是白天那条线",
+      "premises": [
+        "day-night-cycle",
+        "vision-blocking",
+        "vision-information",
+        "positioning-economy"
+      ],
+      "derivation": "day-night-cycle 规定 0:00 日出、5:00 进入首个夜晚、10:00 第二个白天，之后每 5 分钟昼夜切换；vision-blocking 给出英雄白天视野 1800、夜晚 800；vision-information 说明战争迷雾内的敌人不能被指定、信息决定决策质量；positioning-economy 说明站位决定被先手与集火的风险。核心白天能在兵线外约 1800 的范围内看到接近的人，夜晚自身视野缩到 800；若这片区域没有友方观察者补足，敌方从 800~1800 这段雾里接近时，核心只剩一次很短的决策窗口。安全刷钱半径因此由「自身视野 ∪ 友方观察者覆盖」决定，而不是沿用白天习惯的兵线位置。",
+      "conclusion": "昼夜切换时核心要主动收缩刷钱位置：没有观察者覆盖的线外与野区，夜晚按 800 视野重新判断，不要沿用白天的推进距离。",
+      "application": "1~3 号位在 5:00、15:00、25:00 等切换点前，先看下一片野区/兵线是否在观察者 1600 覆盖内；没有就靠近塔、堆叠营，或让辅助补眼后再决定推线。夜晚视野变小不等于必须回城，但要把「看不到的那 1000 半径」当作敌方可能已经占住的空间。",
+      "confidence": "reasoned"
+    },
+    {
+      "id": "core-farm-position-must-cover-retreat-corridor",
+      "title": "核心刷钱点不只看补刀位，还要看撤退通道在不在视野里",
+      "premises": [
+        "vision-information",
+        "positioning-economy",
+        "map-control",
+        "warding-basics"
+      ],
+      "derivation": "vision-information 说明视野是决策输入，没有信息就无法判断敌方从哪来；positioning-economy 说明站位决定被先手风险；map-control 说明控制兵线与野区的获取权才是经济来源；warding-basics 说明观察者提供 1600 半径普通地面视野，哨兵只给 1050 真视、不提供持续地面视野。核心选刷钱点时常只看「这一波兵能不能补」，但真正决定生死的是身后的撤退通道：补刀点可能在观察者圆内，撤退路线却已经出圆进入战争迷雾，敌方从侧后切断时核心看不到，也退不回塔。只覆盖补刀点、不覆盖撤退通道的位置，是一个负期望的刷钱点。",
+      "conclusion": "核心刷钱点要同时覆盖「补刀点 + 撤退通道」；只看到兵线、看不到身后路时，先把线拉回或补观察者，不要用哨兵当普通视野。",
+      "application": "推线前先看观察者覆盖圆的边缘：下一波会把自己带到圆外，就先拉野、控线或等辅助补眼；被追时往观察者覆盖方向退，不要往没视野的树林里穿。哨兵只解决真视，不能替代观察者回答「人从哪来」。",
+      "confidence": "reasoned"
+    },
+    {
+      "id": "core-detection-is-a-slot-tax-not-a-default-purchase",
+      "title": "核心默认不背反隐：真正成本是主栏格与行程，不是 50 金",
+      "premises": [
+        "item-slots",
+        "gold-reliable-vs-unreliable",
+        "warding-basics",
+        "drafting-modes"
+      ],
+      "derivation": "item-slots 规定主物品栏只有 6 格、背包物品只能冷却恢复不能主动使用；warding-basics 说明哨兵 50 金、显影之尘 80 金，两者都要占主栏才能主动使用；gold-reliable-vs-unreliable 说明核心的补刀/野区收入主要进不可靠金钱，50/80 金的现金支出本身不重，重的是把它从伤害/生存装备里挤出去；drafting-modes 把 1~5 号位分工拆开，反隐与视野通常由四五号位的格位和行程承担。核心的第六格若放哨兵/粉，就要少一件输出或保命装；因此反隐不是「50 金很便宜所以人人可带」，而是「用一格装备 + 一段离开兵线的时间换信息」。",
+      "conclusion": "反隐不是核心的默认职责：常规局让四/五号位带；核心只在队伍缺反隐、或敌方隐身直接威胁自己的输出/逃生时，临时用主栏一格带粉或哨兵。",
+      "application": "1~3 号位不要每局把哨兵塞进六格；对面有隐身切入而辅助没带粉时，优先买显影之尘（只显英雄）放在主栏，打完关键团再换回装备；需要排高台/肉山眼且辅助到不了，才临时带哨兵。买之前先想清楚这一格挤掉了哪件装备。",
+      "confidence": "reasoned"
+    },
+    {
+      "id": "core-deward-is-a-farm-tempo-trade",
+      "title": "核心去反眼是拿刷钱时间换视野剥夺，不是顺手回本 50",
+      "premises": [
+        "economy-sources",
+        "snowball-feedback",
+        "deward-value-is-vision-denial-not-bounty",
+        "observer-lifetime-360-forces-six-minute-rotation"
+      ],
+      "derivation": "economy-sources 说明补刀与野区是核心可稳定获取的被动收入，击杀属于风险收入；snowball-feedback 说明经济差会经装备差放大成战力差；deward-value-is-vision-denial-not-bounty 说明反眼收益是剥夺敌方剩余视野，不是拿哨兵的 50 金去换一笔赏金；observer-lifetime-360-forces-six-minute-rotation 说明观察者只有 360 秒，反眼拆掉的是剩余寿命。核心离开兵线/野区去拆眼，成本是漏掉的一波兵、一个野区刷新窗口与暴露的站位；若这只眼覆盖队伍下一个肉山/推塔目标，剥夺的视野能转成目标收益，才值得；若只是地图另一侧的旧眼，核心跑过去只损失自己的节奏。",
+      "conclusion": "核心只在「这只眼覆盖队伍下一个目标、且自己去拆不会丢一波兵或一个野区节奏」时反眼；否则把眼位报给辅助，继续刷钱。",
+      "application": "打肉山/推塔前，若敌方观察者就在进场高台且辅助不在，核心可以带哨兵顺手拆；拆完立刻回线/回野，不要接着巡逻找眼。为了一只与当前目标无关的旧眼穿过无视野区域，是负收益；反眼后也要把「眼位已清」告诉队友，别让队伍继续按旧信息进场。",
+      "confidence": "reasoned"
     }
   ]
 }
