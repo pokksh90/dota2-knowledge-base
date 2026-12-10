@@ -2161,6 +2161,76 @@
       "conclusion": "反隐预算优先花在「我们要守的那片」；进攻方向的反隐只在已经拿到塔线、或明确知道对手在某点插了眼时才值得投，否则是用寿命最短的方式买最难兑现的信息。",
       "application": "劣势期把哨兵花在己方高地口、野区双入口，别花在对面深野；要进攻深野时改用「整队 + 一颗哨兵 + 已方观察者开路」，不要单人扛着粉进去；守高地那一轮反眼收益最高，因为对手必须走进来看。",
       "confidence": "reasoned"
+    },
+    {
+      "id": "night-dust-circle-outgrows-hero-night-vision",
+      "title": "夜战撒粉同时买到视野：粉圈 1050 大于任何人的夜视 800",
+      "premises": [
+        "vision-blocking",
+        "day-night-cycle",
+        "warding-basics",
+        "night-vision-drop-compresses-core-safe-farming-radius"
+      ],
+      "derivation": "粉固定 1050 半径、12 秒，不随昼夜变化；英雄白天视野 1800、夜晚 800（vision-blocking、day-night-cycle）。夜里 1050 的粉圈比任何人的 800 夜视更大，圈内那圈多出来的 250 半径是队伍凭空获得的地面视野；白天 1800 视野本来就盖住整个粉圈，粉只把隐形变可见，没有额外视野红利。观察者 1600 仍大于 1050，所以粉不能替代观察者。",
+      "conclusion": "同一个 80 金的粉，夜里的产出是「曝光 + 一块 1050 的可见区」，白天只有曝光；夜战该更早撒、更愿意撒，白天则严格按「有隐身要打」才撒。",
+      "application": "夜战（尤其肉山门口、己方野区、高地口）先撒粉再进场，顺手当视野用；要开雾打夜袭时也别指望粉替代观察者，观察者才是 1600 的那层。",
+      "confidence": "verified"
+    },
+    {
+      "id": "blink-entry-puts-dust-circle-at-landing",
+      "title": "跳刀进场：粉要撒在落点，不是起跳点",
+      "premises": [
+        "first-move-value",
+        "warding-basics",
+        "dust-zone-is-fixed-not-following",
+        "instant-cast-dust-must-precede-cast-point-control"
+      ],
+      "derivation": "跳刀 1200 点地位移、受伤后 3 秒不可用（可用距离被夹到 960），进场本身不需要目标可见；粉是无目标瞬发，圈以施法瞬间自己所在位置为圆心固定 1050（dust-zone-is-fixed-not-following）。起跳距离 1200 已经大于粉圈半径 1050，所以起跳前在己方阵型撒粉，落地后交战区常常落在圈外——花掉 80 金只覆盖了一块马上要离开的地面。",
+      "conclusion": "跳刀开团手的撒粉时机是「落地后、交控制前」的那零点几秒，而不是起跳前；只有本来就是走进去（不位移）时才提前撒。",
+      "application": "斯温/斧王/沙王/马格纳斯这类跳刀先手：落地立刻撒粉→再交风暴之拳/狂战士之吼/掘地穿刺；起跳前在自家阵型里撒粉是纯浪费，而且会把 30 秒 CD 暴露给对手。",
+      "confidence": "reasoned"
+    },
+    {
+      "id": "gem-carrier-is-the-detection-center",
+      "title": "宝石持有者的站位就是全队的反隐圆心",
+      "premises": [
+        "gem-active-is-the-fog-piercing-ward-reveal",
+        "gem-risk-is-paid-by-the-team-not-the-carrier",
+        "positioning-economy",
+        "six-slots-force-one-detection-answer-per-problem"
+      ],
+      "derivation": "宝石被动是 900 半径、跟随持有者移动，不是固定插点；全队唯一的移动反隐圈因此锚在一个人身上。他站偏 400，圈心就偏 400，另一侧 1300 的位置就完全没有覆盖，而队友会误以为「有宝石就等于有反隐」。这既是站位问题（positioning-economy），也是为什么宝石风险由全队承担（gem-risk-is-paid-by-the-team-not-the-carrier）。",
+      "conclusion": "宝石给「站在队形中央、不第一个进场」的人（常见三/四号位），不给跳刀开团手；携带者该走第二排，让 900 圈同时盖住前排和侧翼，而不是跟着最前排一起冲。",
+      "application": "推塔/打盾时宝石持有者压在中排偏侧翼，让圈盖住前排与绕后方向；携带者一旦要单独去清野或探点，就把宝石交给队伍里位置更稳的人，别让圈跟着一个人跑偏。",
+      "confidence": "reasoned"
+    },
+    {
+      "id": "lane-phase-detection-is-bought-in-seven-minute-blocks",
+      "title": "对线期反隐按 7 分钟一段买，不按「见人就撒」买",
+      "premises": [
+        "warding-basics",
+        "sentry-lifetime-420-outlasts-observer-by-60s",
+        "lane-equilibrium",
+        "stealth-type-decides-counter-tool"
+      ],
+      "derivation": "哨兵寿命 420 秒正好 7 分钟，对线期 0~14 分钟刚好两段；对线期的隐身威胁（隐身四号位游走、永久隐身绕后）是「整段持续存在」的压力，不是某一秒的事件。粉只有 12 秒、又固定不跟随，单次只解决一次接触；哨兵钉在拉野口与河道入口，能在一整段里把「他能不能安全绕后」这个问题持续按住。",
+      "conclusion": "对线期反隐预算按 7 分钟一段规划：每段一颗，钉在拉野口/河道入口/塔后绕后路径；粉留给你已经看见人、马上要打的那一刻。",
+      "application": "开局 0 分钟与 7 分钟各补一颗哨兵在对线侧入口；被压线时优先守己方拉野口，压线时优先钉对手的绕后路线；14 分钟后进入中期，改按目标（塔/盾/野区）布置，不再按段。",
+      "confidence": "reasoned"
+    },
+    {
+      "id": "repeat-detection-on-the-same-spot-buys-no-new-information",
+      "title": "同一片反复撒粉/插眼不产生新信息：判据是「目标还在不在圈里」",
+      "premises": [
+        "vision-information",
+        "dust-zone-is-fixed-not-following",
+        "sentry-cannot-stack-on-one-spot-since-7-40",
+        "deward-value-is-vision-denial-not-bounty"
+      ],
+      "derivation": "反隐的产出是信息（vision-information），而信息只有覆盖「新区域」才有增量。粉圈固定不跟随、哨兵 7.40 起不能同点叠放，所以同点第二颗粉/第二颗哨兵覆盖的几乎是同一片已经扫过的区域；12 秒里隐身目标早已位移，第二颗撒下去命中的概率远低于换到他的下一个必经点。这和反眼一样：价值在剥夺对手的信息，不在「补一次动作」。",
+      "conclusion": "要不要补第二颗，看的是「目标是否还在原圈内、这片区域是否已有覆盖」，不是「刚才没抓到」。没抓到就换点，换到他必须去的地方。",
+      "application": "团战撒空一次后，下一次撒在撤退方向或下一个必经点（符点、拉野口、肉山门口）；防守时也别在同一个 1050 圆里插第二颗哨兵，把它留到对手换路线的那一侧。",
+      "confidence": "reasoned"
     }
   ]
 }
