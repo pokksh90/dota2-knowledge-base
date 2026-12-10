@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-11 00:20",
+    "updated_at": "2026-12-11 01:17",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "1~3 号位反隐仍未评估 29 位，继续按「接触式（粉：落地/贴身型）vs 布点式（哨兵：有身体视野、固定区域）」分工补：weaver、invoker、void-spirit、pugna、underlord、dark-seer、sand-king、enigma、phantom-lancer、riki、arc-warden、lone-druid、lycan、windranger、outworld-destroyer、visage、huskar、necrophos、tiny、razor、venomancer、abaddon、undying、pangolier、snapfire、primal-beast、dawnbreaker、brewmaster、muerta；零弱点英雄仍剩 17 位（kunkka, mars, night-stalker, dark-seer, vengeful-spirit, keeper-of-the-light, grimstroke, bloodseeker, gyrocopter, tiny, snapfire, primal-beast, enchantress, shadow-demon, elder-titan, dark-willow, techies）；把「公理零引用」与「装备引用悬空」两条检查并入 scripts/quality_audit.py，让审计器自己发现而不是每轮手查；评估把技能加点/天赋纳入英雄专属方案的最低可行结构"
+    "next": "1~3 号位反隐仍未评估 21 位，继续按「接触式（粉：落地/贴身型）vs 布点式（哨兵：有身体视野、固定区域）」分工补：invoker、void-spirit、pugna、underlord、dark-seer、sand-king、enigma、riki、lycan、windranger、outworld-destroyer、visage、necrophos、razor、venomancer、abaddon、undying、snapfire、primal-beast、dawnbreaker、brewmaster；零弱点英雄仍剩 17 位（kunkka, mars, night-stalker, dark-seer, vengeful-spirit, keeper-of-the-light, grimstroke, bloodseeker, gyrocopter, tiny, snapfire, primal-beast, enchantress, shadow-demon, elder-titan, dark-willow, techies）；对线期层已从 4 条补到 7 条，可继续按 deny-rules / tower-aggro-and-damage / rune-system 补；把「公理零引用」与「装备引用悬空」两条检查并入 scripts/quality_audit.py（连续两轮登记未做）；评估把技能加点/天赋纳入英雄专属方案的最低可行结构"
   },
   "queue": [
     {
@@ -3428,6 +3428,16 @@
       "status": "done",
       "desc": "队列全 done 后转质量审查。先跑一致性审计（装备引用/已移除装备/对位英雄 id/推理前提四类悬空），全部为 0；再查「公理是否被推理使用」，发现 3 条从未被引用（attack-speed-cap、innate-abilities、map-symmetry），为它们各补 1 条推理把引用接上。随后沿用上两轮分工续补核心反隐 8 位，并顺带核对第329~330轮 14 条 countered_by 的方向与页面呈现。",
       "note": "推理 175→178（3 条；2 reasoned / 1 verified），零引用公理 3→0。出装：anti-mage/wraith-king/lifestealer/morphling/shadow-fiend +dust-of-appearance，drow-ranger/naga-siren/viper +sentry-ward（8 位，coach_note 均附实测数值与「为什么是这一件」）；1~3 号位反隐缺口 37→29。一致性审计：悬空装备引用 0、已移除装备（eternal-shroud）被引用 0、对位英雄 id 越界 0、推理前提悬空 0。展示方向核对：14 条 countered_by 的 hero_id 均为被克方，页面 relativeOf() 对被克方显示「被克」、对克制方翻转显示「克制」，双向均正确，无需改数据。matchups 保持 421。"
+    },
+    {
+      "id": "quality-audit-laning-layer-r334",
+      "title": "质量审查：对线期推理层（3 条）+ 核心反隐续补 8 位",
+      "file": "data/inference.json",
+      "current": 8,
+      "target": 8,
+      "status": "done",
+      "desc": "队列全 done 后转质量审查。按「推理主题分布」找薄处：检测/视野类已有 70+ 条，而对线期/兵线只有 4 条。本轮从 creep-aggro / lane-equilibrium / camp-spawn-engine / spawn-blocking / pulling-mechanics / tower-aggro-and-damage / backdoor-protection 这些已有公理写 3 条对线期推理，premises 全部引用现有 rules id、数值全部取 rules.values；再沿用分工续补核心反隐 8 位。",
+      "note": "推理 178→181（aggro-order-is-a-lane-position-lever / stack-and-block-are-one-lever-with-opposite-signs / tower-damage-is-flat-so-creeps-are-the-permission）。出装：weaver/huskar/tiny/pangolier/muerta +dust-of-appearance，phantom-lancer/arc-warden/lone-druid +sentry-ward（8 位，coach_note 均附 ability_base 实测数值）；1~3 号位反隐缺口 29→21。matchups 保持 421。"
     }
   ],
   "completed": [],
@@ -6374,8 +6384,15 @@
       "target": "quality-audit-orphan-rules-r333",
       "summary": "孤立公理补引用（3 条推理 175→178）+ 8 位核心反隐情境位（37→29）+ 14 条 countered_by 展示方向核对通过",
       "result": "audit 0 error / 0 warning / 1 info; version 0.9.61"
+    },
+    {
+      "round": 334,
+      "at": "2026-12-11 01:17",
+      "target": "quality-audit-laning-layer-r334",
+      "summary": "对线期推理 3 条（178→181）+ 8 位核心反隐情境位（29→21）",
+      "result": "audit 0 error / 0 warning / 1 info; version 0.9.62"
     }
   ],
   "next": "1~3 号位反隐仍未评估 37 位，继续按「接触式（粉：落地/贴身型先手）vs 布点式（哨兵：有身体视野、固定区域）分工补：anti-mage、wraith-king、lifestealer、weaver、drow-ranger、naga-siren、morphling、shadow-fiend、invoker、void-spirit、pugna、underlord、dark-seer、sand-king、enigma、phantom-lancer、riki、arc-warden、lone-druid、lycan、viper、windranger、outworld-destroyer、visage、huskar、necrophos、tiny、razor、venomancer、abaddon、undying、pangolier、snapfire、primal-beast、dawnbreaker、brewmaster、muerta；零弱点英雄仍剩 17 位（kunkka, mars, night-stalker, dark-seer, vengeful-spirit, keeper-of-the-light, grimstroke, bloodseeker, gyrocopter, tiny, snapfire, primal-beast, enchantress, shadow-demon, elder-titan, dark-willow, techies）；复核第329~330轮共 14 条 countered_by 在克制页/英雄页的展示方向（必须显示为「该英雄被 X 克制」）；评估把技能加点/天赋纳入英雄专属方案的最低可行结构。",
-  "updated_at": "2026-12-11 00:20"
+  "updated_at": "2026-12-11 01:17"
 }
