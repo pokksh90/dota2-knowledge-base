@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-11 19:18",
+    "updated_at": "2026-12-11 20:17",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "技能加点/天赋样张已到 6/127（anti-mage、crystal-maiden、lina、phantom-assassin、axe、slark）。下一轮继续按每轮 4~6 个英雄推进，优先挑加点分歧大且技能全是「4 级基础 + 3 级大」的英雄（如 juggernaut、faceless-void、storm-spirit、tinker、luna）；invoker 需要先设计「元素式」结构（Quas/Wex/Exort 各 8 级 + Invoke + 至少 QE/WE 两条流派路径）再动，不要硬塞进单 order 数组。另一条并行线：装备库散件与情境件补齐，但 item_base 与 7.42 不完全一致（heavens_halberd cost 2400 等），新增前必须逐字段自证。tactics 七板块已全部具备可判定项，暂不再扩。"
+    "next": "技能加点/天赋样张已到 11/127（anti-mage、crystal-maiden、lina、phantom-assassin、axe、slark、juggernaut、faceless-void、storm-spirit、tinker、luna）。下一轮继续每轮 4~6 个：优先挑「三个基础技能都能点满 + 大招 3 级」的标准形态（如 sven、lifestealer、earthshaker、tidehunter、witch-doctor），把剩下 116 个英雄里形态最规整的一批先清掉；机制特殊的（invoker 元素式、meepo 分身、lone-druid 双单位、arc-warden 双身、morphling 属性转换、rubick 偷技能）单独排队，需要各自的结构或 pending 说明。并行线：装备库散件与情境件补齐，item_base 与 7.42 不完全一致（heavens_halberd cost 2400 等），新增前必须逐字段自证。tactics 七板块已具备可判定项，暂不再扩。"
   },
   "queue": [
     {
@@ -3618,6 +3618,16 @@
       "status": "done",
       "desc": "承接第351轮的 skill_plan 最小结构，本轮按「每轮 4~6 个英雄」推进：新增 lina / phantom-assassin / axe / slark 四个英雄，结构完全沿用（status / confidence / caveat / order[8] / then / talents[4] / pending），每个英雄 8 步加点 + 四层天赋默认项 + swap_when + 3 条 pending。技能 key 一律取自 data/ability_base.json 并断言前缀属于该英雄；天赋 pick 与 text_zh 一律从 data/talents.json 逐字取（断言该层存在该 pick），不手写文案。why 只引用 ability_base 的 attrib 数值（龙破斩 65/125/185/245、光击阵眩晕 1.2/1.6/2/2.4 秒、短匕 25/40/55/70% 攻击力、幻影突袭 75/100/125/150 攻速与 21/18/15/12 冷却、反击螺旋每 7/6/5/4 次触发、狂战士之吼 12~15 护甲、黑暗契约 75/150/225/300、突袭束缚 2.5/3.25 秒、暗影之舞 60/90/120 每秒回血）。invoker 不写并记入 deferred（元素式加点，单 order 数组表达不了多流派）。不动既有字段、不动其他英雄、不新增装备与推理。",
       "note": "hero_builds.skill_plan 2→6（lina/phantom-assassin/axe/slark）；meta.skill_plan 记录 models=6 与 invoker deferred；inference 仍 215、matchups 仍 467、items 仍 99；模板渲染逻辑未改（沿用第351轮）；README 与 index 同步。"
+    },
+    {
+      "id": "hero-skill-plan-expand-r353",
+      "title": "英雄专属方案的技能加点/天赋样张扩到 11 个英雄",
+      "file": "data/hero_builds.json",
+      "current": 11,
+      "target": 11,
+      "status": "done",
+      "desc": "延续第352轮节奏，再补 5 个英雄：juggernaut / faceless-void / storm-spirit / tinker / luna，结构完全沿用第351轮定义（status / confidence / caveat / order[8] / then / talents[4] / pending）。本轮刻意选「物理核 + 团控核 + 蓝量核 + 召唤/阵地核 + 弹射清线核」五种不同资源模型，用来验证同一套 order/then 结构能否表达「蓝量是硬约束」「技能按冷却层数放大」「弹射递减」这类机制。技能 key 一律取自 data/ability_base.json 并断言前缀属于该英雄；天赋 pick 与 text_zh 一律从 data/talents.json 逐字取（断言该层存在该 pick）。不动既有字段、不动其他英雄、不新增装备与推理。",
+      "note": "hero_builds.skill_plan 6→11（juggernaut/faceless-void/storm-spirit/tinker/luna）；meta.skill_plan.models=11；inference 仍 215、matchups 仍 467、items 仍 99；模板沿用第351轮；README 与 index 同步。"
     }
   ],
   "completed": [],
@@ -6697,8 +6707,15 @@
       "summary": "skill_plan 样张 2→6：新增 lina / phantom-assassin / axe / slark（各 8 步加点 + 四层天赋默认项 + swap_when + pending），技能与天赋文案逐字取自 ability_base / talents；invoker 记入 deferred（元素式加点需独立结构）；inference 未改（215）",
       "result": "audit 0 error / 0 warning / 1 info; version 0.9.80",
       "at": "2026-12-11 19:18"
+    },
+    {
+      "round": 353,
+      "target": "hero-skill-plan-expand-r353",
+      "summary": "skill_plan 样张 6→11：新增 juggernaut / faceless-void / storm-spirit / tinker / luna（各 8 步加点 + 四层天赋默认项 + swap_when + pending），技能与天赋文案逐字取自 ability_base / talents；invoker 仍 deferred；inference 未改（215）",
+      "result": "audit 0 error / 0 warning / 1 info; version 0.9.81",
+      "at": "2026-12-11 20:17"
     }
   ],
-  "next": "技能加点/天赋样张已到 6/127（anti-mage、crystal-maiden、lina、phantom-assassin、axe、slark）。下一轮继续按每轮 4~6 个英雄推进，优先挑加点分歧大且技能全是「4 级基础 + 3 级大」的英雄（如 juggernaut、faceless-void、storm-spirit、tinker、luna）；invoker 需要先设计「元素式」结构（Quas/Wex/Exort 各 8 级 + Invoke + 至少 QE/WE 两条流派路径）再动，不要硬塞进单 order 数组。另一条并行线：装备库散件与情境件补齐，但 item_base 与 7.42 不完全一致（heavens_halberd cost 2400 等），新增前必须逐字段自证。tactics 七板块已全部具备可判定项，暂不再扩。",
-  "updated_at": "2026-12-11 19:18"
+  "next": "技能加点/天赋样张已到 11/127（anti-mage、crystal-maiden、lina、phantom-assassin、axe、slark、juggernaut、faceless-void、storm-spirit、tinker、luna）。下一轮继续每轮 4~6 个：优先挑「三个基础技能都能点满 + 大招 3 级」的标准形态（如 sven、lifestealer、earthshaker、tidehunter、witch-doctor），把剩下 116 个英雄里形态最规整的一批先清掉；机制特殊的（invoker 元素式、meepo 分身、lone-druid 双单位、arc-warden 双身、morphling 属性转换、rubick 偷技能）单独排队，需要各自的结构或 pending 说明。并行线：装备库散件与情境件补齐，item_base 与 7.42 不完全一致（heavens_halberd cost 2400 等），新增前必须逐字段自证。tactics 七板块已具备可判定项，暂不再扩。",
+  "updated_at": "2026-12-11 20:17"
 }
