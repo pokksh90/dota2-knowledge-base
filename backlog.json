@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-11 14:20",
+    "updated_at": "2026-12-11 15:20",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "teamfight 已从 5 条纯文本要点升级为 5 principles + 8 checks（全库最薄板块收口），packed 了「谁能先手/BKB 时刻/集火除法/开团权限/站位/反手/赢团上限/撤退排序」八条可判定条件；推理 207→209。下一轮三方向：①装备库 99 件仍缺常用情境件（天堂之戟、幽魂权杖、以太之镜、散失、鹰歌弓这类），新增强制要能核到 item_base 价格，核不到就留空；②长期未开始项：评估把技能加点/天赋纳入英雄专属方案的最低可行结构（hero_builds 目前只有物品出装），先做 1~2 个英雄的样张再谈铺开；③tactics.decisions 的 branches 16 条可补「团战输了之后」「带盾被翻」两类分支，与 checks 的撤退排序对齐。建议先做 ①。"
+    "next": "laning 与 teamfight 都已完成「角色/要点 + 带 premises 的可判定项」改造，tactics 七个板块里只剩 decisions（16 条分支，无 checks）与 support_vision（14 条 principles + 15 premises）还是纯文本。下一轮三方向：①decisions 补「团战输了之后」「带盾被翻」「拿盾却掉人」三类分支，与 teamfight checks 的撤退排序、赢团窗口对齐；②装备库 99 件已覆盖主流成品，缺的是散件与情境件（守护指环、护腕系、风之杖类），新增强制要能核到 item_base 价格与属性，核不到就留空；③长期未开始项：评估把技能加点/天赋纳入英雄专属方案的最低可行结构（hero_builds 目前只有物品出装），先做 1~2 个英雄样张。建议先做 ①。"
   },
   "queue": [
     {
@@ -3568,6 +3568,16 @@
       "status": "done",
       "desc": "queue 全部 done，按规则转最薄模块质量审查：teamfight 原先只有 5 条无 premises 的要点，本轮保留 5 条 principles（页面照常渲染），新增 8 条 checks（name/premises/note），每条 premises 均可回溯到 data/rules.json 或 data/inference.json 的同 id，且给出可判定条件（谁能先手按作用面分类、BKB 开在进入被控距离前一秒、集火用价值÷秒数、开团权限看关键 CD 与买活、站位比对方最长先手链、反手看能否一套打死、赢团收益上限=窗口内建筑伤害、撤退按死亡成本÷逃脱概率）。推理层补 2 条（207→209）。不动公理、不新增装备、不改文件名与既有结构。",
       "note": "tactics teamfight +8 checks（principles 保留 5）；推理 207→209；matchups/items/hero_builds 未改；模板补 checks 渲染；README 与 index 计数同步。"
+    },
+    {
+      "id": "quality-audit-tactics-laning-r348",
+      "title": "质量审查：tactics 最薄模块（laning 4 → 4 角色 + 8 checks）+ 线位/经验货币 2 条推理",
+      "file": "data/tactics.json",
+      "current": 7,
+      "target": 7,
+      "status": "done",
+      "desc": "queue 全部 done，按规则转最薄模块：laning 原先只有 4 条角色说明与一句 note，是全库最薄板块。本轮保留 roles 与 note（页面照常渲染），新增 8 条 checks（name/premises/note），每条 premises 均可回溯到 data/rules.json 或 data/inference.json 同 id，且给出可判定条件（兵线位置＝小兵存活时间差、拉野＝位置换经验、越塔许可＝兵线还在、中路窗口挂神符网格、5:00 入夜攻守反转、劣势路 KPI、辅助线权来源、经验优先于金币）。推理层补 2 条（209→211）。不动公理、不新增装备、不改文件名与既有结构。",
+      "note": "tactics laning +8 checks（roles 4 保留）；推理 209→211；matchups/items/hero_builds 未改；模板补 laning checks 渲染；README 与 index 计数同步。"
     }
   ],
   "completed": [],
@@ -6612,8 +6622,15 @@
       "summary": "teamfight 升级：保留 5 条 principles + 新增 8 条带 premises 的 checks（先手分类/BKB 时刻/集火除法/开团权限/站位/反手/赢团上限/撤退排序）+ 控制时间预算与集火除法 2 条推理（207→209）",
       "result": "audit 0 error / 0 warning / 1 info; version 0.9.75",
       "at": "2026-12-11 14:20"
+    },
+    {
+      "round": 348,
+      "target": "quality-audit-tactics-laning-r348",
+      "summary": "laning 扩为 4 角色 + 8 条带 premises 的 checks（线位四旋钮/拉野经验账/越塔许可/神符网格/5:00 入夜/劣势路 KPI/辅助线权/经验优先）+ 线位与经验货币 2 条推理（209→211）",
+      "result": "audit 0 error / 0 warning / 1 info; version 0.9.76",
+      "at": "2026-12-11 15:20"
     }
   ],
-  "next": "teamfight 已从 5 条纯文本要点升级为 5 principles + 8 checks（全库最薄板块收口），packed 了「谁能先手/BKB 时刻/集火除法/开团权限/站位/反手/赢团上限/撤退排序」八条可判定条件；推理 207→209。下一轮三方向：①装备库 99 件仍缺常用情境件（天堂之戟、幽魂权杖、以太之镜、散失、鹰歌弓这类），新增强制要能核到 item_base 价格，核不到就留空；②长期未开始项：评估把技能加点/天赋纳入英雄专属方案的最低可行结构（hero_builds 目前只有物品出装），先做 1~2 个英雄的样张再谈铺开；③tactics.decisions 的 branches 16 条可补「团战输了之后」「带盾被翻」两类分支，与 checks 的撤退排序对齐。建议先做 ①。",
-  "updated_at": "2026-12-11 14:20"
+  "next": "laning 与 teamfight 都已完成「角色/要点 + 带 premises 的可判定项」改造，tactics 七个板块里只剩 decisions（16 条分支，无 checks）与 support_vision（14 条 principles + 15 premises）还是纯文本。下一轮三方向：①decisions 补「团战输了之后」「带盾被翻」「拿盾却掉人」三类分支，与 teamfight checks 的撤退排序、赢团窗口对齐；②装备库 99 件已覆盖主流成品，缺的是散件与情境件（守护指环、护腕系、风之杖类），新增强制要能核到 item_base 价格与属性，核不到就留空；③长期未开始项：评估把技能加点/天赋纳入英雄专属方案的最低可行结构（hero_builds 目前只有物品出装），先做 1~2 个英雄样张。建议先做 ①。",
+  "updated_at": "2026-12-11 15:20"
 }
