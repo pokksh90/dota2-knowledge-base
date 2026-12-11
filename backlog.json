@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-11 23:17",
+    "updated_at": "2026-12-12 00:19",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "技能加点/天赋样张已到 26/127（anti-mage、crystal-maiden、lina、phantom-assassin、axe、slark、juggernaut、faceless-void、storm-spirit、tinker、luna、sven、lifestealer、earthshaker、tidehunter、witch-doctor、warlock、lion、shadow-shaman、ogre-magi、jakiro、doom、silencer、skywrath-mage、death-prophet、bristleback）。下一轮继续每轮 5 个：优先清「标准力量核 / 辅助反手」形态（如 dragon-knight、legion-commander、chaos-knight、slardar、undying、oracle、dazzle、winter-wyvern），每轮仍要显式写前缀映射，并先确认目标英雄是否已有 skill_plan。机制特殊的（invoker 元素式、meepo 分身、lone-druid 双单位、arc-warden 双身、morphling 属性转换、rubick 偷技能）单独排队，需要各自的结构或 pending 说明。并行线：装备库散件/情境件补齐，item_base 与 7.42 不完全一致须逐字段自证；tactics 七板块已具备可判定项，暂不再扩。"
+    "next": "技能加点/天赋样张已到 31/127（anti-mage、crystal-maiden、lina、phantom-assassin、axe、slark、juggernaut、faceless-void、storm-spirit、tinker、luna、sven、lifestealer、earthshaker、tidehunter、witch-doctor、warlock、lion、shadow-shaman、ogre-magi、jakiro、doom、silencer、skywrath-mage、death-prophet、bristleback、dragon-knight、legion-commander、chaos-knight、slardar、undying）。下一轮继续每轮 5 个：先做剩下的纯辅助反手（oracle、dazzle、winter-wyvern、keeper-of-the-light、disruptor），再回到敏捷核（phantom-lancer、troll-warlord、ursa、riki、weaver）；每轮仍要显式写前缀映射，并先确认目标英雄是否已有 skill_plan。机制特殊的（invoker 元素式、meepo 分身、lone-druid 双单位、arc-warden 双身、morphling 属性转换、rubick 偷技能）单独排队，需要各自的结构或 pending 说明。并行线：装备库散件/情境件补齐，item_base 与 7.42 不完全一致须逐字段自证；tactics 七板块已收口暂不再扩。"
   },
   "queue": [
     {
@@ -3658,6 +3658,15 @@
       "status": "done",
       "desc": "补 5 个形态各异的核心：doom / silencer / skywrath-mage / death-prophet / bristleback。结构沿用第351轮定义（status / confidence / caveat / order[8] / then / talents[4] / pending），不新增字段。本轮验证两件事：①「资源来自技能」型（吞噬 35~140 金、4~6 级野怪）与「伤害系数来自属性」型（智慧之刃 35~80% 智力、奥法鹰隼 1.5×智力并可被 25 级天赋推到 3.0）能否用同一套 order 表达；②「召唤物推进」型（驱使恶灵 10/18/26 个、25% 生命吸取）与「减伤反打」型（钢毛后背 16~40%、阈 275~200）的 tier 排布是否仍落在 8 步骨架里。技能 key 按显式前缀映射断言（doom → doom_bringer_、skywrath-mage → skywrath_mage_、death-prophet → death_prophet_），天赋 pick/text_zh 从 data/talents.json 逐字取并断言存在。",
       "note": "hero_builds.skill_plan 21→26（doom/silencer/skywrath-mage/death-prophet/bristleback）；meta.skill_plan.models=26；inference 仍 215、matchups 仍 467、items 仍 99；模板未改；README 与 index 同步。"
+    },
+    {
+      "id": "hero-skill-plan-expand-r357",
+      "title": "英雄专属方案的技能加点/天赋样张扩到 31 个英雄",
+      "file": "data/hero_builds.json",
+      "current": 31,
+      "target": 31,
+      "status": "done",
+      "desc": "补 5 个「标准力量核 / 辅助反手」形态之外的力量型英雄：dragon-knight / legion-commander / chaos-knight / slardar / undying。结构沿用第351轮定义（status / confidence / caveat / order[8] / then / talents[4] / pending），不新增字段。本轮验证四件事：①抗性/减伤被动（龙族血统）在只有单档数值时能否只按机制排位而不编造逐级值；②以单挑胜负为成长机制的英雄（决斗 +10/20/30、胜出滚属性）6 级档位必须给大；③按区间随机的控制（混乱之箭 1.25~3.25 秒、90~410 伤害）能否只用区间上下限排序、不建期望模型；④团队乘算型减益（侵蚀雾霭 -8/-14/-20 甲 18 秒 / 5 秒冷却、腐朽偷 4 力量 35 秒）与召唤物（墓碑 5~8 格、僵尸 34）能否共用同一套 then 表达。"
     }
   ],
   "completed": [],
@@ -6765,8 +6774,15 @@
       "summary": "skill_plan 样张 21→26：新增 doom / silencer / skywrath-mage / death-prophet / bristleback（各 8 步加点 + 四层天赋默认项 + swap_when + 3 条 pending），技能与天赋文案逐字取自 ability_base / talents（脚本内断言，含 doom→doom_bringer_ 前缀映射）；bristleback_hairball 标 Hidden、可加点性未标注写 pending；invoker 仍 deferred；inference 未改（215）",
       "result": "audit 0 error / 0 warning / 1 info; version 0.9.84",
       "at": "2026-12-11 23:17"
+    },
+    {
+      "round": 357,
+      "target": "hero-skill-plan-expand-r357",
+      "summary": "skill_plan 样张 26→31：新增 dragon-knight / legion-commander / chaos-knight / slardar / undying（各 8 步加点 + 四层天赋默认项 + swap_when + 4 条 pending），技能与天赋文案逐字取自 ability_base / talents（脚本内断言，含前缀映射、每技能 ≤4 档、本层 pick 存在性）；dragon_knight_dragon_blood 单档数值、dragon_knight_wyrms_wrath 可加点性、chaos_knight_armageddon(Hidden)、undying_decay 的 STR_SCALE_UP 含义均写 pending 不猜；inference 未改（215）",
+      "result": "audit 0 error / 0 warning / 1 info; version 0.9.85",
+      "at": "2026-12-12 00:19"
     }
   ],
-  "next": "技能加点/天赋样张已到 26/127（anti-mage、crystal-maiden、lina、phantom-assassin、axe、slark、juggernaut、faceless-void、storm-spirit、tinker、luna、sven、lifestealer、earthshaker、tidehunter、witch-doctor、warlock、lion、shadow-shaman、ogre-magi、jakiro、doom、silencer、skywrath-mage、death-prophet、bristleback）。下一轮继续每轮 5 个：优先清「标准力量核 / 辅助反手」形态（如 dragon-knight、legion-commander、chaos-knight、slardar、undying、oracle、dazzle、winter-wyvern），每轮仍要显式写前缀映射，并先确认目标英雄是否已有 skill_plan。机制特殊的（invoker 元素式、meepo 分身、lone-druid 双单位、arc-warden 双身、morphling 属性转换、rubick 偷技能）单独排队，需要各自的结构或 pending 说明。并行线：装备库散件/情境件补齐，item_base 与 7.42 不完全一致须逐字段自证；tactics 七板块已具备可判定项，暂不再扩。",
-  "updated_at": "2026-12-11 23:17"
+  "next": "技能加点/天赋样张已到 31/127（anti-mage、crystal-maiden、lina、phantom-assassin、axe、slark、juggernaut、faceless-void、storm-spirit、tinker、luna、sven、lifestealer、earthshaker、tidehunter、witch-doctor、warlock、lion、shadow-shaman、ogre-magi、jakiro、doom、silencer、skywrath-mage、death-prophet、bristleback、dragon-knight、legion-commander、chaos-knight、slardar、undying）。下一轮继续每轮 5 个：先做剩下的纯辅助反手（oracle、dazzle、winter-wyvern、keeper-of-the-light、disruptor），再回到敏捷核（phantom-lancer、troll-warlord、ursa、riki、weaver）；每轮仍要显式写前缀映射，并先确认目标英雄是否已有 skill_plan。机制特殊的（invoker 元素式、meepo 分身、lone-druid 双单位、arc-warden 双身、morphling 属性转换、rubick 偷技能）单独排队，需要各自的结构或 pending 说明。并行线：装备库散件/情境件补齐，item_base 与 7.42 不完全一致须逐字段自证；tactics 七板块已收口暂不再扩。",
+  "updated_at": "2026-12-12 00:19"
 }
