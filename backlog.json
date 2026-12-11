@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-11 11:19",
+    "updated_at": "2026-12-11 12:19",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "源覆盖只剩米波（meepo）没有「我克制谁」的结论：它在 matchup_stats 里没有任何 n≥40 样本，小样本最大只到 n4（→上古巨神 / →幻影长矛手），不足以当证据；下轮改走「分则能成」机制口径（物品与属性按米波数量均分、每只减 50/66/75/80%，任意米波阵亡全体死亡；忽悠在离开与到达都造成 AoE；地缚缠绕；石化被缠绕时无法施放），反推「多目标 AoE 与高频单体点杀」两类对位并明确标注为机制推断而非样本证据。推理层仍有一批只有 2~3 条引用的公理（armor-reduction-stacking / camp-stacking / creep-aggro / fountain-safety / spawn-blocking / talent-system），下轮可改看「被引用最少且与实战最脱节」的那条，或转 tactics 的 support_vision/objectives 补情境（objectives 8 条、timings 9 条仍是全库最薄的模块）；持续未开始项：评估把技能加点/天赋纳入英雄专属方案的最低可行结构。"
+    "next": "源覆盖已 127/127 全覆盖（第345轮补完米波，全部明确标为机制推断而非样本证据），「每个英雄至少有一条我克制谁」这条线到此收口，下一轮不再重复它。三个可走方向：①推理层仍有一批只有 2~3 条引用的公理（armor-reduction-stacking / camp-stacking / creep-aggro / fountain-safety / spawn-blocking），但它们大多已被 armor-shred-has-a-knee / stack-and-block / aggro-order / fountain-dps-ramps 覆盖，继续拆只会产出派生结论，价值下降；②tactics 的 objectives(9) 与 timings(10) 仍是最薄模块，可继续把公理落成教练可执行判断（如双生门/莲花池这类地图物件必须先核 ability_base/item_base 再写，核不到就留空）；③长期未开始项：评估把技能加点/天赋纳入英雄专属方案的最低可行结构（hero_builds 目前只有物品出装）。建议下一轮先做 ②，做 1~2 条后再评估 ③ 是否值得开一个新维度。"
   },
   "queue": [
     {
@@ -3538,6 +3538,16 @@
       "status": "done",
       "desc": "收尾「每个英雄是否至少有一条『我克制谁』的结论」，处理朗戈（新英雄，先用 ability_base 核清机制）、育母蜘蛛（弱候选）、以及无 n≥40 样本的天穹守望者/力丸/维萨吉（改走机制口径并核对小样本方向）；推理层从仍只有 2 条引用的公理里切 glyph-of-fortification 与 building-permanence 各补 1 条。不动公理、不新增装备。",
       "note": "matchups 459→464（463 唯一 pair），源覆盖 6→1（仅剩米波）；推理 201→203；glyph-of-fortification / building-permanence 引用各 2→3。"
+    },
+    {
+      "id": "quality-audit-source-coverage-r345",
+      "title": "质量审查：源覆盖 1→0（米波机制口径）+ 缠绕/共享死亡两条推理 + 战术两条",
+      "file": "data/matchups.json",
+      "current": 3,
+      "target": 3,
+      "status": "done",
+      "desc": "处理源覆盖最后一位（米波）：先用 ability_base 核清地缚/忽悠/洗劫/石化/分则能成，再按机制反推三条 counter 出边（狙击手、水晶室女、卓尔游侠），reason 内一律写明「机制推断、无 n≥40 样本」并附真实 n 与中性胜率；推理层补缠绕控制面与共享死亡血量口径各 1 条；tactics 补 objectives 1 条、timings 1 条。不动公理、不新增装备、不改结构。",
+      "note": "matchups 464→467（466 唯一 pair），源覆盖 1→0（127/127 全覆盖）；推理 203→205；tactics objectives 8→9、timings 9→10；根目录 README 与 index 计数同步。"
     }
   ],
   "completed": [],
@@ -6561,8 +6571,15 @@
       "summary": "源覆盖 6→1 补 5 条 counter + 塔防读条/防守预算 2 条推理（201→203）",
       "result": "audit 0 error / 0 warning / 1 info; version 0.9.72",
       "at": "2026-12-11 11:19"
+    },
+    {
+      "round": 345,
+      "target": "quality-audit-source-coverage-r345",
+      "summary": "源覆盖 1→0：米波补 3 条机制推断 counter（狙击手/水晶室女/卓尔游侠）+ 缠绕与共享死亡 2 条推理（203→205）+ 战术 2 条（一塔开门 / 10 分钟三重档）",
+      "result": "audit 0 error / 0 warning / 1 info; version 0.9.73",
+      "at": "2026-12-11 12:19"
     }
   ],
-  "next": "源覆盖只剩米波（meepo）没有「我克制谁」的结论：它在 matchup_stats 里没有任何 n≥40 样本，小样本最大只到 n4（→上古巨神 / →幻影长矛手），不足以当证据；下轮改走「分则能成」机制口径（物品与属性按米波数量均分、每只减 50/66/75/80%，任意米波阵亡全体死亡；忽悠在离开与到达都造成 AoE；地缚缠绕；石化被缠绕时无法施放），反推「多目标 AoE 与高频单体点杀」两类对位并明确标注为机制推断而非样本证据。推理层仍有一批只有 2~3 条引用的公理（armor-reduction-stacking / camp-stacking / creep-aggro / fountain-safety / spawn-blocking / talent-system），下轮可改看「被引用最少且与实战最脱节」的那条，或转 tactics 的 support_vision/objectives 补情境（objectives 8 条、timings 9 条仍是全库最薄的模块）；持续未开始项：评估把技能加点/天赋纳入英雄专属方案的最低可行结构。",
-  "updated_at": "2026-12-11 11:19"
+  "next": "源覆盖已 127/127 全覆盖（第345轮补完米波，全部明确标为机制推断而非样本证据），「每个英雄至少有一条我克制谁」这条线到此收口，下一轮不再重复它。三个可走方向：①推理层仍有一批只有 2~3 条引用的公理（armor-reduction-stacking / camp-stacking / creep-aggro / fountain-safety / spawn-blocking），但它们大多已被 armor-shred-has-a-knee / stack-and-block / aggro-order / fountain-dps-ramps 覆盖，继续拆只会产出派生结论，价值下降；②tactics 的 objectives(9) 与 timings(10) 仍是最薄模块，可继续把公理落成教练可执行判断（如双生门/莲花池这类地图物件必须先核 ability_base/item_base 再写，核不到就留空）；③长期未开始项：评估把技能加点/天赋纳入英雄专属方案的最低可行结构（hero_builds 目前只有物品出装）。建议下一轮先做 ②，做 1~2 条后再评估 ③ 是否值得开一个新维度。",
+  "updated_at": "2026-12-11 12:19"
 }
