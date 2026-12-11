@@ -1229,6 +1229,16 @@ function heroBuildStage(label, ids, cls){
   if(!ids || !ids.length) return '';
   return `<div class="build-line" style="margin-top:8px"><span class="pill ${cls || ''}">${label}</span>${ids.map(itemChip).join('')}</div>`;
 }
+function heroSkillPlan(h, hb){
+  const sp = hb && hb.skill_plan;
+  if(!sp || !(sp.order || []).length) return '';
+  const abil = {};
+  (h.abilities || []).forEach(a => { abil[a.key] = a.name_zh || a.name_en || a.key; });
+  const steps = (sp.order || []).map(x => `<div class="build-line" style="margin-top:6px"><span class="pill">${esc(String(x.level))}</span><span style="margin-left:6px">${esc(abil[x.skill] || x.skill)}</span></div><p class="muted small" style="margin:4px 0 0 0">${esc(x.why || '')}</p>`).join('');
+  const tals = (sp.talents || []).map(t => `<div class="build-line" style="margin-top:8px"><span class="pill gold">${esc(String(t.level))}</span><span style="margin-left:6px">${esc(t.text_zh || t.pick)}</span></div><p class="muted small" style="margin:4px 0 0 0">${esc(t.why || '')}${t.swap_when ? ' ' + esc(t.swap_when) : ''}</p>`).join('');
+  const pend = (sp.pending || []).length ? `<p class="muted small" style="margin:10px 0 0 0">不确定项：${(sp.pending || []).map(esc).join('；')}</p>` : '';
+  return `<div style="margin-top:16px;border-top:1px dashed rgba(255,255,255,.12);padding-top:12px"><div class="build-panel-head"><h3>技能加点与天赋 · 样张</h3><span class="pill">${esc(sp.status || 'sample')}</span></div>${steps}${sp.then ? `<p class="muted small" style="margin:10px 0 0 0">后续：${esc(sp.then)}</p>` : ''}${tals}${pend}${sp.caveat ? `<div class="note-line">${esc(sp.caveat)}</div>` : ''}</div>`;
+}
 function heroBuildSpecific(h, hb){
   const rv = hb.review || {};
   const reviewed = rv.status === 'logic-reviewed';
@@ -1239,6 +1249,7 @@ function heroBuildSpecific(h, hb){
     ${heroBuildStage('前期', hb.early_items, 'gold')}
     ${heroBuildStage('核心', hb.core_items, 'teal')}
     ${heroBuildStage('情境', hb.situational)}
+    ${heroSkillPlan(h, hb)}
   </div><div class="note-line">英雄专属方案优先，通用模板只做兜底。来源：OpenDota 公开对局聚合（版本口径 pending），只用于候选排序；对面伤害、控制或节奏一变，情境位就该替换，不把一套固定装当绝对最优。${reviewed ? ' 这套已做英雄机制复核。' : ' 这套仍待逐英雄机制复核。'}</div></div>`;
 }
 function heroBuild(h){
