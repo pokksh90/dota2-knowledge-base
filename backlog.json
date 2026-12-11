@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-12 04:22",
+    "updated_at": "2026-12-12 05:20",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "技能加点/天赋样张已到 51/127（51 个 slug 全列）。下一轮继续每轮 5 个，转向「多单位共用一套身体 / 形态切换」的机制特殊队列（meepo、lone-druid、arc-warden、morphling、rubick）：共同点是同一个 order 要同时表达「本体与分身/熊/复制体共用技能等级」以及「形态切换后技能组整体替换」，比召唤系更需要先确认 ability_base 里哪些 key 是同一技能的子形态；invoker 已记入 deferred（元素式加点，单 order 数组表达不了多流派）。并行线仍为装备库散件/情境件补齐（item_base 与 7.42 不一致，任何新增装备须逐字段自证），tactics 七板块暂不再扩。"
+    "next": "技能加点/天赋样张已到 56/127（56 个 slug 全列），「共用一个身体 / 形态切换」组已完成。下一轮继续每轮 5 个，转向「单技能循环 / 被动为主 / 无常规四技能结构」的英雄队列（huskar、tinker 已完成则跳、night-stalker、bristleback 已完成则跳、slardar 已完成则跳）：优先 picks 先核实 ability_base 里哪些英雄的四槽里有一槽是 Passive+Hidden 或空 name（这类槽不参与加点，order 只能排 3 个可加点技能，需要确认 8 步是否够填）。并行线仍为装备库散件/情境件补齐（item_base 与 7.42 不一致，任何新增装备须逐字段自证），tactics 七板块暂不再扩"
   },
   "queue": [
     {
@@ -3703,6 +3703,15 @@
       "target": 51,
       "status": "done",
       "desc": "补 5 个召唤 / 推进系：natures-prophet / lycan / broodmother / beastmaster / visage。结构沿用第351轮定义（status / confidence / caveat / order[8] / then / talents[4] / pending），不新增字段。本轮验证五件事：①单位数量本身就是产能（自然感召 2~5 树人 + 25 级 3 倍天赋、召狼 2 头 × 4 档、孵化蜘蛛 4~6 只 + 感染孵化窗口 20 秒、佣兽 2 只且死亡给对手 100 金）；②加成乘在所有受控单位上（野性驱使 +10%~40% 攻击力、狼群猎手每层 5% 攻击力 / 3% 吸血、极度饥渴 40%~100% 吸血覆盖 1200 半径、野性之心 +7 攻速、黄泉颤抖吸取攻速转佣兽）；③共享半径与共享乘区（嗥叫 2000 半径 -25%~-40% 攻力与 -4~-7 甲、野性之斧每把 +4%~7% 加深、陵卫斗篷 900 半径共享减伤）；④减伤按层且设最低触发（4 层 8%~20%/层，40 以下不消耗）；⑤全图位移即经济（传送 80→20 秒冷却、织网 3~9 张无视地形、自然之怒全图弹跳）。数据边界：先知丛林之魂 Hidden、传送 dmg_type/barrier/buff_duration 三项残留、青森诅咒单档；狼人召狼 attrib 6 档与 4 档蓝耗矛盾、饿狼撕咬 Hidden、狼群猎手四字段单值；育母蛛纱陷阱 Hidden+Channeled、蜘蛛奶单值、织网 cd=0 与「-6 秒充能」天赋矛盾、degen=0% 残留；兽王雷肤兽全单值、野性之心 attack_speed_per_unit=0、战鹰频率换算未给；维萨吉静如古墓冷却为表达式、佣兽两个子技能不计入、黄泉颤抖 target_radius/penalty 为零。"
+    },
+    {
+      "id": "hero-skill-plan-expand-r362",
+      "title": "英雄专属方案的技能加点/天赋样张扩到 56 个英雄",
+      "file": "data/hero_builds.json",
+      "current": 56,
+      "target": 56,
+      "status": "done",
+      "desc": "补 5 个「共用一个身体 / 形态切换」机制英雄：meepo / lone-druid / arc-warden / morphling / rubick。结构沿用第351轮定义（status / confidence / caveat / order[8] / then / talents[4] / pending），不新增字段。本轮验证五件事：①同一套等级服务多个单位（分则能成克隆体共用技能等级、技能冷却独立而物品冷却共用、物品属性按 50/66/75/80% 摊薄、任一米波死亡全灭）；②人 + 兽两条命一条技能线（熊灵 1500 生命 / 25% 魔抗 / 可装备、死亡反噬本体 20% 最大生命、升级缠绕之根同时升级熊灵缠绕之爪）；③复制体自带独立冷却（风暴双雄 18~24 秒可用全部基础技能与物品，本尊 + 复制体各埋一套幽魂=1100 结算量）；④属性即系数（变体打击 0.5~2.5×敏捷与眩晕随力量、属性变换 4~16 点每秒、潮涨潮落把敏捷转攻击距离/移速）；⑤技能槽是运行时变量（技能窃取只学对手最后释放的技能，静态 order 只能固定加点）。数据边界：分则能成四档 tooltip 与 6/12/18 三档门槛错位、掘地/摔扔 Hidden、地卜术单值叠加无上限；熊灵自带技能无独立 key、12 个 attrib 全单值、真熊形态 1.933 秒变形；风暴双雄衰减曲线未给、神符灌注 Hidden、磁场的 100% 是必闪非闪避率；属性变换 morph_rate 为字符串、潮涨潮落百分比基数未说明、变形的技能映射表缺失；窃取字段 0% 疑占位、奥术至尊距离加算/乘算未标注、奇心「+2 作用范围」单位未标注。"
     }
   ],
   "completed": [],
@@ -6845,8 +6854,15 @@
       "summary": "skill_plan 样张 46→51：新增 natures-prophet / lycan / broodmother / beastmaster / visage（各 8 步加点 + 四层天赋默认项 + swap_when + 5 条 pending），技能与天赋文案逐字取自 ability_base / talents（脚本内断言，含 furion_ 前缀映射、每技能档位上限、本层 pick 存在性）；数据源边界（丛林之魂 Hidden、传送残留字段、召狼 6 档矛盾、饿狼撕咬 Hidden、蛛纱陷阱 Hidden、织网 cd=0 矛盾、雷肤兽全单值、静如古墓表达式冷却）全部写 pending 不猜；inference 未改（215）",
       "result": "audit 0 error / 0 warning / 1 info; version 0.9.89",
       "at": "2026-12-12 04:22"
+    },
+    {
+      "round": 362,
+      "target": "hero-skill-plan-expand-r362",
+      "summary": "skill_plan 样张 51→56：新增 meepo / lone-druid / arc-warden / morphling / rubick（各 8 步加点 + 四层天赋默认项 + swap_when + 5~6 条 pending），技能与天赋文案逐字取自 ability_base / talents（脚本内断言，含 meepo_ / lone_druid_ / arc_warden_ / morphling_ / rubick_ 前缀映射、每技能档位上限、本层 pick 存在性）；数据源边界（克隆体档位与 6/12/18 错位、掘地与摔扔 Hidden、地卜术单值；熊灵自带技能无 key、真熊形态变形 1.933 秒；风暴双雄衰减未给、神符灌注 Hidden、磁场必闪非闪避率；属性变换字符串速率、潮涨潮落基数未给、变形技能映射缺失；窃取 0% 占位、奥术至尊加算/乘算未标注）全部写 pending 不猜；inference 未改（215）",
+      "result": "audit 0 error / 0 warning / 1 info; version 0.9.90",
+      "at": "2026-12-12 05:20"
     }
   ],
-  "next": "技能加点/天赋样张已到 51/127（51 个 slug 全列）。下一轮继续每轮 5 个，转向「多单位共用一套身体 / 形态切换」的机制特殊队列（meepo、lone-druid、arc-warden、morphling、rubick）：共同点是同一个 order 要同时表达「本体与分身/熊/复制体共用技能等级」以及「形态切换后技能组整体替换」，比召唤系更需要先确认 ability_base 里哪些 key 是同一技能的子形态；invoker 已记入 deferred（元素式加点，单 order 数组表达不了多流派）。并行线仍为装备库散件/情境件补齐（item_base 与 7.42 不一致，任何新增装备须逐字段自证），tactics 七板块暂不再扩。",
-  "updated_at": "2026-12-12 04:22"
+  "next": "技能加点/天赋样张已到 56/127（56 个 slug 全列），「共用一个身体 / 形态切换」组已完成。下一轮继续每轮 5 个，转向「单技能循环 / 被动为主 / 无常规四技能结构」的英雄队列（huskar、tinker 已完成则跳、night-stalker、bristleback 已完成则跳、slardar 已完成则跳）：优先 picks 先核实 ability_base 里哪些英雄的四槽里有一槽是 Passive+Hidden 或空 name（这类槽不参与加点，order 只能排 3 个可加点技能，需要确认 8 步是否够填）。并行线仍为装备库散件/情境件补齐（item_base 与 7.42 不一致，任何新增装备须逐字段自证），tactics 七板块暂不再扩",
+  "updated_at": "2026-12-12 05:20"
 }
