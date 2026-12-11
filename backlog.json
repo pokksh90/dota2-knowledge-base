@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-11 21:18",
+    "updated_at": "2026-12-11 22:17",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "技能加点/天赋样张已到 16/127（anti-mage、crystal-maiden、lina、phantom-assassin、axe、slark、juggernaut、faceless-void、storm-spirit、tinker、luna、sven、lifestealer、earthshaker、tidehunter、witch-doctor）。下一轮继续每轮 4~6 个，仍优先「三个基础技能可点满 + 3 级大」的标准形态（如 sven 类的纯数值核已清，接着可做 warlock、lion、shadow-shaman、ogre-magi、chen 之外的标准辅助与力量核）；每轮必须显式写前缀映射，别用 slug 直接拼。机制特殊的（invoker 元素式、meepo 分身、lone-druid 双单位、arc-warden 双身、morphling 属性转换、rubick 偷技能）单独排队，需要各自的结构或 pending 说明。并行线：装备库散件/情境件补齐，item_base 与 7.42 不完全一致须逐字段自证；tactics 七板块已具备可判定项，暂不再扩。"
+    "next": "技能加点/天赋样张已到 21/127（anti-mage、crystal-maiden、lina、phantom-assassin、axe、slark、juggernaut、faceless-void、storm-spirit、tinker、luna、sven、lifestealer、earthshaker、tidehunter、witch-doctor、warlock、lion、shadow-shaman、ogre-magi、jakiro）。下一轮继续每轮 5 个：优先清「有位移或召唤/阵地」的标准形态（如 doom、silencer、skywrath-mage、death-prophet、bristleback、dragon-knight、legion-commander），每轮仍要显式写前缀映射，并先确认目标英雄是否已有 skill_plan。机制特殊的（invoker 元素式、meepo 分身、lone-druid 双单位、arc-warden 双身、morphling 属性转换、rubick 偷技能）单独排队，需要各自的结构或 pending 说明。并行线：装备库散件/情境件补齐，item_base 与 7.42 不完全一致须逐字段自证；tactics 七板块已具备可判定项，暂不再扩。"
   },
   "queue": [
     {
@@ -3638,6 +3638,16 @@
       "status": "done",
       "desc": "继续每轮 5 个：sven / lifestealer / earthshaker / tidehunter / witch-doctor。结构沿用第351轮定义（status / confidence / caveat / order[8] / then / talents[4] / pending），不新增字段。本轮的目标是把「标准形态」清掉一批：三个基础技能能点满、大招按 6/12/18 三档。技能 key 取自 data/ability_base.json 并按「英雄 id → 技能前缀」显式映射断言（lifestealer 的 id 与 life_stealer_ 前缀不同名，不能直接 slug 拼接）；天赋 pick 与 text_zh 从 data/talents.json 逐字取并断言该层存在该 pick。",
       "note": "hero_builds.skill_plan 11→16（sven/lifestealer/earthshaker/tidehunter/witch-doctor）；meta.skill_plan.models=16；inference 仍 215、matchups 仍 467、items 仍 99；模板未改；README 与 index 同步。"
+    },
+    {
+      "id": "hero-skill-plan-expand-r355",
+      "title": "英雄专属方案的技能加点/天赋样张扩到 21 个英雄",
+      "file": "data/hero_builds.json",
+      "current": 21,
+      "target": 21,
+      "status": "done",
+      "desc": "补 5 个辅助/控制形态：warlock / lion / shadow-shaman / ogre-magi / jakiro。结构沿用第351轮定义（status / confidence / caveat / order[8] / then / talents[4] / pending），不新增字段。本轮专门验证两件事：①控制链型英雄（莱恩、暗影萨满）能否用同一套 order 表达「两段硬控接力」；②「被动型大招」（食人魔多重施法 behavior=Passive 但 attrib 有 0/30/30% 与 0/0/15% 三档）能否按 6 级档位正常排入。技能 key 按显式前缀映射断言，天赋 pick/text_zh 从 data/talents.json 逐字取并断言存在。",
+      "note": "hero_builds.skill_plan 16→21（warlock/lion/shadow-shaman/ogre-magi/jakiro）；meta.skill_plan.models=21；inference 仍 215、matchups 仍 467、items 仍 99；模板未改；README 与 index 同步。"
     }
   ],
   "completed": [],
@@ -6731,8 +6741,15 @@
       "summary": "skill_plan 样张 11→16：新增 sven / lifestealer / earthshaker / tidehunter / witch-doctor（各 8 步加点 + 四层天赋默认项 + swap_when + 3 条 pending），技能与天赋文案逐字取自 ability_base / talents（脚本内断言）；invoker 仍 deferred；inference 未改（215）",
       "result": "audit 0 error / 0 warning / 1 info; version 0.9.82",
       "at": "2026-12-11 21:18"
+    },
+    {
+      "round": 355,
+      "target": "hero-skill-plan-expand-r355",
+      "summary": "skill_plan 样张 16→21：新增 warlock / lion / shadow-shaman / ogre-magi / jakiro（辅助/控制形态，含被动型大招按 6 级档位判定），技能与天赋文案逐字取自 ability_base / talents（脚本内断言）；invoker 仍 deferred；inference 未改（215）",
+      "result": "audit 0 error / 0 warning / 1 info; version 0.9.83",
+      "at": "2026-12-11 22:17"
     }
   ],
-  "next": "技能加点/天赋样张已到 16/127（anti-mage、crystal-maiden、lina、phantom-assassin、axe、slark、juggernaut、faceless-void、storm-spirit、tinker、luna、sven、lifestealer、earthshaker、tidehunter、witch-doctor）。下一轮继续每轮 4~6 个，仍优先「三个基础技能可点满 + 3 级大」的标准形态（如 sven 类的纯数值核已清，接着可做 warlock、lion、shadow-shaman、ogre-magi、chen 之外的标准辅助与力量核）；每轮必须显式写前缀映射，别用 slug 直接拼。机制特殊的（invoker 元素式、meepo 分身、lone-druid 双单位、arc-warden 双身、morphling 属性转换、rubick 偷技能）单独排队，需要各自的结构或 pending 说明。并行线：装备库散件/情境件补齐，item_base 与 7.42 不完全一致须逐字段自证；tactics 七板块已具备可判定项，暂不再扩。",
-  "updated_at": "2026-12-11 21:18"
+  "next": "技能加点/天赋样张已到 21/127（anti-mage、crystal-maiden、lina、phantom-assassin、axe、slark、juggernaut、faceless-void、storm-spirit、tinker、luna、sven、lifestealer、earthshaker、tidehunter、witch-doctor、warlock、lion、shadow-shaman、ogre-magi、jakiro）。下一轮继续每轮 5 个：优先清「有位移或召唤/阵地」的标准形态（如 doom、silencer、skywrath-mage、death-prophet、bristleback、dragon-knight、legion-commander），每轮仍要显式写前缀映射，并先确认目标英雄是否已有 skill_plan。机制特殊的（invoker 元素式、meepo 分身、lone-druid 双单位、arc-warden 双身、morphling 属性转换、rubick 偷技能）单独排队，需要各自的结构或 pending 说明。并行线：装备库散件/情境件补齐，item_base 与 7.42 不完全一致须逐字段自证；tactics 七板块已具备可判定项，暂不再扩。",
+  "updated_at": "2026-12-11 22:17"
 }
