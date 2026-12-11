@@ -3,7 +3,7 @@
     "title": "战术与节奏",
     "description": "分线职责、关键时间点、地图目标物、团战决策、BP 策略与 3 人以上阵容连协。note 供 LLM 消费。时间窗为通用节奏参考；凡带 premises 的条目，其依据可在 data/rules.json / data/inference.json 中逐条回溯。",
     "source_note": "战术节奏为稳定通用知识(source=stable)。",
-    "last_updated": "2026-12-11 15:20"
+    "last_updated": "2026-12-11 16:18"
   },
   "laning": {
     "roles": {
@@ -1400,7 +1400,85 @@
         "reason": "塔防给建筑 7 秒完全免伤、小兵 3 秒，这段时间的建筑伤害为零；它的价值是拖到队友回防，破解方式是换目标而不是加大输出。"
       }
     ],
-    "note": "决策树输入应是「经济差、塔数差、盾/魔方状态、买活状态」四项，输出一句可执行指令。"
+    "checks": [
+      {
+        "name": "团战输了先算「开口时间」，不是先算经济差",
+        "premises": [
+          "respawn-timer",
+          "tower-damage-is-flat-so-creeps-are-the-permission",
+          "creep-arrival-time-is-the-real-push-deadline",
+          "a-lost-fight-is-a-lane-schedule-problem-not-a-gold-problem"
+        ],
+        "note": "对方可用的窗口＝我方最长复活秒数（1–25 级 12–100 秒，买活后下次再 +25 秒），这个数我方已经改不了。窗口内对方能拆多少只取决于兵线是否到位：塔血固定、塔伤固定，兵线不在判定圈就拆不动。判据：窗口秒数换算成「能拆几座」，不够拆下一座就主动放弃那一座，把人提前放到更后面一座；同时把最长复活的那位（通常是核心）的复活时间当作全队倒计时，而不是看自己的。"
+      },
+      {
+        "name": "带盾被翻的临界点：盾期内是否被逼出买活",
+        "premises": [
+          "roshan-rewards",
+          "an-aegis-expires-before-roshan-returns-so-there-is-a-shieldless-gap",
+          "buyback-rules"
+        ],
+        "note": "有盾方最怕的顺序是「先碎盾、再被迫买活」：那等于用盾＋买活两份资源换了对方一波技能，而此后到肉山复活前（8~11/7~10/6~9/5~8 分钟，最短 5 分钟）是双方都无盾的裸窗口。判据：推进中出现「盾已碎、人还站着但前方没有可退的兵线」就立刻退，不要在盾碎之后再压第二波；盾碎的瞬间也是全队唯一该统一口令的时刻。"
+      },
+      {
+        "name": "拿盾却掉人：断的是价值链，不是盾没用",
+        "premises": [
+          "roshan-rewards",
+          "winning-a-fight-pays-nothing-until-a-building-takes-damage",
+          "an-aegis-without-a-building-target-is-a-refund"
+        ],
+        "note": "盾只保护「持盾者那一次不死」，掉的是别的队友，说明护送配置不够（没清线、没塔防处理、没先手），而不是盾本身无效。判据：带盾期间每次开团前先报「这波拿哪座建筑」，报不出来就不开团；已经掉人则先补清线与视野再进，不要用盾去赌第二次。"
+      },
+      {
+        "name": "赢团的窗口＝min(对方最长复活, 对方买活后到场时间)",
+        "premises": [
+          "respawn-timer",
+          "buyback-rules",
+          "kill-then-push-consolidation",
+          "winning-a-fight-pays-nothing-until-a-building-takes-damage"
+        ],
+        "note": "对方有钱买活时，窗口被压到「买活＋走回来的时间」，而不是完整复活秒数；对方没买活（或可靠金不够）才是完整窗口。判据：按窗口秒数÷（塔有效血量÷团队建筑秒伤）算出可拆量，只打「一座能真拆掉」的，不要同时起两座把伤害摊薄；拆不动就把窗口花在视野、魔方、中立档位上。"
+      },
+      {
+        "name": "撤退不是往后跑，是按「死亡成本÷逃脱概率」分批放人",
+        "premises": [
+          "respawn-timer",
+          "buyback-rules",
+          "fountain-safety"
+        ],
+        "note": "与团战板块同一条判据的落地版：先给「复活最贵且最可能被追上」的那位交位移/TP，断后交给「被换掉也可接受」的低等级位。撤退终点线是己方高地的塔与塔防，不是泉水——往泉水方向跑会把战场拉成对方的主场。判据：撤退目标不是「都活着」，而是「保住下一波能守塔的人头」。"
+      },
+      {
+        "name": "对方带盾：我们买的不是时间，是资源",
+        "premises": [
+          "roshan-rewards",
+          "tormentor-cycle",
+          "neutral-item-crafting",
+          "map-symmetry-copies-wards-but-not-roshan-doors"
+        ],
+        "note": "对方带盾必须做推进才不亏，做推进就必然离开某一路。判据：盾期把「离对方推进路线最远的那条线」以及魔方、中立档位刷新作为目标；不在自己高地外接正面团。若盾期正好压到 15:00 后的魔方或中立档位，优先抢时间点而不是抢人头。"
+      },
+      {
+        "name": "盾期最怕塔防：先逼出 7 秒，再进",
+        "premises": [
+          "roshan-rewards",
+          "glyph-energy-defines-push-window",
+          "building-gating"
+        ],
+        "note": "塔防单次 7 秒、2 点能量、两次最少间隔 7 秒，可以单独吃掉盾期近半分钟；高地还有额外护甲与背门自愈。判据：上高前先用一条线的假推进把塔防逼出来，塔防交完再进；不要在塔防亮起的 7 秒里把技能和普攻砸在建筑上，那 7 秒转去打兵线或人。"
+      },
+      {
+        "name": "输团后第一个指令是「哪一路兵线能回到河道」",
+        "premises": [
+          "creep-arrival-time-is-the-real-push-deadline",
+          "respawn-timer",
+          "tower-damage-is-flat-so-creeps-are-the-permission",
+          "safe-farm-area-sets-gpm"
+        ],
+        "note": "兵线回推的速度由「谁的小兵先死」决定，不由英雄跑多快决定。判据：复活倒计时里先看三路，能回河道的按原样守；回不来的那一路放弃一塔、把人和眼提前压到二塔，并把这片野区的入口先封住——丢一塔的代价是刷钱面积，不是那 475 金。"
+      }
+    ],
+    "note": "决策树输入应是「经济差、塔数差、盾/魔方状态、买活状态」四项，输出一句可执行指令。第349轮补充：branches 描述的是「局面 → 动作」，checks 描述的是「局面怎么判、判据是什么」；团战结束后的三条（输了怎么排兵线、带盾被翻怎么止损、赢团窗口多长）都能回溯到 respawn-timer / roshan-rewards / buyback-rules 三个公理。"
   },
   "support_vision": {
     "title": "辅助视野执行清单",

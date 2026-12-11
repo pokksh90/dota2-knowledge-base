@@ -2773,6 +2773,33 @@
       "conclusion": "对线期应优先「吃满经验」，金币只有在能换来关键装时间点时才有优先权。",
       "application": "判据：再吃两波线能到 6 级/关键级时，不建议拉野、回城或为野怪金币离线；线已推出去且只差一两百金到关键装时，换成野区才是对的。",
       "confidence": "reasoned"
+    },
+    {
+      "id": "a-lost-fight-is-a-lane-schedule-problem-not-a-gold-problem",
+      "title": "输团的直接损失是人数缺口的时间，不是金币——所以先排兵线",
+      "premises": [
+        "respawn-timer",
+        "tower-damage-is-flat-so-creeps-are-the-permission",
+        "creep-arrival-time-is-the-real-push-deadline",
+        "economy-sources"
+      ],
+      "derivation": "输团后对方能拿到的东西只有两类：建筑与地图，而两者都要靠人数优势持续 N 秒。N 由我方最长复活秒数决定（1–25 级 12–100 秒，若买活则下次复活 +25 秒），是一个已经固定的数，我方的操作改不了它。塔伤固定、不随连击递增，所以 N 秒内对方能造成的建筑伤害只取决于「兵线是否已经到位」：兵线不在判定圈，人数优势换不到塔；兵线在，塔就是纯血量的除法。金币是事后结算（死亡损失按净值/40 扣），它不改变 N，也不改变塔的血量。反过来，我方在 N 秒里唯一还可控的变量也是兵线——哪一路的兵先死、交汇点在哪。",
+      "conclusion": "输团后的第一决策是兵线排程（哪一路守、哪一路放），不是补经济或换装备。",
+      "application": "复活倒计时里按三路兵线位置排序：能在对方到塔前回到河道的按原样守；回不来的那一路直接放弃一塔，把人和眼提前放到二塔。然后把「对方最早能推到的建筑」写成一句可执行指令，而不是复述经济差。",
+      "confidence": "reasoned"
+    },
+    {
+      "id": "an-aegis-without-a-building-target-is-a-refund",
+      "title": "没有建筑目标的盾等于退款：盾只能换成建筑伤害，不能存",
+      "premises": [
+        "roshan-rewards",
+        "winning-a-fight-pays-nothing-until-a-building-takes-damage",
+        "an-aegis-is-the-cheapest-life-so-spend-it-before-buyback"
+      ],
+      "derivation": "盾的唯一作用是让一次死亡变成不死亡，因此它的价值上限＝「那一次不死能换来的建筑伤害」；团战胜利本身不产生净值，必须先落到建筑上才结算。盾的时限是 300 秒，而肉山复活最短也要 300 秒（8~11/7~10/6~9/5~8 分钟档位，下限 5 分钟），所以盾一定先过期、过期即归零，不能储存到下一波。于是「带着盾但没有指定建筑目标」的这段时间，产出与不拿盾完全相同，等于把肉山给的一张限时券原样还给对方。",
+      "conclusion": "盾必须绑定建筑目标才成立；没有建筑目标的盾等同于退款，而对方的盾没落到建筑上则是我方赚到。",
+      "application": "拿到盾的第一句话就写「这 5 分钟换成哪座塔/哪个兵营」，写不出来就先转带线而不是开团；对方带盾时同理，只要他们的盾没落建筑，我方不需要接正面。",
+      "confidence": "reasoned"
     }
   ]
 }
