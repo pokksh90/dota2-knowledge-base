@@ -2716,6 +2716,35 @@
       "conclusion": "带盾的人应当承担最高风险的进场（先手、先吃控制），买活必须留到盾已消耗之后的第二次死亡——「带盾不敢开、先按买活」是把两层保险倒着用。",
       "application": "团战前一句话即可落地：「盾先上、买活留二段」。同时提示买活的隐藏成本（480 秒冷却 + 下次复活 +25 秒）：盾还在时不为保命交买活，除非这一波直接决定兵营或遗迹。",
       "confidence": "reasoned"
+    },
+    {
+      "id": "a-fight-is-a-disable-duration-budget-not-a-count",
+      "title": "团战控制是「时间预算」，不是「个数」",
+      "premises": [
+        "disable-taxonomy",
+        "status-resistance",
+        "dispel-tiers",
+        "first-move-damage-window"
+      ],
+      "derivation": "先手价值 ≈ 控制时长 × 我方每秒有效输出（first-move-damage-window）。控制时长先被 status-resistance 乘算打折：总抗性 = 1 − ∏(1 − sr)，3 秒控在 50% 抗性下只剩 1.5 秒；再被 dispel-tiers 按档位截断：基础/强驱散能清的可驱散部分会被清掉，眩晕与妖术通常留在原地。而 disable-taxonomy 说明不同控制封的作用面不同——沉默不封位移、缠绕不封施法、破坏只关被动。于是「三个短控」与「一个长眩晕」在时间轴上不是可加量：三个短控若作用面重叠（都在封技能），第二、三个的边际价值接近零；一个不可驱散的 3 秒眩晕却能让一套爆发完整落地。",
+      "conclusion": "团战控制的真实产能是「不可驱散、作用面互补的控制时间总和」；控制个数不是有效指标。",
+      "application": "组阵容与报战术时不要报「我们有 3 个控」，要报时间预算：「2.5 秒不可驱散 + 1.5 秒可驱散（会被强驱散清掉）」，再问我方一套爆发需要几秒。预算小于一套爆发时长，就该补「延长控制」（抗性穿透、不可驱散控制、减 CD），而不是补「更多控制」。",
+      "confidence": "reasoned"
+    },
+    {
+      "id": "focus-fire-is-a-kill-rate-problem-so-run-the-division",
+      "title": "集火是击杀速率问题：目标价值要除以打穿它的秒数",
+      "premises": [
+        "late-death-window-cost",
+        "respawn-timer",
+        "buyback-rules",
+        "effective-hp",
+        "winning-a-fight-pays-nothing-until-a-building-takes-damage"
+      ],
+      "derivation": "团赢的收益上限是复活窗口内能落地的建筑伤害（win-a-fight-pays-nothing-until-a-building-takes-damage），而窗口由「谁死了、死多久」决定：late-death-window-cost 给出后期一次阵亡≈一个地图目标，respawn-timer 给出各等级复活秒数，buyback-rules 说明有买活的目标在 480 秒 CD 内可被「重置」，买活后再死才真正消失且下次复活 +25 秒。另一侧，换取这个窗口需要的成本是「打穿目标的有效生命」（effective-hp：血量 × 1/(1−DR) × 魔抗项）。两个量相除才是可排序的速率；只看有效生命会去打最脆的辅助（死后价值低），只看死后价值会去打肉核（打穿时间长）。",
+      "conclusion": "集火优先级 = 目标死亡价值 ÷ 打穿它的秒数；买活把某人的死亡价值暂时置零，「逼买活」是与击杀独立的收益。",
+      "application": "团战前对三个候选目标各算一遍这个除法，只报第一名，并补一句「为什么不是另外两个」；有买活的目标不进第一优先，除非它是唯一能打断我方阵型的那个。",
+      "confidence": "reasoned"
     }
   ]
 }

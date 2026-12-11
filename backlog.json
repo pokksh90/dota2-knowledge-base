@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-11 13:20",
+    "updated_at": "2026-12-11 14:20",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "tactics 已从最薄的 objectives(9)/timings(10) 补到 objectives 13 / timings 13，三条新时钟（5:00 起每 10 波的攻城车、7:30 兵线升级、15:00 肉山换坑）把推塔供给、防守方免费变强、打盾坑位都变成可复算的时间表；推理层同时补了盾的 300 秒过期窗口与「先盾后买活」的成本顺序（205→207）。下一轮三方向：①teamfight 仍只有 5 条 principles（全库最薄板块），可把「先手/反手」「BKB 时机」「集火目标」改成带 premises 的可判定条件（例如按 disable-taxonomy 与 status-resistance 拆「谁能先手」）；②装备库 99 件仍缺常用情境件，但新增强制要能核到 item_base 的价格，核不到就留空；③长期未开始项：评估把技能加点/天赋纳入英雄专属方案的最低可行结构（hero_builds 目前只有物品出装）。建议先做 ①。"
+    "next": "teamfight 已从 5 条纯文本要点升级为 5 principles + 8 checks（全库最薄板块收口），packed 了「谁能先手/BKB 时刻/集火除法/开团权限/站位/反手/赢团上限/撤退排序」八条可判定条件；推理 207→209。下一轮三方向：①装备库 99 件仍缺常用情境件（天堂之戟、幽魂权杖、以太之镜、散失、鹰歌弓这类），新增强制要能核到 item_base 价格，核不到就留空；②长期未开始项：评估把技能加点/天赋纳入英雄专属方案的最低可行结构（hero_builds 目前只有物品出装），先做 1~2 个英雄的样张再谈铺开；③tactics.decisions 的 branches 16 条可补「团战输了之后」「带盾被翻」两类分支，与 checks 的撤退排序对齐。建议先做 ①。"
   },
   "queue": [
     {
@@ -3558,6 +3558,16 @@
       "status": "done",
       "desc": "queue 全部 done，按规则转最薄模块质量审查：objectives 补 4 条（双生门与两坑 / 敌方泉水禁区 / 赏金符可靠金 / T4 与兵营护甲），timings 补 3 条（5:00 攻城车波 / 7:30 兵线升级 / 15:00 肉山换坑），每条 premises 均可回溯到 data/rules.json 公理；推理层补盾的过期窗口与盾/买活成本顺序各 1 条（205→207）。不动公理、不新增装备、不改结构。",
       "note": "tactics objectives 9→13、timings 10→13；推理 205→207；matchups/items/hero_builds 未改；README 与 index 计数同步。"
+    },
+    {
+      "id": "quality-audit-tactics-teamfight-r347",
+      "title": "质量审查：tactics 最薄模块（teamfight 5 → 5 principles + 8 checks）+ 控制预算/集火除法 2 条推理",
+      "file": "data/tactics.json",
+      "current": 7,
+      "target": 7,
+      "status": "done",
+      "desc": "queue 全部 done，按规则转最薄模块质量审查：teamfight 原先只有 5 条无 premises 的要点，本轮保留 5 条 principles（页面照常渲染），新增 8 条 checks（name/premises/note），每条 premises 均可回溯到 data/rules.json 或 data/inference.json 的同 id，且给出可判定条件（谁能先手按作用面分类、BKB 开在进入被控距离前一秒、集火用价值÷秒数、开团权限看关键 CD 与买活、站位比对方最长先手链、反手看能否一套打死、赢团收益上限=窗口内建筑伤害、撤退按死亡成本÷逃脱概率）。推理层补 2 条（207→209）。不动公理、不新增装备、不改文件名与既有结构。",
+      "note": "tactics teamfight +8 checks（principles 保留 5）；推理 207→209；matchups/items/hero_builds 未改；模板补 checks 渲染；README 与 index 计数同步。"
     }
   ],
   "completed": [],
@@ -6595,8 +6605,15 @@
       "summary": "战术分层补到 13/13：objectives +4（双生门与两坑 / 泉水禁区 / 赏金符可靠金 / T4 兵营护甲）、timings +3（攻城车波 / 7:30 兵线升级 / 15:00 肉山换坑）+ 盾与买活 2 条推理（205→207）",
       "result": "audit 0 error / 0 warning / 1 info; version 0.9.74",
       "at": "2026-12-11 13:20"
+    },
+    {
+      "round": 347,
+      "target": "quality-audit-tactics-teamfight-r347",
+      "summary": "teamfight 升级：保留 5 条 principles + 新增 8 条带 premises 的 checks（先手分类/BKB 时刻/集火除法/开团权限/站位/反手/赢团上限/撤退排序）+ 控制时间预算与集火除法 2 条推理（207→209）",
+      "result": "audit 0 error / 0 warning / 1 info; version 0.9.75",
+      "at": "2026-12-11 14:20"
     }
   ],
-  "next": "tactics 已从最薄的 objectives(9)/timings(10) 补到 objectives 13 / timings 13，三条新时钟（5:00 起每 10 波的攻城车、7:30 兵线升级、15:00 肉山换坑）把推塔供给、防守方免费变强、打盾坑位都变成可复算的时间表；推理层同时补了盾的 300 秒过期窗口与「先盾后买活」的成本顺序（205→207）。下一轮三方向：①teamfight 仍只有 5 条 principles（全库最薄板块），可把「先手/反手」「BKB 时机」「集火目标」改成带 premises 的可判定条件（例如按 disable-taxonomy 与 status-resistance 拆「谁能先手」）；②装备库 99 件仍缺常用情境件，但新增强制要能核到 item_base 的价格，核不到就留空；③长期未开始项：评估把技能加点/天赋纳入英雄专属方案的最低可行结构（hero_builds 目前只有物品出装）。建议先做 ①。",
-  "updated_at": "2026-12-11 13:20"
+  "next": "teamfight 已从 5 条纯文本要点升级为 5 principles + 8 checks（全库最薄板块收口），packed 了「谁能先手/BKB 时刻/集火除法/开团权限/站位/反手/赢团上限/撤退排序」八条可判定条件；推理 207→209。下一轮三方向：①装备库 99 件仍缺常用情境件（天堂之戟、幽魂权杖、以太之镜、散失、鹰歌弓这类），新增强制要能核到 item_base 价格，核不到就留空；②长期未开始项：评估把技能加点/天赋纳入英雄专属方案的最低可行结构（hero_builds 目前只有物品出装），先做 1~2 个英雄的样张再谈铺开；③tactics.decisions 的 branches 16 条可补「团战输了之后」「带盾被翻」两类分支，与 checks 的撤退排序对齐。建议先做 ①。",
+  "updated_at": "2026-12-11 14:20"
 }
