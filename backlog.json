@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-12 06:22",
+    "updated_at": "2026-12-12 07:24",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "技能加点/天赋样张已到 61/127（61 个 slug 全列），「单技能循环 / 被动为主」组已完成，验证了「四槽只剩三个可加点技能时 8 步仍够填」（主升 4 档 + 双点 2 档 + 终极技 1 档 + 再补 1 档）。下一轮继续每轮 5 个，按同一队列往下推纯被动 / 召唤 / 单核英雄（venomancer、timbersaw、sand-king、pugna、medusa 这类「一槽 Hidden 或 innate」的量最大，可一批 5 个），并开始把「同一技能双形态」写进 caveat 的固定句式作为结构校验点。并行线仍为装备库散件/情境件补齐（item_base 与 7.42 不一致，任何新增装备须逐字段自证），tactics 七板块暂不再扩"
+    "next": "技能加点/天赋样张已到 66/127（66 个 slug 全列），「一槽 Hidden」组已完成，验证了「可升技能数不足四个时 8 步仍够填」，并跑通三处前缀≠slug 的映射（timbersaw → shredder_、sand-king → sandking_、medusa 与 slug 同名）。下一轮继续每轮 5 个，按同一队列往下推「双 Hidden 槽」与「召唤/单核」英雄（warlock 类已做，可挑 enigma、void-spirit、techies、pangolier、outworld-destroyer 这批一槽 Hidden 的），同时把「同一被动两种载体」写进 caveat 的固定句式当第二个结构校验点。并行线仍为装备库散件/情境件补齐（item_base 与 7.42 不一致，任何新增装备须逐字段自证），tactics 七板块暂不再扩。"
   },
   "queue": [
     {
@@ -3721,6 +3721,15 @@
       "target": 61,
       "status": "done",
       "desc": "补 5 个「单技能循环 / 被动为主 / 无常规四技能结构」英雄：huskar / night-stalker / bloodseeker / underlord / abaddon。结构沿用第351轮定义（status / confidence / caveat / order[8] / then / talents[4] / pending），不新增字段。本轮验证四件事：①先天被动不参与加点（血魔法无蓝、暗夜猎影夜间常驻、食血动物击杀回血、侵略大军传送增益、凋零迷雾降回复），四槽只剩三个可加点技能，8 步靠主升加双点填满；②同一技能的两个形态（午夜盛宴吸血与夜间主动秒杀、回光返照主动强驱散与低血自动触发、血怒攻速与自伤同源）；③数值复用（无光之盾护盾量同时是爆炸伤害、孽主光环击杀攻击加成、血祭延迟沉默兼清线与留人）；④昼夜与血量档位当系数（虚空白天 1.25 秒夜间 3.4 秒、狂战士之血按缺失生命给攻速魔抗回复、焦渴按敌人缺失生命给移速并可破上限）。数据边界：血魔法 attrib 空、心炎三项 0% 占位、矛叠加上限未给；暗夜猎影单值且是否可升级未知、午夜盛宴双形态未区分、黑暗飞升 dmg_type 可疑；食血动物百分比未给、焦渴主动字段为 0、血祭 2.6 与描述 2.9 差 0.3 秒；侵略大军 2 倍口径未体现、风暴烧灼叠加方式未说明、恶魔之扉 cast_range 缺失；凋零迷雾仅对自身伤害生效、缠绕 40% 无独立字段、魔霭诅咒建筑伤害源文件自认待核。"
+    },
+    {
+      "id": "hero-skill-plan-expand-r364",
+      "title": "英雄专属方案的技能加点/天赋样张扩到 66 个英雄",
+      "file": "data/hero_builds.json",
+      "current": 66,
+      "target": 66,
+      "status": "done",
+      "desc": "补 5 个「一槽 Hidden / 可升技能数不足四个」英雄：venomancer / timbersaw / sand-king / pugna / medusa。结构沿用第351轮定义（status / confidence / caveat / order[8] / then / talents[4] / pending），不新增字段。本轮验证四件事：①隐藏被动不参与加点（毒刺 / 腐尸毒 / 湮灭专家 / 冷血动物标 Passive+Hidden，伐木机的喷火装置与暴露疗法同时隐藏），四槽只剩三到四个可加点技能，8 步仍靠「主升四档 + 双点两档 + 终极技一档 + 再补一档」填满；②同一被动两种载体（毒刺本体为一次性数值，瘟疫守卫按 50% 效能继承）；③同一技能双形态（锯齿飞轮掷出后在场上持续结算，由 shredder_return_chakram 回收、该键 attrib 为空）；④两种非线性结算（恶性瘟疫按最大生命百分比每 0.25 秒一跳，幽冥守卫按对手已消耗魔法×系数结算）。数据边界：掘地穿刺三项 header 为空、沙尘暴两项 header 为空、腐尸毒单值无逐级、地震「作用范围 0」占位；衰老魔法加深带负号、湮灭专家单值、守卫 0% 占位与生命格折算未给、汲取打断后是否保留未说明；喷火装置是否授予技能无法区分、暴露疗法本体回血未给、活性护甲攻击叠层口径、飞轮减速非线性口径、回收键 attrib 为空；分裂箭双字段关系、魔法盾 98% 与 2 倍转换叠加、冷血动物 attrib 空、罗网三字段覆盖、凝视两阶段与乘区、异蛇 15% 口径。"
     }
   ],
   "completed": [],
@@ -6877,8 +6886,15 @@
       "summary": "skill_plan 样张 56→61：新增 huskar / night-stalker / bloodseeker / underlord / abaddon（各 8 步加点 + 四层天赋默认项 + swap_when + 5~6 条 pending），技能与天赋文案逐字取自 ability_base / talents（脚本内断言，含 huskar_ / night_stalker_ / bloodseeker_ / abyssal_underlord_ / abaddon_ 前缀映射、每技能档位上限、本层 pick 存在性）；数据源边界全部写 pending 不猜；inference 未改（215）",
       "result": "audit 0 error / 0 warning / 1 info; version 0.9.91",
       "at": "2026-12-12 06:22"
+    },
+    {
+      "round": 364,
+      "target": "hero-skill-plan-expand-r364",
+      "summary": "skill_plan 样张 61→66：新增 venomancer / timbersaw / sand-king / pugna / medusa（各 8 步加点 + 四层天赋默认项 + swap_when + 5~6 条 pending），技能与天赋文案逐字取自 ability_base / talents（脚本内断言，含 venomancer_ / shredder_ / sandking_ / pugna_ / medusa_ 前缀映射、每技能档位上限、本层 pick 存在性）；数据源边界全部写 pending 不猜；inference 未改（215）",
+      "result": "audit 0 error / 0 warning / 1 info; version 0.9.92",
+      "at": "2026-12-12 07:24"
     }
   ],
-  "next": "技能加点/天赋样张已到 61/127（61 个 slug 全列），「单技能循环 / 被动为主」组已完成，验证了「四槽只剩三个可加点技能时 8 步仍够填」（主升 4 档 + 双点 2 档 + 终极技 1 档 + 再补 1 档）。下一轮继续每轮 5 个，按同一队列往下推纯被动 / 召唤 / 单核英雄（venomancer、timbersaw、sand-king、pugna、medusa 这类「一槽 Hidden 或 innate」的量最大，可一批 5 个），并开始把「同一技能双形态」写进 caveat 的固定句式作为结构校验点。并行线仍为装备库散件/情境件补齐（item_base 与 7.42 不一致，任何新增装备须逐字段自证），tactics 七板块暂不再扩",
-  "updated_at": "2026-12-12 06:22"
+  "next": "技能加点/天赋样张已到 66/127（66 个 slug 全列），「一槽 Hidden」组已完成，验证了「可升技能数不足四个时 8 步仍够填」，并跑通三处前缀≠slug 的映射（timbersaw → shredder_、sand-king → sandking_、medusa 与 slug 同名）。下一轮继续每轮 5 个，按同一队列往下推「双 Hidden 槽」与「召唤/单核」英雄（warlock 类已做，可挑 enigma、void-spirit、techies、pangolier、outworld-destroyer 这批一槽 Hidden 的），同时把「同一被动两种载体」写进 caveat 的固定句式当第二个结构校验点。并行线仍为装备库散件/情境件补齐（item_base 与 7.42 不一致，任何新增装备须逐字段自证），tactics 七板块暂不再扩。",
+  "updated_at": "2026-12-12 07:24"
 }
