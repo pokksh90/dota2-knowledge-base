@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-11 16:18",
+    "updated_at": "2026-12-11 17:19",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "decisions 已从 16 条纯文本分支升级为「16 branches + 8 条带 premises 的 checks」，tactics 七个板块里只剩 support_vision（14 条 principles + 15 premises）还是纯文本，下一轮建议做它：把「先定目的再选位置」「真假眼分工」「夜间视野不对称」「反隐等待而非追踪」「视野深度跟地图控制」等 14 条要点各配一条可判定判据并接 premises（warding-basics / true-sight-range / night-ward-asymmetry 等公理已在库里）。之后两个方向：①长期未开始项，评估把技能加点/天赋纳入英雄专属方案的最低可行结构（hero_builds 目前只有物品出装），先做 1~2 个英雄样张；②装备库散件与情境件补齐，但 item_base 数值与 7.42 不完全一致（heavens_halberd cost 2400 等），新增前须逐字段自证。"
+    "next": "tactics 七个板块全部完成「要点/角色 + 带 premises 的可判定项」改造（laning 8 / teamfight 8 / decisions 8 / support_vision 8），industry 侧的结构性缺口已经清零。下一轮起转两条长期线：①把技能加点/天赋纳入英雄专属方案的最低可行结构——先在 anti-mage、crystal-maiden 两个英雄上做样张（用 ability_base 的技能名与 talents.json 的四层天赋，不编造优先级理由，只标「数据可核 / 依据 pending」）；②装备库散件与情境件补齐，但 item_base 与 7.42 不完全一致（heavens_halberd cost 2400 等），新增前必须逐字段自证。另需注意：matchups 已 467 条、pair 466，增量空间主要是机制更强的 synergy；inference 215 条已覆盖视野/兵线/团战/经济/盾五条主干。"
   },
   "queue": [
     {
@@ -3588,6 +3588,16 @@
       "status": "done",
       "desc": "queue 全部 done，继续最薄模块 tactics.decisions：16 条 branches 只有「状态→动作→理由」，战后这一段完全空缺。本轮保留 16 branches 与 note（页面照常渲染），新增 8 条 checks（name/premises/note），每条 premises 均可回溯到 data/rules.json 或 data/inference.json 同 id，并给出可判定条件（开口时间＝最长复活秒数→能拆几座、带盾被翻的临界是盾碎后再被逼买活、拿盾掉人是价值链断了、赢团窗口＝min(最长复活,买活后到场)、撤退按死亡成本÷逃脱概率分批、对方带盾换魔方/中立/远端带线、盾期先逼 7 秒塔防再上高、输团先看哪一路兵线能回河道）。推理层补 2 条（211→213）。不动公理、不新增装备、不改文件名与既有结构。",
       "note": "tactics decisions +8 checks（16 branches 保留）；推理 211→213；matchups/items/hero_builds 未改；模板补 decisions checks 渲染；README 与 index 计数同步。"
+    },
+    {
+      "id": "quality-audit-tactics-support-vision-r350",
+      "title": "质量审查：tactics.support_vision 补 8 条带 premises 的判定项（视野收尾）",
+      "file": "data/tactics.json",
+      "current": 8,
+      "target": 8,
+      "status": "done",
+      "desc": "queue 全部 done，继续最薄模块 tactics.support_vision：14 条 principles 句句对但都不能判真假，更没说清「什么时候该插」。本轮保留 14 principles / 15 premises / note（页面照常渲染），新增 8 条 checks（name/premises/note），每条 premises 均可回溯到 data/rules.json 或 data/inference.json 同 id：一问一眼、目标眼时间窗＝目标时刻 −30~90 秒、假眼看战略点真眼看事件、反眼是被看见一方推进到 1050、夜间眼是唯一 1600 视野（4:50/9:50 布深眼）、雾的成败只看路线进不进 1025、眼深跟安全区边界、每 2 分钟缺眼审计三步。推理层补 2 条（213→215）。不动公理、不新增装备、不改文件名与既有结构。",
+      "note": "tactics support_vision +8 checks（14 principles 保留）；推理 213→215；matchups/items/hero_builds 未改；模板补 support_vision checks 渲染；README 与 index 计数同步；tactics 七板块可判定项改造收口。"
     }
   ],
   "completed": [],
@@ -6646,8 +6656,15 @@
       "summary": "decisions 保留 16 条 branches，新增 8 条带 premises 的 checks（输团开口时间/带盾被翻临界/拿盾掉人/赢团窗口/撤退分批/对方带盾换资源/盾期先逼塔防/兵线回河道）+ 输团与无目标盾 2 条推理（211→213）",
       "result": "audit 0 error / 0 warning / 1 info; version 0.9.77",
       "at": "2026-12-11 16:18"
+    },
+    {
+      "round": 350,
+      "target": "quality-audit-tactics-support-vision-r350",
+      "summary": "support_vision 保留 14 条 principles，新增 8 条带 premises 的 checks（一问一眼/目标眼时间窗/真假眼分工/反眼暴露/夜间深眼/雾绕 1025/眼深跟边界/2 分钟缺眼审计）+ 眼的时间窗与视野半径差 2 条推理（213→215）",
+      "result": "audit 0 error / 0 warning / 1 info; version 0.9.78",
+      "at": "2026-12-11 17:19"
     }
   ],
-  "next": "decisions 已从 16 条纯文本分支升级为「16 branches + 8 条带 premises 的 checks」，tactics 七个板块里只剩 support_vision（14 条 principles + 15 premises）还是纯文本，下一轮建议做它：把「先定目的再选位置」「真假眼分工」「夜间视野不对称」「反隐等待而非追踪」「视野深度跟地图控制」等 14 条要点各配一条可判定判据并接 premises（warding-basics / true-sight-range / night-ward-asymmetry 等公理已在库里）。之后两个方向：①长期未开始项，评估把技能加点/天赋纳入英雄专属方案的最低可行结构（hero_builds 目前只有物品出装），先做 1~2 个英雄样张；②装备库散件与情境件补齐，但 item_base 数值与 7.42 不完全一致（heavens_halberd cost 2400 等），新增前须逐字段自证。",
-  "updated_at": "2026-12-11 16:18"
+  "next": "tactics 七个板块全部完成「要点/角色 + 带 premises 的可判定项」改造（laning 8 / teamfight 8 / decisions 8 / support_vision 8），industry 侧的结构性缺口已经清零。下一轮起转两条长期线：①把技能加点/天赋纳入英雄专属方案的最低可行结构——先在 anti-mage、crystal-maiden 两个英雄上做样张（用 ability_base 的技能名与 talents.json 的四层天赋，不编造优先级理由，只标「数据可核 / 依据 pending」）；②装备库散件与情境件补齐，但 item_base 与 7.42 不完全一致（heavens_halberd cost 2400 等），新增前必须逐字段自证。另需注意：matchups 已 467 条、pair 466，增量空间主要是机制更强的 synergy；inference 215 条已覆盖视野/兵线/团战/经济/盾五条主干。",
+  "updated_at": "2026-12-11 17:19"
 }
