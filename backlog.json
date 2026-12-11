@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-12 05:20",
+    "updated_at": "2026-12-12 06:22",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "技能加点/天赋样张已到 56/127（56 个 slug 全列），「共用一个身体 / 形态切换」组已完成。下一轮继续每轮 5 个，转向「单技能循环 / 被动为主 / 无常规四技能结构」的英雄队列（huskar、tinker 已完成则跳、night-stalker、bristleback 已完成则跳、slardar 已完成则跳）：优先 picks 先核实 ability_base 里哪些英雄的四槽里有一槽是 Passive+Hidden 或空 name（这类槽不参与加点，order 只能排 3 个可加点技能，需要确认 8 步是否够填）。并行线仍为装备库散件/情境件补齐（item_base 与 7.42 不一致，任何新增装备须逐字段自证），tactics 七板块暂不再扩"
+    "next": "技能加点/天赋样张已到 61/127（61 个 slug 全列），「单技能循环 / 被动为主」组已完成，验证了「四槽只剩三个可加点技能时 8 步仍够填」（主升 4 档 + 双点 2 档 + 终极技 1 档 + 再补 1 档）。下一轮继续每轮 5 个，按同一队列往下推纯被动 / 召唤 / 单核英雄（venomancer、timbersaw、sand-king、pugna、medusa 这类「一槽 Hidden 或 innate」的量最大，可一批 5 个），并开始把「同一技能双形态」写进 caveat 的固定句式作为结构校验点。并行线仍为装备库散件/情境件补齐（item_base 与 7.42 不一致，任何新增装备须逐字段自证），tactics 七板块暂不再扩"
   },
   "queue": [
     {
@@ -3712,6 +3712,15 @@
       "target": 56,
       "status": "done",
       "desc": "补 5 个「共用一个身体 / 形态切换」机制英雄：meepo / lone-druid / arc-warden / morphling / rubick。结构沿用第351轮定义（status / confidence / caveat / order[8] / then / talents[4] / pending），不新增字段。本轮验证五件事：①同一套等级服务多个单位（分则能成克隆体共用技能等级、技能冷却独立而物品冷却共用、物品属性按 50/66/75/80% 摊薄、任一米波死亡全灭）；②人 + 兽两条命一条技能线（熊灵 1500 生命 / 25% 魔抗 / 可装备、死亡反噬本体 20% 最大生命、升级缠绕之根同时升级熊灵缠绕之爪）；③复制体自带独立冷却（风暴双雄 18~24 秒可用全部基础技能与物品，本尊 + 复制体各埋一套幽魂=1100 结算量）；④属性即系数（变体打击 0.5~2.5×敏捷与眩晕随力量、属性变换 4~16 点每秒、潮涨潮落把敏捷转攻击距离/移速）；⑤技能槽是运行时变量（技能窃取只学对手最后释放的技能，静态 order 只能固定加点）。数据边界：分则能成四档 tooltip 与 6/12/18 三档门槛错位、掘地/摔扔 Hidden、地卜术单值叠加无上限；熊灵自带技能无独立 key、12 个 attrib 全单值、真熊形态 1.933 秒变形；风暴双雄衰减曲线未给、神符灌注 Hidden、磁场的 100% 是必闪非闪避率；属性变换 morph_rate 为字符串、潮涨潮落百分比基数未说明、变形的技能映射表缺失；窃取字段 0% 疑占位、奥术至尊距离加算/乘算未标注、奇心「+2 作用范围」单位未标注。"
+    },
+    {
+      "id": "hero-skill-plan-expand-r363",
+      "title": "英雄专属方案的技能加点/天赋样张扩到 61 个英雄",
+      "file": "data/hero_builds.json",
+      "current": 61,
+      "target": 61,
+      "status": "done",
+      "desc": "补 5 个「单技能循环 / 被动为主 / 无常规四技能结构」英雄：huskar / night-stalker / bloodseeker / underlord / abaddon。结构沿用第351轮定义（status / confidence / caveat / order[8] / then / talents[4] / pending），不新增字段。本轮验证四件事：①先天被动不参与加点（血魔法无蓝、暗夜猎影夜间常驻、食血动物击杀回血、侵略大军传送增益、凋零迷雾降回复），四槽只剩三个可加点技能，8 步靠主升加双点填满；②同一技能的两个形态（午夜盛宴吸血与夜间主动秒杀、回光返照主动强驱散与低血自动触发、血怒攻速与自伤同源）；③数值复用（无光之盾护盾量同时是爆炸伤害、孽主光环击杀攻击加成、血祭延迟沉默兼清线与留人）；④昼夜与血量档位当系数（虚空白天 1.25 秒夜间 3.4 秒、狂战士之血按缺失生命给攻速魔抗回复、焦渴按敌人缺失生命给移速并可破上限）。数据边界：血魔法 attrib 空、心炎三项 0% 占位、矛叠加上限未给；暗夜猎影单值且是否可升级未知、午夜盛宴双形态未区分、黑暗飞升 dmg_type 可疑；食血动物百分比未给、焦渴主动字段为 0、血祭 2.6 与描述 2.9 差 0.3 秒；侵略大军 2 倍口径未体现、风暴烧灼叠加方式未说明、恶魔之扉 cast_range 缺失；凋零迷雾仅对自身伤害生效、缠绕 40% 无独立字段、魔霭诅咒建筑伤害源文件自认待核。"
     }
   ],
   "completed": [],
@@ -6861,8 +6870,15 @@
       "summary": "skill_plan 样张 51→56：新增 meepo / lone-druid / arc-warden / morphling / rubick（各 8 步加点 + 四层天赋默认项 + swap_when + 5~6 条 pending），技能与天赋文案逐字取自 ability_base / talents（脚本内断言，含 meepo_ / lone_druid_ / arc_warden_ / morphling_ / rubick_ 前缀映射、每技能档位上限、本层 pick 存在性）；数据源边界（克隆体档位与 6/12/18 错位、掘地与摔扔 Hidden、地卜术单值；熊灵自带技能无 key、真熊形态变形 1.933 秒；风暴双雄衰减未给、神符灌注 Hidden、磁场必闪非闪避率；属性变换字符串速率、潮涨潮落基数未给、变形技能映射缺失；窃取 0% 占位、奥术至尊加算/乘算未标注）全部写 pending 不猜；inference 未改（215）",
       "result": "audit 0 error / 0 warning / 1 info; version 0.9.90",
       "at": "2026-12-12 05:20"
+    },
+    {
+      "round": 363,
+      "target": "hero-skill-plan-expand-r363",
+      "summary": "skill_plan 样张 56→61：新增 huskar / night-stalker / bloodseeker / underlord / abaddon（各 8 步加点 + 四层天赋默认项 + swap_when + 5~6 条 pending），技能与天赋文案逐字取自 ability_base / talents（脚本内断言，含 huskar_ / night_stalker_ / bloodseeker_ / abyssal_underlord_ / abaddon_ 前缀映射、每技能档位上限、本层 pick 存在性）；数据源边界全部写 pending 不猜；inference 未改（215）",
+      "result": "audit 0 error / 0 warning / 1 info; version 0.9.91",
+      "at": "2026-12-12 06:22"
     }
   ],
-  "next": "技能加点/天赋样张已到 56/127（56 个 slug 全列），「共用一个身体 / 形态切换」组已完成。下一轮继续每轮 5 个，转向「单技能循环 / 被动为主 / 无常规四技能结构」的英雄队列（huskar、tinker 已完成则跳、night-stalker、bristleback 已完成则跳、slardar 已完成则跳）：优先 picks 先核实 ability_base 里哪些英雄的四槽里有一槽是 Passive+Hidden 或空 name（这类槽不参与加点，order 只能排 3 个可加点技能，需要确认 8 步是否够填）。并行线仍为装备库散件/情境件补齐（item_base 与 7.42 不一致，任何新增装备须逐字段自证），tactics 七板块暂不再扩",
-  "updated_at": "2026-12-12 05:20"
+  "next": "技能加点/天赋样张已到 61/127（61 个 slug 全列），「单技能循环 / 被动为主」组已完成，验证了「四槽只剩三个可加点技能时 8 步仍够填」（主升 4 档 + 双点 2 档 + 终极技 1 档 + 再补 1 档）。下一轮继续每轮 5 个，按同一队列往下推纯被动 / 召唤 / 单核英雄（venomancer、timbersaw、sand-king、pugna、medusa 这类「一槽 Hidden 或 innate」的量最大，可一批 5 个），并开始把「同一技能双形态」写进 caveat 的固定句式作为结构校验点。并行线仍为装备库散件/情境件补齐（item_base 与 7.42 不一致，任何新增装备须逐字段自证），tactics 七板块暂不再扩",
+  "updated_at": "2026-12-12 06:22"
 }
