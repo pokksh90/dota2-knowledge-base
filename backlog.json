@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-11 08:20",
+    "updated_at": "2026-12-11 09:20",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "源覆盖仍有 16 位没有「我克制谁」的结论（arc-warden / broodmother / centaur-warrunner / chaos-knight / chen / io / largo / lone-druid / luna / meepo / mirana / natures-prophet / phantom-lancer / riki / shadow-fiend / visage）——其中 riki / arc-warden / meepo / visage 在 matchup_stats 里没有 n≥40 样本，须走机制口径；本轮已验证「机制直觉与统计相反」的例子（力丸→狙击手 n12 -11.4pp），下轮起对机制候选一律先查小样本方向，反向即弃。推理层引用仍为 2 条的公理：innate-abilities / map-symmetry，下轮可从这里切；持续未开始项：评估把技能加点/天赋纳入英雄专属方案的最低可行结构。"
+    "next": "源覆盖仍有 11 位没有「我克制谁」的结论（arc-warden / broodmother / chaos-knight / largo / lone-druid / luna / meepo / natures-prophet / phantom-lancer / riki / visage）——其中 riki / arc-warden / meepo / visage 在 matchup_stats 里没有 n≥40 样本，须走机制口径且必须先查小样本方向（第341轮力丸→狙击手 n12 -11.4pp 已示范反向即弃）；推理层已无只有 2 条引用的公理，最薄一批升到 3 条，下轮改看「被引用最少且与实战最脱节」的公理，或转 tactics 的 support_vision/objectives 补情境；持续未开始项：评估把技能加点/天赋纳入英雄专属方案的最低可行结构。"
   },
   "queue": [
     {
@@ -3508,6 +3508,16 @@
       "status": "done",
       "desc": "零弱点归零后继续「每个英雄是否至少有一条『我克制谁』的结论」，按 matchup_stats n≥40 delta 最正筛候选并反验机制，补 6 条 counter；推理层从仍只有 2 条引用的公理里切 attack-speed-cap 与 drafting-modes 各补 1 条。不动公理、不新增装备。",
       "note": "matchups 443→449（448 唯一 pair），源覆盖 22→16；推理 195→197；attack-speed-cap / drafting-modes 引用各 2→3。"
+    },
+    {
+      "id": "quality-audit-source-coverage-r342",
+      "title": "质量审查：源覆盖 16→11 + Break/首肉山两条推理",
+      "file": "data/matchups.json",
+      "current": 5,
+      "target": 5,
+      "status": "done",
+      "desc": "继续「每个英雄是否至少有一条『我克制谁』的结论」，按 matchup_stats n≥40 delta 最正、反向小样本同向筛候选并反验机制，补 5 条 counter；推理层从仍只有 2 条引用的公理里切 innate-abilities 与 map-symmetry 各补 1 条。不动公理、不新增装备。",
+      "note": "matchups 449→454（453 唯一 pair），源覆盖 16→11；推理 197→199；innate-abilities / map-symmetry 引用各 2→3。"
     }
   ],
   "completed": [],
@@ -6510,8 +6520,15 @@
       "target": "quality-audit-source-coverage-r341",
       "summary": "源覆盖 22→16 补 6 条 counter + 攻速封顶/全英雄选择 2 条推理（195→197）",
       "result": "audit 0 error / 0 warning / 1 info; version 0.9.69"
+    },
+    {
+      "round": 342,
+      "at": "2026-12-11 09:20",
+      "target": "quality-audit-source-coverage-r342",
+      "summary": "源覆盖 16→11 补 5 条 counter + Break/首肉山 2 条推理（197→199）",
+      "result": "audit 0 error / 0 warning / 1 info; version 0.9.70"
     }
   ],
-  "next": "源覆盖仍有 16 位没有「我克制谁」的结论（arc-warden / broodmother / centaur-warrunner / chaos-knight / chen / io / largo / lone-druid / luna / meepo / mirana / natures-prophet / phantom-lancer / riki / shadow-fiend / visage）——其中 riki / arc-warden / meepo / visage 在 matchup_stats 里没有 n≥40 样本，须走机制口径；本轮已验证「机制直觉与统计相反」的例子（力丸→狙击手 n12 -11.4pp），下轮起对机制候选一律先查小样本方向，反向即弃。推理层引用仍为 2 条的公理：innate-abilities / map-symmetry，下轮可从这里切；持续未开始项：评估把技能加点/天赋纳入英雄专属方案的最低可行结构。",
-  "updated_at": "2026-12-11 08:20"
+  "next": "源覆盖仍有 11 位没有「我克制谁」的结论（arc-warden / broodmother / chaos-knight / largo / lone-druid / luna / meepo / natures-prophet / phantom-lancer / riki / visage）——其中 riki / arc-warden / meepo / visage 在 matchup_stats 里没有 n≥40 样本，须走机制口径且必须先查小样本方向（第341轮力丸→狙击手 n12 -11.4pp 已示范反向即弃）；推理层已无只有 2 条引用的公理，最薄一批升到 3 条，下轮改看「被引用最少且与实战最脱节」的公理，或转 tactics 的 support_vision/objectives 补情境；持续未开始项：评估把技能加点/天赋纳入英雄专属方案的最低可行结构。",
+  "updated_at": "2026-12-11 09:20"
 }
