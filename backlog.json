@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-11 10:20",
+    "updated_at": "2026-12-11 11:19",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "源覆盖仍有 6 位没有「我克制谁」的结论（arc-warden / broodmother / largo / meepo / riki / visage）：arc-warden、meepo、riki、visage 在 matchup_stats 没有任何 n≥40 样本，只能走机制口径且必须先查小样本方向（反向即弃）；broodmother 只有 n45 +4.1pp 的弱候选（→tusk）；largo（朗戈，id 155）为新英雄，需先把技能机制核清再写，否则留空。推理层已无只有 2 条引用的公理，最薄一批升到 3 条（armor-reduction-stacking / building-permanence / camp-stacking / creep-aggro / fountain-safety / glyph-of-fortification / spawn-blocking / talent-system 等），下轮改看「被引用最少且与实战最脱节」的公理，或转 tactics 的 support_vision/objectives 补情境；持续未开始项：评估把技能加点/天赋纳入英雄专属方案的最低可行结构。"
+    "next": "源覆盖只剩米波（meepo）没有「我克制谁」的结论：它在 matchup_stats 里没有任何 n≥40 样本，小样本最大只到 n4（→上古巨神 / →幻影长矛手），不足以当证据；下轮改走「分则能成」机制口径（物品与属性按米波数量均分、每只减 50/66/75/80%，任意米波阵亡全体死亡；忽悠在离开与到达都造成 AoE；地缚缠绕；石化被缠绕时无法施放），反推「多目标 AoE 与高频单体点杀」两类对位并明确标注为机制推断而非样本证据。推理层仍有一批只有 2~3 条引用的公理（armor-reduction-stacking / camp-stacking / creep-aggro / fountain-safety / spawn-blocking / talent-system），下轮可改看「被引用最少且与实战最脱节」的那条，或转 tactics 的 support_vision/objectives 补情境（objectives 8 条、timings 9 条仍是全库最薄的模块）；持续未开始项：评估把技能加点/天赋纳入英雄专属方案的最低可行结构。"
   },
   "queue": [
     {
@@ -3528,6 +3528,16 @@
       "status": "done",
       "desc": "继续「每个英雄是否至少有一条『我克制谁』的结论」，按 matchup_stats n≥40 delta 最正、反向小样本同向筛候选并反验机制，补 5 条 counter；推理层从仍只有 2 条引用的公理里切 neutral-item-crafting 与 talent-system 各补 1 条。不动公理、不新增装备。",
       "note": "matchups 454→459（458 唯一 pair），源覆盖 11→6；推理 199→201；neutral-item-crafting / talent-system 引用各 2→3。"
+    },
+    {
+      "id": "quality-audit-source-coverage-r344",
+      "title": "质量审查：源覆盖 6→1 + 塔防读条/防守预算两条推理",
+      "file": "data/matchups.json",
+      "current": 5,
+      "target": 5,
+      "status": "done",
+      "desc": "收尾「每个英雄是否至少有一条『我克制谁』的结论」，处理朗戈（新英雄，先用 ability_base 核清机制）、育母蜘蛛（弱候选）、以及无 n≥40 样本的天穹守望者/力丸/维萨吉（改走机制口径并核对小样本方向）；推理层从仍只有 2 条引用的公理里切 glyph-of-fortification 与 building-permanence 各补 1 条。不动公理、不新增装备。",
+      "note": "matchups 459→464（463 唯一 pair），源覆盖 6→1（仅剩米波）；推理 201→203；glyph-of-fortification / building-permanence 引用各 2→3。"
     }
   ],
   "completed": [],
@@ -6544,8 +6554,15 @@
       "summary": "源覆盖 11→6 补 5 条 counter + 中立装备抬档/天赋攻速 2 条推理（199→201）",
       "result": "audit 0 error / 0 warning / 1 info; version 0.9.71",
       "at": "2026-12-11 10:20"
+    },
+    {
+      "round": 344,
+      "target": "quality-audit-source-coverage-r344",
+      "summary": "源覆盖 6→1 补 5 条 counter + 塔防读条/防守预算 2 条推理（201→203）",
+      "result": "audit 0 error / 0 warning / 1 info; version 0.9.72",
+      "at": "2026-12-11 11:19"
     }
   ],
-  "next": "源覆盖仍有 6 位没有「我克制谁」的结论（arc-warden / broodmother / largo / meepo / riki / visage）：arc-warden、meepo、riki、visage 在 matchup_stats 没有任何 n≥40 样本，只能走机制口径且必须先查小样本方向（反向即弃）；broodmother 只有 n45 +4.1pp 的弱候选（→tusk）；largo（朗戈，id 155）为新英雄，需先把技能机制核清再写，否则留空。推理层已无只有 2 条引用的公理，最薄一批升到 3 条（armor-reduction-stacking / building-permanence / camp-stacking / creep-aggro / fountain-safety / glyph-of-fortification / spawn-blocking / talent-system 等），下轮改看「被引用最少且与实战最脱节」的公理，或转 tactics 的 support_vision/objectives 补情境；持续未开始项：评估把技能加点/天赋纳入英雄专属方案的最低可行结构。",
-  "updated_at": "2026-12-11 10:20"
+  "next": "源覆盖只剩米波（meepo）没有「我克制谁」的结论：它在 matchup_stats 里没有任何 n≥40 样本，小样本最大只到 n4（→上古巨神 / →幻影长矛手），不足以当证据；下轮改走「分则能成」机制口径（物品与属性按米波数量均分、每只减 50/66/75/80%，任意米波阵亡全体死亡；忽悠在离开与到达都造成 AoE；地缚缠绕；石化被缠绕时无法施放），反推「多目标 AoE 与高频单体点杀」两类对位并明确标注为机制推断而非样本证据。推理层仍有一批只有 2~3 条引用的公理（armor-reduction-stacking / camp-stacking / creep-aggro / fountain-safety / spawn-blocking / talent-system），下轮可改看「被引用最少且与实战最脱节」的那条，或转 tactics 的 support_vision/objectives 补情境（objectives 8 条、timings 9 条仍是全库最薄的模块）；持续未开始项：评估把技能加点/天赋纳入英雄专属方案的最低可行结构。",
+  "updated_at": "2026-12-11 11:19"
 }
