@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-13 00:29",
+    "updated_at": "2026-12-13 02:24",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第382轮把 basis 最薄的两类补齐一档：matchups 474→482，resource 30→34、vision 29→33。resource 四条都落在「蓝是预算」这条主线上——祈求者 EMP 打再装填、司夜刺客神智爆裂打殁境神蚀者按最大魔法滚起来的四个数值、敌法师烧蓝断属性变换、帕格纳守卫按每点魔法反伤对百分比计价的球状闪电；vision 四条都写清「真视窗口 vs 隐身时长」的时间账（雾 18 秒对月之暗面 18 秒、追踪 25 秒对树边隐身窗口、雷击 5 秒真视对 45~55 秒复仇、宙斯短真视给狙击手暗杀找目标）。8 条一律不写胜率，样本不足处已注明。下一轮候选：一是继续把旧格式 86 套 skill_plan 的 then 逐套核对实际花点、改写成可判定写法（不许批量套模板）；二是 basis 里 damage-type 35 与 control 133 之间仍有落差，可再补 5~8 条「伤害类型置换/虚无/BKB 分层」类对位，仍按可回溯 rules.damage-types 与 rules.dispel-tiers 的机制写；三是给 skills/天赋仍 pending 的 3 条单值缺口（beastmaster_inner_beast、dragon_knight_dragon_blood、lone_druid_spirit_bear）找可核实来源，找不到继续留 pending。invoker 的 skill_plan 仍 deferred，tactics 七板块暂不再扩。"
+    "next": "第383轮把次薄的 damage-type 补齐一档：matchups 482→490（489 唯一 pair）、damage-type 35→43，并把两条底层定理写进 inference（215→217）：固定格挡的收益与物理命中段数成正比、且只对物理通道生效；虚无是「物理整段关掉 + 魔法段放大」的窗口。8 条里 7 条 counter + 1 条 synergy（远古泰坦+斯温），每条都写了「成立窗口 / 边界」，并把不确定项注明在正文（恶魔敕令按库内纯粹爆炸口径、折光按段吸收与物理格挡的区别、衰老符号方向沿用第382轮口径、静电场只取百分比方向不取单位）。本库仍未取到这些对位的公开样本，一律不写胜率。下一轮候选：一是继续把旧格式 86 套 skill_plan 的 then 逐套核对实际花点、改写成可判定写法（不许批量套模板，工作量最大）；二是零引用集合仍有 5 件刻意不接的老件（sabatons-of-mordiggian、divine-rapier、hand-of-midas、boots-of-bearing、skull-basher），可做一次公开裁定：要么接进某英雄情境位并写明理由，要么在 items.meta.source_note 里明确「不推荐、不进任何方案」；三是若继续补 matchups，damage-type 43 之后只剩 sustain 52 以上的厚度，可转去补 inference 的应用面（当前 217 条，自第378轮以来只增了本轮这 2 条）。invoker 的 skill_plan 仍 deferred，tactics 七板块暂不再扩。"
   },
   "queue": [
     {
@@ -3892,6 +3892,15 @@
       "target": 8,
       "status": "done",
       "desc": "按「机制可回溯到 rules.mana-break-damage / rules.vision-information 或对应 inference」筛选，pair 双向去重；resource 4 条、vision 4 条，数值全部取自 ability_base.json，样本不足的不写胜率。"
+    },
+    {
+      "id": "basis-damage-type-r383",
+      "title": "补次薄的 damage-type 一类对位机制",
+      "file": "data/matchups.json",
+      "current": 8,
+      "target": 8,
+      "status": "done",
+      "desc": "按「机制可回溯到 rules.damage-types / rules.magic-resistance / rules.damage-block-per-instance 或本轮新立 inference」筛选，pair 双向去重；8 条全为 damage-type（7 counter + 1 synergy），数值全部取自 ability_base.json 的 attrib，样本不足不写胜率；另把两条定理写入 inference.json（215→217）。"
     }
   ],
   "completed": [],
@@ -7181,8 +7190,15 @@
       "summary": "matchups 474→482（481 唯一 pair）：resource 4 条（invoker→tinker、nyx-assassin→outworld-destroyer、anti-mage→morphling、pugna→storm-spirit）、vision 4 条（slardar→mirana、bounty-hunter→treant-protector、zeus→nyx-assassin、zeus+sniper synergy）。每条写机制窗口与边界（BKB 分层/可驱散/单体 vs 群体/真视半径/破坏关被动），数值取自 ability_base，样本不足不写胜率；meta.mechanism_note 追加本轮段。",
       "result": "done",
       "at": "2026-12-13 00:29"
+    },
+    {
+      "round": 383,
+      "target": "basis 次薄 damage-type（35）",
+      "summary": "matchups 482→490（489 唯一 pair），damage-type 35→43：全能骑士→幻影刺客、哈斯卡→拉席克、敌法师→拉席克、敌法师→帕格纳、剧毒术士→圣堂刺客、帕格纳→骷髅王、哈斯卡→宙斯（counter），远古泰坦+斯温（synergy）；inference 215→217（per-instance-block-is-a-hit-frequency-multiplier、ethereal-window-trades-physical-for-magic）。每条写窗口与边界，数值取自 ability_base，样本不足不写胜率；meta.mechanism_note 追加本轮段。",
+      "result": "done",
+      "at": "2026-12-13 02:24"
     }
   ],
-  "next": "第382轮把 basis 最薄的两类补齐一档：matchups 474→482，resource 30→34、vision 29→33。resource 四条都落在「蓝是预算」这条主线上——祈求者 EMP 打再装填、司夜刺客神智爆裂打殁境神蚀者按最大魔法滚起来的四个数值、敌法师烧蓝断属性变换、帕格纳守卫按每点魔法反伤对百分比计价的球状闪电；vision 四条都写清「真视窗口 vs 隐身时长」的时间账（雾 18 秒对月之暗面 18 秒、追踪 25 秒对树边隐身窗口、雷击 5 秒真视对 45~55 秒复仇、宙斯短真视给狙击手暗杀找目标）。8 条一律不写胜率，样本不足处已注明。下一轮候选：一是继续把旧格式 86 套 skill_plan 的 then 逐套核对实际花点、改写成可判定写法（不许批量套模板）；二是 basis 里 damage-type 35 与 control 133 之间仍有落差，可再补 5~8 条「伤害类型置换/虚无/BKB 分层」类对位，仍按可回溯 rules.damage-types 与 rules.dispel-tiers 的机制写；三是给 skills/天赋仍 pending 的 3 条单值缺口（beastmaster_inner_beast、dragon_knight_dragon_blood、lone_druid_spirit_bear）找可核实来源，找不到继续留 pending。invoker 的 skill_plan 仍 deferred，tactics 七板块暂不再扩。",
-  "updated_at": "2026-12-13 00:29"
+  "next": "第383轮把次薄的 damage-type 补齐一档：matchups 482→490（489 唯一 pair）、damage-type 35→43，并把两条底层定理写进 inference（215→217）：固定格挡的收益与物理命中段数成正比、且只对物理通道生效；虚无是「物理整段关掉 + 魔法段放大」的窗口。8 条里 7 条 counter + 1 条 synergy（远古泰坦+斯温），每条都写了「成立窗口 / 边界」，并把不确定项注明在正文（恶魔敕令按库内纯粹爆炸口径、折光按段吸收与物理格挡的区别、衰老符号方向沿用第382轮口径、静电场只取百分比方向不取单位）。本库仍未取到这些对位的公开样本，一律不写胜率。下一轮候选：一是继续把旧格式 86 套 skill_plan 的 then 逐套核对实际花点、改写成可判定写法（不许批量套模板，工作量最大）；二是零引用集合仍有 5 件刻意不接的老件（sabatons-of-mordiggian、divine-rapier、hand-of-midas、boots-of-bearing、skull-basher），可做一次公开裁定：要么接进某英雄情境位并写明理由，要么在 items.meta.source_note 里明确「不推荐、不进任何方案」；三是若继续补 matchups，damage-type 43 之后只剩 sustain 52 以上的厚度，可转去补 inference 的应用面（当前 217 条，自第378轮以来只增了本轮这 2 条）。invoker 的 skill_plan 仍 deferred，tactics 七板块暂不再扩。",
+  "updated_at": "2026-12-13 02:24"
 }
