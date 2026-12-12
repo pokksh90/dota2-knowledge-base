@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-12 10:22",
+    "updated_at": "2026-12-12 11:20",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "技能加点/天赋样张已到 81/127，「终极技 6 级增量偏弱、前期点数往基础技能倾斜」批（帕克 / 雷霆 / 暗影恶魔 / 祸患 / 莱什）已完成，并把「终极技档位增量小于基础技能满级增量时 6 级只占 1 点、7~8 级立刻回补」写进 then 的统一句式，同时把 0 档判定从「attrib 为空」扩为「attrib 无数组且 mana/cd 皆单值」，一致排除子技能 / 先天 / 常数技能。下一轮继续每轮 5 个：先挑「先手型高爆发、终极技与核心节奏强耦合」的英雄（候选 queen-of-pain / shadow-fiend / templar-assassin / nyx-assassin / spirit-breaker），重点写「终极技该不该在 6 级就吃第二点」与「靠什么装备 / 蓝量才成立」；并行线仍为装备库散件与情境件补齐（item_base 与 7.42a 不一致，任何新增装备须逐字段自证），tactics 七板块暂不再扩。"
+    "next": "技能加点/天赋样张已到 86/127，「先手型高爆发、终极技与核心节奏强耦合」批（痛苦女王 / 影魔 / 圣堂刺客 / 司夜刺客 / 裂魂人）已完成，并把「先手技能先满、终极技只按 6/12/18 三档拿」与「三基础 12 点 + 终极技 2 点 = 14，15 级 1 点结构性不可用」写进 then 的统一句式，同时把影魔三段毁灭阴影按「共享加点轨道」写进 caveat 与 pending。下一轮继续每轮 5 个：候选 windranger / mirana / vengeful-spirit / lich / omniknight，主题「辅助与三号位混合、同一技能既是输出也是保命」；并行线仍为装备库散件与情境件补齐（item_base 与 7.42a 不一致，任何新增装备须逐字段自证），tactics 七板块暂不再扩。"
   },
   "queue": [
     {
@@ -3757,6 +3757,15 @@
       "target": 81,
       "status": "done",
       "desc": "按「终极技 6 级增量偏弱」线索新增 puck / razor / shadow-demon / bane / leshrac 五套 skill_plan：每套 order[8] + then + talents[4] + swap_when + 5~6 条 pending；0 档判定改为「attrib 无数组且 mana/cd 皆单值」，排除以太漂移 / 噩梦终结 / 暗影剧毒释放 / 邪恶净愈 / 虚无主义 / 不稳定电流 / 大肆污染 / 妮塔莎脓血八个槽位。"
+    },
+    {
+      "id": "hero-skill-plan-expand-r368",
+      "title": "技能加点/天赋样张扩到 86 个（第368轮）",
+      "file": "data/hero_builds.json",
+      "current": 86,
+      "target": 86,
+      "status": "done",
+      "desc": "按「先手型高爆发、终极技与核心节奏强耦合」线索新增 queen-of-pain / shadow-fiend / templar-assassin / nyx-assassin / spirit-breaker 五套 skill_plan：每套 order[8] + then + talents[4] + swap_when + 6 条 pending；把「三基础 12 点 + 终极技 2 点 = 14，15 级 1 点结构性不可用」写进 then；影魔三段毁灭阴影按共享加点轨道处理。"
     }
   ],
   "completed": [],
@@ -6941,8 +6950,15 @@
       "summary": "skill_plan 样张 76→81：新增 puck / razor / shadow-demon / bane / leshrac（各 8 步加点 + 四层天赋默认项 + swap_when + 5~6 条 pending），技能与天赋文案逐字取自 ability_base / talents（脚本内断言：前缀 puck_ / razor_ / shadow_demon_ / bane_ / leshrac_、每技能档位上限、本层 pick 存在性）；这一批是「终极技 6 级增量偏弱、前期点数往基础技能倾斜」组；数据源边界全部写 pending 不猜；inference / matchups / items / tactics 未改",
       "result": "audit 0 error / 0 warning / 1 info; version 0.9.95",
       "at": "2026-12-12 10:22"
+    },
+    {
+      "round": 368,
+      "target": "hero-skill-plan-expand-r368",
+      "summary": "skill_plan 样张 81→86：新增 queen-of-pain / shadow-fiend / templar-assassin / nyx-assassin / spirit-breaker（各 8 步加点 + 四层天赋默认项 + swap_when + 6 条 pending），技能与天赋文案逐字取自 ability_base / talents（脚本断言：前缀 queenofpain_ / nevermore_ / templar_assassin_ / nyx_assassin_ / spirit_breaker_、每技能档位上限与槽位归属、本层 pick 存在性、text_zh 非空）；主题「先手型高爆发」，并写入「15 级点数溢出」统一句式；inference / matchups / items / tactics 未改",
+      "result": "audit 0 error / 0 warning / 1 info; version 0.9.96",
+      "at": "2026-12-12 11:20"
     }
   ],
-  "next": "技能加点/天赋样张已到 81/127，「终极技 6 级增量偏弱、前期点数往基础技能倾斜」批（帕克 / 雷霆 / 暗影恶魔 / 祸患 / 莱什）已完成，并把「终极技档位增量小于基础技能满级增量时 6 级只占 1 点、7~8 级立刻回补」写进 then 的统一句式，同时把 0 档判定从「attrib 为空」扩为「attrib 无数组且 mana/cd 皆单值」，一致排除子技能 / 先天 / 常数技能。下一轮继续每轮 5 个：先挑「先手型高爆发、终极技与核心节奏强耦合」的英雄（候选 queen-of-pain / shadow-fiend / templar-assassin / nyx-assassin / spirit-breaker），重点写「终极技该不该在 6 级就吃第二点」与「靠什么装备 / 蓝量才成立」；并行线仍为装备库散件与情境件补齐（item_base 与 7.42a 不一致，任何新增装备须逐字段自证），tactics 七板块暂不再扩。",
-  "updated_at": "2026-12-12 10:22"
+  "next": "技能加点/天赋样张已到 86/127，「先手型高爆发、终极技与核心节奏强耦合」批（痛苦女王 / 影魔 / 圣堂刺客 / 司夜刺客 / 裂魂人）已完成，并把「先手技能先满、终极技只按 6/12/18 三档拿」与「三基础 12 点 + 终极技 2 点 = 14，15 级 1 点结构性不可用」写进 then 的统一句式，同时把影魔三段毁灭阴影按「共享加点轨道」写进 caveat 与 pending。下一轮继续每轮 5 个：候选 windranger / mirana / vengeful-spirit / lich / omniknight，主题「辅助与三号位混合、同一技能既是输出也是保命」；并行线仍为装备库散件与情境件补齐（item_base 与 7.42a 不一致，任何新增装备须逐字段自证），tactics 七板块暂不再扩。",
+  "updated_at": "2026-12-12 11:20"
 }
