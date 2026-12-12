@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-12 15:21",
+    "updated_at": "2026-12-12 16:21",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "技能加点/天赋样张已到 106/127，「召唤与位移类技能的档位表达」批（宙斯 / 灰烬之灵 / 玛尔斯 / 马格纳斯 / 酒仙）已完成，并把「两段式终极技按子技能不占点」「召唤物数值只随大招补档」「位移技 1 点保命、成长后再补满」三条写法固化进 note。下一轮候选为混合组：wraith-king / centaur-warrunner / earth-spirit / snapfire / phoenix，主题「位移与复活/召唤类终极技的档位表达」；并行线仍是装备库散件/情境件补齐，tactics 七板块暂不再扩。"
+    "next": "技能加点/天赋样张已到 111/127，「位移与复活/召唤类终极技」批（骷髅王 / 半人马战行者 / 大地之灵 / 杉羽 / 凤凰）已完成，并把「复活型终极技首点价值最高」「召唤物写在基础技能 attrib 里则正常占点」「高生命代价技能 1 点即用」三条写法固化进 note。下一轮候选为混合组：tusk / bounty-hunter / io / treant-protector / grimstroke，主题「位移与隐身类技能的档位表达」；并行线仍是装备库散件/情境件补齐，tactics 七板块暂不再扩。"
   },
   "queue": [
     {
@@ -3802,6 +3802,15 @@
       "target": 106,
       "status": "done",
       "desc": "按「召唤与位移类技能的档位表达」线索新增 zeus / ember-spirit / mars / magnus / brewmaster 五套 skill_plan：每套 order[8] + then + talents[4]（含 swap_when）+ 4~5 条 pending；残焰与激活残焰按子技能随父升级不占点，元素分离的三个战士只写在大招 attrib、不占点，雷云/霹雳之手/长角抛物/静电场/无畏/坚固核心/壮胆酒/献祭心判 0 档。"
+    },
+    {
+      "id": "hero-skill-plan-expand-r373",
+      "title": "技能加点/天赋样张扩到 111 个（第373轮）",
+      "file": "data/hero_builds.json",
+      "current": 111,
+      "target": 111,
+      "status": "done",
+      "desc": "按「位移与复活/召唤类终极技的档位表达」线索新增 wraith-king / centaur-warrunner / earth-spirit / snapfire / phoenix 五套 skill_plan：每套 order[8] + then + talents[4]（含 swap_when）+ 5~6 条 pending；绝冥再生与超新星按「复活型终极技首点价值最高」排，白骨护卫的骷髅兵数值在基础技能 attrib 里故正常占点，马到成功/骑乘/血盆大口/喷吐/发射烈火精灵/残岩/残岩魔咒/猎枪/消逝之光/开足马力/吸血灵魂判 0 档。"
     }
   ],
   "completed": [],
@@ -7021,8 +7030,15 @@
       "summary": "skill_plan 101→106，新增宙斯/灰烬之灵/玛尔斯/马格纳斯/酒仙五套（残焰两段按子技能不占点、元素分离三战士只随大招补档、位移技先 1 点保命）；审计 0/0/1，页面 0.9.100。",
       "result": "done",
       "at": "2026-12-12 15:21"
+    },
+    {
+      "round": 373,
+      "target": "hero-skill-plan-expand-r373",
+      "summary": "skill_plan 106→111，新增骷髅王/半人马战行者/大地之灵/杉羽/凤凰五套（复活型终极技首点价值最高、白骨护卫召唤物在基础技能里正常占点、凤凰冲击与烈日炙烤按「1 点即用」排）；审计 0/0/1，页面 0.9.101。",
+      "result": "done",
+      "at": "2026-12-12 16:21"
     }
   ],
-  "next": "技能加点/天赋样张已到 106/127，「召唤与位移类技能的档位表达」批（宙斯 / 灰烬之灵 / 玛尔斯 / 马格纳斯 / 酒仙）已完成，并把「两段式终极技按子技能不占点」「召唤物数值只随大招补档」「位移技 1 点保命、成长后再补满」三条写法固化进 note。下一轮候选为混合组：wraith-king / centaur-warrunner / earth-spirit / snapfire / phoenix，主题「位移与复活/召唤类终极技的档位表达」；并行线仍是装备库散件/情境件补齐，tactics 七板块暂不再扩。",
-  "updated_at": "2026-12-12 15:21"
+  "next": "技能加点/天赋样张已到 111/127，「位移与复活/召唤类终极技」批（骷髅王 / 半人马战行者 / 大地之灵 / 杉羽 / 凤凰）已完成，并把「复活型终极技首点价值最高」「召唤物写在基础技能 attrib 里则正常占点」「高生命代价技能 1 点即用」三条写法固化进 note。下一轮候选为混合组：tusk / bounty-hunter / io / treant-protector / grimstroke，主题「位移与隐身类技能的档位表达」；并行线仍是装备库散件/情境件补齐，tactics 七板块暂不再扩。",
+  "updated_at": "2026-12-12 16:21"
 }
