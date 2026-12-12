@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-12 21:22",
+    "updated_at": "2026-12-12 22:21",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第378轮把 matchups 从 467 条补到 474 条（473 唯一 pair），全部是机制型 synergy：resource 28→31、vision 27→29、physical +1、damage-type +1、sustain +1，6 个 basis 的分布首次偏向「最薄的两组」而不是继续堆 control。下一轮候选：一是把旧格式 86 套 skill_plan 的 then 逐套核对实际花点，补成「8 点 order + then 6 点 + 18 级第三点」的可判定写法（不许批量套模板）；二是装备库散件/情境件补齐（items 98 件可推荐，散件仍缺，item_base 与 7.42 不一致处须逐字段自证）；三是继续补 basis=resource/vision 这类弱项（当前 resource 31、vision 29，仍是六类里最低）。invoker 仍 deferred，tactics 七板块暂不再扩。"
+    "next": "第379轮先把「装备库覆盖」做成一次盘点再补：99 件里有 15 件从未被 21 套通用模板或 127 套英雄专属的任何核心/情境/前期位引用（永恒之蔽、双蛇杖、莫尔迪基安护足、破天、锻星炉、圣剑、缚灵索、观察者守卫、大战号角、魔龙枪、风之杖、影之灵龛、迈达斯之手、宽容之靴、碎颅锤），另有团队续航/抗压格挡/攻速刷钱/三件套散件/对线消耗品五类整项缺失；本轮只补缺项本身 8 件（items 99→107），不重排既有引用。下一轮候选：一是把上面 15 件零引用件按机制接进对应英雄的情境位（每件至少一个「什么局面才买」的理由，不许为了清零而硬塞）；二是继续把旧格式 86 套 skill_plan 的 then 逐套核对实际花点、改写成「8 点 order + then 6 点 + 18 级第三点」的可判定写法；三是继续补 basis=resource/vision 这类最薄项（当前 resource 30、vision 29）。invoker 仍 deferred，tactics 七板块暂不再扩。"
   },
   "queue": [
     {
@@ -3856,6 +3856,15 @@
       "target": 474,
       "status": "done",
       "desc": "matchups 补 7 条机制型 synergy，重点补两组最薄的 basis（resource 28→31、vision 27→29）：查克拉固定回蓝 vs 球状闪电按最大法力百分比扣蓝（减 CD 只压残影）、300 蓝≈魔法盾 588 点通用减伤、追踪 25 秒+瞄准额外视野+暗杀 on-hit 加成、焦渴 25% 可见阈值+割裂位移伤害、-14 甲叠加 vs 复仇光环只乘基础攻击力、衰老 3.5 秒魔法增伤乘区 + 宙斯高段数、羁绊转移回复经魔法盾 1.96 倍放大。"
+    },
+    {
+      "id": "items-expand-r379",
+      "title": "装备库缺项补齐（第379轮）",
+      "file": "data/items.json",
+      "current": 107,
+      "target": 107,
+      "status": "done",
+      "desc": "先做覆盖率盘点（99 件里 15 件从未被任何出装引用、另有多类整项缺失），再补 8 件：梅肯斯姆、先锋盾、漩涡、散华、夜叉、树之祭祀、净化药水、仙灵之火；每件写「什么时候买/克什么/别指望什么」，数值取 item_base 7.42 基线并标价格待核，4 类不确定项显式标未核实。"
     }
   ],
   "completed": [],
@@ -7117,8 +7126,15 @@
       "summary": "matchups 增补 7 条机制型 synergy：resource 3（光之守卫→风暴之灵/美杜莎、艾欧→美杜莎）、vision 2（赏金→狙击手、血魔→狙击手）、physical 1（复仇之魂→圣堂刺客）、damage-type 1（帕格纳→宙斯），数值全部取自 ability_base attrib，pair 双向去重通过；467→474 条（473 唯一 pair）。",
       "result": "done",
       "at": "2026-12-12 21:22"
+    },
+    {
+      "round": 379,
+      "target": "items-expand-r379",
+      "summary": "装备库补齐：items 99→107，新增梅肯斯姆/先锋盾/漩涡/散华/夜叉/树之祭祀/净化药水/仙灵之火；触发理由是覆盖率盘点发现 15 件零引用与五类整项缺项；数值全部取 item_base 7.42 基线、cost_source 标价格待核，散华明确「慢速抗性 ≠ 旧版状态抗性」，4 类不确定项写进 coach_note 标未核实。",
+      "result": "done",
+      "at": "2026-12-12 22:21"
     }
   ],
-  "next": "第378轮把 matchups 从 467 条补到 474 条（473 唯一 pair），全部是机制型 synergy：resource 28→31、vision 27→29、physical +1、damage-type +1、sustain +1，6 个 basis 的分布首次偏向「最薄的两组」而不是继续堆 control。下一轮候选：一是把旧格式 86 套 skill_plan 的 then 逐套核对实际花点，补成「8 点 order + then 6 点 + 18 级第三点」的可判定写法（不许批量套模板）；二是装备库散件/情境件补齐（items 98 件可推荐，散件仍缺，item_base 与 7.42 不一致处须逐字段自证）；三是继续补 basis=resource/vision 这类弱项（当前 resource 31、vision 29，仍是六类里最低）。invoker 仍 deferred，tactics 七板块暂不再扩。",
-  "updated_at": "2026-12-12 21:22"
+  "next": "第379轮先把「装备库覆盖」做成一次盘点再补：99 件里有 15 件从未被 21 套通用模板或 127 套英雄专属的任何核心/情境/前期位引用（永恒之蔽、双蛇杖、莫尔迪基安护足、破天、锻星炉、圣剑、缚灵索、观察者守卫、大战号角、魔龙枪、风之杖、影之灵龛、迈达斯之手、宽容之靴、碎颅锤），另有团队续航/抗压格挡/攻速刷钱/三件套散件/对线消耗品五类整项缺失；本轮只补缺项本身 8 件（items 99→107），不重排既有引用。下一轮候选：一是把上面 15 件零引用件按机制接进对应英雄的情境位（每件至少一个「什么局面才买」的理由，不许为了清零而硬塞）；二是继续把旧格式 86 套 skill_plan 的 then 逐套核对实际花点、改写成「8 点 order + then 6 点 + 18 级第三点」的可判定写法；三是继续补 basis=resource/vision 这类最薄项（当前 resource 30、vision 29）。invoker 仍 deferred，tactics 七板块暂不再扩。",
+  "updated_at": "2026-12-12 22:21"
 }
