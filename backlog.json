@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-12 07:24",
+    "updated_at": "2026-12-12 08:21",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "技能加点/天赋样张已到 66/127（66 个 slug 全列），「一槽 Hidden」组已完成，验证了「可升技能数不足四个时 8 步仍够填」，并跑通三处前缀≠slug 的映射（timbersaw → shredder_、sand-king → sandking_、medusa 与 slug 同名）。下一轮继续每轮 5 个，按同一队列往下推「双 Hidden 槽」与「召唤/单核」英雄（warlock 类已做，可挑 enigma、void-spirit、techies、pangolier、outworld-destroyer 这批一槽 Hidden 的），同时把「同一被动两种载体」写进 caveat 的固定句式当第二个结构校验点。并行线仍为装备库散件/情境件补齐（item_base 与 7.42 不一致，任何新增装备须逐字段自证），tactics 七板块暂不再扩。"
+    "next": "技能加点/天赋样张已到 71/127（71 个 slug 全列），「一槽 Hidden」第二批（Hidden 在第 4 槽、工程师第 5 槽另有一个 Hidden）已完成，并跑通两处前缀≠slug 的映射（void-spirit → void_spirit_、outworld-destroyer → obsidian_destroyer_）。下一轮继续每轮 5 个：先把「召唤 / 单核」与「无终极技或终极技为被动」的英雄补齐（可挑 chen、enchantress、visage 类已做后的 beastmaster 之外，或 naga-siren、terrorblade、spectre 这类幻象/单核），同时把「同一技能自伤与收益同源」「按资源差结算的终极技」两条写进 caveat 固定句式当结构校验点。并行线仍为装备库散件/情境件补齐（item_base 与 7.42 不一致，任何新增装备须逐字段自证），tactics 七板块暂不再扩。"
   },
   "queue": [
     {
@@ -3730,6 +3730,15 @@
       "target": 66,
       "status": "done",
       "desc": "补 5 个「一槽 Hidden / 可升技能数不足四个」英雄：venomancer / timbersaw / sand-king / pugna / medusa。结构沿用第351轮定义（status / confidence / caveat / order[8] / then / talents[4] / pending），不新增字段。本轮验证四件事：①隐藏被动不参与加点（毒刺 / 腐尸毒 / 湮灭专家 / 冷血动物标 Passive+Hidden，伐木机的喷火装置与暴露疗法同时隐藏），四槽只剩三到四个可加点技能，8 步仍靠「主升四档 + 双点两档 + 终极技一档 + 再补一档」填满；②同一被动两种载体（毒刺本体为一次性数值，瘟疫守卫按 50% 效能继承）；③同一技能双形态（锯齿飞轮掷出后在场上持续结算，由 shredder_return_chakram 回收、该键 attrib 为空）；④两种非线性结算（恶性瘟疫按最大生命百分比每 0.25 秒一跳，幽冥守卫按对手已消耗魔法×系数结算）。数据边界：掘地穿刺三项 header 为空、沙尘暴两项 header 为空、腐尸毒单值无逐级、地震「作用范围 0」占位；衰老魔法加深带负号、湮灭专家单值、守卫 0% 占位与生命格折算未给、汲取打断后是否保留未说明；喷火装置是否授予技能无法区分、暴露疗法本体回血未给、活性护甲攻击叠层口径、飞轮减速非线性口径、回收键 attrib 为空；分裂箭双字段关系、魔法盾 98% 与 2 倍转换叠加、冷血动物 attrib 空、罗网三字段覆盖、凝视两阶段与乘区、异蛇 15% 口径。"
+    },
+    {
+      "id": "hero-skill-plan-expand-r365",
+      "title": "英雄专属方案的技能加点/天赋样张扩到 71 个英雄",
+      "file": "data/hero_builds.json",
+      "current": 71,
+      "target": 71,
+      "status": "done",
+      "desc": "补 5 个「一槽 Hidden、且 Hidden 槽位置不同」英雄：enigma / void-spirit / techies / pangolier / outworld-destroyer。结构沿用第351轮定义（status / confidence / caveat / order[8] / then / talents[4] / pending），不新增字段。本轮验证四件事：①Hidden 槽位置不同仍能填满 8 步（事件视界 / 内在锋芒 / M.A.D. / 命运垂青勇者 / 精华变迁都是 Passive+Hidden 落在第 4 槽，工程师还在第 5 槽多一个 Hidden 的雷区标识，属「终极技之后仍有隐藏技能」的排布）；②同一技能自带两段距离（虚张声势 冲刺 575~800 与刺剑 850 是两个字段）；③同一技能自伤与收益同源（爆破起飞 对自身当前生命 20% 换 400 半径 500 伤与 1.4 秒眩晕）；④按「资源差」结算的终极技（神智之蚀 0.35 魔法差系数，惩罚满蓝核心）。数据边界：事件视界仅 5% 移速减缓、内在锋芒 attrib 为空、雷区标识 Hidden、翻滚与命运垂青勇者 Hidden；恶魔召唤 DURATION 40 与生命消耗口径、虚灵 6 次攻击分裂的上限、午夜凋零固定值+百分比叠加序、黑洞神杖半径字段、憎恶跳数间隔 2 与眩晕次数 3 的关系；异化 残阴 0% 占位与 header 为空项、太虚之径冷却 0 走充能、残阴牵引成长、额外物品威力 25% 乘区；M.A.D. 触发条件、感应地雷三档与 6/12/18 门槛、OUTER DAMAGE 50% 径级、爆破起飞 MAX HP AS BONUS DAMAGE 0% 占位、活性电击与 Detonate Tazer 联动；虚张声势双距离叠加、甲盾冲击三项 0% 占位、地雷滚滚 150 与 400 双半径、幸运一击 17% 对四段刺击的判定；精华变迁 30% 触发条件、奥术天球冷却归零语义、星体禁锢对友军口径、神智之蚀魔法差定义与幻象 0% 占位、责难魔法加成语义。"
     }
   ],
   "completed": [],
@@ -6893,8 +6902,15 @@
       "summary": "skill_plan 样张 61→66：新增 venomancer / timbersaw / sand-king / pugna / medusa（各 8 步加点 + 四层天赋默认项 + swap_when + 5~6 条 pending），技能与天赋文案逐字取自 ability_base / talents（脚本内断言，含 venomancer_ / shredder_ / sandking_ / pugna_ / medusa_ 前缀映射、每技能档位上限、本层 pick 存在性）；数据源边界全部写 pending 不猜；inference 未改（215）",
       "result": "audit 0 error / 0 warning / 1 info; version 0.9.92",
       "at": "2026-12-12 07:24"
+    },
+    {
+      "round": 365,
+      "target": "hero-skill-plan-expand-r365",
+      "summary": "skill_plan 样张 66→71：新增 enigma / void-spirit / techies / pangolier / outworld-destroyer（各 8 步加点 + 四层天赋默认项 + swap_when + 5~6 条 pending），技能与天赋文案逐字取自 ability_base / talents（脚本内断言，含 enigma_ / void_spirit_ / techies_ / pangolier_ / obsidian_destroyer_ 前缀映射，注意 outworld-destroyer → obsidian_destroyer_、void-spirit → void_spirit_ 均与 slug 不同名；另含每技能档位上限、本层 pick 存在性）；数据源边界全部写 pending 不猜；inference 未改（215）",
+      "result": "audit 0 error / 0 warning / 1 info; version 0.9.93",
+      "at": "2026-12-12 08:21"
     }
   ],
-  "next": "技能加点/天赋样张已到 66/127（66 个 slug 全列），「一槽 Hidden」组已完成，验证了「可升技能数不足四个时 8 步仍够填」，并跑通三处前缀≠slug 的映射（timbersaw → shredder_、sand-king → sandking_、medusa 与 slug 同名）。下一轮继续每轮 5 个，按同一队列往下推「双 Hidden 槽」与「召唤/单核」英雄（warlock 类已做，可挑 enigma、void-spirit、techies、pangolier、outworld-destroyer 这批一槽 Hidden 的），同时把「同一被动两种载体」写进 caveat 的固定句式当第二个结构校验点。并行线仍为装备库散件/情境件补齐（item_base 与 7.42 不一致，任何新增装备须逐字段自证），tactics 七板块暂不再扩。",
-  "updated_at": "2026-12-12 07:24"
+  "next": "技能加点/天赋样张已到 71/127（71 个 slug 全列），「一槽 Hidden」第二批（Hidden 在第 4 槽、工程师第 5 槽另有一个 Hidden）已完成，并跑通两处前缀≠slug 的映射（void-spirit → void_spirit_、outworld-destroyer → obsidian_destroyer_）。下一轮继续每轮 5 个：先把「召唤 / 单核」与「无终极技或终极技为被动」的英雄补齐（可挑 chen、enchantress、visage 类已做后的 beastmaster 之外，或 naga-siren、terrorblade、spectre 这类幻象/单核），同时把「同一技能自伤与收益同源」「按资源差结算的终极技」两条写进 caveat 固定句式当结构校验点。并行线仍为装备库散件/情境件补齐（item_base 与 7.42 不一致，任何新增装备须逐字段自证），tactics 七板块暂不再扩。",
+  "updated_at": "2026-12-12 08:21"
 }
