@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-13 03:20",
+    "updated_at": "2026-12-13 04:20",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第384轮做的是质量审查：queue 已全 done，没有可补的「最弱一档」，所以把 5 件零引用老件一次性公开裁定，顺手修掉一处会污染教练结论的矛盾。裁定结果：接入 2 件鞋位升级件（莫迪吉安战靴→冥魂大帝/噬魂鬼、宽容之靴→维萨吉，都写明「满六格才合、是替换鞋位不是第二双鞋」与开主动的血线/站位边界），不接入 3 件（圣剑死亡即掉落、点金与核心成装窗口抢钱、碎颅锤是深渊之刃组件），三件 core_for 置空；另加 1 条定理 slot-compression-trades-gold-for-a-slot（inference 217→218）解释为什么融合件该晚不该早。零引用口径按英雄方案计：现在只剩 removed 的 eternal-shroud，加上本轮明确「不推荐、不进方案」的 3 件（圣剑、点金、碎颅锤）；假眼不在英雄方案里，但仍被 pos5 通用视野模板引用，不算零引用。下一轮候选：一是把旧格式 86 套 skill_plan 的 then 逐套核对实际花点、改写成可判定写法（不许批量套模板，工作量最大，已连续多轮未做）；二是补 inference 的应用面（现 218 条，自第378轮以来只增了 3 条），优先把「窗口类」定理往对位/装备判定上再落几条；三是若继续补 matchups，damage-type 43 之后只剩 sustain 52 以上的厚度，收益已明显下降，不建议再堆。invoker 的 skill_plan 仍 deferred，tactics 七板块暂不再扩。"
+    "next": "第385轮按候选①开工，把 8 套 legacy skill_plan 的 then 改写成可判定写法（14 点口径 + 结构性说明 + 预算等式 + 18 级第三点），严格格式 40→48、legacy 86→78，audit 0 错 0 警。本轮特别记下两类「不能硬套」的情形：broodmother 的孵化蜘蛛、clinkz 的骨隐步都只有 3 档，三基础凑不满 12 点，「12 + 2 = 14」的等式对它们不成立，所以这两套跳过——下一批遇到同类英雄要先查档位再动手，必要时改成「三基础 11 点 + 终极技 3 点 = 14」的变体口径并在 then 里写明。下一轮继续做同一条线，按字母序往后推进（建议 chaos-knight、chen、clinkz（需变体口径）、dazzle、death-prophet、disruptor），每轮 8~10 套；另一条可穿插的候选是补 inference 的应用面（现 218 条），把窗口类定理再落到对位/装备判定上。invoker 的 skill_plan 仍 deferred，tactics 七板块暂不再扩。"
   },
   "queue": [
     {
@@ -3910,6 +3910,15 @@
       "target": 5,
       "status": "done",
       "desc": "把此前「刻意不接」的 5 件零引用件一次性公开裁定：接入 2 件（莫迪吉安战靴→冥魂大帝/噬魂鬼、宽容之靴→维萨吉，按鞋位升级替换处理，写明合成前提与血线/站位边界）、不接入 3 件（圣剑、迈达斯之手、碎颅锤，理由分别写在 coach_note 里）；后三件 core_for 置空，修掉「页面标核心位、正文写不推荐」的矛盾。另加 1 条定理 slot-compression-trades-gold-for-a-slot 给鞋位升级提供依据。"
+    },
+    {
+      "id": "skill-plan-strict-r385",
+      "title": "skill_plan 旧格式改写第 1 批（8 套）",
+      "file": "data/hero_builds.json",
+      "current": 8,
+      "target": 8,
+      "status": "done",
+      "desc": "queue 全 done，按 meta.next 候选①开工：把 legacy 的 then 从散文改写成可判定写法。逐套按 ability_base 档数核技能可加点档位、核 order 已花点数，把 then 重排成「9~14 级三基础 4/4/4 + 终极技 2 档」的 14 点口径，补结构性说明、预算等式与 18 级第三点；短 why 补到 40 字以上，pending 补到 4~6 条。本轮 8 套：abaddon、axe、anti-mage、bloodseeker、bristleback、doom、drow-ranger、crystal-maiden。"
     }
   ],
   "completed": [],
@@ -7213,8 +7222,15 @@
       "summary": "queue 已全 done，转质量审查：5 件零引用老件（莫迪吉安战靴、宽容之靴、圣剑、迈达斯之手、碎颅锤）一次性公开裁定并写进各自 coach_note——2 件接入（莫迪吉安战靴→冥魂大帝/噬魂鬼、宽容之靴→维萨吉，均按「鞋位升级替换」处理，写明满六格才合、开主动的血线/站位边界），3 件不接入（圣剑零容错且死亡即掉落、迈达斯之手与核心成装窗口抢钱、碎颅锤是深渊之刃组件）；三件不接入的 core_for 从 [1]/[1,2,3] 置空，修掉「标核心位却写不推荐」的矛盾。新增 1 条定理 slot-compression-trades-gold-for-a-slot（inference 217→218，premises 引 item-slots/economy-sources）。items 107 不变、hero_builds 127 不变（3 个英雄情境位 + coach_note + review.note 追加）。",
       "result": "done",
       "at": "2026-12-13 03:20"
+    },
+    {
+      "round": 385,
+      "target": "skill_plan 旧格式改写第 1 批（8 套）",
+      "summary": "按 meta.next 候选①开工：把 8 套 legacy skill_plan 的 then 从散文改成可判定写法。逐套先查 ability_base 的 attrib/mana/cooldown 档数得到每个技能的可加点档位（例：broodmother 的孵化蜘蛛只有 3 档、clinkz 的骨隐步只有 3 档，因此这两套本轮不做——三基础凑不满 12 点，等式不成立），再核 order 那 8 点已花在哪、把 then 重排成「9~14 级补满三基础 4/4/4 + 终极技 2 档」的 14 点口径，补上「15~17 级 3 点结构性不可用」、预算等式「三基础 12 点 + 终极技 2 点 = 14」与 18 级第三点；同时把短于 40 字的 order.why 按 caveat 数值改写（axe 3 条、anti-mage 4 条、bristleback 2 条），pending 不足 4 条的补一条。严格 40→48、legacy 86→78，audit 0 error / 0 warning / 3 数据缺口。",
+      "result": "done",
+      "at": "2026-12-13 04:20"
     }
   ],
-  "next": "第384轮做的是质量审查：queue 已全 done，没有可补的「最弱一档」，所以把 5 件零引用老件一次性公开裁定，顺手修掉一处会污染教练结论的矛盾。裁定结果：接入 2 件鞋位升级件（莫迪吉安战靴→冥魂大帝/噬魂鬼、宽容之靴→维萨吉，都写明「满六格才合、是替换鞋位不是第二双鞋」与开主动的血线/站位边界），不接入 3 件（圣剑死亡即掉落、点金与核心成装窗口抢钱、碎颅锤是深渊之刃组件），三件 core_for 置空；另加 1 条定理 slot-compression-trades-gold-for-a-slot（inference 217→218）解释为什么融合件该晚不该早。零引用口径按英雄方案计：现在只剩 removed 的 eternal-shroud，加上本轮明确「不推荐、不进方案」的 3 件（圣剑、点金、碎颅锤）；假眼不在英雄方案里，但仍被 pos5 通用视野模板引用，不算零引用。下一轮候选：一是把旧格式 86 套 skill_plan 的 then 逐套核对实际花点、改写成可判定写法（不许批量套模板，工作量最大，已连续多轮未做）；二是补 inference 的应用面（现 218 条，自第378轮以来只增了 3 条），优先把「窗口类」定理往对位/装备判定上再落几条；三是若继续补 matchups，damage-type 43 之后只剩 sustain 52 以上的厚度，收益已明显下降，不建议再堆。invoker 的 skill_plan 仍 deferred，tactics 七板块暂不再扩。",
-  "updated_at": "2026-12-13 03:20"
+  "next": "第385轮按候选①开工，把 8 套 legacy skill_plan 的 then 改写成可判定写法（14 点口径 + 结构性说明 + 预算等式 + 18 级第三点），严格格式 40→48、legacy 86→78，audit 0 错 0 警。本轮特别记下两类「不能硬套」的情形：broodmother 的孵化蜘蛛、clinkz 的骨隐步都只有 3 档，三基础凑不满 12 点，「12 + 2 = 14」的等式对它们不成立，所以这两套跳过——下一批遇到同类英雄要先查档位再动手，必要时改成「三基础 11 点 + 终极技 3 点 = 14」的变体口径并在 then 里写明。下一轮继续做同一条线，按字母序往后推进（建议 chaos-knight、chen、clinkz（需变体口径）、dazzle、death-prophet、disruptor），每轮 8~10 套；另一条可穿插的候选是补 inference 的应用面（现 218 条），把窗口类定理再落到对位/装备判定上。invoker 的 skill_plan 仍 deferred，tactics 七板块暂不再扩。",
+  "updated_at": "2026-12-13 04:20"
 }
