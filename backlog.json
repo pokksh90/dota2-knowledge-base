@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-13 05:19",
+    "updated_at": "2026-12-13 06:21",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第386轮把第 2 批 8 套 legacy then 改写成可判定写法（14 点口径 + 结构性说明 + 预算等式 + 18 级第三点），严格格式 48→56、legacy 78→70，audit 0 错 0 警，逐套点数增量不同（不是套模板）。本轮再次确认两类「不能硬套」的情形：dragon-knight 的龙族血统在 ability_base 里没有成长数组（只有单档 +2 回血/+2 护甲），档位不可核实，留待补数据后再做；clinkz 的骨隐步只有 3 档，三基础最多 11 点，「三基础 12 点 + 终极技 2 点 = 14」不成立，需改用「三基础 11 点 + 终极技 3 点 = 14」的变体口径（须先确认死亡契约的 3/4 档门控）。下一轮继续按字母序推进（建议 faceless-void、gyrocopter、huskar、jakiro、juggernaut、keeper-of-the-light、legion-commander、leshrac），每轮 8~10 套；剩余 legacy 70 套，全部改完后 strict 应达 126（invoker 仍 deferred）。另一条可穿插的候选仍是补 inference 的应用面（现 218 条），把窗口类定理落到对位与装备判定；tactics 七板块暂不再扩。"
+    "next": "第387轮把第 3 批 8 套 legacy then 改写成可判定写法（14 点口径 + 结构性说明 + 预算等式 + 18 级第三点），严格格式 56→64、legacy 70→62，audit 0 错 0 警。本轮 8 套的补点分布都不相同（时间膨胀/追踪导弹/心炎/冰封路径/治疗守卫/查克拉/勇气之霎/撕裂大地各 3 点，另一条基础各 2 点），说明「12+2」口径对这些英雄成立，可以继续按字母序推进。仍不能硬套的两类留在 next：dragon-knight 的龙族血统在 ability_base 只有单档（+2 回血/+2 护甲）无成长数组，档位不可核实；clinkz 的骨隐步只有 3 档，三基础最多 11 点，需改用「三基础 11 点 + 终极技 3 点 = 14」变体口径，且要先确认死亡契约的档位门控。下一批候选（按字母序）：lina、luna、lycan、magnus、medusa、meepo、mirana、morphling；若遇到 cap=3 的基础技能或单档 attrib，先记 pending 不硬排。另：skill_plan_audit 现在 0 警，后续每批都要保持 order.why 与 talents.why ≥40 字，避免又出现 .short 告警。"
   },
   "queue": [
     {
@@ -3928,6 +3928,15 @@
       "target": 8,
       "status": "done",
       "desc": "queue 全 done，按 meta.next 候选①继续第 2 批：把 legacy 的 then 从散文改写成可判定写法。逐套按 ability_base 档数核技能可加点档位、核 order 已花点数，把 then 重排成「9~14 级三基础 4/4/4 + 终极技 2 档」的 14 点口径，补结构性说明、预算等式与 18 级第三点；短 why 补到 40 字以上，pending 补到 4~6 条。本轮 8 套：chaos-knight、chen、dazzle、death-prophet、disruptor、earthshaker、enchantress、enigma。"
+    },
+    {
+      "id": "skill-plan-strict-r387",
+      "title": "skill_plan 旧格式改写第 3 批（8 套）",
+      "file": "data/hero_builds.json",
+      "current": 8,
+      "target": 8,
+      "status": "done",
+      "at": "2026-12-13 06:21"
     }
   ],
   "completed": [],
@@ -7245,8 +7254,15 @@
       "summary": "按 meta.next 候选①继续第 2 批 chaos-knight、chen、dazzle、death-prophet、disruptor、earthshaker、enchantress、enigma：逐套先按 ability_base 的 attrib/mana/cooldown 档数算出每条技能可加点档位，核对 order 那 8 点已花在哪、还缺几点（chaos-knight 缺实相裂隙 1 + 混沌一击 4；chen 缺赎罪 3 + 劝化/恩泽各 1；dazzle 缺薄葬 3 + 剧毒之触 2；death-prophet 缺沉默 2 + 吸魂 3；disruptor 缺力场 2 + 瞥视 3；earthshaker 缺图腾 3 + 沟壑/余震各 1；enchantress 缺自然之助 2 + 推进 2 + 魅惑 1；enigma 缺凋零 3 + 憎恶/召唤各 1），再把 then 重排成 14 点口径，补「15~17 级 3 点结构性不可用」、预算等式与 18 级第三点；另扩写 4 条短 why、给 death-prophet 与 earthshaker 各补 1 条 pending。跳过 dragon-knight（龙族血统无成长数组）与 clinkz（骨隐步 3 档，需 11+3 变体口径）。严格 48→56、legacy 78→70，audit 0 error / 0 warning / 3 数据缺口。",
       "result": "done",
       "at": "2026-12-13 05:19"
+    },
+    {
+      "round": 387,
+      "target": "skill_plan 旧格式改写第 3 批（8 套）",
+      "summary": "按 meta.next 候选①继续第 3 批 faceless-void、gyrocopter、huskar、jakiro、juggernaut、keeper-of-the-light、legion-commander、leshrac：逐套按 ability_base 的 mana_cost/cooldown/attrib 档数算每条技能可加点上限，核对 order 那 8 点已花在哪、还缺几点（faceless-void 缺时间锁定 1 + 时间膨胀 4；gyrocopter 缺追踪导弹 3 + 高射火炮 2；huskar 缺心炎 3 + 狂战士之血 2；jakiro 缺冰封路径 3 + 液态火 2；juggernaut 缺治疗守卫 3 + 剑舞 2；keeper 缺查克拉魔法 3 + 致盲之光 2；legion 缺勇气之霎 3 + 强攻 2；leshrac 缺撕裂大地 3 + 恶魔敕令 2），再把 then 重排成 14 点口径，补「15~17 级 3 点结构性不可用」、预算等式与 18 级第三点；另扩写 9 条 order.why、2 条 gyrocopter talents.why，给 faceless-void/jakiro/juggernaut 各补 1 条 pending，并修正 huskar 心炎为「缴械」。严格 56→64、legacy 70→62，audit 0 error / 0 warning / 3 数据缺口。",
+      "result": "done",
+      "at": "2026-12-13 06:21"
     }
   ],
-  "next": "第386轮把第 2 批 8 套 legacy then 改写成可判定写法（14 点口径 + 结构性说明 + 预算等式 + 18 级第三点），严格格式 48→56、legacy 78→70，audit 0 错 0 警，逐套点数增量不同（不是套模板）。本轮再次确认两类「不能硬套」的情形：dragon-knight 的龙族血统在 ability_base 里没有成长数组（只有单档 +2 回血/+2 护甲），档位不可核实，留待补数据后再做；clinkz 的骨隐步只有 3 档，三基础最多 11 点，「三基础 12 点 + 终极技 2 点 = 14」不成立，需改用「三基础 11 点 + 终极技 3 点 = 14」的变体口径（须先确认死亡契约的 3/4 档门控）。下一轮继续按字母序推进（建议 faceless-void、gyrocopter、huskar、jakiro、juggernaut、keeper-of-the-light、legion-commander、leshrac），每轮 8~10 套；剩余 legacy 70 套，全部改完后 strict 应达 126（invoker 仍 deferred）。另一条可穿插的候选仍是补 inference 的应用面（现 218 条），把窗口类定理落到对位与装备判定；tactics 七板块暂不再扩。",
-  "updated_at": "2026-12-13 05:19"
+  "next": "第387轮把第 3 批 8 套 legacy then 改写成可判定写法（14 点口径 + 结构性说明 + 预算等式 + 18 级第三点），严格格式 56→64、legacy 70→62，audit 0 错 0 警。本轮 8 套的补点分布都不相同（时间膨胀/追踪导弹/心炎/冰封路径/治疗守卫/查克拉/勇气之霎/撕裂大地各 3 点，另一条基础各 2 点），说明「12+2」口径对这些英雄成立，可以继续按字母序推进。仍不能硬套的两类留在 next：dragon-knight 的龙族血统在 ability_base 只有单档（+2 回血/+2 护甲）无成长数组，档位不可核实；clinkz 的骨隐步只有 3 档，三基础最多 11 点，需改用「三基础 11 点 + 终极技 3 点 = 14」变体口径，且要先确认死亡契约的档位门控。下一批候选（按字母序）：lina、luna、lycan、magnus、medusa、meepo、mirana、morphling；若遇到 cap=3 的基础技能或单档 attrib，先记 pending 不硬排。另：skill_plan_audit 现在 0 警，后续每批都要保持 order.why 与 talents.why ≥40 字，避免又出现 .short 告警。",
+  "updated_at": "2026-12-13 06:21"
 }
