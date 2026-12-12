@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-12 09:22",
+    "updated_at": "2026-12-12 10:22",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "技能加点/天赋样张已到 76/127（76 个 slug 全列），「先天技能占槽 + 终极技为被动」批（娜迦海妖两槽先天、恐怖利刃三先天、幽鬼三可加点、魅惑魔女被动终极技只 3 档）已完成，并把「先天技能不占技能点」用 rules.innate-abilities 落成 order 的排除依据。下一轮继续每轮 5 个：先挑「基础技能四档齐全、但终极技 6 级很弱或依赖装备才成立」的英雄（候选 puck / razor / shadow-demon / bane / leshrac），把「终极技弱、前期点数该往基础技能倾斜」写成 then 与 swap_when 的判断依据；同时把「终极技为被动、无第 4 档」与「先天技能不进 order」两条写进 caveat 固定句式当结构校验点。并行线仍为装备库散件/情境件补齐（item_base 与 7.42 不一致，任何新增装备须逐字段自证），tactics 七板块暂不再扩。"
+    "next": "技能加点/天赋样张已到 81/127，「终极技 6 级增量偏弱、前期点数往基础技能倾斜」批（帕克 / 雷霆 / 暗影恶魔 / 祸患 / 莱什）已完成，并把「终极技档位增量小于基础技能满级增量时 6 级只占 1 点、7~8 级立刻回补」写进 then 的统一句式，同时把 0 档判定从「attrib 为空」扩为「attrib 无数组且 mana/cd 皆单值」，一致排除子技能 / 先天 / 常数技能。下一轮继续每轮 5 个：先挑「先手型高爆发、终极技与核心节奏强耦合」的英雄（候选 queen-of-pain / shadow-fiend / templar-assassin / nyx-assassin / spirit-breaker），重点写「终极技该不该在 6 级就吃第二点」与「靠什么装备 / 蓝量才成立」；并行线仍为装备库散件与情境件补齐（item_base 与 7.42a 不一致，任何新增装备须逐字段自证），tactics 七板块暂不再扩。"
   },
   "queue": [
     {
@@ -3748,6 +3748,15 @@
       "target": 76,
       "status": "done",
       "desc": "补 5 个「先天技能占槽 / 终极技为被动」英雄：naga-siren / terrorblade / spectre / chen / enchantress。结构沿用第351轮定义（status / confidence / caveat / order[8] / then / talents[4] / pending），不新增字段。本轮验证四件事：①一槽以上的先天技能（娜迦海妖的捕捞 reel_in + 鳗鱼皮 eelskin 两槽、恐怖利刃的狂魔 + 怵潮 + 暗黑团结）都不占技能点，按 rules.innate-abilities 一律不进 order；②终极技为纯被动（魅惑魔女的不可侵犯 Passive、只有 3 档 -110/-160/-210），order 中没有「第 4 技能 4 级」的位置，用重复魅惑 / 推进填满 8 步；③可加点技能只剩三个（幽鬼：匕首 / 如影随形 / 折射，荒芜是先天被动、空降是 0 档子技能），仍能用 4+2+2 的重复分布填满 8 步；④先天技能的 attrib 合法规避（狂热者全为常数无档位、煽动野怪 attrib 为空）。数据边界：镜像承伤 350% 与攻击 25%~40% 常数数组混排、激流每 6 次攻击的计数域、海妖之歌神杖与提前停止；魔化基础攻击间隔 1.5 与本体 BAT 的关系、魂断保底与天赋 -25% 的叠加、怵潮四项 SCEPTER 字段、暗黑团结幻象范围；折射 350~700 衰减函数、鬼影重重神杖恐惧三项、匕首 125/175 两个空 header 半径；神圣劝化全图/本体验化叠加、神力恩泽冷却空串第 5 档、上帝之手对召唤物结算、赎罪攻速加成对象；魅惑数量与时长常数数组混排、推进距离伤害函数形式、密友无档位、不可侵犯 3 档。"
+    },
+    {
+      "id": "hero-skill-plan-expand-r367",
+      "title": "技能加点/天赋样张扩到 81 个（第367轮）",
+      "file": "data/hero_builds.json",
+      "current": 81,
+      "target": 81,
+      "status": "done",
+      "desc": "按「终极技 6 级增量偏弱」线索新增 puck / razor / shadow-demon / bane / leshrac 五套 skill_plan：每套 order[8] + then + talents[4] + swap_when + 5~6 条 pending；0 档判定改为「attrib 无数组且 mana/cd 皆单值」，排除以太漂移 / 噩梦终结 / 暗影剧毒释放 / 邪恶净愈 / 虚无主义 / 不稳定电流 / 大肆污染 / 妮塔莎脓血八个槽位。"
     }
   ],
   "completed": [],
@@ -6925,8 +6934,15 @@
       "summary": "skill_plan 样张 71→76：新增 naga-siren / terrorblade / spectre / chen / enchantress（各 8 步加点 + 四层天赋默认项 + swap_when + 5~6 条 pending），技能与天赋文案逐字取自 ability_base / talents（脚本内断言，前缀映射 naga_siren_ / terrorblade_ / spectre_ / chen_ / enchantress_ 均与 slug 同名，另含每技能档位上限（改为「取 mana/cd 列表与 attrib 数组值长度的最小值」以覆盖 conjure_image 这类 cd 单值技能）、本层 pick 存在性）；这一批是「先天技能占槽 + 终极技为被动」组；数据源边界全部写 pending 不猜；inference / matchups / items / tactics 未改",
       "result": "audit 0 error / 0 warning / 1 info; version 0.9.94",
       "at": "2026-12-12 09:22"
+    },
+    {
+      "round": 367,
+      "target": "hero-skill-plan-expand-r367",
+      "summary": "skill_plan 样张 76→81：新增 puck / razor / shadow-demon / bane / leshrac（各 8 步加点 + 四层天赋默认项 + swap_when + 5~6 条 pending），技能与天赋文案逐字取自 ability_base / talents（脚本内断言：前缀 puck_ / razor_ / shadow_demon_ / bane_ / leshrac_、每技能档位上限、本层 pick 存在性）；这一批是「终极技 6 级增量偏弱、前期点数往基础技能倾斜」组；数据源边界全部写 pending 不猜；inference / matchups / items / tactics 未改",
+      "result": "audit 0 error / 0 warning / 1 info; version 0.9.95",
+      "at": "2026-12-12 10:22"
     }
   ],
-  "next": "技能加点/天赋样张已到 76/127（76 个 slug 全列），「先天技能占槽 + 终极技为被动」批（娜迦海妖两槽先天、恐怖利刃三先天、幽鬼三可加点、魅惑魔女被动终极技只 3 档）已完成，并把「先天技能不占技能点」用 rules.innate-abilities 落成 order 的排除依据。下一轮继续每轮 5 个：先挑「基础技能四档齐全、但终极技 6 级很弱或依赖装备才成立」的英雄（候选 puck / razor / shadow-demon / bane / leshrac），把「终极技弱、前期点数该往基础技能倾斜」写成 then 与 swap_when 的判断依据；同时把「终极技为被动、无第 4 档」与「先天技能不进 order」两条写进 caveat 固定句式当结构校验点。并行线仍为装备库散件/情境件补齐（item_base 与 7.42 不一致，任何新增装备须逐字段自证），tactics 七板块暂不再扩。",
-  "updated_at": "2026-12-12 09:22"
+  "next": "技能加点/天赋样张已到 81/127，「终极技 6 级增量偏弱、前期点数往基础技能倾斜」批（帕克 / 雷霆 / 暗影恶魔 / 祸患 / 莱什）已完成，并把「终极技档位增量小于基础技能满级增量时 6 级只占 1 点、7~8 级立刻回补」写进 then 的统一句式，同时把 0 档判定从「attrib 为空」扩为「attrib 无数组且 mana/cd 皆单值」，一致排除子技能 / 先天 / 常数技能。下一轮继续每轮 5 个：先挑「先手型高爆发、终极技与核心节奏强耦合」的英雄（候选 queen-of-pain / shadow-fiend / templar-assassin / nyx-assassin / spirit-breaker），重点写「终极技该不该在 6 级就吃第二点」与「靠什么装备 / 蓝量才成立」；并行线仍为装备库散件与情境件补齐（item_base 与 7.42a 不一致，任何新增装备须逐字段自证），tactics 七板块暂不再扩。",
+  "updated_at": "2026-12-12 10:22"
 }
