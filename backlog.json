@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-13 00:19",
+    "updated_at": "2026-12-13 00:29",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第381轮把第379轮补进装备库、却一直零引用的 8 件全部接进英雄位：5 件进情境位（梅肯斯姆→陈，锚卫士胫甲；先锋盾→潮汐猎人，锚赤红甲；漩涡→先知，锚雷神之锤；散华→钢背兽，锚散夜对剑；夜叉→混沌骑士，锚幻影斧），3 件进前期位补上「对线消耗品整项缺项」（树之祭祀→军团指挥官、净化药水→拉比克、仙灵之火→灰烬之灵）。判定标准仍是「机制可回溯到 rules/inference + 有既有路线锚点」，只追加不改既有条目；零引用从 14 条降到 6 条（removed 的 eternal-shroud 与 5 件刻意不接的老件）。下一轮候选：一是继续把旧格式 86 套 skill_plan 的 then 逐套核对实际花点、改写成可判定写法（不许批量套模板，工作量在逐套核对）；二是补 basis=resource（当前 30）与 vision（当前 29）这两类最薄的对位机制，重点找「被 mana burn / 抽蓝 / 反眼」可回溯到 rules.mana-break-damage 与 rules.warding-basics 的具体英雄对；三是给 skills/天赋仍 pending 的 3 条单值缺口（beastmaster_inner_beast、dragon_knight_dragon_blood、lone_druid_spirit_bear）写可核实来源，找不到就继续留 pending。invoker 的 skill_plan 仍 deferred（元素式加点单 order 表达不了多流派），tactics 七板块自第350轮收口后暂不再扩。"
+    "next": "第382轮把 basis 最薄的两类补齐一档：matchups 474→482，resource 30→34、vision 29→33。resource 四条都落在「蓝是预算」这条主线上——祈求者 EMP 打再装填、司夜刺客神智爆裂打殁境神蚀者按最大魔法滚起来的四个数值、敌法师烧蓝断属性变换、帕格纳守卫按每点魔法反伤对百分比计价的球状闪电；vision 四条都写清「真视窗口 vs 隐身时长」的时间账（雾 18 秒对月之暗面 18 秒、追踪 25 秒对树边隐身窗口、雷击 5 秒真视对 45~55 秒复仇、宙斯短真视给狙击手暗杀找目标）。8 条一律不写胜率，样本不足处已注明。下一轮候选：一是继续把旧格式 86 套 skill_plan 的 then 逐套核对实际花点、改写成可判定写法（不许批量套模板）；二是 basis 里 damage-type 35 与 control 133 之间仍有落差，可再补 5~8 条「伤害类型置换/虚无/BKB 分层」类对位，仍按可回溯 rules.damage-types 与 rules.dispel-tiers 的机制写；三是给 skills/天赋仍 pending 的 3 条单值缺口（beastmaster_inner_beast、dragon_knight_dragon_blood、lone_druid_spirit_bear）找可核实来源，找不到继续留 pending。invoker 的 skill_plan 仍 deferred，tactics 七板块暂不再扩。"
   },
   "queue": [
     {
@@ -3883,6 +3883,15 @@
       "target": 8,
       "status": "done",
       "desc": "按「机制可回溯 + 既有路线锚点」判断：梅肯斯姆/先锋盾/漩涡/散华/夜叉进情境位（分别锚卫士胫甲、赤红甲、雷神之锤、散夜对剑、幻影斧），树之祭祀/净化药水/仙灵之火进前期位补对线消耗品缺项；只追加不改既有条目。"
+    },
+    {
+      "id": "basis-resource-vision-r382",
+      "title": "补 basis 最薄的 resource 与 vision 两类对位机制",
+      "file": "data/matchups.json",
+      "current": 8,
+      "target": 8,
+      "status": "done",
+      "desc": "按「机制可回溯到 rules.mana-break-damage / rules.vision-information 或对应 inference」筛选，pair 双向去重；resource 4 条、vision 4 条，数值全部取自 ability_base.json，样本不足的不写胜率。"
     }
   ],
   "completed": [],
@@ -7165,8 +7174,15 @@
       "summary": "8 件全部落位：梅肯斯姆→陈、先锋盾→潮汐猎人、漩涡→先知、散华→钢背兽、夜叉→混沌骑士（情境位）；树之祭祀→军团指挥官、净化药水→拉比克、仙灵之火→灰烬之灵（前期位）。各 coach_note 补「什么局面才买 + 边界」，review.note 追加审查段；零引用 14→6（removed 1 + 刻意不接 5），items 条目数与 hero_builds 英雄数不变。",
       "result": "done",
       "at": "2026-12-13 00:19"
+    },
+    {
+      "round": 382,
+      "target": "basis 最薄两类（resource 30、vision 29）",
+      "summary": "matchups 474→482（481 唯一 pair）：resource 4 条（invoker→tinker、nyx-assassin→outworld-destroyer、anti-mage→morphling、pugna→storm-spirit）、vision 4 条（slardar→mirana、bounty-hunter→treant-protector、zeus→nyx-assassin、zeus+sniper synergy）。每条写机制窗口与边界（BKB 分层/可驱散/单体 vs 群体/真视半径/破坏关被动），数值取自 ability_base，样本不足不写胜率；meta.mechanism_note 追加本轮段。",
+      "result": "done",
+      "at": "2026-12-13 00:29"
     }
   ],
-  "next": "第381轮把第379轮补进装备库、却一直零引用的 8 件全部接进英雄位：5 件进情境位（梅肯斯姆→陈，锚卫士胫甲；先锋盾→潮汐猎人，锚赤红甲；漩涡→先知，锚雷神之锤；散华→钢背兽，锚散夜对剑；夜叉→混沌骑士，锚幻影斧），3 件进前期位补上「对线消耗品整项缺项」（树之祭祀→军团指挥官、净化药水→拉比克、仙灵之火→灰烬之灵）。判定标准仍是「机制可回溯到 rules/inference + 有既有路线锚点」，只追加不改既有条目；零引用从 14 条降到 6 条（removed 的 eternal-shroud 与 5 件刻意不接的老件）。下一轮候选：一是继续把旧格式 86 套 skill_plan 的 then 逐套核对实际花点、改写成可判定写法（不许批量套模板，工作量在逐套核对）；二是补 basis=resource（当前 30）与 vision（当前 29）这两类最薄的对位机制，重点找「被 mana burn / 抽蓝 / 反眼」可回溯到 rules.mana-break-damage 与 rules.warding-basics 的具体英雄对；三是给 skills/天赋仍 pending 的 3 条单值缺口（beastmaster_inner_beast、dragon_knight_dragon_blood、lone_druid_spirit_bear）写可核实来源，找不到就继续留 pending。invoker 的 skill_plan 仍 deferred（元素式加点单 order 表达不了多流派），tactics 七板块自第350轮收口后暂不再扩。",
-  "updated_at": "2026-12-13 00:19"
+  "next": "第382轮把 basis 最薄的两类补齐一档：matchups 474→482，resource 30→34、vision 29→33。resource 四条都落在「蓝是预算」这条主线上——祈求者 EMP 打再装填、司夜刺客神智爆裂打殁境神蚀者按最大魔法滚起来的四个数值、敌法师烧蓝断属性变换、帕格纳守卫按每点魔法反伤对百分比计价的球状闪电；vision 四条都写清「真视窗口 vs 隐身时长」的时间账（雾 18 秒对月之暗面 18 秒、追踪 25 秒对树边隐身窗口、雷击 5 秒真视对 45~55 秒复仇、宙斯短真视给狙击手暗杀找目标）。8 条一律不写胜率，样本不足处已注明。下一轮候选：一是继续把旧格式 86 套 skill_plan 的 then 逐套核对实际花点、改写成可判定写法（不许批量套模板）；二是 basis 里 damage-type 35 与 control 133 之间仍有落差，可再补 5~8 条「伤害类型置换/虚无/BKB 分层」类对位，仍按可回溯 rules.damage-types 与 rules.dispel-tiers 的机制写；三是给 skills/天赋仍 pending 的 3 条单值缺口（beastmaster_inner_beast、dragon_knight_dragon_blood、lone_druid_spirit_bear）找可核实来源，找不到继续留 pending。invoker 的 skill_plan 仍 deferred，tactics 七板块暂不再扩。",
+  "updated_at": "2026-12-13 00:29"
 }
