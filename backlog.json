@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-12 17:19",
+    "updated_at": "2026-12-12 18:22",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "技能加点/天赋样张已到 116/127，「位移与隐身类技能」批（巨牙海民 / 赏金猎人 / 艾欧 / 树精卫士 / 天涯墨客）已完成，并把「位移与控制/隐身同键两面」「先天被动隐身形态判 0 档」「传送类终极技只压施法前摇」三条写法固化进 note。下一轮候选为 dark-seer / batrider / clockwerk / marci / hoodwink，主题「光环牵引与抓人类位移技的档位表达」；并行线仍是装备库散件/情境件补齐，tactics 七板块暂不再扩。"
+    "next": "技能加点/天赋样张已到 121/127，「光环牵引与抓人类位移技」批（黑暗贤者 / 蝙蝠骑士 / 发条技师 / 玛西 / 森海飞霞）已完成，并把「位移键多收益合并定档」「无成长数组的光环被动写 caveat」「两个终极技档位口径分开写」三条写法固化进 note。下一轮候选为 ancient-apparition / monkey-king / elder-titan / dark-willow / muerta，主题「增益/削弱型被动与召唤类终极技的档位表达」；并行线仍是装备库散件/情境件补齐，tactics 七板块暂不再扩。"
   },
   "queue": [
     {
@@ -3820,6 +3820,15 @@
       "target": 116,
       "status": "done",
       "desc": "按「位移与隐身类技能的档位表达」线索新增 tusk / bounty-hunter / io / treant-protector / grimstroke 五套 skill_plan：每套 order[8] + then + talents[4]（含 swap_when）+ 5~6 条 pending；雪球/暗影步/羁绊按「位移=控制/隐身/回复同键」合并定档，treant 的自然蔽护、bounty 的职业猎人、io 的衡势按先天被动判 0 档，降临按「只压施法前摇」排；酒友/海象飞踢/发动雪球/严寒/暗影情谊/拉近拉远幽魂/羁绊断开/丛林之眼/暗绘/墨痕判 0 档。"
+    },
+    {
+      "id": "hero-skill-plan-expand-r375",
+      "title": "英雄专属加点/天赋样张 116→121（光环牵引与抓人类位移技）",
+      "file": "data/hero_builds.json",
+      "current": 121,
+      "target": 127,
+      "status": "done",
+      "desc": "每英雄 order[8] + then + talents[4]（含 swap_when）+ pending，覆盖三基础 12 点与终极 3 点；本轮新增黑暗贤者/蝙蝠骑士/发条技师/玛西/森海飞霞。"
     }
   ],
   "completed": [],
@@ -7053,8 +7062,15 @@
       "summary": "skill_plan 111→116，新增巨牙海民/赏金猎人/艾欧/树精卫士/天涯墨客五套（位移与控制/隐身同一键两面合并定档、先天被动隐身形态判 0 档、降临只压施法前摇）；审计 0/0/1，页面 0.9.102。",
       "result": "done",
       "at": "2026-12-12 17:19"
+    },
+    {
+      "round": 375,
+      "target": "hero-skill-plan-expand-r375",
+      "summary": "skill_plan 116→121，新增 dark-seer / batrider / clockwerk / marci / hoodwink 五套（order 8 条 + talents 4 层 + 5 条 pending）；固化三条写法：位移键多收益合并定档、无成长数组的光环被动不进 order 写 caveat、两个终极技档位口径分开写；审计 0 error / 0 warning / 1 info。",
+      "result": "done",
+      "at": "2026-12-12 18:22"
     }
   ],
-  "next": "技能加点/天赋样张已到 116/127，「位移与隐身类技能」批（巨牙海民 / 赏金猎人 / 艾欧 / 树精卫士 / 天涯墨客）已完成，并把「位移与控制/隐身同键两面」「先天被动隐身形态判 0 档」「传送类终极技只压施法前摇」三条写法固化进 note。下一轮候选为 dark-seer / batrider / clockwerk / marci / hoodwink，主题「光环牵引与抓人类位移技的档位表达」；并行线仍是装备库散件/情境件补齐，tactics 七板块暂不再扩。",
-  "updated_at": "2026-12-12 17:19"
+  "next": "技能加点/天赋样张已到 121/127，「光环牵引与抓人类位移技」批（黑暗贤者 / 蝙蝠骑士 / 发条技师 / 玛西 / 森海飞霞）已完成，并把「位移键多收益合并定档」「无成长数组的光环被动写 caveat」「两个终极技档位口径分开写」三条写法固化进 note。下一轮候选为 ancient-apparition / monkey-king / elder-titan / dark-willow / muerta，主题「增益/削弱型被动与召唤类终极技的档位表达」；并行线仍是装备库散件/情境件补齐，tactics 七板块暂不再扩。",
+  "updated_at": "2026-12-12 18:22"
 }
