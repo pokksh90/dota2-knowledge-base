@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-12 08:21",
+    "updated_at": "2026-12-12 09:22",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "技能加点/天赋样张已到 71/127（71 个 slug 全列），「一槽 Hidden」第二批（Hidden 在第 4 槽、工程师第 5 槽另有一个 Hidden）已完成，并跑通两处前缀≠slug 的映射（void-spirit → void_spirit_、outworld-destroyer → obsidian_destroyer_）。下一轮继续每轮 5 个：先把「召唤 / 单核」与「无终极技或终极技为被动」的英雄补齐（可挑 chen、enchantress、visage 类已做后的 beastmaster 之外，或 naga-siren、terrorblade、spectre 这类幻象/单核），同时把「同一技能自伤与收益同源」「按资源差结算的终极技」两条写进 caveat 固定句式当结构校验点。并行线仍为装备库散件/情境件补齐（item_base 与 7.42 不一致，任何新增装备须逐字段自证），tactics 七板块暂不再扩。"
+    "next": "技能加点/天赋样张已到 76/127（76 个 slug 全列），「先天技能占槽 + 终极技为被动」批（娜迦海妖两槽先天、恐怖利刃三先天、幽鬼三可加点、魅惑魔女被动终极技只 3 档）已完成，并把「先天技能不占技能点」用 rules.innate-abilities 落成 order 的排除依据。下一轮继续每轮 5 个：先挑「基础技能四档齐全、但终极技 6 级很弱或依赖装备才成立」的英雄（候选 puck / razor / shadow-demon / bane / leshrac），把「终极技弱、前期点数该往基础技能倾斜」写成 then 与 swap_when 的判断依据；同时把「终极技为被动、无第 4 档」与「先天技能不进 order」两条写进 caveat 固定句式当结构校验点。并行线仍为装备库散件/情境件补齐（item_base 与 7.42 不一致，任何新增装备须逐字段自证），tactics 七板块暂不再扩。"
   },
   "queue": [
     {
@@ -3739,6 +3739,15 @@
       "target": 71,
       "status": "done",
       "desc": "补 5 个「一槽 Hidden、且 Hidden 槽位置不同」英雄：enigma / void-spirit / techies / pangolier / outworld-destroyer。结构沿用第351轮定义（status / confidence / caveat / order[8] / then / talents[4] / pending），不新增字段。本轮验证四件事：①Hidden 槽位置不同仍能填满 8 步（事件视界 / 内在锋芒 / M.A.D. / 命运垂青勇者 / 精华变迁都是 Passive+Hidden 落在第 4 槽，工程师还在第 5 槽多一个 Hidden 的雷区标识，属「终极技之后仍有隐藏技能」的排布）；②同一技能自带两段距离（虚张声势 冲刺 575~800 与刺剑 850 是两个字段）；③同一技能自伤与收益同源（爆破起飞 对自身当前生命 20% 换 400 半径 500 伤与 1.4 秒眩晕）；④按「资源差」结算的终极技（神智之蚀 0.35 魔法差系数，惩罚满蓝核心）。数据边界：事件视界仅 5% 移速减缓、内在锋芒 attrib 为空、雷区标识 Hidden、翻滚与命运垂青勇者 Hidden；恶魔召唤 DURATION 40 与生命消耗口径、虚灵 6 次攻击分裂的上限、午夜凋零固定值+百分比叠加序、黑洞神杖半径字段、憎恶跳数间隔 2 与眩晕次数 3 的关系；异化 残阴 0% 占位与 header 为空项、太虚之径冷却 0 走充能、残阴牵引成长、额外物品威力 25% 乘区；M.A.D. 触发条件、感应地雷三档与 6/12/18 门槛、OUTER DAMAGE 50% 径级、爆破起飞 MAX HP AS BONUS DAMAGE 0% 占位、活性电击与 Detonate Tazer 联动；虚张声势双距离叠加、甲盾冲击三项 0% 占位、地雷滚滚 150 与 400 双半径、幸运一击 17% 对四段刺击的判定；精华变迁 30% 触发条件、奥术天球冷却归零语义、星体禁锢对友军口径、神智之蚀魔法差定义与幻象 0% 占位、责难魔法加成语义。"
+    },
+    {
+      "id": "hero-skill-plan-expand-r366",
+      "title": "英雄专属方案的技能加点/天赋样张扩到 76 个英雄",
+      "file": "data/hero_builds.json",
+      "current": 76,
+      "target": 76,
+      "status": "done",
+      "desc": "补 5 个「先天技能占槽 / 终极技为被动」英雄：naga-siren / terrorblade / spectre / chen / enchantress。结构沿用第351轮定义（status / confidence / caveat / order[8] / then / talents[4] / pending），不新增字段。本轮验证四件事：①一槽以上的先天技能（娜迦海妖的捕捞 reel_in + 鳗鱼皮 eelskin 两槽、恐怖利刃的狂魔 + 怵潮 + 暗黑团结）都不占技能点，按 rules.innate-abilities 一律不进 order；②终极技为纯被动（魅惑魔女的不可侵犯 Passive、只有 3 档 -110/-160/-210），order 中没有「第 4 技能 4 级」的位置，用重复魅惑 / 推进填满 8 步；③可加点技能只剩三个（幽鬼：匕首 / 如影随形 / 折射，荒芜是先天被动、空降是 0 档子技能），仍能用 4+2+2 的重复分布填满 8 步；④先天技能的 attrib 合法规避（狂热者全为常数无档位、煽动野怪 attrib 为空）。数据边界：镜像承伤 350% 与攻击 25%~40% 常数数组混排、激流每 6 次攻击的计数域、海妖之歌神杖与提前停止；魔化基础攻击间隔 1.5 与本体 BAT 的关系、魂断保底与天赋 -25% 的叠加、怵潮四项 SCEPTER 字段、暗黑团结幻象范围；折射 350~700 衰减函数、鬼影重重神杖恐惧三项、匕首 125/175 两个空 header 半径；神圣劝化全图/本体验化叠加、神力恩泽冷却空串第 5 档、上帝之手对召唤物结算、赎罪攻速加成对象；魅惑数量与时长常数数组混排、推进距离伤害函数形式、密友无档位、不可侵犯 3 档。"
     }
   ],
   "completed": [],
@@ -6909,8 +6918,15 @@
       "summary": "skill_plan 样张 66→71：新增 enigma / void-spirit / techies / pangolier / outworld-destroyer（各 8 步加点 + 四层天赋默认项 + swap_when + 5~6 条 pending），技能与天赋文案逐字取自 ability_base / talents（脚本内断言，含 enigma_ / void_spirit_ / techies_ / pangolier_ / obsidian_destroyer_ 前缀映射，注意 outworld-destroyer → obsidian_destroyer_、void-spirit → void_spirit_ 均与 slug 不同名；另含每技能档位上限、本层 pick 存在性）；数据源边界全部写 pending 不猜；inference 未改（215）",
       "result": "audit 0 error / 0 warning / 1 info; version 0.9.93",
       "at": "2026-12-12 08:21"
+    },
+    {
+      "round": 366,
+      "target": "hero-skill-plan-expand-r366",
+      "summary": "skill_plan 样张 71→76：新增 naga-siren / terrorblade / spectre / chen / enchantress（各 8 步加点 + 四层天赋默认项 + swap_when + 5~6 条 pending），技能与天赋文案逐字取自 ability_base / talents（脚本内断言，前缀映射 naga_siren_ / terrorblade_ / spectre_ / chen_ / enchantress_ 均与 slug 同名，另含每技能档位上限（改为「取 mana/cd 列表与 attrib 数组值长度的最小值」以覆盖 conjure_image 这类 cd 单值技能）、本层 pick 存在性）；这一批是「先天技能占槽 + 终极技为被动」组；数据源边界全部写 pending 不猜；inference / matchups / items / tactics 未改",
+      "result": "audit 0 error / 0 warning / 1 info; version 0.9.94",
+      "at": "2026-12-12 09:22"
     }
   ],
-  "next": "技能加点/天赋样张已到 71/127（71 个 slug 全列），「一槽 Hidden」第二批（Hidden 在第 4 槽、工程师第 5 槽另有一个 Hidden）已完成，并跑通两处前缀≠slug 的映射（void-spirit → void_spirit_、outworld-destroyer → obsidian_destroyer_）。下一轮继续每轮 5 个：先把「召唤 / 单核」与「无终极技或终极技为被动」的英雄补齐（可挑 chen、enchantress、visage 类已做后的 beastmaster 之外，或 naga-siren、terrorblade、spectre 这类幻象/单核），同时把「同一技能自伤与收益同源」「按资源差结算的终极技」两条写进 caveat 固定句式当结构校验点。并行线仍为装备库散件/情境件补齐（item_base 与 7.42 不一致，任何新增装备须逐字段自证），tactics 七板块暂不再扩。",
-  "updated_at": "2026-12-12 08:21"
+  "next": "技能加点/天赋样张已到 76/127（76 个 slug 全列），「先天技能占槽 + 终极技为被动」批（娜迦海妖两槽先天、恐怖利刃三先天、幽鬼三可加点、魅惑魔女被动终极技只 3 档）已完成，并把「先天技能不占技能点」用 rules.innate-abilities 落成 order 的排除依据。下一轮继续每轮 5 个：先挑「基础技能四档齐全、但终极技 6 级很弱或依赖装备才成立」的英雄（候选 puck / razor / shadow-demon / bane / leshrac），把「终极技弱、前期点数该往基础技能倾斜」写成 then 与 swap_when 的判断依据；同时把「终极技为被动、无第 4 档」与「先天技能不进 order」两条写进 caveat 固定句式当结构校验点。并行线仍为装备库散件/情境件补齐（item_base 与 7.42 不一致，任何新增装备须逐字段自证），tactics 七板块暂不再扩。",
+  "updated_at": "2026-12-12 09:22"
 }
