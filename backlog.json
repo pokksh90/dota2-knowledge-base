@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-12 19:22",
+    "updated_at": "2026-12-12 20:22",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "技能加点/天赋样张已到 126/127，「增益/削弱型被动与召唤类终极技」批（远古冰魄 / 齐天大圣 / 上古巨神 / 邪影芳灵 / 玛尔茜）已完成，并把「四基础+终极=19 点 > 15 点上限必须显式取舍」「子技能随父不占点」「增益/削弱型被动只写乘数口径不臆造结算顺序」三条写法固化进 note。剩余仅 invoker（deferred：元素式加点需独立结构），下一轮转 quality-audit：对 126 套 skill_plan 做一致性与字段完整性抽查，重点核对 then 的 15~17 级结构性说明、talents 的 text_zh 是否与 talents.json 逐字一致、pending 是否仍指向未核实项；并行线仍是装备库散件/情境件补齐，tactics 七板块暂不再扩。"
+    "next": "第377轮把 skill_plan 的一致性审查做完了（126 套 0 error / 0 warning，866 处天赋与 8 族硬错全部通过，40 套新格式的点数预算等式自洽，3 条单值数据缺口已在 pending 披露），审查工具留在 scripts/audit_skill_plans.py。下一轮候选：一是把旧格式 86 套的 then 逐步补成「8 点 order + then 6 点 + 18 级第三点」的可判定写法（必须逐套核对实际花点，不许批量套模板）；二是装备库散件/情境件补齐（items 98 件可推荐，散件仍缺）；三是 matchups 增补机制更强的 synergy（467 条 / 466 pair）。invoker 仍 deferred（元素式加点需独立结构），tactics 七板块暂不再扩。"
   },
   "queue": [
     {
@@ -3838,6 +3838,15 @@
       "target": 127,
       "status": "done",
       "desc": "技能加点与天赋默认项：新增 ancient-apparition / monkey-king / elder-titan / dark-willow / muerta 五套，覆盖 126/127；显式处理四基础+终极超 15 点的取舍与子技能随父不占点。"
+    },
+    {
+      "id": "hero-skill-plan-audit-r377",
+      "title": "skill_plan 一致性与字段审查（第377轮）",
+      "file": "data/hero_builds.json",
+      "current": 126,
+      "target": 126,
+      "status": "done",
+      "desc": "skill_plan 一致性审查：126 套做 8 族硬错 + 3 族新格式约定（键序/档位/天赋逐字/预算等式），0 error / 0 warning / 3 条已披露数据缺口，工具 scripts/audit_skill_plans.py，报告 data/skill_plan_audit.json。"
     }
   ],
   "completed": [],
@@ -7085,8 +7094,15 @@
       "summary": "skill_plan 121→126，新增 ancient-apparition / monkey-king / elder-titan / dark-willow / muerta 五套（order 8 条 + talents 4 层 + 5 条 pending）；首次处理「四基础+终极=19 点 > 15 点上限」的取舍，并把增益/削弱型被动（自然秩序/如意棒法/神枪在手/超自然）的乘数口径写进 caveat；审计 0 error / 0 warning / 1 info。",
       "result": "done",
       "at": "2026-12-12 19:22"
+    },
+    {
+      "round": 377,
+      "target": "hero-skill-plan-audit-r377",
+      "summary": "skill_plan 不增样张，转做 126 套一致性审查：新增 scripts/audit_skill_plans.py（硬错 8 族 + 新格式约定 3 族，--write-report 输出 data/skill_plan_audit.json）。0 error / 0 warning：504 条天赋 text_zh 与 talents.json 逐字一致、pick 全部存在；40 套新格式「三基础 a 点 + 终极技 b 点 = 14」等式全部成立；86 套旧格式按 legacy 统计；3 条单值数据缺口均已披露。",
+      "result": "done",
+      "at": "2026-12-12 20:22"
     }
   ],
-  "next": "技能加点/天赋样张已到 126/127，「增益/削弱型被动与召唤类终极技」批（远古冰魄 / 齐天大圣 / 上古巨神 / 邪影芳灵 / 玛尔茜）已完成，并把「四基础+终极=19 点 > 15 点上限必须显式取舍」「子技能随父不占点」「增益/削弱型被动只写乘数口径不臆造结算顺序」三条写法固化进 note。剩余仅 invoker（deferred：元素式加点需独立结构），下一轮转 quality-audit：对 126 套 skill_plan 做一致性与字段完整性抽查，重点核对 then 的 15~17 级结构性说明、talents 的 text_zh 是否与 talents.json 逐字一致、pending 是否仍指向未核实项；并行线仍是装备库散件/情境件补齐，tactics 七板块暂不再扩。",
-  "updated_at": "2026-12-12 19:22"
+  "next": "第377轮把 skill_plan 的一致性审查做完了（126 套 0 error / 0 warning，866 处天赋与 8 族硬错全部通过，40 套新格式的点数预算等式自洽，3 条单值数据缺口已在 pending 披露），审查工具留在 scripts/audit_skill_plans.py。下一轮候选：一是把旧格式 86 套的 then 逐步补成「8 点 order + then 6 点 + 18 级第三点」的可判定写法（必须逐套核对实际花点，不许批量套模板）；二是装备库散件/情境件补齐（items 98 件可推荐，散件仍缺）；三是 matchups 增补机制更强的 synergy（467 条 / 466 pair）。invoker 仍 deferred（元素式加点需独立结构），tactics 七板块暂不再扩。",
+  "updated_at": "2026-12-12 20:22"
 }
