@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-14 01:22",
+    "updated_at": "2026-12-14 02:18",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第406轮按 type 均衡补 combos 24→29：global 3→5（冰爆血线三连、静默冲锋阳炎）、pickoff 4→6（钩爪耀指、肢解守卫禁锢）、sustain 2→3（护甲暗言盾），补后分布 teamfight 11 / pickoff 6 / global 5 / push 4 / sustain 3，5 套增量 premises 全部可回溯，inference 240 / matchups 513 / rules 65 / items 107 未动。下一步四个方向：①sustain 3 与 push 4 已成为最薄两类，可补「双奶续航对爆发」与「分带的两端同时开火」；②decisions.checks 8 条自第349轮未动，补「守高时判定圈小兵计数」与「幻象/召唤物压塔的止损阈值」；③matchups 稀薄英雄剩 hoodwink / marci / pangolier / ringmaster（kez 字段不全、necrophos 无前缀）；④items 107 条自第384轮未动，magic 9 / support 8 / mobility 8 偏薄。"
+    "next": "第407轮把 tactics.decisions.checks 8→13（判据层自 349 轮首次扩容）：守高判定圈 4.0k→6.7k 的兵数判据、幻象/召唤物压塔 774/3096/12384 与 882/3528/14112 的秒伤门槛、弃一塔 1.58 倍有效生命账、买活 480+25 双成本、肉山 480 秒 HUD 与盾 300 秒工期；同步 2 条定理（秒伤门槛 verified / 判定半径 assumption），inference 240→242、tactics checks 8→13、其余 matchups 513 / rules 65 / items 107 未动。下一步四个方向：①combos 补最薄的 sustain 3 与 push 4（双奶续航对爆发、两端同时开火的分带）；②inference 把本轮两条门槛推广成「倍率阶梯 + 护甲系数」通用式，补二塔/兵营/遗迹三档门槛表；③matchups 稀薄英雄剩 hoodwink / marci / pangolier / ringmaster；④items 107 条自 384 轮未动，magic 9 / support 8 / mobility 8 偏薄。"
   },
   "queue": [
     {
@@ -4092,6 +4092,14 @@
       "unit": "套",
       "status": "done",
       "at": "2026-12-14 01:22"
+    },
+    {
+      "id": "tactics-decisions-checks-judgement-r407",
+      "target": "decisions.checks 判据化扩容（8→13），并把两条支撑定理写进 inference",
+      "current": 5,
+      "unit": "条",
+      "status": "done",
+      "at": "2026-12-14 02:18"
     }
   ],
   "completed": [],
@@ -7549,8 +7557,14 @@
       "summary": "queue 421/421 全 done，按第405轮 meta.next 方向①走 type 均衡（原记的 14/3/2/3/2 有误，实际补前是 teamfight 11 / pickoff 4 / global 3 / push 4 / sustain 2）。新增 5 套：①combo-global-iceblast-wrath-haunt（冰爆即死线 + 雷神 + 鬼影，交付约 1055 打 2500 血）；②combo-global-silence-charge-sun-strike（静默穿 BKB 4.5~6 秒 + 冲刺 2.2 秒眩晕 + 阳炎 1.7 秒延迟）；③combo-pickoff-hookshot-flare-finger（过载钩爪 2.4 秒 + 齿轮围栏 + 耀/指，3.1k~4.3k）；④combo-pickoff-dismember-ward-disruption（肢解 2.75 秒 + 守卫 545/秒纯粹 + 禁锢摘救援位）；⑤combo-sustain-armor-word-shield（护甲每段 120 递减 + 暗言术 + 无光之盾）。全部 premises 引已有 id，未改旧正文。",
       "result": "done",
       "at": "2026-12-14 01:22"
+    },
+    {
+      "round": 407,
+      "target": "tactics.decisions.checks 8→13 + inference 240→242",
+      "summary": "queue 422/422 全 done，按第406轮 meta.next 方向②走（checks 自第349轮未动、最陈旧）。新增 5 条判据：①守高先数判定圈小兵（判定 4000+900/座二塔 = 4.0k/4.9k/5.8k/6.7k，一名兵就够）；②幻象/召唤物压塔止损门槛（一塔 774/3096/12384、二塔 882/3528/14112 原始物理 DPS）；③弃一塔的有效生命账（3096 vs 4900 = 1.58 倍）；④买活 480 秒 + 下次死亡 +25 秒双成本；⑤肉山 480 秒 HUD vs 盾 300 秒工期（180 秒无盾裸窗）。同步 2 条定理：打平塔自愈的秒伤门槛=180÷(倍率×护甲系数)（verified）、背门判定半径随二塔倒下外扩（assumption，字段 t2_each 读法待裁决）；branches 18、combos 29、matchups 513、rules 65、items 107 未动。",
+      "at": "2026-12-14 02:18"
     }
   ],
-  "next": "第406轮按 type 均衡补 combos 24→29：global 3→5（冰爆血线三连、静默冲锋阳炎）、pickoff 4→6（钩爪耀指、肢解守卫禁锢）、sustain 2→3（护甲暗言盾），补后分布 teamfight 11 / pickoff 6 / global 5 / push 4 / sustain 3，5 套增量 premises 全部可回溯，inference 240 / matchups 513 / rules 65 / items 107 未动。下一步四个方向：①sustain 3 与 push 4 已成为最薄两类，可补「双奶续航对爆发」与「分带的两端同时开火」；②decisions.checks 8 条自第349轮未动，补「守高时判定圈小兵计数」与「幻象/召唤物压塔的止损阈值」；③matchups 稀薄英雄剩 hoodwink / marci / pangolier / ringmaster（kez 字段不全、necrophos 无前缀）；④items 107 条自第384轮未动，magic 9 / support 8 / mobility 8 偏薄。",
-  "updated_at": "2026-12-14 01:22"
+  "next": "第407轮把 tactics.decisions.checks 8→13（判据层自 349 轮首次扩容）：守高判定圈 4.0k→6.7k 的兵数判据、幻象/召唤物压塔 774/3096/12384 与 882/3528/14112 的秒伤门槛、弃一塔 1.58 倍有效生命账、买活 480+25 双成本、肉山 480 秒 HUD 与盾 300 秒工期；同步 2 条定理（秒伤门槛 verified / 判定半径 assumption），inference 240→242、tactics checks 8→13、其余 matchups 513 / rules 65 / items 107 未动。下一步四个方向：①combos 补最薄的 sustain 3 与 push 4（双奶续航对爆发、两端同时开火的分带）；②inference 把本轮两条门槛推广成「倍率阶梯 + 护甲系数」通用式，补二塔/兵营/遗迹三档门槛表；③matchups 稀薄英雄剩 hoodwink / marci / pangolier / ringmaster；④items 107 条自 384 轮未动，magic 9 / support 8 / mobility 8 偏薄。",
+  "updated_at": "2026-12-14 02:18"
 }

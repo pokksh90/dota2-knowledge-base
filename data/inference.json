@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-13"
+    "last_updated": "2026-12-14"
   },
   "inferences": [
     {
@@ -3160,6 +3160,32 @@
       "conclusion": "PL 幻象 7 秒短于 15.5 秒重激活、终生停在 40%；娜迦 26、CK 30、TB 34 秒能跨档，兵线一断后段即掉到 10%。",
       "application": "用 PL 幻象推塔必须保证整段有兵（它没有保护档的惩罚，也没有跨档的余地）；用娜迦/TB/CK 幻象则可以「借兵开 40% 档、兵死后再吃 10% 收尾」，把 34 秒时长拆成两段用；守方只要在 15.5 秒内补一波兵，就能把后段 10% 的收益也抹掉。",
       "confidence": "verified"
+    },
+    {
+      "id": "the-dps-floor-to-beat-tower-regeneration-is-the-inverse-of-its-multiplier",
+      "title": "打平塔自愈的门槛 DPS = 180 ÷（建筑倍率 × 护甲系数）",
+      "premises": [
+        "backdoor-protection",
+        "armor-formula",
+        "the-building-multiplier-ladder-steps-down-by-a-quarter"
+      ],
+      "derivation": "自愈是每秒直接 +180 点生命，不走伤害减免通道，所以要压住它，落到建筑上的净伤害必须 ≥180/秒。净伤害 = 原始物理 DPS × 建筑倍率 × (1−DR)，其中 DR = 0.06A/(1+0.06A)。一塔 12 甲 DR 41.86%、系数 0.5814：40% 档门槛 774，10% 档 3096，2.5% 档 12384；二塔 16 甲 DR 48.98%、系数 0.5102：882 / 3528 / 14112。注意一塔 1800 血、自愈 180/秒，10% 档的门槛 3096 恰好等于它的有效物理生命 3096——因为 180÷0.1 = 1800 正好是该塔满血，所以「一秒打掉一整座塔」才刚好压住自愈，这不是巧合而是 180/秒与 1800 血同源。",
+      "conclusion": "推塔看的是「秒伤 × 倍率 × 护甲系数 ≥ 180」：一塔门槛 774 / 3096 / 12384，二塔 882 / 3528 / 14112，低于门槛的攻击是替塔打工。",
+      "application": "指挥幻象、召唤物、分身类推进前先查档位门槛：有兵 40% 档一塔只要 774 原始物理 DPS 就压得住自愈，断兵跌到 10% 档要 3096，只有本体满足就让本体上前、分身退后。也可用来判断「为推塔买攻速划算还是买护甲穿透划算」：倍数乘在护甲系数那一项上。",
+      "confidence": "verified"
+    },
+    {
+      "id": "the-backdoor-detection-ring-widens-per-fallen-second-tier",
+      "title": "背门判定圈随二塔倒下而外扩：保护会越来越容易被远处兵线关掉",
+      "premises": [
+        "backdoor-protection",
+        "building-gating",
+        "tower-triple-compounding"
+      ],
+      "derivation": "`backdoor-protection.values.detection` 记为 base 4000、t2_each 900，`building-gating.values.backdoor_detection` 同值。若按「每座已拆二塔再加 900」读，判定半径依次为 4000 / 4900 / 5800 / 6700：一座二塔倒掉后，对手的小兵要多站 900 才能关掉保护；三路二塔全倒时半径已到 6700，接近半个高地的尺度，意味着远在河道侧翼的一波兵就足以让高地失去 50% 减伤与 180/秒自愈。字段名只写 `t2_each`，从字段本身无法判定是「已拆」还是「尚存」，本条取「已拆」读法，属口径假设；反向读法数值相同而顺序相反，实际差异只体现在「先拆哪一路更值」。",
+      "conclusion": "判定圈以 4000 起、每倒一座二塔加 900 到 6700；拆得越多，对手越容易用远处小兵关掉保护，守方越要靠「提前把兵压进圈」而不是「等人来打」。",
+      "application": "守高时按已失二塔数报判定半径（4.0k / 4.9k / 5.8k / 6.7k），据此决定巡逻位与观察者位置，别把眼全堆在塔前；攻方反用这条算「要送多少兵、送到多远」才够解除保护，避免为了关保护送掉一整波兵。",
+      "confidence": "assumption"
     }
   ]
 }
