@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-13 13:20",
+    "updated_at": "2026-12-13 14:19",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第394轮把第 10 批 7 套 legacy then 改为 14 点口径，严格 117、legacy 9，audit 0 错 0 警。beastmaster 仍不硬套：野性之心 beastmaster_inner_beast 的 cap_of=0（已登记 data_gaps）且在 order 的 8 级占 1 点，三基础 12 + 终极技 2 + 那一点 = 15，只能走「三基础 12 点 + 终极技 1 点 + 召唤点 1 点 = 14 点」变体，要落地须放宽 BUDGET/MARK 口径，本轮不改脚本，原因留在该套 pending。剩余 legacy 9 套：beastmaster、broodmother、clinkz、dragon-knight、lone-druid、warlock、weaver、winter-wyvern、witch-doctor。下一批候选：warlock、weaver、winter-wyvern、witch-doctor（四套先按 cap_of 核档位，若无 14 点无解再改）。"
+    "next": "第395轮把第 11 批 4 套 legacy then 改为 14 点口径，严格 121、legacy 5，audit 0 错 0 警。剩余 5 套全部撞「14 点口径无解」，不是漏做：beastmaster（野性之心 cap_of=0 却在 order 的 8 级占 1 点，只能 12+1+1）、broodmother（孵化蜘蛛 3 档已在 order 的 1/3/7 级满档，12+3=15）、clinkz（骨隐步只 3 档，需 11+3）、dragon-knight（龙族血统单档无成长数组）、lone-druid（熊灵 cap 0 占 1 点，只剩 13 点）。要统一必须先改 scripts/audit_skill_plans.py 的 BUDGET/MARK 口径（支持「三基础 11 点 + 终极技 3 点 = 14 点」「三基础 12 点 + 终极技 1 点 + 召唤点 1 点 = 14 点」等变体），属脚本改动、会牵动已通过的 121 套，须单独评审；原因已写在各套 pending。下一轮方向：既然 skill_plan 严格化已到末段，转 quality-audit 深化——先复核这 5 套无解变体的 pending 表述与本轮 4 套 then 的档位叙述一致性，再抽查 121 套严格格式里「then 声明档位与 order 已花点数」是否仍有第 393 轮 lion 那类自相矛盾的漏网条目。"
   },
   "queue": [
     {
@@ -3996,6 +3996,14 @@
       "unit": "套",
       "status": "done",
       "at": "2026-12-13 13:20"
+    },
+    {
+      "id": "skill-plan-strict-r395",
+      "target": "skill_plan 旧格式改写第 11 批（4 套）",
+      "current": 4,
+      "unit": "套",
+      "status": "done",
+      "at": "2026-12-13 14:19"
     }
   ],
   "completed": [],
@@ -7369,8 +7377,15 @@
       "summary": "arc-warden、undying、ursa、venomancer、viper、visage、void-spirit 七套 then 改为 14 点口径：乱流 3→4 与磁场 1→4（天穹守望者，风暴双雄 14 级 2 档）；噬魂 1→4 与墓碑 2→4（不朽尸王，血肉傀儡 14 级 2 档）；震撼大地 1→4 与超强力量 2→4（熊战士，激怒 14 级 2 档）；毒蛇撕咬 1→4 与瘟疫守卫 2→4（剧毒术士，恶性瘟疫 14 级 2 档）；腐蚀皮肤 1→4 与幽冥剧毒 2→4（冥界亚龙，蝮蛇突袭 14 级 2 档）；灵魂超度 1→4 与陵卫斗篷 2→4（维萨吉，召唤佣兽 14 级 2 档）；异化 1→4 与残阴 2→4（虚无之灵，太虚之径 14 级 2 档）。另扩写 4 条偏短 order.why（熊战士 3/5/7/8 级）与 1 条 talents.why（熊战士 25 级），给不朽尸王、熊战士、冥界亚龙、维萨吉各补 1 条 pending。beastmaster 因野性之心 cap_of=0 且在 order 占 1 点、只能走 12+1+1 变体，本轮仍不硬套。严格 110→117、legacy 16→9，audit 0 error / 0 warning / 3 数据缺口。",
       "result": "done",
       "at": "2026-12-13 13:20"
+    },
+    {
+      "round": 395,
+      "target": "skill_plan 旧格式改写第 11 批（4 套）",
+      "summary": "warlock、weaver、winter-wyvern、witch-doctor 四套 then 改为 14 点口径：暗言术补满 4 档（45）与剧变 1→4 档、混乱之祭 14 级 2 档（术士）；虫群 2→4 档（33 每击）、缩地满（190）、连击满（65）、时光倒流 14 级 2 档（编织者）；极寒之拥 2→4 档（56 基础每秒 + 4.5% 最大生命每秒）、碎裂冲击 3→4 档（320 / -36%）、寒冬诅咒 14 级 2 档（寒冬飞龙）；巫蛊满（40%）、药剂满（100 基础 / 6 次弹跳）、巫毒疗法 2→4 档（50 每 0.33 秒）、死亡守卫 14 级 2 档（巫医）。另扩写 12 条偏短 order.why 与 1 条 talents.why（编织者 15 级），给术士、巫医各补 1 条 pending。严格 117→121、legacy 9→5，剩 5 套为 14 点口径无解变体；audit 0 error / 0 warning / 3 数据缺口。",
+      "result": "done",
+      "at": "2026-12-13 14:19"
     }
   ],
-  "next": "第394轮把第 10 批 7 套 legacy then 改为 14 点口径，严格 117、legacy 9，audit 0 错 0 警。beastmaster 仍不硬套：野性之心 beastmaster_inner_beast 的 cap_of=0（已登记 data_gaps）且在 order 的 8 级占 1 点，三基础 12 + 终极技 2 + 那一点 = 15，只能走「三基础 12 点 + 终极技 1 点 + 召唤点 1 点 = 14 点」变体，要落地须放宽 BUDGET/MARK 口径，本轮不改脚本，原因留在该套 pending。剩余 legacy 9 套：beastmaster、broodmother、clinkz、dragon-knight、lone-druid、warlock、weaver、winter-wyvern、witch-doctor。下一批候选：warlock、weaver、winter-wyvern、witch-doctor（四套先按 cap_of 核档位，若无 14 点无解再改）。",
-  "updated_at": "2026-12-13 13:20"
+  "next": "第395轮把第 11 批 4 套 legacy then 改为 14 点口径，严格 121、legacy 5，audit 0 错 0 警。剩余 5 套全部撞「14 点口径无解」，不是漏做：beastmaster（野性之心 cap_of=0 却在 order 的 8 级占 1 点，只能 12+1+1）、broodmother（孵化蜘蛛 3 档已在 order 的 1/3/7 级满档，12+3=15）、clinkz（骨隐步只 3 档，需 11+3）、dragon-knight（龙族血统单档无成长数组）、lone-druid（熊灵 cap 0 占 1 点，只剩 13 点）。要统一必须先改 scripts/audit_skill_plans.py 的 BUDGET/MARK 口径（支持「三基础 11 点 + 终极技 3 点 = 14 点」「三基础 12 点 + 终极技 1 点 + 召唤点 1 点 = 14 点」等变体），属脚本改动、会牵动已通过的 121 套，须单独评审；原因已写在各套 pending。下一轮方向：既然 skill_plan 严格化已到末段，转 quality-audit 深化——先复核这 5 套无解变体的 pending 表述与本轮 4 套 then 的档位叙述一致性，再抽查 121 套严格格式里「then 声明档位与 order 已花点数」是否仍有第 393 轮 lion 那类自相矛盾的漏网条目。",
+  "updated_at": "2026-12-13 14:19"
 }

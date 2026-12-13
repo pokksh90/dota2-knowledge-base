@@ -1,17 +1,13 @@
 {
   "checked": 126,
-  "strict_convention": 117,
-  "legacy_convention": 9,
+  "strict_convention": 121,
+  "legacy_convention": 5,
   "legacy_heroes": [
     "beastmaster",
     "broodmother",
     "clinkz",
     "dragon-knight",
-    "lone-druid",
-    "warlock",
-    "weaver",
-    "winter-wyvern",
-    "witch-doctor"
+    "lone-druid"
   ],
   "data_gaps": [
     {
