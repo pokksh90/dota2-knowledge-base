@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-13 10:21",
+    "updated_at": "2026-12-13 11:19",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第391轮把第 7 批 8 套 legacy then 改写成可判定写法，严格 96、legacy 30，audit 0 错 0 警。八套仍全部落在「三基础 12 点 + 终极技 2 点 = 14 点」默认口径（终极技全为 3 档：全领域静默、神秘之耀、侵蚀雾霭、暗影之舞、暗杀、鬼影重重、幽冥一击、球状闪电）。本批两类形态值得记：slark 的三基础里黑暗契约与突袭已在 order 里满、then 必须整段补咸水短刃；sniper 的瞄准与爆头都只开了 1~2 档、then 要各补 3 点与 2 点。仍不能硬套的两类：dragon-knight 的龙族血统在 ability_base 只有单档无成长数组；clinkz 的骨隐步只有 3 档，需「三基础 11 点 + 终极技 3 点 = 14」变体口径（该变体仍未落地，若采用需同步改 audit 的 BUDGET 断言）。下一批候选：techies、templar-assassin、terrorblade、tidehunter、timbersaw、tinker、troll-warlord、underlord；遇到 cap<4 的基础技（如 timbersaw 的活性护甲、troll 的狂战士之怒）先算 cap 再定口径。"
+    "next": "第392轮把第 8 批 8 套 legacy then 改写成可判定写法，严格 104、legacy 22，audit 0 错 0 警。八套仍全部落在「三基础 12 点 + 终极技 2 点 = 14 点」默认口径；本批有两个「0 档基础」直接 4 点补满的（troll-warlord 狂战士之怒 0→4、tinker 部署炮塔仅 1 档起步），也有「三基础里两条已在 order 满、then 整段补第三条」的（slark 式，本批 tidehunter 巨浪）。仍不能硬套的两类：dragon-knight 的龙族血统在 ability_base 只有单档无成长数组；clinkz 的骨隐步只有 3 档，需「三基础 11 点 + 终极技 3 点 = 14」变体口径（仍未落地，若采用需同步改 audit 的 BUDGET 断言）。下一批候选：bane、broodmother、lifestealer、lion、lone-druid、pangolier、shadow-shaman、sven；lone-druid 的灵熊与 sven 的神之力量/巨力挥舞要先核 cap，可能撞上「单档无数组」或「终极技 4 档」的例外。"
   },
   "queue": [
     {
@@ -3972,6 +3972,14 @@
       "unit": "套",
       "status": "done",
       "at": "2026-12-13 10:21"
+    },
+    {
+      "id": "skill-plan-strict-r392",
+      "target": "skill_plan 旧格式改写第 8 批（8 套）",
+      "current": 8,
+      "unit": "套",
+      "status": "done",
+      "at": "2026-12-13 11:19"
     }
   ],
   "completed": [],
@@ -7324,8 +7332,15 @@
       "summary": "silencer、skywrath-mage、slardar、slark、sniper、spectre、spirit-breaker、storm-spirit 八套 then 改为 14 点口径：遗言 3→4 与奥术诅咒 2→4（沉默使，全领域静默 12 级 2 档）；上古封印 3→4 与震荡光弹 0→4（天怒，神秘之耀 12 级 2 档）；守卫冲刺 3→4 与深海重击 0→4（斯拉达，侵蚀雾霭 12 级 2 档）；突袭 3→4 与咸水短刃 0→4（斯拉克，暗影之舞 12 级 2 档）；瞄准 1→4 与爆头 2→4（狙击手，暗杀 12 级 2 档）；折射 2→4 与如影随形 1→4（幽鬼，鬼影重重 12 级 2 档）；威吓 3→4 与巨力重击 0→4（裂魂人，幽冥一击 12 级 2 档）；超载 3→4 与电子涡流 0→4（风暴之灵，球状闪电 12 级 2 档）。另扩写 15 条偏短 order.why（斯拉克 5 条、风暴 4 条、天怒 3 条、沉默使/斯拉达/狙击手各 1 条），给 silencer、skywrath-mage、slark、storm-spirit 各补 1 条 pending。严格 88→96、legacy 38→30，audit 0 error / 0 warning / 3 数据缺口。",
       "result": "done",
       "at": "2026-12-13 10:21"
+    },
+    {
+      "round": 392,
+      "target": "skill_plan 旧格式改写第 8 批（8 套）",
+      "summary": "techies、templar-assassin、terrorblade、tidehunter、timbersaw、tinker、troll-warlord、underlord 八套 then 改为 14 点口径：爆破起飞 2→4 与活性电击 1→4（工程师，感应地雷 12 级 2 档）；隐匿 1→4 与灵能之刃 2→4（圣堂，灵能陷阱 12 级 2 档）；倒影 1→4 与魔化 2→4（恐怖利刃，魂断 12 级 2 档）；海妖外壳 2→4 与巨浪 1→4（潮汐，毁灭 12 级 2 档）；活性护甲 2→4 与伐木锯链 1→4（伐木机，锯齿飞轮 12 级 2 档）；部署炮塔 1→4 与机器行军 2→4（修补匠，重新装填 12 级 2 档）；旋风飞斧近战 3→4 与狂战士之怒 0→4（巨魔，战斗专注 12 级 2 档）；怨念深渊 1→4 与衰退光环 2→4（孽主，恶魔之扉 12 级 2 档）。另扩写 13 条偏短 order.why（修补匠 5 条、巨魔 4 条、潮汐 3 条）与 1 条 talents.why（巨魔 20 级），潮汐/修补匠各补 1 条 pending。严格 96→104、legacy 30→22，audit 0 error / 0 warning / 3 数据缺口。",
+      "result": "done",
+      "at": "2026-12-13 11:19"
     }
   ],
-  "next": "第391轮把第 7 批 8 套 legacy then 改写成可判定写法，严格 96、legacy 30，audit 0 错 0 警。八套仍全部落在「三基础 12 点 + 终极技 2 点 = 14 点」默认口径（终极技全为 3 档：全领域静默、神秘之耀、侵蚀雾霭、暗影之舞、暗杀、鬼影重重、幽冥一击、球状闪电）。本批两类形态值得记：slark 的三基础里黑暗契约与突袭已在 order 里满、then 必须整段补咸水短刃；sniper 的瞄准与爆头都只开了 1~2 档、then 要各补 3 点与 2 点。仍不能硬套的两类：dragon-knight 的龙族血统在 ability_base 只有单档无成长数组；clinkz 的骨隐步只有 3 档，需「三基础 11 点 + 终极技 3 点 = 14」变体口径（该变体仍未落地，若采用需同步改 audit 的 BUDGET 断言）。下一批候选：techies、templar-assassin、terrorblade、tidehunter、timbersaw、tinker、troll-warlord、underlord；遇到 cap<4 的基础技（如 timbersaw 的活性护甲、troll 的狂战士之怒）先算 cap 再定口径。",
-  "updated_at": "2026-12-13 10:21"
+  "next": "第392轮把第 8 批 8 套 legacy then 改写成可判定写法，严格 104、legacy 22，audit 0 错 0 警。八套仍全部落在「三基础 12 点 + 终极技 2 点 = 14 点」默认口径；本批有两个「0 档基础」直接 4 点补满的（troll-warlord 狂战士之怒 0→4、tinker 部署炮塔仅 1 档起步），也有「三基础里两条已在 order 满、then 整段补第三条」的（slark 式，本批 tidehunter 巨浪）。仍不能硬套的两类：dragon-knight 的龙族血统在 ability_base 只有单档无成长数组；clinkz 的骨隐步只有 3 档，需「三基础 11 点 + 终极技 3 点 = 14」变体口径（仍未落地，若采用需同步改 audit 的 BUDGET 断言）。下一批候选：bane、broodmother、lifestealer、lion、lone-druid、pangolier、shadow-shaman、sven；lone-druid 的灵熊与 sven 的神之力量/巨力挥舞要先核 cap，可能撞上「单档无数组」或「终极技 4 档」的例外。",
+  "updated_at": "2026-12-13 11:19"
 }
