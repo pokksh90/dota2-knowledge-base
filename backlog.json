@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-14 02:18",
+    "updated_at": "2026-12-14 03:21",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第407轮把 tactics.decisions.checks 8→13（判据层自 349 轮首次扩容）：守高判定圈 4.0k→6.7k 的兵数判据、幻象/召唤物压塔 774/3096/12384 与 882/3528/14112 的秒伤门槛、弃一塔 1.58 倍有效生命账、买活 480+25 双成本、肉山 480 秒 HUD 与盾 300 秒工期；同步 2 条定理（秒伤门槛 verified / 判定半径 assumption），inference 240→242、tactics checks 8→13、其余 matchups 513 / rules 65 / items 107 未动。下一步四个方向：①combos 补最薄的 sustain 3 与 push 4（双奶续航对爆发、两端同时开火的分带）；②inference 把本轮两条门槛推广成「倍率阶梯 + 护甲系数」通用式，补二塔/兵营/遗迹三档门槛表；③matchups 稀薄英雄剩 hoodwink / marci / pangolier / ringmaster；④items 107 条自 384 轮未动，magic 9 / support 8 / mobility 8 偏薄。"
+    "next": "第408轮把 tactics.draft.combos 29→33 按 type 再均衡一次（补前实测 teamfight 11 / pickoff 6 / global 5 / push 4 / sustain 3，补后 push 6 / sustain 5）：sustain 两套是「治疗增强叠乘双抗」与「百分比治疗只值高血量前排」，push 两套是「法术拆塔先带兵」与「14 秒塔防预算换高地」；同步 2 条定理（建筑倍率仍付背门 50% verified / 百分比治疗乘区 = 血量×护甲系数 reasoned），inference 242→244、combos 29→33。下一步四个方向：①sustain 5 与 global 5 已成最薄两类，可补「免伤护盾叠层对穿透爆发」与「全球技能的时间窗对齐（每条线各一次）」；②inference 把 407/408 两条门槛合成一张「塔/兵营/遗迹 × 倍率档 × 护甲」的通用查表，兵营与 T4 的血量/护甲字段缺，需标 pending；③matchups 稀薄英雄剩 hoodwink / marci / pangolier / ringmaster（kez 字段不全、necrophos 无前缀）；④items 107 条自 384 轮未动，magic 9 / support 8 / mobility 8 偏薄。"
   },
   "queue": [
     {
@@ -4100,6 +4100,14 @@
       "unit": "条",
       "status": "done",
       "at": "2026-12-14 02:18"
+    },
+    {
+      "id": "tactics-draft-combos-sustain-push-r408",
+      "target": "combos 补最薄的 sustain 与 push 两类，补 4 套（29→33）",
+      "current": 4,
+      "unit": "套",
+      "status": "done",
+      "at": "2026-12-14 03:21"
     }
   ],
   "completed": [],
@@ -7563,8 +7571,14 @@
       "target": "tactics.decisions.checks 8→13 + inference 240→242",
       "summary": "queue 422/422 全 done，按第406轮 meta.next 方向②走（checks 自第349轮未动、最陈旧）。新增 5 条判据：①守高先数判定圈小兵（判定 4000+900/座二塔 = 4.0k/4.9k/5.8k/6.7k，一名兵就够）；②幻象/召唤物压塔止损门槛（一塔 774/3096/12384、二塔 882/3528/14112 原始物理 DPS）；③弃一塔的有效生命账（3096 vs 4900 = 1.58 倍）；④买活 480 秒 + 下次死亡 +25 秒双成本；⑤肉山 480 秒 HUD vs 盾 300 秒工期（180 秒无盾裸窗）。同步 2 条定理：打平塔自愈的秒伤门槛=180÷(倍率×护甲系数)（verified）、背门判定半径随二塔倒下外扩（assumption，字段 t2_each 读法待裁决）；branches 18、combos 29、matchups 513、rules 65、items 107 未动。",
       "at": "2026-12-14 02:18"
+    },
+    {
+      "round": 408,
+      "target": "combos 29→33（sustain 3→5、push 4→6）+ inference 242→244",
+      "summary": "queue 423/423 全 done，按第407轮 meta.next 方向①走 type 均衡（补前实测 teamfight 11 / pickoff 6 / global 5 / push 4 / sustain 3，补后 push 6 / sustain 5）。sustain 两套：①combo-sustain-heal-amp-double-resist（神力恩泽 20% 治疗增强 + 神杖守护天使 50% = 1.8 倍乘区，洗礼 300→540，20 甲系数 2.2）；②combo-sustain-percent-heal-big-hp-front（守卫 4% + 过载 0.8% 是比例项，4000 血 192/秒 ≈ 422 物理 EHP/秒）。push 两套：③combo-push-structure-spell-siege（爆轰 320×65% = 208、液态火 48×75% = 36/秒，无兵叠背门 50% 变 104 / 18）；④combo-push-glyph-bait-highground（塔防 7×2 = 14 秒预算，魔化 35~50 秒覆盖二塔 4900）。同步 2 条定理（建筑倍率仍付背门一半 verified、百分比治疗乘区 reasoned）；inference 242→244、combos 29→33，其余 decisions 18/13、matchups 513、rules 65、items 107 未动。",
+      "at": "2026-12-14 03:21"
     }
   ],
-  "next": "第407轮把 tactics.decisions.checks 8→13（判据层自 349 轮首次扩容）：守高判定圈 4.0k→6.7k 的兵数判据、幻象/召唤物压塔 774/3096/12384 与 882/3528/14112 的秒伤门槛、弃一塔 1.58 倍有效生命账、买活 480+25 双成本、肉山 480 秒 HUD 与盾 300 秒工期；同步 2 条定理（秒伤门槛 verified / 判定半径 assumption），inference 240→242、tactics checks 8→13、其余 matchups 513 / rules 65 / items 107 未动。下一步四个方向：①combos 补最薄的 sustain 3 与 push 4（双奶续航对爆发、两端同时开火的分带）；②inference 把本轮两条门槛推广成「倍率阶梯 + 护甲系数」通用式，补二塔/兵营/遗迹三档门槛表；③matchups 稀薄英雄剩 hoodwink / marci / pangolier / ringmaster；④items 107 条自 384 轮未动，magic 9 / support 8 / mobility 8 偏薄。",
-  "updated_at": "2026-12-14 02:18"
+  "next": "第408轮把 tactics.draft.combos 29→33 按 type 再均衡一次（补前实测 teamfight 11 / pickoff 6 / global 5 / push 4 / sustain 3，补后 push 6 / sustain 5）：sustain 两套是「治疗增强叠乘双抗」与「百分比治疗只值高血量前排」，push 两套是「法术拆塔先带兵」与「14 秒塔防预算换高地」；同步 2 条定理（建筑倍率仍付背门 50% verified / 百分比治疗乘区 = 血量×护甲系数 reasoned），inference 242→244、combos 29→33。下一步四个方向：①sustain 5 与 global 5 已成最薄两类，可补「免伤护盾叠层对穿透爆发」与「全球技能的时间窗对齐（每条线各一次）」；②inference 把 407/408 两条门槛合成一张「塔/兵营/遗迹 × 倍率档 × 护甲」的通用查表，兵营与 T4 的血量/护甲字段缺，需标 pending；③matchups 稀薄英雄剩 hoodwink / marci / pangolier / ringmaster（kez 字段不全、necrophos 无前缀）；④items 107 条自 384 轮未动，magic 9 / support 8 / mobility 8 偏薄。",
+  "updated_at": "2026-12-14 03:21"
 }
