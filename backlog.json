@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-14 00:20",
+    "updated_at": "2026-12-14 01:22",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第405轮把第403/404轮的纯伤与幻象判据落成应用层：tactics.draft.combos 20→24（幻象分档磨塔 / 纯伤打抗性堆 / 三穿 BKB 控制链 / 满额幻象叠三重减甲）、decisions.branches 16→18（守塔补兵把背门保护按回、买活窗口内避战），6 条增量 premises 全部可回溯，inference 240 / matchups 513 / rules 65 / items 107 未动。下一步四个方向：①combos 24 套按 type 补齐（现 pickoff 3 / global 2 / push 3 / sustain 2 / teamfight 14，pickoff 与 global 偏少），新组合前先查 ability_base 前缀；②decisions.checks 8 条自第349轮未动，可补「守高时判定圈小兵计数」判定与「幻象/召唤物压塔的止损阈值」两条 check；③matchups 稀薄英雄剩 hoodwink / marci / pangolier / ringmaster（kez 字段不全、necrophos 无前缀）；④items 107 条自第384轮未动，category 里 magic 9 / support 8 / mobility 8 偏薄，可做均衡补件。"
+    "next": "第406轮按 type 均衡补 combos 24→29：global 3→5（冰爆血线三连、静默冲锋阳炎）、pickoff 4→6（钩爪耀指、肢解守卫禁锢）、sustain 2→3（护甲暗言盾），补后分布 teamfight 11 / pickoff 6 / global 5 / push 4 / sustain 3，5 套增量 premises 全部可回溯，inference 240 / matchups 513 / rules 65 / items 107 未动。下一步四个方向：①sustain 3 与 push 4 已成为最薄两类，可补「双奶续航对爆发」与「分带的两端同时开火」；②decisions.checks 8 条自第349轮未动，补「守高时判定圈小兵计数」与「幻象/召唤物压塔的止损阈值」；③matchups 稀薄英雄剩 hoodwink / marci / pangolier / ringmaster（kez 字段不全、necrophos 无前缀）；④items 107 条自第384轮未动，magic 9 / support 8 / mobility 8 偏薄。"
   },
   "queue": [
     {
@@ -4084,6 +4084,14 @@
       "unit": "条",
       "status": "done",
       "at": "2026-12-14 00:20"
+    },
+    {
+      "id": "tactics-draft-combos-type-balance-r406",
+      "target": "draft.combos 按 type 补齐最薄的 global/pickoff/sustain 三类，补 5 套（24→29）",
+      "current": 5,
+      "unit": "套",
+      "status": "done",
+      "at": "2026-12-14 01:22"
     }
   ],
   "completed": [],
@@ -7534,8 +7542,15 @@
       "summary": "queue 420/420 全 done，按 meta.next 方向①走。新增 4 套连协：①幻象分档磨塔（有兵 40%/无兵 10%、PL 7 秒终生 40%、娜迦 26·TB 34 秒跨档、反补线 180/250）；②纯伤打抗性堆（螺旋+守卫+洗礼，16 甲 1.96、58% 魔抗 2.38，克星是通用格挡）；③三穿 BKB 控制链（RP+黑洞+魔爪 11.25~13.25 秒，纯伤口 90~180/秒与 70~150 每 0.5 秒）；④满额幻象叠减甲（CK Item Potency 100%、黯灭全额 -6、叠到 -39 甲 1.70 倍）。另补 2 条 decisions：守塔先补兵把保护按回（幻象 40%→10%、召唤物 2.5%）、买活 480 秒窗口内避战。全部 premises 引已有 id，未改旧正文。",
       "result": "done",
       "at": "2026-12-14 00:20"
+    },
+    {
+      "round": 406,
+      "target": "按 type 补 combos 最薄三类：global 3→5、pickoff 4→6、sustain 2→3，共 5 套",
+      "summary": "queue 421/421 全 done，按第405轮 meta.next 方向①走 type 均衡（原记的 14/3/2/3/2 有误，实际补前是 teamfight 11 / pickoff 4 / global 3 / push 4 / sustain 2）。新增 5 套：①combo-global-iceblast-wrath-haunt（冰爆即死线 + 雷神 + 鬼影，交付约 1055 打 2500 血）；②combo-global-silence-charge-sun-strike（静默穿 BKB 4.5~6 秒 + 冲刺 2.2 秒眩晕 + 阳炎 1.7 秒延迟）；③combo-pickoff-hookshot-flare-finger（过载钩爪 2.4 秒 + 齿轮围栏 + 耀/指，3.1k~4.3k）；④combo-pickoff-dismember-ward-disruption（肢解 2.75 秒 + 守卫 545/秒纯粹 + 禁锢摘救援位）；⑤combo-sustain-armor-word-shield（护甲每段 120 递减 + 暗言术 + 无光之盾）。全部 premises 引已有 id，未改旧正文。",
+      "result": "done",
+      "at": "2026-12-14 01:22"
     }
   ],
-  "next": "第405轮把第403/404轮的纯伤与幻象判据落成应用层：tactics.draft.combos 20→24（幻象分档磨塔 / 纯伤打抗性堆 / 三穿 BKB 控制链 / 满额幻象叠三重减甲）、decisions.branches 16→18（守塔补兵把背门保护按回、买活窗口内避战），6 条增量 premises 全部可回溯，inference 240 / matchups 513 / rules 65 / items 107 未动。下一步四个方向：①combos 24 套按 type 补齐（现 pickoff 3 / global 2 / push 3 / sustain 2 / teamfight 14，pickoff 与 global 偏少），新组合前先查 ability_base 前缀；②decisions.checks 8 条自第349轮未动，可补「守高时判定圈小兵计数」判定与「幻象/召唤物压塔的止损阈值」两条 check；③matchups 稀薄英雄剩 hoodwink / marci / pangolier / ringmaster（kez 字段不全、necrophos 无前缀）；④items 107 条自第384轮未动，category 里 magic 9 / support 8 / mobility 8 偏薄，可做均衡补件。",
-  "updated_at": "2026-12-14 00:20"
+  "next": "第406轮按 type 均衡补 combos 24→29：global 3→5（冰爆血线三连、静默冲锋阳炎）、pickoff 4→6（钩爪耀指、肢解守卫禁锢）、sustain 2→3（护甲暗言盾），补后分布 teamfight 11 / pickoff 6 / global 5 / push 4 / sustain 3，5 套增量 premises 全部可回溯，inference 240 / matchups 513 / rules 65 / items 107 未动。下一步四个方向：①sustain 3 与 push 4 已成为最薄两类，可补「双奶续航对爆发」与「分带的两端同时开火」；②decisions.checks 8 条自第349轮未动，补「守高时判定圈小兵计数」与「幻象/召唤物压塔的止损阈值」；③matchups 稀薄英雄剩 hoodwink / marci / pangolier / ringmaster（kez 字段不全、necrophos 无前缀）；④items 107 条自第384轮未动，magic 9 / support 8 / mobility 8 偏薄。",
+  "updated_at": "2026-12-14 01:22"
 }
