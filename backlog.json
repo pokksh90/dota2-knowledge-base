@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-13 08:20",
+    "updated_at": "2026-12-13 09:21",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第389轮把第 5 批 8 套 legacy then 改写成可判定写法，严格 80、legacy 46，audit 0 错 0 警。本批 8 套都是「三基础 12 点 + 终极技 2 点 = 14 点」的默认口径，说明这条口径对召唤流（先知）、百分比魔法流（司夜）、增益流（食人魔）、治疗流（神谕者）、蓝量池（黑鸟）、闪避物理核（幻刺）、幻象平A（长矛手）、位移法核（帕克）都成立。仍不能硬套的两类：dragon-knight 的龙族血统在 ability_base 只有单档（+2 回血/+2 护甲）无成长数组；clinkz 的骨隐步只有 3 档，需「三基础 11 点 + 终极技 3 点 = 14」变体口径。下一批候选：pugna、queen-of-pain、razor、riki、rubick、sand-king、shadow-demon、shadow-fiend；遇到 cap<4 的基础技（如 pugna 的衰老/虚无、riki 的背刺）先算 cap 再定口径，终极技档位不足 3 的要先核 tiers 再决定 18 级那一点给谁。"
+    "next": "第390轮把第 6 批 8 套 legacy then 改写成可判定写法，严格 88、legacy 38，audit 0 错 0 警。本批 8 套仍全部落在「三基础 12 点 + 终极技 2 点 = 14 点」的默认口径（含 3 档终极技 + 三个 4 档基础，如 riki 的刀光谍影、shadow-fiend 的魂之挽歌）；其中 riki 的原 order 在 6 级漏掉了终极技，本轮改为 backstab 并同步改写 4 条 why。仍不能硬套的两类：dragon-knight 的龙族血统在 ability_base 只有单档（+2 回血/+2 护甲）无成长数组；clinkz 的骨隐步只有 3 档，需「三基础 11 点 + 终极技 3 点 = 14」变体口径（该变体尚未在任何一套落地，若采用需同步改 audit 的 BUDGET 断言或另立口径）。下一批候选：silencer、skywrath-mage、slardar、slark、sniper、spectre、spirit-breaker、storm-spirit；遇到 cap<4 的基础技（如 sniper 的瞄准、slark 的黑暗契约）先算 cap 再定口径。"
   },
   "queue": [
     {
@@ -3956,6 +3956,14 @@
       "status": "done",
       "at": "2026-12-13 08:20",
       "desc": "按 meta.next 候选继续第 5 批：natures-prophet、nyx-assassin、ogre-magi、oracle、outworld-destroyer、phantom-assassin、phantom-lancer、puck。逐套按 ability_base 档位与 order 已花 8 点算出 9~14 级的 6 点分配，then 补 MARK、预算等式（三基础 12 点 + 终极技 2 点 = 14 点）与 18 级第三点；修正 ogre-magi 多重施法档位错误；扩写短 why/swap_when，补 pending。"
+    },
+    {
+      "id": "skill-plan-strict-r390",
+      "target": "skill_plan 旧格式改写第 6 批（8 套）",
+      "current": 8,
+      "unit": "套",
+      "status": "done",
+      "at": "2026-12-13 09:21"
     }
   ],
   "completed": [],
@@ -7294,8 +7302,15 @@
       "summary": "natures-prophet、nyx-assassin、ogre-magi、oracle、outworld-destroyer、phantom-assassin、phantom-lancer、puck 八套 then 全部改为 14 点口径：natures-prophet 传送补到 4 级并补发芽/自然感召第 4 档、自然之怒 14 级 2 档；nyx 尖刺外壳满级、神智爆裂满级、复仇 12 级 2 档；食人魔嗜血术 0→4、引燃满级、多重施法 14 级 2 档（并修正旧文「12 级 4 次 15%」的档位错误，4 次 15% 属第 3 档=18 级）；神谕者命运敕令 0→4、气运之末满级、虚妄之诺 12 级 2 档；黑鸟责难满级、星体禁锢满级、神智之蚀 12 级 2 档；幻刺飘忽不定满级、幻影突袭满级、恩赐解脱 12 级 2 档；长矛手神行百变满级、幻影冲锋满级、并列 18 级第三档；帕克法球满级、相位转移满级、梦境缠绕 11 级 2 档。另扩写 6 条 order.why、2 条 talents.why、2 条 swap_when，食人魔与幻刺各补 2 条 pending。严格 72→80、legacy 54→46，audit 0 error / 0 warning / 3 数据缺口。",
       "result": "done",
       "at": "2026-12-13 08:20"
+    },
+    {
+      "round": 390,
+      "target": "skill_plan 旧格式改写第 6 批（8 套）",
+      "summary": "pugna、queen-of-pain、razor、riki、rubick、sand-king、shadow-demon、shadow-fiend 八套 then 全部改为 14 点口径：帕格纳幽冥守卫 1→4 与衰老 2→4、生命汲取 12 级 2 档；痛苦女王痛苦尖叫 2→4 与闪烁 1→4、冲击波 12 级 2 档；雷泽等离子场 3→4 与风暴涌动 0→4、风暴之眼 12 级 2 档；力丸闪烁突袭 2→4 与绝杀秘技 1→4、并把 6 级改为终极技刀光谍影 1 档（原 order 与 then 自相矛盾）；拉比克隔空取物 2→4 与奥术至尊 1→4、技能窃取 12 级 2 档；沙王沙尘暴 3→4 与尾螫 0→4、地震 12 级 2 档；暗影恶魔崩裂禁锢 1→4 与散播 2→4、邪恶净化 12 级 2 档；影魔灵魂盛宴 1→4 与魔王降临 2→4、魂之挽歌 12 级 2 档。riki 另扩写 3 条 order.why、1 条 talents.why 并改写 pending[0]。严格 80→88、legacy 46→38，audit 0 error / 0 warning / 3 数据缺口。",
+      "result": "done",
+      "at": "2026-12-13 09:21"
     }
   ],
-  "next": "第389轮把第 5 批 8 套 legacy then 改写成可判定写法，严格 80、legacy 46，audit 0 错 0 警。本批 8 套都是「三基础 12 点 + 终极技 2 点 = 14 点」的默认口径，说明这条口径对召唤流（先知）、百分比魔法流（司夜）、增益流（食人魔）、治疗流（神谕者）、蓝量池（黑鸟）、闪避物理核（幻刺）、幻象平A（长矛手）、位移法核（帕克）都成立。仍不能硬套的两类：dragon-knight 的龙族血统在 ability_base 只有单档（+2 回血/+2 护甲）无成长数组；clinkz 的骨隐步只有 3 档，需「三基础 11 点 + 终极技 3 点 = 14」变体口径。下一批候选：pugna、queen-of-pain、razor、riki、rubick、sand-king、shadow-demon、shadow-fiend；遇到 cap<4 的基础技（如 pugna 的衰老/虚无、riki 的背刺）先算 cap 再定口径，终极技档位不足 3 的要先核 tiers 再决定 18 级那一点给谁。",
-  "updated_at": "2026-12-13 08:20"
+  "next": "第390轮把第 6 批 8 套 legacy then 改写成可判定写法，严格 88、legacy 38，audit 0 错 0 警。本批 8 套仍全部落在「三基础 12 点 + 终极技 2 点 = 14 点」的默认口径（含 3 档终极技 + 三个 4 档基础，如 riki 的刀光谍影、shadow-fiend 的魂之挽歌）；其中 riki 的原 order 在 6 级漏掉了终极技，本轮改为 backstab 并同步改写 4 条 why。仍不能硬套的两类：dragon-knight 的龙族血统在 ability_base 只有单档（+2 回血/+2 护甲）无成长数组；clinkz 的骨隐步只有 3 档，需「三基础 11 点 + 终极技 3 点 = 14」变体口径（该变体尚未在任何一套落地，若采用需同步改 audit 的 BUDGET 断言或另立口径）。下一批候选：silencer、skywrath-mage、slardar、slark、sniper、spectre、spirit-breaker、storm-spirit；遇到 cap<4 的基础技（如 sniper 的瞄准、slark 的黑暗契约）先算 cap 再定口径。",
+  "updated_at": "2026-12-13 09:21"
 }
