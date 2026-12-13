@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-13 23:23",
+    "updated_at": "2026-12-14 00:20",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第404轮把 inference 233→240（7 条，4 verified / 1 reasoned / 2 assumption 累计），并裁决了跨轮口径矛盾：背门 10%/2.5% 是端到端值，旧条的 5%/1.25% 属把 50% 乘了两次，已在 assumption 条写明引用顺序；新数值：幻象换血效率 PL 2.5% / 娜迦 7.1%~11.4% / TB 10%~16% / CK 17.1%~28.6%，on-hit 相对比 PL 1.33 / 娜迦·TB 0.5 / CK 1.0，建筑倍率阶梯 0.4→0.1→0.025（每级 ×0.25），幻象时长 PL 7 / 娜迦 26 / CK 30 / TB 34 秒对 15.5 秒重激活。全库 quality_audit 0/0/1，matchups 513 / rules 65 未动。下一步三个方向：①`tactics.draft` 20 套 combos 自第 200 轮后未扩，可把本轮三条判据（幻象换血效率、on-hit 相对比、建筑阶梯）与第 403 轮纯伤分桶落成 3~5 套选人连协；②`tactics.decisions` 16 branches 也可补「无兵偷塔/守塔补兵」分支；③matchups 仍剩 hoodwink / kez / marci / pangolier / ringmaster 等稀薄英雄，kez/ringmaster 字段不全、necrophos 无 ability_base 前缀，补前先查数据。"
+    "next": "第405轮把第403/404轮的纯伤与幻象判据落成应用层：tactics.draft.combos 20→24（幻象分档磨塔 / 纯伤打抗性堆 / 三穿 BKB 控制链 / 满额幻象叠三重减甲）、decisions.branches 16→18（守塔补兵把背门保护按回、买活窗口内避战），6 条增量 premises 全部可回溯，inference 240 / matchups 513 / rules 65 / items 107 未动。下一步四个方向：①combos 24 套按 type 补齐（现 pickoff 3 / global 2 / push 3 / sustain 2 / teamfight 14，pickoff 与 global 偏少），新组合前先查 ability_base 前缀；②decisions.checks 8 条自第349轮未动，可补「守高时判定圈小兵计数」判定与「幻象/召唤物压塔的止损阈值」两条 check；③matchups 稀薄英雄剩 hoodwink / marci / pangolier / ringmaster（kez 字段不全、necrophos 无前缀）；④items 107 条自第384轮未动，category 里 magic 9 / support 8 / mobility 8 偏薄，可做均衡补件。"
   },
   "queue": [
     {
@@ -4076,6 +4076,14 @@
       "unit": "条",
       "status": "done",
       "at": "2026-12-13 23:23"
+    },
+    {
+      "id": "tactics-draft-combos-decisions-r405",
+      "target": "draft.combos 补 4 套连协 + decisions.branches 补 2 条（把第403/404轮纯伤与幻象判据落到应用层）",
+      "current": 6,
+      "unit": "条",
+      "status": "done",
+      "at": "2026-12-14 00:20"
     }
   ],
   "completed": [],
@@ -7519,8 +7527,15 @@
       "summary": "inference 233→240（7 条，4 verified / 1 reasoned / 2 assumption 累计口径）。①换血效率=输出÷承伤（PL 2.5%、娜迦 7.1%~11.4%、TB 10%~16%、CK 17.1%~28.6%，差 11 倍）；②on-hit 相对比=效能÷输出（PL 1.33、娜迦/TB 0.5、CK 1.0）；③建筑倍率 0.4→0.1→0.025 每级 ×0.25；④背门 10%/2.5% 已是端到端值，不能再乘 50%（旧条 5%/1.25% 属重复计数，标 assumption 裁决）；⑤幻象耐久只继承血量且按 1/承伤倍率折旧（+800 血→PL 幻象约 133 等值血）；⑥CK 幻象 Item Potency 100% 是唯一全额例外；⑦幻象时长与 15.5 秒重激活的跨档关系（PL 7 秒终生 40%）。",
       "result": "done",
       "at": "2026-12-13 23:23"
+    },
+    {
+      "round": 405,
+      "target": "把纯伤/幻象/BKB/负甲判据落到应用层：combos 20→24、branches 16→18",
+      "summary": "queue 420/420 全 done，按 meta.next 方向①走。新增 4 套连协：①幻象分档磨塔（有兵 40%/无兵 10%、PL 7 秒终生 40%、娜迦 26·TB 34 秒跨档、反补线 180/250）；②纯伤打抗性堆（螺旋+守卫+洗礼，16 甲 1.96、58% 魔抗 2.38，克星是通用格挡）；③三穿 BKB 控制链（RP+黑洞+魔爪 11.25~13.25 秒，纯伤口 90~180/秒与 70~150 每 0.5 秒）；④满额幻象叠减甲（CK Item Potency 100%、黯灭全额 -6、叠到 -39 甲 1.70 倍）。另补 2 条 decisions：守塔先补兵把保护按回（幻象 40%→10%、召唤物 2.5%）、买活 480 秒窗口内避战。全部 premises 引已有 id，未改旧正文。",
+      "result": "done",
+      "at": "2026-12-14 00:20"
     }
   ],
-  "next": "第404轮把 inference 233→240（7 条，4 verified / 1 reasoned / 2 assumption 累计），并裁决了跨轮口径矛盾：背门 10%/2.5% 是端到端值，旧条的 5%/1.25% 属把 50% 乘了两次，已在 assumption 条写明引用顺序；新数值：幻象换血效率 PL 2.5% / 娜迦 7.1%~11.4% / TB 10%~16% / CK 17.1%~28.6%，on-hit 相对比 PL 1.33 / 娜迦·TB 0.5 / CK 1.0，建筑倍率阶梯 0.4→0.1→0.025（每级 ×0.25），幻象时长 PL 7 / 娜迦 26 / CK 30 / TB 34 秒对 15.5 秒重激活。全库 quality_audit 0/0/1，matchups 513 / rules 65 未动。下一步三个方向：①`tactics.draft` 20 套 combos 自第 200 轮后未扩，可把本轮三条判据（幻象换血效率、on-hit 相对比、建筑阶梯）与第 403 轮纯伤分桶落成 3~5 套选人连协；②`tactics.decisions` 16 branches 也可补「无兵偷塔/守塔补兵」分支；③matchups 仍剩 hoodwink / kez / marci / pangolier / ringmaster 等稀薄英雄，kez/ringmaster 字段不全、necrophos 无 ability_base 前缀，补前先查数据。",
-  "updated_at": "2026-12-13 23:23"
+  "next": "第405轮把第403/404轮的纯伤与幻象判据落成应用层：tactics.draft.combos 20→24（幻象分档磨塔 / 纯伤打抗性堆 / 三穿 BKB 控制链 / 满额幻象叠三重减甲）、decisions.branches 16→18（守塔补兵把背门保护按回、买活窗口内避战），6 条增量 premises 全部可回溯，inference 240 / matchups 513 / rules 65 / items 107 未动。下一步四个方向：①combos 24 套按 type 补齐（现 pickoff 3 / global 2 / push 3 / sustain 2 / teamfight 14，pickoff 与 global 偏少），新组合前先查 ability_base 前缀；②decisions.checks 8 条自第349轮未动，可补「守高时判定圈小兵计数」判定与「幻象/召唤物压塔的止损阈值」两条 check；③matchups 稀薄英雄剩 hoodwink / marci / pangolier / ringmaster（kez 字段不全、necrophos 无前缀）；④items 107 条自第384轮未动，category 里 magic 9 / support 8 / mobility 8 偏薄，可做均衡补件。",
+  "updated_at": "2026-12-14 00:20"
 }
