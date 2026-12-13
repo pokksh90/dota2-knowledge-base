@@ -1,0 +1,19 @@
+{
+  "checked_strict": 121,
+  "error_count": 0,
+  "errors": [],
+  "variant_count": 1,
+  "variants": [
+    [
+      "dark-willow",
+      "4档技能 1 个",
+      {
+        "dark_willow_terrorize": 2,
+        "dark_willow_shadow_realm": 4,
+        "dark_willow_bedlam": 3,
+        "dark_willow_cursed_crown": 2,
+        "dark_willow_bramble_maze": 3
+      }
+    ]
+  ]
+}

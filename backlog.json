@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-13 14:19",
+    "updated_at": "2026-12-13 15:23",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第395轮把第 11 批 4 套 legacy then 改为 14 点口径，严格 121、legacy 5，audit 0 错 0 警。剩余 5 套全部撞「14 点口径无解」，不是漏做：beastmaster（野性之心 cap_of=0 却在 order 的 8 级占 1 点，只能 12+1+1）、broodmother（孵化蜘蛛 3 档已在 order 的 1/3/7 级满档，12+3=15）、clinkz（骨隐步只 3 档，需 11+3）、dragon-knight（龙族血统单档无成长数组）、lone-druid（熊灵 cap 0 占 1 点，只剩 13 点）。要统一必须先改 scripts/audit_skill_plans.py 的 BUDGET/MARK 口径（支持「三基础 11 点 + 终极技 3 点 = 14 点」「三基础 12 点 + 终极技 1 点 + 召唤点 1 点 = 14 点」等变体），属脚本改动、会牵动已通过的 121 套，须单独评审；原因已写在各套 pending。下一轮方向：既然 skill_plan 严格化已到末段，转 quality-audit 深化——先复核这 5 套无解变体的 pending 表述与本轮 4 套 then 的档位叙述一致性，再抽查 121 套严格格式里「then 声明档位与 order 已花点数」是否仍有第 393 轮 lion 那类自相矛盾的漏网条目。"
+    "next": "第396轮补上加点自洽层（scripts/check_leveling_budget.py），121 套 strict 复跑 0 错 / 1 变体；说明 skill_plan 的「结构 + 档位」两层都已有自动闸门。剩余 5 套 legacy（beastmaster / broodmother / clinkz / dragon-knight / lone-druid）与 dark-willow 变体的共同堵点是审计脚本的 BUDGET/MARK 口径只认一种写法，放开会牵动 121 套已通过的断言，须单独做一版「变体白名单」再改，本轮不做。下一步转回内容层：inference 自第 384 轮停在 218 条，是当前最久未动的板块；拟先挑 6~8 条可从 rules + 已验数值推出的定理（如护甲/魔抗与英雄成长曲线的交叉、BKB 与持续伤害的结算顺序、减疗与生命回复的乘法叠加），每条带 premises 与 application，confidence 按推导强度标 reasoned。matchups 也仍偏 control（133 条），后续可补 sustain / resource 两类机制可回溯的对位，pair 双向去重前先扫一遍已有 489 个无序对。"
   },
   "queue": [
     {
@@ -4004,6 +4004,14 @@
       "unit": "套",
       "status": "done",
       "at": "2026-12-13 14:19"
+    },
+    {
+      "id": "leveling-budget-audit-r396",
+      "target": "加点自洽层审查（then 档位 vs order 点数）",
+      "current": 7,
+      "unit": "条",
+      "status": "done",
+      "at": "2026-12-13 15:23"
     }
   ],
   "completed": [],
@@ -7384,8 +7392,15 @@
       "summary": "warlock、weaver、winter-wyvern、witch-doctor 四套 then 改为 14 点口径：暗言术补满 4 档（45）与剧变 1→4 档、混乱之祭 14 级 2 档（术士）；虫群 2→4 档（33 每击）、缩地满（190）、连击满（65）、时光倒流 14 级 2 档（编织者）；极寒之拥 2→4 档（56 基础每秒 + 4.5% 最大生命每秒）、碎裂冲击 3→4 档（320 / -36%）、寒冬诅咒 14 级 2 档（寒冬飞龙）；巫蛊满（40%）、药剂满（100 基础 / 6 次弹跳）、巫毒疗法 2→4 档（50 每 0.33 秒）、死亡守卫 14 级 2 档（巫医）。另扩写 12 条偏短 order.why 与 1 条 talents.why（编织者 15 级），给术士、巫医各补 1 条 pending。严格 117→121、legacy 9→5，剩 5 套为 14 点口径无解变体；audit 0 error / 0 warning / 3 数据缺口。",
       "result": "done",
       "at": "2026-12-13 14:19"
+    },
+    {
+      "round": 396,
+      "target": "加点自洽层审查（then 档位 vs order 点数）",
+      "summary": "新增 scripts/check_leveling_budget.py，补 audit_skill_plans.py 不覆盖的档位自洽层：L1 9~14 级不重不漏、L2 每段首个技能中文名即加点对象（比对 ability_base.name_zh）、L3 order 次数 + then 档位不得超 cap_of 且合计 14 点、18 级第三档须落在 2 档技能上。首跑 121 套：ember-spirit 无影拳 3+2=5 档越界（真错，已重排 then 为 9~14 各 1 点：炎阳索 2→3→满、残焰 2 档、无影拳满、烈火罩满）；5 套技能中文名与 ability_base 不一致，已统一（luna 月之轨道→环月、morphling 转敏→敏捷获取、slark 咸水短刃→海浪短刀、storm-spirit 超载→超负荷、tinker 机器行军→机械行军 / 重新装填→再装填）；dark-willow 双大招结构记变体并补 pending。复跑 0 错 / 1 变体。",
+      "result": "done",
+      "at": "2026-12-13 15:23"
     }
   ],
-  "next": "第395轮把第 11 批 4 套 legacy then 改为 14 点口径，严格 121、legacy 5，audit 0 错 0 警。剩余 5 套全部撞「14 点口径无解」，不是漏做：beastmaster（野性之心 cap_of=0 却在 order 的 8 级占 1 点，只能 12+1+1）、broodmother（孵化蜘蛛 3 档已在 order 的 1/3/7 级满档，12+3=15）、clinkz（骨隐步只 3 档，需 11+3）、dragon-knight（龙族血统单档无成长数组）、lone-druid（熊灵 cap 0 占 1 点，只剩 13 点）。要统一必须先改 scripts/audit_skill_plans.py 的 BUDGET/MARK 口径（支持「三基础 11 点 + 终极技 3 点 = 14 点」「三基础 12 点 + 终极技 1 点 + 召唤点 1 点 = 14 点」等变体），属脚本改动、会牵动已通过的 121 套，须单独评审；原因已写在各套 pending。下一轮方向：既然 skill_plan 严格化已到末段，转 quality-audit 深化——先复核这 5 套无解变体的 pending 表述与本轮 4 套 then 的档位叙述一致性，再抽查 121 套严格格式里「then 声明档位与 order 已花点数」是否仍有第 393 轮 lion 那类自相矛盾的漏网条目。",
-  "updated_at": "2026-12-13 14:19"
+  "next": "第396轮补上加点自洽层（scripts/check_leveling_budget.py），121 套 strict 复跑 0 错 / 1 变体；说明 skill_plan 的「结构 + 档位」两层都已有自动闸门。剩余 5 套 legacy（beastmaster / broodmother / clinkz / dragon-knight / lone-druid）与 dark-willow 变体的共同堵点是审计脚本的 BUDGET/MARK 口径只认一种写法，放开会牵动 121 套已通过的断言，须单独做一版「变体白名单」再改，本轮不做。下一步转回内容层：inference 自第 384 轮停在 218 条，是当前最久未动的板块；拟先挑 6~8 条可从 rules + 已验数值推出的定理（如护甲/魔抗与英雄成长曲线的交叉、BKB 与持续伤害的结算顺序、减疗与生命回复的乘法叠加），每条带 premises 与 application，confidence 按推导强度标 reasoned。matchups 也仍偏 control（133 条），后续可补 sustain / resource 两类机制可回溯的对位，pair 双向去重前先扫一遍已有 489 个无序对。",
+  "updated_at": "2026-12-13 15:23"
 }
