@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-13 22:38",
+    "updated_at": "2026-12-13 23:23",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第403轮把 inference 226→233（7 条：纯伤跳过哪三层减伤、纯伤溢价=抗性倍率−1、BKB 期纯伤二值、幻象打受保护一塔 5.81%、兵线不断时幻象吃 40% 的 15.5/14.5 秒解释、清幻象 2×等级现金、生命移除口径冲突登记为 assumption），全库 quality_audit 0/0/1，matchups 513 / rules 65 未动。下一步三个方向：①inference 里「幻象/召唤物」方向还可补『幻象不吃 bonus 甲与 bonus 魔抗的连锁（与 aura 类装备的取舍）』与『召唤物对建筑的 2.5%/1.25% 与幻象 10% 的倍率阶梯为何不同』两类；②matchups 仍剩 hoodwink / kez / marci / necrophos / pangolier / ringmaster 等出度 4 的英雄，其中 kez/ringmaster 字段不全、necrophos 无 ability_base 前缀，补前先查数据；③tactics 的 draft（20 combos）自第 200 轮后未再扩，可在新定理（纯伤分桶、幻象推塔窗口）落成 3~5 条选人判据。"
+    "next": "第404轮把 inference 233→240（7 条，4 verified / 1 reasoned / 2 assumption 累计），并裁决了跨轮口径矛盾：背门 10%/2.5% 是端到端值，旧条的 5%/1.25% 属把 50% 乘了两次，已在 assumption 条写明引用顺序；新数值：幻象换血效率 PL 2.5% / 娜迦 7.1%~11.4% / TB 10%~16% / CK 17.1%~28.6%，on-hit 相对比 PL 1.33 / 娜迦·TB 0.5 / CK 1.0，建筑倍率阶梯 0.4→0.1→0.025（每级 ×0.25），幻象时长 PL 7 / 娜迦 26 / CK 30 / TB 34 秒对 15.5 秒重激活。全库 quality_audit 0/0/1，matchups 513 / rules 65 未动。下一步三个方向：①`tactics.draft` 20 套 combos 自第 200 轮后未扩，可把本轮三条判据（幻象换血效率、on-hit 相对比、建筑阶梯）与第 403 轮纯伤分桶落成 3~5 套选人连协；②`tactics.decisions` 16 branches 也可补「无兵偷塔/守塔补兵」分支；③matchups 仍剩 hoodwink / kez / marci / pangolier / ringmaster 等稀薄英雄，kez/ringmaster 字段不全、necrophos 无 ability_base 前缀，补前先查数据。"
   },
   "queue": [
     {
@@ -4068,6 +4068,14 @@
       "unit": "条",
       "status": "done",
       "at": "2026-12-13 22:38"
+    },
+    {
+      "id": "inference-illusion-cluster-audit-r404",
+      "target": "审查幻象/召唤物数值簇并统一「背门倍率是否再乘 50%」口径，补 5~7 条定理",
+      "current": 7,
+      "unit": "条",
+      "status": "done",
+      "at": "2026-12-13 23:23"
     }
   ],
   "completed": [],
@@ -7504,8 +7512,15 @@
       "summary": "inference 226→233（7 条，5 verified / 1 reasoned / 1 assumption），premises 全部指已有 rules id。纯伤：跳过的是护甲/魔抗/类型格挡三层、溢价=目标抗性倍率−1、BKB 期由穿透与否二值；幻象：受保护一塔净伤害率 5.81%（40%×25%×58.1%）、兵线不断时背门来不及恢复故吃 40%、清幻象 2×等级现金且经验只在被玩家补掉时结算；另把 damage-types 与 damage-pipeline 关于生命移除类型减免的矛盾登记为 assumption，不改公理。",
       "result": "done",
       "at": "2026-12-13 22:38"
+    },
+    {
+      "round": 404,
+      "target": "幻象/召唤物数值簇质量审查 + 背门倍率口径统一",
+      "summary": "inference 233→240（7 条，4 verified / 1 reasoned / 2 assumption 累计口径）。①换血效率=输出÷承伤（PL 2.5%、娜迦 7.1%~11.4%、TB 10%~16%、CK 17.1%~28.6%，差 11 倍）；②on-hit 相对比=效能÷输出（PL 1.33、娜迦/TB 0.5、CK 1.0）；③建筑倍率 0.4→0.1→0.025 每级 ×0.25；④背门 10%/2.5% 已是端到端值，不能再乘 50%（旧条 5%/1.25% 属重复计数，标 assumption 裁决）；⑤幻象耐久只继承血量且按 1/承伤倍率折旧（+800 血→PL 幻象约 133 等值血）；⑥CK 幻象 Item Potency 100% 是唯一全额例外；⑦幻象时长与 15.5 秒重激活的跨档关系（PL 7 秒终生 40%）。",
+      "result": "done",
+      "at": "2026-12-13 23:23"
     }
   ],
-  "next": "第403轮把 inference 226→233（7 条：纯伤跳过哪三层减伤、纯伤溢价=抗性倍率−1、BKB 期纯伤二值、幻象打受保护一塔 5.81%、兵线不断时幻象吃 40% 的 15.5/14.5 秒解释、清幻象 2×等级现金、生命移除口径冲突登记为 assumption），全库 quality_audit 0/0/1，matchups 513 / rules 65 未动。下一步三个方向：①inference 里「幻象/召唤物」方向还可补『幻象不吃 bonus 甲与 bonus 魔抗的连锁（与 aura 类装备的取舍）』与『召唤物对建筑的 2.5%/1.25% 与幻象 10% 的倍率阶梯为何不同』两类；②matchups 仍剩 hoodwink / kez / marci / necrophos / pangolier / ringmaster 等出度 4 的英雄，其中 kez/ringmaster 字段不全、necrophos 无 ability_base 前缀，补前先查数据；③tactics 的 draft（20 combos）自第 200 轮后未再扩，可在新定理（纯伤分桶、幻象推塔窗口）落成 3~5 条选人判据。",
-  "updated_at": "2026-12-13 21:04"
+  "next": "第404轮把 inference 233→240（7 条，4 verified / 1 reasoned / 2 assumption 累计），并裁决了跨轮口径矛盾：背门 10%/2.5% 是端到端值，旧条的 5%/1.25% 属把 50% 乘了两次，已在 assumption 条写明引用顺序；新数值：幻象换血效率 PL 2.5% / 娜迦 7.1%~11.4% / TB 10%~16% / CK 17.1%~28.6%，on-hit 相对比 PL 1.33 / 娜迦·TB 0.5 / CK 1.0，建筑倍率阶梯 0.4→0.1→0.025（每级 ×0.25），幻象时长 PL 7 / 娜迦 26 / CK 30 / TB 34 秒对 15.5 秒重激活。全库 quality_audit 0/0/1，matchups 513 / rules 65 未动。下一步三个方向：①`tactics.draft` 20 套 combos 自第 200 轮后未扩，可把本轮三条判据（幻象换血效率、on-hit 相对比、建筑阶梯）与第 403 轮纯伤分桶落成 3~5 套选人连协；②`tactics.decisions` 16 branches 也可补「无兵偷塔/守塔补兵」分支；③matchups 仍剩 hoodwink / kez / marci / pangolier / ringmaster 等稀薄英雄，kez/ringmaster 字段不全、necrophos 无 ability_base 前缀，补前先查数据。",
+  "updated_at": "2026-12-13 23:23"
 }
