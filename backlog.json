@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-13 15:23",
+    "updated_at": "2026-12-13 16:21",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第396轮补上加点自洽层（scripts/check_leveling_budget.py），121 套 strict 复跑 0 错 / 1 变体；说明 skill_plan 的「结构 + 档位」两层都已有自动闸门。剩余 5 套 legacy（beastmaster / broodmother / clinkz / dragon-knight / lone-druid）与 dark-willow 变体的共同堵点是审计脚本的 BUDGET/MARK 口径只认一种写法，放开会牵动 121 套已通过的断言，须单独做一版「变体白名单」再改，本轮不做。下一步转回内容层：inference 自第 384 轮停在 218 条，是当前最久未动的板块；拟先挑 6~8 条可从 rules + 已验数值推出的定理（如护甲/魔抗与英雄成长曲线的交叉、BKB 与持续伤害的结算顺序、减疗与生命回复的乘法叠加），每条带 premises 与 application，confidence 按推导强度标 reasoned。matchups 也仍偏 control（133 条），后续可补 sustain / resource 两类机制可回溯的对位，pair 双向去重前先扫一遍已有 489 个无序对。"
+    "next": "第397轮把 inference 从 218 补到 226（8 条，全部引已有 rules id，未碰任何未核实数值），全库 quality_audit 仍 0/0/1。本轮选的是「机制交叉」角度（建筑护甲 × EHP、反补 × 伤害分段、魔抗 × 状态抗性、背门 × 倍率、时钟 × 周期、经验 × 距离），刻意避开已有 218 条覆盖的 armor-linear-not-diminishing / move-cap-makes-extra-slow-moot / backdoor-math-no-creeps / deny-window-turns-poking-into-gift 等。下一步继续 content 层，两个方向：①matchups 仍偏 control（133 条）与 synergy（142 条），可补 sustain / resource 两类机制可回溯的对位（先扫 489 个无序对去重）；②tactics 的 laning/teamfight 两板块各只有 3 键，是全库最短的板块，可按 8 条带 premises 的 checks 补 3~5 条（如「兵线进塔前 10 秒的站位」「背门 15.5 秒窗口的推塔节奏」），正好复用本轮新定理。"
   },
   "queue": [
     {
@@ -4012,6 +4012,14 @@
       "unit": "条",
       "status": "done",
       "at": "2026-12-13 15:23"
+    },
+    {
+      "id": "inference-content-r397",
+      "target": "定理层内容补充（可由 rules 推出的新定理）",
+      "current": 8,
+      "unit": "条",
+      "status": "done",
+      "at": "2026-12-13 16:21"
     }
   ],
   "completed": [],
@@ -7399,8 +7407,15 @@
       "summary": "新增 scripts/check_leveling_budget.py，补 audit_skill_plans.py 不覆盖的档位自洽层：L1 9~14 级不重不漏、L2 每段首个技能中文名即加点对象（比对 ability_base.name_zh）、L3 order 次数 + then 档位不得超 cap_of 且合计 14 点、18 级第三档须落在 2 档技能上。首跑 121 套：ember-spirit 无影拳 3+2=5 档越界（真错，已重排 then 为 9~14 各 1 点：炎阳索 2→3→满、残焰 2 档、无影拳满、烈火罩满）；5 套技能中文名与 ability_base 不一致，已统一（luna 月之轨道→环月、morphling 转敏→敏捷获取、slark 咸水短刃→海浪短刀、storm-spirit 超载→超负荷、tinker 机器行军→机械行军 / 重新装填→再装填）；dark-willow 双大招结构记变体并补 pending。复跑 0 错 / 1 变体。",
       "result": "done",
       "at": "2026-12-13 15:23"
+    },
+    {
+      "round": 397,
+      "target": "定理层内容补充（可由 rules 推出的新定理）",
+      "summary": "queue 已全 done（412 项），按 meta.next 转向内容层：inference 218→226，新增 8 条定理，premises 全部引已有 rules id。建筑与防御交叉 4 条：二塔 EHP 为一塔 1.58 倍（3096 vs 4900）；塔 10% 反补抢拍区（一塔 180 / 二塔 250 血）；魔抗与状态抗性是 damage-pipeline 上不相交的两条轴；背门倍率（幻象 0.1 / 召唤物 0.025）叠 50% 减伤后召唤物仅 1.25% 效率。时间窗 2 条：背门重激活 15.5 秒 + 兵线 30 秒 ⇒ 一波兵一个「半波 + 15.5 秒」窗口；强化符/赏金符/昼夜最小公倍 20 分钟 ⇒ 三重节点 20:00 / 40:00 / 60:00。资源分配 2 条：经验 1500 半径硬边界；强化符存在期 2 分钟、拿到即兑现。verified 5 / reasoned 3。",
+      "result": "done",
+      "at": "2026-12-13 16:21"
     }
   ],
-  "next": "第396轮补上加点自洽层（scripts/check_leveling_budget.py），121 套 strict 复跑 0 错 / 1 变体；说明 skill_plan 的「结构 + 档位」两层都已有自动闸门。剩余 5 套 legacy（beastmaster / broodmother / clinkz / dragon-knight / lone-druid）与 dark-willow 变体的共同堵点是审计脚本的 BUDGET/MARK 口径只认一种写法，放开会牵动 121 套已通过的断言，须单独做一版「变体白名单」再改，本轮不做。下一步转回内容层：inference 自第 384 轮停在 218 条，是当前最久未动的板块；拟先挑 6~8 条可从 rules + 已验数值推出的定理（如护甲/魔抗与英雄成长曲线的交叉、BKB 与持续伤害的结算顺序、减疗与生命回复的乘法叠加），每条带 premises 与 application，confidence 按推导强度标 reasoned。matchups 也仍偏 control（133 条），后续可补 sustain / resource 两类机制可回溯的对位，pair 双向去重前先扫一遍已有 489 个无序对。",
-  "updated_at": "2026-12-13 15:23"
+  "next": "第397轮把 inference 从 218 补到 226（8 条，全部引已有 rules id，未碰任何未核实数值），全库 quality_audit 仍 0/0/1。本轮选的是「机制交叉」角度（建筑护甲 × EHP、反补 × 伤害分段、魔抗 × 状态抗性、背门 × 倍率、时钟 × 周期、经验 × 距离），刻意避开已有 218 条覆盖的 armor-linear-not-diminishing / move-cap-makes-extra-slow-moot / backdoor-math-no-creeps / deny-window-turns-poking-into-gift 等。下一步继续 content 层，两个方向：①matchups 仍偏 control（133 条）与 synergy（142 条），可补 sustain / resource 两类机制可回溯的对位（先扫 489 个无序对去重）；②tactics 的 laning/teamfight 两板块各只有 3 键，是全库最短的板块，可按 8 条带 premises 的 checks 补 3~5 条（如「兵线进塔前 10 秒的站位」「背门 15.5 秒窗口的推塔节奏」），正好复用本轮新定理。",
+  "updated_at": "2026-12-13 16:21"
 }
