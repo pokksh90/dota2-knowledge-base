@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-13 19:19",
+    "updated_at": "2026-12-13 20:21",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第400轮把 tactics.objectives 13→18（推塔节奏 5 条，全部是建筑与兵线规则推导，未引用版本数值），全库 quality_audit 0/0/1。下一步两个方向：①按英雄统计 matchups 出边数为 0/1 的稀有英雄（覆盖缺口），补 3~5 条机制对位，写前先 frozenset 双向去重；②tactics 的 timings 仍停在 13 条，第 397 轮的「赏金符与昼夜 20 分钟重合」与「强化符 2 分钟寿命」两条定理还没有下游结论，可在 timings 补 3~5 条带 premises 的神符/时钟条目（先读 timings 现有结构）。"
+    "next": "第401轮把 tactics.timings 13→18（神符与时钟 5 条，全部规则推导），objectives 保持 18 条，全库 quality_audit 0/0/1。下一步两个方向：①按英雄统计 matchups 出边数最少的稀有英雄补 3~5 条机制对位（写前 frozenset 双向去重，数值取 ability_base attrib）；②inference 226 条自 397 轮后未动，可补「兵线/野区/买活时间窗」类交叉定理，先 grep 现有 226 个 id 去重再写。"
   },
   "queue": [
     {
@@ -4044,6 +4044,14 @@
       "unit": "条",
       "status": "done",
       "at": "2026-12-13 19:19"
+    },
+    {
+      "id": "tactics-timings-rune-clocks-r401",
+      "target": "tactics.timings 补神符与时钟条目（把第397轮时钟定理落到应用层）",
+      "current": 5,
+      "unit": "条",
+      "status": "done",
+      "at": "2026-12-13 20:21"
     }
   ],
   "completed": [],
@@ -7459,8 +7467,15 @@
       "summary": "queue 仍全部 done，本轮走 meta.next 方向②：objectives 13→18。第397轮的「二塔 1.58 个一塔 EHP」「塔最后一成是反补窗口」「召唤物无兵仅 1.25%」「一波兵只买 15.5 秒」四条定理此前没有下游结论消费，本轮连同塔防 7 秒落成 5 条 objective：①二塔按 EHP 排工时（3096/4900，1.58 倍而非血条 1.39 倍）；②10% 反补线 180/250 血，只奖励一次跨过；③无兵时幻象 5%、召唤物 1.25%，二塔需约 39 万原始物理伤害，只做补伤害与卡位；④窗口＝本波存活 + 15.5 秒，两波间 14.5 秒空窗，开拆压兵到塔前 3~5 秒；⑤塔防 7 秒盖不住 14.5 秒空窗，应开在空窗后半段。每条 premises 均可回溯 rules/inference，未引用任何版本数值。",
       "result": "done",
       "at": "2026-12-13 19:19"
+    },
+    {
+      "round": 401,
+      "target": "tactics.timings 补神符与时钟条目",
+      "summary": "queue 仍全部 done，本轮续做 tactics：timings 13→18。①20 分钟三重节点（强化符 2′/赏金符 4′/昼夜 5′ 最小公倍数，只在 20/40/60/80 分）；②强化符货架寿命＝2 分钟，囤符等于主动丢弃；③夜袭 5 分钟预算（白天 5+夜晚 5，视野 1800→800）；④入夜第一波刚好带攻城车（5/15/25/35，30:00 后不再稀缺）；⑤盾 300 秒＝一个昼夜段、买活 480 秒＝肉山最短复活，用买活换盾在时间上一换一。全部 premises 可回溯，未引用版本数值。",
+      "result": "done",
+      "at": "2026-12-13 20:21"
     }
   ],
-  "next": "第400轮把 tactics.objectives 13→18（推塔节奏 5 条，全部是建筑与兵线规则推导，未引用版本数值），全库 quality_audit 0/0/1。下一步两个方向：①按英雄统计 matchups 出边数为 0/1 的稀有英雄（覆盖缺口），补 3~5 条机制对位，写前先 frozenset 双向去重；②tactics 的 timings 仍停在 13 条，第 397 轮的「赏金符与昼夜 20 分钟重合」与「强化符 2 分钟寿命」两条定理还没有下游结论，可在 timings 补 3~5 条带 premises 的神符/时钟条目（先读 timings 现有结构）。",
-  "updated_at": "2026-12-13 19:19"
+  "next": "第401轮把 tactics.timings 13→18（神符与时钟 5 条，全部规则推导），objectives 保持 18 条，全库 quality_audit 0/0/1。下一步两个方向：①按英雄统计 matchups 出边数最少的稀有英雄补 3~5 条机制对位（写前 frozenset 双向去重，数值取 ability_base attrib）；②inference 226 条自 397 轮后未动，可补「兵线/野区/买活时间窗」类交叉定理，先 grep 现有 226 个 id 去重再写。",
+  "updated_at": "2026-12-13 20:21"
 }
