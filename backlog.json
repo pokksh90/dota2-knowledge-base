@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-13 21:04",
+    "updated_at": "2026-12-13 22:38",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第402轮把 matchups 506→513，7 条全部落在出度为 4 的稀薄英雄上（basis 分布 physical 53→55、aoe 75→76、damage-type 47→49、control 133→134、mobility 67→68），全库 quality_audit 0/0/1。下一步两个方向：①还剩 7 个出度 4 的英雄（hoodwink / kez / marci / necrophos / pangolier / ringmaster / 以及仍薄的 jakiro 之外几位）可继续按同一口径补，注意 necrophos 在 ability_base 无技能数值、kez/ringmaster 属新英雄字段不全，写前先查数据再落笔；②inference 226 条自 397 轮后未动，可补「幻象/召唤物在建筑与兵线上的时间窗」「纯粹伤害在减伤层的穿透边界」类交叉定理，先 grep 226 个 id 去重再写。"
+    "next": "第403轮把 inference 226→233（7 条：纯伤跳过哪三层减伤、纯伤溢价=抗性倍率−1、BKB 期纯伤二值、幻象打受保护一塔 5.81%、兵线不断时幻象吃 40% 的 15.5/14.5 秒解释、清幻象 2×等级现金、生命移除口径冲突登记为 assumption），全库 quality_audit 0/0/1，matchups 513 / rules 65 未动。下一步三个方向：①inference 里「幻象/召唤物」方向还可补『幻象不吃 bonus 甲与 bonus 魔抗的连锁（与 aura 类装备的取舍）』与『召唤物对建筑的 2.5%/1.25% 与幻象 10% 的倍率阶梯为何不同』两类；②matchups 仍剩 hoodwink / kez / marci / necrophos / pangolier / ringmaster 等出度 4 的英雄，其中 kez/ringmaster 字段不全、necrophos 无 ability_base 前缀，补前先查数据；③tactics 的 draft（20 combos）自第 200 轮后未再扩，可在新定理（纯伤分桶、幻象推塔窗口）落成 3~5 条选人判据。"
   },
   "queue": [
     {
@@ -4060,6 +4060,14 @@
       "unit": "条",
       "status": "done",
       "at": "2026-12-13 21:04"
+    },
+    {
+      "id": "inference-pure-and-illusion-r403",
+      "target": "推理层补「纯伤减伤边界 / 幻象推塔时间窗」类交叉定理 5~8 条",
+      "current": 7,
+      "unit": "条",
+      "status": "done",
+      "at": "2026-12-13 22:38"
     }
   ],
   "completed": [],
@@ -7489,8 +7497,15 @@
       "summary": "统计每个英雄的出边后发现 14 个英雄只有 4 条边，本轮挑 7 个各补一条：巫妖→巨魔战将（physical，冰霜魔盾全类型减伤斜切攻速堆叠与吸血）、双头龙→幻影长矛手（aoe，600% 承伤幻象清扫）、巫医→哈斯卡（damage-type，纯粹守卫绕开 36%~47.5% 魔抗）、娜迦+沙王（control，海妖之歌锁位喂地震）、地狱领主→地卜师（physical，32% 基础攻击力削五个身位）、神谕者+斧王（damage-type，缴械换魔抗对纯伤害斧王近乎零代价）、帕克→修补匠（mobility，梦境缠绕按次收换位税）。matchups 506→513，唯一 pair 505→512；取不到的交互已在正文标不确定。",
       "result": "done",
       "at": "2026-12-13 21:04"
+    },
+    {
+      "round": 403,
+      "target": "推理层补「纯伤减伤边界 / 幻象推塔时间窗」类交叉定理",
+      "summary": "inference 226→233（7 条，5 verified / 1 reasoned / 1 assumption），premises 全部指已有 rules id。纯伤：跳过的是护甲/魔抗/类型格挡三层、溢价=目标抗性倍率−1、BKB 期由穿透与否二值；幻象：受保护一塔净伤害率 5.81%（40%×25%×58.1%）、兵线不断时背门来不及恢复故吃 40%、清幻象 2×等级现金且经验只在被玩家补掉时结算；另把 damage-types 与 damage-pipeline 关于生命移除类型减免的矛盾登记为 assumption，不改公理。",
+      "result": "done",
+      "at": "2026-12-13 22:38"
     }
   ],
-  "next": "第402轮把 matchups 506→513，7 条全部落在出度为 4 的稀薄英雄上（basis 分布 physical 53→55、aoe 75→76、damage-type 47→49、control 133→134、mobility 67→68），全库 quality_audit 0/0/1。下一步两个方向：①还剩 7 个出度 4 的英雄（hoodwink / kez / marci / necrophos / pangolier / ringmaster / 以及仍薄的 jakiro 之外几位）可继续按同一口径补，注意 necrophos 在 ability_base 无技能数值、kez/ringmaster 属新英雄字段不全，写前先查数据再落笔；②inference 226 条自 397 轮后未动，可补「幻象/召唤物在建筑与兵线上的时间窗」「纯粹伤害在减伤层的穿透边界」类交叉定理，先 grep 226 个 id 去重再写。",
+  "next": "第403轮把 inference 226→233（7 条：纯伤跳过哪三层减伤、纯伤溢价=抗性倍率−1、BKB 期纯伤二值、幻象打受保护一塔 5.81%、兵线不断时幻象吃 40% 的 15.5/14.5 秒解释、清幻象 2×等级现金、生命移除口径冲突登记为 assumption），全库 quality_audit 0/0/1，matchups 513 / rules 65 未动。下一步三个方向：①inference 里「幻象/召唤物」方向还可补『幻象不吃 bonus 甲与 bonus 魔抗的连锁（与 aura 类装备的取舍）』与『召唤物对建筑的 2.5%/1.25% 与幻象 10% 的倍率阶梯为何不同』两类；②matchups 仍剩 hoodwink / kez / marci / necrophos / pangolier / ringmaster 等出度 4 的英雄，其中 kez/ringmaster 字段不全、necrophos 无 ability_base 前缀，补前先查数据；③tactics 的 draft（20 combos）自第 200 轮后未再扩，可在新定理（纯伤分桶、幻象推塔窗口）落成 3~5 条选人判据。",
   "updated_at": "2026-12-13 21:04"
 }
