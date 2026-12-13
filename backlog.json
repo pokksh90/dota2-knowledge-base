@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-13 11:19",
+    "updated_at": "2026-12-13 12:22",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第392轮把第 8 批 8 套 legacy then 改写成可判定写法，严格 104、legacy 22，audit 0 错 0 警。八套仍全部落在「三基础 12 点 + 终极技 2 点 = 14 点」默认口径；本批有两个「0 档基础」直接 4 点补满的（troll-warlord 狂战士之怒 0→4、tinker 部署炮塔仅 1 档起步），也有「三基础里两条已在 order 满、then 整段补第三条」的（slark 式，本批 tidehunter 巨浪）。仍不能硬套的两类：dragon-knight 的龙族血统在 ability_base 只有单档无成长数组；clinkz 的骨隐步只有 3 档，需「三基础 11 点 + 终极技 3 点 = 14」变体口径（仍未落地，若采用需同步改 audit 的 BUDGET 断言）。下一批候选：bane、broodmother、lifestealer、lion、lone-druid、pangolier、shadow-shaman、sven；lone-druid 的灵熊与 sven 的神之力量/巨力挥舞要先核 cap，可能撞上「单档无数组」或「终极技 4 档」的例外。"
+    "next": "第393轮把第 9 批 6 套 legacy then 改写成可判定写法，严格 110、legacy 16，audit 0 错 0 警。本轮第一次遇到「14 点预算无解」的两套：broodmother 的孵化蜘蛛（3 档）已在 order 的 1/3/7 级满档，三基础 12 + 终极技 3 = 15 点超出 8+6=14；lone-druid 的熊灵 cap 为 0 却在 1 级占 1 点，导致落在三基础与终极技上的只有 13 点。两者都只差 1 点，要严格化必须放宽 audit 的口径（例如允许「三基础 11 点 + 终极技 3 点 = 14 点」并把 MARK 改成「16~17 级 2 点不可用」，或允许「三基础 12 点 + 终极技 1 点 + 召唤点 1 点 = 14 点」），本轮不改脚本、只把原因写进两套的 pending。剩余 legacy 16 套：arc-warden、beastmaster、broodmother、clinkz、dragon-knight、lone-druid、undying、ursa、venomancer、viper、visage、void-spirit、warlock、weaver、winter-wyvern、witch-doctor。下一批候选：arc-warden、beastmaster、undying、ursa、venomancer、viper、visage、void-spirit；beastmaster 的野性之心与 viper 的腐蚀皮肤要先核 cap，clinkz 与 dragon-knight 仍卡在档位缺口。"
   },
   "queue": [
     {
@@ -3980,6 +3980,14 @@
       "unit": "套",
       "status": "done",
       "at": "2026-12-13 11:19"
+    },
+    {
+      "id": "skill-plan-strict-r393",
+      "target": "skill_plan 旧格式改写第 9 批（6 套）",
+      "current": 6,
+      "unit": "套",
+      "status": "done",
+      "at": "2026-12-13 12:22"
     }
   ],
   "completed": [],
@@ -7339,8 +7347,15 @@
       "summary": "techies、templar-assassin、terrorblade、tidehunter、timbersaw、tinker、troll-warlord、underlord 八套 then 改为 14 点口径：爆破起飞 2→4 与活性电击 1→4（工程师，感应地雷 12 级 2 档）；隐匿 1→4 与灵能之刃 2→4（圣堂，灵能陷阱 12 级 2 档）；倒影 1→4 与魔化 2→4（恐怖利刃，魂断 12 级 2 档）；海妖外壳 2→4 与巨浪 1→4（潮汐，毁灭 12 级 2 档）；活性护甲 2→4 与伐木锯链 1→4（伐木机，锯齿飞轮 12 级 2 档）；部署炮塔 1→4 与机器行军 2→4（修补匠，重新装填 12 级 2 档）；旋风飞斧近战 3→4 与狂战士之怒 0→4（巨魔，战斗专注 12 级 2 档）；怨念深渊 1→4 与衰退光环 2→4（孽主，恶魔之扉 12 级 2 档）。另扩写 13 条偏短 order.why（修补匠 5 条、巨魔 4 条、潮汐 3 条）与 1 条 talents.why（巨魔 20 级），潮汐/修补匠各补 1 条 pending。严格 96→104、legacy 30→22，audit 0 error / 0 warning / 3 数据缺口。",
       "result": "done",
       "at": "2026-12-13 11:19"
+    },
+    {
+      "round": 393,
+      "target": "skill_plan 旧格式改写第 9 批（6 套）",
+      "summary": "bane、lifestealer、lion、pangolier、shadow-shaman、sven 六套 then 改为 14 点口径：噩梦 1→4 与虚弱 2→4（祸乱之源，魔爪 12 级 2 档）；狂暴 2→4 与撕裂伤口 1→4（嗜血狂魔，感染 14 级 2 档）；法力吸取 0→4 与妖术 3→4（莱恩，死亡之指 14 级 2 档）；幸运一击 1→4 与甲盾冲击 2→4（石鳞剑士，地雷滚滚 14 级 2 档）；妖术 2→4 与枷锁 1→4（暗影萨满，群蛇守卫 14 级 2 档）；战吼 0→4 与风暴之拳 3→4（斯温，神之力量 14 级 2 档）。另扩写 14 条偏短 order.why（嗜血狂魔 3、莱恩 3、暗影萨满 4、斯温 4）与 1 条 talents.why（斯温 25 级），给嗜血狂魔、莱恩、暗影萨满、斯温各补 1 条 pending；broodmother 与 lone-druid 因 14 点预算无解本轮跳过，原因作为 pending 写进两套 plan。严格 104→110、legacy 22→16，audit 0 error / 0 warning / 3 数据缺口。",
+      "result": "done",
+      "at": "2026-12-13 12:22"
     }
   ],
-  "next": "第392轮把第 8 批 8 套 legacy then 改写成可判定写法，严格 104、legacy 22，audit 0 错 0 警。八套仍全部落在「三基础 12 点 + 终极技 2 点 = 14 点」默认口径；本批有两个「0 档基础」直接 4 点补满的（troll-warlord 狂战士之怒 0→4、tinker 部署炮塔仅 1 档起步），也有「三基础里两条已在 order 满、then 整段补第三条」的（slark 式，本批 tidehunter 巨浪）。仍不能硬套的两类：dragon-knight 的龙族血统在 ability_base 只有单档无成长数组；clinkz 的骨隐步只有 3 档，需「三基础 11 点 + 终极技 3 点 = 14」变体口径（仍未落地，若采用需同步改 audit 的 BUDGET 断言）。下一批候选：bane、broodmother、lifestealer、lion、lone-druid、pangolier、shadow-shaman、sven；lone-druid 的灵熊与 sven 的神之力量/巨力挥舞要先核 cap，可能撞上「单档无数组」或「终极技 4 档」的例外。",
-  "updated_at": "2026-12-13 11:19"
+  "next": "第393轮把第 9 批 6 套 legacy then 改写成可判定写法，严格 110、legacy 16，audit 0 错 0 警。本轮第一次遇到「14 点预算无解」的两套：broodmother 的孵化蜘蛛（3 档）已在 order 的 1/3/7 级满档，三基础 12 + 终极技 3 = 15 点超出 8+6=14；lone-druid 的熊灵 cap 为 0 却在 1 级占 1 点，导致落在三基础与终极技上的只有 13 点。两者都只差 1 点，要严格化必须放宽 audit 的口径（例如允许「三基础 11 点 + 终极技 3 点 = 14 点」并把 MARK 改成「16~17 级 2 点不可用」，或允许「三基础 12 点 + 终极技 1 点 + 召唤点 1 点 = 14 点」），本轮不改脚本、只把原因写进两套的 pending。剩余 legacy 16 套：arc-warden、beastmaster、broodmother、clinkz、dragon-knight、lone-druid、undying、ursa、venomancer、viper、visage、void-spirit、warlock、weaver、winter-wyvern、witch-doctor。下一批候选：arc-warden、beastmaster、undying、ursa、venomancer、viper、visage、void-spirit；beastmaster 的野性之心与 viper 的腐蚀皮肤要先核 cap，clinkz 与 dragon-knight 仍卡在档位缺口。",
+  "updated_at": "2026-12-13 12:22"
 }
