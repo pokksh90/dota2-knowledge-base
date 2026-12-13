@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-14 03:21",
+    "updated_at": "2026-12-14 04:22",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第408轮把 tactics.draft.combos 29→33 按 type 再均衡一次（补前实测 teamfight 11 / pickoff 6 / global 5 / push 4 / sustain 3，补后 push 6 / sustain 5）：sustain 两套是「治疗增强叠乘双抗」与「百分比治疗只值高血量前排」，push 两套是「法术拆塔先带兵」与「14 秒塔防预算换高地」；同步 2 条定理（建筑倍率仍付背门 50% verified / 百分比治疗乘区 = 血量×护甲系数 reasoned），inference 242→244、combos 29→33。下一步四个方向：①sustain 5 与 global 5 已成最薄两类，可补「免伤护盾叠层对穿透爆发」与「全球技能的时间窗对齐（每条线各一次）」；②inference 把 407/408 两条门槛合成一张「塔/兵营/遗迹 × 倍率档 × 护甲」的通用查表，兵营与 T4 的血量/护甲字段缺，需标 pending；③matchups 稀薄英雄剩 hoodwink / marci / pangolier / ringmaster（kez 字段不全、necrophos 无前缀）；④items 107 条自 384 轮未动，magic 9 / support 8 / mobility 8 偏薄。"
+    "next": "第409轮把 tactics.draft.combos 33→36（sustain 5→6、global 5→7），inference 244→248，按第408轮方向①执行：sustain 补「乘区 vs 格挡的分工」（冰霜魔盾 60% 乘陵卫斗篷四层 80% ＝ 92% 剩伤，2000 爆发剩 160；300 小段则 75 格挡更省）、global 补「6 秒静默底上倒排两个慢投递」与「三条线各收一次」；同步 4 条定理（交点 D=B/P verified、百分比相乘 reasoned、投递延迟倒排 reasoned、斗篷 900 半径 reasoned）。下一步四个方向：①sustain 6 与 global 7 之后最薄的是 pickoff 6，可补「反抓型」——对方先手落空后的转身接；②inference 把 407/408 两条门槛合成「塔/兵营/遗迹 × 倍率档 × 护甲」通用查表，兵营与 T4 血量/护甲字段缺、需标 pending；③matchups 稀薄英雄剩 hoodwink / marci / pangolier / ringmaster（kez 字段不全、necrophos 无前缀）；④items 107 条自 384 轮未动，magic 9 / support 8 / mobility 8 偏薄。"
   },
   "queue": [
     {
@@ -4108,6 +4108,14 @@
       "unit": "套",
       "status": "done",
       "at": "2026-12-14 03:21"
+    },
+    {
+      "id": "tactics-combos-global-sustain-r409",
+      "target": "combos 补最薄的 sustain 与 global 两类，补 3 套（33→36）",
+      "current": 3,
+      "unit": "套",
+      "status": "done",
+      "at": "2026-12-14 04:22"
     }
   ],
   "completed": [],
@@ -7577,8 +7585,14 @@
       "target": "combos 29→33（sustain 3→5、push 4→6）+ inference 242→244",
       "summary": "queue 423/423 全 done，按第407轮 meta.next 方向①走 type 均衡（补前实测 teamfight 11 / pickoff 6 / global 5 / push 4 / sustain 3，补后 push 6 / sustain 5）。sustain 两套：①combo-sustain-heal-amp-double-resist（神力恩泽 20% 治疗增强 + 神杖守护天使 50% = 1.8 倍乘区，洗礼 300→540，20 甲系数 2.2）；②combo-sustain-percent-heal-big-hp-front（守卫 4% + 过载 0.8% 是比例项，4000 血 192/秒 ≈ 422 物理 EHP/秒）。push 两套：③combo-push-structure-spell-siege（爆轰 320×65% = 208、液态火 48×75% = 36/秒，无兵叠背门 50% 变 104 / 18）；④combo-push-glyph-bait-highground（塔防 7×2 = 14 秒预算，魔化 35~50 秒覆盖二塔 4900）。同步 2 条定理（建筑倍率仍付背门一半 verified、百分比治疗乘区 reasoned）；inference 242→244、combos 29→33，其余 decisions 18/13、matchups 513、rules 65、items 107 未动。",
       "at": "2026-12-14 03:21"
+    },
+    {
+      "round": 409,
+      "target": "combos 33→36（sustain 5→6、global 5→7）+ inference 244→248",
+      "summary": "queue 424/424 全 done，按第408轮 meta.next 方向①补最薄两类（补前实测 teamfight 11 / pickoff 6 / push 6 / global 5 / sustain 5）。sustain 一套 combo-sustain-percent-dr-layer-vs-burst：冰霜魔盾 45~60% 与陵卫斗篷四层 32~80% 相乘得 92% 剩伤，2000 爆发剩 160；对着 300 小段则海妖外壳 75 格挡单独值 25%。global 两套：②combo-global-arrow-assassinate-silence（静默 6 秒铺底、箭飞 2 秒、暗杀瞄准 2 秒，第 3 秒收束）；③combo-global-lane-triad-guardian-blast-prophet（天光现世 2.5 秒投递、冰球 1.33 秒、自然之怒带线，三条线各收一次）。同步 4 条定理（交点 D=B/P verified、百分比相乘 reasoned、投递延迟倒排 reasoned、斗篷 900 半径 reasoned）；inference 244→248、combos 33→36，decisions 18/13、matchups 513、rules 65、items 107 未动。",
+      "at": "2026-12-14 04:22"
     }
   ],
-  "next": "第408轮把 tactics.draft.combos 29→33 按 type 再均衡一次（补前实测 teamfight 11 / pickoff 6 / global 5 / push 4 / sustain 3，补后 push 6 / sustain 5）：sustain 两套是「治疗增强叠乘双抗」与「百分比治疗只值高血量前排」，push 两套是「法术拆塔先带兵」与「14 秒塔防预算换高地」；同步 2 条定理（建筑倍率仍付背门 50% verified / 百分比治疗乘区 = 血量×护甲系数 reasoned），inference 242→244、combos 29→33。下一步四个方向：①sustain 5 与 global 5 已成最薄两类，可补「免伤护盾叠层对穿透爆发」与「全球技能的时间窗对齐（每条线各一次）」；②inference 把 407/408 两条门槛合成一张「塔/兵营/遗迹 × 倍率档 × 护甲」的通用查表，兵营与 T4 的血量/护甲字段缺，需标 pending；③matchups 稀薄英雄剩 hoodwink / marci / pangolier / ringmaster（kez 字段不全、necrophos 无前缀）；④items 107 条自 384 轮未动，magic 9 / support 8 / mobility 8 偏薄。",
-  "updated_at": "2026-12-14 03:21"
+  "next": "第409轮把 tactics.draft.combos 33→36（sustain 5→6、global 5→7），inference 244→248，按第408轮方向①执行：sustain 补「乘区 vs 格挡的分工」（冰霜魔盾 60% 乘陵卫斗篷四层 80% ＝ 92% 剩伤，2000 爆发剩 160；300 小段则 75 格挡更省）、global 补「6 秒静默底上倒排两个慢投递」与「三条线各收一次」；同步 4 条定理（交点 D=B/P verified、百分比相乘 reasoned、投递延迟倒排 reasoned、斗篷 900 半径 reasoned）。下一步四个方向：①sustain 6 与 global 7 之后最薄的是 pickoff 6，可补「反抓型」——对方先手落空后的转身接；②inference 把 407/408 两条门槛合成「塔/兵营/遗迹 × 倍率档 × 护甲」通用查表，兵营与 T4 血量/护甲字段缺、需标 pending；③matchups 稀薄英雄剩 hoodwink / marci / pangolier / ringmaster（kez 字段不全、necrophos 无前缀）；④items 107 条自 384 轮未动，magic 9 / support 8 / mobility 8 偏薄。",
+  "updated_at": "2026-12-14 04:22"
 }
