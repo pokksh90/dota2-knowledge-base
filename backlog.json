@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-13 18:23",
+    "updated_at": "2026-12-13 19:19",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第399轮把 matchups 498→506（vision 33→37 / damage-type 43→47），8 条全为新 pair，全库 quality_audit 0/0/1。下一步两个方向：①现在 physical 53 与 aoe 75 不再最薄，最薄的是 vision 37 与 resource 38，但这两类刚补过两轮，可改做「覆盖缺口」——按英雄统计出边数为 0 的稀有英雄补 3~5 条机制对位；②tactics 的 objectives（13 条）仍未覆盖第 397 轮「背门 15.5 秒窗口」「建筑按 EHP 排工时」两条定理，可在 objectives 补 3~5 条带 premises 的推塔节奏条目，先读 tactics.objectives 现有 checks 结构再写。"
+    "next": "第400轮把 tactics.objectives 13→18（推塔节奏 5 条，全部是建筑与兵线规则推导，未引用版本数值），全库 quality_audit 0/0/1。下一步两个方向：①按英雄统计 matchups 出边数为 0/1 的稀有英雄（覆盖缺口），补 3~5 条机制对位，写前先 frozenset 双向去重；②tactics 的 timings 仍停在 13 条，第 397 轮的「赏金符与昼夜 20 分钟重合」与「强化符 2 分钟寿命」两条定理还没有下游结论，可在 timings 补 3~5 条带 premises 的神符/时钟条目（先读 timings 现有结构）。"
   },
   "queue": [
     {
@@ -4036,6 +4036,14 @@
       "unit": "条",
       "status": "done",
       "at": "2026-12-13 18:23"
+    },
+    {
+      "id": "tactics-objectives-push-timing-r400",
+      "target": "tactics.objectives 补推塔节奏条目（把第397轮建筑定理落到应用层）",
+      "current": 5,
+      "unit": "条",
+      "status": "done",
+      "at": "2026-12-13 19:19"
     }
   ],
   "completed": [],
@@ -7444,8 +7452,15 @@
       "summary": "queue 仍全部 done，按 meta.next 方向①补 matchups：498→506，8 条全为新 pair（505 唯一无序 pair）。vision 4 条：宙斯→赏金（雷神之怒 600 真视 3 秒 + 雷击 5 秒、CD 6）、血魔→编织者（焦渴 25% 阈值 + 割裂按位移纯伤）、血魔→力丸（常驻隐身对 25% 阈值）、幽鬼→克林克兹（鬼影定位 + 空降）。damage-type 4 条：祸乱之源→哈斯卡（三段 Pure 对 30% 魔抗）、伐木机→斯温（三段 Pure 绕护甲 + 活性护甲 40 层 2.68 倍物理 EHP）、上古巨神→幻影刺客（100% 基础护甲剥离）、殁境神蚀者→哈斯卡（纯粹天球按自身魔法 12%）。数值逐条取自 ability_base attrib；飞轮/锯链 bkbpierce=No 已核实，天球与 BKB 未取到字段标不确定；未写胜率。",
       "result": "done",
       "at": "2026-12-13 18:23"
+    },
+    {
+      "round": 400,
+      "target": "tactics.objectives 补推塔节奏条目（把第397轮建筑定理落到应用层）",
+      "summary": "queue 仍全部 done，本轮走 meta.next 方向②：objectives 13→18。第397轮的「二塔 1.58 个一塔 EHP」「塔最后一成是反补窗口」「召唤物无兵仅 1.25%」「一波兵只买 15.5 秒」四条定理此前没有下游结论消费，本轮连同塔防 7 秒落成 5 条 objective：①二塔按 EHP 排工时（3096/4900，1.58 倍而非血条 1.39 倍）；②10% 反补线 180/250 血，只奖励一次跨过；③无兵时幻象 5%、召唤物 1.25%，二塔需约 39 万原始物理伤害，只做补伤害与卡位；④窗口＝本波存活 + 15.5 秒，两波间 14.5 秒空窗，开拆压兵到塔前 3~5 秒；⑤塔防 7 秒盖不住 14.5 秒空窗，应开在空窗后半段。每条 premises 均可回溯 rules/inference，未引用任何版本数值。",
+      "result": "done",
+      "at": "2026-12-13 19:19"
     }
   ],
-  "next": "第399轮把 matchups 498→506（vision 33→37 / damage-type 43→47），8 条全为新 pair，全库 quality_audit 0/0/1。下一步两个方向：①现在 physical 53 与 aoe 75 不再最薄，最薄的是 vision 37 与 resource 38，但这两类刚补过两轮，可改做「覆盖缺口」——按英雄统计出边数为 0 的稀有英雄补 3~5 条机制对位；②tactics 的 objectives（13 条）仍未覆盖第 397 轮「背门 15.5 秒窗口」「建筑按 EHP 排工时」两条定理，可在 objectives 补 3~5 条带 premises 的推塔节奏条目，先读 tactics.objectives 现有 checks 结构再写。",
-  "updated_at": "2026-12-13 18:23"
+  "next": "第400轮把 tactics.objectives 13→18（推塔节奏 5 条，全部是建筑与兵线规则推导，未引用版本数值），全库 quality_audit 0/0/1。下一步两个方向：①按英雄统计 matchups 出边数为 0/1 的稀有英雄（覆盖缺口），补 3~5 条机制对位，写前先 frozenset 双向去重；②tactics 的 timings 仍停在 13 条，第 397 轮的「赏金符与昼夜 20 分钟重合」与「强化符 2 分钟寿命」两条定理还没有下游结论，可在 timings 补 3~5 条带 premises 的神符/时钟条目（先读 timings 现有结构）。",
+  "updated_at": "2026-12-13 19:19"
 }
