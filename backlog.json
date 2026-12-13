@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-14 05:23",
+    "updated_at": "2026-12-14 06:21",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第410轮把 tactics.draft.combos 36→39（pickoff 6→9），inference 248→252，按第409轮方向①执行：pickoff 补「反抓」三套（外壳诱饵 / 两条 12 秒 hex 的容错 / 根类只抓被位移送进来的人）；同步 4 条定理（重叠控制只取最长段 verified、落空先手欠位置与冷却两笔账、反弹只回答带伤害段、诱饵定价＝诱饵 CD÷对方先手 CD）。本轮后 teamfight 11 / pickoff 9 / global 7 / push 6 / sustain 6。下一步四个方向：①push 6 与 sustain 6 并列最薄，可补「守高地时的反推进」——塔防 7 秒、14.5 秒波间空窗、买活 480 秒三者对齐的防守节奏；②inference 把 407/408 两条门槛合成「塔/兵营/遗迹 × 倍率档 × 护甲」通用查表，兵营与 T4 血量/护甲字段缺、需标 pending；③matchups 稀薄英雄剩 hoodwink / marci / pangolier / ringmaster（kez 字段不全、necrophos 无前缀）；④items 107 条自 384 轮未动，magic 9 / support 8 / mobility 8 偏薄。"
+    "next": "第411轮把 tactics.draft.combos 39→41（push 6→7、sustain 6→7），inference 252→256，按第410轮方向①处理并列最薄的 push 与 sustain：守高地的反推进（沟壑立墙＋回音击吃集群＋烈焰焚身铺通道，反推靠液态火 building 75%；活性护甲＋腐朽＋薄葬按先甲后血守三波）；同步 4 条定理（塔防只买这一波塔血 verified、买活换的是对方条件、先甲后血、反推骑幸存兵）。本轮后 teamfight 11 / pickoff 9 / global 7 / push 7 / sustain 7。下一步四个方向：①global 7 已并列最薄，可补「跨线收束」——自然之怒每跳 +10%、冰球 1500 速度 1.33 秒、天光现世 2.5 秒落地的同一时刻表；②inference 把 407/408 两条门槛合成「塔/兵营/遗迹 × 倍率档 × 护甲」通用查表，兵营与 T4 血量/护甲字段缺、需标 pending；③matchups 稀薄英雄剩 hoodwink / marci / pangolier / ringmaster（kez 字段不全、necrophos 无前缀）；④items 107 条自 384 轮未动，magic 9 / support 8 / mobility 8 偏薄。"
   },
   "queue": [
     {
@@ -4124,6 +4124,14 @@
       "unit": "套",
       "status": "done",
       "at": "2026-12-14 05:23"
+    },
+    {
+      "id": "tactics-combos-highground-counterpush-r411",
+      "target": "combos push 与 sustain 并列最薄，各补 1 套守高地反推（39→41）",
+      "current": 2,
+      "unit": "套",
+      "status": "done",
+      "at": "2026-12-14 06:21"
     }
   ],
   "completed": [],
@@ -7605,8 +7613,14 @@
       "target": "combos 36→39（pickoff 6→9，反抓三套）+ inference 248→252（4 条定理）",
       "summary": "queue 425/425 全 done，按第409轮 meta.next 方向①补最薄的 pickoff 6。补前现算 teamfight 11 / pickoff 6 / global 7 / push 6 / sustain 6。三套反抓：①combo-pickoff-carapace-bait-counter-call（外壳诱饵：2 秒 140% 反射，吼 2.7 与反弹 1.3 同时落取 2.7，穿刺接剩 0.3 秒）；②combo-pickoff-hex-finger-culling（两条 12 秒 hex 的容错：指 800 + 淘汰 475 纯 + 苍穹 320）；③combo-pickoff-overgrowth-ensnare-reflect-dive（800 半径 5 秒根 95 每秒 + 诱捕 5 秒 + 冰封禁制 3 秒 100 每秒，1035 魔法折 776）。四条定理：重叠控制取最长段（verified）、落空先手欠位置与冷却两笔账（reasoned）、反弹只回答带伤害段（reasoned）、诱饵定价＝诱饵 CD÷对方先手 CD（reasoned）。三项审计 0 错，页面 0.9.138。",
       "at": "2026-12-14 05:23"
+    },
+    {
+      "round": "411",
+      "target": "combos 39→41（push 6→7 / sustain 6→7，守高地反推进）+ inference 252→256（4 条定理）",
+      "summary": "queue 426/426 全 done，按第410轮 meta.next 方向①处理并列最薄的 push 6 与 sustain 6。push 一套 combo-push-defend-echo-macropyre-blinding（沟壑 225 宽 6.5~8 秒立墙、回音击 180＋每单位 100 段吃 4~6 单位集群、烈焰焚身 500 宽 20 跳满额 2000/2800/3600、致盲 45% miss 4 秒，反推用液态火 building 75%）；sustain 一套 combo-sustain-highground-regen-layers（活性护甲 40 层 +28 甲 62.7% 折减＋32 回血每秒、腐朽 4 力量/次 35 秒、噬魂 1300 半径 10 单位 14~50、薄葬 4~5.5 秒）。四条定理：塔防只买一波塔血（verified）、买活买回的是对方条件、先甲后血、反推骑幸存兵。三项审计 0 错，页面 0.9.139。",
+      "at": "2026-12-14 06:21"
     }
   ],
-  "next": "第410轮把 tactics.draft.combos 36→39（pickoff 6→9），inference 248→252，按第409轮方向①执行：pickoff 补「反抓」三套（外壳诱饵 / 两条 12 秒 hex 的容错 / 根类只抓被位移送进来的人）；同步 4 条定理（重叠控制只取最长段 verified、落空先手欠位置与冷却两笔账、反弹只回答带伤害段、诱饵定价＝诱饵 CD÷对方先手 CD）。本轮后 teamfight 11 / pickoff 9 / global 7 / push 6 / sustain 6。下一步四个方向：①push 6 与 sustain 6 并列最薄，可补「守高地时的反推进」——塔防 7 秒、14.5 秒波间空窗、买活 480 秒三者对齐的防守节奏；②inference 把 407/408 两条门槛合成「塔/兵营/遗迹 × 倍率档 × 护甲」通用查表，兵营与 T4 血量/护甲字段缺、需标 pending；③matchups 稀薄英雄剩 hoodwink / marci / pangolier / ringmaster（kez 字段不全、necrophos 无前缀）；④items 107 条自 384 轮未动，magic 9 / support 8 / mobility 8 偏薄。",
-  "updated_at": "2026-12-14 04:22"
+  "next": "第411轮把 tactics.draft.combos 39→41（push 6→7、sustain 6→7），inference 252→256，按第410轮方向①处理并列最薄的 push 与 sustain：守高地的反推进（沟壑立墙＋回音击吃集群＋烈焰焚身铺通道，反推靠液态火 building 75%；活性护甲＋腐朽＋薄葬按先甲后血守三波）；同步 4 条定理（塔防只买这一波塔血 verified、买活换的是对方条件、先甲后血、反推骑幸存兵）。本轮后 teamfight 11 / pickoff 9 / global 7 / push 7 / sustain 7。下一步四个方向：①global 7 已并列最薄，可补「跨线收束」——自然之怒每跳 +10%、冰球 1500 速度 1.33 秒、天光现世 2.5 秒落地的同一时刻表；②inference 把 407/408 两条门槛合成「塔/兵营/遗迹 × 倍率档 × 护甲」通用查表，兵营与 T4 血量/护甲字段缺、需标 pending；③matchups 稀薄英雄剩 hoodwink / marci / pangolier / ringmaster（kez 字段不全、necrophos 无前缀）；④items 107 条自 384 轮未动，magic 9 / support 8 / mobility 8 偏薄。",
+  "updated_at": "2026-12-14 06:21"
 }
