@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-14 06:21",
+    "updated_at": "2026-12-14 07:23",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第411轮把 tactics.draft.combos 39→41（push 6→7、sustain 6→7），inference 252→256，按第410轮方向①处理并列最薄的 push 与 sustain：守高地的反推进（沟壑立墙＋回音击吃集群＋烈焰焚身铺通道，反推靠液态火 building 75%；活性护甲＋腐朽＋薄葬按先甲后血守三波）；同步 4 条定理（塔防只买这一波塔血 verified、买活换的是对方条件、先甲后血、反推骑幸存兵）。本轮后 teamfight 11 / pickoff 9 / global 7 / push 7 / sustain 7。下一步四个方向：①global 7 已并列最薄，可补「跨线收束」——自然之怒每跳 +10%、冰球 1500 速度 1.33 秒、天光现世 2.5 秒落地的同一时刻表；②inference 把 407/408 两条门槛合成「塔/兵营/遗迹 × 倍率档 × 护甲」通用查表，兵营与 T4 血量/护甲字段缺、需标 pending；③matchups 稀薄英雄剩 hoodwink / marci / pangolier / ringmaster（kez 字段不全、necrophos 无前缀）；④items 107 条自 384 轮未动，magic 9 / support 8 / mobility 8 偏薄。"
+    "next": "第412轮把 tactics.draft.combos 41→43（global 7→9），inference 256→260，按第411轮方向①补并列最薄的 global：跨线收束（三条全图计时器压成一秒 / 割裂＋焦渴＋冲刺＋换位让逃跑付费）；同步 4 条定理（落地按最慢那发倒排、标记不给伤害、预算按不打折那段排、焦渴把逃跑折算成伤害）。本轮后 teamfight 11 / pickoff 9 / global 9 / push 7 / sustain 7。下一步四个方向：①push 7 与 sustain 7 并列最薄，可补「劣势路的建筑交换」——换塔时一塔 3096 vs 二塔 4900 的 1.583 倍账与幻象分档；②inference 把 407/408 两条门槛合成「塔/兵营/遗迹 × 倍率档 × 护甲」通用查表，兵营与 T4 血量/护甲字段缺、需标 pending；③matchups 稀薄英雄剩 hoodwink / marci / pangolier / ringmaster（kez 字段不全、necrophos 无前缀）；④items 107 条自 384 轮未动，magic 9 / support 8 / mobility 8 偏薄。"
   },
   "queue": [
     {
@@ -4132,6 +4132,14 @@
       "unit": "套",
       "status": "done",
       "at": "2026-12-14 06:21"
+    },
+    {
+      "id": "tactics-combos-global-crossline-r412",
+      "target": "combos 补并列最薄的 global（跨线收束），补 2 套（41→43）",
+      "current": 2,
+      "unit": "套",
+      "status": "done",
+      "at": "2026-12-14 07:23"
     }
   ],
   "completed": [],
@@ -7619,8 +7627,14 @@
       "target": "combos 39→41（push 6→7 / sustain 6→7，守高地反推进）+ inference 252→256（4 条定理）",
       "summary": "queue 426/426 全 done，按第410轮 meta.next 方向①处理并列最薄的 push 6 与 sustain 6。push 一套 combo-push-defend-echo-macropyre-blinding（沟壑 225 宽 6.5~8 秒立墙、回音击 180＋每单位 100 段吃 4~6 单位集群、烈焰焚身 500 宽 20 跳满额 2000/2800/3600、致盲 45% miss 4 秒，反推用液态火 building 75%）；sustain 一套 combo-sustain-highground-regen-layers（活性护甲 40 层 +28 甲 62.7% 折减＋32 回血每秒、腐朽 4 力量/次 35 秒、噬魂 1300 半径 10 单位 14~50、薄葬 4~5.5 秒）。四条定理：塔防只买一波塔血（verified）、买活买回的是对方条件、先甲后血、反推骑幸存兵。三项审计 0 错，页面 0.9.139。",
       "at": "2026-12-14 06:21"
+    },
+    {
+      "round": "412",
+      "target": "combos 41→43（global 7→9，跨线收束）+ inference 256→260（4 条定理）",
+      "summary": "queue 427/427 全 done，按第411轮 meta.next 方向①补并列最薄的 global 7。global 一套 combo-global-clock-wrath-sunstrike-alignment（雷神 275/425/575 ＋ 自然之怒 100/140/180 每跳 +10% ＋ 阳炎 175~495 纯伤 1.7 秒/175 半径/穿减益免疫，名义 1250 折后 1061，按最慢落地倒排）；global 一套 combo-global-rupture-thirst-charge-swap（割裂 45/50/55% 位移折算 7/9/11 秒 ＋ 焦渴 25% 血线 12~36% 移速 ＋ 冲刺 1.5 秒 windup 275~425 移速 1.3~2.2 秒眩晕 ＋ 换位 150/300/450 穿减益免疫）。四条定理：落地按最慢那发倒排、标记不给伤害、预算按不打折那段排、焦渴把逃跑折算成伤害。三项审计 0 错，页面 0.9.140。",
+      "at": "2026-12-14 07:23"
     }
   ],
-  "next": "第411轮把 tactics.draft.combos 39→41（push 6→7、sustain 6→7），inference 252→256，按第410轮方向①处理并列最薄的 push 与 sustain：守高地的反推进（沟壑立墙＋回音击吃集群＋烈焰焚身铺通道，反推靠液态火 building 75%；活性护甲＋腐朽＋薄葬按先甲后血守三波）；同步 4 条定理（塔防只买这一波塔血 verified、买活换的是对方条件、先甲后血、反推骑幸存兵）。本轮后 teamfight 11 / pickoff 9 / global 7 / push 7 / sustain 7。下一步四个方向：①global 7 已并列最薄，可补「跨线收束」——自然之怒每跳 +10%、冰球 1500 速度 1.33 秒、天光现世 2.5 秒落地的同一时刻表；②inference 把 407/408 两条门槛合成「塔/兵营/遗迹 × 倍率档 × 护甲」通用查表，兵营与 T4 血量/护甲字段缺、需标 pending；③matchups 稀薄英雄剩 hoodwink / marci / pangolier / ringmaster（kez 字段不全、necrophos 无前缀）；④items 107 条自 384 轮未动，magic 9 / support 8 / mobility 8 偏薄。",
-  "updated_at": "2026-12-14 06:21"
+  "next": "第412轮把 tactics.draft.combos 41→43（global 7→9），inference 256→260，按第411轮方向①补并列最薄的 global：跨线收束（三条全图计时器压成一秒 / 割裂＋焦渴＋冲刺＋换位让逃跑付费）；同步 4 条定理（落地按最慢那发倒排、标记不给伤害、预算按不打折那段排、焦渴把逃跑折算成伤害）。本轮后 teamfight 11 / pickoff 9 / global 9 / push 7 / sustain 7。下一步四个方向：①push 7 与 sustain 7 并列最薄，可补「劣势路的建筑交换」——换塔时一塔 3096 vs 二塔 4900 的 1.583 倍账与幻象分档；②inference 把 407/408 两条门槛合成「塔/兵营/遗迹 × 倍率档 × 护甲」通用查表，兵营与 T4 血量/护甲字段缺、需标 pending；③matchups 稀薄英雄剩 hoodwink / marci / pangolier / ringmaster（kez 字段不全、necrophos 无前缀）；④items 107 条自 384 轮未动，magic 9 / support 8 / mobility 8 偏薄。",
+  "updated_at": "2026-12-14 07:23"
 }
