@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-13 16:21",
+    "updated_at": "2026-12-13 17:20",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第397轮把 inference 从 218 补到 226（8 条，全部引已有 rules id，未碰任何未核实数值），全库 quality_audit 仍 0/0/1。本轮选的是「机制交叉」角度（建筑护甲 × EHP、反补 × 伤害分段、魔抗 × 状态抗性、背门 × 倍率、时钟 × 周期、经验 × 距离），刻意避开已有 218 条覆盖的 armor-linear-not-diminishing / move-cap-makes-extra-slow-moot / backdoor-math-no-creeps / deny-window-turns-poking-into-gift 等。下一步继续 content 层，两个方向：①matchups 仍偏 control（133 条）与 synergy（142 条），可补 sustain / resource 两类机制可回溯的对位（先扫 489 个无序对去重）；②tactics 的 laning/teamfight 两板块各只有 3 键，是全库最短的板块，可按 8 条带 premises 的 checks 补 3~5 条（如「兵线进塔前 10 秒的站位」「背门 15.5 秒窗口的推塔节奏」），正好复用本轮新定理。"
+    "next": "第398轮把 matchups 490→498（sustain 52→56 / resource 34→38），8 条全按 ability_base 数值推机制、全为新 pair，全库 quality_audit 0/0/1。下一步继续 content 层，两个方向：①vision 33 与 damage-type 43 现在是新的最薄两类，可补「伤害通道 × 反隐」交叉对位（如破雾进场型英雄 vs 区域反隐、真视不可替代与伤害类型错配的组合），写入前先扫 497 个无序对去重；②tactics 的 laning/teamfight 已各 8 条 checks，但 8 条里没有一条覆盖「背门 15.5 秒窗口」与「建筑按 EHP 排工时」（第397轮新定理），可在 objectives 板块补 3~5 条带 premises 的推塔节奏条目。"
   },
   "queue": [
     {
@@ -4020,6 +4020,14 @@
       "unit": "条",
       "status": "done",
       "at": "2026-12-13 16:21"
+    },
+    {
+      "id": "matchups-basis-sustain-resource-r398",
+      "target": "对位层 basis 最薄两类（sustain / resource）机制补齐",
+      "current": 8,
+      "unit": "条",
+      "status": "done",
+      "at": "2026-12-13 17:20"
     }
   ],
   "completed": [],
@@ -7414,8 +7422,15 @@
       "summary": "queue 已全 done（412 项），按 meta.next 转向内容层：inference 218→226，新增 8 条定理，premises 全部引已有 rules id。建筑与防御交叉 4 条：二塔 EHP 为一塔 1.58 倍（3096 vs 4900）；塔 10% 反补抢拍区（一塔 180 / 二塔 250 血）；魔抗与状态抗性是 damage-pipeline 上不相交的两条轴；背门倍率（幻象 0.1 / 召唤物 0.025）叠 50% 减伤后召唤物仅 1.25% 效率。时间窗 2 条：背门重激活 15.5 秒 + 兵线 30 秒 ⇒ 一波兵一个「半波 + 15.5 秒」窗口；强化符/赏金符/昼夜最小公倍 20 分钟 ⇒ 三重节点 20:00 / 40:00 / 60:00。资源分配 2 条：经验 1500 半径硬边界；强化符存在期 2 分钟、拿到即兑现。verified 5 / reasoned 3。",
       "result": "done",
       "at": "2026-12-13 16:21"
+    },
+    {
+      "round": 398,
+      "target": "对位层 basis 最薄两类（sustain / resource）机制补齐",
+      "summary": "queue 仍全部 done，按 meta.next 方向①补 matchups：basis 分布 control 133 / aoe 75 / mobility 67 / physical 53 / sustain 52 / damage-type 43 / resource 34 / vision 33，sustain 与 resource 最薄。490→498，8 条全为新 pair（489→497 唯一无序 pair），每条数值取自 ability_base attrib，不写胜率。sustain 4 条：远古冰魄→噬魂鬼（霜冻禁疗压盛宴/撕裂伤口/感染三层回复项）、远古冰魄→戴泽（暗影波/薄葬治疗增幅/虚无投影治疗全部归零，薄葬阻止死亡故打不穿）、不朽尸王→军团指挥官（腐朽偷 4 力削最大生命 + 血肉傀儡 20~30% 增伤压决斗 EHP 竞赛）、寒霜飞龙→噬魂鬼（极寒之拥 4 秒物理免疫关掉物理通道、寒冬诅咒 100% 免伤但强制打队友）。resource 4 条：卡尔→美杜莎（EMP 满档烧 700 蓝 ≈ 1400 盾 EHP + 420 伤害再耗 412 蓝）、小强→美杜莎（爆裂 35% 最大法力 ≈ 700~875）、小强→帕格纳（按蓝池定价 + 守卫按施法次数对小强四发低效 + 衰老反给法术增幅）、帕格纳→光法（冲击波 175 蓝触发守卫 390 反噬、查克拉 0 蓝不触发、1550>1400 可站圈外）。两处判定顺序取不到字段已在正文标不确定（狂暴减益免疫 vs 寒冬诅咒；强攻是否强驱散）。",
+      "result": "done",
+      "at": "2026-12-13 17:20"
     }
   ],
-  "next": "第397轮把 inference 从 218 补到 226（8 条，全部引已有 rules id，未碰任何未核实数值），全库 quality_audit 仍 0/0/1。本轮选的是「机制交叉」角度（建筑护甲 × EHP、反补 × 伤害分段、魔抗 × 状态抗性、背门 × 倍率、时钟 × 周期、经验 × 距离），刻意避开已有 218 条覆盖的 armor-linear-not-diminishing / move-cap-makes-extra-slow-moot / backdoor-math-no-creeps / deny-window-turns-poking-into-gift 等。下一步继续 content 层，两个方向：①matchups 仍偏 control（133 条）与 synergy（142 条），可补 sustain / resource 两类机制可回溯的对位（先扫 489 个无序对去重）；②tactics 的 laning/teamfight 两板块各只有 3 键，是全库最短的板块，可按 8 条带 premises 的 checks 补 3~5 条（如「兵线进塔前 10 秒的站位」「背门 15.5 秒窗口的推塔节奏」），正好复用本轮新定理。",
-  "updated_at": "2026-12-13 16:21"
+  "next": "第398轮把 matchups 490→498（sustain 52→56 / resource 34→38），8 条全按 ability_base 数值推机制、全为新 pair，全库 quality_audit 0/0/1。下一步继续 content 层，两个方向：①vision 33 与 damage-type 43 现在是新的最薄两类，可补「伤害通道 × 反隐」交叉对位（如破雾进场型英雄 vs 区域反隐、真视不可替代与伤害类型错配的组合），写入前先扫 497 个无序对去重；②tactics 的 laning/teamfight 已各 8 条 checks，但 8 条里没有一条覆盖「背门 15.5 秒窗口」与「建筑按 EHP 排工时」（第397轮新定理），可在 objectives 板块补 3~5 条带 premises 的推塔节奏条目。",
+  "updated_at": "2026-12-13 17:20"
 }
