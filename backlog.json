@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-13 17:20",
+    "updated_at": "2026-12-13 18:23",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第398轮把 matchups 490→498（sustain 52→56 / resource 34→38），8 条全按 ability_base 数值推机制、全为新 pair，全库 quality_audit 0/0/1。下一步继续 content 层，两个方向：①vision 33 与 damage-type 43 现在是新的最薄两类，可补「伤害通道 × 反隐」交叉对位（如破雾进场型英雄 vs 区域反隐、真视不可替代与伤害类型错配的组合），写入前先扫 497 个无序对去重；②tactics 的 laning/teamfight 已各 8 条 checks，但 8 条里没有一条覆盖「背门 15.5 秒窗口」与「建筑按 EHP 排工时」（第397轮新定理），可在 objectives 板块补 3~5 条带 premises 的推塔节奏条目。"
+    "next": "第399轮把 matchups 498→506（vision 33→37 / damage-type 43→47），8 条全为新 pair，全库 quality_audit 0/0/1。下一步两个方向：①现在 physical 53 与 aoe 75 不再最薄，最薄的是 vision 37 与 resource 38，但这两类刚补过两轮，可改做「覆盖缺口」——按英雄统计出边数为 0 的稀有英雄补 3~5 条机制对位；②tactics 的 objectives（13 条）仍未覆盖第 397 轮「背门 15.5 秒窗口」「建筑按 EHP 排工时」两条定理，可在 objectives 补 3~5 条带 premises 的推塔节奏条目，先读 tactics.objectives 现有 checks 结构再写。"
   },
   "queue": [
     {
@@ -4028,6 +4028,14 @@
       "unit": "条",
       "status": "done",
       "at": "2026-12-13 17:20"
+    },
+    {
+      "id": "matchups-basis-vision-damage-type-r399",
+      "target": "对位层 basis 最薄两类（vision / damage-type）机制补齐",
+      "current": 8,
+      "unit": "条",
+      "status": "done",
+      "at": "2026-12-13 18:23"
     }
   ],
   "completed": [],
@@ -7429,8 +7437,15 @@
       "summary": "queue 仍全部 done，按 meta.next 方向①补 matchups：basis 分布 control 133 / aoe 75 / mobility 67 / physical 53 / sustain 52 / damage-type 43 / resource 34 / vision 33，sustain 与 resource 最薄。490→498，8 条全为新 pair（489→497 唯一无序 pair），每条数值取自 ability_base attrib，不写胜率。sustain 4 条：远古冰魄→噬魂鬼（霜冻禁疗压盛宴/撕裂伤口/感染三层回复项）、远古冰魄→戴泽（暗影波/薄葬治疗增幅/虚无投影治疗全部归零，薄葬阻止死亡故打不穿）、不朽尸王→军团指挥官（腐朽偷 4 力削最大生命 + 血肉傀儡 20~30% 增伤压决斗 EHP 竞赛）、寒霜飞龙→噬魂鬼（极寒之拥 4 秒物理免疫关掉物理通道、寒冬诅咒 100% 免伤但强制打队友）。resource 4 条：卡尔→美杜莎（EMP 满档烧 700 蓝 ≈ 1400 盾 EHP + 420 伤害再耗 412 蓝）、小强→美杜莎（爆裂 35% 最大法力 ≈ 700~875）、小强→帕格纳（按蓝池定价 + 守卫按施法次数对小强四发低效 + 衰老反给法术增幅）、帕格纳→光法（冲击波 175 蓝触发守卫 390 反噬、查克拉 0 蓝不触发、1550>1400 可站圈外）。两处判定顺序取不到字段已在正文标不确定（狂暴减益免疫 vs 寒冬诅咒；强攻是否强驱散）。",
       "result": "done",
       "at": "2026-12-13 17:20"
+    },
+    {
+      "round": 399,
+      "target": "对位层 basis 最薄两类（vision / damage-type）机制补齐",
+      "summary": "queue 仍全部 done，按 meta.next 方向①补 matchups：498→506，8 条全为新 pair（505 唯一无序 pair）。vision 4 条：宙斯→赏金（雷神之怒 600 真视 3 秒 + 雷击 5 秒、CD 6）、血魔→编织者（焦渴 25% 阈值 + 割裂按位移纯伤）、血魔→力丸（常驻隐身对 25% 阈值）、幽鬼→克林克兹（鬼影定位 + 空降）。damage-type 4 条：祸乱之源→哈斯卡（三段 Pure 对 30% 魔抗）、伐木机→斯温（三段 Pure 绕护甲 + 活性护甲 40 层 2.68 倍物理 EHP）、上古巨神→幻影刺客（100% 基础护甲剥离）、殁境神蚀者→哈斯卡（纯粹天球按自身魔法 12%）。数值逐条取自 ability_base attrib；飞轮/锯链 bkbpierce=No 已核实，天球与 BKB 未取到字段标不确定；未写胜率。",
+      "result": "done",
+      "at": "2026-12-13 18:23"
     }
   ],
-  "next": "第398轮把 matchups 490→498（sustain 52→56 / resource 34→38），8 条全按 ability_base 数值推机制、全为新 pair，全库 quality_audit 0/0/1。下一步继续 content 层，两个方向：①vision 33 与 damage-type 43 现在是新的最薄两类，可补「伤害通道 × 反隐」交叉对位（如破雾进场型英雄 vs 区域反隐、真视不可替代与伤害类型错配的组合），写入前先扫 497 个无序对去重；②tactics 的 laning/teamfight 已各 8 条 checks，但 8 条里没有一条覆盖「背门 15.5 秒窗口」与「建筑按 EHP 排工时」（第397轮新定理），可在 objectives 板块补 3~5 条带 premises 的推塔节奏条目。",
-  "updated_at": "2026-12-13 17:20"
+  "next": "第399轮把 matchups 498→506（vision 33→37 / damage-type 43→47），8 条全为新 pair，全库 quality_audit 0/0/1。下一步两个方向：①现在 physical 53 与 aoe 75 不再最薄，最薄的是 vision 37 与 resource 38，但这两类刚补过两轮，可改做「覆盖缺口」——按英雄统计出边数为 0 的稀有英雄补 3~5 条机制对位；②tactics 的 objectives（13 条）仍未覆盖第 397 轮「背门 15.5 秒窗口」「建筑按 EHP 排工时」两条定理，可在 objectives 补 3~5 条带 premises 的推塔节奏条目，先读 tactics.objectives 现有 checks 结构再写。",
+  "updated_at": "2026-12-13 18:23"
 }
