@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-13 09:21",
+    "updated_at": "2026-12-13 10:21",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第390轮把第 6 批 8 套 legacy then 改写成可判定写法，严格 88、legacy 38，audit 0 错 0 警。本批 8 套仍全部落在「三基础 12 点 + 终极技 2 点 = 14 点」的默认口径（含 3 档终极技 + 三个 4 档基础，如 riki 的刀光谍影、shadow-fiend 的魂之挽歌）；其中 riki 的原 order 在 6 级漏掉了终极技，本轮改为 backstab 并同步改写 4 条 why。仍不能硬套的两类：dragon-knight 的龙族血统在 ability_base 只有单档（+2 回血/+2 护甲）无成长数组；clinkz 的骨隐步只有 3 档，需「三基础 11 点 + 终极技 3 点 = 14」变体口径（该变体尚未在任何一套落地，若采用需同步改 audit 的 BUDGET 断言或另立口径）。下一批候选：silencer、skywrath-mage、slardar、slark、sniper、spectre、spirit-breaker、storm-spirit；遇到 cap<4 的基础技（如 sniper 的瞄准、slark 的黑暗契约）先算 cap 再定口径。"
+    "next": "第391轮把第 7 批 8 套 legacy then 改写成可判定写法，严格 96、legacy 30，audit 0 错 0 警。八套仍全部落在「三基础 12 点 + 终极技 2 点 = 14 点」默认口径（终极技全为 3 档：全领域静默、神秘之耀、侵蚀雾霭、暗影之舞、暗杀、鬼影重重、幽冥一击、球状闪电）。本批两类形态值得记：slark 的三基础里黑暗契约与突袭已在 order 里满、then 必须整段补咸水短刃；sniper 的瞄准与爆头都只开了 1~2 档、then 要各补 3 点与 2 点。仍不能硬套的两类：dragon-knight 的龙族血统在 ability_base 只有单档无成长数组；clinkz 的骨隐步只有 3 档，需「三基础 11 点 + 终极技 3 点 = 14」变体口径（该变体仍未落地，若采用需同步改 audit 的 BUDGET 断言）。下一批候选：techies、templar-assassin、terrorblade、tidehunter、timbersaw、tinker、troll-warlord、underlord；遇到 cap<4 的基础技（如 timbersaw 的活性护甲、troll 的狂战士之怒）先算 cap 再定口径。"
   },
   "queue": [
     {
@@ -3964,6 +3964,14 @@
       "unit": "套",
       "status": "done",
       "at": "2026-12-13 09:21"
+    },
+    {
+      "id": "skill-plan-strict-r391",
+      "target": "skill_plan 旧格式改写第 7 批（8 套）",
+      "current": 8,
+      "unit": "套",
+      "status": "done",
+      "at": "2026-12-13 10:21"
     }
   ],
   "completed": [],
@@ -7309,8 +7317,15 @@
       "summary": "pugna、queen-of-pain、razor、riki、rubick、sand-king、shadow-demon、shadow-fiend 八套 then 全部改为 14 点口径：帕格纳幽冥守卫 1→4 与衰老 2→4、生命汲取 12 级 2 档；痛苦女王痛苦尖叫 2→4 与闪烁 1→4、冲击波 12 级 2 档；雷泽等离子场 3→4 与风暴涌动 0→4、风暴之眼 12 级 2 档；力丸闪烁突袭 2→4 与绝杀秘技 1→4、并把 6 级改为终极技刀光谍影 1 档（原 order 与 then 自相矛盾）；拉比克隔空取物 2→4 与奥术至尊 1→4、技能窃取 12 级 2 档；沙王沙尘暴 3→4 与尾螫 0→4、地震 12 级 2 档；暗影恶魔崩裂禁锢 1→4 与散播 2→4、邪恶净化 12 级 2 档；影魔灵魂盛宴 1→4 与魔王降临 2→4、魂之挽歌 12 级 2 档。riki 另扩写 3 条 order.why、1 条 talents.why 并改写 pending[0]。严格 80→88、legacy 46→38，audit 0 error / 0 warning / 3 数据缺口。",
       "result": "done",
       "at": "2026-12-13 09:21"
+    },
+    {
+      "round": 391,
+      "target": "skill_plan 旧格式改写第 7 批（8 套）",
+      "summary": "silencer、skywrath-mage、slardar、slark、sniper、spectre、spirit-breaker、storm-spirit 八套 then 改为 14 点口径：遗言 3→4 与奥术诅咒 2→4（沉默使，全领域静默 12 级 2 档）；上古封印 3→4 与震荡光弹 0→4（天怒，神秘之耀 12 级 2 档）；守卫冲刺 3→4 与深海重击 0→4（斯拉达，侵蚀雾霭 12 级 2 档）；突袭 3→4 与咸水短刃 0→4（斯拉克，暗影之舞 12 级 2 档）；瞄准 1→4 与爆头 2→4（狙击手，暗杀 12 级 2 档）；折射 2→4 与如影随形 1→4（幽鬼，鬼影重重 12 级 2 档）；威吓 3→4 与巨力重击 0→4（裂魂人，幽冥一击 12 级 2 档）；超载 3→4 与电子涡流 0→4（风暴之灵，球状闪电 12 级 2 档）。另扩写 15 条偏短 order.why（斯拉克 5 条、风暴 4 条、天怒 3 条、沉默使/斯拉达/狙击手各 1 条），给 silencer、skywrath-mage、slark、storm-spirit 各补 1 条 pending。严格 88→96、legacy 38→30，audit 0 error / 0 warning / 3 数据缺口。",
+      "result": "done",
+      "at": "2026-12-13 10:21"
     }
   ],
-  "next": "第390轮把第 6 批 8 套 legacy then 改写成可判定写法，严格 88、legacy 38，audit 0 错 0 警。本批 8 套仍全部落在「三基础 12 点 + 终极技 2 点 = 14 点」的默认口径（含 3 档终极技 + 三个 4 档基础，如 riki 的刀光谍影、shadow-fiend 的魂之挽歌）；其中 riki 的原 order 在 6 级漏掉了终极技，本轮改为 backstab 并同步改写 4 条 why。仍不能硬套的两类：dragon-knight 的龙族血统在 ability_base 只有单档（+2 回血/+2 护甲）无成长数组；clinkz 的骨隐步只有 3 档，需「三基础 11 点 + 终极技 3 点 = 14」变体口径（该变体尚未在任何一套落地，若采用需同步改 audit 的 BUDGET 断言或另立口径）。下一批候选：silencer、skywrath-mage、slardar、slark、sniper、spectre、spirit-breaker、storm-spirit；遇到 cap<4 的基础技（如 sniper 的瞄准、slark 的黑暗契约）先算 cap 再定口径。",
-  "updated_at": "2026-12-13 09:21"
+  "next": "第391轮把第 7 批 8 套 legacy then 改写成可判定写法，严格 96、legacy 30，audit 0 错 0 警。八套仍全部落在「三基础 12 点 + 终极技 2 点 = 14 点」默认口径（终极技全为 3 档：全领域静默、神秘之耀、侵蚀雾霭、暗影之舞、暗杀、鬼影重重、幽冥一击、球状闪电）。本批两类形态值得记：slark 的三基础里黑暗契约与突袭已在 order 里满、then 必须整段补咸水短刃；sniper 的瞄准与爆头都只开了 1~2 档、then 要各补 3 点与 2 点。仍不能硬套的两类：dragon-knight 的龙族血统在 ability_base 只有单档无成长数组；clinkz 的骨隐步只有 3 档，需「三基础 11 点 + 终极技 3 点 = 14」变体口径（该变体仍未落地，若采用需同步改 audit 的 BUDGET 断言）。下一批候选：techies、templar-assassin、terrorblade、tidehunter、timbersaw、tinker、troll-warlord、underlord；遇到 cap<4 的基础技（如 timbersaw 的活性护甲、troll 的狂战士之怒）先算 cap 再定口径。",
+  "updated_at": "2026-12-13 10:21"
 }
