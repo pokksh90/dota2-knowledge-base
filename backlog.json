@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-14 07:23",
+    "updated_at": "2026-12-14 08:31",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第412轮把 tactics.draft.combos 41→43（global 7→9），inference 256→260，按第411轮方向①补并列最薄的 global：跨线收束（三条全图计时器压成一秒 / 割裂＋焦渴＋冲刺＋换位让逃跑付费）；同步 4 条定理（落地按最慢那发倒排、标记不给伤害、预算按不打折那段排、焦渴把逃跑折算成伤害）。本轮后 teamfight 11 / pickoff 9 / global 9 / push 7 / sustain 7。下一步四个方向：①push 7 与 sustain 7 并列最薄，可补「劣势路的建筑交换」——换塔时一塔 3096 vs 二塔 4900 的 1.583 倍账与幻象分档；②inference 把 407/408 两条门槛合成「塔/兵营/遗迹 × 倍率档 × 护甲」通用查表，兵营与 T4 血量/护甲字段缺、需标 pending；③matchups 稀薄英雄剩 hoodwink / marci / pangolier / ringmaster（kez 字段不全、necrophos 无前缀）；④items 107 条自 384 轮未动，magic 9 / support 8 / mobility 8 偏薄。"
+    "next": "第413轮把 tactics.draft.combos 43→44（push 7→8），inference 260→265，按第412轮方向①处理并列最薄的 push：劣势路的建筑交换（用召唤物工时换塔，把一塔免费窗口与二塔买兵墙分开算）；同步 5 条定理（换塔是单向计数、一塔无需兵线许可、兵营护甲随地图缩小而下降、换塔付召唤物工时、反补一塔双方各半）。本轮后 teamfight 11／pickoff 9／global 9／push 8／sustain 7。下一步四个方向：①sustain 7 现在最薄，可补「二塔与高地前的治疗预算」——3 波兵窗口内的治疗／格挡配比；②inference 把 407/408 两条门槛合成「塔／兵营／遗迹 × 倍率档 × 护甲」通用查表，兵营与 T4 的血量／护甲字段缺、须标 pending；③matchups 稀薄英雄剩 hoodwink／marci／pangolier／ringmaster（kez 字段不全、necrophos 无前缀）；④items 107 条自 384 轮未动，magic 9／support 8／mobility 8 偏薄。"
   },
   "queue": [
     {
@@ -4140,6 +4140,14 @@
       "unit": "套",
       "status": "done",
       "at": "2026-12-14 07:23"
+    },
+    {
+      "id": "tactics-combos-push-offlane-swap-r413",
+      "target": "combos 补并列最薄的 push（劣势路的建筑交换），补 1 套（43→44）",
+      "current": 1,
+      "unit": "套",
+      "status": "done",
+      "at": "2026-12-14 08:31"
     }
   ],
   "completed": [],
@@ -7633,8 +7641,14 @@
       "target": "combos 41→43（global 7→9，跨线收束）+ inference 256→260（4 条定理）",
       "summary": "queue 427/427 全 done，按第411轮 meta.next 方向①补并列最薄的 global 7。global 一套 combo-global-clock-wrath-sunstrike-alignment（雷神 275/425/575 ＋ 自然之怒 100/140/180 每跳 +10% ＋ 阳炎 175~495 纯伤 1.7 秒/175 半径/穿减益免疫，名义 1250 折后 1061，按最慢落地倒排）；global 一套 combo-global-rupture-thirst-charge-swap（割裂 45/50/55% 位移折算 7/9/11 秒 ＋ 焦渴 25% 血线 12~36% 移速 ＋ 冲刺 1.5 秒 windup 275~425 移速 1.3~2.2 秒眩晕 ＋ 换位 150/300/450 穿减益免疫）。四条定理：落地按最慢那发倒排、标记不给伤害、预算按不打折那段排、焦渴把逃跑折算成伤害。三项审计 0 错，页面 0.9.140。",
       "at": "2026-12-14 07:23"
+    },
+    {
+      "round": "413",
+      "target": "combos 43→44（push 7→8，劣势路建筑交换）+ inference 260→265（5 条定理）",
+      "summary": "queue 428/428 全 done，按第412轮 meta.next 方向①处理并列最薄的 push（7→8）。一套 combo-push-offlane-swap-summon-belt（先知／育母蜘蛛／兽王）：树人 2~5 只 425~500 血 15~45 攻 50 秒、小蜘蛛 4~6 只 325 血 18.5~30.5 攻 40 秒、豪猪 300~750 血 24~75 攻 60 秒、战鹰 2 只 25 秒，三巢并进三条边线；5 树人血池 2125 已抵过一塔 1800 血条，但合计约 225 原始物理 DPS 低于一塔约 310 自愈门槛，必须带兵。五条定理：换塔是单向计数不是借贷、一塔是唯一不需要兵线许可的塔（310／353／706 门槛）、兵营护甲随地图缩小而下降（+4 甲/座约 24% 有效生命、6 座 DR 约 59%）、换塔付的是召唤物工时、反补一塔双方各半并删掉约 100 金补刀奖励。三项审计 0 错，页面 0.9.141。",
+      "at": "2026-12-14 08:31"
     }
   ],
-  "next": "第412轮把 tactics.draft.combos 41→43（global 7→9），inference 256→260，按第411轮方向①补并列最薄的 global：跨线收束（三条全图计时器压成一秒 / 割裂＋焦渴＋冲刺＋换位让逃跑付费）；同步 4 条定理（落地按最慢那发倒排、标记不给伤害、预算按不打折那段排、焦渴把逃跑折算成伤害）。本轮后 teamfight 11 / pickoff 9 / global 9 / push 7 / sustain 7。下一步四个方向：①push 7 与 sustain 7 并列最薄，可补「劣势路的建筑交换」——换塔时一塔 3096 vs 二塔 4900 的 1.583 倍账与幻象分档；②inference 把 407/408 两条门槛合成「塔/兵营/遗迹 × 倍率档 × 护甲」通用查表，兵营与 T4 血量/护甲字段缺、需标 pending；③matchups 稀薄英雄剩 hoodwink / marci / pangolier / ringmaster（kez 字段不全、necrophos 无前缀）；④items 107 条自 384 轮未动，magic 9 / support 8 / mobility 8 偏薄。",
-  "updated_at": "2026-12-14 07:23"
+  "next": "第413轮把 tactics.draft.combos 43→44（push 7→8），inference 260→265，按第412轮方向①处理并列最薄的 push：劣势路的建筑交换（用召唤物工时换塔，把一塔免费窗口与二塔买兵墙分开算）；同步 5 条定理（换塔是单向计数、一塔无需兵线许可、兵营护甲随地图缩小而下降、换塔付召唤物工时、反补一塔双方各半）。本轮后 teamfight 11／pickoff 9／global 9／push 8／sustain 7。下一步四个方向：①sustain 7 现在最薄，可补「二塔与高地前的治疗预算」——3 波兵窗口内的治疗／格挡配比；②inference 把 407/408 两条门槛合成「塔／兵营／遗迹 × 倍率档 × 护甲」通用查表，兵营与 T4 的血量／护甲字段缺、须标 pending；③matchups 稀薄英雄剩 hoodwink／marci／pangolier／ringmaster（kez 字段不全、necrophos 无前缀）；④items 107 条自 384 轮未动，magic 9／support 8／mobility 8 偏薄。",
+  "updated_at": "2026-12-14 08:31"
 }
