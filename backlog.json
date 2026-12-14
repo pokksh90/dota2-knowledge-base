@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-14 08:31",
+    "updated_at": "2026-12-14 09:22",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第413轮把 tactics.draft.combos 43→44（push 7→8），inference 260→265，按第412轮方向①处理并列最薄的 push：劣势路的建筑交换（用召唤物工时换塔，把一塔免费窗口与二塔买兵墙分开算）；同步 5 条定理（换塔是单向计数、一塔无需兵线许可、兵营护甲随地图缩小而下降、换塔付召唤物工时、反补一塔双方各半）。本轮后 teamfight 11／pickoff 9／global 9／push 8／sustain 7。下一步四个方向：①sustain 7 现在最薄，可补「二塔与高地前的治疗预算」——3 波兵窗口内的治疗／格挡配比；②inference 把 407/408 两条门槛合成「塔／兵营／遗迹 × 倍率档 × 护甲」通用查表，兵营与 T4 的血量／护甲字段缺、须标 pending；③matchups 稀薄英雄剩 hoodwink／marci／pangolier／ringmaster（kez 字段不全、necrophos 无前缀）；④items 107 条自 384 轮未动，magic 9／support 8／mobility 8 偏薄。"
+    "next": "第414轮把 tactics.draft.combos 44→45（sustain 7→8），inference 265→271，按第413轮方向①处理最薄的 sustain：二塔与高地前的治疗预算（90 秒窗口的冷却次数账、1200 半径按人头 vs 275 半径按聚拢、屏障压在伤害前治疗补在伤害后）；同步 6 条定理。本轮后 teamfight 11／pickoff 9／global 9／push 8／sustain 8。下一步四个方向：①inference 把 407/408 的门槛表合成「塔／兵营／遗迹 × 倍率档 × 护甲」通用查表（兵营与 T4 的血量／护甲字段缺、须标 pending）；②matchups 稀薄英雄剩 hoodwink／marci／pangolier／ringmaster（kez 字段不全、necrophos 无前缀）；③items 107 条自 384 轮未动，magic 9／support 8／mobility 8 偏薄；④tactics 的 decisions.checks 仅 13 条、draft.principles 仅 5 条，可补「高地失守后的预算重排」与「治疗增强的兑现条件」两类检查项。"
   },
   "queue": [
     {
@@ -4148,6 +4148,14 @@
       "unit": "套",
       "status": "done",
       "at": "2026-12-14 08:31"
+    },
+    {
+      "id": "tactics-combos-sustain-heal-budget-r414",
+      "target": "combos 补最薄的 sustain（二塔与高地前的治疗预算），补 1 套（44→45）",
+      "current": 1,
+      "unit": "套",
+      "status": "done",
+      "at": "2026-12-14 09:22"
     }
   ],
   "completed": [],
@@ -7647,8 +7655,14 @@
       "target": "combos 43→44（push 7→8，劣势路建筑交换）+ inference 260→265（5 条定理）",
       "summary": "queue 428/428 全 done，按第412轮 meta.next 方向①处理并列最薄的 push（7→8）。一套 combo-push-offlane-swap-summon-belt（先知／育母蜘蛛／兽王）：树人 2~5 只 425~500 血 15~45 攻 50 秒、小蜘蛛 4~6 只 325 血 18.5~30.5 攻 40 秒、豪猪 300~750 血 24~75 攻 60 秒、战鹰 2 只 25 秒，三巢并进三条边线；5 树人血池 2125 已抵过一塔 1800 血条，但合计约 225 原始物理 DPS 低于一塔约 310 自愈门槛，必须带兵。五条定理：换塔是单向计数不是借贷、一塔是唯一不需要兵线许可的塔（310／353／706 门槛）、兵营护甲随地图缩小而下降（+4 甲/座约 24% 有效生命、6 座 DR 约 59%）、换塔付的是召唤物工时、反补一塔双方各半并删掉约 100 金补刀奖励。三项审计 0 错，页面 0.9.141。",
       "at": "2026-12-14 08:31"
+    },
+    {
+      "round": "414",
+      "target": "combos 44→45（sustain 7→8，二塔与高地前的治疗预算）+ inference 265→271（6 条定理）",
+      "summary": "queue 429/429 全 done，按第413轮 meta.next 方向①处理最薄的 sustain（7→8）。一套 combo-sustain-tier-two-heal-budget（魅惑魔女／陈／术士）：自然之助 9 小精灵每秒 4~16、7~13 秒、275 半径；上帝之手初始 200/300/400＋每秒 20/30/40；暗言术每秒 15/25/35/45、10 秒、250 半径。把守塔续航算成 90 秒窗口里的冷却次数账：胫甲 45 秒两发 650、梅肯 50 秒两发 500、烟斗 50 秒两发 850 点魔法格挡、赤红甲 40 秒三发共 21 秒覆盖。六条定理：三波窗口 90 秒先被冷却切次数、玩家治疗落不到建筑只买兵还在塔下的秒数、1200 半径按人头 vs 275 半径按聚拢、8 秒屏障压在伤害前治疗补在伤害后、赤红甲按攻击段数、治疗增强只在缺口上兑现。三项审计 0 错，页面 0.9.142。",
+      "at": "2026-12-14 09:22"
     }
   ],
-  "next": "第413轮把 tactics.draft.combos 43→44（push 7→8），inference 260→265，按第412轮方向①处理并列最薄的 push：劣势路的建筑交换（用召唤物工时换塔，把一塔免费窗口与二塔买兵墙分开算）；同步 5 条定理（换塔是单向计数、一塔无需兵线许可、兵营护甲随地图缩小而下降、换塔付召唤物工时、反补一塔双方各半）。本轮后 teamfight 11／pickoff 9／global 9／push 8／sustain 7。下一步四个方向：①sustain 7 现在最薄，可补「二塔与高地前的治疗预算」——3 波兵窗口内的治疗／格挡配比；②inference 把 407/408 两条门槛合成「塔／兵营／遗迹 × 倍率档 × 护甲」通用查表，兵营与 T4 的血量／护甲字段缺、须标 pending；③matchups 稀薄英雄剩 hoodwink／marci／pangolier／ringmaster（kez 字段不全、necrophos 无前缀）；④items 107 条自 384 轮未动，magic 9／support 8／mobility 8 偏薄。",
-  "updated_at": "2026-12-14 08:31"
+  "next": "第414轮把 tactics.draft.combos 44→45（sustain 7→8），inference 265→271，按第413轮方向①处理最薄的 sustain：二塔与高地前的治疗预算（90 秒窗口的冷却次数账、1200 半径按人头 vs 275 半径按聚拢、屏障压在伤害前治疗补在伤害后）；同步 6 条定理。本轮后 teamfight 11／pickoff 9／global 9／push 8／sustain 8。下一步四个方向：①inference 把 407/408 的门槛表合成「塔／兵营／遗迹 × 倍率档 × 护甲」通用查表（兵营与 T4 的血量／护甲字段缺、须标 pending）；②matchups 稀薄英雄剩 hoodwink／marci／pangolier／ringmaster（kez 字段不全、necrophos 无前缀）；③items 107 条自 384 轮未动，magic 9／support 8／mobility 8 偏薄；④tactics 的 decisions.checks 仅 13 条、draft.principles 仅 5 条，可补「高地失守后的预算重排」与「治疗增强的兑现条件」两类检查项。",
+  "updated_at": "2026-12-14 09:22"
 }
