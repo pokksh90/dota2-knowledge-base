@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-15 02:20",
+    "updated_at": "2026-12-15 03:25",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第431轮的方法论收获：反隐不产生击杀，只关闭一个窗口，所以必须按三个量计价——①目标隐身占空比与该窗口里「纯躲藏」的份额（缩地 4/6 = 66.7% → +8.13pp、沙尘暴 16/40 = 40% → +7.73pp 收费；骨隐步 35~45 秒/CD 18~24、攻击即破只 +3.54pp；诱敌奇术 6/30 = 20% → +1.84pp；月之暗面团队隐身 −13.32pp 按 1/5 折价）；②锁窗与逃逸窗口之比（结界 4.75 秒 ≥ 缩地 4 秒时那 4 秒价值恒为 0 而非打折，但结界占空比只有 4.75/145 ≈ 3.3%，常驻压制要换成时间膨胀 −60% 冷却速度，缩地 CD 6→15 秒、占空比 66.7%→26.7%）；③真视双向依附持有者视野（雾霭 18 秒被「眩晕期间视野降低至 0」的 1.4~2 秒挖掉 7.8%~11.1% 仍够用；夜间 800 视野让 1050 真视圈伸出视野之外）。vision 已到 42，仍是最薄 basis，但可落的边只剩中等 delta，下一轮方向：①vision 继续但换角度——不找「谁反隐谁」，改找「谁的真视恰好覆盖目标必经路径」，候选池用 bounty-hunter 追踪术（真视 + 6%/10%/14% 伤害加深）与血魔焦渴（<25% 生命触发），二者样本都薄（bounty n≥50 仅 8 条、bloodseeker 全表最大对位仅 8 局），大概率仍留空；②resource 43 最薄但「施法税 × 回蓝」那条仍未核实（查克拉魔法 0 蓝、CD 11~20 与回蓝装备能否抵消 110 + 1.6×蓝耗 的税）；③转 quality-audit：support_vision.checks 已 12 条、objectives 24 条，vision check 与 objective 之间有重叠表述，下一轮可做一次去重与交叉引用体检，而不是继续铺边；④换眼与兵营/塔线衔接仍卡在三塔血量、T4 基础护甲、遗迹血量与护甲三项 rules（pending，不能编）。"
+    "next": "第432轮把「施法税 × 回蓝」结清：税按事件收，所以回蓝是乘数（T = M·(1.6 + 110/c)），0 蓝施法只交 110 基础项、每点蓝最贵，减 CD 同比例放大税单。下一轮方向：①继续 quality-audit 的第二批——本轮只体检了 support_vision 组，decisions.checks 22 条与 objectives 25 条、timings 22 条之间还有「窗口/排期/止损」三类重叠没做归属，可照第 13 条的格式再出一张表；②resource 43 下一层不是税而是「拆守卫的工时账」——守卫生命 3~6 格、1400 射程、80 赏金、CD 40、持续 21/24/27/30，与帕格纳 150 蓝的施法成本做一次「谁更亏」的对比，但需先确认守卫是否吃普通攻击以外的伤害来源（pending）；③vision 42 仍最薄，可落边见底（bounty 追踪术 n≥50 仅 8 条、bloodseeker 全表最大对位仅 8 局），不再硬凑；④items 的 support 分类 8 条仍薄在「有确定中文名的团队功能件」，wraith_pact / phylactery / infused_raindrop / blood_grenade 因中文名未确认仍留空；⑤三塔血量、T4 基础护甲、遗迹血量与护甲三项 rules 仍 pending，「换眼与兵营/塔线衔接」继续卡在这里。"
   },
   "queue": [
     {
@@ -4292,6 +4292,14 @@
       "unit": "条",
       "status": "done",
       "at": "2026-12-15 02:20"
+    },
+    {
+      "id": "audit-round432-mana-tax-refill",
+      "target": "matchups 555 / inference 322 / vision 42 / decisions.checks 22 / support_vision.checks 13 / objectives 25",
+      "current": "matchups 555 / inference 322 / vision 42 / decisions.checks 22 / support_vision.checks 13 / objectives 25",
+      "unit": "条",
+      "status": "done",
+      "at": "2026-12-15 03:25"
     }
   ],
   "completed": [],
@@ -7899,8 +7907,14 @@
       "target": "vision 39 最薄（反隐计价三定理 + 三条 vision 边）",
       "summary": "matchups 552→555（slardar→hoodwink/vision n287、faceless-void→weaver/vision n53、ringmaster→kez/vision n123，vision 39→42，三条 delta 均小：+1.84/+4.55/+2.08pp）；inference 316→319（a-single-target-revelation-is-priced-by-the-share-of-the-invisibility-spent-hiding、an-escape-window-shorter-than-the-lock-window-is-worth-zero-not-discounted、revelation-is-bidirectional-so-a-zero-vision-window-switches-the-detector-off）；tactics support_vision.checks 10→12、objectives 23→24、decisions.note +589 字；弃用 zeus→hoodwink（n86 −0.08pp 中性）、spirit-breaker→clinkz（n55 +16.54pp 但冲刺 400 只是普通视野非真视）、weaver/treant 与 drow/treant 反向一处。",
       "at": "2026-12-15 02:20"
+    },
+    {
+      "round": 432,
+      "target": "施法税 × 回蓝（backlog.meta.next 方向②）＋ support_vision/objectives 交叉体检（方向③）",
+      "summary": "修旧边 pugna counter keeper-of-the-light 两处：守卫持续 21/24/27/30 秒（旧写 25 秒）、查克拉 0 蓝“不触发守卫”错误（任何施法先计 110 基础伤害）；补 T = M·(1.6 + 110/c) 的回蓝乘法账（300 蓝拆 2.5/4/1.5 次 → 755/920/645；查克拉自身 390 蓝再花一轮 ≈ 983；0 蓝施法 110/CD 11 = 10 点/秒）。inference 319→322（回蓝是乘数 / 0 蓝最贵 / 减 CD 也是加税）；tactics checks 12→13（四组重复表述归属表）、objectives 24→25、decisions.note 3586→3928。审计 0/0/1，页面 0.9.160，git push 见提交。",
+      "at": "2026-12-15 03:25"
     }
   ],
-  "next": "第431轮的方法论收获：反隐不产生击杀，只关闭一个窗口，所以必须按三个量计价——①目标隐身占空比与该窗口里「纯躲藏」的份额（缩地 4/6 = 66.7% → +8.13pp、沙尘暴 16/40 = 40% → +7.73pp 收费；骨隐步 35~45 秒/CD 18~24、攻击即破只 +3.54pp；诱敌奇术 6/30 = 20% → +1.84pp；月之暗面团队隐身 −13.32pp 按 1/5 折价）；②锁窗与逃逸窗口之比（结界 4.75 秒 ≥ 缩地 4 秒时那 4 秒价值恒为 0 而非打折，但结界占空比只有 4.75/145 ≈ 3.3%，常驻压制要换成时间膨胀 −60% 冷却速度，缩地 CD 6→15 秒、占空比 66.7%→26.7%）；③真视双向依附持有者视野（雾霭 18 秒被「眩晕期间视野降低至 0」的 1.4~2 秒挖掉 7.8%~11.1% 仍够用；夜间 800 视野让 1050 真视圈伸出视野之外）。vision 已到 42，仍是最薄 basis，但可落的边只剩中等 delta，下一轮方向：①vision 继续但换角度——不找「谁反隐谁」，改找「谁的真视恰好覆盖目标必经路径」，候选池用 bounty-hunter 追踪术（真视 + 6%/10%/14% 伤害加深）与血魔焦渴（<25% 生命触发），二者样本都薄（bounty n≥50 仅 8 条、bloodseeker 全表最大对位仅 8 局），大概率仍留空；②resource 43 最薄但「施法税 × 回蓝」那条仍未核实（查克拉魔法 0 蓝、CD 11~20 与回蓝装备能否抵消 110 + 1.6×蓝耗 的税）；③转 quality-audit：support_vision.checks 已 12 条、objectives 24 条，vision check 与 objective 之间有重叠表述，下一轮可做一次去重与交叉引用体检，而不是继续铺边；④换眼与兵营/塔线衔接仍卡在三塔血量、T4 基础护甲、遗迹血量与护甲三项 rules（pending，不能编）。",
-  "updated_at": "2026-12-15 02:20"
+  "next": "第432轮把「施法税 × 回蓝」结清：税按事件收，所以回蓝是乘数（T = M·(1.6 + 110/c)），0 蓝施法只交 110 基础项、每点蓝最贵，减 CD 同比例放大税单。下一轮方向：①继续 quality-audit 的第二批——本轮只体检了 support_vision 组，decisions.checks 22 条与 objectives 25 条、timings 22 条之间还有「窗口/排期/止损」三类重叠没做归属，可照第 13 条的格式再出一张表；②resource 43 下一层不是税而是「拆守卫的工时账」——守卫生命 3~6 格、1400 射程、80 赏金、CD 40、持续 21/24/27/30，与帕格纳 150 蓝的施法成本做一次「谁更亏」的对比，但需先确认守卫是否吃普通攻击以外的伤害来源（pending）；③vision 42 仍最薄，可落边见底（bounty 追踪术 n≥50 仅 8 条、bloodseeker 全表最大对位仅 8 局），不再硬凑；④items 的 support 分类 8 条仍薄在「有确定中文名的团队功能件」，wraith_pact / phylactery / infused_raindrop / blood_grenade 因中文名未确认仍留空；⑤三塔血量、T4 基础护甲、遗迹血量与护甲三项 rules 仍 pending，「换眼与兵营/塔线衔接」继续卡在这里。",
+  "updated_at": "2026-12-15 03:25"
 }
