@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-14 18:50",
+    "updated_at": "2026-12-14 20:30",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第424轮把最薄英雄 ringmaster 从 4 条边补到 7（lycan/alchemist/skywrath-mage），并把「单体保命定价」「百分比 DoT 对回复」写成通用定理，support_vision.checks 8→10；matchups 532、inference 302。necrophos 仍因 ability_base 0 条技能前缀停在 4 条边（无技能数值可回溯，硬约束下不落边）。下一步三个方向：①继续按 basis 最薄的 vision（现 38~39）与 resource（39~40）定向补边，候选是自带真视/烧蓝且样本 n≥50 的英雄对；②tactics 的 timings 仍有 18 条，可给「视野排期」加 2 条时间轴（4:50/9:50 深眼、目标准备 −90 秒），把 support_vision 的 checks 接进 timings；③inference 可转向「建筑倍率补全」——攻城车对建筑伤害倍率、三塔血量、T4 基础护甲、遗迹血量与护甲四项 rules 仍未登记（pending），补齐后可重算 418 轮 200/316/270/129 DPS 门槛。"
+    "next": "第425轮把视野排期接进时间轴（timings 18→20）并把 basis 最薄的 vision/resource 各补了边，matchups 536、inference 304、rules 65、items 112。方法论上本轮最大的收获是「先筛统计、再反验机制」：nyx/祈求者/司夜刺客对光法、斯拉达对树精、司夜刺客对风暴这 5 组机制听起来都成立，但 n≥49 的样本全部反向，一律弃用；另外纠正两条旧口径——斯拉克暗影之舞主动隐身「不会被反隐手段发现」，所以斯拉达真视并不克他（n51 中性）；兽王战鹰已改成召唤 2 只俯冲缠绕的猛禽、不再提供视野半径，不能再按旧口径写战鹰反隐。下一步三个方向：①vision 仍只 38、resource 41，可继续从「自带真视/烧蓝且 n≥50」的英雄里筛，候选方向是血魔焦渴的低血可见阈值、工程师的雷区视野；②tactics 的 objectives 仍 19 条，可补「防守眼的排期」——现有 timings 只写了进攻侧落位，防守侧的换眼节奏（420 秒哨兵 vs 360 秒假眼的错位）还没进时间轴；③inference 可转向「建筑倍率补全」——攻城车对建筑伤害倍率、三塔血量、T4 基础护甲、遗迹血量与护甲四项 rules 仍未登记（pending），补齐后可重算 418 轮 200/316/270/129 DPS 门槛。"
   },
   "queue": [
     {
@@ -4236,6 +4236,14 @@
       "unit": "条",
       "status": "done",
       "at": "2026-12-14 18:50"
+    },
+    {
+      "id": "matchups-round425-vision-resource-edges",
+      "target": "按 basis 最薄的 vision/resource 定向补 4 条边（matchups 536）＋ timings 20 ＋ inference 304",
+      "current": "matchups 536 / vision 38 / resource 41 / inference 304 / timings 20",
+      "unit": "条",
+      "status": "done",
+      "at": "2026-12-14 20:30"
     }
   ],
   "completed": [],
@@ -7801,8 +7809,14 @@
       "target": "补最薄英雄 ringmaster（4→7 边）＋ 2 条通用定理 ＋ support_vision.checks 8→10",
       "summary": "matchups 529→532：ringmaster countered_by lycan（aoe，多体分散推进 vs 窄面清场，n26 −25.25pp）、countered_by alchemist（sustain，90~160 血/秒回复摊薄 6% 最大生命流血，n51 −18.92pp）、counter skywrath-mage（damage-type，盒子 50%~80% 魔抗对单体魔法，n121 +12.00pp）；inference 300→302：单体保命按「3 秒产出 vs 3 秒承伤」定价、百分比最大生命 DoT 的对手是每秒回复（HP*=R/p）；support_vision.checks 8→10：守高的眼只标入口、假眼 360 与真眼 420 错开 60 秒。三项审计 0/0/1，页面 0.9.152。",
       "at": "2026-12-14 18:50"
+    },
+    {
+      "round": 425,
+      "target": "basis 最薄的 vision(37) 与 resource(39) 定向补边 + 视野排期进 timings",
+      "summary": "matchups 532→536：zeus counter sand-king（vision，雷击 600 真视 5 秒/占空比 83.3%，对沙尘暴 475~700 面积覆盖 1.60/1.19/0.92/0.73，n16 +27.25pp）、nyx-assassin counter timbersaw（resource，神智爆裂 20%~35% 最大魔法折 10~20 秒飞轮，n61 +8.84pp）、nyx-assassin counter void-spirit（resource，一轮 390~420 蓝被砍一个键且共鸣脉冲只吸物理，n78 +17.05pp）、slardar counter venomancer（physical，0 甲对 −20 甲逼近 2.0 倍率，n77 +8.36pp）；弃用 5 组统计与机制反向的候选（nyx/祈求者/司夜刺客对光法、斯拉达对树精、司夜刺客对风暴），并纠正两条旧口径（斯拉克主动隐身不被反隐发现、兽王战鹰已改为猛禽不再给视野）。inference 302→304：夜段当量 2.25 倍、反隐按面积×占空比定价。tactics timings 18→20：翻转前 10 秒落位档、5 分钟节拍与 6 分钟寿命的 60 秒重叠税。三项审计 0/0/1，页面 0.9.153。",
+      "at": "2026-12-14 20:30"
     }
   ],
-  "next": "第424轮把最薄英雄 ringmaster 从 4 条边补到 7（lycan/alchemist/skywrath-mage），并把「单体保命定价」「百分比 DoT 对回复」写成通用定理，support_vision.checks 8→10；matchups 532、inference 302。necrophos 仍因 ability_base 0 条技能前缀停在 4 条边（无技能数值可回溯，硬约束下不落边）。下一步三个方向：①继续按 basis 最薄的 vision（现 38~39）与 resource（39~40）定向补边，候选是自带真视/烧蓝且样本 n≥50 的英雄对；②tactics 的 timings 仍有 18 条，可给「视野排期」加 2 条时间轴（4:50/9:50 深眼、目标准备 −90 秒），把 support_vision 的 checks 接进 timings；③inference 可转向「建筑倍率补全」——攻城车对建筑伤害倍率、三塔血量、T4 基础护甲、遗迹血量与护甲四项 rules 仍未登记（pending），补齐后可重算 418 轮 200/316/270/129 DPS 门槛。",
-  "updated_at": "2026-12-14 18:50"
+  "next": "第425轮把视野排期接进时间轴（timings 18→20）并把 basis 最薄的 vision/resource 各补了边，matchups 536、inference 304、rules 65、items 112。方法论上本轮最大的收获是「先筛统计、再反验机制」：nyx/祈求者/司夜刺客对光法、斯拉达对树精、司夜刺客对风暴这 5 组机制听起来都成立，但 n≥49 的样本全部反向，一律弃用；另外纠正两条旧口径——斯拉克暗影之舞主动隐身「不会被反隐手段发现」，所以斯拉达真视并不克他（n51 中性）；兽王战鹰已改成召唤 2 只俯冲缠绕的猛禽、不再提供视野半径，不能再按旧口径写战鹰反隐。下一步三个方向：①vision 仍只 38、resource 41，可继续从「自带真视/烧蓝且 n≥50」的英雄里筛，候选方向是血魔焦渴的低血可见阈值、工程师的雷区视野；②tactics 的 objectives 仍 19 条，可补「防守眼的排期」——现有 timings 只写了进攻侧落位，防守侧的换眼节奏（420 秒哨兵 vs 360 秒假眼的错位）还没进时间轴；③inference 可转向「建筑倍率补全」——攻城车对建筑伤害倍率、三塔血量、T4 基础护甲、遗迹血量与护甲四项 rules 仍未登记（pending），补齐后可重算 418 轮 200/316/270/129 DPS 门槛。",
+  "updated_at": "2026-12-14 20:30"
 }
