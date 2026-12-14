@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-14 15:20",
+    "updated_at": "2026-12-14 16:05",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第420轮把最后一个数值可核实的稀薄英雄（森海飞霞 4→9 条边）补到可用密度，并用 2 条定理把「蓄力锁身即位移入场券」与「破坏是乘性账」接进克制层；同轮修正了第419轮关于 kez／ringmaster 字段不全的误判。下一步三个方向：①matchups 只剩 kez／ringmaster（字段已确认完整）与 necrophos（无前缀）三个出度 4 的英雄，可先给 kez 落 2~3 条边——双武器切换（长刀 225 射程/1.9 间隔、双钗 150 射程/1.5 间隔、切换后首次攻击 +12%）、翔影之钗招架（1.5 秒、招架成功 0.4 秒眩晕+印记、印记 8 秒必暴）、影武长刀可叠持续伤害（7 秒、每秒 3%/6%/9%/12%、爆发 500 上限）都是可核实机制；②tactics 的 decisions.checks 仍 13 条、draft.principles 7 条，可补「高地失守后的预算重排」与「治疗增强的兑现条件」两类检查项，并把第418轮的 15.5 秒宽限写进 objectives 的推塔节奏；③inference 可转向反补节奏与兵线交接时刻的叠加（30 秒兵间隔、攻城车 5:00 起每 10 波）与双路同时推时守方的分兵成本。"
+    "next": "第421轮把最后一个数值可核实英雄凯（kez）从 4 条边补到 7 条，三条边分别锁定「多跳 DoT 撞每实例格挡」「100% 闪避窗口」「黑洞封技能键」三种机制，并用 3 条定理把它抽象成通用口径；出度 ≤4 的英雄只剩 necrophos（4，ability_base 无任何技能前缀）与 ringmaster（4，字段完整但机制已覆盖 4 类）。下一步三个方向：①matchups 可转 ringmaster 补到 6~7 条边（盒子 120 蓝/CD 38~20、聚光灯 50 蓝/CD 30、奇观轮 150/225/300 蓝、尖刀戏 CD 1 均为可核实机制），或按 basis 最薄的 vision（37）与 resource（39）定向补边；②tactics 的 decisions.checks 仍 13 条、draft.principles 7 条，可补「高地失守后的预算重排」「治疗增强的兑现条件」，并把第418轮 15.5 秒宽限写进 objectives 的推塔节奏；③inference 可转向「每实例格挡 × 跳数」的通用查表（海妖外壳 15/35/55/75、赤红甲、赤红甲的主动档）与反补节奏（30 秒兵间隔、攻城车 5:00 起每 10 波）。"
   },
   "queue": [
     {
@@ -4204,6 +4204,14 @@
       "unit": "条",
       "status": "done",
       "at": "2026-12-14 15:20"
+    },
+    {
+      "id": "matchups-round421-kez-edges",
+      "target": "matchups 529（凯 4→7 条边）",
+      "current": "matchups 529 / inference 294",
+      "unit": "条",
+      "status": "done",
+      "at": "2026-12-14 16:05"
     }
   ],
   "completed": [],
@@ -7745,8 +7753,14 @@
       "target": "matchups 521→526（森海飞霞补 5 条边）＋ inference 289→291（蓄力锁身即位移入场券、破坏是乘性账）",
       "summary": "按第419轮 meta.next 方向①做「最后一个可核实稀薄英雄补边」：森海飞霞 4→9 条。①mobility 1 条：hoodwink countered_by slark（突袭 700 距离／933.33 速度≈0.75 秒，蓄力还剩 2.25 秒；束缚 400 封死密林奔走穿树，黑暗契约强驱散清旋镖减速与 15% 增幅，n112 41.07% 对基线 50.44%）。②physical 2 条：hoodwink counter bristleback（一箭穿心破坏最长 5 秒只关被动，钢毛后背 40% 背墙与 200~275 阈值自动刺针同时失效，背后物理 EHP ×1.667，n146 56.16%）；hoodwink counter phantom-assassin（箭 1200／野地 360／旋镖 200 三段全魔法，闪避只定价攻击；破坏再关飘忽不定 50% 闪避＝物理 ×2，n35 68.57% 但样本极薄）。③control 1 条：hoodwink countered_by clockwerk（弹幕 275 半径/10.5 秒/0.7 秒一跳 20~95 带短眩晕＝15 跳拆 3 秒蓄力，齿轮 215 堵穿树、超速运转 18 秒抬到 330 且钩爪 +50%，n269 46.84%）。④aoe 1 条：hoodwink synergy mars（竞技场 550/5.5 秒只挡敌人，破坏 5 秒与减速在圈内拉满、15% 技能增幅落 1200 箭上 +180，橡栗弹射 525 覆盖全场；协同无法由 vs 统计证实，只按机制写）。同轮 inference 289→291：a-charge-locked-caster-hands-three-seconds-to-every-gap-closer（reasoned，蓄力 3 秒给 700 射程位移 4 倍余量，跑赢需 1000 移速＞550 上限）、break-pays-the-same-window-twice-mitigation-and-avoidance（reasoned，破坏对减免型乘 1/(1−DR)、对闪避型乘 1/(1−闪避率)）。并修正第419轮误判：kez 10 条技能、ringmaster 7 条均有 attrib 与 desc_zh，真正缺前缀的只有 necrophos。三项审计 0 错 0 警 1 info，页面 0.9.148。",
       "at": "2026-12-14 15:20"
+    },
+    {
+      "round": 421,
+      "target": "matchups 526→529（凯补 3 条边）＋ inference 291→294（每跳格挡税、闪避乘暴击期望、形态切换是参数时钟）",
+      "summary": "按第420轮 meta.next 方向①做最后一个数值可核实英雄补边：凯（kez）4→7 条边，全部机制可回溯到 ability_base 数值。①sustain 1 条：kez countered_by tidehunter（海妖外壳每实例格挡 15/35/55/75、主动翻倍 4 秒，影武长刀 7 秒每秒 3%/6%/9%/12% 按 200 攻击折算每跳 6/12/18/24、7 跳总额 42/84/126/168 对格挡 105/245/385/525 全额归零；锚击 −25%~−40% 攻击力砍三段攻击派生；巨浪 −3~−6 甲；n120 43.33% 对基线 52.41%）。②physical 1 条：kez countered_by windranger（风行 3~6 秒 100% 物理闪避、50 蓝、CD 14~11，命中率按 1−闪避×(1−准确率) 压到 0，只有 80% 准确度回到 0.8；暴击是命中后乘子故被整体乘掉；束缚击 1.75~3.25 秒封制敌爪钩绕树；强力击 470 魔法 3000 距离；集中火力 +350~500 攻速；n198 43.94%）。③control 1 条：kez countered_by enigma（黑洞 420 半径 4 秒 Pure 90/135/180、pierce Yes、不能移动/攻击/施法，一次封流派变换/招架/天隼冲击；憎恶 3 跳 0.9 秒眩晕切碎 1.5 秒招架窗口；午夜凋零 pierce Yes 每秒 4%~10% 当前生命；虚灵 380~500 射程从侧后绕招架；n33 24.24% 为凯最差但样本极薄）。同轮 inference 291→294：a-per-tick-block-pays-again-on-every-dot-tick（每实例格挡对多跳 DoT 是乘 N 的税）、evasion-prices-the-crit-expectation-not-the-crit-itself（闪避乘的是暴击期望）、the-stance-switch-is-an-eight-second-clock-not-a-damage-buff（+12% 摊薄 2.3%~2.9%/次）。items 112、tactics 7、rules 65 未动。",
+      "at": "2026-12-14 16:05"
     }
   ],
-  "next": "第420轮把最后一个数值可核实的稀薄英雄（森海飞霞 4→9 条边）补到可用密度，并用 2 条定理把「蓄力锁身即位移入场券」与「破坏是乘性账」接进克制层；同轮修正了第419轮关于 kez／ringmaster 字段不全的误判。下一步三个方向：①matchups 只剩 kez／ringmaster（字段已确认完整）与 necrophos（无前缀）三个出度 4 的英雄，可先给 kez 落 2~3 条边——双武器切换（长刀 225 射程/1.9 间隔、双钗 150 射程/1.5 间隔、切换后首次攻击 +12%）、翔影之钗招架（1.5 秒、招架成功 0.4 秒眩晕+印记、印记 8 秒必暴）、影武长刀可叠持续伤害（7 秒、每秒 3%/6%/9%/12%、爆发 500 上限）都是可核实机制；②tactics 的 decisions.checks 仍 13 条、draft.principles 7 条，可补「高地失守后的预算重排」与「治疗增强的兑现条件」两类检查项，并把第418轮的 15.5 秒宽限写进 objectives 的推塔节奏；③inference 可转向反补节奏与兵线交接时刻的叠加（30 秒兵间隔、攻城车 5:00 起每 10 波）与双路同时推时守方的分兵成本。",
-  "updated_at": "2026-12-14 15:20"
+  "next": "第421轮把最后一个数值可核实英雄凯（kez）从 4 条边补到 7 条，三条边分别锁定「多跳 DoT 撞每实例格挡」「100% 闪避窗口」「黑洞封技能键」三种机制，并用 3 条定理把它抽象成通用口径；出度 ≤4 的英雄只剩 necrophos（4，ability_base 无任何技能前缀）与 ringmaster（4，字段完整但机制已覆盖 4 类）。下一步三个方向：①matchups 可转 ringmaster 补到 6~7 条边（盒子 120 蓝/CD 38~20、聚光灯 50 蓝/CD 30、奇观轮 150/225/300 蓝、尖刀戏 CD 1 均为可核实机制），或按 basis 最薄的 vision（37）与 resource（39）定向补边；②tactics 的 decisions.checks 仍 13 条、draft.principles 7 条，可补「高地失守后的预算重排」「治疗增强的兑现条件」，并把第418轮 15.5 秒宽限写进 objectives 的推塔节奏；③inference 可转向「每实例格挡 × 跳数」的通用查表（海妖外壳 15/35/55/75、赤红甲、赤红甲的主动档）与反补节奏（30 秒兵间隔、攻城车 5:00 起每 10 波）。",
+  "updated_at": "2026-12-14 16:05"
 }
