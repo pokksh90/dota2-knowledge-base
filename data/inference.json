@@ -4483,6 +4483,73 @@
       "conclusion": "攻城波与肉山换坑共用 5+5k 网格：每个整 5 分钟同时「有车」且「换坑」，夜段起点 5+10k 只是隔一个取的筛选。因此辅助的出门档只有一档（4:50/9:50/14:50…），一趟必须同时覆盖推塔与坑口，不能拆成两个时刻。",
       "application": "排期口令：每个整 5 分钟前 10 秒一次出门，路线按「下一片要打的塔→当前坑口→下一个坑口」串成一条，夜段那两档再顺路补一只深眼。人手只够一件事时优先服务正在推的那一路，因为车是每 5 分钟一辆的稀缺资源，而坑位翻转换眼晚 30 秒仍不失真（同坑要待满 300 秒）。反向读对面：对面辅助在整 5 分钟前集体消失，既可能是推塔眼也可能是坑口眼，报点两处都要点。边界：434 轮已记 pending——若后期兵种升级把攻城车从「每 10 波」改为按时间计，本条网格会偏移，需重算。",
       "confidence": "verified"
+    },
+    {
+      "id": "the-siege-grid-and-the-two-ward-grids-only-meet-every-210-minutes",
+      "title": "攻城车 5 分钟、观察者 6 分钟、哨兵 7 分钟三套网格要到 210 分钟才三合一",
+      "premises": [
+        "lane-equilibrium",
+        "warding-basics",
+        "sentry-lifetime-420-outlasts-observer-by-60s",
+        "observer-lifetime-360-forces-six-minute-rotation",
+        "five-minutes-flips-two-levers-at-once-vision-and-the-catapult"
+      ],
+      "derivation": "攻城车从第 11 波（5:00）起每 10 波一辆，波间隔 30 秒，所以车队网格是 300 秒＝5 分钟一档（5+5k）。观察者活 360 秒，进攻侧按 5 分钟排、防守侧按 6 分钟排，寿命本身给出的节拍是 6 分钟。哨兵活 420 秒，给出的节拍是 7 分钟。三套网格何时同时回零，由最小公倍数决定：lcm(5,6)＝30 分钟，lcm(5,7)＝35 分钟，lcm(6,7)＝42 分钟，lcm(5,6,7)＝210 分钟。从 0:00 起算，三套网格同时落在同一秒只有 0 分钟与 210 分钟两个点；一局常规时长 30~60 分钟，除起点以外一次也不会三者同刻，所以三张表可以各自独立排期，互不构成约束。真正会撞的只有两两：30 分钟是攻城车与观察者同刻，35 分钟是攻城车与哨兵同刻，42 分钟是观察者与哨兵同刻。这也解释了为什么「同一分钟里推塔、插眼、清眼三件事一起发生」在实战里只出现在 0:00 与极长局。",
+      "conclusion": "5／6／7 三套网格的最小公倍是 210 分钟：常规局里三者除起点外永不同刻，能撞的只有 30／35／42 分钟这三个两两重合点，所以三张表应各排各的，不要为了「对齐」互相迁就。",
+      "application": "教练排期先判断本轮要的是哪一张表：要推塔用攻城车网格（5+5k，奇数档还叠夜段），要保覆盖用观察者 6 分钟节拍（5:30／11:30／17:30／23:30），要清眼用哨兵 7 分钟节拍（6:30／13:30／20:30）。只有落在 30／35／42 分钟这三个两两重合点时才做取舍：30 分钟那次是攻城车与观察者同刻，优先把眼落在攻城车要走的路线；42 分钟那次是两套眼同刻，先插观察者再补哨兵，别让哨兵提前暴露路线。三表同刻只在 210 分钟，不必为它预留资源。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-premise-cited-by-a-fifth-of-the-catalog-stops-discriminating",
+      "title": "一条定理被两成以上的组合引用，就不再是承重项而是标签",
+      "premises": [
+        "a-classification-table-is-a-draft-tool-and-in-match-only-a-label-survives",
+        "the-same-number-on-two-ledgers-is-not-a-comparison"
+      ],
+      "derivation": "45 套组合共 217 次 premise 引用、98 个唯一 id，平均每条 4.82 次引用，分布极不均：first-move-value 被 13 套引用（13/45＝28.9%）、bkb-buys-tempo-not-immunity 10 套（22.2%）、cooldown-is-the-real-permission 与 disable-taxonomy 各 9 套（20%）。把一条定理当检索键时，它的价值取决于能把目录缩小多少：出现 9 次的定理命中概率 0.2，最多把 45 套缩到 9 套，区分力 0.8；出现 13 次的只剩 13 套，区分力约 0.71。一支组合通常挂 4~6 条 premise，若其中三条都来自这个头部，它的「承重项」实际是空的——换任意一支同类型组合也能凑齐同样三条。更麻烦的是头部三件（先手价值、BKB 只买节奏、冷却即权限）本身互相独立，任何一支带先手的组合都能「合理」引用，于是审计看到的不是推理链，而是标签堆。",
+      "conclusion": "一条定理在 45 套里出现 9 次以上（≥20%）就不再承重而是标签：它最多把目录缩到五分之一，若一条组合的 premise 里头部占三条，它的推导等于没有专属前提。",
+      "application": "新增或修订 combo 时守两条硬规则：①每条至多引用 1 条头部泛用定理（当前头部四件：first-move-value 13、bkb-buys-tempo-not-immunity 10、cooldown-is-the-real-permission 9、disable-taxonomy 9）；②至少要有 1 条只在本套出现的专用定理，作为检索键。检索时反过来用：先按专用定理定位组合，再用泛用定理确认它没有越界。审计脚本可以直接数 premise 频次，超过 20% 的自动标为泛用，不计入区分力。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-timing-field-holds-a-window-or-a-cooldown-ledger-but-not-both",
+      "title": "timing 一个字段只能装窗口或冷却账，混装会同时废掉两个用途",
+      "premises": [
+        "a-classification-table-is-a-draft-tool-and-in-match-only-a-label-survives",
+        "cooldown-is-the-real-permission",
+        "global-strikes-arrive-late-so-windows-are-counted-backwards"
+      ],
+      "derivation": "45 套组合的 timing 字段实测两种口径：25 套是一段窗口区间（10-20min、15-30min、20-35min、20-40min、25-40min、30-50min、18-35min、10-25min，共 8 种），20 套是一整段冷却账，平均 84 字，例「钩爪 30~60 秒、齿轮 15~21 秒、耀 15~55 秒、指 30~110 秒：一轮只保证钩中一次」。两种口径混在同一字段会同时破坏两个用途：按窗口检索时，20-35min 这类键只能命中 25/45＝55.6%，剩下 44.4% 的组合搜不到；按冷却长短排序时，窗口字符串无法比较，冷却账又各写各的写法。更关键的是冷却账与 execution 重复——同一句「一轮只保证钩中一次」既写在 execution 又写在 timing，两处一旦改一处就分叉。字段名 timing 暗示的是「什么时候」，不是「多久一次」，语义本身就只允许一种内容。",
+      "conclusion": "timing 只能装一种东西：窗口进 timing，冷却账进 execution 或 note；混写会让按窗口检索漏掉 44.4% 的组合，并让 execution 出现第二份副本。",
+      "application": "查询口径固定下来：问「什么时候打」读 timing 的窗口，问「一轮能打几次」读 execution 的冷却账。新增组合时 timing 只填 A-Bmin 形式的窗口，冷却数字一律写进 execution；存量 20 套按需在后续轮次迁移，只移动文字、不改 id 与结论。教练侧据此把「窗口」用于排期、把「冷却」用于估一轮的输出次数，不要用同一个字段两头兼顾。",
+      "confidence": "verified"
+    },
+    {
+      "id": "two-combos-sharing-two-heroes-are-two-exits-of-one-plan",
+      "title": "共享两个英雄不构成重复：判重靠 win_condition 是否同一件事",
+      "premises": [
+        "the-same-number-on-two-ledgers-is-not-a-comparison",
+        "a-classification-table-is-a-draft-tool-and-in-match-only-a-label-survives"
+      ],
+      "derivation": "45 套三元组逐对比对：英雄集合完全重复的 0 对，45 个三元组互不相同；共享 ≥2 名英雄的只有 5 对——幽鬼+宙斯（global-haunt-wrath-teleport vs global-iceblast-wrath-haunt）、宙斯+先知（global-haunt-wrath-teleport vs global-clock-wrath-sunstrike-alignment）、育母蜘蛛+先知（split-push-prophet-brood-lycan vs push-offlane-swap-summon-belt）、斧王+全能（anti-physical-call-wall-angel vs pure-damage-armor-stack）、血魔+裂魂人（night-hunt-darkness-thirst-charge vs global-rupture-thirst-charge-swap）。逐对读 win_condition：第一对各差「全球视野压血线」与「处决临界 12/13/14% 最大生命」，第二对各差「英雄三路分带」与「召唤物换塔」，第三对各差「反物理」与「纯伤打抗性」，第四对各差「夜视抓人」与「位移折伤」。也就是说共享两名英雄只是同一批强力单卡的复用，win_condition 指向的仍是两件事；真正的重复只会出现在 win_condition 同义、execution 只换措辞的那种套上，而本库目前一对也没有。",
+      "conclusion": "共享 2 名英雄不是重复的判据，win_condition 是否同一件事才是：45 套英雄集合零重复，5 对近邻各自差一件事，因此不合并，只需在 note 里写明边界。",
+      "application": "新增组合前先查这 5 对近邻表：若新套与既有套共享 2 名英雄、且 win_condition 说的是同一件事，应改写成既有套的一个 execution 分支，不要新建；若差的是一件事（视野 vs 处决、英雄换线 vs 召唤物换线、反物理 vs 纯伤、夜视 vs 位移税），保留两套并各写一句「与 X 的边界」。教练选套时按 win_condition 的差别挑，不按英雄重合度挑。",
+      "confidence": "verified"
+    },
+    {
+      "id": "five-oclock-has-five-owners-and-one-supply-ledger",
+      "title": "5:00 这一分钟有五个主人，常数只能由主人算一次",
+      "premises": [
+        "lane-equilibrium",
+        "day-night-cycle",
+        "vision-information",
+        "the-siege-wave-is-the-five-minute-meter-of-a-push",
+        "the-night-siege-is-half-of-the-sieges-because-the-grids-nest"
+      ],
+      "derivation": "timings 22 条里 14 条直接写 5:00，加上只写常数（800 视野、300 秒夜段、360/420 秒眼寿命）的 3 条，共 17 条与这一分钟相关；同一批事实被反复复述：「每 10 波一辆攻城车」出现在 11／17／20 三条，「攻城车」共 5 条提到（11／12／17／19／20），「1800」5 条（10／11／14／16／19），「800」7 条（10／11／14／16／17／19／22），「300 秒」4 条（13／18／19／21），「360 秒」4 条（16／19／20／21）。一个常数有 5~7 个入口的后果是可维护性：攻城车间隔或视野半径一旦改动，要同时改 5~7 处，漏一处库内就出现两套互相矛盾的数字，而 LLM 教练读到哪一条取决于检索命中。归位之后每个数只有一个主人：11 拥有供给网格，17 拥有夜×车的奇偶重合，20 拥有 gcd 与重叠税，19 拥有 −10 秒落位，16 拥有夜段 300 秒预算，13 拥有换坑，6 拥有第一夜双窗。",
+      "conclusion": "5:00 有五个合法主人：11 供给网格、17 奇偶重合、20 重叠税、19 落位、16 夜段预算；其余条目只能引用 id，不能再把数字算一遍。",
+      "application": "改常数时按主人改：攻城车间隔只改 timings 11，夜段长度只改 16，眼位落位只改 19，重叠税只改 20，夜×车重合只改 17，换坑时刻只改 13；18（盾与买活对齐）只引用 300 秒不重推。新增 timings 条目前先自问「这个数是哪个主人已经算过的」，是就引用 id 并在 note 里写「见某条」；不是才允许自己算，并顺手把主人记进本条 premises。",
+      "confidence": "verified"
     }
   ]
 }

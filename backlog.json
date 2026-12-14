@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-15 06:25",
+    "updated_at": "2026-12-15 07:25",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第435轮把地图结构这一簇的四个数拆到四条、护盾次序 22/23 收成「判据＋索引」，并把 support_vision 的 14 条 principles 内部六组重复登记进 check 14；定理层新增四条地图算术——兵营护甲是每座 0.24×基础血的恒定切片（乘数 2.44→1.00，相对收益 9.8%→19.4%，法术/纯粹恒 1.00）、盾 300 秒正好一段相位故 15:00 后每个盾期恰撞一次换坑、停手 1 秒即还掉一整条反补线（一塔 1.00 秒、二塔 1.39 秒）、攻城波与换坑共用 5+5k 网格。下一轮方向：①quality-audit 四批已覆盖 support_vision（432）、decisions/objectives/timings（433）、teamfight/laning/draft（434）、objectives 结构簇与 principles 内部（435）；仍未体检的是 `timings` 22 条内部互引（第 11/17/19/21/22 都在排 5:00 档）与 `draft.combos` 45 套之间的重复套（同一套英雄只换 win_condition 措辞），可出第五批；②resource 43 下一层「拆守卫的工时账」仍卡在「守卫是否吃普通攻击以外的伤害来源」（pending），前置未解不推进；③vision 42 可落边见底（bounty 追踪术 n≥50 仅 8 条、bloodseeker 最大对位样本仅 8 局），不再硬凑；④items 的 support 分类 8 条仍薄在「有确定中文名的团队功能件」（wraith_pact / phylactery / infused_raindrop / blood_grenade 中文名未确认）；⑤三塔血量、T4 基础护甲、遗迹血量与护甲三项 rules 仍 pending；本轮新增两条相关 pending——`roshan-value.pit_initial` 同页两处表述冲突（初始坑在天辉还是夜魇未判定），故「盾期一次换坑」只从 15:00 起算；⑥本轮新落三条 pending——换线走位秒数未登记（换线截止只到定性 8:00）、攻城车「每 10 波」在后期兵种升级后是否仍按波数计（若改按时间会破坏攻城/夜袭/换坑的三重网格）、夜段与相位 5 分钟常数若版本调整则 435 轮两条网格定理需重算。"
+    "next": "第436轮把 5:00 这一分钟的五个主人定死（11 供给网格、17 夜×车重合、20 gcd 与重叠税、19 落位、16 夜段预算，13 与 6 各管换坑与第一夜双窗），并给出 210 分钟这条算术——攻城 5／观察者 6／哨兵 7 三套网格的最小公倍是 210，常规局除起点外三表永不同刻，能撞的只有 30／35／42 三个两两重合点，所以三张表各排各的。combos 侧确立三条口径：timing 只装窗口（冷却数字进 execution）、premise 每条至多 1 条头部泛用定理（first-move-value 13／bkb-buys 10／cooldown 与 disable-taxonomy 各 9，超过 20% 即标签）、共享两名英雄不算重复（5 对近邻各差一件事，只写边界）。下一轮方向：①quality-audit 五批已覆盖 support_vision（432）、decisions/objectives/timings（433）、teamfight/laning/draft（434）、objectives 结构簇与 principles（435）、timings 5:00 档与 combos 字段（436）；剩下未体检的是 `laning.checks` 10 条与 `draft.principles` 9 条之间的交叉（同一判据在两边各写一次）与 `item_base`/`items.json` 的中文名一致性，可出第六批；②combos 存量 20 套的 cooling 账迁移（timing→execution）属文字搬家，可在任一轮顺手做完，不改 id 与结论；③resource 43 下一层「拆守卫的工时账」仍卡在「守卫是否吃普通攻击以外的伤害来源」（pending），前置未解不推进；④vision 42 可落边见底（bounty 追踪术 n≥50 仅 8 条、bloodseeker 最大对位样本仅 8 局），不再硬凑；⑤items 的 support 分类 8 条仍薄在「有确定中文名的团队功能件」（wraith_pact / phylactery / infused_raindrop / blood_grenade 中文名未确认）；⑥三塔血量、T4 基础护甲、遗迹血量与护甲三项 rules 仍 pending；`roshan-value.pit_initial` 两处表述冲突未判定，故「盾期一次换坑」只从 15:00 起算；⑦20 套 combos 的 timing 长文里含具体秒数（钩爪 30~60、静默 120、阳炎 23 等），这些数来自技能表但未逐条回写 `ability_base`，待版本核对时一并复核。"
   },
   "queue": [
     {
@@ -4324,6 +4324,14 @@
       "unit": "条",
       "status": "done",
       "at": "2026-12-15 06:25"
+    },
+    {
+      "id": "audit-round436-timings-five-oclock-combos-field-semantics",
+      "target": "matchups 555 / inference 339 / decisions.checks 25 / support_vision.checks 14 / objectives 26 / teamfight.checks 12",
+      "current": "matchups 555 / inference 339 / decisions.checks 25 / support_vision.checks 14 / objectives 26 / teamfight.checks 12",
+      "unit": "条",
+      "status": "done",
+      "at": "2026-12-15 07:25"
     }
   ],
   "completed": [],
@@ -7955,8 +7963,14 @@
       "target": "quality-audit 第四批（objectives 9/10/13/14 地图结构与 22/23 护盾次序归属 + 14 条 support_vision.principles 内部重复）＋ 四条地图算术定理化",
       "summary": "decisions.checks 23→24（第四批归属表①~⑥：一塔值多少归 obj 9、肉山坐标归 obj 10、兵营不可逆归 obj 7 而兵营→T4 护甲归 obj 13、4900/1.58 只在 obj 14 推一次、护盾 22 写判据 23 当索引、4900 双义带单位）、support_vision.checks 13→14（principles 内部六组重复：目标眼提前量 30~60 vs −30~90、肉山 480+180 两处、4:50 深眼三处、眼深跟塔线三处、反眼成本两处、2 分钟审计两种粒度）、decisions.note 4325→4495 字、support_vision.note 309→447 字；inference 330→334（兵营护甲固定切片 0.24×基础血与 2.44→1.00 阶梯、盾 300 秒＝一段相位故 15:00 后每盾期恰一次换坑、反补线÷180 每秒得停手预算 1.0/1.39 秒、攻城波与换坑共用 5+5k 网格）；三审计 0 error / 0 warning / 1 info，页面 0.9.163；未动 matchups（555）与 objectives（26）文本",
       "at": "2026-12-15 06:25"
+    },
+    {
+      "round": 436,
+      "target": "quality-audit 第五批（timings 22 条内部的 5:00 档归属 + draft.combos 45 套的判重与 timing/premise 字段口径）＋ 五条网格与字段口径定理化",
+      "summary": "decisions.checks 24→25（5:00 档归属：一个常数 5~7 个入口——「每 10 波一辆车」3 处、「攻城车」5 处、「1800」5 处、「800」7 处、「300 秒」4 处、「360 秒」4 处；归位 11 供给网格/17 奇偶重合/20 重叠税/19 落位/16 夜段预算/13 换坑/6 第一夜双窗）、decisions.note 4495→5252 字、draft.note 1697→2212 字（combos：三元组零重复、5 对共享两英雄近邻不合并、timing 双义 25 窗口/20 冷却账、premise 头部 13/10/9/9，并更正 434 轮「timing 只引用 phase 名」的表述——实测 0/45）；inference 334→339（三套网格 210 分钟才三合一、两成引用的定理不再是承重项、timing 只能装一种东西、共享两英雄不算重复、5:00 五个主人）；三审计 0 error / 0 warning / 1 info，页面 0.9.164；未动 matchups（555）与 objectives（26）文本",
+      "at": "2026-12-15 07:25"
     }
   ],
-  "next": "第435轮把地图结构这一簇的四个数拆到四条、护盾次序 22/23 收成「判据＋索引」，并把 support_vision 的 14 条 principles 内部六组重复登记进 check 14；定理层新增四条地图算术——兵营护甲是每座 0.24×基础血的恒定切片（乘数 2.44→1.00，相对收益 9.8%→19.4%，法术/纯粹恒 1.00）、盾 300 秒正好一段相位故 15:00 后每个盾期恰撞一次换坑、停手 1 秒即还掉一整条反补线（一塔 1.00 秒、二塔 1.39 秒）、攻城波与换坑共用 5+5k 网格。下一轮方向：①quality-audit 四批已覆盖 support_vision（432）、decisions/objectives/timings（433）、teamfight/laning/draft（434）、objectives 结构簇与 principles 内部（435）；仍未体检的是 `timings` 22 条内部互引（第 11/17/19/21/22 都在排 5:00 档）与 `draft.combos` 45 套之间的重复套（同一套英雄只换 win_condition 措辞），可出第五批；②resource 43 下一层「拆守卫的工时账」仍卡在「守卫是否吃普通攻击以外的伤害来源」（pending），前置未解不推进；③vision 42 可落边见底（bounty 追踪术 n≥50 仅 8 条、bloodseeker 最大对位样本仅 8 局），不再硬凑；④items 的 support 分类 8 条仍薄在「有确定中文名的团队功能件」（wraith_pact / phylactery / infused_raindrop / blood_grenade 中文名未确认）；⑤三塔血量、T4 基础护甲、遗迹血量与护甲三项 rules 仍 pending；本轮新增两条相关 pending——`roshan-value.pit_initial` 同页两处表述冲突（初始坑在天辉还是夜魇未判定），故「盾期一次换坑」只从 15:00 起算；⑥本轮新落三条 pending——换线走位秒数未登记（换线截止只到定性 8:00）、攻城车「每 10 波」在后期兵种升级后是否仍按波数计（若改按时间会破坏攻城/夜袭/换坑的三重网格）、夜段与相位 5 分钟常数若版本调整则 435 轮两条网格定理需重算。",
-  "updated_at": "2026-12-15 06:25"
+  "next": "第436轮把 5:00 这一分钟的五个主人定死（11 供给网格、17 夜×车重合、20 gcd 与重叠税、19 落位、16 夜段预算，13 与 6 各管换坑与第一夜双窗），并给出 210 分钟这条算术——攻城 5／观察者 6／哨兵 7 三套网格的最小公倍是 210，常规局除起点外三表永不同刻，能撞的只有 30／35／42 三个两两重合点，所以三张表各排各的。combos 侧确立三条口径：timing 只装窗口（冷却数字进 execution）、premise 每条至多 1 条头部泛用定理（first-move-value 13／bkb-buys 10／cooldown 与 disable-taxonomy 各 9，超过 20% 即标签）、共享两名英雄不算重复（5 对近邻各差一件事，只写边界）。下一轮方向：①quality-audit 五批已覆盖 support_vision（432）、decisions/objectives/timings（433）、teamfight/laning/draft（434）、objectives 结构簇与 principles（435）、timings 5:00 档与 combos 字段（436）；剩下未体检的是 `laning.checks` 10 条与 `draft.principles` 9 条之间的交叉（同一判据在两边各写一次）与 `item_base`/`items.json` 的中文名一致性，可出第六批；②combos 存量 20 套的 cooling 账迁移（timing→execution）属文字搬家，可在任一轮顺手做完，不改 id 与结论；③resource 43 下一层「拆守卫的工时账」仍卡在「守卫是否吃普通攻击以外的伤害来源」（pending），前置未解不推进；④vision 42 可落边见底（bounty 追踪术 n≥50 仅 8 条、bloodseeker 最大对位样本仅 8 局），不再硬凑；⑤items 的 support 分类 8 条仍薄在「有确定中文名的团队功能件」（wraith_pact / phylactery / infused_raindrop / blood_grenade 中文名未确认）；⑥三塔血量、T4 基础护甲、遗迹血量与护甲三项 rules 仍 pending；`roshan-value.pit_initial` 两处表述冲突未判定，故「盾期一次换坑」只从 15:00 起算；⑦20 套 combos 的 timing 长文里含具体秒数（钩爪 30~60、静默 120、阳炎 23 等），这些数来自技能表但未逐条回写 `ability_base`，待版本核对时一并复核。",
+  "updated_at": "2026-12-15 07:25"
 }
