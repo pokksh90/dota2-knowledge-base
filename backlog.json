@@ -4263,8 +4263,8 @@
     },
     {
       "id": "matchups-round428-defense-shape-taxonomy",
-      "target": "matchups 547 / damage-type 53 / physical 63 / aoe 80 / inference 310 / decisions.checks 18",
-      "current": "matchups 547 / damage-type 53 / physical 63 / aoe 80 / inference 310 / decisions.checks 18",
+      "target": "matchups 547 / damage-type 53 / physical 64 / aoe 80 / inference 310 / decisions.checks 18",
+      "current": "matchups 547 / damage-type 53 / physical 64 / aoe 80 / inference 310 / decisions.checks 18",
       "unit": "条",
       "status": "done",
       "at": "2026-12-14 23:40"
