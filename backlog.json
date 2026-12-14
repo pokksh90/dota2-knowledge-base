@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-15 05:25",
+    "updated_at": "2026-12-15 06:25",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第434轮把「团战前的一个问题」拆成三问三输入（能不能开看 CD 与买活、抓谁看控制作用面、赚多少看复活与到场时长），并用网格算术证明夜袭波是攻城波的一半（5+10k ⊂ 5+5k，共同周期 10 分钟，所以 10:00/20:00 的白昼攻城波不能按 800 视野处理）。第三批归属体检覆盖 teamfight 11 × laning 10 × draft.principles 9 × combos 45，七组重复入口写进 teamfight.checks 第 12 条。下一轮方向：①quality-audit 已覆盖 support_vision（432）、decisions/objectives/timings（433）、teamfight/laning/draft（434），还剩两处没体检——`objectives` 26 条之间的互引（第 9/10/13/14 条同属地图结构，第 22/23 条同属护盾次序）与 `support_vision.principles` 14 条内部的重复；可出第四批；②resource 43 下一层「拆守卫的工时账」仍卡在「守卫是否吃普通攻击以外的伤害来源」（pending），前置未解不再推进；③vision 42 可落边已见底（bounty 追踪术 n≥50 仅 8 条、bloodseeker 全表最大对位仅 8 局），不再硬凑；④items 的 support 分类 8 条仍薄在「有确定中文名的团队功能件」（wraith_pact / phylactery / infused_raindrop / blood_grenade 中文名未确认）；⑤三塔血量、T4 基础护甲、遗迹血量与护甲三项 rules 仍 pending，「换眼与兵营/塔线衔接」继续卡在这里；⑥本轮新落三条 pending——换线走位秒数未登记（故换线截止只到定性 8:00）、攻城车「每 10 波」在后期兵种升级后是否仍按波数计（若改为按时间可能破坏 1:2 嵌套）、夜段 5 分钟常数若版本调整则②的嵌套结论需重算。"
+    "next": "第435轮把地图结构这一簇的四个数拆到四条、护盾次序 22/23 收成「判据＋索引」，并把 support_vision 的 14 条 principles 内部六组重复登记进 check 14；定理层新增四条地图算术——兵营护甲是每座 0.24×基础血的恒定切片（乘数 2.44→1.00，相对收益 9.8%→19.4%，法术/纯粹恒 1.00）、盾 300 秒正好一段相位故 15:00 后每个盾期恰撞一次换坑、停手 1 秒即还掉一整条反补线（一塔 1.00 秒、二塔 1.39 秒）、攻城波与换坑共用 5+5k 网格。下一轮方向：①quality-audit 四批已覆盖 support_vision（432）、decisions/objectives/timings（433）、teamfight/laning/draft（434）、objectives 结构簇与 principles 内部（435）；仍未体检的是 `timings` 22 条内部互引（第 11/17/19/21/22 都在排 5:00 档）与 `draft.combos` 45 套之间的重复套（同一套英雄只换 win_condition 措辞），可出第五批；②resource 43 下一层「拆守卫的工时账」仍卡在「守卫是否吃普通攻击以外的伤害来源」（pending），前置未解不推进；③vision 42 可落边见底（bounty 追踪术 n≥50 仅 8 条、bloodseeker 最大对位样本仅 8 局），不再硬凑；④items 的 support 分类 8 条仍薄在「有确定中文名的团队功能件」（wraith_pact / phylactery / infused_raindrop / blood_grenade 中文名未确认）；⑤三塔血量、T4 基础护甲、遗迹血量与护甲三项 rules 仍 pending；本轮新增两条相关 pending——`roshan-value.pit_initial` 同页两处表述冲突（初始坑在天辉还是夜魇未判定），故「盾期一次换坑」只从 15:00 起算；⑥本轮新落三条 pending——换线走位秒数未登记（换线截止只到定性 8:00）、攻城车「每 10 波」在后期兵种升级后是否仍按波数计（若改按时间会破坏攻城/夜袭/换坑的三重网格）、夜段与相位 5 分钟常数若版本调整则 435 轮两条网格定理需重算。"
   },
   "queue": [
     {
@@ -4316,6 +4316,14 @@
       "unit": "条",
       "status": "done",
       "at": "2026-12-15 05:25"
+    },
+    {
+      "id": "audit-round435-objective-map-structure-shield-order-vision-principles",
+      "target": "matchups 555 / inference 334 / decisions.checks 24 / support_vision.checks 14 / objectives 26 / teamfight.checks 12",
+      "current": "matchups 555 / inference 334 / decisions.checks 24 / support_vision.checks 14 / objectives 26 / teamfight.checks 12",
+      "unit": "条",
+      "status": "done",
+      "at": "2026-12-15 06:25"
     }
   ],
   "completed": [],
@@ -7941,8 +7949,14 @@
       "target": "quality-audit 第三批（teamfight.checks × laning.checks × draft.principles/combos 的先手时机/兵线许可/BP 分类归属）＋ 三问三输入与网格嵌套定理化",
       "summary": "teamfight.checks 11→12（第三批归属表：先手三问三入口、兵线许可三单位（布尔/15.5 秒/半径）、拉野封野换线分工、5:00 三张表、零化分类归 draft 第 8、伤害配比两层、combos 与 checks 分工）、teamfight.note/laning.note/draft.note 各追加、decisions.note 4139→4325；inference 326→330（三问三输入、夜袭波＝攻城波一半、分类表属 BP、换线两波过渡费）；matchups 仍 555。版本 0.9.162。",
       "at": "2026-12-15 05:25"
+    },
+    {
+      "round": 435,
+      "target": "quality-audit 第四批（objectives 9/10/13/14 地图结构与 22/23 护盾次序归属 + 14 条 support_vision.principles 内部重复）＋ 四条地图算术定理化",
+      "summary": "decisions.checks 23→24（第四批归属表①~⑥：一塔值多少归 obj 9、肉山坐标归 obj 10、兵营不可逆归 obj 7 而兵营→T4 护甲归 obj 13、4900/1.58 只在 obj 14 推一次、护盾 22 写判据 23 当索引、4900 双义带单位）、support_vision.checks 13→14（principles 内部六组重复：目标眼提前量 30~60 vs −30~90、肉山 480+180 两处、4:50 深眼三处、眼深跟塔线三处、反眼成本两处、2 分钟审计两种粒度）、decisions.note 4325→4495 字、support_vision.note 309→447 字；inference 330→334（兵营护甲固定切片 0.24×基础血与 2.44→1.00 阶梯、盾 300 秒＝一段相位故 15:00 后每盾期恰一次换坑、反补线÷180 每秒得停手预算 1.0/1.39 秒、攻城波与换坑共用 5+5k 网格）；三审计 0 error / 0 warning / 1 info，页面 0.9.163；未动 matchups（555）与 objectives（26）文本",
+      "at": "2026-12-15 06:25"
     }
   ],
-  "next": "第434轮把「团战前的一个问题」拆成三问三输入（能不能开看 CD 与买活、抓谁看控制作用面、赚多少看复活与到场时长），并用网格算术证明夜袭波是攻城波的一半（5+10k ⊂ 5+5k，共同周期 10 分钟，所以 10:00/20:00 的白昼攻城波不能按 800 视野处理）。第三批归属体检覆盖 teamfight 11 × laning 10 × draft.principles 9 × combos 45，七组重复入口写进 teamfight.checks 第 12 条。下一轮方向：①quality-audit 已覆盖 support_vision（432）、decisions/objectives/timings（433）、teamfight/laning/draft（434），还剩两处没体检——`objectives` 26 条之间的互引（第 9/10/13/14 条同属地图结构，第 22/23 条同属护盾次序）与 `support_vision.principles` 14 条内部的重复；可出第四批；②resource 43 下一层「拆守卫的工时账」仍卡在「守卫是否吃普通攻击以外的伤害来源」（pending），前置未解不再推进；③vision 42 可落边已见底（bounty 追踪术 n≥50 仅 8 条、bloodseeker 全表最大对位仅 8 局），不再硬凑；④items 的 support 分类 8 条仍薄在「有确定中文名的团队功能件」（wraith_pact / phylactery / infused_raindrop / blood_grenade 中文名未确认）；⑤三塔血量、T4 基础护甲、遗迹血量与护甲三项 rules 仍 pending，「换眼与兵营/塔线衔接」继续卡在这里；⑥本轮新落三条 pending——换线走位秒数未登记（故换线截止只到定性 8:00）、攻城车「每 10 波」在后期兵种升级后是否仍按波数计（若改为按时间可能破坏 1:2 嵌套）、夜段 5 分钟常数若版本调整则②的嵌套结论需重算。",
-  "updated_at": "2026-12-15 05:25"
+  "next": "第435轮把地图结构这一簇的四个数拆到四条、护盾次序 22/23 收成「判据＋索引」，并把 support_vision 的 14 条 principles 内部六组重复登记进 check 14；定理层新增四条地图算术——兵营护甲是每座 0.24×基础血的恒定切片（乘数 2.44→1.00，相对收益 9.8%→19.4%，法术/纯粹恒 1.00）、盾 300 秒正好一段相位故 15:00 后每个盾期恰撞一次换坑、停手 1 秒即还掉一整条反补线（一塔 1.00 秒、二塔 1.39 秒）、攻城波与换坑共用 5+5k 网格。下一轮方向：①quality-audit 四批已覆盖 support_vision（432）、decisions/objectives/timings（433）、teamfight/laning/draft（434）、objectives 结构簇与 principles 内部（435）；仍未体检的是 `timings` 22 条内部互引（第 11/17/19/21/22 都在排 5:00 档）与 `draft.combos` 45 套之间的重复套（同一套英雄只换 win_condition 措辞），可出第五批；②resource 43 下一层「拆守卫的工时账」仍卡在「守卫是否吃普通攻击以外的伤害来源」（pending），前置未解不推进；③vision 42 可落边见底（bounty 追踪术 n≥50 仅 8 条、bloodseeker 最大对位样本仅 8 局），不再硬凑；④items 的 support 分类 8 条仍薄在「有确定中文名的团队功能件」（wraith_pact / phylactery / infused_raindrop / blood_grenade 中文名未确认）；⑤三塔血量、T4 基础护甲、遗迹血量与护甲三项 rules 仍 pending；本轮新增两条相关 pending——`roshan-value.pit_initial` 同页两处表述冲突（初始坑在天辉还是夜魇未判定），故「盾期一次换坑」只从 15:00 起算；⑥本轮新落三条 pending——换线走位秒数未登记（换线截止只到定性 8:00）、攻城车「每 10 波」在后期兵种升级后是否仍按波数计（若改按时间会破坏攻城/夜袭/换坑的三重网格）、夜段与相位 5 分钟常数若版本调整则 435 轮两条网格定理需重算。",
+  "updated_at": "2026-12-15 06:25"
 }
