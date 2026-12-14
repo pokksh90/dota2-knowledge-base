@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-14 16:45",
+    "updated_at": "2026-12-14 18:20",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第422轮把停更 8 轮的战术层补到可用密度（checks 16 / principles 9 / objectives 19），并把「每实例格挡」「攻城车 5 分钟网格」「两路分兵时刻差」写成通用定理；matchups 停在 529、出度 ≤4 只剩 necrophos（4，无技能前缀）与 ringmaster（4，机制已覆盖 4 类）。下一步三个方向：①ringmaster 补到 6~7 条边（盒子 120 蓝/CD 38~20、聚光灯 50 蓝/CD 30、奇观轮 150/225/300 蓝、尖刀戏 CD 1 均为可核实机制），或按 basis 最薄的 vision（37）与 resource（39）定向补边；②tactics 下一步可补 teamfight.checks（现 8 条）与 laning.checks（现 8 条），把本轮 3 条定理接进团战判断（多跳输出撞格挡、攻城车波排期、两路分兵）；③inference 可转向 vision 层的「视野与判定圈」交叉（T2 失守 +900 × 真眼 1050 × 英雄夜视 800 三个半径的嵌套）。"
+    "next": "第423轮把第422轮的三条定理接进判断层：teamfight.checks 8→11、laning.checks 8→10，inference 297→300（5:00 双换挡、反补线百分比、哨兵只盖 6700 判定圈 2.5% 面积）；matchups 停在 529，出度 ≤4 只剩 necrophos（4，ability_base 0 条前缀）与 ringmaster（4，字段完整）。下一步三个方向：①ringmaster 补到 6~7 条边（盒子 120 蓝/CD 38~20、聚光灯 50 蓝/CD 30、奇观轮 150/225/300 蓝、尖刀戏 CD 1 均可核实），或按 basis 最薄的 vision（37）与 resource（39）定向补边；②tactics 下一层补 support_vision checks（现 8 条）与 timings（现 18 条）的视野排期，把「哨兵只盖判定圈 2.5%」与「观察者 360 秒 / 哨兵 420 秒不同步换」接进守高排期；③inference 可转向「单体伤害 vs 建筑倍率」的补全——攻城车对建筑是否有额外伤害倍率、三塔血量、T4 基础护甲、遗迹血量与护甲四项 rules 仍未登记（pending），补齐后可重算 418 轮的 200/316/270/129 DPS 门槛。"
   },
   "queue": [
     {
@@ -4220,6 +4220,14 @@
       "unit": "条",
       "status": "done",
       "at": "2026-12-14 16:45"
+    },
+    {
+      "id": "tactics-round423-teamfight-and-laning-checks",
+      "target": "tactics 判断层接线（teamfight.checks 11 / laning.checks 10）＋ inference 300",
+      "current": "tactics teamfight.checks 11 / laning.checks 10 / inference 300",
+      "unit": "条",
+      "status": "done",
+      "at": "2026-12-14 18:20"
     }
   ],
   "completed": [],
@@ -7773,8 +7781,14 @@
       "target": "tactics decisions.checks 13→16、draft.principles 7→9、objectives 18→19 ＋ inference 294→297（格挡查表、攻城车 5 分钟工期、两路分兵时刻差）",
       "summary": "队列全 done，按第421轮 meta.next 方向②＋③走「战术层深度补齐＋推理通用化」，共 9 条增量，matchups 不动。tactics：①decisions.checks 13→16——「高地失守后的预算重排」（兵营 > T2 判定圈 +900 > 一塔，T4 护甲每座尚存兵营 +4 甲最多 +24）、「治疗增强只按落地治疗量兑现且从不作用于建筑」（护盾 8 秒先于爆发、治疗晚于爆发；推塔线上唯一兑现方式是买小兵存活时间）、「两路同时被推按兵到时刻差 Δ 与清线时间 t 分兵」（Δ<t 必须放一路，均分会让两路停手同时越过 15.5 秒宽限，等于同时送两座）；②draft.principles 7→9——「伤害形状与零化方式配对」（百分比减伤／每实例格挡／概率闪避／时间窗免疫）、「多形态英雄按两套参数分别定价」（凯长刀 225 射程/1.9 间隔/敏捷 +12% 攻击 vs 双钗 150 射程/1.5 间隔/24% 暴击 ×1.25~2.0，CD 8 秒）；③objectives 18→19——15.5 秒宽限切成两段推塔节奏（前段本体打、幻象 10%/召唤 2.5% 折扣段近乎无效；后段一口气拆完只需 200/316/270/129 原始 DPS，省 35%/12%/21%/53%；停手 14.5 秒可回填 2610 血）。inference 294→297：per-tick-block-table-reads-as-max-zero-per-tick（block 15/35/55/75 × tick 6/12/18/24/40/80/150 七档查表，单跳 ≤ 格挡即整条归零）、the-siege-wave-is-the-five-minute-meter-of-a-push（10 波 = 300 秒一攻城车，7:30 一次兵种升级，LCM 15 分钟满配波；反补线 180/250/220/130 为绝对值）、two-lanes-pushed-at-once-is-priced-by-arrival-gap-not-bodies（Δ ≥ t 一人守两路，Δ < t 必放一路）。items 112、rules 65、matchups 529 未动。",
       "at": "2026-12-14 16:45"
+    },
+    {
+      "round": 423,
+      "target": "把第422轮 3 条定理接进团队/对线判断（tactics teamfight.checks 8→11、laning.checks 8→10）＋ inference 297→300",
+      "summary": "teamfight.checks 8→11：伤害按实例数过格挡再算总量、双保按护盾先于爆发/治疗晚于爆发排时序、塔下开团按我方兵剩几秒定价；laning.checks 8→10：5:00 双换挡（视野 1800→800 与第 11 波攻城车同分钟）、反补线是百分比（塔常数 180/250，小兵随 7:30 升级上移）；inference 297→300：5:00 双换挡、反补线百分比、哨兵只盖 6700 判定圈 2.5% 面积。三项审计 0/0/1，页面 0.9.151。",
+      "at": "2026-12-14 18:20"
     }
   ],
-  "next": "第422轮把停更 8 轮的战术层补到可用密度（checks 16 / principles 9 / objectives 19），并把「每实例格挡」「攻城车 5 分钟网格」「两路分兵时刻差」写成通用定理；matchups 停在 529、出度 ≤4 只剩 necrophos（4，无技能前缀）与 ringmaster（4，机制已覆盖 4 类）。下一步三个方向：①ringmaster 补到 6~7 条边（盒子 120 蓝/CD 38~20、聚光灯 50 蓝/CD 30、奇观轮 150/225/300 蓝、尖刀戏 CD 1 均为可核实机制），或按 basis 最薄的 vision（37）与 resource（39）定向补边；②tactics 下一步可补 teamfight.checks（现 8 条）与 laning.checks（现 8 条），把本轮 3 条定理接进团战判断（多跳输出撞格挡、攻城车波排期、两路分兵）；③inference 可转向 vision 层的「视野与判定圈」交叉（T2 失守 +900 × 真眼 1050 × 英雄夜视 800 三个半径的嵌套）。",
-  "updated_at": "2026-12-14 16:45"
+  "next": "第423轮把第422轮的三条定理接进判断层：teamfight.checks 8→11、laning.checks 8→10，inference 297→300（5:00 双换挡、反补线百分比、哨兵只盖 6700 判定圈 2.5% 面积）；matchups 停在 529，出度 ≤4 只剩 necrophos（4，ability_base 0 条前缀）与 ringmaster（4，字段完整）。下一步三个方向：①ringmaster 补到 6~7 条边（盒子 120 蓝/CD 38~20、聚光灯 50 蓝/CD 30、奇观轮 150/225/300 蓝、尖刀戏 CD 1 均可核实），或按 basis 最薄的 vision（37）与 resource（39）定向补边；②tactics 下一层补 support_vision checks（现 8 条）与 timings（现 18 条）的视野排期，把「哨兵只盖判定圈 2.5%」与「观察者 360 秒 / 哨兵 420 秒不同步换」接进守高排期；③inference 可转向「单体伤害 vs 建筑倍率」的补全——攻城车对建筑是否有额外伤害倍率、三塔血量、T4 基础护甲、遗迹血量与护甲四项 rules 仍未登记（pending），补齐后可重算 418 轮的 200/316/270/129 DPS 门槛。",
+  "updated_at": "2026-12-14 18:20"
 }
