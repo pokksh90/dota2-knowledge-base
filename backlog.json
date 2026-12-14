@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-15 03:25",
+    "updated_at": "2026-12-15 04:25",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第432轮把「施法税 × 回蓝」结清：税按事件收，所以回蓝是乘数（T = M·(1.6 + 110/c)），0 蓝施法只交 110 基础项、每点蓝最贵，减 CD 同比例放大税单。下一轮方向：①继续 quality-audit 的第二批——本轮只体检了 support_vision 组，decisions.checks 22 条与 objectives 25 条、timings 22 条之间还有「窗口/排期/止损」三类重叠没做归属，可照第 13 条的格式再出一张表；②resource 43 下一层不是税而是「拆守卫的工时账」——守卫生命 3~6 格、1400 射程、80 赏金、CD 40、持续 21/24/27/30，与帕格纳 150 蓝的施法成本做一次「谁更亏」的对比，但需先确认守卫是否吃普通攻击以外的伤害来源（pending）；③vision 42 仍最薄，可落边见底（bounty 追踪术 n≥50 仅 8 条、bloodseeker 全表最大对位仅 8 局），不再硬凑；④items 的 support 分类 8 条仍薄在「有确定中文名的团队功能件」，wraith_pact / phylactery / infused_raindrop / blood_grenade 因中文名未确认仍留空；⑤三塔血量、T4 基础护甲、遗迹血量与护甲三项 rules 仍 pending，「换眼与兵营/塔线衔接」继续卡在这里。"
+    "next": "第433轮把「窗口」收成三只时钟：复活 12~100 秒与买活（200+净值/13、480 秒、再死 +25 秒）是对方的开关，盾 300 秒是硬到期，只有兵线起点可挪，所以「窗口不够长」只能落成清线/拉野，落成出装就是错的。同轮做第二批归属体检，六组重复表述与「4900 双义」写进 decisions.checks 第 23 条。下一轮方向：①quality-audit 第三批——还剩 teamfight.checks 11 条、laning.checks 10 条与 draft.principles 9 条、draft.combos 45 条之间没做归属，其中「先手时机」「换线/拉野」两类在 objectives 与 timings 里也有第二入口，可照第 23 条格式再出一张表；②resource 43 下一层是「拆守卫的工时账」——守卫生命 3~6 格、1400 射程、80 赏金、CD 40、持续 21/24/27/30，与帕格纳 150 蓝施法成本对比谁更亏，但需先确认守卫是否吃普通攻击以外的伤害来源（仍 pending）；③vision 42 仍最薄，可落边已见底（bounty 追踪术 n≥50 仅 8 条、bloodseeker 全表最大对位仅 8 局），不再硬凑；④items 的 support 分类 8 条仍薄在「有确定中文名的团队功能件」，wraith_pact / phylactery / infused_raindrop / blood_grenade 因中文名未确认仍留空；⑤三塔血量、T4 基础护甲、遗迹血量与护甲三项 rules 仍 pending，「换眼与兵营/塔线衔接」继续卡在这里；⑥本轮新落两条 pending：买活是否已交只能靠观察报点（本库不登记对手经济）、兵线从视野边缘到塔下的秒数未登记，故窗口排期只做事件级。"
   },
   "queue": [
     {
@@ -4300,6 +4300,14 @@
       "unit": "条",
       "status": "done",
       "at": "2026-12-15 03:25"
+    },
+    {
+      "id": "audit-round433-window-clocks-ownership",
+      "target": "matchups 555 / inference 326 / vision 42 / decisions.checks 23 / support_vision.checks 13 / objectives 26",
+      "current": "matchups 555 / inference 326 / vision 42 / decisions.checks 23 / support_vision.checks 13 / objectives 26",
+      "unit": "条",
+      "status": "done",
+      "at": "2026-12-15 04:25"
     }
   ],
   "completed": [],
@@ -7913,8 +7921,14 @@
       "target": "施法税 × 回蓝（backlog.meta.next 方向②）＋ support_vision/objectives 交叉体检（方向③）",
       "summary": "修旧边 pugna counter keeper-of-the-light 两处：守卫持续 21/24/27/30 秒（旧写 25 秒）、查克拉 0 蓝“不触发守卫”错误（任何施法先计 110 基础伤害）；补 T = M·(1.6 + 110/c) 的回蓝乘法账（300 蓝拆 2.5/4/1.5 次 → 755/920/645；查克拉自身 390 蓝再花一轮 ≈ 983；0 蓝施法 110/CD 11 = 10 点/秒）。inference 319→322（回蓝是乘数 / 0 蓝最贵 / 减 CD 也是加税）；tactics checks 12→13（四组重复表述归属表）、objectives 24→25、decisions.note 3586→3928。审计 0/0/1，页面 0.9.160，git push 见提交。",
       "at": "2026-12-15 03:25"
+    },
+    {
+      "round": 433,
+      "target": "quality-audit 第二批（decisions.checks × objectives × timings 的窗口/排期/止损归属）＋ 窗口三只时钟定理化",
+      "summary": "decisions.checks 22→23（第二批归属表：窗口长度归 check 4、兵线 15.5 秒归 objective 17、盾 300/480 归 check 13、眼时刻表归 timing 21/22、净效率归 objective 16 与门槛表归 check 10、不可逆性排序归 check 14，并点名 4900 双义）、objectives 25→26、decisions.note 3928→4139；inference 322→326（4900 双义、节拍税/漂移、窗口所有权、塔防 7 秒位置）；matchups 仍 555。版本 0.9.161。",
+      "at": "2026-12-15 04:25"
     }
   ],
-  "next": "第432轮把「施法税 × 回蓝」结清：税按事件收，所以回蓝是乘数（T = M·(1.6 + 110/c)），0 蓝施法只交 110 基础项、每点蓝最贵，减 CD 同比例放大税单。下一轮方向：①继续 quality-audit 的第二批——本轮只体检了 support_vision 组，decisions.checks 22 条与 objectives 25 条、timings 22 条之间还有「窗口/排期/止损」三类重叠没做归属，可照第 13 条的格式再出一张表；②resource 43 下一层不是税而是「拆守卫的工时账」——守卫生命 3~6 格、1400 射程、80 赏金、CD 40、持续 21/24/27/30，与帕格纳 150 蓝的施法成本做一次「谁更亏」的对比，但需先确认守卫是否吃普通攻击以外的伤害来源（pending）；③vision 42 仍最薄，可落边见底（bounty 追踪术 n≥50 仅 8 条、bloodseeker 全表最大对位仅 8 局），不再硬凑；④items 的 support 分类 8 条仍薄在「有确定中文名的团队功能件」，wraith_pact / phylactery / infused_raindrop / blood_grenade 因中文名未确认仍留空；⑤三塔血量、T4 基础护甲、遗迹血量与护甲三项 rules 仍 pending，「换眼与兵营/塔线衔接」继续卡在这里。",
-  "updated_at": "2026-12-15 03:25"
+  "next": "第433轮把「窗口」收成三只时钟：复活 12~100 秒与买活（200+净值/13、480 秒、再死 +25 秒）是对方的开关，盾 300 秒是硬到期，只有兵线起点可挪，所以「窗口不够长」只能落成清线/拉野，落成出装就是错的。同轮做第二批归属体检，六组重复表述与「4900 双义」写进 decisions.checks 第 23 条。下一轮方向：①quality-audit 第三批——还剩 teamfight.checks 11 条、laning.checks 10 条与 draft.principles 9 条、draft.combos 45 条之间没做归属，其中「先手时机」「换线/拉野」两类在 objectives 与 timings 里也有第二入口，可照第 23 条格式再出一张表；②resource 43 下一层是「拆守卫的工时账」——守卫生命 3~6 格、1400 射程、80 赏金、CD 40、持续 21/24/27/30，与帕格纳 150 蓝施法成本对比谁更亏，但需先确认守卫是否吃普通攻击以外的伤害来源（仍 pending）；③vision 42 仍最薄，可落边已见底（bounty 追踪术 n≥50 仅 8 条、bloodseeker 全表最大对位仅 8 局），不再硬凑；④items 的 support 分类 8 条仍薄在「有确定中文名的团队功能件」，wraith_pact / phylactery / infused_raindrop / blood_grenade 因中文名未确认仍留空；⑤三塔血量、T4 基础护甲、遗迹血量与护甲三项 rules 仍 pending，「换眼与兵营/塔线衔接」继续卡在这里；⑥本轮新落两条 pending：买活是否已交只能靠观察报点（本库不登记对手经济）、兵线从视野边缘到塔下的秒数未登记，故窗口排期只做事件级。",
+  "updated_at": "2026-12-15 04:25"
 }
