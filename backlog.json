@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-14 11:21",
+    "updated_at": "2026-12-14 12:20",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第416轮把 items 107→112（+5 件）、inference 277→279（+2 条）。走的是第415轮方向③装备层：items 自第384轮未动，magic 9／support 8／mobility 8 最薄。本轮不按类别硬凑，只补「整件缺且有 item_base 数值」的：达贡之神力（magic 3000，1~5 级 400~800 魔法、CD27、耗蓝 120~200、施法距离 +60~180）、迅捷闪烁与奥术闪烁（mobility 各 6800，1200/CD15 落地 6 秒 40% 相位移速与 +35 敏捷 对 1400/CD9 落地回 250 血 100 蓝）、诡计之雾（consumable 50，1200 半径隐身 50 秒 +25% 移速、二次施法 300 半径、visibility_radius 1025 读法未核实）、银月之晶（offensive 4000，+140 攻速/+400 夜视野，转化后永久 +60/+200）。分类补后 magic 10／mobility 10／consumable 10／offensive 31，support 仍 8。两条定理回接规则层：固定数值魔法爆发只被抗性线性削（400→300，额外 40% 抗性→180）、三件闪烁各卖一种失败（够不到/落地打不动/进场频率）。下一步四个方向：①inference 继续按「淡化前提的分类」扩查表（40%/10%/2.5% 档的分工建议、兵线在圈内时门槛失效的时间轴落点）；②matchups 稀薄英雄剩 hoodwink／marci／pangolier／ringmaster（kez 字段不全、necrophos 无前缀）；③items 还剩 support 8 与整项缺的功能件（需先确认中文名与 item_base 数值再补），并把本轮 5 件接进出装引用以免零引用；④tactics 的 decisions.checks 仍 13 条、draft.principles 7 条，可补「高地失守后的预算重排」与「治疗增强的兑现条件」两类检查项。"
+    "next": "第417轮把第416轮新增的 5 件从「零引用」接进出装表：通用模板 5 处＋英雄级 5 处，每件各 2 处引用，只进 situational；inference 279→281（雾的破雾判据＝距离而非视野、银月之晶吃掉只剩 60 攻速与 200 夜视野＝42.9%／50% 折算换一个主栏位）。下一步四个方向：①inference 继续扩「档位分工」查表——0.4／0.1／0.025 三档分别该由谁承接、兵线在圈内时门槛失效的时间轴落点（415 轮只做了四行×四档的数值表，没写分工建议）；②matchups 稀薄英雄剩 hoodwink／marci／pangolier／ringmaster，其中 marci 与 pangolier 有 ability_base 数值可写，hoodwink 与 ringmaster 字段不全；③items 还剩 support 8 薄在「有确定中文名的团队功能件」，且本轮 1 处引用都压在模板与 5 个英雄上，可再给 3~5 个英雄补第 2 层引用（如 dagon 给 lina／zeus、moon-shard 给 drow-ranger／troll-warlord）；④tactics 的 decisions.checks 仍 13 条、draft.principles 7 条，可补「高地失守后的预算重排」与「治疗增强的兑现条件」两类检查项。"
   },
   "queue": [
     {
@@ -4172,6 +4172,14 @@
       "unit": "件 + 条",
       "status": "done",
       "at": "2026-12-14 11:21"
+    },
+    {
+      "id": "items-refs-inference-round417-smoke-moon-blink-upgrade",
+      "target": "items 5 件新增件全部接线（每件 2 处引用）/ inference +2 条定理（雾的破雾判据、银月之晶的栏位税）",
+      "current": "items 112（5 件各 2 处引用）/ inference 281",
+      "unit": "处 + 条",
+      "status": "done",
+      "at": "2026-12-14 12:20"
     }
   ],
   "completed": [],
@@ -7689,8 +7697,14 @@
       "target": "items 107→112（达贡之神力/迅捷闪烁/奥术闪烁/诡计之雾/银月之晶）；inference 277→279",
       "summary": "按第415轮 meta.next 方向③走装备层：补 5 件只缺「整件」、数值全部来自 item_base 7.42 的装备，分类补后 magic 10／mobility 10／consumable 10／offensive 31（support 仍 8，不硬凑）；两条定理回接规则层——固定数值魔法爆发只被抗性线性削（400 净伤 300，额外 40% 抗性剩 180）、三件闪烁各卖一种失败（够不到升奥术、落地打不动升迅捷、进场频率不够先看 CD）。三项审计 0 错 0 警 1 info，页面 0.9.144。",
       "at": "2026-12-14 11:21"
+    },
+    {
+      "round": 417,
+      "target": "items 112 引用接线（第416轮 5 件零引用→各 2 处）＋ inference 279→281（雾的破雾判据、银月之晶折算）",
+      "summary": "按第416轮 meta.next 方向③的后半做「零引用接线」：5 件新件各接 2 处引用，共 10 处——通用模板 pos4-roam-initiator／pos5-vision-aura-support 加诡计之雾、pos2-tempo-caster 加奥术闪烁、pos2-burst-mage 加达贡之神力、pos1-farming-carry 加银月之晶；英雄级 slark／juggernaut 加迅捷闪烁（二者 core 已有跳刀，属升级路径）、lion 加达贡、sniper 加银月之晶、shadow-shaman 加奥术闪烁。全部只进 situational，不动 core／early；hero_builds 的 review.note 写明「机制匹配情境项、公开样本无该件计数、非版本最优」。新增 2 条定理：smoke-breaks-on-distance-not-on-true-sight（verified，1025 由技能描述确认为破雾半径且免疫真视，真眼 1050／假眼 1600 无效，二次施加 300 小于 1025 所以掉队超 300 补不回来）、the-moon-shard-consumes-140-attack-speed-into-60-plus-a-slot（reasoned，60/140=42.9%、200/400=50%，80 攻速换一个主栏位、攻速 700 上限让账更贵）。顺带修正第416轮遗留：诡计之雾 visibility_radius 1025 从「读法未核实」改为已核实口径，写入 items.meta.corrections。三项审计 0 错 0 警 1 info，页面 0.9.145。",
+      "at": "2026-12-14 12:20"
     }
   ],
-  "next": "第416轮把 items 107→112（+5 件）、inference 277→279（+2 条）。走的是第415轮方向③装备层：items 自第384轮未动，magic 9／support 8／mobility 8 最薄。本轮不按类别硬凑，只补「整件缺且有 item_base 数值」的：达贡之神力（magic 3000，1~5 级 400~800 魔法、CD27、耗蓝 120~200、施法距离 +60~180）、迅捷闪烁与奥术闪烁（mobility 各 6800，1200/CD15 落地 6 秒 40% 相位移速与 +35 敏捷 对 1400/CD9 落地回 250 血 100 蓝）、诡计之雾（consumable 50，1200 半径隐身 50 秒 +25% 移速、二次施法 300 半径、visibility_radius 1025 读法未核实）、银月之晶（offensive 4000，+140 攻速/+400 夜视野，转化后永久 +60/+200）。分类补后 magic 10／mobility 10／consumable 10／offensive 31，support 仍 8。两条定理回接规则层：固定数值魔法爆发只被抗性线性削（400→300，额外 40% 抗性→180）、三件闪烁各卖一种失败（够不到/落地打不动/进场频率）。下一步四个方向：①inference 继续按「淡化前提的分类」扩查表（40%/10%/2.5% 档的分工建议、兵线在圈内时门槛失效的时间轴落点）；②matchups 稀薄英雄剩 hoodwink／marci／pangolier／ringmaster（kez 字段不全、necrophos 无前缀）；③items 还剩 support 8 与整项缺的功能件（需先确认中文名与 item_base 数值再补），并把本轮 5 件接进出装引用以免零引用；④tactics 的 decisions.checks 仍 13 条、draft.principles 7 条，可补「高地失守后的预算重排」与「治疗增强的兑现条件」两类检查项。",
-  "updated_at": "2026-12-14 11:21"
+  "next": "第417轮把第416轮新增的 5 件从「零引用」接进出装表：通用模板 5 处＋英雄级 5 处，每件各 2 处引用，只进 situational；inference 279→281（雾的破雾判据＝距离而非视野、银月之晶吃掉只剩 60 攻速与 200 夜视野＝42.9%／50% 折算换一个主栏位）。下一步四个方向：①inference 继续扩「档位分工」查表——0.4／0.1／0.025 三档分别该由谁承接、兵线在圈内时门槛失效的时间轴落点（415 轮只做了四行×四档的数值表，没写分工建议）；②matchups 稀薄英雄剩 hoodwink／marci／pangolier／ringmaster，其中 marci 与 pangolier 有 ability_base 数值可写，hoodwink 与 ringmaster 字段不全；③items 还剩 support 8 薄在「有确定中文名的团队功能件」，且本轮 1 处引用都压在模板与 5 个英雄上，可再给 3~5 个英雄补第 2 层引用（如 dagon 给 lina／zeus、moon-shard 给 drow-ranger／troll-warlord）；④tactics 的 decisions.checks 仍 13 条、draft.principles 7 条，可补「高地失守后的预算重排」与「治疗增强的兑现条件」两类检查项。",
+  "updated_at": "2026-12-14 12:20"
 }
