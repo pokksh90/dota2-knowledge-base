@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-14 18:20",
+    "updated_at": "2026-12-14 18:50",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第423轮把第422轮的三条定理接进判断层：teamfight.checks 8→11、laning.checks 8→10，inference 297→300（5:00 双换挡、反补线百分比、哨兵只盖 6700 判定圈 2.5% 面积）；matchups 停在 529，出度 ≤4 只剩 necrophos（4，ability_base 0 条前缀）与 ringmaster（4，字段完整）。下一步三个方向：①ringmaster 补到 6~7 条边（盒子 120 蓝/CD 38~20、聚光灯 50 蓝/CD 30、奇观轮 150/225/300 蓝、尖刀戏 CD 1 均可核实），或按 basis 最薄的 vision（37）与 resource（39）定向补边；②tactics 下一层补 support_vision checks（现 8 条）与 timings（现 18 条）的视野排期，把「哨兵只盖判定圈 2.5%」与「观察者 360 秒 / 哨兵 420 秒不同步换」接进守高排期；③inference 可转向「单体伤害 vs 建筑倍率」的补全——攻城车对建筑是否有额外伤害倍率、三塔血量、T4 基础护甲、遗迹血量与护甲四项 rules 仍未登记（pending），补齐后可重算 418 轮的 200/316/270/129 DPS 门槛。"
+    "next": "第424轮把最薄英雄 ringmaster 从 4 条边补到 7（lycan/alchemist/skywrath-mage），并把「单体保命定价」「百分比 DoT 对回复」写成通用定理，support_vision.checks 8→10；matchups 532、inference 302。necrophos 仍因 ability_base 0 条技能前缀停在 4 条边（无技能数值可回溯，硬约束下不落边）。下一步三个方向：①继续按 basis 最薄的 vision（现 38~39）与 resource（39~40）定向补边，候选是自带真视/烧蓝且样本 n≥50 的英雄对；②tactics 的 timings 仍有 18 条，可给「视野排期」加 2 条时间轴（4:50/9:50 深眼、目标准备 −90 秒），把 support_vision 的 checks 接进 timings；③inference 可转向「建筑倍率补全」——攻城车对建筑伤害倍率、三塔血量、T4 基础护甲、遗迹血量与护甲四项 rules 仍未登记（pending），补齐后可重算 418 轮 200/316/270/129 DPS 门槛。"
   },
   "queue": [
     {
@@ -4228,6 +4228,14 @@
       "unit": "条",
       "status": "done",
       "at": "2026-12-14 18:20"
+    },
+    {
+      "id": "matchups-round424-ringmaster-edges",
+      "target": "ringmaster 出度补到 7（matchups 532）＋ inference 302 ＋ support_vision.checks 10",
+      "current": "matchups 532 / ringmaster 7 边 / inference 302 / support_vision 10",
+      "unit": "条",
+      "status": "done",
+      "at": "2026-12-14 18:50"
     }
   ],
   "completed": [],
@@ -7787,8 +7795,14 @@
       "target": "把第422轮 3 条定理接进团队/对线判断（tactics teamfight.checks 8→11、laning.checks 8→10）＋ inference 297→300",
       "summary": "teamfight.checks 8→11：伤害按实例数过格挡再算总量、双保按护盾先于爆发/治疗晚于爆发排时序、塔下开团按我方兵剩几秒定价；laning.checks 8→10：5:00 双换挡（视野 1800→800 与第 11 波攻城车同分钟）、反补线是百分比（塔常数 180/250，小兵随 7:30 升级上移）；inference 297→300：5:00 双换挡、反补线百分比、哨兵只盖 6700 判定圈 2.5% 面积。三项审计 0/0/1，页面 0.9.151。",
       "at": "2026-12-14 18:20"
+    },
+    {
+      "round": 424,
+      "target": "补最薄英雄 ringmaster（4→7 边）＋ 2 条通用定理 ＋ support_vision.checks 8→10",
+      "summary": "matchups 529→532：ringmaster countered_by lycan（aoe，多体分散推进 vs 窄面清场，n26 −25.25pp）、countered_by alchemist（sustain，90~160 血/秒回复摊薄 6% 最大生命流血，n51 −18.92pp）、counter skywrath-mage（damage-type，盒子 50%~80% 魔抗对单体魔法，n121 +12.00pp）；inference 300→302：单体保命按「3 秒产出 vs 3 秒承伤」定价、百分比最大生命 DoT 的对手是每秒回复（HP*=R/p）；support_vision.checks 8→10：守高的眼只标入口、假眼 360 与真眼 420 错开 60 秒。三项审计 0/0/1，页面 0.9.152。",
+      "at": "2026-12-14 18:50"
     }
   ],
-  "next": "第423轮把第422轮的三条定理接进判断层：teamfight.checks 8→11、laning.checks 8→10，inference 297→300（5:00 双换挡、反补线百分比、哨兵只盖 6700 判定圈 2.5% 面积）；matchups 停在 529，出度 ≤4 只剩 necrophos（4，ability_base 0 条前缀）与 ringmaster（4，字段完整）。下一步三个方向：①ringmaster 补到 6~7 条边（盒子 120 蓝/CD 38~20、聚光灯 50 蓝/CD 30、奇观轮 150/225/300 蓝、尖刀戏 CD 1 均可核实），或按 basis 最薄的 vision（37）与 resource（39）定向补边；②tactics 下一层补 support_vision checks（现 8 条）与 timings（现 18 条）的视野排期，把「哨兵只盖判定圈 2.5%」与「观察者 360 秒 / 哨兵 420 秒不同步换」接进守高排期；③inference 可转向「单体伤害 vs 建筑倍率」的补全——攻城车对建筑是否有额外伤害倍率、三塔血量、T4 基础护甲、遗迹血量与护甲四项 rules 仍未登记（pending），补齐后可重算 418 轮的 200/316/270/129 DPS 门槛。",
-  "updated_at": "2026-12-14 18:20"
+  "next": "第424轮把最薄英雄 ringmaster 从 4 条边补到 7（lycan/alchemist/skywrath-mage），并把「单体保命定价」「百分比 DoT 对回复」写成通用定理，support_vision.checks 8→10；matchups 532、inference 302。necrophos 仍因 ability_base 0 条技能前缀停在 4 条边（无技能数值可回溯，硬约束下不落边）。下一步三个方向：①继续按 basis 最薄的 vision（现 38~39）与 resource（39~40）定向补边，候选是自带真视/烧蓝且样本 n≥50 的英雄对；②tactics 的 timings 仍有 18 条，可给「视野排期」加 2 条时间轴（4:50/9:50 深眼、目标准备 −90 秒），把 support_vision 的 checks 接进 timings；③inference 可转向「建筑倍率补全」——攻城车对建筑伤害倍率、三塔血量、T4 基础护甲、遗迹血量与护甲四项 rules 仍未登记（pending），补齐后可重算 418 轮 200/316/270/129 DPS 门槛。",
+  "updated_at": "2026-12-14 18:50"
 }
