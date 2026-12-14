@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-15 01:25",
+    "updated_at": "2026-12-15 02:20",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第430轮的方法论收获：护盾额度不必是常数——可以是命中数的线性函数（共鸣脉冲 100 + 110×n）或带一个由攻击方输出供给的回补项（护卫术 300 + 0.3×输出）；施法本身也第一次被当成可计价事件（幽冥守卫 110 + 1.6×蓝耗、奥术诅咒 80/次）。下一步方向：①「数值型」只剩一支没落边——烈火护盾（食人魔魔法师，85% × 3 次实例、25 秒、CD 15、50 蓝、160 火球）：它的形状是「次数型 × 百分比」，价值 = 0.85 × 前 3 次实例伤害和，只对「少次大单段」的物理攻击者有利，而 ogre-magi 的 n≥50 候选（幻影长矛手 n54、混沌骑士 n85、宙斯 n166、恐怖利刃 n67）全是多次小段或不吃护盾，要落边必须先找到一个「单段 ≥ 额度的 1/3、出手频率 ≤ 3 次/25 秒」的对手，否则宁可留空；②vision 39 仍是最薄：bounty-hunter 追踪术（真视 + 6%/10%/14% 伤害加深、25 秒、CD 4~6 秒）n≥50 候选只有 8 个且无隐身目标，下一轮应换到 slardar（n≥50 候选 82 个）与 spirit-breaker（78 个）这类「自带真视/自带视野压制」的英雄上筛；③resource 43 已不再是短板，但「施法税 × 回蓝」的组合还缺一条：查克拉魔法（0 蓝、CD 11~20）与魔力法杖类回蓝是否能抵消按蓝耗税未核实；④换眼与兵营/塔线的衔接仍卡在三塔血量、T4 基础护甲、遗迹血量与护甲三项 rules（pending，不能编）。"
+    "next": "第431轮的方法论收获：反隐不产生击杀，只关闭一个窗口，所以必须按三个量计价——①目标隐身占空比与该窗口里「纯躲藏」的份额（缩地 4/6 = 66.7% → +8.13pp、沙尘暴 16/40 = 40% → +7.73pp 收费；骨隐步 35~45 秒/CD 18~24、攻击即破只 +3.54pp；诱敌奇术 6/30 = 20% → +1.84pp；月之暗面团队隐身 −13.32pp 按 1/5 折价）；②锁窗与逃逸窗口之比（结界 4.75 秒 ≥ 缩地 4 秒时那 4 秒价值恒为 0 而非打折，但结界占空比只有 4.75/145 ≈ 3.3%，常驻压制要换成时间膨胀 −60% 冷却速度，缩地 CD 6→15 秒、占空比 66.7%→26.7%）；③真视双向依附持有者视野（雾霭 18 秒被「眩晕期间视野降低至 0」的 1.4~2 秒挖掉 7.8%~11.1% 仍够用；夜间 800 视野让 1050 真视圈伸出视野之外）。vision 已到 42，仍是最薄 basis，但可落的边只剩中等 delta，下一轮方向：①vision 继续但换角度——不找「谁反隐谁」，改找「谁的真视恰好覆盖目标必经路径」，候选池用 bounty-hunter 追踪术（真视 + 6%/10%/14% 伤害加深）与血魔焦渴（<25% 生命触发），二者样本都薄（bounty n≥50 仅 8 条、bloodseeker 全表最大对位仅 8 局），大概率仍留空；②resource 43 最薄但「施法税 × 回蓝」那条仍未核实（查克拉魔法 0 蓝、CD 11~20 与回蓝装备能否抵消 110 + 1.6×蓝耗 的税）；③转 quality-audit：support_vision.checks 已 12 条、objectives 24 条，vision check 与 objective 之间有重叠表述，下一轮可做一次去重与交叉引用体检，而不是继续铺边；④换眼与兵营/塔线衔接仍卡在三塔血量、T4 基础护甲、遗迹血量与护甲三项 rules（pending，不能编）。"
   },
   "queue": [
     {
@@ -4284,6 +4284,14 @@
       "unit": "条",
       "status": "done",
       "at": "2026-12-15 01:25"
+    },
+    {
+      "id": "matchups-round431-vision-three-ways-to-lose",
+      "target": "matchups 555 / inference 319 / vision 42 / decisions.checks 22 / support_vision.checks 12 / objectives 24",
+      "current": "matchups 555 / inference 319 / vision 42 / decisions.checks 22 / support_vision.checks 12 / objectives 24",
+      "unit": "条",
+      "status": "done",
+      "at": "2026-12-15 02:20"
     }
   ],
   "completed": [],
@@ -7885,8 +7893,14 @@
       "target": "数值型护盾后三支（有斜率 / 有回补 / 有税）+ resource 两条边",
       "summary": "matchups 549→552（pugna→disruptor/resource、silencer→lina/resource、marci→dragon-knight/physical）；inference 313→316（a-shield-can-have-a-slope-not-a-size、a-cast-is-a-taxable-event-and-the-tariff-is-priced-per-mana、a-refilling-shield-is-priced-by-the-attackers-output）；tactics decisions.checks 20→22、objectives 22→23、decisions.note +523 字；弃用 ogre-magi 烈火护盾与 bounty-hunter 追踪术两处（机制/样本不匹配）。",
       "at": "2026-12-15 01:25"
+    },
+    {
+      "round": 431,
+      "target": "vision 39 最薄（反隐计价三定理 + 三条 vision 边）",
+      "summary": "matchups 552→555（slardar→hoodwink/vision n287、faceless-void→weaver/vision n53、ringmaster→kez/vision n123，vision 39→42，三条 delta 均小：+1.84/+4.55/+2.08pp）；inference 316→319（a-single-target-revelation-is-priced-by-the-share-of-the-invisibility-spent-hiding、an-escape-window-shorter-than-the-lock-window-is-worth-zero-not-discounted、revelation-is-bidirectional-so-a-zero-vision-window-switches-the-detector-off）；tactics support_vision.checks 10→12、objectives 23→24、decisions.note +589 字；弃用 zeus→hoodwink（n86 −0.08pp 中性）、spirit-breaker→clinkz（n55 +16.54pp 但冲刺 400 只是普通视野非真视）、weaver/treant 与 drow/treant 反向一处。",
+      "at": "2026-12-15 02:20"
     }
   ],
-  "next": "第430轮的方法论收获：护盾额度不必是常数——可以是命中数的线性函数（共鸣脉冲 100 + 110×n）或带一个由攻击方输出供给的回补项（护卫术 300 + 0.3×输出）；施法本身也第一次被当成可计价事件（幽冥守卫 110 + 1.6×蓝耗、奥术诅咒 80/次）。下一步方向：①「数值型」只剩一支没落边——烈火护盾（食人魔魔法师，85% × 3 次实例、25 秒、CD 15、50 蓝、160 火球）：它的形状是「次数型 × 百分比」，价值 = 0.85 × 前 3 次实例伤害和，只对「少次大单段」的物理攻击者有利，而 ogre-magi 的 n≥50 候选（幻影长矛手 n54、混沌骑士 n85、宙斯 n166、恐怖利刃 n67）全是多次小段或不吃护盾，要落边必须先找到一个「单段 ≥ 额度的 1/3、出手频率 ≤ 3 次/25 秒」的对手，否则宁可留空；②vision 39 仍是最薄：bounty-hunter 追踪术（真视 + 6%/10%/14% 伤害加深、25 秒、CD 4~6 秒）n≥50 候选只有 8 个且无隐身目标，下一轮应换到 slardar（n≥50 候选 82 个）与 spirit-breaker（78 个）这类「自带真视/自带视野压制」的英雄上筛；③resource 43 已不再是短板，但「施法税 × 回蓝」的组合还缺一条：查克拉魔法（0 蓝、CD 11~20）与魔力法杖类回蓝是否能抵消按蓝耗税未核实；④换眼与兵营/塔线的衔接仍卡在三塔血量、T4 基础护甲、遗迹血量与护甲三项 rules（pending，不能编）。",
-  "updated_at": "2026-12-15 01:25"
+  "next": "第431轮的方法论收获：反隐不产生击杀，只关闭一个窗口，所以必须按三个量计价——①目标隐身占空比与该窗口里「纯躲藏」的份额（缩地 4/6 = 66.7% → +8.13pp、沙尘暴 16/40 = 40% → +7.73pp 收费；骨隐步 35~45 秒/CD 18~24、攻击即破只 +3.54pp；诱敌奇术 6/30 = 20% → +1.84pp；月之暗面团队隐身 −13.32pp 按 1/5 折价）；②锁窗与逃逸窗口之比（结界 4.75 秒 ≥ 缩地 4 秒时那 4 秒价值恒为 0 而非打折，但结界占空比只有 4.75/145 ≈ 3.3%，常驻压制要换成时间膨胀 −60% 冷却速度，缩地 CD 6→15 秒、占空比 66.7%→26.7%）；③真视双向依附持有者视野（雾霭 18 秒被「眩晕期间视野降低至 0」的 1.4~2 秒挖掉 7.8%~11.1% 仍够用；夜间 800 视野让 1050 真视圈伸出视野之外）。vision 已到 42，仍是最薄 basis，但可落的边只剩中等 delta，下一轮方向：①vision 继续但换角度——不找「谁反隐谁」，改找「谁的真视恰好覆盖目标必经路径」，候选池用 bounty-hunter 追踪术（真视 + 6%/10%/14% 伤害加深）与血魔焦渴（<25% 生命触发），二者样本都薄（bounty n≥50 仅 8 条、bloodseeker 全表最大对位仅 8 局），大概率仍留空；②resource 43 最薄但「施法税 × 回蓝」那条仍未核实（查克拉魔法 0 蓝、CD 11~20 与回蓝装备能否抵消 110 + 1.6×蓝耗 的税）；③转 quality-audit：support_vision.checks 已 12 条、objectives 24 条，vision check 与 objective 之间有重叠表述，下一轮可做一次去重与交叉引用体检，而不是继续铺边；④换眼与兵营/塔线衔接仍卡在三塔血量、T4 基础护甲、遗迹血量与护甲三项 rules（pending，不能编）。",
+  "updated_at": "2026-12-15 02:20"
 }
