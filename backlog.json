@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-14 14:21",
+    "updated_at": "2026-12-14 15:20",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第419轮把两个只剩 4 条边的英雄（玛西 4→7、石鳞剑士 4→8）补到可用密度，并把公开样本的 n 与 delta 固定写进每条边的边界段作弱证据；同轮两条定理把「攻速上限」与「按蓝计税」接进克制层。下一步四个方向：①matchups 稀薄英雄只剩 hoodwink／kez／necrophos／ringmaster，其中 kez 与 ringmaster 的 ability_base 字段不全、necrophos 无前缀，hoodwink 可核实，可先补 hoodwink 的出边 1~2 条并给出「字段不全者不写」的判定；②tactics 的 decisions.checks 仍 13 条、draft.principles 7 条，可补「高地失守后的预算重排」与「治疗增强的兑现条件」两类检查项，并把第418轮的 15.5 秒宽限写进 objectives 的推塔节奏；③inference 可转向反补节奏与兵线交接时刻的叠加（30 秒兵间隔、攻城车 5:00 起的每 10 波）、以及双路同时推时守方的分兵成本；④items 的 support 8 仍薄，需先确认中文名（wraith_pact／phylactery／infused_raindrop 三个候选），并给 dagon 与 moon-shard 各再补 1~2 层英雄引用。"
+    "next": "第420轮把最后一个数值可核实的稀薄英雄（森海飞霞 4→9 条边）补到可用密度，并用 2 条定理把「蓄力锁身即位移入场券」与「破坏是乘性账」接进克制层；同轮修正了第419轮关于 kez／ringmaster 字段不全的误判。下一步三个方向：①matchups 只剩 kez／ringmaster（字段已确认完整）与 necrophos（无前缀）三个出度 4 的英雄，可先给 kez 落 2~3 条边——双武器切换（长刀 225 射程/1.9 间隔、双钗 150 射程/1.5 间隔、切换后首次攻击 +12%）、翔影之钗招架（1.5 秒、招架成功 0.4 秒眩晕+印记、印记 8 秒必暴）、影武长刀可叠持续伤害（7 秒、每秒 3%/6%/9%/12%、爆发 500 上限）都是可核实机制；②tactics 的 decisions.checks 仍 13 条、draft.principles 7 条，可补「高地失守后的预算重排」与「治疗增强的兑现条件」两类检查项，并把第418轮的 15.5 秒宽限写进 objectives 的推塔节奏；③inference 可转向反补节奏与兵线交接时刻的叠加（30 秒兵间隔、攻城车 5:00 起每 10 波）与双路同时推时守方的分兵成本。"
   },
   "queue": [
     {
@@ -4196,6 +4196,14 @@
       "unit": "条",
       "status": "done",
       "at": "2026-12-14 14:21"
+    },
+    {
+      "id": "matchups-round420-hoodwink-edges",
+      "target": "matchups 526（森海飞霞 4→9 条边）",
+      "current": "matchups 526 / inference 291",
+      "unit": "条",
+      "status": "done",
+      "at": "2026-12-14 15:20"
     }
   ],
   "completed": [],
@@ -7731,8 +7739,14 @@
       "target": "matchups 513→521（玛西与石鳞剑士各补 4 条边）＋ inference 287→289（攻速上限封顶螺旋税、幽冥守卫按蓝计税）",
       "summary": "按第418轮 meta.next 方向①做「稀薄英雄补边」：matchups 513→521，玛西与石鳞剑士各从 4 条边补到 7／8 条。①control 3 条：marci countered_by tusk（雪球 325 抓取/80~260 伤害随人数成长、神拳空中 1 秒、飞踢推 1200——三个工具各吃一轮 16 秒怒拳破，样本 n136 38.97% 对基线 48.81%）；pangolier countered_by kunkka（X 标记 3 秒送回原点＋洪流 250 半径/1.6 秒延迟/1.4 秒眩晕，把 550 速度的直线钉住，n49 34.69%）；pangolier countered_by juggernaut（剑刃风暴 5 秒减益免疫＋无敌斩 3.5 秒无敌，两个窗口占掉滚球 10~12 秒的一半，n71 36.62%）。②physical 2 条：marci countered_by axe（trigger_attacks 4 每 4 击 160 纯粹、每击摊 40，嚎叫 315 半径 +12~15 甲，n67 46.27% 只 −2.5 点，机制为主）；marci countered_by razor（静电连接抽攻击力 12~18 秒叠风暴之眼每 0.5~0.7 秒 −1 甲，n59 38.98%）。③mobility 2 条：marci counter shadow-shaman（妖术 2.9 秒/枷锁 4.2 秒都必须站住，玛西 750 借锚点先手，n48 60.42%）；pangolier counter lina（无位移、炽魂只 +1~2.5% 移速/层，滚球 1.2 秒眩晕链压制 0.5 秒光击阵落地，n92 61.96%）。④resource 1 条：pangolier countered_by pugna（幽冥守卫 110＋1.6×施法蓝，一套 325 蓝连段被回敬约 850 魔法伤害，n37 29.73%，−20.0 点为最差）。同轮 inference 287→289：the-attack-speed-cap-caps-the-helix-tax-so-a-flurry-ultimate-stops-paying-at-700（reasoned，+700 已顶 700 上限，+925/+1150 对螺旋零增益，满速 4.71 次/秒≈188 纯粹 DPS）、nether-ward-prices-the-mana-not-the-cooldown-so-every-cast-is-a-tax（verified，按蓝不按 CD，一套 850）。三项审计 0 错 0 警 1 info，页面 0.9.147。",
       "at": "2026-12-14 14:21"
+    },
+    {
+      "round": 420,
+      "target": "matchups 521→526（森海飞霞补 5 条边）＋ inference 289→291（蓄力锁身即位移入场券、破坏是乘性账）",
+      "summary": "按第419轮 meta.next 方向①做「最后一个可核实稀薄英雄补边」：森海飞霞 4→9 条。①mobility 1 条：hoodwink countered_by slark（突袭 700 距离／933.33 速度≈0.75 秒，蓄力还剩 2.25 秒；束缚 400 封死密林奔走穿树，黑暗契约强驱散清旋镖减速与 15% 增幅，n112 41.07% 对基线 50.44%）。②physical 2 条：hoodwink counter bristleback（一箭穿心破坏最长 5 秒只关被动，钢毛后背 40% 背墙与 200~275 阈值自动刺针同时失效，背后物理 EHP ×1.667，n146 56.16%）；hoodwink counter phantom-assassin（箭 1200／野地 360／旋镖 200 三段全魔法，闪避只定价攻击；破坏再关飘忽不定 50% 闪避＝物理 ×2，n35 68.57% 但样本极薄）。③control 1 条：hoodwink countered_by clockwerk（弹幕 275 半径/10.5 秒/0.7 秒一跳 20~95 带短眩晕＝15 跳拆 3 秒蓄力，齿轮 215 堵穿树、超速运转 18 秒抬到 330 且钩爪 +50%，n269 46.84%）。④aoe 1 条：hoodwink synergy mars（竞技场 550/5.5 秒只挡敌人，破坏 5 秒与减速在圈内拉满、15% 技能增幅落 1200 箭上 +180，橡栗弹射 525 覆盖全场；协同无法由 vs 统计证实，只按机制写）。同轮 inference 289→291：a-charge-locked-caster-hands-three-seconds-to-every-gap-closer（reasoned，蓄力 3 秒给 700 射程位移 4 倍余量，跑赢需 1000 移速＞550 上限）、break-pays-the-same-window-twice-mitigation-and-avoidance（reasoned，破坏对减免型乘 1/(1−DR)、对闪避型乘 1/(1−闪避率)）。并修正第419轮误判：kez 10 条技能、ringmaster 7 条均有 attrib 与 desc_zh，真正缺前缀的只有 necrophos。三项审计 0 错 0 警 1 info，页面 0.9.148。",
+      "at": "2026-12-14 15:20"
     }
   ],
-  "next": "第419轮把两个只剩 4 条边的英雄（玛西 4→7、石鳞剑士 4→8）补到可用密度，并把公开样本的 n 与 delta 固定写进每条边的边界段作弱证据；同轮两条定理把「攻速上限」与「按蓝计税」接进克制层。下一步四个方向：①matchups 稀薄英雄只剩 hoodwink／kez／necrophos／ringmaster，其中 kez 与 ringmaster 的 ability_base 字段不全、necrophos 无前缀，hoodwink 可核实，可先补 hoodwink 的出边 1~2 条并给出「字段不全者不写」的判定；②tactics 的 decisions.checks 仍 13 条、draft.principles 7 条，可补「高地失守后的预算重排」与「治疗增强的兑现条件」两类检查项，并把第418轮的 15.5 秒宽限写进 objectives 的推塔节奏；③inference 可转向反补节奏与兵线交接时刻的叠加（30 秒兵间隔、攻城车 5:00 起的每 10 波）、以及双路同时推时守方的分兵成本；④items 的 support 8 仍薄，需先确认中文名（wraith_pact／phylactery／infused_raindrop 三个候选），并给 dagon 与 moon-shard 各再补 1~2 层英雄引用。",
-  "updated_at": "2026-12-14 14:21"
+  "next": "第420轮把最后一个数值可核实的稀薄英雄（森海飞霞 4→9 条边）补到可用密度，并用 2 条定理把「蓄力锁身即位移入场券」与「破坏是乘性账」接进克制层；同轮修正了第419轮关于 kez／ringmaster 字段不全的误判。下一步三个方向：①matchups 只剩 kez／ringmaster（字段已确认完整）与 necrophos（无前缀）三个出度 4 的英雄，可先给 kez 落 2~3 条边——双武器切换（长刀 225 射程/1.9 间隔、双钗 150 射程/1.5 间隔、切换后首次攻击 +12%）、翔影之钗招架（1.5 秒、招架成功 0.4 秒眩晕+印记、印记 8 秒必暴）、影武长刀可叠持续伤害（7 秒、每秒 3%/6%/9%/12%、爆发 500 上限）都是可核实机制；②tactics 的 decisions.checks 仍 13 条、draft.principles 7 条，可补「高地失守后的预算重排」与「治疗增强的兑现条件」两类检查项，并把第418轮的 15.5 秒宽限写进 objectives 的推塔节奏；③inference 可转向反补节奏与兵线交接时刻的叠加（30 秒兵间隔、攻城车 5:00 起每 10 波）与双路同时推时守方的分兵成本。",
+  "updated_at": "2026-12-14 15:20"
 }
