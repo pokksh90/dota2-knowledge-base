@@ -4,20 +4,20 @@
   "ok": true,
   "diff_count": 0,
   "top_keys": 19,
-  "leaf_count": 74639,
+  "leaf_count": 74687,
   "ignored": [
     "meta/generated_at"
   ],
   "diffs": [],
-  "version": "0.9.187",
+  "version": "0.9.188",
   "site_copy": {
     "path": "../dota2-kb-site/index.html",
     "present": true,
-    "site_sha256": "bd1a7959f906043e80cbcef816490c7759e1963feb65fd373685d783f8075783",
-    "site_bytes": 5594114,
-    "repo_sha256": "bd1a7959f906043e80cbcef816490c7759e1963feb65fd373685d783f8075783",
-    "repo_bytes": 5594114,
+    "site_sha256": "eb3ea6c79c7841cfa5da9453f9d6e31fbb89ec714f5b64e07ca75460142d7bf1",
+    "site_bytes": 5607734,
+    "repo_sha256": "eb3ea6c79c7841cfa5da9453f9d6e31fbb89ec714f5b64e07ca75460142d7bf1",
+    "repo_bytes": 5607734,
     "same": true
   },
-  "page_chars": 3487963
+  "page_chars": 3494281
 }

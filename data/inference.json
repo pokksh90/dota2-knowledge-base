@@ -6251,6 +6251,78 @@
       "conclusion": "新鲜度比对的忽略清单只适用于「页面载荷对现源」；副本对仓库页的整文件 SHA256 不忽略任何字段，时间戳不同即判落后。",
       "application": "site_copy_report() 直接算两个文件的整文件 sha256，不读 JSON、不做任何忽略；quality_audit 汇总行把仓库字节数与副本字节数并列写出，warn 行带两个 sha 前 12 位；修法只有重新 cp 一次再跑检查，让 same 变为真、warn 消失；副本一侧的 sha 前 12 位写进输出，便于对着两个文件一眼看出哪个是旧的那份。",
       "confidence": "verified"
+    },
+    {
+      "id": "an-audit-contract-scattered-across-round-logs-is-not-readable-as-a-contract",
+      "title": "审计口径散在按时间倒序的轮次记录里，是历史证据而不是可读的契约",
+      "premises": [
+        "an-ordinal-pointer-rots-at-every-insertion-above-it",
+        "a-count-rots-silently-because-nobody-rereads-a-number"
+      ],
+      "derivation": "轮次记录按时间倒序追加：越新的段在前，越老的段在后；同一件事的口径可以被后一轮改写而不删前文（第457轮 info 1→2、第458轮 2→3、第459轮保持 3）。所以从记录里读到的「现行口径」取决于读者把哪一段当最后一次修订：文件里既没有「本段已废弃」的标记，也没有按脚本名组织的入口；想知道 check_count_claims.py 是否恒 exit 0，必须翻到最初落它的那一轮，再从随后每一轮里找出后来改了什么。按「轮次编号」找最新一条也不可靠：最新一轮可能只改了别的脚本。把查找过程建模：读一条规则要一次检索、判断它是否被后续轮次覆盖、再判断后一轮是否又改了同一个点，成本随轮次线性增长，漏读率随轮次数上升；同一个收尾顺序（先写报告、再重建页、再回归）被引用得越多，每处副本都可能漏一句（第458轮只写「先审计、后重建」必要，第459轮才补上 cp 到副本与再确认）。因此口径散在轮次记录里时，「契约」是若干段历史的并集，读者必须自己求交集，任何一处漏读都得到不完整甚至有反例的版本。把口径按脚本名重写成单节，等于把求交集这一步在写说明时做一次，由全部读者共享。",
+      "conclusion": "按时间倒序堆叠的轮次记录是历史证据，不是可读契约：现行口径要按脚本名整理成一节能独立读懂的说明，写清查什么、报告落哪、退出码与顺序。",
+      "application": "当维护者需要知道「哪支脚本会改报告、哪支恒 exit 0、收尾按什么顺序」时，只读 README 的「质量审计与软检查（口径说明）」一节，不必通读几百轮；每轮改口径时先改这一节，再在轮次记录里写「本轮为什么改」。若某条口径只出现在轮次记录里而说明没写，把它当作待补的文档缺口，而不是「记录里有就行」。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-runbook-that-does-not-name-the-order-of-checks-produces-false-diffs",
+      "title": "收尾命令不写顺序就会得到假差异：报告与页面互为输入是一条有向边",
+      "premises": [
+        "a-freshness-check-reads-the-report-before-the-audit-overwrites-it",
+        "a-hand-written-summary-of-a-generated-file-goes-stale-silently"
+      ],
+      "derivation": "quality_report.json 同时是审计输出与页面内联输入：docs/build.py 把它拼进 docs/index.html 的 DATA，check_page_freshness.py 拿页面里的 DATA 与「按现源此刻会生成的载荷」逐叶比，而后者会重新读磁盘上的 quality_report.json。于是存在一个状态环：quality_audit 写报告 → 报告变 → 现源载荷变 → 页面相对现源过期 → build 重建页 → 页面追上 → 但再跑 quality_audit 时，报告里的 page_freshness 行要读上一份报告并改写字符串（版本、差异数、副本状态），报告一变又可能让页面又过期。第458轮实测过这个环：info 数从 2 变 3 时叶值数 74590→74587→74590 走了几轮才稳。一个不写顺序的说明只列脚本名，读者可能先 build 页再跑 quality_audit，此时页内联的是旧报告，检查报 /quality 差异，看起来像页面坏了，其实只是顺序错；也可能跑了检查却没写报告、再跑审计，看到的是别的版本号。只要存在「甲的输出是乙的输入」这条边，脚本清单就是偏序而不是集合，照着集合随便跑一遍得到的差异并不指向真实缺陷。",
+      "conclusion": "只要一份报告既是审计输出又被页面内联，收尾就不是「跑完所有脚本」，而是有向顺序：写报告 → 重建页 → 同步副本 → 回归审计，直到差异 0 且两次报告一致。",
+      "application": "收尾照 README 口径说明里的命令块原样执行；一旦 page_freshness 报差异而数据未改，先检查是否把顺序跑反了（是否在 quality_audit 写新报告后忘了重建页），不要先去改数据。新增任何「甲的输出进乙的输入」的脚本时，把它插进这串命令的正确位置并写进口径说明，否则下一个人会再踩一次假差异。",
+      "confidence": "verified"
+    },
+    {
+      "id": "an-explanatory-section-must-cite-the-generated-report-instead-of-copying-its-numbers",
+      "title": "说明里凡会逐轮变化的数字都应指向生成报告，而不是手抄第二份",
+      "premises": [
+        "a-hand-written-summary-of-a-generated-file-goes-stale-silently",
+        "a-count-rots-silently-because-nobody-rereads-a-number"
+      ],
+      "derivation": "说明文字不是脚本输出，没有任何脚本会重写它；写在说明里的数字（info 数、主张数、叶值数、副本字节数与 sha256）只在写下的那一刻正确。第458轮 index.meta.quality 手抄「1 info」两轮未变、其实已过期；第459轮 site_copy 的字节数与 sha 每轮重建都会变，写进说明就只能每轮人工同步，漏一次就静默错。更糟的是这类数字不在检查器的扫描范围：check_count_claims 只认自带清单名词的计数形状，裸数字、N error / N warning / N info、sha 片段都不被扫，错了也没有 warn。凡写进说明的数值都有第二份来源（报告文件），两份必然可漂移；而只写「以某报告为准」的指针不会漂移——它指到的东西自己逐轮重生成，检查器（page_freshness、count_claims）的扫描对象也正是这些报告与数据文件。因此说明里保持稳定的只有不随每轮变化的机制描述（查什么、落哪、退出码、顺序），会变的值用相对指针代替。",
+      "conclusion": "口径说明里凡会逐轮变化的数字（计数、字节数、哈希）都要写成指向生成报告的指针，不手抄第二份；说明只写稳定的机制，它才不随每轮重建而失真。",
+      "application": "写或改说明时，把「3 info」「204 处主张」「74,687 个叶值」「5,594,114 字节」这类句子换成「以 data/quality_report.json 为准」「以 data/page_freshness_report.json 为准」；确实需要举例时放进「」引号并标明是哪一轮的值。评审说明文档时先搜数字，凡是查不到出处又不在脚本里的，改成指针。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-soft-check-needs-a-stated-exit-code-and-trigger-to-be-trusted",
+      "title": "恒 exit 0 的软检查必须写明触发方式、报告落点与 error 的区分，否则命令成功会被当成检查通过",
+      "premises": [
+        "a-soft-check-outside-the-auditor-is-invisible",
+        "a-passing-check-still-adds-a-line-to-the-report"
+      ],
+      "derivation": "软检查（check_count_claims.py、check_page_freshness.py）设计上恒 exit 0，它发现的问题只会出现在终端一行或报告 JSON 里，不会让任何 CI 或人肉命令返回失败；第457轮的结论是：软检查不进 quality_audit 报告等于没跑。反过来说，一支软检查要被放心依赖，口径说明至少要交代三件事：谁触发它（手动 --write-report，以及质量审计末尾 import 它的 build_report）、结果落在哪份报告（以及审计里占哪一条 info）、如何与硬错误区分（软检查异常只升 warn，不升 error、不改退出码）。缺了任意一项都会误读：不知道谁触发，读者以为跑了主审计就查过了；不知道报告路径，终端一关就查无对证；不知道退出码，读者会把「检查通过」与「命令成功」画等号——恒 exit 0 恰好使这两件事分不开。把这三点写进口径说明，等于给每个软检查标了读法，让「0 error」不会被误读成「所有检查都干净」。",
+      "conclusion": "恒 exit 0 的软检查必须在口径说明里写明触发方式、报告落点，以及它与 error 的区分，否则「命令成功」会被误读成「检查通过」。",
+      "application": "新增或修改软检查后，同步更新 README 口径说明中的表行（查什么、报告、退出码）与命令块；读审计输出时，除了看 error 是否为 0，还要看那几条常驻 info 里的分母与计数（如主张数与叶值数），确认检查确实跑了而不是空扫。汇报里「0 error / 0 warning / 3 info」必须三项一起念，不能只报 0 error。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-script-inventory-outlives-the-directory-listing-it-was-copied-into",
+      "title": "手写的脚本清单必然落后于磁盘：职责说明写接口，清单由目录做权威",
+      "premises": [
+        "a-manual-sync-step-becomes-a-checkable-contract-only-when-a-check-reads-it",
+        "a-count-rots-silently-because-nobody-rereads-a-number"
+      ],
+      "derivation": "README 的目录树是建库早期手写的一次快照，当时 scripts/ 下只有抓数与推送的几支脚本；随后每轮质量审查新增了主审计、两支软检查、两支加点审查及若干构建脚本，目录树没有任何脚本会去校验或重写它——它不在 check_count_claims 的扫描形状里（不认「N 支脚本」），也不出现在任何报告里。手写清单与真实目录之间没有机器检查，漂移只会单向积累：目录增加条目，清单不变。新人按目录树找脚本时看不到审计脚本，只能去猜名字或 ls；而口径说明按职责列表，读的人得到的是「有哪几类检查、各自在哪」，不依赖目录树是否被更新。由此推得：手写的文件清单与职责说明是两类文档——清单要逐项对齐磁盘，必须由检查器读才算契约（如第459轮发布副本只有被检查器读才成契约）；职责说明写的是接口（查什么、落哪、退出码），即使脚本新增也不失实。不能因为目录树过期就不写说明，也不能把说明当目录树的替代品——它应显式指向 scripts/ 目录本身为全集。",
+      "conclusion": "只会增不会自动重写的目录树必然落后于磁盘：脚本全集以目录为准，说明只写稳定的职责与接口，清单与磁盘的对齐要交给检查器来做。",
+      "application": "需要脚本全集时以 scripts/ 目录的实际列表为准；README 的口径说明覆盖五支审计与软检查脚本的职责，不承诺列出全部脚本，也不替代目录本身。后续若要消除目录树漂移，可把「目录树列到的脚本是否都存在、是否有报告脚本未被列在树里」做成一条软检查，而不是每轮人工补目录树；在此之前，凡进入 scripts/ 的新脚本都在当轮 README 记录里点名。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-runbook-is-only-correct-if-its-command-list-executes-to-the-stated-steady-state",
+      "title": "runbook 的命令块只有真跑过并到达声称的终态才算正确，否则只是文字",
+      "premises": [
+        "a-passing-check-must-report-its-denominator",
+        "the-auditor-imports-the-checker-instead-of-copying-its-regex"
+      ],
+      "derivation": "写在说明里的命令块可以是抄来的、也可以是真跑过的，两者在文字上长得一样；区别只在于把命令原样敲一遍是否到达说明声称的终态（差异 0 处、两次报告一致）。前几轮的经验：第458轮把 build.py 抽出 build_payload() 后必须真的重建两次页再逐字比才敢说「只差 generated_at」；第457轮说软检查接入审计后就真的会多一条 info，得跑一遍看 info 数。说明里的命令块如果没被执行验证过，就可能含失效的开关（脚本不认的参数）、漏掉的一步（忘了 cp 到发布副本，或忘了最后一次回归），或者顺序写反仍看似合理。反过来说，验证命令块的成本很低：这些脚本都只读数据、报告可重写，跑完一遍拿「quality_audit 0 error、page_freshness 差异 0、发布副本 same」三个终态作验收即可；一旦命令块在当前提交上跑通并到达该终态，它就从声称变成可复现的步骤。因此说明里应把验收看哪几个数也写在同一处，让命令块自带判据。",
+      "conclusion": "说明里的命令块只有在本轮真跑一遍并到达它声称的终态（0 error、页面差异 0、副本一致）时才算正确，否则就只是看起来合理的文字。",
+      "application": "每次改口径说明或改动任一被它列出的脚本后，把命令块原样跑一遍，确认到达终态再把终态写进本轮汇报；如果某一步的输出与说明不符，先怀疑命令块写错（顺序、开关、路径），修说明再重跑，而不是只修终端不留记录。新增脚本时同样拿这三个终态验收，再把它写进命令块并重跑一轮，确保后来的人照着抄就能复现；验收看的是终态报告里的数，不是终端上的一眼印象。",
+      "confidence": "verified"
     }
   ]
 }
