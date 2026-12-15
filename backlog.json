@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-15 17:25",
+    "updated_at": "2026-12-15 18:25",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "①第十六批候选——`objectives` 第 2 条（防御塔，40 字）与第 3 条（神符／野区，34 字）是同型最弱项：只有价值判断、无可被时钟引用的数字、且缺 `premises`（446 已把肉山补成数值目标，这两条是仅剩的两条）。\n②塔防口径余项：combos 侧已基本对（第 19／31／32 条写「7 秒 ×2 点 = 14 秒」），但第 39 条仍只写「塔防 7 秒」、第 31 条 execution 的「7 秒免疫里 26 只恶灵全漏」未说明是第几点；这两处按 446 判据补点数即可，不必重写。\n③「已归属未清理」仍余四处：decisions 第 15／17 条的 50% 与 180 血/秒（438 只登记归属未改文）、P1 只留检索（439）、P4 只留条号（439）、objectives 18／19 只留引用（439）。\n④combos 存量 20 套冷却账（timing→execution）未迁，属纯文字搬迁，未改 id 与结论。\n⑤BP 阶段仍无执行件（P1／P2／P7／P9），要补应是「选人顺序表 + counterpick 表」而非再写口诀。\n⑥resource 43「拆守卫工时账」卡在「守卫是否吃普通攻击以外的伤害来源」（pending）。\n⑦vision 42 见底（bounty 追踪术 n≥50 仅 8 条、bloodseeker 最大对位样本 8 局）。\n⑧items support 分类 8 条薄在中文名未确认（`wraith_pact`／`phylactery`／`infused_raindrop`／`blood_grenade`）。\n⑨三塔血量、T4 基础护甲、遗迹血量与护甲三项 rules 仍 pending；`roshan-value.pit_initial` 仍 pending（445 复核两份公开资料互斥，需界面实测）。\n⑩20 套 combos 的 timing 秒数（钩爪 30~60、静默 120、阳炎 23 等）未逐条回写 `ability_base`。\n⑪45 套 combos 对供给（攻城车/符/入夜）零引用，最小改法是给 8 套 push 各加一句「本窗口在第几波、含不含攻城车」。\n⑫objectives 第 5 条与 timings 第 9 条都没写「65:00 之后疯狂石还能不能换第 4 档」（未核）。\n⑬T20 主排期 5 分钟 vs D26 可改 360 秒，缺可执行阈值；「一插付两票」需眼位坐标，未登记（pending）。\n⑭446 新发现：塔防在条目里共 30 余处出现，「7 秒」若不写点数即为未完成句（判据已写进 decisions 第 29 条）；下一轮扫一遍全库「塔防 7 秒」可批量收口。\n⑮446 新发现：`decisions` 第 13 条 928 字、第 29 条 569 字、`objectives` 第 18 条 595 字三条都在同一根塔防轴上，若再改应把第 13 条的 444 段压成一句指针。"
+    "next": "①第十七批候选——`objectives` 28 条现在已全部带 `premises`，「有没有数」这一层做完了，下一层该查「**同一个数在几处出现、是否一致**」：优先把 O2 的 1800／2500／180／250、O3 的 120／240／13 只与 decisions／timings／combos 里的同一批数并排读一遍。\n②塔防口径余项：全库仍有约 30 处提及塔防，本轮只收口了 combos 四处（第 21／32／36／40 套），`timings` 与 `objectives` 侧未逐条扫；按 446 判据（「7 秒」不写点数即未完成句）仍可批量收口。\n③「已归属未清理」仍余四处：decisions 第 15／17 条的 50% 与 180 血/秒（438 只登记归属未改文）、P1 只留检索（439）、P4 只留条号（439）、objectives 18／19 只留引用（439）。\n④combos 存量 20 套把冷却账写在 `timing`（平均 84 字），按 436 轮口径应迁到 `execution`，属纯文字搬迁，未做。\n⑤BP 阶段仍无执行件（P1／P2／P7／P9 在 45 套 combos 里零命中），要补应是「选人顺序表 + counterpick 表」而非再写口诀。\n⑥resource 43「拆守卫工时所」未做，卡在「守卫是否吃普通攻击以外的伤害来源」（pending）。\n⑦vision 42 见底：bounty-hunter 追踪术 n≥50 仅 8 条、bloodseeker 最大对位样本 8 局。\n⑧items support 分类 8 条薄在中文名未确认（`wraith_pact`／`phylactery`／`infused_raindrop`／`blood_grenade`）。\n⑨待实测项又多了两条，且都属「一个数差 5 倍」级别：**赏金符首次刷新时刻**未登记、**赏金符 40 金是每人还是全队合计**在 `rune-system.values` 里没有口径（本轮 O3 已按合计保守计并标 pending）；原 pending 未变——三塔血量、四级塔基础护甲、遗迹血量与护甲、`roshan-value.pit_initial`。\n⑩20 套 combos 的 `timing` 秒数（钩爪 30~60、静默 120、阳炎 23 等）未逐条回写 `ability_base`。\n⑪45 套 combos 对供给（攻城车／符／入夜）零引用，最小改法是给 8 套 push 各加一句「本窗口在第几波、含不含攻城车」。\n⑫`objectives` 第 5 条与 `timings` 第 9 条都没写「65:00 之后疯狂石还能不能换第 4 档」（未核）。\n⑬T20 主排期 5 分钟 vs D26 可改 360 秒缺可执行阈值；「一插付两票」需眼位坐标，未登记（pending）。\n⑭446 遗留：`decisions` 第 13 条 928 字、第 29 条 569 字、`objectives` 第 18 条 595 字三条在同一根塔防轴上，若再改应把第 13 条的 444 段压成一句指针。\n⑮**447 新发现**：`objectives` 第 2 条现 745 字、第 3 条 840 字，已双双超过同层平均（约 400 字）近一倍；再叠一段就会变成第二个「decisions 第 13 条」。建议下轮把两条的「判据」四段抽成 `decisions.checks`（例如「无兵推塔先算 360」单独成条），条目只留摘要 + 指针。\n⑯**447 新发现**：`tower-aggro-and-damage` 的 `values` 是 `null`——塔伤、攻击间隔、仇恨切换这些能被代入算式的量全写在 `statement` 文本里，于是 O2 只能引用它、不能从它取数。补 `values` 是 next 里最该做的一件，但塔伤具体数值本库未核实，需先定来源（官方 datafeed 或界面实测），不确定就继续留 pending。\n⑰**447 新发现**：`rune-system.values` 用的键是 `power_rune_first`／`bounty_rune_interval_min` 这种「周期口径」，但缺 `bounty_rune_first`；补一个键就能让「每 240 秒才共享时钟」这条定理从 `reasoned` 升到 `verified`。"
   },
   "queue": [
     {
@@ -4476,6 +4476,30 @@
       "unit": "条",
       "status": "done",
       "at": "2026-12-15 17:25"
+    },
+    {
+      "id": "audit-round447-objectives-tower-and-rune",
+      "target": {
+        "matchups": 555,
+        "inference": 400,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 29,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "current": {
+        "matchups": 555,
+        "inference": 400,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 29,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "unit": "条",
+      "status": "done",
+      "at": "2026-12-15 18:25"
     }
   ],
   "completed": [],
@@ -8173,8 +8197,14 @@
       "target": "quality-audit 第十五批：timings 第 11 条 × teamfight 第 7／11 条 × objectives 第 18／27 条 × decisions 第 7 条（方向①塔防口径）",
       "summary": "并排读塔防口径，查出的是跨层脱钩而不是单点算错：定理层 glyph-energy-defines-push-window 早已写「2 点 × 7 秒 = 14 秒免疫」，条目三处却分别写成「塔防只盖得住 7 秒」（objectives 第 18 条，把单价压成上限）、「− 塔防（建筑 7 秒）× 尝试次数」（teamfight 第 7 条，次数无定义）、「可以单独吃掉盾期近半分钟」（decisions 第 7 条，14 秒被说成 30 秒、差 2.1 倍）。落地：objectives 第 18 条改「单点 7 秒／全窗 14 秒」双口径并补 14.5−14=0.5 秒余量；第 27 条补第六项归属（14 秒的唯一作者）与两个不同源的 0.5；teamfight 第 7 条撤「× 尝试次数」改单一减法项、第 11 条补「塔防不进越塔成本（不冻仇恨、不减英雄塔伤）」；timings 第 11 条补车比点密（车 300 秒 vs 点 360 秒、库存每半小时净减 1、初始 2 点约顶 60 分钟）；decisions 第 7 条按数改为 14 秒／4.7%，新增第 29 条（checks 28→29）承载单价／全窗、到达率与归属三件事。inference 388→394（单价 vs 上限 verified、定理不会自己传播、车比点密、塔防不冻仇恨钟、口语量词能藏一倍、两个 0.5 不同源）。",
       "at": "2026-12-15 17:25"
+    },
+    {
+      "round": 447,
+      "target": "第十六批 quality-audit：objectives 第 2／3 条（防御塔、神符／野区）行政化 + combos 塔防点数收口",
+      "summary": "round=447；target=第十六批 quality-audit，目标是 objectives 第 2／3 条（防御塔 40 字、神符／野区 34 字，queue 已全 done 故按 meta.next ① 转质量审查）；做了：把两条改写为数值目标并首补 premises（O2 745 字：一塔 1800 血／12 甲、二塔 2500 血／16 甲、层级顺序纠正为三塔→四级塔→兵营、背门保护 0.5D − 180 的 360/秒门槛、10% 反补线 180／250 点；O3 840 字：强化符 120 秒保质期与 13 只流量账、赏金符 240 秒且 40 金口径 pending、野区 400 半径占位即封野、60／120／240／300 四条周期的公倍数 240、6:00 与 8:00 两只符的夜战成本），新增 inference 6 条（394→400，2 条 verified），combos 第 21／32／36／40 套把「塔防 7 秒」补成「7 秒/点、两点首尾续接 14 秒」；三项审计 0 error / 0 warning / 1 info，页面 0.9.175（inferences=400），rules 未动。",
+      "at": "2026-12-15 18:25"
     }
   ],
-  "next": "①第十六批候选——`objectives` 第 2 条（防御塔，40 字）与第 3 条（神符／野区，34 字）是同型最弱项：只有价值判断、无可被时钟引用的数字、且缺 `premises`（446 已把肉山补成数值目标，这两条是仅剩的两条）。\n②塔防口径余项：combos 侧已基本对（第 19／31／32 条写「7 秒 ×2 点 = 14 秒」），但第 39 条仍只写「塔防 7 秒」、第 31 条 execution 的「7 秒免疫里 26 只恶灵全漏」未说明是第几点；这两处按 446 判据补点数即可，不必重写。\n③「已归属未清理」仍余四处：decisions 第 15／17 条的 50% 与 180 血/秒（438 只登记归属未改文）、P1 只留检索（439）、P4 只留条号（439）、objectives 18／19 只留引用（439）。\n④combos 存量 20 套冷却账（timing→execution）未迁，属纯文字搬迁，未改 id 与结论。\n⑤BP 阶段仍无执行件（P1／P2／P7／P9），要补应是「选人顺序表 + counterpick 表」而非再写口诀。\n⑥resource 43「拆守卫工时账」卡在「守卫是否吃普通攻击以外的伤害来源」（pending）。\n⑦vision 42 见底（bounty 追踪术 n≥50 仅 8 条、bloodseeker 最大对位样本 8 局）。\n⑧items support 分类 8 条薄在中文名未确认（`wraith_pact`／`phylactery`／`infused_raindrop`／`blood_grenade`）。\n⑨三塔血量、T4 基础护甲、遗迹血量与护甲三项 rules 仍 pending；`roshan-value.pit_initial` 仍 pending（445 复核两份公开资料互斥，需界面实测）。\n⑩20 套 combos 的 timing 秒数（钩爪 30~60、静默 120、阳炎 23 等）未逐条回写 `ability_base`。\n⑪45 套 combos 对供给（攻城车/符/入夜）零引用，最小改法是给 8 套 push 各加一句「本窗口在第几波、含不含攻城车」。\n⑫objectives 第 5 条与 timings 第 9 条都没写「65:00 之后疯狂石还能不能换第 4 档」（未核）。\n⑬T20 主排期 5 分钟 vs D26 可改 360 秒，缺可执行阈值；「一插付两票」需眼位坐标，未登记（pending）。\n⑭446 新发现：塔防在条目里共 30 余处出现，「7 秒」若不写点数即为未完成句（判据已写进 decisions 第 29 条）；下一轮扫一遍全库「塔防 7 秒」可批量收口。\n⑮446 新发现：`decisions` 第 13 条 928 字、第 29 条 569 字、`objectives` 第 18 条 595 字三条都在同一根塔防轴上，若再改应把第 13 条的 444 段压成一句指针。",
-  "updated_at": "2026-12-15 17:25"
+  "next": "①第十七批候选——`objectives` 28 条现在已全部带 `premises`，「有没有数」这一层做完了，下一层该查「**同一个数在几处出现、是否一致**」：优先把 O2 的 1800／2500／180／250、O3 的 120／240／13 只与 decisions／timings／combos 里的同一批数并排读一遍。\n②塔防口径余项：全库仍有约 30 处提及塔防，本轮只收口了 combos 四处（第 21／32／36／40 套），`timings` 与 `objectives` 侧未逐条扫；按 446 判据（「7 秒」不写点数即未完成句）仍可批量收口。\n③「已归属未清理」仍余四处：decisions 第 15／17 条的 50% 与 180 血/秒（438 只登记归属未改文）、P1 只留检索（439）、P4 只留条号（439）、objectives 18／19 只留引用（439）。\n④combos 存量 20 套把冷却账写在 `timing`（平均 84 字），按 436 轮口径应迁到 `execution`，属纯文字搬迁，未做。\n⑤BP 阶段仍无执行件（P1／P2／P7／P9 在 45 套 combos 里零命中），要补应是「选人顺序表 + counterpick 表」而非再写口诀。\n⑥resource 43「拆守卫工时所」未做，卡在「守卫是否吃普通攻击以外的伤害来源」（pending）。\n⑦vision 42 见底：bounty-hunter 追踪术 n≥50 仅 8 条、bloodseeker 最大对位样本 8 局。\n⑧items support 分类 8 条薄在中文名未确认（`wraith_pact`／`phylactery`／`infused_raindrop`／`blood_grenade`）。\n⑨待实测项又多了两条，且都属「一个数差 5 倍」级别：**赏金符首次刷新时刻**未登记、**赏金符 40 金是每人还是全队合计**在 `rune-system.values` 里没有口径（本轮 O3 已按合计保守计并标 pending）；原 pending 未变——三塔血量、四级塔基础护甲、遗迹血量与护甲、`roshan-value.pit_initial`。\n⑩20 套 combos 的 `timing` 秒数（钩爪 30~60、静默 120、阳炎 23 等）未逐条回写 `ability_base`。\n⑪45 套 combos 对供给（攻城车／符／入夜）零引用，最小改法是给 8 套 push 各加一句「本窗口在第几波、含不含攻城车」。\n⑫`objectives` 第 5 条与 `timings` 第 9 条都没写「65:00 之后疯狂石还能不能换第 4 档」（未核）。\n⑬T20 主排期 5 分钟 vs D26 可改 360 秒缺可执行阈值；「一插付两票」需眼位坐标，未登记（pending）。\n⑭446 遗留：`decisions` 第 13 条 928 字、第 29 条 569 字、`objectives` 第 18 条 595 字三条在同一根塔防轴上，若再改应把第 13 条的 444 段压成一句指针。\n⑮**447 新发现**：`objectives` 第 2 条现 745 字、第 3 条 840 字，已双双超过同层平均（约 400 字）近一倍；再叠一段就会变成第二个「decisions 第 13 条」。建议下轮把两条的「判据」四段抽成 `decisions.checks`（例如「无兵推塔先算 360」单独成条），条目只留摘要 + 指针。\n⑯**447 新发现**：`tower-aggro-and-damage` 的 `values` 是 `null`——塔伤、攻击间隔、仇恨切换这些能被代入算式的量全写在 `statement` 文本里，于是 O2 只能引用它、不能从它取数。补 `values` 是 next 里最该做的一件，但塔伤具体数值本库未核实，需先定来源（官方 datafeed 或界面实测），不确定就继续留 pending。\n⑰**447 新发现**：`rune-system.values` 用的键是 `power_rune_first`／`bounty_rune_interval_min` 这种「周期口径」，但缺 `bounty_rune_first`；补一个键就能让「每 240 秒才共享时钟」这条定理从 `reasoned` 升到 `verified`。",
+  "updated_at": "2026-12-15 18:25"
 }
