@@ -3,6 +3,10 @@
 
 用法：python3 scripts/quality_audit.py [--write-report]
 输出 data/quality_report.json（可选），退出码 0 表示无 error 级问题。
+
+第 457 轮：末尾接上计数主张软检查 scripts/check_count_claims.py（import 同一份实现，
+不复制正则）。报告里恒有一条 count_claims 汇总 info；UNTAGGED / UNRESOLVED 非空时
+逐条升为 warn（仍不改 error 与退出码）；报告 counts 加 count_claims 三项。
 """
 import json
 import os
@@ -7094,6 +7098,48 @@ def main():
                 f"{sorted(set(_r335_bad))[:8]}"
             )
 
+    # ---- 计数主张软检查（scripts/check_count_claims.py，第 457 轮接入）----
+    # 软检查自己恒 exit 0、不打进本报告时等于没人看：这里直接 import 同一份实现取报告。
+    # 通过时汇总为一条 info（一条会过的检查也要占一行，info_count 会从 1 变 2）；
+    # 有 UNTAGGED（与现行不符且无时刻标记）或 UNRESOLVED（推不出清单名）则逐条 warn，不猜也不判 error。
+    _cc_claims = _cc_untagged = _cc_unresolved = None
+    try:
+        _scripts_dir = os.path.dirname(os.path.abspath(__file__))
+        if _scripts_dir not in sys.path:
+            sys.path.insert(0, _scripts_dir)
+        import check_count_claims as _ccc
+
+        _cc_report, _cc_claim_list = _ccc.build_report()
+        _cc_claims = _cc_report["claim_count"]
+        _cc_counts = _cc_report["counts"]
+        _cc_untagged = _cc_counts["UNTAGGED"]
+        _cc_unresolved = len(_cc_report["unresolved"])
+        INFO.append(
+            "count_claims: %d 处主张 → OK %d / SNAPSHOT %d / UNTAGGED %d / UNRESOLVED %d"
+            "（引文跳过 %d、增量跳过 %d、操作词跳过 %d、name %d；按来源：%s）"
+            % (
+                _cc_report["claim_count"],
+                _cc_counts["OK"],
+                _cc_counts["SNAPSHOT"],
+                _cc_untagged,
+                _cc_unresolved,
+                _cc_report["skipped_quoted"],
+                _cc_report["skipped_delta"],
+                _cc_report["skipped_op"],
+                len(_cc_report["name_claims"]),
+                ", ".join("%s %d" % (k, v) for k, v in _cc_report["claims_by_source"].items()),
+            )
+        )
+        for _c in _cc_report["untagged"]:
+            warn(
+                "count_claims UNTAGGED %s %s | %s → 现 %s :: %s"
+                % (_c["file"], _c["path"], _c["claim"], _c["actual"], _c["context"][:80])
+            )
+        for _u in _cc_report["unresolved"]:
+            warn("count_claims UNRESOLVED %s %s | %s" % (_u[0], _u[1], _u[2]))
+    except Exception as _e:  # noqa: BLE001
+        err(f"check_count_claims: 接入运行失败 {type(_e).__name__}: {_e}")
+
     report = {
         "generated_by": "scripts/quality_audit.py",
         "error_count": len(ERRORS),
@@ -7106,6 +7152,9 @@ def main():
             "heroes": len(hero_ids),
             "rules": len(rule_ids),
             "inference": len(inf_ids),
+            "count_claims": _cc_claims,
+            "count_claims_untagged": _cc_untagged,
+            "count_claims_unresolved": _cc_unresolved,
         },
     }
     if "--write-report" in sys.argv:

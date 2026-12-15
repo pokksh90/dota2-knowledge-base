@@ -6034,6 +6034,79 @@
       "conclusion": "「N 个英雄」「N 名英雄」在库里承担的是子集、改动面与阵容人数，不是英雄总数；它不能当人口口径来对账，检查器应明确不扫这一族，人口只在「127 个英雄；」这种总述句里人工确认。",
       "application": "扫描器 FAMILY_B 不收 heroes，理由写进脚本注释；报告里 hero 数仍由 quality_audit 的 counts.heroes 127 负责；写正文要表达英雄总数时直接写「127 个英雄」并放在总述位置，避免「N 个英雄」被读成人口；教练看到「14 个英雄只有 4 条边」不要以为英雄只剩 14 个。",
       "confidence": "verified"
+    },
+    {
+      "id": "a-soft-check-outside-the-auditor-is-invisible",
+      "title": "只在自己的终端里跑过一遍的软检查等于没人看：结论不进 quality_report 就不在流程里",
+      "premises": [
+        "the-theorem-layer-does-not-propagate-itself",
+        "a-count-rots-silently-because-nobody-rereads-a-number"
+      ],
+      "derivation": "第453轮为抓计数错数写了 check_count_claims.py，但它一直是独立脚本：只在自己的 stdout 打一行 claims 汇总，data/quality_report.json 仍由 quality_audit.py 单独写。审计报告里没有这行，info_count、counts 与页面「质量审查」条都不含它；于是每轮跑完 quality_audit 看到 0 error / 0 warning / 1 info 就以为全绿，软检查的结论只留在终端滚动历史里。定理层自己不会传播（the-theorem-layer-does-not-propagate-itself），计数也不会自己回来找人（a-count-rots-silently-because-nobody-rereads-a-number）：一份结论若不被写进那个每轮必被读的文件，它的读者就是偶然而不是流程。「软检查存在」不等于「软检查在工作」，只有它出现在 quality_report.json 的 infos 与 counts 里，才算进入被阅读的闭环。",
+      "conclusion": "软检查的结论必须写进质量审计的报告（infos 与 counts）才算进入被阅读的流程：只在自己的 stdout 里打一行、不进 quality_report，下一轮就没人会再看它。",
+      "application": "第457轮起 quality_audit.py 末尾直接 import check_count_claims.build_report()，把汇总行写进 infos、把主张数与两个异常计数写进 report.counts；查代码时先看 quality_report.json 里有没有 count_claims 这一行，而不是看终端有没有打过 claims。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-passing-check-still-adds-a-line-to-the-report",
+      "title": "会通过的检查也占一行：软检查接入后 info 从 1 变 2，抄了「0/0/1」的文字成了旧数",
+      "premises": [
+        "a-title-is-a-second-copy-of-the-same-count",
+        "a-header-count-is-the-only-count-read-as-present-tense"
+      ],
+      "derivation": "info_count 就是 report.infos 的长度。接入之前只有一条常驻 info（matchups 里 disruptor 与 faceless-void 的双向成对记录），所以此前许多轮次记录写着 quality_audit 0/0/1。软检查接进来后，即便它 0 处异常，汇总行也要 append 一条 info，于是 info_count 从 1 变 2；文字里的「0/0/1」若继续被写成本轮结果就成了旧数。这和「标题是计数的第二份拷贝」与「报头计数是唯一被读成现在时的数」是同一个病：一条检查被接通这件事本身就改变报告的行数，行数不是检查的副产品而是新的计数主张。不能因为它「通过了」就免记，也不能因为只差一就一边不改文档一边把它算进 warning。更要紧的是页面模板直接把 info_count 与 infos 拼进「质量审查 N error / N warning / N info」条，报告行数一变，页面显示随之改变；读者对账时抄的是文字里的旧数，不是报告对象里的新数。",
+      "conclusion": "每接入一条恒输出的检查，报告行数与所有抄了行数的文字都要同步加一：会通过的检查也占一行，info_count 从 1 变 2 后旧文字里的「0/0/1」就是旧数。",
+      "application": "第457轮 README 与 index 里写下的本轮审计结果用实测的 quality_audit 0 error / 0 warning / 2 info（第二条 info 即 count_claims 汇总行），旧轮次块里的 0/0/1 保持原样不动（它们是当时的快照）；以后再加常驻 info 时先看 report.infos 的实际长度再落笔。",
+      "confidence": "verified"
+    },
+    {
+      "id": "the-auditor-imports-the-checker-instead-of-copying-its-regex",
+      "title": "质量审计直接 import 软检查而不复制它的正则：两份实现今天相同，明天必然漂移",
+      "premises": [
+        "one-note-can-use-two-notations-and-only-one-of-them-decides",
+        "naming-the-list-costs-ten-bytes-and-removes-one-error-class"
+      ],
+      "derivation": "把 check_count_claims 接进 quality_audit 有两条路：把它的正则与遍历抄一份进七千行的 quality_audit.py，或者在 quality_audit 里把 scripts 目录加入 sys.path 后 import check_count_claims 调 build_report()。抄一份的代价不在今天：两份 CLAIM、FAMILY_B、DELTA、OPS 今天逐字相同，但下一次改口径（加一族计数、改中文数字轮次头、改操作词后看）只改一份时，两份报告就对同一个词给出不同的主张数，而且没有任何断言会失败——它们是两个文件里的两段字符串，不是同一个对象。同一条笔记里两种记法只有一种算数已是教训（one-note-can-use-two-notations-and-only-one-of-them-decides），更便宜的做法是让库里只有一份记法：build_report() 是两个入口共用的唯一实现，quality_audit 不持有任何计数正则。",
+      "conclusion": "软检查与质量审计必须共享同一份实现（直接 import 调 build_report），不能各抄一份正则：两份字符串今天相同，改一次口径就会静默漂移。",
+      "application": "quality_audit.py 末尾把 scripts 目录放进 sys.path 后 import check_count_claims 并调用 build_report()；要给计数检查加口径只改 scripts/check_count_claims.py 一处，改完分别跑 quality_audit.py --write-report 与 check_count_claims.py --write-report，两份结果里的主张数必须相等。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-soft-check-raises-warnings-not-errors",
+      "title": "软检查的异常升为 warn 不升为 err：退出码只认 error，判错权不下放",
+      "premises": [
+        "a-claim-check-can-only-see-the-files-it-reads",
+        "a-block-name-lookback-needs-to-skip-kinds-that-do-not-fit"
+      ],
+      "derivation": "计数主张是正则从散文里认出来的：引文识别依赖全文「」配对，归属回溯靠 400 字窗口，增量与操作词靠回看与后看。它没有结构化字段那样的确定性，所以 check_count_claims 一直只打 info、恒 exit 0。接进 quality_audit 后要回答的是「有 UNTAGGED 或 UNRESOLVED 时记什么级别」：记 err 会让审计退出码变 1，把整轮卡在一处本该人读的散文上；只记进 info 又会让它和汇总行一起被扫过去。折中是把通过时写成一条 info、把每条 UNTAGGED 与 UNRESOLVED 逐条写成 warn：warn 不改退出码（quality_audit 只按 ERRORS 决定返回），却会出现在 warning_count 与页面质量条上，逼人读。软检查能看见的只是它读到的文件（a-claim-check-can-only-see-the-files-it-reads），归属回溯也只在对得上 kind 的板块名里猜（a-block-name-lookback-needs-to-skip-kinds-that-do-not-fit），把判错权留给有结构证据的硬检查才公平。",
+      "conclusion": "软检查接入时通过记一条 info、每条 UNTAGGED 或 UNRESOLVED 记 warn，不记 error、不改审计退出码：判错权留给有结构证据的硬检查，异常靠 warn 逼人读。",
+      "application": "第457轮 quality_audit.py 里 untagged 与 unresolved 逐条 warn 并带上下文前 80 字；当前 UNTAGGED 0、UNRESOLVED 0，所以报告仍是 0 error / 0 warning / 2 info。若某轮出现 warn，先修数或补「当时」「第 NNN 轮时」限定，不要顺手把 warn 改成 err 来堵住。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-count-with-a-list-can-be-scanned-even-when-it-counts-gaps",
+      "title": "数据缺口可扫是因为它指向一个数组；审计器断言数不扫是因为它既是增量又没有清单",
+      "premises": [
+        "a-count-noun-names-the-kind-not-the-scope",
+        "a-noun-with-a-fixed-owner-cannot-be-unresolved",
+        "a-delta-count-is-not-a-total"
+      ],
+      "derivation": "data/skill_plan_audit.json 的 data_gaps 是一个三个元素的数组（beastmaster_inner_beast、dragon_knight_dragon_blood、lone_druid_spirit_bear），任何写成数字加「条数据缺口」的句子都能与 len(data_gaps) 直接比对；名词「数据缺口」在全库只指这一个数组，按固定主人规则不经板块名回溯、不会 UNRESOLVED（a-count-noun-names-the-kind-not-the-scope、a-noun-with-a-fixed-owner-cannot-be-unresolved）。所以第457轮把它加进 FIXED_OWNER 与 FAMILY_B，首跑在 README 与 index 里认到 21 处主张，与现行三处全部相等。反过来，「审计器新增 12 条断言」不扫：一是「新增」是增量词，增量不是总数（a-delta-count-is-not-a-total）；二是 quality_audit.py 里没有一份叫「断言」的数组，err() 与 warn() 调用散在七千行里，数调用点也不等于数断言。一个计数只有能指向某个可数集合才有资格进扫描，没有清单的计数留在散文里只作历史记录。",
+      "conclusion": "能指向可数集合的计数才进扫描：数据缺口条数指向 skill_plan_audit 的 data_gaps 数组所以可扫；审计器断言数没有清单、又多是增量，不扫。",
+      "application": "check_count_claims.py 的 FIXED_OWNER 加 data_gaps、FAMILY_B 加数据缺口一条，load_extra 多读 data/skill_plan_audit.json 并把 len(data_gaps) 放进 actual_counts；若以后要扫断言数，先给审计器一份可枚举的断言清单（id 列表），否则只认「新增」类增量句由 DELTA 拦下。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-passing-check-must-report-its-denominator",
+      "title": "通过的检查必须报分母：只写「count_claims 通过」无法与「一处都没扫到」区分",
+      "premises": [
+        "a-claim-check-can-only-see-the-files-it-reads",
+        "a-count-inside-the-entry-it-counts-is-off-by-one-forever"
+      ],
+      "derivation": "一条恒通过的 info 若只写「count_claims: OK」，读者无法分辨它是扫了两百零一处主张都相等，还是正则写坏了、collect_sources 漏接了来源、一处都没扫到——后者的报告同样是 OK 0、UNTAGGED 0，一样全绿。正则会坏（改表达式时打错一个转义），来源会少（新增数据文件没接进 collect_sources，a-claim-check-can-only-see-the-files-it-reads），这两种失效都不会让 UNTAGGED 变多，只会让分母变小。因此汇总行必须写明主张总数、四类去向（OK、SNAPSHOT、UNTAGGED、UNRESOLVED）、各类跳过数（引文、增量、操作词、name）与按来源分布：分母与分布写进报告，任何一次口径改动造成的主张数骤降都能被读到。计数写在它数的集合内部会永远少一（a-count-inside-the-entry-it-counts-is-off-by-one-forever），所以分母是读者唯一的校验位。",
+      "conclusion": "检查通过时也要在报告里写出分母（主张总数）与各类去向、跳过数和来源分布，让「全部相等」和「一处都没扫到」这两份全绿报告可以被区分。",
+      "application": "quality_audit.py 的 count_claims 汇总 info 写全主张数、OK 与 SNAPSHOT 与两个异常计数、引文与增量与操作词跳过数及六源分布，并把主张数与两个异常计数写进 report.counts；以后每轮看这行先看分母是否仍在 201 附近，骤降先查 collect_sources 有没有漏源。",
+      "confidence": "verified"
     }
   ]
 }

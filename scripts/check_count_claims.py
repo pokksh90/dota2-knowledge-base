@@ -44,6 +44,13 @@ items.source_note。口径补四条：
 不进扫描：「N 个英雄」「N 件」「127 套」这类不带清单名词的裸数（按值反查会误认），以及
 「N 个英雄」——它常是子集（「14 个英雄只有 4 条边」「3 个英雄的情境位」），不是人口总数。
 
+第 457 轮再改两处：
+  - 新增一族带数据源的回溯计数：「N 条数据缺口」→ data/skill_plan_audit.json 的 data_gaps 条数（主人固定为 data_gaps）。
+    「N 条断言」这类审计器自述仍不扫：脚本里没有可枚举的断言清单，「审计器新增 12 条断言」
+    是增量（DELTA 词「新增」已拦），纳进来只会把不可复算的增量当主张。
+  - 抽出 build_report() 供 scripts/quality_audit.py 直接 import 调用（同一份实现，不复制正则）：
+    审计报告里恒有一条 count_claims 汇总 info；UNTAGGED / UNRESOLVED 非空时逐条升为 warn。
+
 用法：python3 scripts/check_count_claims.py [--all] [--write-report]
 """
 import json
@@ -69,7 +76,8 @@ DELTA = re.compile(r'(补充|新增|新补|追加|补|加|增|添|删|减)\s*$')
 BLOCKS = ('laning', 'teamfight', 'support_vision', 'draft', 'decisions')
 # 第456轮：名词即主人（全局计数），不需要板块名回溯
 FIXED_OWNER = {'inferences': 'inferences', 'rules': 'rules', 'matchups': 'matchups',
-               'items': 'items', 'builds': 'builds', 'hero_builds': 'hero_builds'}
+               'items': 'items', 'builds': 'builds', 'hero_builds': 'hero_builds',
+               'data_gaps': 'data_gaps'}
 FAMILY_B = (
     ('inferences', re.compile(r'(\d+)\s*条\s*(?:定理|推理)')),
     ('inferences', re.compile(r'(\d+)\s*条\s*可回溯推导')),
@@ -79,6 +87,7 @@ FAMILY_B = (
     ('items', re.compile(r'(\d+)\s*(?:条|件)\s*装备')),
     ('builds', re.compile(r'(\d+)\s*套\s*通用(?:模板|出装)')),
     ('hero_builds', re.compile(r'(\d+)\s*套\s*(?:英雄专属|英雄出装)')),
+    ('data_gaps', re.compile(r'(\d+)\s*条\s*数据缺口')),
 )
 OPS = re.compile(r'(同步|复核|核对|回填|扫描|抽检|比对|复查|改写|修正|更新)\s*(?:了)?\s*$')
 OP_AFTER = re.compile(r'(countered_by|理由|reason|改写|已改|改成|改为)')
@@ -95,11 +104,13 @@ def load_extra():
     hb = load('hero_builds.json')
     with open(os.path.join(ROOT, 'data', 'rules.json'), encoding='utf-8') as f:
         rules = json.load(f)
-    return mu, it, hb, rules
+    with open(os.path.join(ROOT, 'data', 'skill_plan_audit.json'), encoding='utf-8') as f:
+        spa = json.load(f)
+    return mu, it, hb, rules, spa
 
 
 def actual_counts(t, inf, ex):
-    mu, it, hb, rules = ex
+    mu, it, hb, rules, spa = ex
     a = OrderedDict()
     for block in BLOCKS:
         for key, v in t[block].items():
@@ -113,6 +124,7 @@ def actual_counts(t, inf, ex):
     a['items'] = len(it['items'])
     a['builds'] = len(it['builds'])
     a['hero_builds'] = len(hb['heroes'])
+    a['data_gaps'] = len(spa.get('data_gaps') or [])
     return a
 
 
@@ -225,7 +237,7 @@ def tagged_at(s, pos, head_rule):
 
 def collect_sources(t, inf, ix, readme_text, ex):
     """返回 [(源名, 路径, 字符串, 是否段落头规则)]。"""
-    mu, it, hb, rules = ex
+    mu, it, hb, rules, _spa = ex
     items = []
     for name, obj in (('tactics', t), ('inference', inf)):
         for path, s in walk(obj):
@@ -244,7 +256,8 @@ def collect_sources(t, inf, ix, readme_text, ex):
     return items
 
 
-def main():
+def build_report():
+    """算出计数主张报告（dict）与主张明细（list），不写盘、不打印；供 main 与 quality_audit 共用。"""
     t = load('tactics.json')
     inf = load('inference.json')
     with open(os.path.join(ROOT, 'index.json'), encoding='utf-8') as f:
@@ -330,7 +343,19 @@ def main():
               'untagged': [c for c in claims if c['status'] == 'UNTAGGED'],
               'unresolved': [list(u) for u in unresolved],
               'name_claims': name_claims}
+    return report, claims
 
+
+def main():
+    report, claims = build_report()
+    counts = report['counts']
+    by_source = report['claims_by_source']
+    skipped_quoted = report['skipped_quoted']
+    skipped_delta = report['skipped_delta']
+    skipped_op = report['skipped_op']
+    name_claims = report['name_claims']
+    unresolved = report['unresolved']
+    lengths = (len(claims), counts['OK'], counts['SNAPSHOT'], counts['UNTAGGED'], len(unresolved), skipped_quoted, skipped_delta, skipped_op, len(name_claims))
     if '--write-report' in sys.argv:
         with open(os.path.join(ROOT, 'data', 'count_claim_report.json'), 'w', encoding='utf-8') as f:
             f.write(json.dumps(report, indent=2, ensure_ascii=False) + '\n')
@@ -341,8 +366,7 @@ def main():
         print('UNTAGGED', c['file'], c['path'], '|', c['claim'], '→ 现', c['actual'], '::', c['context'])
     for u in unresolved:
         print('UNRESOLVED', u[0], u[1], '|', u[2])
-    print('claims %d: OK %d / SNAPSHOT %d / UNTAGGED %d / UNRESOLVED %d (quoted skipped %d, delta skipped %d, op skipped %d, name claims %d)' % (
-        len(claims), counts['OK'], counts['SNAPSHOT'], counts['UNTAGGED'], len(unresolved), skipped_quoted, skipped_delta, skipped_op, len(name_claims)))
+    print('claims %d: OK %d / SNAPSHOT %d / UNTAGGED %d / UNRESOLVED %d (quoted skipped %d, delta skipped %d, op skipped %d, name claims %d)' % lengths)
     print('by source: ' + ', '.join('%s %d' % (k, v) for k, v in by_source.items()))
     return 0
 
