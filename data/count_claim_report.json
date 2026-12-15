@@ -1,0 +1,25 @@
+{
+  "actual": {
+    "laning.checks": 12,
+    "teamfight.principles": 5,
+    "teamfight.checks": 14,
+    "support_vision.principles": 14,
+    "support_vision.checks": 16,
+    "draft.principles": 9,
+    "draft.combos": 45,
+    "decisions.branches": 18,
+    "decisions.checks": 30,
+    "objectives": 28,
+    "timings": 23,
+    "inferences": 442
+  },
+  "claim_count": 73,
+  "skipped_quoted": 46,
+  "counts": {
+    "OK": 53,
+    "SNAPSHOT": 20,
+    "UNTAGGED": 0
+  },
+  "untagged": [],
+  "unresolved": []
+}
