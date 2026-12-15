@@ -4550,6 +4550,71 @@
       "conclusion": "5:00 有五个合法主人：11 供给网格、17 奇偶重合、20 重叠税、19 落位、16 夜段预算；其余条目只能引用 id，不能再把数字算一遍。",
       "application": "改常数时按主人改：攻城车间隔只改 timings 11，夜段长度只改 16，眼位落位只改 19，重叠税只改 20，夜×车重合只改 17，换坑时刻只改 13；18（盾与买活对齐）只引用 300 秒不重推。新增 timings 条目前先自问「这个数是哪个主人已经算过的」，是就引用 id 并在 note 里写「见某条」；不是才允许自己算，并顺手把主人记进本条 premises。",
       "confidence": "verified"
+    },
+    {
+      "id": "two-namespaces-for-one-item-fail-silently-without-an-alias-table",
+      "title": "一件装备两套 id：按 id 直连会在零报错的情况下全部落空",
+      "premises": [
+        "the-same-number-on-two-ledgers-is-not-a-comparison",
+        "economy-sources",
+        "item-slots"
+      ],
+      "derivation": "库内两处写着同一批装备，却用了两套命名空间：items.json 用连字符 slug（black-king-bar、observer-ward），item_base.json 用内部键（black_king_bar、ward_dispenser）。112 条可推荐装备里，能用 name_en 严格相等直接对接的有 109 条，剩下 3 条对不上——Eul's Scepter 在 item_base 里叫 Eul's Scepter of Divinity，Observer Ward 在 item_base 里只有 ward_dispenser（Observer and Sentry Wards），Greater Horn of Battle 则完全没有对应条目。这不是数据错误，是接口问题：任何「拿 items.json 的 id 去 item_base 取 attrib」的写法，对 109 条能命中，对 3 条返回空，而返回空既不抛异常也不报错——检索侧看到的是「这件装备没有属性数据」，而不是「拼错了 id」。反过来也一样，item_base 的 303 条里有 191 条在 items.json 里没有条目（那是有意为之：items.json 只收教练会推荐的 112 件）。两套 id 还各自绑定不同的价格口径：item_base 是 dotaconstants 的基线，items.json 带 cost_source 逐条记核对轮次，同一个 cost 字段在两处并不必然同值，故按 id 直连取价还会顺带把两套账混用。",
+      "conclusion": "两套 id 之间必须有一张显式的别名表（3 条特例）与一条「先转 id 再取数」的顺序，否则跨文件取数会在 3/112 的比例上静默落空。",
+      "application": "写跨文件查询时：①先用 name_en 建索引，命中不了的 3 条走别名表（euls-scepter→cyclone、observer-ward→ward_dispenser、greater-horn-of-battle→无对应，取不到就报「item_base 未收录」而不是空值）；②取价只认一侧——要报价用 items.json 的 cost 与其 cost_source，要算属性加成才用 item_base 的 attrib，两边不混；③新增装备时同时登记 name_en 与别名，别只登记 slug，否则第三个命名空间会就地长出来。",
+      "confidence": "verified"
+    },
+    {
+      "id": "dagon-3000-and-dagon-7400-are-two-levels-not-two-prices",
+      "title": "达贡的 3000 与 7400 是等级不是价差，cost 字段必须带档位",
+      "premises": [
+        "the-same-number-on-two-ledgers-is-not-a-comparison",
+        "item-potency-scales-on-hit",
+        "economy-sources"
+      ],
+      "derivation": "items.json 的 dagon 记 3000，item_base 的 dagon 记 7400，差 4400。这个差不是版本更新造成的价差，而是同一件装备的两个档位：达贡可升到五级，3000 是一级买入价，7400 是五级合计价，两者相差的正是四次升级的累加。同一批数据里另有两处不一致，性质完全不同，正好做对照：eternal-shroud 记 3800 对 3900，是因为官方把它标成不可购买（ItemPurchasable=0、IsObsolete=1），items.json 按历史总价留档、item_base 留着旧总价，这是「状态差」；diffusal-blade 记 2500 对 3850，items.json 的 cost_source 写了按 7.42 官方日志核对，item_base 是 7.42 基线，这是「版本差」。于是三处不一致有三种成因——档位差、状态差、版本差——把它们混成一句「价格对不上」会让读者按错的一侧改数：把 7400 当成本价去算回本时间，达贡会被判成永不回本的奢侈品；把 3850 当现行价，散失之刃会被算贵 1350。",
+      "conclusion": "同名不同价先问三件事：是不是档位（一级/合计）、是不是状态（可购买/已废弃）、是不是版本；只有第三类才需要改数，前两类只补口径。",
+      "application": "报价与算回本时间时一律带档位：达贡写「一级 3000／五级合计 7400」，不写裸 3000 或裸 7400；遇到 item_base 与 items.json 数值不同，先按上面三问定性——档位差与状态差只把口径写进条目，不动数字；版本差才按有核对记录的一侧改另一侧，并把核对轮次写进 cost_source。教练回答「这件多少钱」时也要带档位，因为升满与刚买是两个不同的经济承诺。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-criterion-with-two-owners-drifts-even-when-both-copies-are-right",
+      "title": "同一判据有两个入口，两处都对也会漂移",
+      "premises": [
+        "the-same-number-on-two-ledgers-is-not-a-comparison",
+        "a-timing-field-holds-a-window-or-a-cooldown-ledger-but-not-both",
+        "first-move-value"
+      ],
+      "derivation": "第六批把 laning 的 10 条 checks 与 draft 的 9 条 principles 逐条对照，实测出五组第二入口：视野换挡写在 L5（标题即「5:00 入夜：视野从 1800 掉到 800」）又写在 L9（「视野掉到 800 与第一辆攻城车同时到达」），而 L9 本身又是 P6「时间窗匹配」的一个实例，同一判据三处入口；摇摆位写在 P2 又写成整条 P7；BKB 在 P5 要求「控制覆盖 9→8→7 秒、CD 95」又在 P8④ 当第四种零化方式；经验归属在 L2 判「谁更需要经验谁拉」又在 L8 判「再吃两波线到 6 级就不走」；赢法与强势期在 P1 分三档（拖后／前期／打团）又在 P6 分四刻度（对线／15 分钟／20-35／40+）。关键在于这十处没有一处是错的：毛病不在内容而在入口数量——读者按入口取数，两个入口各带各的边界，改动只改一处就分叉；而且分叉是静默的，两段话都自洽，只有把两段并排读才会发现口径不同。这与「同一数字两张账」是同一类失效：数字本身没错，错在有两个可被检索到的版本。",
+      "conclusion": "判据只留一个主人：引用方只写可执行指令加 id，不再重算数字；两处都对不是豁免理由，因为分叉是静默发生的，读两段并排才看得见。",
+      "application": "新增或改写条目时先问「这条判据的主人是谁」：视野换挡归 L9（1800→800 与攻城车同刻）、摇摆位归 P7、BKB 归 P8④、经验归属归 L8、赢法曲线归 P1。不是主人的那一处只保留自己的可执行动作（L5 留「4:30~4:50 是最后压线窗」、P2 留「后手 core 留 counter」、P5 留伤害类型配比、P6 留「交叉点之前不接团」），数字一律引 id。评审一份新条目时，先去两处搜同一个常数，命中两条就说明还差一次归位。",
+      "confidence": "verified"
+    },
+    {
+      "id": "the-draft-checklist-prices-bkb-twice-and-there-is-only-one-ledger",
+      "title": "BP 清单把 BKB 卖两次，账只有一本",
+      "premises": [
+        "disable-taxonomy",
+        "bkb-buys-tempo-not-immunity",
+        "cooldown-is-the-real-permission"
+      ],
+      "derivation": "P5 要求「控制要能覆盖 BKB 时长（9→8→7 秒逐次递减、CD 95 秒）」，P8④ 又把 BKB 列为第四种零化方式（按时间窗免疫）。两处读起来像两条独立对策，实际是同一本账的两页：BKB 的免疫是一个时长有限、且反复购买会递减的窗口，所以对付它只有两条路——把控制压在窗口之内（要求控制链的有效时长 ≥ 当前档位的窗口），或者跳过窗口去打（延迟伤害、DoT、回音段、在窗口结束后结算）。P5 说的是第一条，P8④ 说的是「这个窗口属于哪一种零化方式」，两者共用同一个 9/8/7 与 95 秒。写两遍的后果是读者以为有第三种选择：既堆控制又堆延迟伤害，两边都不够长——而实际上窗口就那么长，预算只有一份，超出的部分一律浪费。再叠一层：反复买新的 BKB 不重置递减，所以「等他下一个 BKB」不是对策，冷却与递减才是计价单位。最后是检索层：两处分别带 9/8/7 与 95 秒，一旦版本改动这两组数，改一处就得到两个自洽但不同的窗口，教练读到哪一条取决于命中。",
+      "conclusion": "BKB 只有一个窗口账（9→8→7 秒、CD 95、不重置），对策也只有两条：压在窗内，或越过窗口结算；两处条目共用这一本账。",
+      "application": "读到「对面有 BKB」时先算窗口档位（第几次购买决定 9/8/7），再二选一：控制链总时长够就压在窗内一口气打完；不够就换成窗口后结算的伤害段，别两头堆。BP 阶段按这条筛阵容：只有短控没有延迟伤害的阵容，遇 BKB 后的胜率曲线会掉一个台阶；有 DoT/回音/持续输出的阵容则相反。条目写作上，P5 与 P8④ 共用 premises 与那三个秒数，任一方改动都要同时改另一方或直接收敛成一条引用。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-winning-method-and-a-power-curve-are-the-same-field",
+      "title": "赢法与强势期是同一条曲线，BP 表里只该有这一个字段",
+      "premises": [
+        "match-phases",
+        "drafting-modes",
+        "first-move-value"
+      ],
+      "derivation": "P1 把阵容分成三种赢法：拖后（后期核心＋防守）、打前期（推进＋抓人）、打团（AOE＋先手）；P6 要求把强势期写成四个刻度：对线、15 分钟魔方、20-35 分钟团战、40+ 后期。两者不是两个字段——选「拖后」就是在承诺曲线在 40+ 之后才越过对手，选「打前期」就是承诺在 15 分钟前完成交叉，选「打团」承诺的是 20-35 这一段。也就是说三个标签是四个刻度上某一段的别名，标签本身不含信息，含信息的是交叉点位置。写两处会诱导出第三种错读：先填标签再填刻度，两栏一旦不一致（比如标「打前期」却把强势期填在 40+），读者无法判断哪一栏为准，而实际比赛按刻度打、不按标签打。match-phases 给出的阶段划分正好就是刻度的来源，所以这条曲线的横轴不是自造的，是版本的时间结构：兵线升级、魔方 15 分钟、肉山窗口、塔防都挂在同一根轴上，曲线只是把这些刻度连起来读。写两栏还有一个隐含成本——标签是离散的、曲线是连续的，离散化会把「刚过交叉点 3 分钟」这种最有信息量的状态压成「我们还在前期」四平八稳的一句错话。",
+      "conclusion": "赢法不是独立字段，它是强势期曲线的名字：BP 表里只写一条曲线（我方在第几分钟越过对方），标签最多当检索词用，两栏冲突时以曲线为准。",
+      "application": "BP 时先写交叉点再写标签：把双方曲线画在同一横轴上，标出「我方越过对方的分钟数」，然后倒推需要什么（拖后就买防守与后期装，打前期就买推进与先手）。若标签与交叉点冲突，一律以交叉点为准并改标签。对局中每次想强开团，先看当前分钟在交叉点的哪一侧——交叉点之前接团等于替对手打工，这条判据不受「我们阵容标签是什么」影响。",
+      "confidence": "verified"
     }
   ]
 }
