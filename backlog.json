@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-15 14:25",
+    "updated_at": "2026-12-15 15:25",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第443轮把「票多于手牌」这条线补上了：O28 管票面、decisions 第 26 条管让位，1 插付 2 票的充要条件是位置同一 1600 圆且时间同一 360 秒窗口，15:00 的净账是 3 票 3 插、余量 0（原来那句「缺一只」是票面双计），余量 0 破在第一张新增票而不是第四张，让位三档价格 45 秒（等 945 秒补货）／240 秒（挪用 14:50 那插）／0 秒（下一轮改 360 秒节拍），同一段 60 秒按寿命是 16.7%、按节拍是 20%。剩下的方向按价值排：①第十三批候选：`decisions.checks` 26 条 × `teamfight.checks` 14 条的「同一判据两处完整推导」——本轮只补了让位，而 teamfight 第 4 条（开团权限看关键 CD 与买活）与 decisions 第 12／13 条（买活 480 秒、盾 300 秒对肉山 480 秒）仍各自给完整算式；②「已归属未清理」由六处降为五处（laning 第 5 条标题本轮已改）：decisions 第 18 条买活算式、第 15／17 条的 50% 与 180 血/秒、P1 只留检索、P4 只留条号、objectives 18／19 只留引用，删算式留 id 属一次性文字手术；③combos 存量 20 套把冷却账写在 `timing`（平均 84 字）应迁 `execution`；④BP 阶段仍无执行件（P1／P2／P7／P9），要补应是「选人顺序表 + counterpick 表」；⑤resource 43「拆守卫工时账」卡在「守卫是否吃普通攻击以外的伤害来源」（pending）；⑥vision 42 可落边见底（bounty 追踪术 n≥50 仅 8 条、bloodseeker 最大对位样本仅 8 局）；⑦items support 分类 8 条薄在中文名未确认（wraith_pact／phylactery／infused_raindrop／blood_grenade）；⑧三塔血量、T4 基础护甲、遗迹血量与护甲三项 rules 仍 pending，roshan-value.pit_initial 两处表述冲突未判定；⑨20 套 combos 的 timing 长文含具体秒数未逐条回写 ability_base；⑩45 套 combos 对供给（攻城车/符/入夜）零引用，最小改法是给 8 套 push 各加一句「本窗口在第几波、含不含攻城车」；⑪objectives 第 5 条「0:00/15:00/30:00/50:00 四档、65:00 起无上限」与 timings 第 9 条「50:00–65:00」都没写「65:00 后还能不能换第 4 档」（未核，不臆断）；⑫本轮新发现：T20 说主排期走 5 分钟、D26 说下一轮可改 360 秒，但**没有任何一条写「什么条件下该切」**——缺一个可执行阈值（例如「T19 与 T21 同时执行且出现余量 0 时切 360」），属可补一句话；⑬本轮新发现：「一插付两票」的几何判据需要「两点是否落在同一 1600 圆内」，但地图上各眼位坐标未登记（`warding-basics` 只有半径 1050／1600），故该判定目前只能按「同一通道/同一坑区」这类文字分区执行，精确几何属 pending。"
+    "next": "①第十四批候选——`timings` 23 条 × `decisions.checks` 27 条：T4（35min＋）写「肉山为 8–11 分钟随机重生」并断言「不存在每次死亡缩短刷新的旧机制」，而 rules 的 `roshan-rewards.respawn_windows` 是 8~11 / 7~10 / 6~9 / 5~8 四档递减窗——两处不能同时为真；本轮只改了 T18，T4 未动，需先判定哪一侧是 7.42 事实。②「已归属未清理」结清进度：444 清掉 decisions 第 18 条与 objectives 第 11／26 条三处，余四处——decisions 第 15／17 条的 50% 与 180 血/秒（438 只登记归属未改文）、P1 只留检索、P4 只留条号、objectives 18／19 只留引用。③combos 存量 20 套冷却账（timing→execution）未迁。④BP 阶段仍无执行件（P1／P2／P7／P9），要补应是「选人顺序表 + counterpick 表」。⑤resource 43「拆守卫工时账」卡在「守卫是否吃普通攻击以外的伤害来源」（pending）。⑥vision 42 见底（bounty 追踪术 n≥50 仅 8 条、bloodseeker 最大对位样本仅 8 局）。⑦items support 分类 8 条薄在中文名未确认（`wraith_pact`／`phylactery`／`infused_raindrop`／`blood_grenade`）。⑧三塔血量、T4 基础护甲、遗迹血量与护甲三项 rules 仍 pending，`roshan-value.pit_initial` 两处表述冲突未判定。⑨20 套 combos 的 timing 长文含具体秒数（钩爪 30~60、静默 120、阳炎 23 等）未逐条回写 `ability_base`。⑩45 套 combos 对供给（攻城车/符/入夜）零引用，最小改法是给 8 套 push 各加一句「本窗口在第几波、含不含攻城车」。⑪objectives 第 5 条「0:00/15:00/30:00/50:00 四档、65:00 起无上限」与 timings 第 9 条「50:00–65:00」都没写「65:00 之后疯狂石还能不能换第 4 档」（未核，不臆断）。⑫T20 说主排期走 5 分钟、D26 说下一轮可改 360 秒，但没有任何一条写「什么条件下该切」，缺一个可执行阈值（例：T19 与 T21 同时执行且出现余量 0 时切 360）。⑬「一插付两票」的几何判据需要「两点是否落在同一 1600 圆内」，但地图眼位坐标未登记（`warding-basics` 只有半径 1050／1600），精确几何属 pending，目前只能按文字分区执行。⑭444 新发现两处：`roshan-value.hud_red_window=480` 与 `roshan-rewards` 第 2~4 档下限（420／360／300）在数值上不能同时为真，已在 decisions 第 13 条与定理层标 pending，结清需一次界面实测或官方说明，属外部数据缺口而非文字手术；另 decisions 第 13 条 note 已到 899 字（原判据 + 修正 + 双 180 + pending 四段），下次再改应拆条而不是继续追加。"
   },
   "queue": [
     {
@@ -4404,6 +4404,30 @@
       "unit": "条",
       "status": "done",
       "at": "2026-12-15 14:25"
+    },
+    {
+      "id": "audit-round444-buyback-ledger-vs-roshan-double-window",
+      "target": {
+        "matchups": "555",
+        "inference": "382",
+        "timings": "23",
+        "objectives": "28",
+        "decisions.checks": "27",
+        "laning.checks": "12",
+        "draft.combos": "45"
+      },
+      "current": {
+        "matchups": 555,
+        "inference": 382,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 27,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "unit": "条",
+      "status": "done",
+      "at": "2026-12-15 15:25"
     }
   ],
   "completed": [],
@@ -8083,8 +8107,14 @@
       "target": "quality-audit 第十二批：objectives 第 28 条订单表 × decisions.checks 25 条的跨板块接线（票多于手牌时怎么让位）",
       "summary": "票面重算：O28 的「订单四张、缺一只」与「当前坑不缺」互相抵消，14:50 那插活到 20:50 → 当前坑是续期票，净口径 3 票 3 插余量 0；decisions.checks 25→26（第 26 条给让位排序与三档价格 45 / 240 / 0 秒）；O28 补【第443轮修正】；timings 第 20 条补 16.7%（占寿命）vs 20%（占节拍）分母段与已花/可省分栏；laning 第 5 条标题去重；inference 371→376（五条：一插付两票、票面双计、余量 0 破在第一张、60 秒两个分母、重叠税是已花项）。",
       "at": "2026-12-15 14:25"
+    },
+    {
+      "round": 444,
+      "target": "quality-audit 第十三批：decisions.checks × teamfight.checks 的买活／盾双写（方向①）",
+      "summary": "买活三件套在 tactics 里有五处写法，而第三／七批两枚指针都判给 teamfight 第 4 条（该条零数字），真正的算式在 decisions 第 12 条；本轮改判主人，把 branches 第 18 条与 objectives 第 11／26 条删成位元 + 指针，并改掉第 4 条「免费替他重置」的口径。第二型同值不同义：480 有三主（买活冷却／HUD 红窗／首杀刷新下限）、180 有两个（HUD 黄窗／红窗减盾），decisions 第 13 条「肉山 480 秒复活」是误标、timings 第 18 条「一换一」只在首杀档成立。第三型长度衰减：无盾空窗＝刷新窗 − 300，首杀 180~360、第 4 次 0~180。新增 decisions 第 27 条（checks 26→27）、inference 376→382、版本 0.9.172。",
+      "at": "2026-12-15 15:25"
     }
   ],
-  "next": "第443轮把「票多于手牌」这条线补上了：O28 管票面、decisions 第 26 条管让位，1 插付 2 票的充要条件是位置同一 1600 圆且时间同一 360 秒窗口，15:00 的净账是 3 票 3 插、余量 0（原来那句「缺一只」是票面双计），余量 0 破在第一张新增票而不是第四张，让位三档价格 45 秒（等 945 秒补货）／240 秒（挪用 14:50 那插）／0 秒（下一轮改 360 秒节拍），同一段 60 秒按寿命是 16.7%、按节拍是 20%。剩下的方向按价值排：①第十三批候选：`decisions.checks` 26 条 × `teamfight.checks` 14 条的「同一判据两处完整推导」——本轮只补了让位，而 teamfight 第 4 条（开团权限看关键 CD 与买活）与 decisions 第 12／13 条（买活 480 秒、盾 300 秒对肉山 480 秒）仍各自给完整算式；②「已归属未清理」由六处降为五处（laning 第 5 条标题本轮已改）：decisions 第 18 条买活算式、第 15／17 条的 50% 与 180 血/秒、P1 只留检索、P4 只留条号、objectives 18／19 只留引用，删算式留 id 属一次性文字手术；③combos 存量 20 套把冷却账写在 `timing`（平均 84 字）应迁 `execution`；④BP 阶段仍无执行件（P1／P2／P7／P9），要补应是「选人顺序表 + counterpick 表」；⑤resource 43「拆守卫工时账」卡在「守卫是否吃普通攻击以外的伤害来源」（pending）；⑥vision 42 可落边见底（bounty 追踪术 n≥50 仅 8 条、bloodseeker 最大对位样本仅 8 局）；⑦items support 分类 8 条薄在中文名未确认（wraith_pact／phylactery／infused_raindrop／blood_grenade）；⑧三塔血量、T4 基础护甲、遗迹血量与护甲三项 rules 仍 pending，roshan-value.pit_initial 两处表述冲突未判定；⑨20 套 combos 的 timing 长文含具体秒数未逐条回写 ability_base；⑩45 套 combos 对供给（攻城车/符/入夜）零引用，最小改法是给 8 套 push 各加一句「本窗口在第几波、含不含攻城车」；⑪objectives 第 5 条「0:00/15:00/30:00/50:00 四档、65:00 起无上限」与 timings 第 9 条「50:00–65:00」都没写「65:00 后还能不能换第 4 档」（未核，不臆断）；⑫本轮新发现：T20 说主排期走 5 分钟、D26 说下一轮可改 360 秒，但**没有任何一条写「什么条件下该切」**——缺一个可执行阈值（例如「T19 与 T21 同时执行且出现余量 0 时切 360」），属可补一句话；⑬本轮新发现：「一插付两票」的几何判据需要「两点是否落在同一 1600 圆内」，但地图上各眼位坐标未登记（`warding-basics` 只有半径 1050／1600），故该判定目前只能按「同一通道/同一坑区」这类文字分区执行，精确几何属 pending。",
-  "updated_at": "2026-12-15 14:25"
+  "next": "①第十四批候选——`timings` 23 条 × `decisions.checks` 27 条：T4（35min＋）写「肉山为 8–11 分钟随机重生」并断言「不存在每次死亡缩短刷新的旧机制」，而 rules 的 `roshan-rewards.respawn_windows` 是 8~11 / 7~10 / 6~9 / 5~8 四档递减窗——两处不能同时为真；本轮只改了 T18，T4 未动，需先判定哪一侧是 7.42 事实。②「已归属未清理」结清进度：444 清掉 decisions 第 18 条与 objectives 第 11／26 条三处，余四处——decisions 第 15／17 条的 50% 与 180 血/秒（438 只登记归属未改文）、P1 只留检索、P4 只留条号、objectives 18／19 只留引用。③combos 存量 20 套冷却账（timing→execution）未迁。④BP 阶段仍无执行件（P1／P2／P7／P9），要补应是「选人顺序表 + counterpick 表」。⑤resource 43「拆守卫工时账」卡在「守卫是否吃普通攻击以外的伤害来源」（pending）。⑥vision 42 见底（bounty 追踪术 n≥50 仅 8 条、bloodseeker 最大对位样本仅 8 局）。⑦items support 分类 8 条薄在中文名未确认（`wraith_pact`／`phylactery`／`infused_raindrop`／`blood_grenade`）。⑧三塔血量、T4 基础护甲、遗迹血量与护甲三项 rules 仍 pending，`roshan-value.pit_initial` 两处表述冲突未判定。⑨20 套 combos 的 timing 长文含具体秒数（钩爪 30~60、静默 120、阳炎 23 等）未逐条回写 `ability_base`。⑩45 套 combos 对供给（攻城车/符/入夜）零引用，最小改法是给 8 套 push 各加一句「本窗口在第几波、含不含攻城车」。⑪objectives 第 5 条「0:00/15:00/30:00/50:00 四档、65:00 起无上限」与 timings 第 9 条「50:00–65:00」都没写「65:00 之后疯狂石还能不能换第 4 档」（未核，不臆断）。⑫T20 说主排期走 5 分钟、D26 说下一轮可改 360 秒，但没有任何一条写「什么条件下该切」，缺一个可执行阈值（例：T19 与 T21 同时执行且出现余量 0 时切 360）。⑬「一插付两票」的几何判据需要「两点是否落在同一 1600 圆内」，但地图眼位坐标未登记（`warding-basics` 只有半径 1050／1600），精确几何属 pending，目前只能按文字分区执行。⑭444 新发现两处：`roshan-value.hud_red_window=480` 与 `roshan-rewards` 第 2~4 档下限（420／360／300）在数值上不能同时为真，已在 decisions 第 13 条与定理层标 pending，结清需一次界面实测或官方说明，属外部数据缺口而非文字手术；另 decisions 第 13 条 note 已到 899 字（原判据 + 修正 + 双 180 + pending 四段），下次再改应拆条而不是继续追加。",
+  "updated_at": "2026-12-15 15:25"
 }
