@@ -7,6 +7,10 @@
 第 457 轮：末尾接上计数主张软检查 scripts/check_count_claims.py（import 同一份实现，
 不复制正则）。报告里恒有一条 count_claims 汇总 info；UNTAGGED / UNRESOLVED 非空时
 逐条升为 warn（仍不改 error 与退出码）；报告 counts 加 count_claims 三项。
+第 458 轮：再接上页面新鲜度软检查 scripts/check_page_freshness.py（import docs/build.py
+的 build_payload() 与页面内联 DATA 逐叶比对，忽略 meta/generated_at）。报告恒有一条
+page_freshness 汇总 info 并报分母（顶层键数与叶值数）；有差异逐条 warn；counts 加
+page_freshness_diffs / page_freshness_leaves 两项。
 """
 import json
 import os
@@ -7140,6 +7144,40 @@ def main():
     except Exception as _e:  # noqa: BLE001
         err(f"check_count_claims: 接入运行失败 {type(_e).__name__}: {_e}")
 
+    # ---- 页面新鲜度软检查（scripts/check_page_freshness.py，第 458 轮接入）----
+    # docs/index.html 是构建产物：内联 data/ 十余个 JSON、index.meta 与 quality_report.json。
+    # 数据改了页没重建，页上还是旧版本号、旧条数、旧质量条且不报错——只能靠比对发现。
+    # 这里直接 import 同一份实现（build_payload() 也由 docs/build.py 暴露同一函数），
+    # 通过时汇总为一条 info 并报分母（顶层键数与叶值数）；有差异逐条 warn，不判 error。
+    # 注意顺序：本检查读的是磁盘上上一轮写好的 quality_report.json（与页面内联同一份），
+    # 本轮新报告在检查之后才写盘，所以「先审计、后重建页」的收尾动作仍然必要。
+    _pf_diffs = _pf_leaves = None
+    try:
+        import check_page_freshness as _cpf
+
+        _pf_report = _cpf.build_report()
+        _pf_diffs = _pf_report["diff_count"]
+        _pf_leaves = _pf_report["leaf_count"]
+        INFO.append(
+            "page_freshness: %s 与现源一致=%s（版本 %s，比对 %d 个顶层键、%d 个叶值，忽略 %s；差异 %d 处）"
+            % (
+                _pf_report["page"],
+                "是" if _pf_report["ok"] else "否",
+                _pf_report.get("version"),
+                _pf_report["top_keys"],
+                _pf_report["leaf_count"],
+                ", ".join(_pf_report["ignored"]),
+                _pf_report["diff_count"],
+            )
+        )
+        for _d in _pf_report["diffs"]:
+            warn(
+                "page_freshness %s %s | page=%s | fresh=%s"
+                % (_d["kind"], _d["path"], str(_d["page"])[:80], str(_d["fresh"])[:80])
+            )
+    except Exception as _e:  # noqa: BLE001
+        err(f"check_page_freshness: 接入运行失败 {type(_e).__name__}: {_e}")
+
     report = {
         "generated_by": "scripts/quality_audit.py",
         "error_count": len(ERRORS),
@@ -7155,6 +7193,8 @@ def main():
             "count_claims": _cc_claims,
             "count_claims_untagged": _cc_untagged,
             "count_claims_unresolved": _cc_unresolved,
+            "page_freshness_diffs": _pf_diffs,
+            "page_freshness_leaves": _pf_leaves,
         },
     }
     if "--write-report" in sys.argv:

@@ -1,0 +1,156 @@
+# -*- coding: utf-8 -*-
+"""check_page_freshness.py — 软检查：docs/index.html 内联的 DATA 是否与现源一致。
+
+页面是构建产物：docs/build.py 把 data/ 的十余个 JSON、index.json 的 meta 与
+quality_report.json 一起内联成单文件 docs/index.html。数据改了、页没重建，页面上
+还是旧版本号、旧条数、旧质量条，而且不会报任何错——这份过期只能靠比对发现。
+
+做法（第458轮）：
+  1. 直接 import docs/build.py 的 build_payload()，拿到「按现源此刻会生成的载荷」，
+     不在这里抄第二份 payload 结构（抄一份就会在 build.py 改字段时静默漂移）。
+  2. 从仓库里已提交的 docs/index.html 里解出内联的 DATA 对象。
+  3. 递归逐叶比对，只忽略一个路径：meta.generated_at（每次构建取当前时间，必然不同）。
+  4. 通过也在报告里报分母：比了多少个顶层键、多少个叶值，免得「空比对」也全绿。
+
+输出报告：--write-report 写 data/page_freshness_report.json。恒 exit 0（软检查），
+差异以 warn 形式在 quality_audit.py 里出现，不判 error、不改退出码。
+
+用法：python3 scripts/check_page_freshness.py [--write-report]
+"""
+import importlib.util
+import json
+import os
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REPORT = os.path.join(ROOT, "data", "page_freshness_report.json")
+IGNORED = [("meta", "generated_at")]
+MAX_EXCERPT = 120
+
+
+def load_builder():
+    """按文件路径加载 docs/build.py（docs 不是包，不能常规 import）。"""
+    path = os.path.join(ROOT, "docs", "build.py")
+    spec = importlib.util.spec_from_file_location("dota2_kb_docs_build", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def read_page_payload(path):
+    """从单文件页面里解出 `const DATA = {...};` 的 JSON 对象。"""
+    with open(path, encoding="utf-8") as f:
+        html = f.read()
+    marker = "const DATA = "
+    i = html.find(marker)
+    if i < 0:
+        raise ValueError("页面里找不到 `const DATA = ` 标记")
+    j = html.index("{", i + len(marker))
+    obj, _end = json.JSONDecoder().raw_decode(html[j:])
+    return obj, len(html)
+
+
+def excerpt(v):
+    s = json.dumps(v, ensure_ascii=False) if not isinstance(v, str) else v
+    return s if len(s) <= MAX_EXCERPT else s[:MAX_EXCERPT] + "…"
+
+
+def compare(page, fresh):
+    """逐叶比对，返回 (diffs, leaf_count)。忽略 IGNORED 里的路径。"""
+    diffs = []
+    leaves = [0]
+
+    def ignored(path):
+        return any(tuple(path) == ig for ig in IGNORED)
+
+    def walk(a, b, path):
+        if ignored(path):
+            return
+        if type(a) is not type(b):
+            diffs.append({"path": "/".join(path), "kind": "type",
+                          "page": type(a).__name__, "fresh": type(b).__name__})
+            return
+        if isinstance(a, dict):
+            for k in sorted(set(a) | set(b)):
+                if k not in a:
+                    diffs.append({"path": "/".join(path + [k]), "kind": "missing-in-page",
+                                  "page": None, "fresh": excerpt(b[k])})
+                elif k not in b:
+                    diffs.append({"path": "/".join(path + [k]), "kind": "extra-in-page",
+                                  "page": excerpt(a[k]), "fresh": None})
+                else:
+                    walk(a[k], b[k], path + [k])
+            return
+        if isinstance(a, list):
+            if len(a) != len(b):
+                diffs.append({"path": "/".join(path), "kind": "length",
+                              "page": len(a), "fresh": len(b)})
+                return
+            for idx, (u, v) in enumerate(zip(a, b)):
+                walk(u, v, path + [str(idx)])
+            return
+        leaves[0] += 1
+        if a != b:
+            diffs.append({"path": "/".join(path), "kind": "value",
+                          "page": excerpt(a), "fresh": excerpt(b)})
+
+    walk(page, fresh, [])
+    return diffs, leaves[0]
+
+
+def build_report():
+    """只算不写盘不打印；quality_audit.py 直接 import 本函数取报告。"""
+    page_path = os.path.join(ROOT, "docs", "index.html")
+    report = {
+        "generated_by": "scripts/check_page_freshness.py",
+        "page": "docs/index.html",
+        "ok": False,
+        "diff_count": 0,
+        "top_keys": 0,
+        "leaf_count": 0,
+        "ignored": ["/".join(p) for p in IGNORED],
+        "diffs": [],
+        "version": None,
+    }
+    if not os.path.exists(page_path):
+        report["diffs"] = [{"path": "", "kind": "missing-page", "page": None, "fresh": None}]
+        report["diff_count"] = 1
+        return report
+    try:
+        page, page_chars = read_page_payload(page_path)
+    except Exception as e:  # noqa: BLE001
+        report["diffs"] = [{"path": "", "kind": "unparsable-page",
+                            "page": "%s: %s" % (type(e).__name__, str(e)[:80]), "fresh": None}]
+        report["diff_count"] = 1
+        return report
+
+    fresh = load_builder().build_payload()
+    diffs, leaves = compare(page, fresh)
+    report.update({
+        "page_chars": page_chars,
+        "ok": not diffs,
+        "diff_count": len(diffs),
+        "top_keys": len(fresh),
+        "leaf_count": leaves,
+        "diffs": diffs[:200],
+        "version": (fresh.get("meta") or {}).get("version"),
+    })
+    return report
+
+
+def main():
+    report = build_report()
+    if "--write-report" in sys.argv:
+        with open(REPORT, "w", encoding="utf-8") as f:
+            json.dump(report, f, ensure_ascii=False, indent=2)
+            f.write("\n")
+    print("page_freshness: %s %s (version %s): %d top keys, %d leaves compared, %d diffs"
+          % (report["page"], "FRESH" if report["ok"] else "STALE",
+             report.get("version"), report["top_keys"], report["leaf_count"], report["diff_count"]))
+    for d in report["diffs"][:20]:
+        print("  DIFF %s %s | page=%s | fresh=%s" % (d["kind"], d["path"], d["page"], d["fresh"]))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

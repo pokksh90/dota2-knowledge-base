@@ -6107,6 +6107,78 @@
       "conclusion": "检查通过时也要在报告里写出分母（主张总数）与各类去向、跳过数和来源分布，让「全部相等」和「一处都没扫到」这两份全绿报告可以被区分。",
       "application": "quality_audit.py 的 count_claims 汇总 info 写全主张数、OK 与 SNAPSHOT 与两个异常计数、引文与增量与操作词跳过数及六源分布，并把主张数与两个异常计数写进 report.counts；以后每轮看这行先看分母是否仍在 201 附近，骤降先查 collect_sources 有没有漏源。",
       "confidence": "verified"
+    },
+    {
+      "id": "a-build-artifact-goes-stale-the-moment-its-source-changes",
+      "title": "页面是构建那一刻的快照：源改了不重建，页上还是旧数且不报错",
+      "premises": [
+        "a-claim-check-can-only-see-the-files-it-reads",
+        "a-soft-check-outside-the-auditor-is-invisible"
+      ],
+      "derivation": "docs/build.py 在构建时把 data/ 的十余个 JSON、index.json 的 meta 与 quality_report.json 一次性内联进单文件 docs/index.html（当前载荷 19 个顶层键、74,590 个叶值）。页面打开后只读这份内联副本，不再回源；于是源文件与页面是两份拷贝，任何一次只改 data/、index.json 或 README 而不重建的提交，页面上留着的就是上一版版本号、上一版条数、上一份质量条，而且 HTML 照常打开、链接照常跳转、控制台不报任何错——过期不会自己暴露，版本锚点与质量条都不在页上重新计算。软检查只看它读取的文件（a-claim-check-can-only-see-the-files-it-reads），没有一条现有检查读 docs/index.html；软检查不进审计报告就等于没人看（a-soft-check-outside-the-auditor-is-invisible），所以「页 vs 源」的差异必须有一个专门的比对器，并接进 quality_audit 输出才有人读到。",
+      "conclusion": "页面是构建那一刻的静态快照，源改了不重建会静默保留旧版本号、旧条数与旧质量条；这份过期不报错，只能靠专门的比对检查接进审计输出才能被发现。",
+      "application": "每轮收尾固定「写报告 → 重建页 → 复制发布副本 → 再跑一次审计」，改 data/、index.json 或 README 后不重建不提交；scripts/check_page_freshness.py 把已提交的 docs/index.html 与按现源现算的载荷逐叶比对，差异写 warn 并在报告里给出差异数与路径。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-freshness-check-must-ignore-the-build-timestamp",
+      "title": "新鲜度比对必须忽略构建时间戳，并把叶值数当分母写进汇总行",
+      "premises": [
+        "a-passing-check-must-report-its-denominator",
+        "a-build-artifact-goes-stale-the-moment-its-source-changes"
+      ],
+      "derivation": "页面载荷的 meta.generated_at 取自构建那一刻的 datetime.now()，每次重建都不同；若不排除它，任何一次重建后比对都会报一处差异，久而久之「差异」就失去信号意义，真过期反倒埋在必然差异里。排除后，其余 18 个顶层键、74,590 个叶值都应逐叶相等——比的是数据、索引元信息与质量报告本身。另一方面，汇总行只写「一致」分不清「真比完了」与「某条路径没进比对、载荷取成了空对象」：74,590 是当前的分母，若某次脚本取错对象或页面解不出来，叶值数会先骤降被看到（a-passing-check-must-report-its-denominator）。所以报告要同时写比了几个顶层键、几个叶值，以及被忽略的唯一路径 meta/generated_at：这三项合起来才是这次比对的完整口径，少一项，读者都无法判断这行「一致」覆盖了多大范围、又放过了哪一处；只放掉 generated_at 这一项，换来的是其余七万多个叶值全部可比。",
+      "conclusion": "新鲜度比对只忽略 meta/generated_at 这一个必然是当下的路径，并要把顶层键数与叶值数当分母写进汇总行，差异才有信号、空比对混不过去。",
+      "application": "check_page_freshness.py 的 IGNORED 只放 ('meta','generated_at')，报告写 top_keys 与 leaf_count；quality_audit.py 的 page_freshness info 把「版本、19 个顶层键、74590 个叶值、忽略 meta/generated_at、差异 0 处」写全，看报告先看叶值数是否仍在 7 万级。",
+      "confidence": "verified"
+    },
+    {
+      "id": "the-freshness-check-imports-the-payload-builder-instead-of-copying-its-shape",
+      "title": "新鲜度检查 import 同一个 build_payload()，结构漂移只出现在源里",
+      "premises": [
+        "the-auditor-imports-the-checker-instead-of-copying-its-regex",
+        "a-build-artifact-goes-stale-the-moment-its-source-changes"
+      ],
+      "derivation": "新鲜度检查需要一份「按现源会生成的载荷」作对照。若把 docs/build.py 的取数、拼装、紧凑序列化与转义规则复制一份，两份今天一致，明天 build.py 新增一个顶层键、改一个字段名或换一个排序，检查器就还按旧形状比：新键报「页面多出」或旧键报「页面缺失」，更糟的是把结构漂移当成页面过期。要让两边只有一个来源，必须把 build.py 里组装载荷的那一段抽成 build_payload()（只返回 dict、不写盘），检查器按文件路径 import 它调用——与 quality_audit.py import check_count_claims.build_report() 是同一条规矩：审计器 import 软检查而不复制它的正则（the-auditor-imports-the-checker-instead-of-copying-its-regex）。抽出后重建页与抽取前逐叶一致（仅 generated_at 变），说明抽取本身没有改载荷。",
+      "conclusion": "新鲜度检查只能 import build.py 暴露的 build_payload() 取现源载荷，不能复制载荷的拼装逻辑；这样结构变化只出现在源里，检查器不会与构建器漂移。",
+      "application": "docs/build.py 的 main() 缩成「调 build_payload() → 序列化写盘、打印计数」，原 payload 拼装原样搬进 build_payload()；scripts/check_page_freshness.py 用 importlib 按路径加载 docs/build.py 取载荷；以后 build.py 增删顶层键，两边自动同步。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-freshness-check-reads-the-report-before-the-audit-overwrites-it",
+      "title": "新鲜度检查读的是磁盘上的上一份报告；审计改报告之后必须再重建一次页",
+      "premises": [
+        "a-passing-check-still-adds-a-line-to-the-report",
+        "a-passing-check-must-report-its-denominator"
+      ],
+      "derivation": "页面内联 quality_report.json，而这份报告正是 quality_audit.py 自己写的。quality_audit 在构造新 report 之前跑 page_freshness 检查，此时磁盘上的 quality_report.json 与页面内联的是上一轮的同一份，所以「页 vs 源」一致。本轮一旦多一条 info（会通过的检查也占一行，info_count 加一，a-passing-check-still-adds-a-line-to-the-report），新报告写盘之后，磁盘报告与页面里的旧报告就不同了——若不再重建页，下一轮开头 page_freshness 就会报 /quality/info_count、/quality/infos/N 的差异。因此收尾顺序固定为「跑审计写报告 → 重建页 → 再跑一次审计确认差异 0」，多跑的那次不是冗余：它验证的正是新报告已经被页带上（a-passing-check-must-report-its-denominator）。",
+      "conclusion": "新鲜度检查在审计写新报告之前读取磁盘上的旧报告，所以每轮必须先写报告、再重建页、最后重跑审计确认 page_freshness 差异为 0。",
+      "application": "本轮实测：接进检查后第一次 quality_audit 输出 0 error / 0 warning / 3 info（info 从 2 变 3），立即重建 docs/index.html 并复制到发布副本，再跑一次 quality_audit 确认 page_freshness 仍「一致=是，差异 0 处」，两次报告内容一致。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-hand-written-summary-of-a-generated-file-goes-stale-silently",
+      "title": "手写的生成物摘要会静默过期：index.meta.quality 写了 1 info 两轮没变",
+      "premises": [
+        "a-count-rots-silently-because-nobody-rereads-a-number",
+        "a-claim-check-can-only-see-the-files-it-reads"
+      ],
+      "derivation": "index.json 的 meta.quality 写着「data/quality_report.json（由 scripts/quality_audit.py 生成，0 error / 0 warning / 1 info）」——这个「1 info」是 456 轮手抄的；457 轮把 count_claims 汇总行接进报告后 info_count 已是 2，该字段没人重读、照旧写着 1，本轮接进 page_freshness 后更是 3。它不归任何脚本重写（quality_report.json 由审计器生成，index.json 的 meta 是手写的），也不在 check_count_claims 的扫描范围里：collect_sources 只取 index 的 modules[].note 与 version_scope 两段，且「N error / N warning / N info」既不是「N 条 X」也没有单一数组可对。数字不会自己变（a-count-rots-silently-because-nobody-rereads-a-number），检查器只看它读的文件（a-claim-check-can-only-see-the-files-it-reads），两件事叠起来就是静默过期。",
+      "conclusion": "在索引里手抄一份生成文件的计数会静默过期，因为该字段不由脚本重写、也不在计数软检查的扫描范围；摘要应只留指针，数只信 data/quality_report.json 本身。",
+      "application": "把 index.json 的 meta.quality 改成只写「data/quality_report.json（由 scripts/quality_audit.py 生成；error / warning / info 计数与明细以该文件为准）」，不再手抄数值；页面质量条本来读 DATA.quality 而不是 meta.quality，模板无需改动。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-page-payload-must-be-compared-after-decoding-not-as-raw-text",
+      "title": "页面载荷要先 JSON 解码再比对：转义与紧凑格式会让原文逐字比错",
+      "premises": [
+        "the-freshness-check-imports-the-payload-builder-instead-of-copying-its-shape",
+        "a-freshness-check-must-ignore-the-build-timestamp"
+      ],
+      "derivation": "docs/build.py 写进页面的不是美化格式，而是 json.dumps(..., separators=(\",\", \":\")) 的紧凑串，还把 `</` 替换成 `<\\/`、把 U+2028/U+2029 写成转义序；这些在 JSON 语法里都合法，解码后分别回到原字符。若检查器拿页面里的字符串与源 JSON 文本做逐字比较，转义规则、空白、键序任何一处不同都报差异，冤枉页面；所以要从页面里用 JSON 解码器 raw_decode 出对象，再按结构逐叶比较：dict 按键并集、list 按下标、长度不等记一处 length、叶值不等记 value。这样做还有一个副产品：页面缺键（missing-in-page）与多键（extra-in-page）分开记，能直接看出是「页没重建」还是「构建器改了结构」；长度不等与类型不等另记两种，四种差异各对应一种修法，比只报一句「不一致」更能指向动作。",
+      "conclusion": "页面内联的紧凑 JSON 带 `<\\/` 与 U+2028 转义，检查器必须先 JSON 解码再逐叶比对结构，不能拿原文做字符串比较；缺键与多键要分开记。",
+      "application": "check_page_freshness.py 用 json.JSONDecoder().raw_decode 从 `const DATA = ` 后取对象，compare() 对 dict 取键并集、对 list 按下标、长度不等单记 length；本轮实测解码出的载荷与现算载荷 74,590 个叶值全等，仅 meta/generated_at 被忽略。",
+      "confidence": "verified"
     }
   ]
 }

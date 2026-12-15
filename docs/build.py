@@ -19,7 +19,12 @@ def load(name: str):
         return json.load(f)
 
 
-def main() -> None:
+def build_payload() -> dict:
+    """读 data/ 与 index.json 组装页面载荷（不写盘、不取当前时间以外的副作用）。
+
+    第458轮：抽出为独立函数，scripts/check_page_freshness.py 直接 import 同一份实现
+    对比 docs/index.html 内联的 DATA，不另抄一份 payload 结构。
+    """
     index = json.load((KB_DIR / "index.json").open(encoding="utf-8"))
     heroes_doc = load("heroes.json")
     hero_base = load("hero_base.json")
@@ -207,6 +212,11 @@ def main() -> None:
         "warnings": {"unknown_hero_refs": unknown, "unknown_build_items": unknown_items, "unknown_hero_build_items": unknown_hero_build_items},
     }
 
+    return payload
+
+
+def main() -> None:
+    payload = build_payload()
     template = (SITE_DIR / "template.html").read_text(encoding="utf-8")
     js = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
     js = js.replace("</", "<\\/").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
@@ -215,13 +225,15 @@ def main() -> None:
 
     print(f"built {SITE_DIR / 'index.html'}")
     print(f"size {((SITE_DIR / 'index.html').stat().st_size / 1024 / 1024):.2f} MiB")
-    print(f"heroes={len(hero_list)} items={len(items)} matchups={len(matchups)} pairs={unique_pairs} inferences={len(inference_doc.get('inferences', []))} rules={len(rules_doc.get('principles', []))}")
-    if unknown:
-        print("WARNING unknown hero refs", unknown)
-    if unknown_items:
-        print("WARNING unknown build items", unknown_items)
-    if unknown_hero_build_items:
-        print("WARNING unknown hero build items", unknown_hero_build_items)
+    c = payload["counts"]
+    print(f"heroes={c['heroes']} items={c['items']} matchups={c['matchups']} pairs={c['pairs']} inferences={c['inferences']} rules={c['rules']}")
+    w = payload["warnings"]
+    if w["unknown_hero_refs"]:
+        print("WARNING unknown hero refs", w["unknown_hero_refs"])
+    if w["unknown_build_items"]:
+        print("WARNING unknown build items", w["unknown_build_items"])
+    if w["unknown_hero_build_items"]:
+        print("WARNING unknown hero build items", w["unknown_hero_build_items"])
 
 
 if __name__ == "__main__":
