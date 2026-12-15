@@ -6115,7 +6115,7 @@
         "a-claim-check-can-only-see-the-files-it-reads",
         "a-soft-check-outside-the-auditor-is-invisible"
       ],
-      "derivation": "docs/build.py 在构建时把 data/ 的十余个 JSON、index.json 的 meta 与 quality_report.json 一次性内联进单文件 docs/index.html（当前载荷 19 个顶层键、74,590 个叶值）。页面打开后只读这份内联副本，不再回源；于是源文件与页面是两份拷贝，任何一次只改 data/、index.json 或 README 而不重建的提交，页面上留着的就是上一版版本号、上一版条数、上一份质量条，而且 HTML 照常打开、链接照常跳转、控制台不报任何错——过期不会自己暴露，版本锚点与质量条都不在页上重新计算。软检查只看它读取的文件（a-claim-check-can-only-see-the-files-it-reads），没有一条现有检查读 docs/index.html；软检查不进审计报告就等于没人看（a-soft-check-outside-the-auditor-is-invisible），所以「页 vs 源」的差异必须有一个专门的比对器，并接进 quality_audit 输出才有人读到。",
+      "derivation": "docs/build.py 在构建时把 data/ 的十余个 JSON、index.json 的 meta 与 quality_report.json 一次性内联进单文件 docs/index.html（当前载荷 19 个顶层键、74,639 个叶值）。页面打开后只读这份内联副本，不再回源；于是源文件与页面是两份拷贝，任何一次只改 data/、index.json 或 README 而不重建的提交，页面上留着的就是上一版版本号、上一版条数、上一份质量条，而且 HTML 照常打开、链接照常跳转、控制台不报任何错——过期不会自己暴露，版本锚点与质量条都不在页上重新计算。软检查只看它读取的文件（a-claim-check-can-only-see-the-files-it-reads），没有一条现有检查读 docs/index.html；软检查不进审计报告就等于没人看（a-soft-check-outside-the-auditor-is-invisible），所以「页 vs 源」的差异必须有一个专门的比对器，并接进 quality_audit 输出才有人读到。",
       "conclusion": "页面是构建那一刻的静态快照，源改了不重建会静默保留旧版本号、旧条数与旧质量条；这份过期不报错，只能靠专门的比对检查接进审计输出才能被发现。",
       "application": "每轮收尾固定「写报告 → 重建页 → 复制发布副本 → 再跑一次审计」，改 data/、index.json 或 README 后不重建不提交；scripts/check_page_freshness.py 把已提交的 docs/index.html 与按现源现算的载荷逐叶比对，差异写 warn 并在报告里给出差异数与路径。",
       "confidence": "verified"
@@ -6127,9 +6127,9 @@
         "a-passing-check-must-report-its-denominator",
         "a-build-artifact-goes-stale-the-moment-its-source-changes"
       ],
-      "derivation": "页面载荷的 meta.generated_at 取自构建那一刻的 datetime.now()，每次重建都不同；若不排除它，任何一次重建后比对都会报一处差异，久而久之「差异」就失去信号意义，真过期反倒埋在必然差异里。排除后，其余 18 个顶层键、74,590 个叶值都应逐叶相等——比的是数据、索引元信息与质量报告本身。另一方面，汇总行只写「一致」分不清「真比完了」与「某条路径没进比对、载荷取成了空对象」：74,590 是当前的分母，若某次脚本取错对象或页面解不出来，叶值数会先骤降被看到（a-passing-check-must-report-its-denominator）。所以报告要同时写比了几个顶层键、几个叶值，以及被忽略的唯一路径 meta/generated_at：这三项合起来才是这次比对的完整口径，少一项，读者都无法判断这行「一致」覆盖了多大范围、又放过了哪一处；只放掉 generated_at 这一项，换来的是其余七万多个叶值全部可比。",
+      "derivation": "页面载荷的 meta.generated_at 取自构建那一刻的 datetime.now()，每次重建都不同；若不排除它，任何一次重建后比对都会报一处差异，久而久之「差异」就失去信号意义，真过期反倒埋在必然差异里。排除后，其余 18 个顶层键、74,639 个叶值都应逐叶相等——比的是数据、索引元信息与质量报告本身。另一方面，汇总行只写「一致」分不清「真比完了」与「某条路径没进比对、载荷取成了空对象」：74,639 是当前的分母，若某次脚本取错对象或页面解不出来，叶值数会先骤降被看到（a-passing-check-must-report-its-denominator）。所以报告要同时写比了几个顶层键、几个叶值，以及被忽略的唯一路径 meta/generated_at：这三项合起来才是这次比对的完整口径，少一项，读者都无法判断这行「一致」覆盖了多大范围、又放过了哪一处；只放掉 generated_at 这一项，换来的是其余七万多个叶值全部可比。",
       "conclusion": "新鲜度比对只忽略 meta/generated_at 这一个必然是当下的路径，并要把顶层键数与叶值数当分母写进汇总行，差异才有信号、空比对混不过去。",
-      "application": "check_page_freshness.py 的 IGNORED 只放 ('meta','generated_at')，报告写 top_keys 与 leaf_count；quality_audit.py 的 page_freshness info 把「版本、19 个顶层键、74590 个叶值、忽略 meta/generated_at、差异 0 处」写全，看报告先看叶值数是否仍在 7 万级。",
+      "application": "check_page_freshness.py 的 IGNORED 只放 ('meta','generated_at')，报告写 top_keys 与 leaf_count；quality_audit.py 的 page_freshness info 把「版本、19 个顶层键、74644 个叶值、忽略 meta/generated_at、差异 0 处」写全，看报告先看叶值数是否仍在 7 万级。",
       "confidence": "verified"
     },
     {
@@ -6177,7 +6177,79 @@
       ],
       "derivation": "docs/build.py 写进页面的不是美化格式，而是 json.dumps(..., separators=(\",\", \":\")) 的紧凑串，还把 `</` 替换成 `<\\/`、把 U+2028/U+2029 写成转义序；这些在 JSON 语法里都合法，解码后分别回到原字符。若检查器拿页面里的字符串与源 JSON 文本做逐字比较，转义规则、空白、键序任何一处不同都报差异，冤枉页面；所以要从页面里用 JSON 解码器 raw_decode 出对象，再按结构逐叶比较：dict 按键并集、list 按下标、长度不等记一处 length、叶值不等记 value。这样做还有一个副产品：页面缺键（missing-in-page）与多键（extra-in-page）分开记，能直接看出是「页没重建」还是「构建器改了结构」；长度不等与类型不等另记两种，四种差异各对应一种修法，比只报一句「不一致」更能指向动作。",
       "conclusion": "页面内联的紧凑 JSON 带 `<\\/` 与 U+2028 转义，检查器必须先 JSON 解码再逐叶比对结构，不能拿原文做字符串比较；缺键与多键要分开记。",
-      "application": "check_page_freshness.py 用 json.JSONDecoder().raw_decode 从 `const DATA = ` 后取对象，compare() 对 dict 取键并集、对 list 按下标、长度不等单记 length；本轮实测解码出的载荷与现算载荷 74,590 个叶值全等，仅 meta/generated_at 被忽略。",
+      "application": "check_page_freshness.py 用 json.JSONDecoder().raw_decode 从 `const DATA = ` 后取对象，compare() 对 dict 取键并集、对 list 按下标、长度不等单记 length；本轮实测解码出的载荷与现算载荷 74,639 个叶值全等，仅 meta/generated_at 被忽略。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-deploy-copy-is-compared-by-bytes-not-by-payload",
+      "title": "仓库页比载荷、发布副本比字节：两份构建产物要用两种判据",
+      "premises": [
+        "a-page-payload-must-be-compared-after-decoding-not-as-raw-text",
+        "a-build-artifact-goes-stale-the-moment-its-source-changes"
+      ],
+      "derivation": "同一个构建源产出两份东西：git 里的 docs/index.html 与部署目录 ../dota2-kb-site/index.html。对仓库页，458 轮已定下判据是解出内联 DATA 再逐叶比、忽略 meta.generated_at，因为页里的紧凑 JSON 与转义（<\\/、U+2028）让原文逐字比对会冤枉，而构建时间戳每次必然不同。但发布副本的用途是原样对外提供这个单文件，它的正确性条件不是「数据等价」而是「就是同一个文件」：哪怕只改了空白、只重排了键、或者副本是上一分钟重建的同源页，解析成载荷后与现源逐叶比仍会全绿（generated_at 反正被忽略），可浏览器拿到的是另一份字节、站点停留的可能是旧版本号。反过来，拿字节 SHA 去比仓库页也不行：仓库页的 generated_at 每次审计后重建都会变，逐字节比会在每次正常重建后都报红。所以两份产物各用各的判据：一份判「载荷与现源等价」，一份判「字节与仓库页全等」。",
+      "conclusion": "仓库页的新鲜度看解码后的载荷（忽略构建时间戳），发布副本的新鲜度看逐字节 SHA256（不忽略任何字段）；两种判据不能互换，也不能用同一套比较器。",
+      "application": "check_page_freshness.py 里 page 走 compare(解码载荷, 现源载荷)，site_copy 走 sha256_file(仓库页) 与 sha256_file(副本) 全等比较并把 sha 前 12 位与字节数打进输出；不要把副本也解析成 DATA 再逐叶比——那会把「上一次构建的同源页」判成一致。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-sibling-deploy-directory-is-not-under-version-control",
+      "title": "发布副本在仓库外、不归 git 管：它只能报 warn 或事实，不能判 error",
+      "premises": [
+        "a-build-artifact-goes-stale-the-moment-its-source-changes",
+        "a-soft-check-raises-warnings-not-errors"
+      ],
+      "derivation": "git 里只有 docs/index.html，../dota2-kb-site/index.html 在任何一次 clone 之后都不存在，它属于部署机本地状态而不是知识库内容。quality_audit.py 的 error 级语义是「仓库自身不一致」（引用悬空、计数对不上等），退出码只看 ERRORS；若把副本缺失或落后记成 error，同一个仓库在任意别的机器上跑审计都会直接失败，审计就变成依赖本机目录布局的检查。因此三态各自落位：副本与仓库页一致 → 只在 page_freshness 汇总 info 里写「逐字节一致」并给字节数；副本存在但落后 → 逐条 warn（可行动：重新复制即可，但不改退出码）；副本不存在 → info 写「未见（未比对）」。error 一级保留给检查器本身抛异常（例如报告算不出来、导入失败）。换句话说，副本状态是「环境事实」而非「内容缺陷」，对它的处置只能是提示与告警，不能把一个只在部分机器上存在的目录变成审计成败的前提。",
+      "conclusion": "仓库外文件的比对结果只能落在 info 与 warn 层：存在同则入 info、存在异则入 warn、缺失记为未见；quality_audit 的 error 与退出码不因仓库外状态改变。",
+      "application": "quality_audit.py 末尾 page_freshness 段里：site_copy.present 为假时 info 写「未见（未比对）」且 _pf_site_same=None；present 为真且 same 为假才调 warn，带仓库字节数、副本字节数与两个 sha 前 12 位；不再往 ERRORS 里加任何仓库外条目。",
+      "confidence": "verified"
+    },
+    {
+      "id": "an-absent-deploy-copy-must-be-reported-not-treated-as-pass",
+      "title": "副本读不到要写成「未见」第三态，不能默认算通过",
+      "premises": [
+        "a-passing-check-must-report-its-denominator",
+        "a-claim-check-can-only-see-the-files-it-reads"
+      ],
+      "derivation": "一个检查最危险的默认是通过：如果 site copy 检查写成「文件存在则比，不一致就 warn；不存在则什么都不说」，那在没部署过副本的机器上输出里根本没有这一项，读报告的人与 458 轮相比看不出差别，「存在且一致」和「根本没读到」不可区分——这和 458 轮定的「空比对全绿要报分母才拆得开」是同一个结构。检查只能看到它读到的文件，读不到本身就是一个事实，必须写进输出，而不是靠没输出让读者默认它通过了。于是副本状态要有第三态：absent（未见）、same（逐字节一致）、stale（落后），汇总行无论哪种都把副本相对路径写出来，counts 里用 null 表示未见（不是 true，也不是 false），让下游能区分「没有副本可查」与「副本已核对一致」。更进一步，读报告的人和上一轮的报告对比时，也必须能看出这一轮到底比没比副本——状态从一个字符串变成三选一，就不再有「沉默即默认」的模糊地带。",
+      "conclusion": "仓库外副本的检查必须把「没读到」当作第三态显式报告（未见），不能并入通过也不能沉默省略，并让汇总行与 counts 都能区分「未比对」与「已核对一致」两种情形。",
+      "application": "check_page_freshness.py 的 build_report() 恒返回 site_copy 字段并带 path；present=false 时输出行打印「ABSENT (not compared)」；quality_audit 的汇总 info 写「发布副本 ../dota2-kb-site/index.html 未见（未比对）」，counts 的 page_freshness_site_copy_same 记为 null。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-verification-step-outside-the-repo-must-leave-a-repo-trace",
+      "title": "仓库外的同步结果要在仓库内的报告里留下相对路径与字节指纹",
+      "premises": [
+        "a-hand-written-summary-of-a-generated-file-goes-stale-silently",
+        "a-freshness-check-reads-the-report-before-the-audit-overwrites-it"
+      ],
+      "derivation": "发布副本只在一台部署机上，任何人 clone 仓库都看不到它是否同步；若检查结果只打在终端，下一次跑就没了，事后无法判断上一轮提交 9 时站点与仓库页是不是同一份字节。仓库里的 data/page_freshness_report.json 是随提交走的，把副本状态写进去，仓库就留下了同步时刻的字节指纹：path（相对路径）、present、same、repo_sha256、site_sha256、repo_bytes、site_bytes。同时这个字段只能写相对路径「../dota2-kb-site/index.html」，不能写本机绝对路径，否则每台机器的用户目录都会进仓库，且机器换路径就误报漂移。报告由 --write-report 覆盖写，和 458 轮定的一样属于「本轮检查结果」，旧值不可追溯也无需追溯——git 历史保留每一版。于是「同步」这个动作在仓库里第一次有了可被后来者核对的物证：看这一版报告里的 site_sha256 与 repo_sha256 是否相同、字节数各是多少，就能知道提交 9 时部署机上的副本是否就是仓库里这一页。",
+      "conclusion": "仓库外动作的可核对痕迹应落在仓库内的生成报告里：相对路径加整文件 SHA256 与字节数，绝不写绝对路径，让每一版提交都带一张可用于事后核对副本身份的指纹单。",
+      "application": "data/page_freshness_report.json 里新增 site_copy 对象（path 固定写 ../dota2-kb-site/index.html，present、same、repo_sha256、site_sha256、repo_bytes、site_bytes），随每轮提交进入 git，供远端核对「这一轮同步后的副本身份」。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-manual-sync-step-becomes-a-checkable-contract-only-when-a-check-reads-it",
+      "title": "每轮手工 cp 同步发布副本是口头约定，检查器读它才变成可验证契约",
+      "premises": [
+        "a-build-artifact-goes-stale-the-moment-its-source-changes",
+        "a-soft-check-outside-the-auditor-is-invisible"
+      ],
+      "derivation": "docs/build.py 只写仓库内的 docs/index.html；把页面复制到 ../dota2-kb-site/index.html 一直只是收尾流程里一条手写 cp 命令，写在轮次记录和 next 里，没有任何脚本读取它、也没有任何报告记录它。口头约定的失效方式是静默的：某一轮忘了复制不会报错，审计照常 0 error，远端仓库也照常更新，只有部署机上打开的站点停在上一版。457 轮已经说明软检查不进 quality_report 等于没跑；同理，一个手工步骤只要不被任何检查器读，就只是一句愿望。把副本状态纳入每轮审计的汇总行之后，漏拷贝的那一轮会立刻在 page_freshness info 里出现「落后」并伴随一条 warn，下一轮收尾就必须先补 cp 再写报告。这与 457、458 两轮把软检查接进 quality_report 的做法一脉相承：检查器存在不算数，检查器每轮的输出能被人看到、能被下一轮读到，约定才算真正成立。",
+      "conclusion": "手工同步步骤只有被检查器读取并每轮写进报告，才从流程口号变成可被当轮发现违反的契约；漏做一次就会在当轮汇总行与 warn 里现形。",
+      "application": "收尾顺序固定为「quality_audit --write-report → docs/build.py → cp docs/index.html ../dota2-kb-site/index.html → check_page_freshness.py --write-report → 再跑 quality_audit 确认 site_copy.same=true 与差异 0」；若在无副本的机器上跑，报告里会写「未见」而不是假装通过。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-copy-one-build-behind-differs-by-timestamp-even-when-the-source-is-same",
+      "title": "慢一次的副本连构建时间戳都不同：字节比不会因为它「内容等价」而放过",
+      "premises": [
+        "a-freshness-check-must-ignore-the-build-timestamp",
+        "a-deploy-copy-is-compared-by-bytes-not-by-payload"
+      ],
+      "derivation": "docs/index.html 内联的 meta.generated_at 取构建那一刻的时间（分钟粒度）。458 轮验证过：把 docs/build.py 的 payload 拼装抽成 build_payload() 前后各重建一次，源完全一致，两份页只有 generated_at 一处不同。由此推得：只要重建了仓库页而没重新复制，副本与仓库页字节必然不同——即使数据一字未改；而如果副本检查也像仓库页那样忽略 generated_at 再比载荷，这种「上一次构建的副本」会被判成一致，站点上显示的仍是上一轮的版本号与条数。正因为它旧，它连时间戳都旧——时间戳的差异本身就是过期的证据，不是噪声。所以仓库页比对要忽略 generated_at（否则每次正常重建都报红），副本的字节比对反而不能忽略任何东西：sha 不同就是 stale。这个不对称不是双标，而是两个问题的问法不同——「页里的数据是否等于现源」允许时间戳不同，「站点上的文件是否就是仓库当前这一版」不允许任何字节不同。",
+      "conclusion": "新鲜度比对的忽略清单只适用于「页面载荷对现源」；副本对仓库页的整文件 SHA256 不忽略任何字段，时间戳不同即判落后。",
+      "application": "site_copy_report() 直接算两个文件的整文件 sha256，不读 JSON、不做任何忽略；quality_audit 汇总行把仓库字节数与副本字节数并列写出，warn 行带两个 sha 前 12 位；修法只有重新 cp 一次再跑检查，让 same 变为真、warn 消失；副本一侧的 sha 前 12 位写进输出，便于对着两个文件一眼看出哪个是旧的那份。",
       "confidence": "verified"
     }
   ]

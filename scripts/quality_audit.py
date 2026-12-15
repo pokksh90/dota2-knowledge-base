@@ -11,6 +11,9 @@
 的 build_payload() 与页面内联 DATA 逐叶比对，忽略 meta/generated_at）。报告恒有一条
 page_freshness 汇总 info 并报分母（顶层键数与叶值数）；有差异逐条 warn；counts 加
 page_freshness_diffs / page_freshness_leaves 两项。
+第 459 轮：page_freshness 汇总行再接上仓库外发布副本 ../dota2-kb-site/index.html 的
+逐字节状态（一致 / 落后 / 未见），副本落后时逐条 warn；counts 加
+page_freshness_site_copy_same 一项（true / false / null=副本不存在）。
 """
 import json
 import os
@@ -7151,15 +7154,29 @@ def main():
     # 通过时汇总为一条 info 并报分母（顶层键数与叶值数）；有差异逐条 warn，不判 error。
     # 注意顺序：本检查读的是磁盘上上一轮写好的 quality_report.json（与页面内联同一份），
     # 本轮新报告在检查之后才写盘，所以「先审计、后重建页」的收尾动作仍然必要。
-    _pf_diffs = _pf_leaves = None
+    # 第 459 轮：同一份检查还看仓库外的发布副本（../dota2-kb-site/index.html）——
+    # 它不归 git 管、靠每轮手工 cp，落后了只能在汇总行里报；副本落后逐条 warn，不存在记
+    # 「未见」（不当作通过，也不判 error：换个 clone 就没有这个同级目录）。
+    _pf_diffs = _pf_leaves = _pf_site_same = None
     try:
         import check_page_freshness as _cpf
 
         _pf_report = _cpf.build_report()
         _pf_diffs = _pf_report["diff_count"]
         _pf_leaves = _pf_report["leaf_count"]
+        _sc = _pf_report.get("site_copy") or {}
+        if not _sc.get("present"):
+            _pf_site_same = None
+            _site_text = "发布副本 %s 未见（未比对）" % _sc.get("path")
+        else:
+            _pf_site_same = bool(_sc.get("same"))
+            if _pf_site_same:
+                _site_text = "发布副本 %s 与仓库页逐字节一致（%d 字节）" % (_sc["path"], _sc.get("site_bytes", 0))
+            else:
+                _site_text = "发布副本 %s 落后于仓库页（仓库 %s 字节 vs 副本 %s 字节）" % (
+                    _sc["path"], _sc.get("repo_bytes"), _sc.get("site_bytes"))
         INFO.append(
-            "page_freshness: %s 与现源一致=%s（版本 %s，比对 %d 个顶层键、%d 个叶值，忽略 %s；差异 %d 处）"
+            "page_freshness: %s 与现源一致=%s（版本 %s，比对 %d 个顶层键、%d 个叶值，忽略 %s；差异 %d 处）；%s"
             % (
                 _pf_report["page"],
                 "是" if _pf_report["ok"] else "否",
@@ -7168,12 +7185,24 @@ def main():
                 _pf_report["leaf_count"],
                 ", ".join(_pf_report["ignored"]),
                 _pf_report["diff_count"],
+                _site_text,
             )
         )
         for _d in _pf_report["diffs"]:
             warn(
                 "page_freshness %s %s | page=%s | fresh=%s"
                 % (_d["kind"], _d["path"], str(_d["page"])[:80], str(_d["fresh"])[:80])
+            )
+        if _sc.get("present") and not _sc.get("same"):
+            warn(
+                "page_freshness 发布副本落后 %s | 仓库 %s 字节 sha=%s | 副本 %s 字节 sha=%s"
+                % (
+                    _sc.get("path"),
+                    _sc.get("repo_bytes"),
+                    str(_sc.get("repo_sha256"))[:12],
+                    _sc.get("site_bytes"),
+                    str(_sc.get("site_sha256"))[:12],
+                )
             )
     except Exception as _e:  # noqa: BLE001
         err(f"check_page_freshness: 接入运行失败 {type(_e).__name__}: {_e}")
@@ -7195,6 +7224,7 @@ def main():
             "count_claims_unresolved": _cc_unresolved,
             "page_freshness_diffs": _pf_diffs,
             "page_freshness_leaves": _pf_leaves,
+            "page_freshness_site_copy_same": _pf_site_same,
         },
     }
     if "--write-report" in sys.argv:

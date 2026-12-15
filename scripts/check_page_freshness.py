@@ -12,11 +12,18 @@ quality_report.json 一起内联成单文件 docs/index.html。数据改了、�
   3. 递归逐叶比对，只忽略一个路径：meta.generated_at（每次构建取当前时间，必然不同）。
   4. 通过也在报告里报分母：比了多少个顶层键、多少个叶值，免得「空比对」也全绿。
 
+第459轮：把仓库外的发布副本 ../dota2-kb-site/index.html 也纳进来——它不在 git 里，
+每轮靠手工 cp 同步，忘了复制就会停在上一版而且没人报错。副本是逐字节部署物，所以按
+SHA256 与仓库里的 docs/index.html 比（不解析载荷：改一个空格载荷仍相等，但部署物已经
+不是构建产物）；副本不存在时记 present=false 并在汇总行写「未见」，不当作通过。
+报告新增 site_copy 字段，不进页面内联载荷。
+
 输出报告：--write-report 写 data/page_freshness_report.json。恒 exit 0（软检查），
 差异以 warn 形式在 quality_audit.py 里出现，不判 error、不改退出码。
 
 用法：python3 scripts/check_page_freshness.py [--write-report]
 """
+import hashlib
 import importlib.util
 import json
 import os
@@ -26,6 +33,35 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPORT = os.path.join(ROOT, "data", "page_freshness_report.json")
 IGNORED = [("meta", "generated_at")]
 MAX_EXCERPT = 120
+# 发布副本在仓库外（同级目录 dota2-kb-site），不归 git 管；报告里只写相对路径。
+SITE_COPY_REL = "../dota2-kb-site/index.html"
+SITE_COPY = os.path.join(os.path.dirname(ROOT), "dota2-kb-site", "index.html")
+
+
+def sha256_file(path):
+    """按字节算 SHA256（副本是逐字节部署物，不能解析成 JSON 比载荷）。"""
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def site_copy_report(repo_page):
+    """发布副本与仓库页的逐字节对比状态：absent / same / stale。"""
+    info = {"path": SITE_COPY_REL, "present": False}
+    if not os.path.exists(SITE_COPY):
+        return info
+    info["present"] = True
+    info["site_sha256"] = sha256_file(SITE_COPY)
+    info["site_bytes"] = os.path.getsize(SITE_COPY)
+    if os.path.exists(repo_page):
+        info["repo_sha256"] = sha256_file(repo_page)
+        info["repo_bytes"] = os.path.getsize(repo_page)
+        info["same"] = info["repo_sha256"] == info["site_sha256"]
+    else:
+        info["same"] = False
+    return info
 
 
 def load_builder():
@@ -111,6 +147,7 @@ def build_report():
         "ignored": ["/".join(p) for p in IGNORED],
         "diffs": [],
         "version": None,
+        "site_copy": site_copy_report(page_path),
     }
     if not os.path.exists(page_path):
         report["diffs"] = [{"path": "", "kind": "missing-page", "page": None, "fresh": None}]
@@ -149,6 +186,13 @@ def main():
              report.get("version"), report["top_keys"], report["leaf_count"], report["diff_count"]))
     for d in report["diffs"][:20]:
         print("  DIFF %s %s | page=%s | fresh=%s" % (d["kind"], d["path"], d["page"], d["fresh"]))
+    sc = report.get("site_copy") or {}
+    if not sc.get("present"):
+        print("site_copy: %s ABSENT (not compared)" % sc.get("path", SITE_COPY_REL))
+    else:
+        print("site_copy: %s %s (%d bytes, sha256 %s)"
+              % (sc["path"], "SAME" if sc.get("same") else "STALE",
+                 sc.get("site_bytes", 0), (sc.get("site_sha256") or "")[:12]))
     return 0
 
 
