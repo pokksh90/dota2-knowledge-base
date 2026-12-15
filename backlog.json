@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-15 23:25",
+    "updated_at": "2026-12-16 00:25",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "①第二十二批候选——同一类体检往「别的板块也并排两套清单」推广：`objectives`（28 条 name/premises/note）与 `timings`（23 条带 phase）目前各只有一套序号，但 `draft` 有 principles 9 条与 combos 45 条、`support_vision` 有 principles 14 条与 checks 16 条，裸号「第 N 条」在这两处同样有二义，尚未量过；②三塔、四级塔、遗迹三行仍缺（血量与护甲 pending，先留空占位）；③塔防口径余项（全库仍约 30 处提及）；④「已归属未清理」余三处（P1 只留检索、P4 只留条号、objectives 18／19 只留引用）；⑤combos 存量 20 套冷却账（timing→execution）未迁；⑥BP 阶段无执行件（P1／P2／P7／P9）；⑦resource 43「拆守卫工时账」卡在「守卫是否吃普通攻击以外的伤害来源」（pending）；⑧vision 42 见底（bounty 追踪术 n≥50 仅 8 条）；⑨items support 分类 8 条薄在中文名未确认；⑩pending 清单仍七项（三塔血量、T4 基础护甲、遗迹血量与护甲、`roshan-value.pit_initial`、赏金符首刷、赏金符 40 金口径、兵营反补线两读法）；⑪20 套 combos 的 timing 秒数未回写 `ability_base`；⑫45 套 combos 对供给零引用；⑬`objectives` 第 5 条与 `timings` 第 9 条未写「65:00 之后还能不能换第 4 档」；⑭T20 主排期 5 分钟 vs D26 改 360 秒缺阈值、眼位坐标未登记（pending）；⑮**448 遗留**：`tower-aggro-and-damage.values` 仍 `null`；⑯**450 遗留**：objectives 第 7／2／3 条与 decisions 第 30 条篇幅超同层平均两倍，是否压成三句未定；⑰**450 遗留**：note 层正在变成第二正文（`decisions.note` 已 10,553 字）；⑱兵营反补线两读法需一次界面实测才能升 verified；⑲**452 新发现**：`draft`（9 principles／45 combos）与 `support_vision`（14 principles／16 checks）同样并排两套清单，裸号二义尚未量化，可作下一批入口；⑳**452 新发现**：README 与 `version_scope.note` 里的历史叙述仍保留旧裸号写法（属引文，按本轮规则不改），若要统一需先区分「引文／指针」两类。"
+    "next": "①第二十三批候选——`draft`（9 principles／45 combos）与 `support_vision`（14 principles／16 checks）的裸号二义本轮只量到 8 处（draft 6、support_vision 2），已全部改成带名写法，若两板块继续增条需重跑这条量；②三塔、四级塔、遗迹三行仍缺（血量与护甲 pending，先留空占位）；③塔防口径余项（全库仍约 30 处提及）；④「已归属未清理」余三处（P1 只留检索、P4 只留条号、objectives 18／19 只留引用）；⑤combos 存量 20 套冷却账（timing→execution）未迁；⑥BP 阶段无执行件（P1／P2／P7／P9）；⑦resource 43「拆守卫工时账」卡在「守卫是否吃普通攻击以外的伤害来源」（pending）；⑧vision 42 见底（bounty 追踪术 n≥50 仅 8 条）；⑨items support 分类 8 条薄在中文名未确认；⑩pending 清单仍七项（三塔血量、T4 基础护甲、遗迹血量与护甲、`roshan-value.pit_initial`、赏金符首刷、赏金符 40 金口径、兵营反补线两读法）；⑪20 套 combos 的 timing 秒数未回写 `ability_base`；⑫45 套 combos 对供给零引用；⑬`objectives` 第 5 条与 `timings` 第 9 条未写「65:00 之后还能不能换第 4 档」；⑭T20 主排期 5 分钟 vs D26 改 360 秒缺阈值、眼位坐标未登记（pending）；⑮**448 遗留**：`tower-aggro-and-damage.values` 仍 `null`；⑯**450 遗留**：objectives 第 7／2／3 条与 decisions 第 30 条篇幅超同层平均两倍，是否压成三句未定；⑰note 层正在变成第二正文（`decisions.note` 10,553 字、`teamfight` 第 14 条 1,640 字、`support_vision` 第 16 条 1,459 字）；⑱兵营反补线两读法需一次界面实测才能升 verified；⑲**453 新发现**：全库 74 处裸号里 72 处靠同字段上文可读、只有 2 处悬空（都是引文），但「靠上文可读」没有机器判据，若要收紧需给每一处补名并重跑还原比对；⑳**453 新发现**：计数类快照（「N 条 XX」）全库未清点，建议加一条软检查 `grep 数字+条` 与现行条数比对，成本极低且正好覆盖按条号扫描的盲区。"
   },
   "queue": [
     {
@@ -4620,6 +4620,30 @@
       "unit": "条",
       "status": "done",
       "at": "2026-12-15 23:25"
+    },
+    {
+      "id": "audit-round453-both-ends-of-a-two-column-map",
+      "target": {
+        "matchups": 555,
+        "inference": 436,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "current": {
+        "matchups": 555,
+        "inference": 436,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "unit": "条",
+      "status": "done",
+      "at": "2026-12-16 00:25"
     }
   ],
   "completed": [],
@@ -8353,8 +8377,14 @@
       "target": "第二十一批：把 decisions 条号引用逐条判目的地并改写（59 处／47 处歧义带）",
       "summary": "范围含斜杠复合写法，实测 tactics+inference 共 59 处 decisions 引用、47 处 N≤18、覆盖 20 个编号，第 12 条被引 17 次；按「引用者抄了状态名→branches（11 处）、抄了判据名/算式→checks（46 处）」判完，零待判；53 处裸写补小节名，改后带小节名 57 处、裸写仅 2 处且均为引文（不补）；验收用「抹掉插入再与上一版逐字段比对」得 0 差异；decisions.note 9,181→10,553 字，inference 424→430，页面 0.9.180",
       "at": "2026-12-15 23:25"
+    },
+    {
+      "round": 453,
+      "target": "第二十二批：对照表两端各来自一套清单 → 两端各报小节名；顺带抓自指计数与「本文件」伪消歧",
+      "summary": "全库条号引用 441 处（tactics 262＋inference 179，含本轮新增段内 10 处），改前带名 303／裸号 128／悬空 37，改后带名 367／裸号 74／悬空 2（余 2 处均为引文）。样本是 teamfight 第 14 条的 5×13 口诀对照表：左端取 principles、右端取 checks，两端同号 2 对，逐号报名字会读成机器清单，改按「清单连续段」报（5+7 个号只需 6 次具名）。另修自指计数两处（checks 13 对 14、15 对 16）与「本文件第 17／18 条」伪消歧两处（objectives 与 timings 都有 17／18／19，文件名不收敛）。验收：抹掉插入名与 453 段落后逐字段比对，残差仅 4 处计数改词＋1 处日期。inference 430→436，页面 0.9.181",
+      "at": "2026-12-16 00:25"
     }
   ],
-  "next": "①第二十二批候选——同一类体检往「别的板块也并排两套清单」推广：`objectives`（28 条 name/premises/note）与 `timings`（23 条带 phase）目前各只有一套序号，但 `draft` 有 principles 9 条与 combos 45 条、`support_vision` 有 principles 14 条与 checks 16 条，裸号「第 N 条」在这两处同样有二义，尚未量过；②三塔、四级塔、遗迹三行仍缺（血量与护甲 pending，先留空占位）；③塔防口径余项（全库仍约 30 处提及）；④「已归属未清理」余三处（P1 只留检索、P4 只留条号、objectives 18／19 只留引用）；⑤combos 存量 20 套冷却账（timing→execution）未迁；⑥BP 阶段无执行件（P1／P2／P7／P9）；⑦resource 43「拆守卫工时账」卡在「守卫是否吃普通攻击以外的伤害来源」（pending）；⑧vision 42 见底（bounty 追踪术 n≥50 仅 8 条）；⑨items support 分类 8 条薄在中文名未确认；⑩pending 清单仍七项（三塔血量、T4 基础护甲、遗迹血量与护甲、`roshan-value.pit_initial`、赏金符首刷、赏金符 40 金口径、兵营反补线两读法）；⑪20 套 combos 的 timing 秒数未回写 `ability_base`；⑫45 套 combos 对供给零引用；⑬`objectives` 第 5 条与 `timings` 第 9 条未写「65:00 之后还能不能换第 4 档」；⑭T20 主排期 5 分钟 vs D26 改 360 秒缺阈值、眼位坐标未登记（pending）；⑮**448 遗留**：`tower-aggro-and-damage.values` 仍 `null`；⑯**450 遗留**：objectives 第 7／2／3 条与 decisions 第 30 条篇幅超同层平均两倍，是否压成三句未定；⑰**450 遗留**：note 层正在变成第二正文（`decisions.note` 已 10,553 字）；⑱兵营反补线两读法需一次界面实测才能升 verified；⑲**452 新发现**：`draft`（9 principles／45 combos）与 `support_vision`（14 principles／16 checks）同样并排两套清单，裸号二义尚未量化，可作下一批入口；⑳**452 新发现**：README 与 `version_scope.note` 里的历史叙述仍保留旧裸号写法（属引文，按本轮规则不改），若要统一需先区分「引文／指针」两类。",
-  "updated_at": "2026-12-15 23:25"
+  "next": "①第二十三批候选——`draft`（9 principles／45 combos）与 `support_vision`（14 principles／16 checks）的裸号二义本轮只量到 8 处（draft 6、support_vision 2），已全部改成带名写法，若两板块继续增条需重跑这条量；②三塔、四级塔、遗迹三行仍缺（血量与护甲 pending，先留空占位）；③塔防口径余项（全库仍约 30 处提及）；④「已归属未清理」余三处（P1 只留检索、P4 只留条号、objectives 18／19 只留引用）；⑤combos 存量 20 套冷却账（timing→execution）未迁；⑥BP 阶段无执行件（P1／P2／P7／P9）；⑦resource 43「拆守卫工时账」卡在「守卫是否吃普通攻击以外的伤害来源」（pending）；⑧vision 42 见底（bounty 追踪术 n≥50 仅 8 条）；⑨items support 分类 8 条薄在中文名未确认；⑩pending 清单仍七项（三塔血量、T4 基础护甲、遗迹血量与护甲、`roshan-value.pit_initial`、赏金符首刷、赏金符 40 金口径、兵营反补线两读法）；⑪20 套 combos 的 timing 秒数未回写 `ability_base`；⑫45 套 combos 对供给零引用；⑬`objectives` 第 5 条与 `timings` 第 9 条未写「65:00 之后还能不能换第 4 档」；⑭T20 主排期 5 分钟 vs D26 改 360 秒缺阈值、眼位坐标未登记（pending）；⑮**448 遗留**：`tower-aggro-and-damage.values` 仍 `null`；⑯**450 遗留**：objectives 第 7／2／3 条与 decisions 第 30 条篇幅超同层平均两倍，是否压成三句未定；⑰note 层正在变成第二正文（`decisions.note` 10,553 字、`teamfight` 第 14 条 1,640 字、`support_vision` 第 16 条 1,459 字）；⑱兵营反补线两读法需一次界面实测才能升 verified；⑲**453 新发现**：全库 74 处裸号里 72 处靠同字段上文可读、只有 2 处悬空（都是引文），但「靠上文可读」没有机器判据，若要收紧需给每一处补名并重跑还原比对；⑳**453 新发现**：计数类快照（「N 条 XX」）全库未清点，建议加一条软检查 `grep 数字+条` 与现行条数比对，成本极低且正好覆盖按条号扫描的盲区。",
+  "updated_at": "2026-12-16 00:25"
 }
