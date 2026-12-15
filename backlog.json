@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-15 10:25",
+    "updated_at": "2026-12-15 11:25",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第439轮把口诀层（5 条 principles）与判据层（13 条 checks）对完：五对全命中，说明口诀是判据的压缩索引；三处冲突已定归属（P3 按第 2 条改字面、P1 只作检索、P4 补除法指针），其中 P3 的旧句「等对方控制交完」属事实错误，按「修正 + 同条追加说明」只改字面、旧句不留。另在 objectives 新增第 27 条，把一根时间轴上的五个数（30／15.5／14.5／7／2610）各点唯一作者，并厘清第 25 条「75% 占空比」与推塔/团战窗口同词不同物。下一轮方向：①quality-audit 八批已覆盖 support_vision（432）、decisions/objectives/timings（433）、teamfight/laning/draft（434）、objectives 结构簇与 principles（435）、timings 5:00 档与 combos 字段（436）、laning×draft 与装备接口（437）、teamfight×branches 与 objectives 视野（438）、principles×checks 与 objectives 窗口（439），尚未体检的是 draft.principles 9 条与 draft.combos 45 套之间（每条 principle 各被多少套 combos 兑现、有无无人兑现的口诀），以及 support_vision 的 14 principles 与 15 checks 内部两两交叉，可出第九批；②「已归属未清理」清单累计两处仍未动手：decisions 第 18 条的买活算式（应删算式留 id）、decisions 第 15／17 条的 50% 与 180 血/秒；本轮又新增三处「只留下一步动作」的候选（P1 只留检索、P4 只留条号、objectives 18／19 只留引用），宜一次性做一轮「文字手术」，与 ③④ 合并；③decisions 第 4 条的「5 分钟」与 objectives 第 26 条的「300 秒」字面仍未统一（口径 300 秒）；④combos 存量 20 套的冷却账（timing→execution）仍未迁；⑤resource 43 下一层「拆守卫的工时账」仍卡在「守卫是否吃普通攻击以外的伤害来源」（pending）；⑥vision 42 可落边见底（bounty 追踪术 n≥50 仅 8 条、bloodseeker 最大对位样本仅 8 局），不再硬凑；⑦items support 分类 8 条仍薄在中文名未确认（wraith_pact／phylactery／infused_raindrop／blood_grenade）；⑧三塔血量、T4 基础护甲、遗迹血量与护甲三项 rules 仍 pending，roshan-value.pit_initial 两处表述冲突未判定（「盾期一次换坑」只从 15:00 起算）；⑨20 套 combos 的 timing 长文含具体秒数未逐条回写 ability_base。"
+    "next": "第440轮把「分母」这条线立住了：口诀零覆盖多半是分母错（45 套 combos 全是三人已定的执行件，问不出选人顺序），三人口诀关不上五项清单，时间窗里的例子是唯一会越界的一层，编号分类表只能住口诀，2 分钟审计买到的是 0.89 只假眼。剩下的方向按价值排：①第十批体检候选：`decisions.checks` 25 条与 `decisions.branches` 18 条之外，唯一还没内部交叉的是 `timings` 22 条彼此之间（相位名两两重叠、同一时刻被两条排期用掉）；另一组是 `laning.checks` 11 条与 `draft.combos` 里 8 套 push／分带型的窗口是否互证。②「已归属未清理」累计五处仍未动手（decisions 第 18 条买活算式、第 15／17 条的 50% 与 180 血/秒、P1 只留检索、P4 只留条号、objectives 18／19 只留引用），删算式留 id 属一次性文字手术，宜合并成一轮。③decisions 第 4 条「5 分钟」与 objectives 第 26 条「300 秒」字面仍未统一（口径 300 秒）。④combos 存量 20 套把冷却账写在 `timing`（平均 84 字、含钩爪 30~60、静默 120、阳炎 23 等秒数），按 436 轮口径应迁到 `execution`，纯文字搬迁未做。⑤BP 阶段仍无执行件：本轮已证 P1／P2／P7／P9 无处落地，若要补，形态应是「选人顺序表 + counterpick 表」，而不是再写一套口诀（新方向，未开工）。⑥resource 43 下一层「拆守卫的工时账」卡在「守卫是否吃普通攻击以外的伤害来源」（pending）。⑦vision 42 可落边见底（bounty 追踪术 n≥50 仅 8 条、bloodseeker 最大对位样本仅 8 局）。⑧items support 分类 8 条薄在中文名未确认（`wraith_pact`／`phylactery`／`infused_raindrop`／`blood_grenade`）。⑨三塔血量、T4 基础护甲、遗迹血量与护甲三项 rules 仍 pending，`roshan-value.pit_initial` 两处表述冲突未判定（故「盾期一次换坑」只从 15:00 起算）。⑩20 套 combos 的 timing 长文含具体秒数未逐条回写 `ability_base`。"
   },
   "queue": [
     {
@@ -4356,6 +4356,14 @@
       "unit": "条",
       "status": "done",
       "at": "2026-12-15 10:25"
+    },
+    {
+      "id": "audit-round440-draft-principles-vs-combos-and-support-vision-internals",
+      "target": "matchups 555 / inference 359 / support_vision.checks 16 / draft.principles 9 / draft.combos 45",
+      "current": "matchups 555 / inference 359 / support_vision.checks 16 / draft.principles 9 / draft.combos 45",
+      "unit": "条",
+      "status": "done",
+      "at": "2026-12-15 11:25"
     }
   ],
   "completed": [],
@@ -8011,8 +8019,14 @@
       "target": "quality-audit 第八批（teamfight.principles 5 条 × checks 13 条的交叉 ＋ objectives 17／18／19／25／26 的窗口交叉）＋ 五条减法/口诀层/分辨率/量纲/指针定理化",
       "summary": "teamfight.checks 13→14（第八批 A 组：5 条口诀逐条对到 13 条判据，五对全命中——P1 对第 1／4／6 条、P2 对第 10 条、P3 对第 2 条、P4 对第 3 条、P5 对第 5 条加 objectives 20／21；三处冲突：①P3「等对方控制交完再开 BKB」与第 2 条「进入被控距离前一秒」方向相反，已按第 2 条改 P3 字面、不留双写法；②P1「有先手控就果断开团」把有控制当许可，与第 4 条冲突；③P4 丢掉第 3 条的除法与买活修正）、objectives 26→27（第八批 B 组：第 17／18／19／25／26 并排读出五个数各归谁——30 归 rules 的 lane-equilibrium、15.5 归 building-gating 与 backdoor-protection、14.5 是 30−15.5 唯一作者第 17 条、2610 血是 180×14.5 唯一作者第 19 条、7 秒归 glyph-of-fortification 且第 18 条只排相位；第 25 条「75% 占空比」与本组同词不同物，跨条比较须带限定语）、teamfight.note 473→687 字、第 12 条追加【第439轮修正】段（失效条号「teamfight 第 18 条」从不存在、同条 combos timing「只引用 phase 名」已被 436 轮 0/45 否证）、inference 349→354（14.5 是减法不是常数、口诀层早于判据层会保留已被否掉的时序、口诀与判据是同一批判据两个分辨率、一个「窗口」三种量纲、失效条号让归属无声蒸发，前四条 reasoned、末条 verified）；三审计 0 error / 0 warning / 1 info，页面 0.9.167；未动 matchups（555）、rules（65）、items（112）与 hero_builds",
       "at": "2026-12-15 10:25"
+    },
+    {
+      "round": 440,
+      "target": "quality-audit 第九批（draft.principles 9 条 × draft.combos 45 套的兑现分布 ＋ support_vision 14 条 principles × 15 条 checks 内部交叉）＋ 五条分母/清单/时间窗/分类表/审计频率定理化",
+      "summary": "A 组：9 条 draft.principles 对 45 套 combos 数兑现——零命中 4 条（P1 赢法、P2 选人先后、P7 摇摆位、P9 多形态定价），因 45/45 套都是三人已定、顺序已定的局内剧本、没有 pick order 字段，分母是执行件不是选人件；P4 完整度五项按 mechanism_tags 粗判 19／12／12／6／11 套、五项齐全 0/45（3 人关不上 5 项清单），非推进型 35/37 套无拆塔位，团战收益必须交接 objectives；P5 主+副伤害线只 2/45，P6 强势期对比含「强势」0/45。B 组：一条提前量出现四个数，硬边界只有 check 2 note 的 T−360<t<T−30，推荐带 30~60 与 30~90 并存、本轮统一 30~90 且 principle 2 只留「先反后插」的次序义，例子「14:00~14:30」越界 60 倍已改为 14:55 清眼／14:58:30~14:59:30 插眼；P7 六类眼区、P14 四档、P8~P11 四段阶段无 check 承接（分类表 vs 二值判据）；P13 的 120 秒审计对上 135 秒补货，120/135≈0.89，审计只能输出「搬」。support_vision.checks 15→16（第 16 条 1009 字）、support_vision.note 660→988、draft.note 2484→2957，inference 354→359，页面 0.9.168",
+      "at": "2026-12-15 11:25"
     }
   ],
-  "next": "第439轮把口诀层（5 条 principles）与判据层（13 条 checks）对完：五对全命中，说明口诀是判据的压缩索引；三处冲突已定归属（P3 按第 2 条改字面、P1 只作检索、P4 补除法指针），其中 P3 的旧句「等对方控制交完」属事实错误，按「修正 + 同条追加说明」只改字面、旧句不留。另在 objectives 新增第 27 条，把一根时间轴上的五个数（30／15.5／14.5／7／2610）各点唯一作者，并厘清第 25 条「75% 占空比」与推塔/团战窗口同词不同物。下一轮方向：①quality-audit 八批已覆盖 support_vision（432）、decisions/objectives/timings（433）、teamfight/laning/draft（434）、objectives 结构簇与 principles（435）、timings 5:00 档与 combos 字段（436）、laning×draft 与装备接口（437）、teamfight×branches 与 objectives 视野（438）、principles×checks 与 objectives 窗口（439），尚未体检的是 draft.principles 9 条与 draft.combos 45 套之间（每条 principle 各被多少套 combos 兑现、有无无人兑现的口诀），以及 support_vision 的 14 principles 与 15 checks 内部两两交叉，可出第九批；②「已归属未清理」清单累计两处仍未动手：decisions 第 18 条的买活算式（应删算式留 id）、decisions 第 15／17 条的 50% 与 180 血/秒；本轮又新增三处「只留下一步动作」的候选（P1 只留检索、P4 只留条号、objectives 18／19 只留引用），宜一次性做一轮「文字手术」，与 ③④ 合并；③decisions 第 4 条的「5 分钟」与 objectives 第 26 条的「300 秒」字面仍未统一（口径 300 秒）；④combos 存量 20 套的冷却账（timing→execution）仍未迁；⑤resource 43 下一层「拆守卫的工时账」仍卡在「守卫是否吃普通攻击以外的伤害来源」（pending）；⑥vision 42 可落边见底（bounty 追踪术 n≥50 仅 8 条、bloodseeker 最大对位样本仅 8 局），不再硬凑；⑦items support 分类 8 条仍薄在中文名未确认（wraith_pact／phylactery／infused_raindrop／blood_grenade）；⑧三塔血量、T4 基础护甲、遗迹血量与护甲三项 rules 仍 pending，roshan-value.pit_initial 两处表述冲突未判定（「盾期一次换坑」只从 15:00 起算）；⑨20 套 combos 的 timing 长文含具体秒数未逐条回写 ability_base。",
-  "updated_at": "2026-12-15 10:25"
+  "next": "第440轮把「分母」这条线立住了：口诀零覆盖多半是分母错（45 套 combos 全是三人已定的执行件，问不出选人顺序），三人口诀关不上五项清单，时间窗里的例子是唯一会越界的一层，编号分类表只能住口诀，2 分钟审计买到的是 0.89 只假眼。剩下的方向按价值排：①第十批体检候选：`decisions.checks` 25 条与 `decisions.branches` 18 条之外，唯一还没内部交叉的是 `timings` 22 条彼此之间（相位名两两重叠、同一时刻被两条排期用掉）；另一组是 `laning.checks` 11 条与 `draft.combos` 里 8 套 push／分带型的窗口是否互证。②「已归属未清理」累计五处仍未动手（decisions 第 18 条买活算式、第 15／17 条的 50% 与 180 血/秒、P1 只留检索、P4 只留条号、objectives 18／19 只留引用），删算式留 id 属一次性文字手术，宜合并成一轮。③decisions 第 4 条「5 分钟」与 objectives 第 26 条「300 秒」字面仍未统一（口径 300 秒）。④combos 存量 20 套把冷却账写在 `timing`（平均 84 字、含钩爪 30~60、静默 120、阳炎 23 等秒数），按 436 轮口径应迁到 `execution`，纯文字搬迁未做。⑤BP 阶段仍无执行件：本轮已证 P1／P2／P7／P9 无处落地，若要补，形态应是「选人顺序表 + counterpick 表」，而不是再写一套口诀（新方向，未开工）。⑥resource 43 下一层「拆守卫的工时账」卡在「守卫是否吃普通攻击以外的伤害来源」（pending）。⑦vision 42 可落边见底（bounty 追踪术 n≥50 仅 8 条、bloodseeker 最大对位样本仅 8 局）。⑧items support 分类 8 条薄在中文名未确认（`wraith_pact`／`phylactery`／`infused_raindrop`／`blood_grenade`）。⑨三塔血量、T4 基础护甲、遗迹血量与护甲三项 rules 仍 pending，`roshan-value.pit_initial` 两处表述冲突未判定（故「盾期一次换坑」只从 15:00 起算）。⑩20 套 combos 的 timing 长文含具体秒数未逐条回写 `ability_base`。",
+  "updated_at": "2026-12-15 11:25"
 }

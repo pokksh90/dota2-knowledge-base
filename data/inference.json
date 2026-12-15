@@ -4752,6 +4752,76 @@
       "conclusion": "条号是唯一的归属指针，指向不存在的条目等于让这条判据无主；引用条号必须落在现存范围内，修正结论也要改指针所在的原文，不能只在别处登记。",
       "application": "改动任何 tactics 板块的条目数之后，跑一次「第 N 条」扫描，把超出范围的挑出来核对；本库现存两处待处理（teamfight 第 12 条里的「第 9／18 条」，以及同条第七段的 combos timing 口径），本轮在同条追加修正说明并在新第 14 条登记归属。教练侧只读现行条号，遇到「第 18 条」这类不存在引用时按「归属未定」处理，不要自行补一个主人——猜错主人比没有主人更难发现。",
       "confidence": "verified"
+    },
+    {
+      "id": "a-zero-coverage-rule-has-the-wrong-denominator-not-the-wrong-content",
+      "title": "口诀零覆盖时先换分母，别急着换口诀",
+      "premises": [
+        "drafting-modes",
+        "match-phases",
+        "first-move-value",
+        "a-classification-table-is-a-draft-tool-and-in-match-only-a-label-survives"
+      ],
+      "derivation": "draft.principles 共 9 条，draft.combos 共 45 套，45 套每套恰好 3 名英雄（45/45 都是三人），类型分布 teamfight 11、pickoff 9、global 9、push 8、sustain 8。把 9 条口诀逐条拿到 45 套里找兑现件：P3 克制链以 counters 字段部分落地（平均 3.73 条），P4 完整度、P5 伤害配比、P6 时间窗、P8 零化方式各有部分落点；而 P1「先定赢法」、P2「核心与辅助的先后」、P7「摇摆位与信息欺骗」、P9「多形态按两套参数定价」四条在 45 套里命中 0。原因不在内容：这四条的问句形态是「先拿谁／后拿谁／放哪个位置」，而 combos 的字段是 heroes（已定的三人）、execution（已定的顺序）、timing（已定的时刻），既没有 pick order，也没有未暴露的对手位和可摇摆的位置。drafting-modes 说明 BP 是有序的公开信息博弈，match-phases 说明一局分阶段，两条合起来给出一条分母纪律：阶段不同的检查表不能共用分母。一张 45 套执行件的表，分母是 45 个已选定的三人组，它对「还没选人时该做什么」天然拿不出证据；first-move-value 同理，先手的价值要在有人可先手之后才有对象。因此 4/9 的零覆盖是分母错而不是口诀错，真正的缺口是 BP 阶段在知识库里没有任何执行件——没有选人顺序清单，也没有 counterpick 表。",
+      "conclusion": "9 条选人口诀里有 4 条在 45 套执行剧本里零命中，根因是分母而不是内容：combos 是三人已定、顺序已定的局内剧本，问不出「先拿谁」。零覆盖必须读成「这个阶段没有执行件」，不能读成「这条口诀没用」；要判断一条口诀是否失效，先给它所在的阶段找到同阶段的分母。",
+      "application": "教练在选人阶段引 P1／P2／P7／P9 时不要拿 combos 举例，那 45 套里一套都不会出现选人顺序，硬引会得出「查不到就是没有」的假空缺。正确用法是把这四条当选人阶段的检查项直接用：先问赢法（拖后／打前期／打团），再决定先抢可摇摆位还是先抢核心，最后把后手位留给对方已暴露核心的 counter。反过来，凡是「这套三人组怎么打」的问题只查 combos，两边的检索词不通用。若之后要给 BP 阶段补执行件，形态应该是「选人顺序表 + counterpick 表」，而不是再写一套口诀。",
+      "confidence": "reasoned"
+    },
+    {
+      "id": "a-three-hero-plan-cannot-close-a-five-slot-checklist",
+      "title": "三人剧本关不上五项清单：赢团之后必须有建筑接口",
+      "premises": [
+        "winning-a-fight-pays-nothing-until-a-building-takes-damage",
+        "the-siege-wave-is-the-five-minute-meter-of-a-push",
+        "building-armor-makes-the-second-tower-worth-1-58-first-towers",
+        "creep-arrival-time-is-the-real-push-deadline"
+      ],
+      "derivation": "P4 的完整度清单要 5 项：1 个稳定先手、1 个反手、1 个前排、1 个拆塔手段、1 个清线手段。按 mechanism_tags 粗判这 5 项在 45 套 combos 里的覆盖（标签是自由文本，缺失不等于不存在，但齐全与否可以粗看）：先手类 19/45、保命类 12/45、前排 12/45、拆塔 6/45、清线 11/45，五项齐全 0/45；37 套非推进型里有 35 套没有任何 push／structure-damage／siege 标签。结构原因很硬：combos 每套只有 3 名英雄，而清单是 5 人阵容的清单，3 人最多覆盖 3 项，数学上不可能齐全——0/45 不是执行差，是分母小于清单项数。再往下看兑现链：赢团的收益要等建筑掉血才兑现（winning-a-fight-pays-nothing-until-a-building-takes-damage），拆塔又要兵线许可（creep-arrival-time-is-the-real-push-deadline），二塔血量按护甲折算约等于 1.58 座一塔（building-armor-makes-the-second-tower-worth-1-58-first-towers），攻城车档位每 5 分钟一格（the-siege-wave-is-the-five-minute-meter-of-a-push）。所以「赢了团以后谁去打建筑、兵线几秒后到」这一步在 combos 层没有主人：45 套里 win_condition 提到塔或建筑或兵营的只有 16 套，且集中在 push 型与高地型。",
+      "conclusion": "3 人剧本在数学上关不上 5 项清单（五项齐全 0/45、拆塔只 6/45），所以团战剧本的收益兑现必须由 objectives 层接管：combos 负责「怎么赢这一波」，objectives 负责「赢完这波谁去打哪座建筑、兵线何时到」。两层之间缺这一步交接时，剧本越漂亮越容易出现「赢了团没收益」。",
+      "application": "用 combos 讲战术时，讲完 execution 必须补一句交接：这波赢了以后由谁去吃塔、兵线几秒后到、要不要先开塔防或改用买活换时间。若这套 combo 没有拆塔位（非推进型 35/37 套都没有），交接就要写明靠哪名英雄转推进，或干脆把这波的收益改成买活、视野、肉山这类非建筑收益。反过来，8 套 push 型自带拆塔标签，讲它们时不必再补交接，直接把 objectives 的 15.5 秒宽限与 2610 血算式接上即可。",
+      "confidence": "reasoned"
+    },
+    {
+      "id": "an-example-can-break-a-window-that-its-own-numbers-allow",
+      "title": "例子是时间窗唯一会越界的地方：360 秒寿命一秒判死",
+      "premises": [
+        "warding-basics",
+        "observer-lifetime-360-forces-six-minute-rotation",
+        "a-defensive-ward-should-alarm-on-the-creep-wave-not-on-the-hero",
+        "an-observer-ward-is-a-360-second-question-so-timing-decides-value"
+      ],
+      "derivation": "同一条「目标眼提前量」在 support_vision 里出现了四个数：principle 2 的规则写 30~60 秒，check 2 的名字写 −30~90 秒，check 2 的 note 给出硬边界 T−360 < t < T−30，principle 2 自己的例子写「14:00~14:30 开始布」。前三个数互相兼容——60 与 90 都小于 360，都落在硬边界内，区别只是推荐带取哪一段；第四个越界 30~60 分钟，是 60 倍的量级错。用 360 秒寿命当唯一尺：14:00 插的观察者 14:06 过期，14:30 插的 14:36 过期，两个时刻都撑不到 15:00 的魔方。所以例子里那两个时刻只能是「开始清眼／布防」的时间，不可能是「假眼插下」的时间；同一句里既说寿命 360 秒又给出 60 分钟的例子，是自证矛盾。另有一处归属打架：第 14 条（第四批）判「以 check 2 的 90 秒为上限口径」，第 15 条（第七批）判「提前量 30~60 秒由 principle 2 拥有」，同一条提前量被指给两个主人两个值。两处都不动硬边界，硬边界始终只有寿命与 500 放置范围给出的那一条。",
+      "conclusion": "一条时间窗要分三层写：硬边界（T−360 < t < T−30，由寿命与放置范围决定）、推荐带（30~90 秒，取哪一段只是余量问题）、例子里的具体时刻。例子是唯一会把推荐带读成 60 分钟的地方，而它能被 360 秒寿命一秒判死——口诀里出现的每个具体时刻都必须能反算回寿命。",
+      "application": "教练给布眼指令时先报硬边界再报推荐带：目标 15:00，眼必须在 14:59:00~14:59:30 之间插，最晚不早于 14:54（T−360 秒）；14:00~14:55 这段时间只做两件事——真眼清对方入口与高台眼、让人到位。任何写着「提前 30~60」的旧话术，先问单位是秒还是分钟；答不上来就按 360 秒寿命反算，算完再决定要不要说出口。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-numbered-taxonomy-lives-in-the-principle-because-a-one-line-check-cannot-hold-it",
+      "title": "带编号的分类表只能住口诀，checks 只装二值判据",
+      "premises": [
+        "vision-information",
+        "vision-coverage-audit",
+        "ward-purpose-taxonomy",
+        "a-criterion-with-two-owners-drifts-even-when-both-copies-are-right"
+      ],
+      "derivation": "support_vision 的 14 条 principles 与 15 条 checks 逐条对齐：P1→C1、P2→C2、P3→C3、P4→C4、P5→C5、P6→C6、P12→C7、P13→C8；P14（反眼四档 A/B/C/D）只被 C4 部分覆盖——C4 管「反眼是被看见一方推进到 1050」与接应退出，不管四档怎么分；P8~P11（0-10、10-20、20-35、35+ 四段眼区）与 P7（六类眼区）没有任何 check 承接。原因在形态：checks 的字段是 name／premises／note，note 105~966 字，要求是一句可判定的判据；P7 是 6 项分类、P14 是 4 档分类、P8~P11 是 4 段时间表，带编号的分类表压成一句二值判据必然丢项。classification-table 定理说过分类表在局内只剩标签，这里是更硬的一层：check 的输出必须是「该／不该」，分类表的输出是「属于哪一类」，两者不是同一种语句。结果就是口诀里有 6 类、check 里只剩 1 类，检索时命中口诀、判定时命中 check，两处措辞各自漂移（two owners 定理）。",
+      "conclusion": "带编号的分类表（6 类眼区、4 档反眼、4 段阶段）只能住在口诀里，checks 装不下；这不是缺口而是分工：checks 判「这一类该不该做」，口诀给出「属于哪一类」，中间那一步靠人读。风险是同一类在两处写成两种处置，所以必须约定处置以 check 为准、档位以口诀为准。",
+      "application": "教练要回答「这只眼该不该插／该不该拆」时用 checks 的二值判据；要回答「这是哪一类眼、属于哪一档反眼」时必须引 P7／P14 并原样报编号，不要临时改档位名或合并档位。若发现口诀与 check 对同一类给了不同处置（例如 P14 的 C 档说绕开、某条 check 说拆），按判据层优先处理：处置照 check，档位只当检索标签。新增分类时先问它是否需要 check 承接，需要就把分类拆成二值条目，不需要就老实留在口诀里并写明「只作检索」。",
+      "confidence": "reasoned"
+    },
+    {
+      "id": "one-hundred-and-twenty-seconds-buys-zero-point-eight-nine-wards-so-the-audit-can-only-move",
+      "title": "两分钟审计买到 0.89 只假眼，所以它只能输出「搬」",
+      "premises": [
+        "warding-basics",
+        "observer-lifetime-360-forces-six-minute-rotation",
+        "sentry-lifetime-420-outlasts-observer-by-60s",
+        "vision-coverage-audit"
+      ],
+      "derivation": "视野线上同时跑着四个周期：审计 120 秒（P13 与 C8 每 2 分钟一次）、观察者寿命 360 秒、真眼寿命 420 秒、假眼补货 135 秒（真眼补货 70 秒）。先算审计周期能换回多少资源：120/135≈0.89，一个审计周期内队伍最多补回 0.89 只假眼，平均连一只都补不满；连续三个审计周期也就是 360 秒，才稳定多拿到 2 只。所以「每 2 分钟审一次，缺眼就再插一只」在资源账上不成立，缺眼时能做的只有把现有的眼搬过去。再算寿命与审计的比例：360/120=3，每只观察者一生正好被审 3 次——第 1 次它多半还覆盖着下一步决策，第 3 次它通常已经指错方向，这正是 P13 把输出写成「搬／撤／换目标」的原因。真眼 420 秒比假眼多 60 秒（sentry-lifetime 定理），两套账的换眼节奏必须错开一轮，否则会出现两只眼同时进补货 CD、目标区 70~135 秒全黑。",
+      "conclusion": "2 分钟审计不是补眼节奏而是搬眼节奏：120 秒内只能拿回 0.89 只假眼，「再插一只」要等 135 秒补货时钟，审计的合法输出只有搬、撤、换目标三种；每只观察者一生会被审 3 次，第 3 次基本已经指错方向，真眼与假眼的换眼还要错开 60 秒。",
+      "application": "辅助报「缺眼」时先算补货：假眼补货 135 秒未到就只能从现有两只里搬一只过去，或放弃这个目标改路线。教练指令写成「把 A 点那只眼搬到 B，别新插」比「B 点补一只眼」可执行得多；同时提醒真眼与假眼的换眼错开一轮，否则目标区会同时失明。审计表里可以直接放两列：本周期可支配假眼数（0 或 1，取决于补货计时）、本周期必须搬的眼位，两列填不出来就说明这次审计问错了问题。",
+      "confidence": "reasoned"
     }
   ]
 }
