@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-15 20:25",
+    "updated_at": "2026-12-15 21:25",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "①第十九批候选——按「归属」这条线再走一轮：439~449 已把「同一个数」「同一件事」「同一个门槛」查完，下一层是「同一个判据被几个条目各自引用」——`decisions.checks` 里已有第 23／24／25 条专管「同一条判断不要两个入口」，可把它们当模板去扫 `objectives` 与 `support_vision` 的跨层引用，凡两处各写一遍判据的，改成一处正文 + 一处条号；②塔防口径余项：全库仍约 30 处提及塔防，447 收口 combos 四处、446 收口 timings 与 objectives 侧各一处，仍有余量未逐条扫；③「已归属未清理」余四处（decisions 15／17 的 50% 与 180 血/秒、P1 只留检索、P4 只留条号、objectives 18／19 只留引用）；④combos 存量 20 套冷却账（timing→execution）未迁；⑤BP 阶段无执行件（P1／P2／P7／P9）；⑥resource 43「拆守卫工时账」卡在「守卫是否吃普通攻击以外的伤害来源」（pending）；⑦vision 42 见底（bounty 追踪术 n≥50 仅 8 条、bloodseeker 最大对位样本 8 局）；⑧items support 分类 8 条薄在中文名未确认（`wraith_pact`／`phylactery`／`infused_raindrop`／`blood_grenade`）；⑨待实测项：赏金符首次刷新时刻与 40 金口径仍为 pending 键，需一次官方 datafeed 或界面实测；原 pending 未变（三塔血量、T4 基础护甲、遗迹血量与护甲、`roshan-value.pit_initial`）；⑩20 套 combos 的 timing 秒数未回写 `ability_base`；⑪45 套 combos 对供给零引用；⑫`objectives` 第 5 条与 `timings` 第 9 条未写「65:00 之后疯狂石还能不能换第 4 档」；⑬T20 主排期 5 分钟 vs D26 可改 360 秒缺阈值、眼位坐标未登记（pending）；⑭**448 遗留**：`tower-aggro-and-damage.values` 仍为 `null`，所有塔数只能在 `statement` 文本里取，第 30 条因此把「三塔面板门槛」判为不可外推——补 `values` 是这条线上最贵的一次待办，需先定来源；⑮**449 新发现**：O2 已 959 字、O3 840 字、`decisions` 第 30 条 1,316 字，均超同层平均（约 400 字）两倍以上，判据段与第 30 条重复度高，建议下一轮把 O2 ①~④判据压成三句、全部改指向第 30 条；⑯**449 新发现**：`decisions.note` 已 7,955 字、`draft` note 2,957 字，note 层正在变成第二正文，可考虑把 448 之前的历史段压成一句索引（需先确认页面读者是否需要全文）；⑰**449 新发现**：六格表只覆盖一塔与二塔两行，兵营三行（近战／远程各线）的「有效生命／幻象门槛／召唤物门槛」尚未建表，而其护甲与血量在 rules 里已有（近战兵营 2200、远程 1300），可仿照第 30 条补一张三行小表——注意兵营门槛用的是同一组 180／450／1800／7200，只有 EHP 列变。"
+    "next": "①第二十批候选——用「列主人数 = 1、行数 = 已登记建筑类数」两条机械检查去查全库的表与台账：六格表已有四行，下一步是给三塔、四级塔、遗迹补行，血量与护甲仍 pending 的先留空占位，不填估计值；②塔防口径余项：全库仍约 30 处提及塔防，447 收口 combos 四处、446 收口 timings 与 objectives 侧各一处，余量未逐条扫；③「已归属未清理」余四处（decisions 15／17 的 50% 与 180 血/秒、P1 只留检索、P4 只留条号、objectives 18／19 只留引用）；④combos 存量 20 套冷却账（timing→execution）未迁；⑤BP 阶段无执行件（P1／P2／P7／P9）；⑥resource 43「拆守卫工时账」卡在「守卫是否吃普通攻击以外的伤害来源」（pending）；⑦vision 42 见底（bounty 追踪术 n≥50 仅 8 条、bloodseeker 最大对位样本 8 局）；⑧items support 分类 8 条薄在中文名未确认（`wraith_pact`／`phylactery`／`infused_raindrop`／`blood_grenade`）；⑨pending 清单现为七项（三塔血量、T4 基础护甲、遗迹血量与护甲、`roshan-value.pit_initial`、赏金符首刷、赏金符 40 金是全队还是每人、**兵营反补线 10% 口径 220／130 与 deny-rules 的 50% 口径 1100／650**）；⑩20 套 combos 的 timing 秒数未回写 `ability_base`；⑪45 套 combos 对供给零引用；⑫`objectives` 第 5 条与 `timings` 第 9 条未写「65:00 之后疯狂石还能不能换第 4 档」；⑬T20 主排期 5 分钟 vs D26 可改 360 秒缺阈值、眼位坐标未登记（pending）；⑭**448 遗留**：`tower-aggro-and-damage.values` 仍 `null`，补 `values` 是这条线上最贵的待办；⑮**450 新发现**：objectives 第 7 条 1,041 字、第 2 条 959 字、第 3 条 840 字与 decisions 第 30 条 1,760 字均超同层平均两倍以上，是否把判据压成三句并改指向归属条目仍未定；⑯**450 新发现**：`decisions.note` 已 8,643 字、`draft` note 2,957 字，note 层正在变成第二正文；⑰**450 新发现**：兵营那一行的反补线仍两读法并存，需一次界面实测才能把 10% 口径升成 verified，同期可顺带核兵营血量 2200／1300 与护甲 15／9；⑱**450 新发现**：三塔血量与 T4 基础护甲一旦补上，六格表可一次补满六行（三塔、T4 两行只换护甲系数），是当前单笔收益最高的待办。"
   },
   "queue": [
     {
@@ -4548,6 +4548,30 @@
       "unit": "条",
       "status": "done",
       "at": "2026-12-15 20:25"
+    },
+    {
+      "id": "audit-round450-barracks-rows-in-six-cell-table",
+      "target": {
+        "matchups": 555,
+        "inference": 418,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "current": {
+        "matchups": 555,
+        "inference": 418,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "unit": "条",
+      "status": "done",
+      "at": "2026-12-15 21:25"
     }
   ],
   "completed": [],
@@ -8263,8 +8287,14 @@
       "target": "第十八批 quality-audit：六格归属表（有效生命／幻象／召唤物 × 一塔二塔）+ 全库扫「原始」",
       "summary": "第十八批 quality-audit：六格归属表 + 全库扫「原始」。①把 3096／4900／3528／12384／14112 在战术层的出现位置全数了一遍（3096 七处、4900 十一处、3528 与 14112 各四处），decisions 第 30 条补六格归属表：有效生命归 objectives 第 14 条、三档门槛归第 30 条、其余只引不抄。②三条结构事实写死：门槛式子里没有塔血这一项（40% 档两塔落地同为 450，面板才分 774／882，差 14% 即两台护甲系数之比）；幻象门槛 = 180 ÷ (0.1 × 系数) = 1800 ÷ 系数，随护甲不随血量（一塔 3096 与有效生命相等只因 180 是 1800 的 10%，二塔 3528 与 4900 差 39% 全来自血量）；召唤物门槛恒为幻象门槛的 4 倍（0.1 ÷ 0.025），12384 = 4 × 3096、14112 = 4 × 3528。③按「原始」全库重扫，抓出 448 漏改 3 处（定理层 backdoor-math-no-creeps、backdoor-protection-turns-solo-pushing-into-a-360-dps-threshold、decisions 分支第 15 条），统一改为「落地」并补面板 619／706；漏改原因是 448 用数字 619 检索，而落地层句子不含 619。④inference 406→412（6 条：门槛式无血项、幻象门槛是一千八百血塔的有效生命、召唤物门槛四倍、六格表逐格归属、原始只指护甲之前、按数字检索只改到写了那个数的地方），decisions.checks 仍 30 条（第 30 条 679→1,316 字），objectives/timings/combos/laning 未动，rules 未动。",
       "at": "2026-12-15 20:25"
+    },
+    {
+      "round": 450,
+      "target": "第十九批交叉体检：六格表补兵营两行 + 兵营条目从摘要层补到应用层",
+      "summary": "objectives 第 7 条 156→1041 字（近战 2200/15 甲、远程 1300/9 甲，有效生命 4180/2002，门槛 342/855/3420/13680 与 277/693/2772/11088，三笔外来账划归 laning10/obj13/decisions9），decisions 第 30 条 1316→1760 字（表两行→四行），decisions.note 7955→8643 字，inference 412→418，页面 0.9.178",
+      "at": "2026-12-15 21:25"
     }
   ],
-  "next": "①第十九批候选——按「归属」这条线再走一轮：439~449 已把「同一个数」「同一件事」「同一个门槛」查完，下一层是「同一个判据被几个条目各自引用」——`decisions.checks` 里已有第 23／24／25 条专管「同一条判断不要两个入口」，可把它们当模板去扫 `objectives` 与 `support_vision` 的跨层引用，凡两处各写一遍判据的，改成一处正文 + 一处条号；②塔防口径余项：全库仍约 30 处提及塔防，447 收口 combos 四处、446 收口 timings 与 objectives 侧各一处，仍有余量未逐条扫；③「已归属未清理」余四处（decisions 15／17 的 50% 与 180 血/秒、P1 只留检索、P4 只留条号、objectives 18／19 只留引用）；④combos 存量 20 套冷却账（timing→execution）未迁；⑤BP 阶段无执行件（P1／P2／P7／P9）；⑥resource 43「拆守卫工时账」卡在「守卫是否吃普通攻击以外的伤害来源」（pending）；⑦vision 42 见底（bounty 追踪术 n≥50 仅 8 条、bloodseeker 最大对位样本 8 局）；⑧items support 分类 8 条薄在中文名未确认（`wraith_pact`／`phylactery`／`infused_raindrop`／`blood_grenade`）；⑨待实测项：赏金符首次刷新时刻与 40 金口径仍为 pending 键，需一次官方 datafeed 或界面实测；原 pending 未变（三塔血量、T4 基础护甲、遗迹血量与护甲、`roshan-value.pit_initial`）；⑩20 套 combos 的 timing 秒数未回写 `ability_base`；⑪45 套 combos 对供给零引用；⑫`objectives` 第 5 条与 `timings` 第 9 条未写「65:00 之后疯狂石还能不能换第 4 档」；⑬T20 主排期 5 分钟 vs D26 可改 360 秒缺阈值、眼位坐标未登记（pending）；⑭**448 遗留**：`tower-aggro-and-damage.values` 仍为 `null`，所有塔数只能在 `statement` 文本里取，第 30 条因此把「三塔面板门槛」判为不可外推——补 `values` 是这条线上最贵的一次待办，需先定来源；⑮**449 新发现**：O2 已 959 字、O3 840 字、`decisions` 第 30 条 1,316 字，均超同层平均（约 400 字）两倍以上，判据段与第 30 条重复度高，建议下一轮把 O2 ①~④判据压成三句、全部改指向第 30 条；⑯**449 新发现**：`decisions.note` 已 7,955 字、`draft` note 2,957 字，note 层正在变成第二正文，可考虑把 448 之前的历史段压成一句索引（需先确认页面读者是否需要全文）；⑰**449 新发现**：六格表只覆盖一塔与二塔两行，兵营三行（近战／远程各线）的「有效生命／幻象门槛／召唤物门槛」尚未建表，而其护甲与血量在 rules 里已有（近战兵营 2200、远程 1300），可仿照第 30 条补一张三行小表——注意兵营门槛用的是同一组 180／450／1800／7200，只有 EHP 列变。",
-  "updated_at": "2026-12-15 20:25"
+  "next": "①第二十批候选——用「列主人数 = 1、行数 = 已登记建筑类数」两条机械检查去查全库的表与台账：六格表已有四行，下一步是给三塔、四级塔、遗迹补行，血量与护甲仍 pending 的先留空占位，不填估计值；②塔防口径余项：全库仍约 30 处提及塔防，447 收口 combos 四处、446 收口 timings 与 objectives 侧各一处，余量未逐条扫；③「已归属未清理」余四处（decisions 15／17 的 50% 与 180 血/秒、P1 只留检索、P4 只留条号、objectives 18／19 只留引用）；④combos 存量 20 套冷却账（timing→execution）未迁；⑤BP 阶段无执行件（P1／P2／P7／P9）；⑥resource 43「拆守卫工时账」卡在「守卫是否吃普通攻击以外的伤害来源」（pending）；⑦vision 42 见底（bounty 追踪术 n≥50 仅 8 条、bloodseeker 最大对位样本 8 局）；⑧items support 分类 8 条薄在中文名未确认（`wraith_pact`／`phylactery`／`infused_raindrop`／`blood_grenade`）；⑨pending 清单现为七项（三塔血量、T4 基础护甲、遗迹血量与护甲、`roshan-value.pit_initial`、赏金符首刷、赏金符 40 金是全队还是每人、**兵营反补线 10% 口径 220／130 与 deny-rules 的 50% 口径 1100／650**）；⑩20 套 combos 的 timing 秒数未回写 `ability_base`；⑪45 套 combos 对供给零引用；⑫`objectives` 第 5 条与 `timings` 第 9 条未写「65:00 之后疯狂石还能不能换第 4 档」；⑬T20 主排期 5 分钟 vs D26 可改 360 秒缺阈值、眼位坐标未登记（pending）；⑭**448 遗留**：`tower-aggro-and-damage.values` 仍 `null`，补 `values` 是这条线上最贵的待办；⑮**450 新发现**：objectives 第 7 条 1,041 字、第 2 条 959 字、第 3 条 840 字与 decisions 第 30 条 1,760 字均超同层平均两倍以上，是否把判据压成三句并改指向归属条目仍未定；⑯**450 新发现**：`decisions.note` 已 8,643 字、`draft` note 2,957 字，note 层正在变成第二正文；⑰**450 新发现**：兵营那一行的反补线仍两读法并存，需一次界面实测才能把 10% 口径升成 verified，同期可顺带核兵营血量 2200／1300 与护甲 15／9；⑱**450 新发现**：三塔血量与 T4 基础护甲一旦补上，六格表可一次补满六行（三塔、T4 两行只换护甲系数），是当前单笔收益最高的待办。",
+  "updated_at": "2026-12-15 21:25"
 }
