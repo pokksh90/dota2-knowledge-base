@@ -209,7 +209,7 @@ bash scripts/push_to_github.sh   # 需先在本地环境设置 GITHUB_TOKEN
 
 第297轮：质量审查继续精修 10 条最短英雄出装说明。精修玛尔斯/拉比克/风行者/幻影刺客/沙王/主宰/祈求者/帕吉/圣堂刺客/冥魂大帝，长度 105~113 → 197~223 字；核心/情境装备不变，`reviewed_at` 更新为 2026-12-09。补足重点：战神迅矛钉树/建筑/悬崖并眩晕、护身甲盾正面 40~70%/侧面 20~35% 且破坏失效、隔空取物滞空与落地眩晕、弱化能流失递减与削攻、束缚击身后无目标仅 0.6 秒、风行 100% 物理闪避非无敌、集中火力 -18% 攻击/75% 物品威力、窒碍短匕 50% 减速、恩赐解脱 17%/短匕 34% 概率获得致命专注、掘地穿刺神杖路径尾螫、地震 2 秒前摇与 12/16/20 波、剑刃风暴每秒伤害与 0.2 秒结算、治疗守卫 2~5%/秒、无敌斩 3~3.5 秒/1.4 倍频率、元素球减祈唤 CD、磁暴 60% 转伤且对吹起无效、肉钩打断持续施法、腐烂被沉默不关闭、折光整段吸收但生命移除无视、白骨护卫每英雄 2 点。审计 0 error / 0 warning / 1 info，页面 0.9.25。
 
-第438轮：动作层复述判据层的数，是这一批唯一的病型。matchups 仍 555，inference 344→349，tactics `teamfight.checks` 12→13、`support_vision.checks` 14→15，`teamfight.note` 257→463 字、`support_vision.note` 447→635 字、`decisions.note` 5252→5628 字。
+第438轮：动作层复述判据层的数，是这一批唯一的病型。matchups 仍 555，inference 344→349，tactics `teamfight.checks` 12→13、`support_vision.checks` 14→15，`teamfight.note` 257→473 字、`support_vision.note` 447→660 字、`decisions.note` 5252→5651 字。
 
 按上一轮 `meta.next` 的①做 quality-audit 第七批，两组对象。A 组是 teamfight 的 12 条 checks 对 decisions 的 18 条 branches，查出三处「动作层复述了判据层的数」：赢团收益的三步算式被顺风分支以口令写了第二遍；买活算式在 434 轮已判给 teamfight 第 4 条，分支第 18 条却仍完整重算 `⌊200+净值/13⌋`、480 秒、再死 +25 秒；兵线许可的 50% 与 180 血/秒在分支第 15／17 条与 teamfight 第 11 条各抄了一遍。B 组是 objectives 第 20／21／26 条对 support_vision 的 14 条 principles，两组真重复、两组分工。
 
