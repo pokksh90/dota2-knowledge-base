@@ -5962,6 +5962,78 @@
       "conclusion": "按值反查是一把只在唯一命中且有范围词限定时可用的钥匙；裸计数与现行条数偶然相等不能成为归属证据，宁可报 UNRESOLVED。",
       "application": "报告把 UNRESOLVED 当作合法产出（本轮 1 处），不追求 0；想消掉它要改正文写成「support_vision 的 12 条 checks」而不是让脚本猜。审计说明里把 UNRESOLVED 连同原文位置列出，供下一轮决定是否补名。看到唯一命中但跨了段落时要先怀疑：拿 --all 输出核对上下文，确认不是某个巧合相等的现行条数把旧快照吸了过去。",
       "confidence": "verified"
+    },
+    {
+      "id": "a-count-noun-names-the-kind-not-the-scope",
+      "title": "「N 件装备」「N 条对位」只说明数的是什么，不说明数的是不是全集",
+      "premises": [
+        "a-delta-count-is-not-a-total",
+        "a-pointer-is-named-by-the-kind-of-word-attached-to-it"
+      ],
+      "derivation": "456 轮把扫描扩到「N 条定理／N 条公理／N 条对位／N 件装备／N 套通用模板／N 套英雄专属」后，第一天就碰到同一名词两种范围。items.source_note 的「第215轮按 item_base 复核 10 件装备」里的 10 件是那一轮核对过的子集，items 实际 112；matchups.mechanism_note 里「10 条 counter/countered_by 理由改写为 828~1009 字」的 10 条是被改写的那批理由，matchups 实际 555。名词（装备、对位）只回答「数的是哪一类东西」，不回答「是不是那一类东西的全部」。454 的定理已经指出增量词会把总数变成子集，但「复核／改写／同步」这类操作词不一定紧贴在数字前面：它常常就挂在数字后面（「10 条 counter 理由改写为…」）。所以名词类计数要判两件事：名词定主人（装备只对应 items 的唯一清单），前后文定范围（有没有操作词或「理由」）；只有两件都定下来才算一条总数主张。词序也证明这一点：同一句「N 条 counter」既可能是总数也可能是子集，只看名词分不出。",
+      "conclusion": "名词只决定数的是哪张清单，不决定数的是不是全集；「复核 N 件」「改写 N 条理由」这类句子里 N 是被操作的子集，不能拿来和清单长度对账，必须在名词之外另找范围线索（前缀操作词或后缀「理由／改写」）。",
+      "application": "教练与维护者读「N 件装备」「N 条对位」时先看动词：被动过（复核／同步／改写／回填）的 N 只说明那一轮碰了多少条；写新记录若要表达总数，用「items 共 112 件」这类无操作词句式，不写「复核 112 件装备」；扫描器对应做法是名词定主人（FIXED_OWNER），前缀 10 字内有操作词或后缀 16 字内有理由／改写即跳过，本轮 skipped_op 40。",
+      "confidence": "verified"
+    },
+    {
+      "id": "an-operation-word-after-the-count-still-marks-a-subset",
+      "title": "操作词写在数字后面也算数：「10 条 counter/countered_by 理由改写为…」不是总数",
+      "premises": [
+        "a-delta-count-is-not-a-total",
+        "a-count-claim-has-two-word-orders"
+      ],
+      "derivation": "455 的 DELTA 只回看数字前 10 字，理由是中文里增量动词通常前置（新增 8 条、补 2 条）。456 扩扫到 matchups.mechanism_note 时，同一形状的主张一下冒出一批：「第170轮 quality-audit：648 字档 10 条 counter/countered_by 理由改写为 828~1009 字」「第204轮：同步 7.42a 技能数值到 5 条对位理由」。这些句子里数字前没有新增／补，倒是在数字后面跟着「理由改写为」「理由」，而中心词仍是 counter／对位，于是被名词正则当成总数，与 555 对不上；因为都在轮次记录块里，只会被算成 SNAPSHOT 而不是 UNTAGGED——不报错，却把子集冒充历史快照记进报告。统计上本轮扩扫新增 86 处待判（delta skipped 6→92，op skipped 0→40），其中 40 处属于这一类：操作词后置。454 已证明同一条计数主张有两种词序（N 条 checks／checks N 条），456 补充：操作词的位置也有两种，前置与后置，只回看前面会漏。",
+      "conclusion": "判定「N 是不是全集」不能只回看数字前面的词；后缀「理由／reason／改写／已改」与前置的「复核／同步」等价，都是把 N 降格为子集的标记，必须一起跳过。",
+      "application": "扫计数时对名词类主张同时查两端：前缀 10 字内 OPS 匹配或后缀 16 字内出现 countered_by／理由／reason／改写 → skipped_op；写机制记录时若要写总数，避免把操作词挂在名词之后（「N 条 X 理由改写为」）；教练读到「10 条 counter 理由改写」不应理解为对位层只剩这一批。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-plus-sign-is-a-delta-marker-without-a-chinese-verb",
+      "title": "「（+2 条定理）」没有中文增量动词，只有一个加号——符号也是增量标记",
+      "premises": [
+        "a-delta-count-is-not-a-total",
+        "a-delta-word-with-a-space-escapes-a-single-char-lookbehind"
+      ],
+      "derivation": "454 的否定后行断言防「第3条」「补」，455 加了 DELTA 回看 10 字防「新增 8 条」，两版都预设增量标记是中文词。456 扩到定理／推理这一族后发现最常见的写法是「inference 300→302（+2 条定理）」「第444轮 376→382：+6 条定理」，全角括号里一个加号紧跟数字，DELTA 一个都不匹配——因为「（+2 条定理）」前面不是「新增／补」。若照原逻辑，这 80 余处会被当成「共 2 条定理」与 448 比对：好在都落在轮次记录块里，按块规则算 SNAPSHOT，不报错；但它们会占满 SNAPSHOT 名单，且一旦有一处写在块外（例如某条定理的 application 里），就会直接报 UNTAGGED 假阳性。所以加号必须与「新增」同等处理：本轮把「数字前一个字符是 +／＋」并入 delta 跳过，delta skipped 6→92。可见写法越接近数学记号，越容易被中文词表漏掉。",
+      "conclusion": "增量的标记不一定是动词；「+N」的加号本身已经说明 N 是增量，数字前一个字符是 +／＋ 时必须与「新增 N」同等跳过，否则定理层最常见的写法会被读成总数。",
+      "application": "扫描器在 DELTA 之外加一条单字符判据：pos-1 是 +／＋ 算 skipped_delta；写记录时混用「（+6 条定理）」与「新增 6 条定理」两种写法无需统一，检查器两种都认；维护者看报告里 delta skipped 数额大，先想到是箭头与加号写法，而不是数字变多；若新写的主句里要用总数（如「定理层共 448 条」），不要用括号加号的简写，否则人读也会当成增量。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-chinese-numeral-round-head-is-a-block-boundary-too",
+      "title": "「第一百八十一轮」也是轮次头——中文数字写的块首同样能继承日期",
+      "premises": [
+        "a-round-log-paragraph-inherits-its-heading-s-date",
+        "a-batch-name-is-not-a-block-boundary"
+      ],
+      "derivation": "455 的 ROUND_HEAD 只写「第 NNN 轮」阿拉伯数字，理由是「第 NNN 轮」是唯一块边界。456 把 matchups.mechanism_note 与 items.source_note 纳入扫描后发现：mechanism_note 的 32 段里 16 段用阿拉伯数字（第170轮…），另 16 段用中文数字（第一百八十一轮 quality-audit：…）；source_note 6 段里也是数字轮次与说明段混排。只用数字正则会把这 16 段判成「无轮次头」，块规则退化成只看本段——段里的「10 条 counter 理由改写」就会被当成活口径，直接报 UNTAGGED。也就是说同一份机制记录里，作者换了数词写法，检查器的时刻继承就断了一半。中文数字轮次与阿拉伯数字轮次语义完全相同（都是「那一轮」），只是字形不同；把它们纳入 ROUND_HEAD／STAMP 后 mechanism_note 的 16 个中文块与 16 个数字块一视同仁，本轮终跑 UNTAGGED 仍 0。需注意「第二轮」「第三轮」同样会被匹配，但结论无害：它们本来就是轮次头。",
+      "conclusion": "轮次头的识别必须同时认阿拉伯数字与中文数字（第一百八十一轮＝第181轮）；只认一种字形，会让同一文档里用另一种写法写的轮次段失去日期继承，整段被当作现行口径。",
+      "application": "ROUND_HEAD 与 STAMP 正则改为「第（数字｜一二三四五六七八九十百零两+）轮」；新增机制记录时数词写法不限，检查器都认；维护者看 mechanism_note 这类长文，先确认段落头是否严格以轮次开头，否则块继承不会生效。写审查结论时若要引某一段的历史数，直接抄该段轮次头（中文或阿拉伯数字皆可），读者与机器都能定位。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-noun-with-a-fixed-owner-cannot-be-unresolved",
+      "title": "名词自带唯一主人（定理→inferences、公理→rules、装备→items）的计数不会 UNRESOLVED",
+      "premises": [
+        "a-count-must-not-be-matched-to-the-block-by-its-value",
+        "a-file-with-two-numbered-lists-makes-every-ordinal-pointer-ambiguous"
+      ],
+      "derivation": "455 唯一的 UNRESOLVED 之所以解不开，是因为「12 条 checks」里的 checks 在 decisions、teamfight、support_vision、laning 四个板块都存在——清单名是循环使用的，离开板块名就没有主人。456 扩到的六族不同：定理只写在 inference.json，公理只写在 rules.json，对位只写在 matchups.json，装备只写在 items.json，通用模板与英雄专属各自固定。名词与文件一一对应，看到「N 条定理」不需要回溯任何板块名，主人就是 inferences；因此本轮主张 127→180（扩扫新增 53 处）里没有一处新 UNRESOLVED，原来那 1 条旧悬案靠正文补写板块名（support_vision）后归零，claims 终跑 180、UNRESOLVED 0。结论可以推广：一个计数的歧义度＝它所指清单名在全库出现的次数－1；唯一清单名（定理、公理）歧义为零，循环清单名（checks、principles）歧义随板块数上升。",
+      "conclusion": "计数主张的归属歧义不取决于数字，而取决于名词是否在全库唯一；名词只对应一份清单时，主人由名词直接决定（FIXED_OWNER），扫描器不必也不应再去猜板块，这类主张永远不会 UNRESOLVED。",
+      "application": "给检查器加新计数种类时先问这个词在全库是否唯一：唯一→直接映射（inferences／rules／matchups／items／builds／hero_builds）；不唯一→必须要求正文写出「板块.清单」。写正文时「65 条公理」不必带文件名，「12 条 checks」必须带板块名，否则读者与机器都只能猜。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-hero-count-is-a-subset-number-not-a-population",
+      "title": "「N 个英雄」多半是子集不是人口：14 个只有 4 条边、3 个改情境位、2~5 个英雄单位",
+      "premises": [
+        "a-count-noun-names-the-kind-not-the-scope",
+        "a-count-inside-the-entry-it-counts-is-off-by-one-forever"
+      ],
+      "derivation": "456 扩扫时第一个被排除的名词就是「英雄」。全库「N 个英雄」的用法例证：README 的「有 14 个英雄只有 4 条边」「改的是 3 个英雄的情境位」「其余 125 个英雄」；inference 里的「米波是 2~5 个英雄单位」；draft.note 的「45 套 combos 每套恰好 3 名英雄」。这些 N 没有一个在说 heroes.json 的 127，它们是「满足某条件的子集」「本轮改动的子集」「一个阵容里的人头数」「一个技能命中的单位数」。真正表达人口的写法是「127 个英雄；」（index 的 heroes 与 hero_base 模块 note 里各一处），但若把「N 个英雄」一律当人口，14≠127、3≠127、125≠127、2≠127、45×3≠127 会同时报错，且都是假阳性——因为它们落在不同板块的活口径里，块规则救不了。「N 名英雄」同理（「3 名英雄」）。可见人口计数的名词与子集计数的名词可以完全相同（都是英雄），区分不能靠量词位置或修饰语，唯一可靠的是该清单有没有一个「总数句」的惯用写法；没有就不扫。",
+      "conclusion": "「N 个英雄」「N 名英雄」在库里承担的是子集、改动面与阵容人数，不是英雄总数；它不能当人口口径来对账，检查器应明确不扫这一族，人口只在「127 个英雄；」这种总述句里人工确认。",
+      "application": "扫描器 FAMILY_B 不收 heroes，理由写进脚本注释；报告里 hero 数仍由 quality_audit 的 counts.heroes 127 负责；写正文要表达英雄总数时直接写「127 个英雄」并放在总述位置，避免「N 个英雄」被读成人口；教练看到「14 个英雄只有 4 条边」不要以为英雄只剩 14 个。",
+      "confidence": "verified"
     }
   ]
 }

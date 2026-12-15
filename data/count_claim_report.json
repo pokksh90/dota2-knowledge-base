@@ -11,31 +11,32 @@
     "decisions.checks": 30,
     "objectives": 28,
     "timings": 23,
-    "inferences": 448
+    "inferences": 454,
+    "rules": 65,
+    "matchups": 555,
+    "items": 112,
+    "builds": 21,
+    "hero_builds": 127
   },
-  "claim_count": 127,
-  "skipped_quoted": 87,
-  "skipped_delta": 6,
+  "claim_count": 180,
+  "skipped_quoted": 105,
+  "skipped_delta": 92,
+  "skipped_op": 40,
   "claims_by_source": {
     "tactics": 46,
     "inference": 25,
-    "index": 27,
-    "readme": 29
+    "index": 49,
+    "readme": 53,
+    "matchups": 6,
+    "items": 1
   },
   "counts": {
-    "OK": 86,
-    "SNAPSHOT": 41,
+    "OK": 105,
+    "SNAPSHOT": 75,
     "UNTAGGED": 0
   },
   "untagged": [],
-  "unresolved": [
-    [
-      "index",
-      "version_scope.note",
-      "12 条 checks",
-      12
-    ]
-  ],
+  "unresolved": [],
   "name_claims": [
     {
       "path": ".teamfight.checks[13].name",

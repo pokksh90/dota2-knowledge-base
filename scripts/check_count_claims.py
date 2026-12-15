@@ -31,6 +31,19 @@ version_scope.mechanism / note）与 README.md，口径补三条：
     （先 160 字，再放宽到 400 字），再看后文 40 字、整串唯一板块名；多段文档最后看
     整条轮次记录块里唯一对得上 kind 的板块名；都没有记 UNRESOLVED（不猜）
 
+第 456 轮再扩：清单名之外的「全局计数」也纳入——N 条定理/推理（inferences）、N 条公理/底层机制
+与 rules N 条（rules）、N 条对位/克制/counter（matchups）、N 条装备（items）、N 套通用模板
+（builds）、N 套英雄专属（hero_builds），并新增两处数据源 meta：matchups.mechanism_note 与
+items.source_note。口径补四条：
+  - 这些计数的「主人」由名词本身唯一决定（FIXED_OWNER），不经板块名回溯，因此不会 UNRESOLVED
+  - 操作词（同步/复核/改写/回填…）把 N 变成「被动过的子集」而不是总数：前缀 10 字内或后文 16 字内
+    出现操作词/理由（如「10 条 counter/countered_by 理由改写为…」「复核 10 件装备」）算 skipped_op
+  - 「（+2 条定理）」没有中文增量动词，只有加号：数字前一个字符是 +／＋ 也算增量
+  - 轮次头与时刻标记认阿拉伯数字也认中文数字（第432轮 / 第一百八十一轮），否则 mechanism_note
+    里用中文数字写的轮次段继承不到日期，整段会被当成活口径
+不进扫描：「N 个英雄」「N 件」「127 套」这类不带清单名词的裸数（按值反查会误认），以及
+「N 个英雄」——它常是子集（「14 个英雄只有 4 条边」「3 个英雄的情境位」），不是人口总数。
+
 用法：python3 scripts/check_count_claims.py [--all] [--write-report]
 """
 import json
@@ -49,11 +62,26 @@ CLAIM2 = re.compile(r'(?<![第补加增减删])(?<![\w.])(checks|principles|bran
 CLAIM_SUIT_AFTER = re.compile(r'(?<![第补加增减删])(\d+)\s*套\s*combos')
 CLAIM_SUIT_BEFORE = re.compile(r'combos\s*(?:共|有)?\s*(\d+)\s*套')
 BLOCK_TOKEN = re.compile(r'(decisions|teamfight|support_vision|laning|draft|objectives|timings)')
-STAMP = re.compile(r'第\s*\d+\s*轮(?!起)|第[一二三四五六七八九十]+批')
-ROUND_HEAD = re.compile(r'第\s*\d+\s*轮(?!起)')
+STAMP = re.compile(r'第\s*(?:\d+|[一二三四五六七八九十百零两]+)\s*轮(?!起)|第[一二三四五六七八九十]+批')
+ROUND_HEAD = re.compile(r'第\s*(?:\d+|[一二三四五六七八九十百零两]+)\s*轮(?!起)')
 NAME_STAMP = re.compile(r'第\s*\d+\s*轮|当时')
 DELTA = re.compile(r'(补充|新增|新补|追加|补|加|增|添|删|减)\s*$')
 BLOCKS = ('laning', 'teamfight', 'support_vision', 'draft', 'decisions')
+# 第456轮：名词即主人（全局计数），不需要板块名回溯
+FIXED_OWNER = {'inferences': 'inferences', 'rules': 'rules', 'matchups': 'matchups',
+               'items': 'items', 'builds': 'builds', 'hero_builds': 'hero_builds'}
+FAMILY_B = (
+    ('inferences', re.compile(r'(\d+)\s*条\s*(?:定理|推理)')),
+    ('inferences', re.compile(r'(\d+)\s*条\s*可回溯推导')),
+    ('rules', re.compile(r'(\d+)\s*条\s*(?:公理|底层机制)')),
+    ('rules', re.compile(r'(?<![\w.])rules\s*(?:仍为|仍|现为|为|共|有)?\s*(\d+)\s*条')),
+    ('matchups', re.compile(r'(\d+)\s*条\s*(?:英雄\s*)?(?:counter|克制|对位)')),
+    ('items', re.compile(r'(\d+)\s*(?:条|件)\s*装备')),
+    ('builds', re.compile(r'(\d+)\s*套\s*通用(?:模板|出装)')),
+    ('hero_builds', re.compile(r'(\d+)\s*套\s*(?:英雄专属|英雄出装)')),
+)
+OPS = re.compile(r'(同步|复核|核对|回填|扫描|抽检|比对|复查|改写|修正|更新)\s*(?:了)?\s*$')
+OP_AFTER = re.compile(r'(countered_by|理由|reason|改写|已改|改成|改为)')
 
 
 def load(name):
@@ -61,7 +89,17 @@ def load(name):
         return json.load(f)
 
 
-def actual_counts(t, inf):
+def load_extra():
+    mu = load('matchups.json')
+    it = load('items.json')
+    hb = load('hero_builds.json')
+    with open(os.path.join(ROOT, 'data', 'rules.json'), encoding='utf-8') as f:
+        rules = json.load(f)
+    return mu, it, hb, rules
+
+
+def actual_counts(t, inf, ex):
+    mu, it, hb, rules = ex
     a = OrderedDict()
     for block in BLOCKS:
         for key, v in t[block].items():
@@ -70,6 +108,11 @@ def actual_counts(t, inf):
     a['objectives'] = len(t['objectives'])
     a['timings'] = len(t['timings'])
     a['inferences'] = len(inf['inferences'])
+    a['rules'] = len(rules['principles'])
+    a['matchups'] = len(mu['matchups'])
+    a['items'] = len(it['items'])
+    a['builds'] = len(it['builds'])
+    a['hero_builds'] = len(hb['heroes'])
     return a
 
 
@@ -102,6 +145,8 @@ def owner_of(kind, path, before, a, after=''):
     """推清单名；推不出返回 None（不猜）。"""
     segs = [s for s in path.replace('[', '.').replace(']', '').split('.') if s]
     path_block = next((s for s in segs if s in BLOCKS), None)
+    if kind in FIXED_OWNER:
+        return FIXED_OWNER[kind]
     if kind == 'combos':
         return 'draft.combos'
     if kind in ('objectives', 'timings'):
@@ -178,8 +223,9 @@ def tagged_at(s, pos, head_rule):
     return False
 
 
-def collect_sources(t, inf, ix, readme_text):
+def collect_sources(t, inf, ix, readme_text, ex):
     """返回 [(源名, 路径, 字符串, 是否段落头规则)]。"""
+    mu, it, hb, rules = ex
     items = []
     for name, obj in (('tactics', t), ('inference', inf)):
         for path, s in walk(obj):
@@ -193,6 +239,8 @@ def collect_sources(t, inf, ix, readme_text):
     items.append(('index', 'version_scope.mechanism', vs['mechanism'], False))
     items.append(('index', 'version_scope.note', vs['note'], True))
     items.append(('readme', 'README.md', readme_text, True))
+    items.append(('matchups', 'meta.mechanism_note', mu['meta']['mechanism_note'], True))
+    items.append(('items', 'meta.source_note', it['meta']['source_note'], True))
     return items
 
 
@@ -203,15 +251,17 @@ def main():
         ix = json.load(f)
     with open(os.path.join(ROOT, 'README.md'), encoding='utf-8') as f:
         readme_text = f.read()
-    a = actual_counts(t, inf)
+    ex = load_extra()
+    a = actual_counts(t, inf, ex)
 
     claims = []
     unresolved = []
-    by_source = OrderedDict((k, 0) for k in ('tactics', 'inference', 'index', 'readme'))
+    by_source = OrderedDict((k, 0) for k in ('tactics', 'inference', 'index', 'readme', 'matchups', 'items'))
     skipped_quoted = 0
     skipped_delta = 0
+    skipped_op = 0
     name_claims = []
-    for name, path, s, head_rule in collect_sources(t, inf, ix, readme_text):
+    for name, path, s, head_rule in collect_sources(t, inf, ix, readme_text, ex):
         found = []
         for m in CLAIM.finditer(s):
             found.append((m.start(), m.end(), m.group(0), int(m.group(1)), bool(m.group(2)), m.group(3)))
@@ -221,6 +271,9 @@ def main():
             if any(abs(m.start() - f[0]) < 12 for f in found):
                 continue
             found.append((m.start(), m.end(), m.group(0), int(m.group(1)), False, 'combos'))
+        for kind, rx in FAMILY_B:
+            for m in rx.finditer(s):
+                found.append((m.start(), m.end(), m.group(0), int(m.group(1)), False, kind))
         for m in CLAIM2.finditer(s):
             if any(f[0] <= m.start() < f[1] or m.start() <= f[0] < m.end() for f in found):
                 continue
@@ -230,8 +283,12 @@ def main():
                 skipped_quoted += 1
                 continue
             # 增量词与数字可以隔着空格：「新增 8 条 checks」「补 2 条 timings」不是总数
-            if DELTA.search(s[max(0, pos - 10):pos]):
+            pre10 = s[max(0, pos - 10):pos]
+            if DELTA.search(pre10) or (pos > 0 and s[pos - 1] in '+＋'):
                 skipped_delta += 1
+                continue
+            if kind in FIXED_OWNER and (OPS.search(pre10) or OP_AFTER.search(s[end:end + 16])):
+                skipped_op += 1
                 continue
             owner = owner_of(kind, path, s[:pos], a, s[end:end + 40])
             if owner is None and scoped and kind == 'checks':
@@ -268,7 +325,7 @@ def main():
     counts = OrderedDict((k, 0) for k in ('OK', 'SNAPSHOT', 'UNTAGGED'))
     for c in claims:
         counts[c['status']] += 1
-    report = {'actual': a, 'claim_count': len(claims), 'skipped_quoted': skipped_quoted, 'skipped_delta': skipped_delta,
+    report = {'actual': a, 'claim_count': len(claims), 'skipped_quoted': skipped_quoted, 'skipped_delta': skipped_delta, 'skipped_op': skipped_op,
               'claims_by_source': by_source, 'counts': counts,
               'untagged': [c for c in claims if c['status'] == 'UNTAGGED'],
               'unresolved': [list(u) for u in unresolved],
@@ -284,8 +341,8 @@ def main():
         print('UNTAGGED', c['file'], c['path'], '|', c['claim'], '→ 现', c['actual'], '::', c['context'])
     for u in unresolved:
         print('UNRESOLVED', u[0], u[1], '|', u[2])
-    print('claims %d: OK %d / SNAPSHOT %d / UNTAGGED %d / UNRESOLVED %d (quoted skipped %d, delta skipped %d, name claims %d)' % (
-        len(claims), counts['OK'], counts['SNAPSHOT'], counts['UNTAGGED'], len(unresolved), skipped_quoted, skipped_delta, len(name_claims)))
+    print('claims %d: OK %d / SNAPSHOT %d / UNTAGGED %d / UNRESOLVED %d (quoted skipped %d, delta skipped %d, op skipped %d, name claims %d)' % (
+        len(claims), counts['OK'], counts['SNAPSHOT'], counts['UNTAGGED'], len(unresolved), skipped_quoted, skipped_delta, skipped_op, len(name_claims)))
     print('by source: ' + ', '.join('%s %d' % (k, v) for k, v in by_source.items()))
     return 0
 
