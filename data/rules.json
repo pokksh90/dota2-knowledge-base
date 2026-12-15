@@ -1030,7 +1030,9 @@
         "power_rune_interval_min": 2,
         "bounty_rune_interval_min": 4,
         "bounty_base_team_gold": 40,
-        "bounty_growth_per_5min": 6
+        "bounty_growth_per_5min": 6,
+        "bounty_rune_first": "pending（未核实：首刷时刻本库无来源一致结论，排期一律按「每 4 分钟」建网格、首只留空）",
+        "bounty_base_team_gold_scope": "pending（未核实：40 金是每人 40 还是全队合计 40；应用侧按合计保守计）"
       },
       "source": "Liquipedia Dota 2 Wiki",
       "patch": "7.42",
