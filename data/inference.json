@@ -5892,6 +5892,76 @@
       "conclusion": "计数检查要同时认两种语序、各写一条正则；「清单名 现为 N 条」这种句式是过期值最常躲的地方，要单独列出来看，并统一全库语序。",
       "application": "软检查的正则成对写：(?<!第)数字 条 (判定类 )?checks 与 checks (现为|共|有|为)? 数字 条，第二种单独打印并标出是否带「现为」。写新句子时统一一种语序（建议「清单名 共 N 条」），避免同一段里两种来回换，读者要重读一遍才知道是同一个数。两种正则的命中数相近时（46 对 25），说明两种语序都得盯。",
       "confidence": "verified"
+    },
+    {
+      "id": "a-claim-check-can-only-see-the-files-it-reads",
+      "title": "计数检查的「0 活口径」只在它读过的文件里成立：扩扫前 73 处、扩扫后 127 处",
+      "premises": [
+        "a-count-rots-silently-because-nobody-rereads-a-number",
+        "a-header-count-is-the-only-count-read-as-present-tense"
+      ],
+      "derivation": "454 轮软检查只 walk 了 tactics 与 inference 两个文件的字符串字段（跳过 .meta），读数 73 处。455 轮把 README.md、index.modules[].note、version_scope.mechanism / note 一并接入，读数 127 处：tactics 46、inference 25、index 27、readme 29。也就是说 454 那个「0 活口径」只覆盖了 71/127＝56% 的计数句，其余 56 处从来没被机器看过；扩扫之后仍然 0 处 UNTAGGED——说明 README 与 index 的计数不是靠检查保住的，是靠写的人当时抄对了。教训不是「全都对了」，而是「没被扫的那部分只是这次恰好没坏」：一份体检报告若不说自己读了哪些文件，读的人会默认它读了全部。任何「0 违规」结论都要带覆盖率：扫了几个源、每个源命中几处、被跳过多少。",
+      "conclusion": "软检查的「0 活口径」只在被扫语料里成立；报结论时必须同时报每源命中数（本轮 tactics 46／inference 25／index 27／readme 29），否则下一批人会把它读成全库体检。",
+      "application": "报告里固定写 claims_by_source；扩扫新文档要先跑一遍基线再改文，别把新扫出的旧账当成新错。审计结论句式改成「扫到 N 处、OK x／快照 y／活口径 0」，不写「全库 0 错」。以后加入新源（schema、docs/template.html 等）同样先记基线、再纳入；覆盖率与命中数写进 backlog 的 run_log，下一轮才知道分母。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-delta-word-with-a-space-escapes-a-single-char-lookbehind",
+      "title": "「新增 8 条」中间隔着空格：单字符否定后行断言看不见增量词",
+      "premises": [
+        "a-delta-count-is-not-a-total"
+      ],
+      "derivation": "454 轮给 CLAIM 加的是 (?<![第补加增减删])——只检查紧贴数字前的一个字符。「补2条」能被挡下，但库里更常见的写法是「补 2 条」「新增 8 条 checks」：数字前面是空格，单字符断言放行。455 轮扩扫 README 一跑就冒出 4 处「新增 8 条 checks」（第348／349／350 轮记录里「本轮保留…新增 8 条 checks」）报 UNTAGGED，tactics／inference 侧也有 2 处（decisions.note 的「第425轮补 2 条 timings」「第426轮补 2 条 objectives」）此前靠 200 字窗口里带着轮次才被归成快照。统一改成找到主张后回看前 10 字、用 DELTA 正则（补充｜新增｜新补｜追加｜补｜加｜增｜添｜删｜减 后接空白到句末）匹配，共跳过 6 处，tactics＋inference 的主张从 73 降到 71。增量句不能靠「带时刻」兜底，因为它压根不是总数，把它算成快照是侥幸不是正确。",
+      "conclusion": "增量词与数字之间常有空格或多字词（新增／补充／追加），过滤要在找到主张后回看一段而不是只看前一个字符，且把跳过数（skipped_delta）单独报出来。",
+      "application": "过滤规则写成独立的 DELTA 正则、窗口取 10 字，命中计入 skipped_delta 并进报告；与「带时刻」分开算，不再让「第425轮补 2 条」这种句子混进 SNAPSHOT。写新的扩容记录时照旧写「补 N 条（旧→新）」，机器读右端即可。看到 UNTAGGED 先查是不是增量词漏网，再考虑改正文；改完重跑 --all，核对主张总数变化恰好等于被跳过的增量条数。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-round-log-paragraph-inherits-its-heading-s-date",
+      "title": "轮次记录是「块」不是「段」：续段里的计数沿用块首的轮次日期",
+      "premises": [
+        "a-since-word-makes-a-stale-count-look-dated",
+        "a-header-count-is-the-only-count-read-as-present-tense"
+      ],
+      "derivation": "454 轮用「往前 200 字内有第 NNN 轮／第X批」判快照。455 轮把 README 与 index 接入后，先撞上两处长段失配：index.version_scope.note 第441轮段（约 800 字）后半的「B 组把 laning 11 条 checks 与 45 套 combos 的窗口互证」与第440轮段后半的「B 组把 support_vision 的 14 条 principles 与 15 条 checks 两两对齐」，它们距段首轮次都超过 200 字，在只有窗口规则的初版扫描里被当成活口径；同类还有 README 第440轮块后续 4 个粗体小标题续段（没有轮次字样），其中「在 15 条 checks 里都没有对应条目」同样失配。README 的轮次记录区从第一个「第 N 轮：」段起，每个块＝一个轮次开头的段＋其后的无标记续段，下一块从下一个轮次段开始；version_scope.note 的 33 段全部以轮次段开头，整篇都是记录。块首段带「第 NNN 轮」就整块算带时刻：127 处里 41 处是快照。单段 note（tactics 五个板块 note）不适用块规则，否则每轮前置的轮次标题会把整段都染成历史。",
+      "conclusion": "轮次记录的时间限定覆盖整个块（轮次段加其后的粗体续段），不只是 200 字窗口；块规则只用于多段文档，单段 note 仍按窗口判。",
+      "application": "软检查对多段文档先切段、再按「轮次段开新块」维护块状态并向后继承；单段 note 明确关掉块规则并在注释里说明原因。写续段时保留块首轮次，不要在粗体小标题里再说一次轮次；新增段若插在两个块之间要先确认归属。若某处理应算快照却报 UNTAGGED，先量它与块首的距离，再决定改正文还是改规则；块规则是否生效看 41 处快照里有多少是被块首接住的。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-batch-name-is-not-a-block-boundary",
+      "title": "「第四批归属体检」是批次名不是轮次段头：块边界只认「第 NNN 轮」",
+      "premises": [
+        "a-round-log-paragraph-inherits-its-heading-s-date"
+      ],
+      "derivation": "块规则第一版把 STAMP（含「第X批」）当块头标志，结果 README 里一段「第四批归属体检覆盖 objectives 结构簇与 14 条 principles 内部…页面 0.9.163」被当成了新块的开头——它其实是某个轮次块里的续段（页面 0.9.163 是该轮号的产物），只是正文恰好以「第四批」起句。块被截断后，块内只剩 objectives 一个板块名，而 objectives 没有 principles 清单，「14 条 principles」（实指 support_vision.principles）就推不出归属。改成块边界只认 ROUND_HEAD＝第 N 轮（且后面不跟「起」），而带时刻的 STAMP 仍保留「第X批」用于 200 字窗口：分段用窄正则，判时刻用宽正则。改后该处被同一块内唯一对得上 principles 的 support_vision 接住，状态从 UNRESOLVED 变 OK。",
+      "conclusion": "分段（块边界）用的正则必须比判时刻的更严格：块边界只认「第 NNN 轮」，批次名只能当带时刻的佐证、不能开新块，否则续段会被截断、里面的计数推不出归属。",
+      "application": "脚本里两个正则分开命名：ROUND_HEAD 切块、STAMP 判时刻，注释写明为什么不同，改一个不会牵动另一个。写正文时不要在段首用「第X批…」起句，要给批次名加主语（「这一批是第四批归属体检…」）。出现 UNRESOLVED 时先查是不是块被某个非轮次的字样提前截断：打印 block_of 的起止，看块首是不是你想要的那一段。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-block-name-lookback-needs-to-skip-kinds-that-do-not-fit",
+      "title": "归属回溯不能只取「最近一个板块名」：对不上 kind 的要越过继续往上找",
+      "premises": [
+        "a-pointer-to-a-row-that-does-not-exist-silently-deletes-the-owner",
+        "one-note-can-use-two-notations-and-only-one-of-them-decides"
+      ],
+      "derivation": "454 轮 owner_of 第 2 步只看前文 160 字里最后一个板块 token，命中就直接取——不检查该 token 有没有这个 kind。455 轮扩扫首跑 4 处 UNRESOLVED，其中 README「第四批归属体检覆盖 objectives 结构簇与 14 条 principles 内部」里最近的是 objectives，而 objectives 没有 principles 清单，于是返回 None，其实同一块往前两段就是「support_vision 的 14 条 principles」。改成：先 160 字里最近一个对得上的；没有再放宽到 400 字、从后往前找第一个对得上的；后文 40 字同理取第一个对得上的。这一步把 4 处降到 3 处，余下由块内唯一匹配与更严的块边界再接到 1 处（剩的是第432轮那句「把 12 条 checks 与 14 principles／24 objectives／22 decisions.checks 对照」，块内 decisions 与 support_vision 都有 checks 清单，不猜）。",
+      "conclusion": "归属回溯要找的是「对得上 kind 的最近板块名」，不是「最近板块名」；对不上就跳过继续找，窗口从 160 放宽到 400 字后 4 处剩 1 处，且不靠猜。",
+      "application": "owner_of 的每一步都带「板块名＋点＋kind 必须在现行计数表里」的校验；放宽窗口只在窄窗口落空时用，且不覆盖已判定的结果。UNRESOLVED 留给真正两个候选并存的句子（如第432轮句），宁可报一条也不猜一条。改完对新增的每条结果抽查上下文，确认抓的不是上一段或另一块的板块名；抽查看 --all 输出即可。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-count-must-not-be-matched-to-the-block-by-its-value",
+      "title": "「按值反查唯一命中」只能作带范围词的兜底：12 恰等于 laning 的 12 不代表它就是 laning",
+      "premises": [
+        "a-count-rots-silently-because-nobody-rereads-a-number",
+        "a-count-inside-the-entry-it-counts-is-off-by-one-forever"
+      ],
+      "derivation": "454 轮留了兜底：推不出归属且带「判定类」的 checks 计数，看哪个板块的判定类条数恰好等于它，唯一才认。455 轮扩扫后唯一 UNRESOLVED 是 index.version_scope.note 第432轮的「quality-audit 侧把 12 条 checks 与 14 principles／24 objectives／22 decisions.checks 对照」——该块里 decisions 与 support_vision 都有 checks 清单，如果拿值去凑，laning.checks 现在正好 12，会把它错认成 laning；真相是那一轮正文写明 support_vision.checks 12→13。同一句里「24 objectives」「22 decisions.checks」也说明整句是旧快照。所以值匹配只在带「判定类」且有范围词时留（454 轮那句「13 条判定类 checks」是唯一匹配），裸「N 条 checks」绝不按值反查。",
+      "conclusion": "按值反查是一把只在唯一命中且有范围词限定时可用的钥匙；裸计数与现行条数偶然相等不能成为归属证据，宁可报 UNRESOLVED。",
+      "application": "报告把 UNRESOLVED 当作合法产出（本轮 1 处），不追求 0；想消掉它要改正文写成「support_vision 的 12 条 checks」而不是让脚本猜。审计说明里把 UNRESOLVED 连同原文位置列出，供下一轮决定是否补名。看到唯一命中但跨了段落时要先怀疑：拿 --all 输出核对上下文，确认不是某个巧合相等的现行条数把旧快照吸了过去。",
+      "confidence": "verified"
     }
   ]
 }

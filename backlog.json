@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-16 01:25",
+    "updated_at": "2026-12-16 02:25",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "①第二十三批候选——`draft`（9 principles／45 combos）与 `support_vision`（14 principles／16 checks）的裸号二义本轮只量到 8 处（draft 6、support_vision 2），已全部改成带名写法，若两板块继续增条需重跑这条量；②三塔、四级塔、遗迹三行仍缺（血量与护甲 pending，先留空占位）；③塔防口径余项（全库仍约 30 处提及）；④「已归属未清理」余三处（P1 只留检索、P4 只留条号、objectives 18／19 只留引用）；⑤combos 存量 20 套冷却账（timing→execution）未迁；⑥BP 阶段无执行件（P1／P2／P7／P9）；⑦resource 43「拆守卫工时账」卡在「守卫是否吃普通攻击以外的伤害来源」（pending）；⑧vision 42 见底（bounty 追踪术 n≥50 仅 8 条）；⑨items support 分类 8 条薄在中文名未确认；⑩pending 清单仍七项（三塔血量、T4 基础护甲、遗迹血量与护甲、`roshan-value.pit_initial`、赏金符首刷、赏金符 40 金口径、兵营反补线两读法）；⑪20 套 combos 的 timing 秒数未回写 `ability_base`；⑫45 套 combos 对供给零引用；⑬`objectives` 第 5 条与 `timings` 第 9 条未写「65:00 之后还能不能换第 4 档」；⑭T20 主排期 5 分钟 vs D26 改 360 秒缺阈值、眼位坐标未登记（pending）；⑮**448 遗留**：`tower-aggro-and-damage.values` 仍 `null`；⑯**450 遗留**：objectives 第 7／2／3 条与 decisions 第 30 条篇幅超同层平均两倍，是否压成三句未定；⑰note 层正在变成第二正文（`decisions.note` 10,553 字、`teamfight` 第 14 条 1,640 字、`support_vision` 第 16 条 1,459 字）；⑱兵营反补线两读法需一次界面实测才能升 verified；⑲**453 新发现**：全库 74 处裸号里 72 处靠同字段上文可读、只有 2 处悬空（都是引文），但「靠上文可读」没有机器判据，若要收紧需给每一处补名并重跑还原比对；⑳**453→454 已做**：计数软检查落地为 `scripts/check_count_claims.py`（只读、恒 0 退出，报告 `data/count_claim_report.json`），终跑 73 处主张 53 相等／20 带时刻／0 活口径／0 推不出；下一步可把它接进 quality_audit 的输出，或扩扫 index 的模块 note 与 README 的计数句（当前脚本只扫 tactics 与 inference 的数据字段）；㉑**454 新发现**：name 字段的计数带「第X批」会被「带时刻」当成历史快照放过（本轮 3 处 name 错数都是人读才抓到），脚本若要自动防需对 name 单独豁免；`inferences[351]` 的「13 条判定类 checks」靠前文板块名、后文 40 字或整串唯一板块名才推得出归属，推断类条目的清单名若要机器可判，需统一写成带「清单名.小节」的格式。"
+    "next": "①第二十三批候选——`draft`（9 principles／45 combos）与 `support_vision`（14 principles／16 checks）的裸号二义本轮只量到 8 处（draft 6、support_vision 2），已全部改成带名写法，若两板块继续增条需重跑这条量；②三塔、四级塔、遗迹三行仍缺（血量与护甲 pending，先留空占位）；③塔防口径余项（全库仍约 30 处提及）；④「已归属未清理」余三处（P1 只留检索、P4 只留条号、objectives 18／19 只留引用）；⑤combos 存量 20 套冷却账（timing→execution）未迁；⑥BP 阶段无执行件（P1／P2／P7／P9）；⑦resource 43「拆守卫工时账」卡在「守卫是否吃普通攻击以外的伤害来源」（pending）；⑧vision 42 见底（bounty 追踪术 n≥50 仅 8 条）；⑨items support 分类 8 条薄在中文名未确认；⑩pending 清单仍七项（三塔血量、T4 基础护甲、遗迹血量与护甲、`roshan-value.pit_initial`、赏金符首刷、赏金符 40 金口径、兵营反补线两读法）；⑪20 套 combos 的 timing 秒数未回写 `ability_base`；⑫45 套 combos 对供给零引用；⑬`objectives` 第 5 条与 `timings` 第 9 条未写「65:00 之后还能不能换第 4 档」；⑭T20 主排期 5 分钟 vs D26 改 360 秒缺阈值、眼位坐标未登记（pending）；⑮**448 遗留**：`tower-aggro-and-damage.values` 仍 `null`；⑯**450 遗留**：objectives 第 7／2／3 条与 decisions 第 30 条篇幅超同层平均两倍，是否压成三句未定；⑰note 层正在变成第二正文（`decisions.note` 10,553 字、`teamfight` 第 14 条 1,640 字、`support_vision` 第 16 条 1,459 字）；⑱兵营反补线两读法需一次界面实测才能升 verified；⑲**453 新发现**：全库 74 处裸号里 72 处靠同字段上文可读、只有 2 处悬空（都是引文），但「靠上文可读」没有机器判据，若要收紧需给每一处补名并重跑还原比对；⑳**454→455 已做**：`scripts/check_count_claims.py` 扩扫 README.md、index.modules[].note 与 version_scope.mechanism／note，主张 73→127（tactics 46／inference 25／index 27／readme 29），终跑 86 相等／41 带时刻／0 活口径／1 推不出（第432轮句，块内 decisions 与 support_vision 两个候选，不猜）；下一步可把它接进 `quality_audit.py` 输出，或扩扫其他六类计数（matchups／rules／heroes 等「N 条英雄」「N 条规则」）；㉑**454 新发现**：name 字段的计数带「第X批」会被「带时刻」当成历史快照放过（本轮 3 处 name 错数都是人读才抓到），脚本若要自动防需对 name 单独豁免；`inferences[351]` 的「13 条判定类 checks」靠前文板块名、后文 40 字或整串唯一板块名才推得出归属，推断类条目的清单名若要机器可判，需统一写成带「清单名.小节」的格式。；㉒**455 新发现**：增量词与数字之间可隔空格（「新增 8 条 checks」「补 2 条 timings」），单字符否定后行断言 `(?<![第补加增减删])` 挡不住，需回看 10 字的 DELTA 正则；轮次记录是「块」不是「段」，粗体续段沿用块首轮次，块边界只认「第 NNN 轮」（「第四批归属体检」这类批次名不能开新块）；name 字段只认自己写着的「第 NNN 轮」或「当时」，「第X批」不算时刻；裸计数不可按值反查（laning.checks 恰为 12 会误认）"
   },
   "queue": [
     {
@@ -4668,6 +4668,30 @@
       "unit": "条",
       "status": "done",
       "at": "2026-12-16 01:25"
+    },
+    {
+      "id": "audit-round455-count-check-reads-readme-and-index",
+      "target": {
+        "matchups": 555,
+        "inference": 448,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "current": {
+        "matchups": 555,
+        "inference": 448,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "unit": "条",
+      "status": "done",
+      "at": "2026-12-16 02:25"
     }
   ],
   "completed": [],
@@ -8413,8 +8437,14 @@
       "target": "第二十三批：计数快照体检 → 新建 scripts/check_count_claims.py 软检查，修 11 处过期计数；inference 436→442",
       "summary": "新建 scripts/check_count_claims.py：扫 tactics 与 inference 两种语序的计数主张（N 条 清单名 / 清单名 N 条），判定类=数组长−自指条，引文与增量「补 N 条」跳过，失配按有无 第 NNN 轮/第 X 批 标记（第 NNN 轮起 不算）分 SNAPSHOT 与 UNTAGGED。首跑 69 处：43 相等／19 带时刻／7 活口径／3 推不出；修 11 处（laning.note 与 teamfight.note 头句 10→12、11→14；laning 头句列举 8 项补成「8 项原列＋后补 4 条」；teamfight.checks[13].name 与 support_vision.checks[15].name 自指计数改判定类；teamfight.checks[12].name 补第438轮；teamfight.checks[11].note「现为 13 条」改第439轮时；三条审计 note 首句与 decisions.checks[23].note 补轮次前缀）后终跑 73 处：53 相等／20 带时刻／0 活口径。inference 436→442，页面 0.9.182",
       "at": "2026-12-16 01:25"
+    },
+    {
+      "round": 455,
+      "target": "第二十四批：把计数软检查扩扫 README 与 index，并修检查器自己的三处判定漏洞；inference 442→448",
+      "summary": "scripts/check_count_claims.py 新增扫 README.md、index.modules[].note、version_scope.mechanism／note；主张 73→127（tactics 46／inference 25／index 27／readme 29），终跑 86 相等／41 带时刻／0 活口径／1 推不出。修三处口径：DELTA 回看 10 字（增量词隔空格，跳过 6 处；tactics+inference 由 73 降为 71）；轮次记录按块继承块首日期、块边界只认「第 NNN 轮」；name 字段单独判（第X批不算时刻）。归属回溯放宽 400 字并跳过对不上 kind 的板块名（UNRESOLVED 4→1）。新增定理 6 条（442→448），第455轮 0.9.183。",
+      "at": "2026-12-16 02:25"
     }
   ],
-  "next": "①第二十三批候选——`draft`（9 principles／45 combos）与 `support_vision`（14 principles／16 checks）的裸号二义本轮只量到 8 处（draft 6、support_vision 2），已全部改成带名写法，若两板块继续增条需重跑这条量；②三塔、四级塔、遗迹三行仍缺（血量与护甲 pending，先留空占位）；③塔防口径余项（全库仍约 30 处提及）；④「已归属未清理」余三处（P1 只留检索、P4 只留条号、objectives 18／19 只留引用）；⑤combos 存量 20 套冷却账（timing→execution）未迁；⑥BP 阶段无执行件（P1／P2／P7／P9）；⑦resource 43「拆守卫工时账」卡在「守卫是否吃普通攻击以外的伤害来源」（pending）；⑧vision 42 见底（bounty 追踪术 n≥50 仅 8 条）；⑨items support 分类 8 条薄在中文名未确认；⑩pending 清单仍七项（三塔血量、T4 基础护甲、遗迹血量与护甲、`roshan-value.pit_initial`、赏金符首刷、赏金符 40 金口径、兵营反补线两读法）；⑪20 套 combos 的 timing 秒数未回写 `ability_base`；⑫45 套 combos 对供给零引用；⑬`objectives` 第 5 条与 `timings` 第 9 条未写「65:00 之后还能不能换第 4 档」；⑭T20 主排期 5 分钟 vs D26 改 360 秒缺阈值、眼位坐标未登记（pending）；⑮**448 遗留**：`tower-aggro-and-damage.values` 仍 `null`；⑯**450 遗留**：objectives 第 7／2／3 条与 decisions 第 30 条篇幅超同层平均两倍，是否压成三句未定；⑰note 层正在变成第二正文（`decisions.note` 10,553 字、`teamfight` 第 14 条 1,640 字、`support_vision` 第 16 条 1,459 字）；⑱兵营反补线两读法需一次界面实测才能升 verified；⑲**453 新发现**：全库 74 处裸号里 72 处靠同字段上文可读、只有 2 处悬空（都是引文），但「靠上文可读」没有机器判据，若要收紧需给每一处补名并重跑还原比对；⑳**453→454 已做**：计数软检查落地为 `scripts/check_count_claims.py`（只读、恒 0 退出，报告 `data/count_claim_report.json`），终跑 73 处主张 53 相等／20 带时刻／0 活口径／0 推不出；下一步可把它接进 quality_audit 的输出，或扩扫 index 的模块 note 与 README 的计数句（当前脚本只扫 tactics 与 inference 的数据字段）；㉑**454 新发现**：name 字段的计数带「第X批」会被「带时刻」当成历史快照放过（本轮 3 处 name 错数都是人读才抓到），脚本若要自动防需对 name 单独豁免；`inferences[351]` 的「13 条判定类 checks」靠前文板块名、后文 40 字或整串唯一板块名才推得出归属，推断类条目的清单名若要机器可判，需统一写成带「清单名.小节」的格式。",
-  "updated_at": "2026-12-16 01:25"
+  "next": "①第二十三批候选——`draft`（9 principles／45 combos）与 `support_vision`（14 principles／16 checks）的裸号二义本轮只量到 8 处（draft 6、support_vision 2），已全部改成带名写法，若两板块继续增条需重跑这条量；②三塔、四级塔、遗迹三行仍缺（血量与护甲 pending，先留空占位）；③塔防口径余项（全库仍约 30 处提及）；④「已归属未清理」余三处（P1 只留检索、P4 只留条号、objectives 18／19 只留引用）；⑤combos 存量 20 套冷却账（timing→execution）未迁；⑥BP 阶段无执行件（P1／P2／P7／P9）；⑦resource 43「拆守卫工时账」卡在「守卫是否吃普通攻击以外的伤害来源」（pending）；⑧vision 42 见底（bounty 追踪术 n≥50 仅 8 条）；⑨items support 分类 8 条薄在中文名未确认；⑩pending 清单仍七项（三塔血量、T4 基础护甲、遗迹血量与护甲、`roshan-value.pit_initial`、赏金符首刷、赏金符 40 金口径、兵营反补线两读法）；⑪20 套 combos 的 timing 秒数未回写 `ability_base`；⑫45 套 combos 对供给零引用；⑬`objectives` 第 5 条与 `timings` 第 9 条未写「65:00 之后还能不能换第 4 档」；⑭T20 主排期 5 分钟 vs D26 改 360 秒缺阈值、眼位坐标未登记（pending）；⑮**448 遗留**：`tower-aggro-and-damage.values` 仍 `null`；⑯**450 遗留**：objectives 第 7／2／3 条与 decisions 第 30 条篇幅超同层平均两倍，是否压成三句未定；⑰note 层正在变成第二正文（`decisions.note` 10,553 字、`teamfight` 第 14 条 1,640 字、`support_vision` 第 16 条 1,459 字）；⑱兵营反补线两读法需一次界面实测才能升 verified；⑲**453 新发现**：全库 74 处裸号里 72 处靠同字段上文可读、只有 2 处悬空（都是引文），但「靠上文可读」没有机器判据，若要收紧需给每一处补名并重跑还原比对；⑳**454→455 已做**：`scripts/check_count_claims.py` 扩扫 README.md、index.modules[].note 与 version_scope.mechanism／note，主张 73→127（tactics 46／inference 25／index 27／readme 29），终跑 86 相等／41 带时刻／0 活口径／1 推不出（第432轮句，块内 decisions 与 support_vision 两个候选，不猜）；下一步可把它接进 `quality_audit.py` 输出，或扩扫其他六类计数（matchups／rules／heroes 等「N 条英雄」「N 条规则」）；㉑**454 新发现**：name 字段的计数带「第X批」会被「带时刻」当成历史快照放过（本轮 3 处 name 错数都是人读才抓到），脚本若要自动防需对 name 单独豁免；`inferences[351]` 的「13 条判定类 checks」靠前文板块名、后文 40 字或整串唯一板块名才推得出归属，推断类条目的清单名若要机器可判，需统一写成带「清单名.小节」的格式。；㉒**455 新发现**：增量词与数字之间可隔空格（「新增 8 条 checks」「补 2 条 timings」），单字符否定后行断言 `(?<![第补加增减删])` 挡不住，需回看 10 字的 DELTA 正则；轮次记录是「块」不是「段」，粗体续段沿用块首轮次，块边界只认「第 NNN 轮」（「第四批归属体检」这类批次名不能开新块）；name 字段只认自己写着的「第 NNN 轮」或「当时」，「第X批」不算时刻；裸计数不可按值反查（laning.checks 恰为 12 会误认）",
+  "updated_at": "2026-12-16 02:25"
 }

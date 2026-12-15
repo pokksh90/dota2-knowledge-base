@@ -11,15 +11,79 @@
     "decisions.checks": 30,
     "objectives": 28,
     "timings": 23,
-    "inferences": 442
+    "inferences": 448
   },
-  "claim_count": 73,
-  "skipped_quoted": 46,
+  "claim_count": 127,
+  "skipped_quoted": 87,
+  "skipped_delta": 6,
+  "claims_by_source": {
+    "tactics": 46,
+    "inference": 25,
+    "index": 27,
+    "readme": 29
+  },
   "counts": {
-    "OK": 53,
-    "SNAPSHOT": 20,
+    "OK": 86,
+    "SNAPSHOT": 41,
     "UNTAGGED": 0
   },
   "untagged": [],
-  "unresolved": []
+  "unresolved": [
+    [
+      "index",
+      "version_scope.note",
+      "12 条 checks",
+      12
+    ]
+  ],
+  "name_claims": [
+    {
+      "path": ".teamfight.checks[13].name",
+      "claim": "5 条 principles",
+      "n": 5,
+      "owner": "teamfight.principles",
+      "actual": 5,
+      "status": "OK"
+    },
+    {
+      "path": ".teamfight.checks[13].name",
+      "claim": "13 条判定类 checks",
+      "n": 13,
+      "owner": "teamfight.checks",
+      "actual": 13,
+      "status": "OK"
+    },
+    {
+      "path": ".support_vision.checks[13].name",
+      "claim": "14 条 principles",
+      "n": 14,
+      "owner": "support_vision.principles",
+      "actual": 14,
+      "status": "OK"
+    },
+    {
+      "path": ".support_vision.checks[14].name",
+      "claim": "principles 14 条",
+      "n": 14,
+      "owner": "support_vision.principles",
+      "actual": 14,
+      "status": "OK"
+    },
+    {
+      "path": ".support_vision.checks[15].name",
+      "claim": "14 条 principles",
+      "n": 14,
+      "owner": "support_vision.principles",
+      "actual": 14,
+      "status": "OK"
+    },
+    {
+      "path": ".support_vision.checks[15].name",
+      "claim": "15 条判定类 checks",
+      "n": 15,
+      "owner": "support_vision.checks",
+      "actual": 15,
+      "status": "OK"
+    }
+  ]
 }
