@@ -16,6 +16,10 @@ README 的目录树是手写的：文件一多，目录树里的清单就会悄�
 第471轮给行尾注释加职责前缀检查：注释必须以 `职责：` 开头且职责在前缀词表内（说明、索引、进度、
 配置、模板、契约、构建、维护、采集、发布、数据、生成物、软检查、审计、收尾同步），
 缺前缀与未知前缀分列两个清单，只判前缀词表成员、不判角色与文件是否匹配。
+第472轮补查 README「质量审计与软检查（口径说明）」的口径表与「**必须按这个顺序跑**」命令块正文里
+提到的 `scripts/` 脚本名，与目录树注释职责为 审计／软检查／收尾同步 的三类实际脚本双向比对：
+提到但磁盘没有记幽灵、三类脚本在这两处都没出现记未提及、出现在这两处但职责不属三类记角色不符；
+只认带 `scripts/` 前缀的 `*.py` / `*.sh` 路径，`docs/build.py` 等非 scripts/ 路径不在口径内。
 
 做法：
   1. 只认 README 的「## 目录结构」小节里那一个围栏代码块；
@@ -36,6 +40,9 @@ README 的目录树是手写的：文件一多，目录树里的清单就会悄�
        前缀不在词表记入 prefix_unknown（第471轮）。
      注释文字准不准、列对齐好不好看不判，只判「有没有注释」「生成物有没有写对脚本名」
      与「职责前缀是否在词表内」。
+  6. 第472轮扩到 README 口径说明：从「## 质量审计与软检查（口径说明）」里的表格行与
+     「**必须按这个顺序跑**」下方围栏代码块正文抽带 `scripts/` 前缀的 `*.py` / `*.sh` 名字，
+     与目录树注释职责属于 审计／软检查／收尾同步 的实际脚本双向比对（未提及、幽灵、角色不符）。
 
 输出报告：--write-report 写 data/script_inventory_report.json。恒 exit 0（软检查），
 未登记 / 幽灵条目以 warn 形式在 quality_audit.py 里出现，不判 error、不改退出码。
@@ -55,6 +62,8 @@ DOCS_DIR = os.path.join(ROOT, "docs")
 SCHEMA_DIR = os.path.join(ROOT, "schema")
 REPORT = os.path.join(ROOT, "data", "script_inventory_report.json")
 SECTION = "## 目录结构"
+RUNBOOK_SECTION = "## 质量审计与软检查（口径说明）"
+RUNBOOK_CMD_ANCHOR = "**必须按这个顺序跑**"
 TREE_ENTRY_RE = re.compile(r"^[\s│|├└─-]*([A-Za-z0-9_-]+\.(?:py|sh))\b")
 DATA_ENTRY_RE = re.compile(r"^[\s│|├└─-]*([A-Za-z0-9_-]+\.json)\b")
 DOCS_ENTRY_RE = re.compile(r"^[\s│|├└─-]*([A-Za-z0-9_-]+\.(?:html|py|md)|\.nojekyll)\b")
@@ -87,6 +96,8 @@ ROLE_PREFIXES = (
     "审计",
     "收尾同步",
 )
+RUNBOOK_ROLES = ("审计", "软检查", "收尾同步")
+RUNBOOK_SCRIPT_RE = re.compile(r"scripts/([A-Za-z0-9_-]+\.(?:py|sh))\b")
 
 
 def _section_block(text):
@@ -361,6 +372,80 @@ def _annotations(text):
     }
 
 
+def _runbook_mentions(text):
+    """从 README 口径说明的表格行与「必须按这个顺序跑」命令块正文抽 scripts/ 脚本名。"""
+    i = text.find(RUNBOOK_SECTION)
+    if i < 0:
+        return [], "no-runbook-section"
+    j = text.find("\n## ", i + len(RUNBOOK_SECTION))
+    section = text[i:j if j > 0 else len(text)]
+    anchor = section.find(RUNBOOK_CMD_ANCHOR)
+    if anchor < 0:
+        return [], "no-command-anchor"
+    table_part = section[:anchor]
+    rows = [ln for ln in table_part.splitlines() if ln.lstrip().startswith("|")]
+    if len(rows) < 2:
+        return [], "no-runbook-table"
+    m = re.search(r"```[^\n]*\n(.*?)```", section[anchor:], re.S)
+    if not m:
+        return [], "no-command-block"
+    block = m.group(1)
+    lines = rows + block.splitlines()
+    names = []
+    for ln in lines:
+        for mm in RUNBOOK_SCRIPT_RE.finditer(ln):
+            name = mm.group(1)
+            if name not in names:
+                names.append(name)
+    return names, None
+
+
+def _annotated_script_roles(text):
+    """目录树文件行里带合法职责前缀的脚本名 -> 职责。缺注释/前缀的留给 annotations 分区报。"""
+    _body, block = _section_block(text)
+    if block is None:
+        return {}, "no-tree-block"
+    roles = {}
+    for ln in block.splitlines():
+        if "#" not in ln:
+            continue
+        head, comment = ln.split("#", 1)
+        token = LEAD_GLYPH_RE.sub("", head).strip()
+        if not token or token.endswith("/") or not FILE_TOKEN_RE.match(token):
+            continue
+        m = PREFIX_RE.match(comment.strip())
+        if m and m.group(1) in ROLE_PREFIXES:
+            roles[token] = m.group(1)
+    return roles, None
+
+
+def _runbook_partition(text):
+    """口径表与收尾命令块正文提到的 scripts/ 脚本名 vs 职责属运行手册三类的实际脚本。"""
+    mentioned, err = _runbook_mentions(text)
+    roles, role_err = _annotated_script_roles(text)
+    if err is None and role_err is not None:
+        err = role_err
+    actual = actual_scripts()
+    expected = sorted(n for n in actual if roles.get(n) in RUNBOOK_ROLES)
+    missing = [n for n in expected if n not in mentioned]
+    ghost = [n for n in mentioned if n not in actual]
+    role_mismatch = [
+        {"file": n, "role": roles.get(n)}
+        for n in mentioned
+        if n in actual and roles.get(n) not in RUNBOOK_ROLES
+    ]
+    return {
+        "section": RUNBOOK_SECTION + " / 口径表与命令块",
+        "parse_error": err,
+        "expected": expected,
+        "mentioned": mentioned,
+        "missing": missing,
+        "ghost": ghost,
+        "role_mismatch": role_mismatch,
+        "ok": (err is None and not missing and not ghost and not role_mismatch),
+    }
+
+
 def build_report():
     """返回报告 dict（不写盘、不打印）。"""
     with open(README, encoding="utf-8") as f:
@@ -375,6 +460,7 @@ def build_report():
     top_part = _top_partition(text)
     top_dirs_part = _top_dirs_partition(text)
     anno_part = _annotations(text)
+    runbook_part = _runbook_partition(text)
 
     report = {
         "generated_by": "scripts/check_script_inventory.py",
@@ -391,6 +477,7 @@ def build_report():
         "top": top_part,
         "top_dirs": top_dirs_part,
         "annotations": anno_part,
+        "runbook": runbook_part,
         "ok": (
             err is None
             and not undocumented
@@ -401,6 +488,7 @@ def build_report():
             and top_part["ok"]
             and top_dirs_part["ok"]
             and anno_part["ok"]
+            and runbook_part["ok"]
         ),
         "counts": {
             "documented": len(doc),
@@ -434,6 +522,11 @@ def build_report():
             "annotations_prefix_unknown": len(anno_part["prefix_unknown"]),
             "annotations_generated": anno_part["generated"],
             "annotations_generated_missing_script": len(anno_part["generated_missing_script"]),
+            "runbook_expected": len(runbook_part["expected"]),
+            "runbook_mentioned": len(runbook_part["mentioned"]),
+            "runbook_missing": len(runbook_part["missing"]),
+            "runbook_ghost": len(runbook_part["ghost"]),
+            "runbook_role_mismatch": len(runbook_part["role_mismatch"]),
         },
     }
     return report
@@ -453,7 +546,8 @@ def main():
         "schema/ 登记 %d 份 / 实际 %d 份（未登记 %d、幽灵 %d）；"
         "顶层文件 登记 %d 份 / 实际 %d 份（未登记 %d、幽灵 %d）；"
         "顶层目录 登记 %d 个 / 实际 %d 个（未登记 %d、幽灵 %d）；"
-        "文件行 %d 行（未注释 %d；职责前缀 %d/%d、缺前缀 %d、未知前缀 %d；生成物 %d 条、缺脚本名 %d）%s"
+        "文件行 %d 行（未注释 %d；职责前缀 %d/%d、缺前缀 %d、未知前缀 %d；生成物 %d 条、缺脚本名 %d）；"
+        "口径表与命令块提及脚本 %d 支 / 应提及 %d 支（未提及 %d、幽灵 %d、角色不符 %d）%s"
         % (
             c["documented"],
             c["actual"],
@@ -487,6 +581,11 @@ def main():
             c["annotations_prefix_unknown"],
             c["annotations_generated"],
             c["annotations_generated_missing_script"],
+            c["runbook_mentioned"],
+            c["runbook_expected"],
+            c["runbook_missing"],
+            c["runbook_ghost"],
+            c["runbook_role_mismatch"],
             "" if report["ok"] else "  ← 不一致",
         )
     )
@@ -512,6 +611,14 @@ def main():
         print("  注释缺少职责前缀:", n)
     for n in report["annotations"]["prefix_unknown"]:
         print("  注释职责前缀不在词表:", n["file"], "→", n["prefix"])
+    if report["runbook"]["parse_error"]:
+        print("  runbook parse_error:", report["runbook"]["parse_error"])
+    for n in report["runbook"]["missing"]:
+        print("  口径表与命令块未提及:", n)
+    for n in report["runbook"]["ghost"]:
+        print("  口径表与命令块幽灵脚本:", n)
+    for n in report["runbook"]["role_mismatch"]:
+        print("  口径表与命令块角色不符:", n["file"], "→", n["role"])
     return 0
 
 

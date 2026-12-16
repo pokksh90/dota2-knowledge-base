@@ -7255,6 +7255,9 @@ def main():
     _si_anno_prefixed = None
     _si_anno_prefix_invalid = None
     _si_anno_missing = None
+    _si_runbook_missing = None
+    _si_runbook_ghost = None
+    _si_runbook_role_mismatch = None
     try:
         _scripts_dir_si = os.path.dirname(os.path.abspath(__file__))
         if _scripts_dir_si not in sys.path:
@@ -7350,6 +7353,30 @@ def main():
             warn("script_inventory 生成物未写明真实脚本名：%s（注释含「生成物」须写出 scripts/ 里存在的 *.py/*.sh）" % _n)
         if _si_anno.get("parse_error"):
             warn("script_inventory README 目录树解析失败（注释检查）：%s" % _si_anno["parse_error"])
+        # 第472轮：README 口径说明表与收尾命令块正文提到的 scripts/ 脚本名，与职责属审计/软检查/收尾同步的实际脚本双向比对。
+        _si_runbook = _si_report.get("runbook") or {}
+        _si_runbook_missing = len(_si_runbook.get("missing", []))
+        _si_runbook_ghost = len(_si_runbook.get("ghost", []))
+        _si_runbook_role_mismatch = len(_si_runbook.get("role_mismatch", []))
+        INFO.append(
+            "script_inventory: README 口径表与收尾命令块提及 scripts/ 脚本 %d 支；"
+            "目录树职责属审计/软检查/收尾同步的实际脚本 %d 支（未提及 %d、幽灵 %d、角色不符 %d）"
+            % (
+                len(_si_runbook.get("mentioned", [])),
+                len(_si_runbook.get("expected", [])),
+                _si_runbook_missing,
+                _si_runbook_ghost,
+                _si_runbook_role_mismatch,
+            )
+        )
+        for _n in _si_runbook.get("missing", []):
+            warn("script_inventory 口径表与收尾命令块未提及脚本：%s（目录树职责属审计/软检查/收尾同步）" % _n)
+        for _n in _si_runbook.get("ghost", []):
+            warn("script_inventory 口径表与收尾命令块提及的脚本不存在：%s（scripts/ 无此文件）" % _n)
+        for _n in _si_runbook.get("role_mismatch", []):
+            warn("script_inventory 口径表与收尾命令块提及的脚本职责不属审计/软检查/收尾同步：%s（当前职责：%s）" % (_n.get("file"), _n.get("role")))
+        if _si_runbook.get("parse_error"):
+            warn("script_inventory README 口径表或收尾命令块解析失败：%s" % _si_runbook["parse_error"])
         for _n in _si_report["undocumented"]:
             warn("script_inventory 未登记 %s（scripts/ 有、README 目录树未列）" % _n)
         for _n in _si_report["ghost"]:
@@ -7415,6 +7442,9 @@ def main():
             "annotations_prefixed": _si_anno_prefixed,
             "annotations_prefix_invalid": _si_anno_prefix_invalid,
             "annotations_generated_missing_script": _si_anno_missing,
+            "runbook_missing": _si_runbook_missing,
+            "runbook_ghost": _si_runbook_ghost,
+            "runbook_role_mismatch": _si_runbook_role_mismatch,
         },
     }
     if "--write-report" in sys.argv:

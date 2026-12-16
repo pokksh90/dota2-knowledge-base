@@ -195,6 +195,32 @@
     "generated_missing_script": [],
     "ok": true
   },
+  "runbook": {
+    "section": "## 质量审计与软检查（口径说明） / 口径表与命令块",
+    "parse_error": null,
+    "expected": [
+      "audit_skill_plans.py",
+      "check_count_claims.py",
+      "check_leveling_budget.py",
+      "check_page_freshness.py",
+      "check_script_inventory.py",
+      "quality_audit.py",
+      "sync_site.py"
+    ],
+    "mentioned": [
+      "quality_audit.py",
+      "check_count_claims.py",
+      "check_page_freshness.py",
+      "check_script_inventory.py",
+      "audit_skill_plans.py",
+      "check_leveling_budget.py",
+      "sync_site.py"
+    ],
+    "missing": [],
+    "ghost": [],
+    "role_mismatch": [],
+    "ok": true
+  },
   "ok": true,
   "counts": {
     "documented": 17,
@@ -227,6 +253,11 @@
     "annotations_prefix_missing": 0,
     "annotations_prefix_unknown": 0,
     "annotations_generated": 6,
-    "annotations_generated_missing_script": 0
+    "annotations_generated_missing_script": 0,
+    "runbook_expected": 7,
+    "runbook_mentioned": 7,
+    "runbook_missing": 0,
+    "runbook_ghost": 0,
+    "runbook_role_mismatch": 0
   }
 }

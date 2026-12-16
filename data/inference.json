@@ -7195,6 +7195,84 @@
       "conclusion": "职责前缀检查的保证范围仅是「文件行有注释且注释以词表内角色前缀开头」，不保证前缀与文件真实职责一致，角色贴合度仍靠人工复核。",
       "application": "口径表与目录树检查器描述里写明只判前缀词表成员；评审新增文件时人工确认前缀选得对（数据源用「数据：」、脚本生成的报告用「生成物：」、只读检查脚本用「软检查：」），发现职责变化就改前缀而不是让检查器猜。检查器只保证形状，贴合度靠人看；这条边界写进口径表，避免通过率被误读成语义正确率。若需要检查角色贴合度，另立文件到角色的对照表，不在注释解析器里做推断。",
       "confidence": "verified"
+    },
+    {
+      "id": "a-runbook-table-and-command-block-script-mentions-must-be-reconciled-against-disk",
+      "title": "口径表与收尾命令块里提到的脚本名也要与磁盘对账，不能只靠手写",
+      "premises": [
+        "a-file-line-in-the-tree-must-carry-a-comment-before-it-counts-as-documented",
+        "a-role-prefix-check-reads-only-the-comment-head-and-a-declared-vocabulary",
+        "a-soft-check-needs-a-stated-exit-code-and-trigger-to-be-trusted"
+      ],
+      "derivation": "README 的目录树从第461轮起已被逐子树与磁盘双向比对，且每行注释带职责前缀，但「质量审计与软检查（口径说明）」里的口径表和「必须按这个顺序跑」命令块是另一份手写清单，从未被检查器读过：旧脚本改名或删除后，表与命令块里仍可能留着跑不通的路径；新增审计或软检查脚本后也可能只补了目录树而忘了进表或进命令块。两份手写清单各说各话时，人按命令块执行会直接报文件不存在，或按口径表核对时漏掉新检查。检查器既然已经能读目录树并给每行打职责前缀，就同样能读这两处正文：从表格行与命令块围栏里抽带 scripts/ 前缀的脚本名，与目录树注释职责为审计、软检查、收尾同步的实际脚本做双向比对。这样口径表不再是只在人工阅读时可信的文本，而是有分母、有差集、有报告、出错会逐条 warning 的受检清单；目录树检查与运行手册检查覆盖的是同一支脚本的两个侧面，前者证明文件被登记，后者证明文件仍能在审计说明里找到。",
+      "conclusion": "口径表与收尾命令块正文里提到的 scripts/ 脚本名不是可免检的说明文字，必须与磁盘实际脚本清单双向对账，并给出未提及、幽灵与角色不符三类差集，报告中可逐项核对。",
+      "application": "在 check_script_inventory.py 新增 runbook 分区：抽口径表与收尾命令块的脚本名并向 scripts/ 目录双向核对，新增未提及、幽灵、角色不符三类清单；审计把它接入 info 与 warn 汇总，发现异常时先改 README 的口径表或收尾命令块，再重跑脚本清单检查并重建报告，结果写入 data/script_inventory_report.json 的 runbook 分区，由质量审计转成 info 与逐条警告。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-script-name-extraction-in-the-runbook-only-accepts-explicit-scripts-paths",
+      "title": "口径表脚本名提取只认显式 scripts/ 路径，避免把 docs/build.py 误算成幽灵",
+      "premises": [
+        "a-tree-spelling-check-compares-names-only-so-a-stale-or-misaligned-comment-is-invisible-to-it",
+        "the-same-word-in-a-script-description-must-not-trigger-the-generated-artifact-rule",
+        "a-comment-check-does-not-replace-human-review-so-its-boundary-is-stated-in-the-doc"
+      ],
+      "derivation": "口径表与收尾命令块里并不只有 scripts/ 下的脚本：命令块有一行 python3 docs/build.py，说明文字也会提到 docs 目录下的构建器或其他文件。如果抽取规则只按 *.py 或 *.sh 后缀抓文件名，docs/build.py 会被收成 build.py，而 scripts/ 下从来没有 build.py，于是每次检查都报一条永久幽灵；若把 docs/build.py 加进例外表，又会让任何同名文件绕开规则，例外表还会随目录变化过期。更稳的口径是要求路径自带 scripts/ 前缀：完整正则匹配 scripts/ 后紧跟文件名，不认裸文件名，也不认其他目录前缀。这样 docs/build.py 在结构层就不匹配，既不会误报，也不需要在业务逻辑里维护例外名单；同时目录树登记的脚本都位于 scripts/ 下，名称集合与磁盘清单的口径完全一致，检查的分母也不会被非脚本目录文件污染；边界写在正则与口径说明里，比在每个调用点临时排除更可靠，也便于后来者一眼看懂哪些路径归本检查管。",
+      "conclusion": "脚本提及检查的抽取正则只匹配带 scripts/ 前缀的 *.py 与 *.sh 路径，其他目录的脚本、裸文件名与文档后缀都不在口径内，不需要维护例外表，也不会被同名文档文件干扰。",
+      "application": "在 check_script_inventory.py 用 RUNBOOK_SCRIPT_RE 匹配 scripts/ 前缀的脚本名，口径表与说明段写明 docs/build.py 等非 scripts/ 路径忽略；新增命令或说明时保持这一结构边界，不把别的目录文件塞进脚本清单比对，避免造成永久幽灵或例外表膨胀；README 里的 docs/build.py 继续保留在命令块中，不受脚本清单检查约束。",
+      "confidence": "verified"
+    },
+    {
+      "id": "the-runbook-expected-set-is-derived-from-tree-role-prefixes-not-a-hardcoded-list",
+      "title": "口径表应提及脚本集合由目录树职责前缀派生，不硬编码第二份名单",
+      "premises": [
+        "a-file-line-in-the-tree-must-carry-a-comment-before-it-counts-as-documented",
+        "a-directory-check-that-owns-one-subtree-must-declare-what-it-leaves-unchecked",
+        "a-multi-subtree-inventory-check-must-report-each-subtree-denominator-or-one-pass-is-read-as-the-whole-tree"
+      ],
+      "derivation": "要判「应有脚本没在口径表或命令块出现」，检查器需要一份应提及集合。若在脚本里另写一份七支脚本的常量名单，这份名单会与目录树注释重复：新增审计脚本时改了一处忘另一处，检查器不会发现自己的名单过期；删除脚本时名单仍要求提及，又会制造幽灵式要求；把名单写进文档再解析，也只是把第二份手写名单换了个位置。第471轮已让每个脚本行带上职责前缀，其中审计、软检查、收尾同步三类恰好就是运行手册要交代的对象，构建、维护、采集、发布则只需在目录树登记。因此从目录树注释的合法职责前缀派生应提及集合，只在磁盘实际存在且职责属于这三类的脚本上要求出现；缺注释或前缀非法的行已由 annotations 分区告警，不在这里重复报。派生集合随目录树与职责前缀自动更新，不需要第二份名单，也不会因为清单过期而产生假要求，维护成本更低；若未来出现第四类需要进运行手册的角色，只需把它加入角色元组并同步口径说明，而不是再手抄一份脚本清单。",
+      "conclusion": "应提及脚本集合应由目录树注释中职责为审计、软检查、收尾同步的实际脚本派生，不另立硬编码清单或第二份手写名单，随目录树与职责注释自动更新。",
+      "application": "check_script_inventory.py 先解析目录树文件行的合法前缀，再与实际 scripts 清单取交集生成 expected；README 口径说明写明构建、维护、采集、发布脚本不要求进表或收尾命令块；新增脚本时只需在目录树写好职责前缀，检查器自动把它纳入应提及集合并要求出现在表或命令块，无需再改检查器常量或维护第二份名单。",
+      "confidence": "verified"
+    },
+    {
+      "id": "one-mention-in-either-the-table-or-the-command-block-counts-once",
+      "title": "脚本名在口径表或收尾命令块任一处出现即算已提及，重复出现只计一次",
+      "premises": [
+        "only-the-machine-checkable-half-of-an-annotation-is-worth-a-check",
+        "the-same-word-in-a-script-description-must-not-trigger-the-generated-artifact-rule",
+        "a-role-prefix-vocabulary-must-cover-every-line-in-the-tree-not-one-subtree"
+      ],
+      "derivation": "口径说明里同一支脚本常在两处出现：quality_audit.py 既在表格行里列一次，又在「必须按这个顺序跑」里出现两次；check_script_inventory.py 也同时出现在表格与命令块。若按出现次数计分母，同一个脚本会被算成多条登记，未提及数也会因去重逻辑不同而漂移；若要求两处都必须出现，则 sync_site.py 只在命令块与说明段出现而不进表格，会被误报未提及，表格也会被迫为每支收尾脚本再开一行。运行手册的语义是「读者能在表或命令块查到这支脚本」，两处任一处出现就已满足；重复提及只说明作者写得详细，不构成额外义务。因此抽取时按名字去重保序，表与命令块合并成一份已提及集合，再去和应提及集合做双向差集，报告只报去重后的清单与数量；这样口径表负责可读解释，命令块负责可执行顺序，检查器只要求两者合起来覆盖应提及脚本，不把排版选择误判为遗漏；同一脚本在多行重复出现也只在报告中列一次。",
+      "conclusion": "脚本提及检查把口径表与收尾命令块提取到的脚本名合并去重，任一处出现即算已提及，重复出现不重复计数也不重复告警，表与命令块合并为一套已提及集合。",
+      "application": "check_script_inventory.py 汇总表格行与命令块正文的脚本名时用保序去重，报告只报提及清单与数量；README 说明写明同一脚本重复出现只计一次；新增或修改命令块时不要求凑重复次数，只要在表或命令块至少出现一次即可。去重后的提及集合同时用于幽灵与角色不符判定，避免同一脚本因重复出现而被多次告警。",
+      "confidence": "verified"
+    },
+    {
+      "id": "missing-ghost-and-role-mismatch-runbook-scripts-are-three-different-repairs",
+      "title": "未提及、幽灵与角色不符是三类不同修复动作，须分列清单",
+      "premises": [
+        "a-missing-prefix-and-an-unknown-prefix-are-two-different-repairs",
+        "a-soft-check-raises-warnings-not-errors",
+        "a-passing-check-must-report-its-denominator"
+      ],
+      "derivation": "口径表与命令块的脚本提及检查会得到三种不齐：一是应提及集合里的脚本在表与命令块都没出现（未提及），修法是补写表格行或命令块；二是表或命令块提到的名字在 scripts/ 磁盘上不存在（幽灵），修法是改名字或删掉过期引用，往往意味着脚本改名或删除后漏改 README；三是提到的名字确实存在，但目录树给它的职责前缀不属于审计、软检查、收尾同步（角色不符），修法是把这支脚本移出运行手册，或确认职责前缀标错并改目录树。三类的责任位置与修复方向完全不同，若合并成一个「异常数」，就分不清该改 README 正文还是改目录树注释，也看不出是漏写还是写了已不存在的文件。沿用第471轮缺前缀与未知前缀分列两清单的做法，三清单各自带出名字（角色不符还带当前职责），逐条 warn、不判 error、不改审计退出码，让调用者按类型决定修哪里；与目录树检查中未登记和幽灵分列同一原则，三类异常都只提醒与报告，不阻断整轮收尾，也不会把一处笔误扩散成多处失败。",
+      "conclusion": "口径表与命令块脚本提及检查必须把未提及、幽灵、角色不符分成三个独立清单分别报告，不能合并成单一异常数，以便按类型定位修复位置与修复动作。",
+      "application": "check_script_inventory.py 的 runbook 分区分别输出 missing、ghost、role_mismatch（带文件名与当前职责），quality_audit.py 按三类分别逐条 warn 并各设一个 counts 键；运维时按清单类型定位改 README 表、改命令块、或改目录树职责注释，再重跑收尾循环并核对报告中三类清单归零。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-runbook-mention-check-adds-one-info-line-and-three-count-keys-and-moves-the-leaf-count",
+      "title": "脚本提及检查新增一条常驻 info 与三个计数键，并再次带动页面叶值分母",
+      "premises": [
+        "an-annotation-check-adds-another-info-line-and-two-count-keys-and-moves-the-leaf-count",
+        "adding-a-check-that-is-inlined-adds-its-own-report-line-and-changes-the-report-leaf-count",
+        "a-passing-check-still-adds-a-line-to-the-report"
+      ],
+      "derivation": "第471轮的职责前缀是并进既有注释分区，因此没有新增 info 行；本轮口径表与命令块是脚本清单检查里此前完全未覆盖的另一处文本区域，与目录树分区并列而不同源，若塞进既有 info 会把目录树文件行分母与运行手册脚本提及分母混在一起，读不出各查了多少对象。按第461轮以来每新增一个分区就新增一条常驻 info 的惯例，本轮在 quality_audit.py 追加一条脚本提及 info，带出提及数、应提及数与三类异常数；counts 侧新增 runbook_missing、runbook_ghost、runbook_role_mismatch 三个汇总键（分别对应三类差集），script_inventory_report.json 自身也新增五个计数键。info 条数增加一条、counts 键增加三个，再加新定理本身，页面叶值分母随之上升，终值必须在收尾循环收敛后从 page_freshness 报告读取，不能沿用上一轮数字；写进 README 的终值也要以磁盘报告为准；新增一条 info 后旧轮次的 info 条数与叶值保持为历史快照，不随本轮全局替换，避免把过去记录改成当前口径；收尾循环稳定后还要把页面内嵌的 quality 与磁盘报告逐字段对齐。",
+      "conclusion": "口径表与命令块脚本提及检查新增一条常驻 info 行与三个质量计数键，并使页面叶值分母在定理增长之外再增加四项，终值以报告为准，旧轮次叶值与 info 数为历史快照不改。",
+      "application": "quality_audit.py 增加 runbook 脚本提及 info 与三类 warn，counts 增 runbook_missing/runbook_ghost/runbook_role_mismatch；script_inventory_report.json 增五个 runbook 计数键；README 新轮次块只写收敛后的终值，旧轮次叶值数字保留为历史快照，收尾按 qa→build→sync→pf→qa 跑到报告 md5 稳定、副本一致与页面叶值一致。",
+      "confidence": "verified"
     }
   ]
 }
