@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-17"
+    "last_updated": "2026-12-18"
   },
   "inferences": [
     {
@@ -7584,6 +7584,84 @@
       "derivation": "仓库里已给发布同步脚本与页面新鲜度检查各加了 --selftest 开关：不带其它参数即可运行，逐例打印 PASS 或 FAIL 与用例名，末尾打印通过数比总数，全过返回 0、有失败返回非 0，便于人工直接执行也便于未来在收尾流程里串起来。运行手册自检没有理由另造一套开关名或输出格式；复用同一约定可以让维护者用一条命令记住三个检查器的自检入口，也让输出能被人眼和脚本同时读懂。逐例打印能直接指出哪条分支退化，通过率汇总给出整体状态；失败时返回非 0 而普通软检查模式仍恒返回 0，保持软检查不阻塞收尾循环的定位，同时让自检在将来接入自动化时能被当作真正的断言使用。自检用例数固定为八条并在 README 与轮次记录写明，便于改动后对照是否少跑用例。另外，自检输出只进终端、不进数据报告，因此不会影响报告字段与页面叶值，常规软检查仍可按既定顺序在收尾循环里运行，不必为自检新增报告分区或计数键，也不用改动页面结构。",
       "conclusion": "运行手册分区采用与其他软检查相同的 --selftest 开关、逐例 PASS/FAIL 加通过数比总数的输出格式，以及失败时非 0 的退出码。",
       "application": "命令行入口只认 --selftest 一个参数，逐例打印 check_script_inventory: selftest PASS|FAIL <用例名>，末行打印通过数比总数；正常检查模式仍恒 exit 0，自检有任一用例失败时返回 1。README 口径表与说明段写明 --selftest 只覆盖运行手册分区的内存夹具分支，不替代真实检查。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-consistent-page-exercises-only-the-equal-leaf-path-and-leaves-mismatch-branches-untested",
+      "title": "页面与现源一致时只走到逐叶比对的全等路径，差异分类分支没有回归保护",
+      "premises": [
+        "a-freshness-selftest-prints-per-case-result-and-changes-no-report-or-repo-state",
+        "an-orphan-branch-with-no-real-sample-is-only-a-code-path-until-a-temp-sample-exercises-it",
+        "a-runbook-check-exercised-only-on-the-live-readme-leaves-its-branches-without-regression-protection"
+      ],
+      "derivation": "compare() 在收尾循环正常完成时，页面内嵌载荷与 build_payload() 现源完全一致，walk 按路径逐层下探，字典键全有交集、类型全相等、列表长度全相等、每个标量都相等，最终 diffs 为空而叶值计数器递增；差异追加代码一次都没执行。类型不等、缺键、多键、值不同、列表长度不等提前返回、忽略路径等分支只是纸面路径：若有人把 type(a) is not type(b) 写成 ==、把 missing 与 extra 方向写反、或把列表长度不等改成先比公共前缀，实盘全绿输入仍不会报错，要等未来某次数据变化才暴露。与第474轮的 orphan 分支、第476轮的运行手册分区同理，实盘恰好覆盖不到的分支必须用最小夹具主动走一遍，而 compare() 是纯内存字典进列表出，无需临时目录，与实盘比对不同，自检输入可以刻意制造只在一侧存在的键、长度不同的列表与类型不等的值，因此能稳定触发每条差异追加分支。直接传两份最小对象即可。自检的目的不是证明当前实现正确，而是把每条分支的预期输出固化成可重复断言，供以后每次修改比对逻辑时先跑一遍。",
+      "conclusion": "页面与现源一致时，逐叶比对只走到相等路径；类型不等、缺键、多键、值差与列表长度不等分支没有回归保护，需要独立自检夹具覆盖。",
+      "application": "给 compare() 补自检时按差异种类各设一条最小对象输入：类型不等、缺键、多键、标量值不同、列表长度不等、忽略路径与嵌套列表各一条，并单独保留一条全等基线；每条都断言返回的差异列表字段与叶值计数，而不是只断言 diffs 非空。这样后续重构比对器任何分支反转都会在本轮自检里变红，不必等真实数据变化。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-compare-selftest-must-assert-both-diff-shape-and-leaf-count-because-early-return-truncates-the-denominator",
+      "title": "逐叶比对自检必须同时断言差异形状与叶值数，提前返回会截断分母",
+      "premises": [
+        "a-freshness-selftest-prints-per-case-result-and-changes-no-report-or-repo-state",
+        "a-consistent-page-exercises-only-the-equal-leaf-path-and-leaves-mismatch-branches-untested",
+        "a-selftest-flag-runs-before-report-building-and-never-rewrites-the-report-or-counts"
+      ],
+      "derivation": "compare() 返回的叶值数并非总是整棵对象的标量总数：遇到类型不等时直接追加 type 差异并返回，遇到列表长度不等时只追加一条 length 差异并返回，遇到缺键或多键时只把该子树整体记成 missing-in-page 或 extra-in-page 而不下探，只有真正成对比较到的标量才让 leaves 加一。这个分母在报告里用于说明「比了多少个叶值」，若自检只断言 diffs 的 kind 与 path，那么重构把列表长度不等改成逐项比对、或把缺键子树展开成多条差异时，差异种类看起来仍可能正确，叶值数却悄悄变了，页面新鲜度报告的叶值分母也会随之漂移而无人察觉。因此每条 compare() 用例必须同时钉住两件事：差异列表的完整字典形状（path、kind、page、fresh 的类型与值），以及该输入的叶值计数；对提前返回分支还要显式断言叶值为零或只含兄弟标量，防止把截断后的计数误当成完整分母。",
+      "conclusion": "compare() 的叶值数会因类型不等、列表长度不等或子树缺键而提前截断；自检必须同时断言差异字典形状与叶值计数，才能锁住分母语义。",
+      "application": "每条 compare() 自检用例写成「差异列表等于期望字典列表且叶值数等于期望整数」的联合断言；类型不等与列表长度不等分支明确断言叶值为零，缺键与多键分支只计兄弟标量而不计被整体报告的子树。只断言 diffs 长度或只断言叶值数都不够，前者放过分母漂移，后者放过差异方向写反。若某条分支返回的差异字典少一个键，也应被整表相等断言拦下，而不是靠人眼比对。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-list-length-mismatch-reports-one-length-entry-and-zero-leaves-instead-of-comparing-elements",
+      "title": "列表长度不等只报一条 length 差异，不逐项比较也不计叶值",
+      "premises": [
+        "a-compare-selftest-must-assert-both-diff-shape-and-leaf-count-because-early-return-truncates-the-denominator",
+        "a-consistent-page-exercises-only-the-equal-leaf-path-and-leaves-mismatch-branches-untested",
+        "a-freshness-selftest-prints-per-case-result-and-changes-no-report-or-repo-state"
+      ],
+      "derivation": "compare() 的 list 分支先比较长度，不等时追加一条 path 为该列表路径、kind 为 length、page 与 fresh 为两侧长度的记录并立即 return，不进入 zip 逐项下探。这是有意口径：长度不同意味着下标对应的元素可能整体错位，继续按公共前缀逐项比会产出误导性的 value 差异，也会把无法对齐的元素计进叶值分母。于是列表长度不等时整棵列表子树不贡献任何叶值，只留一条长度差异。若没有独立用例，重构者可能把长度判断改成先逐项比较或把长度差并入 value，届时报告差异条数与叶值数都会变化。自检需要构造一个顶层列表两侧长度不同的最小对象，断言只返回一条 length 差异、page 与 fresh 分别记两侧长度、且叶值为零；同时用另一条嵌套列表等长但元素值不同的用例确认长度相等时仍会逐项下探并累计叶值。这样两条用例合起来把列表分支的两种走向都固定下来，避免用一份夹具同时承担正反两种断言。",
+      "conclusion": "列表长度不等时 compare() 只报一条 length 差异并立即返回，既不逐项比较元素也不计叶值；必须用独立用例锁定这一口径。",
+      "application": "自检里把列表长度不等与列表等长值差分成两条用例：前者断言单条 length 记录带两侧长度且叶值为零，后者断言值差路径带下标且叶值按比较到的标量累计。不要在一个夹具里同时制造长度不等与元素差异，否则无法区分提前返回与逐项比较哪条分支被改坏。长度不等用例还要断言差异列表只有一条，确认没有在返回之后再补公共前缀的逐项差异。",
+      "confidence": "verified"
+    },
+    {
+      "id": "ignored-paths-are-filtered-before-type-check-and-leaf-counting",
+      "title": "忽略路径先于类型判断与叶值计数，自检须断言不产生差异也不入分母",
+      "premises": [
+        "a-compare-selftest-must-assert-both-diff-shape-and-leaf-count-because-early-return-truncates-the-denominator",
+        "a-freshness-selftest-prints-per-case-result-and-changes-no-report-or-repo-state",
+        "a-classifier-can-be-tested-without-touching-the-real-site-copy-by-passing-temp-dirs"
+      ],
+      "derivation": "compare() 的 walk 函数一进入就先检查 path 是否等于 IGNORED 里的 meta/generated_at，命中直接 return，这一行排在类型比较、字典与列表分派和 leaves 自增之前。顺序很关键：构建时 meta.generated_at 每次都会刷新，正常两侧都是字符串但值不同；如果过滤器被挪到类型判断之后，那只是普通值差；若未来某一侧生成物把 generated_at 写成数字，先比类型就会冒出一条 type 差异；若过滤器被挪到叶值自增之后，忽略字段还会被算进叶值分母。报告写明忽略列表，叶值数也应只计实际参与比较的标量。自检要构造忽略路径两侧类型不同的输入，断言差异为空且叶值为零，从而同时验证过滤先于类型判断、也先于叶值计数；再配合一条忽略路径之外仍有正常标量的输入，确认过滤只跳过该路径而不影响兄弟字段计数。若把忽略路径误当成普通字符串值差，这两条用例分别会在叶值为零与基线叶值数上失败。",
+      "conclusion": "忽略路径过滤发生在类型判断与叶值计数之前，所以忽略字段既不产生差异也不进叶值分母；自检需用类型不同的忽略路径锁住这个顺序。",
+      "application": "自检用例直接放 meta/generated_at 两侧不同甚至类型不同的对象，断言 compare() 返回空差异列表与零叶值；另保留一条同时含忽略字段与正常字段的基线，断言基线叶值只数正常字段。以后若新增忽略路径，按同样方式各补一条类型不同的用例，确保 IGNORED 列表的语义始终是「完全跳过」而不是「值相等才跳过」。",
+      "confidence": "verified"
+    },
+    {
+      "id": "missing-extra-and-type-diffs-report-a-subtree-once-without-counting-its-leaves",
+      "title": "缺键、多键与类型不等只把子树整体报一次，不展开其内部叶值",
+      "premises": [
+        "a-compare-selftest-must-assert-both-diff-shape-and-leaf-count-because-early-return-truncates-the-denominator",
+        "a-consistent-page-exercises-only-the-equal-leaf-path-and-leaves-mismatch-branches-untested",
+        "a-list-length-mismatch-reports-one-length-entry-and-zero-leaves-instead-of-comparing-elements"
+      ],
+      "derivation": "字典分支遍历两侧键的并集：键只在源侧时追加一条 missing-in-page，page 为 null、fresh 为用 excerpt 截断后的整棵子树文本；键只在页侧时追加一条 extra-in-page，page 为 excerpt、fresh 为 null；两侧都有才继续走下一层。类型不等时则直接记 type 差异并返回，不再尝试比较内容。三种情况都把整棵子树压缩成一条记录，内部标量一个都不计入叶值分母；只有两侧都存在且类型一致的标量才走到底并让 leaves 加一。这样设计避免一个缺失的对象展开成几十条缺键噪音，也让差异列表保持一眼可定位的粒度。自检要用嵌套字典或列表分别构造缺键与多键，断言 excerpt 文本、page 与 fresh 的 null 方向以及兄弟标量才计入叶值；再用标量值差用例对比，确认值差仍计一个叶值。若没有这些用例，把缺键子树误展开或把 null 方向写反都不会被实盘全等输入发现。",
+      "conclusion": "缺键、多键与类型不等各只产生一条差异并报告整棵子树，子树内部叶值不计入分母；自检需断言 excerpt 内容、null 方向与兄弟叶值数。",
+      "application": "缺键用例在源侧放嵌套对象、页侧保留一个兄弟标量，断言 missing-in-page 的 fresh 等于序列化后的子树文本、page 为 null、叶值只计兄弟；多键用例反方向断言 extra-in-page 的 page 为文本、fresh 为 null；类型不等用例断言 page 与 fresh 记两侧类型名且叶值为零。三条用例分开写，便于失败时直接判断是方向、文本还是计数分支退化。",
+      "confidence": "verified"
+    },
+    {
+      "id": "compare-selftest-cases-append-to-the-existing-flag-and-raise-total-cases-from-eight-to-sixteen",
+      "title": "逐叶比对自检用例并入既有 --selftest，开关、输出口径与用例计数同步扩到十六条",
+      "premises": [
+        "the-runbook-selftest-reuses-the-same-flag-and-pass-fraction-convention-as-the-other-soft-check-selftests",
+        "a-selftest-flag-runs-before-report-building-and-never-rewrites-the-report-or-counts",
+        "a-consistent-page-exercises-only-the-equal-leaf-path-and-leaves-mismatch-branches-untested"
+      ],
+      "derivation": "check_page_freshness.py 在第474轮已经有 --selftest 开关、逐例 PASS/FAIL 输出和通过数比总数汇总，八条用例全部走临时目录里的文件系统夹具。compare() 是纯内存函数，新增八条用例不需要新开关，也不需要额外临时文件：直接放进同一个 selftest() 的 cases 列表即可，原有八条与新增八条按顺序打印，合计十六条，任意一条失败仍返回非零。由于 --selftest 在 main 开头先于 build_report 判断，这十六条用例不读真实 docs/index.html、不写 page_freshness_report.json，也不改变 quality_audit 读取的报告字段或 counts 键数；只有轮次记录与 README 的用例数说明需要从八条更新为十六条。把新用例并入既有开关而不是另建测试脚本，保持三个软检查器各自一条自检命令的约定，也不新增文件或改动脚本清单；本轮新增定理带来的叶值增量仍然只有定理本身，自检用例不会进页面载荷。",
+      "conclusion": "compare() 的八条用例并入既有 --selftest，开关与逐例汇总口径不变，总用例数从八条扩到十六条，不写报告也不改计数键。",
+      "application": "在同一个 selftest() 的 cases 列表尾部追加 compare() 用例，沿用同样的 check 名称与断言风格；跑 --selftest 确认十六条全过且失败时返回一，再跑普通模式确认真实页面仍为一致且不写报告。README 口径表、目录树描述行与说明段同步写明新增八条逐叶比对用例、合计十六条，并说明该自检覆盖的是 compare() 分支而不替代真实新鲜度检查。",
       "confidence": "verified"
     }
   ]

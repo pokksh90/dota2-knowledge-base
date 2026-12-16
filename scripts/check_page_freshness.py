@@ -39,6 +39,14 @@ quality_audit 把同名数与其中字节不同数写进汇总 info 与 counts �
 副本与仓库页同/异字节、副本目录不存在、仓库页缺失；临时目录跑完即删，不碰真实仓库与发布副本。
 --selftest 只打印逐例 PASS/FAIL 与汇总，不写任何报告。
 
+第477轮：--selftest 原来只测 classify_extra 与 site_copy_report 的副本分类/状态分支，
+compare() 的逐叶比对在真实页与现源一致时只走到全等路径——类型不等、仅页有键、仅源有键、
+值不同、列表长度不等提前返回不计叶值、忽略路径先于类型判断、嵌套列表路径与叶值分母都没有样例。
+本轮在同一个 selftest() 里直接调用 compare() 再跑八条纯内存用例（不落盘、不改报告），与原有
+八条合计十六条：完全相等且忽略 generated_at、标量值不同、类型不等不继续下钻、缺键归
+missing-in-page、多键归 extra-in-page、列表长度不等只报一条 length 且叶值为零、忽略路径连
+类型不等与叶值都跳过、嵌套列表值差异路径与叶值数；逐例 PASS/FAIL，16/16 才返回 0。
+
 输出报告：--write-report 写 data/page_freshness_report.json。恒 exit 0（软检查），
 差异以 warn 形式在 quality_audit.py 里出现，不判 error、不改退出码。
 
@@ -238,7 +246,7 @@ def build_report():
 
 
 def selftest():
-    """用临时目录跑八条分类/副本比对用例，不碰仓库与真实发布副本。"""
+    """用临时目录跑八条分类/副本比对用例，再直接调用 compare() 跑八条逐叶比对用例，共十六条，不碰仓库与真实发布副本。"""
     cases = []
 
     def check(name, cond):
@@ -313,6 +321,44 @@ def selftest():
         check("repo-page-missing-marks-same-false", sc["present"] is True
               and sc.get("same") is False and sc["site_bytes"] == 18
               and "repo_sha256" not in sc)
+
+    # compare() 逐叶比对分支（第477轮）：纯内存，不落盘、不读真实页面。
+    d, l = compare(
+        {"meta": {"version": "1", "generated_at": "old"}, "nums": [1, 2],
+         "nested": {"flag": True, "text": "x"}},
+        {"meta": {"version": "1", "generated_at": "new"}, "nums": [1, 2],
+         "nested": {"flag": True, "text": "x"}},
+    )
+    check("compare-identical-ignores-generated-at", d == [] and l == 5)
+
+    d, l = compare({"v": "a", "same": 1}, {"v": "b", "same": 1})
+    check("compare-value-diff-is-one-leaf",
+          d == [{"path": "v", "kind": "value", "page": "a", "fresh": "b"}] and l == 2)
+
+    d, l = compare({"x": {"k": 1}}, {"x": 2})
+    check("compare-type-mismatch-does-not-descend",
+          d == [{"path": "x", "kind": "type", "page": "dict", "fresh": "int"}] and l == 0)
+
+    d, l = compare({"a": 1}, {"a": 1, "b": {"c": 2}})
+    check("compare-missing-in-page-subtree-not-counted",
+          d == [{"path": "b", "kind": "missing-in-page", "page": None, "fresh": '{"c": 2}'}]
+          and l == 1)
+
+    d, l = compare({"a": 1, "z": [1, 2]}, {"a": 1})
+    check("compare-extra-in-page-subtree-not-counted",
+          d == [{"path": "z", "kind": "extra-in-page", "page": "[1, 2]", "fresh": None}]
+          and l == 1)
+
+    d, l = compare({"arr": [1, 2]}, {"arr": [1, 2, 3]})
+    check("compare-list-length-mismatch-returns-early",
+          d == [{"path": "arr", "kind": "length", "page": 2, "fresh": 3}] and l == 0)
+
+    d, l = compare({"meta": {"generated_at": 123}}, {"meta": {"generated_at": "x"}})
+    check("compare-ignored-path-skips-type-and-leaf", d == [] and l == 0)
+
+    d, l = compare({"items": [{"n": 1}, {"n": 2}]}, {"items": [{"n": 1}, {"n": 3}]})
+    check("compare-nested-list-path-and-leaf-count",
+          d == [{"path": "items/1/n", "kind": "value", "page": "2", "fresh": "3"}] and l == 2)
 
     passed = 0
     for name, ok in cases:
