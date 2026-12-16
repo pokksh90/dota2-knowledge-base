@@ -2,23 +2,26 @@
   "generated_by": "scripts/quality_audit.py",
   "error_count": 0,
   "warning_count": 0,
-  "info_count": 3,
+  "info_count": 4,
   "errors": [],
   "warnings": [],
   "infos": [
     "matchups.json: 双向成对记录 disruptor<->faceless-void（counter/countered_by 或 synergy 双写，属同一对关系的两种表述）",
     "count_claims: 204 处主张 → OK 129 / SNAPSHOT 75 / UNTAGGED 0 / UNRESOLVED 0（引文跳过 105、增量跳过 92、操作词跳过 40、name 6；按来源：tactics 46, inference 25, index 59, readme 67, matchups 6, items 1）",
-    "page_freshness: docs/index.html 与现源一致=是（版本 0.9.188，比对 19 个顶层键、74687 个叶值，忽略 meta/generated_at；差异 0 处）；发布副本 ../dota2-kb-site/index.html 与仓库页逐字节一致（5607734 字节）"
+    "page_freshness: docs/index.html 与现源一致=是（版本 0.9.189，比对 19 个顶层键、74738 个叶值，忽略 meta/generated_at；差异 0 处）；发布副本 ../dota2-kb-site/index.html 与仓库页逐字节一致（5621658 字节）",
+    "script_inventory: README 目录树 scripts/ 已登记 16 支、实际 16 支（未登记 0、幽灵 0）"
   ],
   "counts": {
     "heroes": 127,
     "rules": 65,
-    "inference": 478,
+    "inference": 484,
     "count_claims": 204,
     "count_claims_untagged": 0,
     "count_claims_unresolved": 0,
     "page_freshness_diffs": 0,
-    "page_freshness_leaves": 74687,
-    "page_freshness_site_copy_same": true
+    "page_freshness_leaves": 74738,
+    "page_freshness_site_copy_same": true,
+    "script_inventory_undocumented": 0,
+    "script_inventory_ghost": 0
   }
 }

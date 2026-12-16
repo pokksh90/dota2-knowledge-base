@@ -1,0 +1,51 @@
+{
+  "generated_by": "scripts/check_script_inventory.py",
+  "readme": "README.md",
+  "section": "## 目录结构 / scripts/",
+  "parse_error": null,
+  "documented": [
+    "add_new_heroes.py",
+    "audit_skill_plans.py",
+    "build_base_data.py",
+    "build_hero_builds.py",
+    "build_patch_stats.py",
+    "build_talents.py",
+    "check_count_claims.py",
+    "check_leveling_budget.py",
+    "check_page_freshness.py",
+    "check_script_inventory.py",
+    "enrich_talents.py",
+    "fetch_data.py",
+    "fetch_matchup_stats.py",
+    "push_to_github.sh",
+    "quality_audit.py",
+    "resolve_talent_values.py"
+  ],
+  "actual": [
+    "add_new_heroes.py",
+    "audit_skill_plans.py",
+    "build_base_data.py",
+    "build_hero_builds.py",
+    "build_patch_stats.py",
+    "build_talents.py",
+    "check_count_claims.py",
+    "check_leveling_budget.py",
+    "check_page_freshness.py",
+    "check_script_inventory.py",
+    "enrich_talents.py",
+    "fetch_data.py",
+    "fetch_matchup_stats.py",
+    "push_to_github.sh",
+    "quality_audit.py",
+    "resolve_talent_values.py"
+  ],
+  "undocumented": [],
+  "ghost": [],
+  "ok": true,
+  "counts": {
+    "documented": 16,
+    "actual": 16,
+    "undocumented": 0,
+    "ghost": 0
+  }
+}

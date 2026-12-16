@@ -7207,6 +7207,39 @@ def main():
     except Exception as _e:  # noqa: BLE001
         err(f"check_page_freshness: 接入运行失败 {type(_e).__name__}: {_e}")
 
+    # ---- README 脚本清单软检查（scripts/check_script_inventory.py，第 461 轮接入）----
+    # README 目录树的 scripts/ 段靠手写，目录一变就会落后（第460轮记下的待办）。
+    # 这里直接 import 同一份实现取报告：通过时汇总为一条 info 并报分母（登记数、实际数），
+    # 未登记 / 幽灵条目逐条 warn、不判 error、不改退出码。
+    _si_undoc = _si_ghost = None
+    try:
+        _scripts_dir_si = os.path.dirname(os.path.abspath(__file__))
+        if _scripts_dir_si not in sys.path:
+            sys.path.insert(0, _scripts_dir_si)
+        import check_script_inventory as _csi
+
+        _si_report = _csi.build_report()
+        _si_undoc = _si_report["counts"]["undocumented"]
+        _si_ghost = _si_report["counts"]["ghost"]
+        INFO.append(
+            "script_inventory: README 目录树 scripts/ 已登记 %d 支、实际 %d 支（未登记 %d、幽灵 %d）%s"
+            % (
+                _si_report["counts"]["documented"],
+                _si_report["counts"]["actual"],
+                _si_undoc,
+                _si_ghost,
+                "" if _si_report["ok"] else "；解析异常 %s" % _si_report.get("parse_error"),
+            )
+        )
+        for _n in _si_report["undocumented"]:
+            warn("script_inventory 未登记 %s（scripts/ 有、README 目录树未列）" % _n)
+        for _n in _si_report["ghost"]:
+            warn("script_inventory 幽灵条目 %s（README 目录树有、scripts/ 无此文件）" % _n)
+        if _si_report.get("parse_error"):
+            warn("script_inventory README 目录树解析失败：%s" % _si_report["parse_error"])
+    except Exception as _e:  # noqa: BLE001
+        err(f"check_script_inventory: 接入运行失败 {type(_e).__name__}: {_e}")
+
     report = {
         "generated_by": "scripts/quality_audit.py",
         "error_count": len(ERRORS),
@@ -7225,6 +7258,8 @@ def main():
             "page_freshness_diffs": _pf_diffs,
             "page_freshness_leaves": _pf_leaves,
             "page_freshness_site_copy_same": _pf_site_same,
+            "script_inventory_undocumented": _si_undoc,
+            "script_inventory_ghost": _si_ghost,
         },
     }
     if "--write-report" in sys.argv:
