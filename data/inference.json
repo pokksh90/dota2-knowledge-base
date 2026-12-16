@@ -6551,6 +6551,88 @@
       "conclusion": "目录树与实际目录不一致时，应把漏登记的真实文件补进目录树并写清职责；收窄后缀白名单或加排除名单会让检查范围缩回到当前清单，使漏登不再可见，只适用于临时产物。",
       "application": "看到某子树报未登记，先判断该文件是不是仓库内容的一部分（源码、模板、说明、点文件配置都算），是就在目录树对应节点下补一行并写明职责；若判断是构建缓存或临时产物，再在检查器的目录忽略规则里排除，并确认该排除不含任何纳入版本管理的文件；补行时按树形符号对齐并把一句职责写在行尾注释，注释不抄任何会变的数字。",
       "confidence": "verified"
+    },
+    {
+      "id": "a-file-line-in-the-tree-must-carry-a-comment-before-it-counts-as-documented",
+      "title": "目录树里的文件行必须带行尾注释才算「登记完成」：只有文件名是半个承诺",
+      "premises": [
+        "a-tree-spelling-check-compares-names-only-so-a-stale-or-misaligned-comment-is-invisible-to-it",
+        "generated-reports-must-be-labelled-as-derived-when-listed-in-the-tree",
+        "a-listing-is-a-promise-only-once-a-check-reads-it"
+      ],
+      "derivation": "目录树存在两个目的：让机器能按文件名做集合比对，让人能一眼看出每个文件做什么。第461~463轮的双向比对只兑现了前一半——抽名正则只认文件名，`#` 之后的注释整段被丢掉，所以一行只写 `├── foo.json` 与写 `├── foo.json # 生成物：…` 在报告里没有差别。第463轮写明的边界就是「只比文件名，注释文字与列对齐看不见」。但「注释写得好不好」不可判，「这一行有没有注释」是可判的：按 `#` 拆行后注释段为空即未注释，是纯字符串判定，不需要语义理解。按「清单只在有检查器读它时才是契约」这条既有规矩，注释存在性若不写进检查器就永远只是口头约定；写进去之后，新增文件行漏写说明会在主审计里逐条报 warn，而不必靠人复核时碰巧看到。同时「文件行」的判定要先剥掉树线字形再匹配名字：以 `/` 结尾的是目录行、不要求注释，带点的才是文件行，这样目录行与文件行不会混在同一分母里。判定的边界只能到「非空」为止，再往前一步就是语义判断。",
+      "conclusion": "目录树的文件行应把「带非空行尾注释」纳入双向比对之外的第三项可判定契约：未注释即登记只做了一半，由检查器逐条报 warn；目录行不计入该分母。",
+      "application": "给知识库目录树加检查时，先按 `#` 把每行拆成名字与注释：名字以 `/` 结尾的目录行跳过，带点的文件行若注释段为空就记入 uncommented，并在报告里报「文件行数 / 已注释数 / 未注释清单」三个分母。这样新增一行只写文件名会被立即点名，而不用等下一次人工通读。落地时先在现有 README 上试跑：45 个文件行里第一次就抓到 `README.md` 这行漏注释，补上说明后才转绿，说明这条判据不是空转。",
+      "confidence": "verified"
+    },
+    {
+      "id": "only-the-machine-checkable-half-of-an-annotation-is-worth-a-check",
+      "title": "注释只有「有没有」与「生成物有没有写脚本名」两半可交给机器，文字准不准仍归人",
+      "premises": [
+        "a-tree-spelling-check-compares-names-only-so-a-stale-or-misaligned-comment-is-invisible-to-it",
+        "a-soft-check-raises-warnings-not-errors",
+        "a-doc-vs-disk-listing-check-must-be-bidirectional"
+      ],
+      "derivation": "注释文字的正确性属于语义判断：一句「校验天赋数值」是否真的概括了某个脚本的职责，没有可枚举的真值表，写成正则或关键词匹配只会把「措辞不同」误报成错误。但注释里有两种结构是机器能判的：其一是有没有 `#` 与内容，字符串非空即可；其二是当注释自称「生成物」时，必须写出生成了它的脚本名，而脚本名是一个能在 `scripts/` 目录实际清单里查到成员的标识符。把可判的部分收进检查器、不可判的部分留在文档边界说明里，是软检查的一贯口径：能判的报 warn 不报 error，不能判的不假装能判。第463轮已经写明「注释文字与列对齐看不见」，本轮不是推翻它去硬判文字，而是把这句话切成两半：存在性与脚本名可判、准确性与对齐不可判。反过来，如果因为「文字准不准判不了」就整段不查，那么注释存在性与脚本名这两个可以零成本核对的点也会一并失守；如果硬去查文字，检查器就会变成误报源并被人绕过。所以一个健康的注释检查，判据数应恰好等于可判项数：非空、可解析脚本名，两条都写成独立字段并各有自己的分母，报告里不出现任何看起来像语义打分的指标。",
+      "conclusion": "目录树注释检查只应覆盖机器可判的两半——有非空 `#` 注释、生成物行写出可解析的脚本名；措辞准确性、列对齐与过时描述不在检查器能力内，须在口径说明里写明边界。",
+      "application": "设计注释类检查时，先列出能由集合成员或字符串非空判定的条目，收进 `annotations` 分区逐条报 warn；其余放进口径表的一句话边界里。评审时被问「注释过时了能发现吗」，答案应是「不能，检查器只保证存在与脚本名」，而不是临时加关键词规则。新增其他软检查时同样先做这张「可判 / 不可判」清单，避免把语义判断塞进正则后产生误报。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-generated-artifact-line-must-name-the-script-that-writes-it-and-the-name-must-resolve",
+      "title": "生成物行写出的脚本名必须能在 scripts/ 实际清单里解析成成员，写错名等于没写",
+      "premises": [
+        "generated-reports-must-be-labelled-as-derived-when-listed-in-the-tree",
+        "a-directory-listing-check-counts-files-only-and-ignores-build-dirs",
+        "a-count-rots-silently-because-nobody-rereads-a-number",
+        "the-auditor-imports-the-checker-instead-of-copying-its-regex"
+      ],
+      "derivation": "第462轮给 data/ 段的生成报告补了「生成物：xxx.py 写出」的标注，但那只靠人写，写错脚本名或脚本改名后注释会安静地指着不存在的文件——与「没人重读的数字会腐烂」同型。可判定的写法是：对 data/ 子树里注释含「生成物」的行，用与抽脚本名同一套后缀式正则从注释里取一个 `*.py` / `*.sh` 名字，再拿它去 `scripts/` 实际枚举出的清单里查成员。成员存在说明该脚本真的在仓库里；不在清单里则要么名字写错、要么脚本被删或改名而注释没跟。这里不去验证「这个脚本是否真的写出那份报告」——那需要执行或注解，代价与收益不成比例；以清单成员为准的解析是最小可判条件，先把最便宜的腐烂点堵住。检查结果按三档落报告：生成物行有几条、其中写明可解析脚本名的有几条、缺名或名不在清单的列成清单；前两数相等不算通过，还要缺名清单为空，否则一条坏行也会被平均数吞掉。拿本库现况试跑，结果正好是 6 条生成物、6 条写明、0 条缺名，与 README data/ 段逐行对照一致。",
+      "conclusion": "生成物标注里的脚本名应被抽出来到 scripts/ 实际清单里做成员校验：能解析到才算写明，解析不到或压根没写名记入 generated_missing_script。",
+      "application": "在目录树检查的注释扫描里，对 data/ 子树里含「生成物」的行用后缀式正则抽名并查 scripts/ 实际清单；报告记 generated 与 generated_named 两个数，缺名或名不在清单时逐条 warn。新增报告若只写了产物文件名、没写生成脚本，会被这一条直接点名；脚本改名后注释没跟也会被点出来。",
+      "confidence": "verified"
+    },
+    {
+      "id": "the-same-word-in-a-script-description-must-not-trigger-the-generated-artifact-rule",
+      "title": "「生成物」这个词只对 data/ 子树生效：规则若按关键词全文匹配，脚本描述行也会被误判",
+      "premises": [
+        "a-listing-check-must-scope-to-the-one-authoritative-block-not-the-whole-doc",
+        "a-dotfile-and-hyphenated-names-need-their-own-entry-in-the-tree-parser-before-a-bidirectional-diff-means-anything",
+        "a-soft-check-raises-warnings-not-errors",
+        "a-passing-check-still-adds-a-line-to-the-report"
+      ],
+      "derivation": "第一版注释检查只按「注释是否含『生成物』」决定要不要做脚本名校验，结果自己踩中：`scripts/` 段的 `check_script_inventory.py` 描述行里写着「生成物写明生成脚本」，于是这条脚本行被当成生成物要求写出脚本名——注释里的脚本名正则取不到一个在 scripts/ 清单内的成员（或取到的名字与要求不符），检查器当场报出「生成物未写真实脚本名: check_script_inventory.py」。原因是关键词发生在任意子树里都可能出现（说明文字里当然会提到别的文件的类别），而「生成物」在本库的口径是 data/ 段里那几行产物的标注。修法不是改 README 措辞绕开，而是把规则作用域收紧到 data/ 子树：先取出 `documented_data()` 的名字集合，只有当前文件行的名字属于这个集合、且注释含「生成物」时才触发脚本名校验。这与「目录检查只认目录树那一块、不全文搜文件名」同一条教训：按关键词判定类别之前，先限定这个词在哪个子树里才有这种含义；否则规则会误伤自己写下的说明文字。",
+      "conclusion": "以关键词判定条目类别时，必须把关键词的匹配限定在它拥有的子树内（生成物只认 data/ 子树成员）；按全文关键词匹配会把说明文字本身误报成违规。",
+      "application": "扩展任何按注释关键词触发的规则时，先用 `documented_data()`/`documented_scripts()` 抽出子树成员名做集合门，再在成员内检查关键词。若新出现同类误报，先查作用域是否放过别的子树，不要先改被测文案来迁就规则。本轮实测就是 README 的脚本描述行被误点名，收紧到 data/ 成员集合后 6 条生成物全部通过、误报清零。",
+      "confidence": "verified"
+    },
+    {
+      "id": "an-annotation-check-adds-another-info-line-and-two-count-keys-and-moves-the-leaf-count",
+      "title": "加一项注释检查就再多一条常驻 info 与两个计数键，页面叶值分母随之再变一次",
+      "premises": [
+        "each-added-inventory-subtree-adds-its-own-info-and-count-keys-and-moves-the-leaf-denominator-again",
+        "adding-a-check-that-is-inlined-adds-its-own-report-line-and-changes-the-report-leaf-count",
+        "a-passing-check-must-report-its-denominator",
+        "a-soft-check-outside-the-auditor-is-invisible"
+      ],
+      "derivation": "第461~463轮每加一棵子树，报告 counts 多四个键、quality_audit 多一条 info，内联到页面的 quality_report 随之变长，叶值分母就必须重跑收尾循环才能收敛。第464轮的注释分区走同一条链路：script_inventory_report 新增 annotations 顶层分区（entries/commented/uncommented/generated/generated_named/generated_missing_script/ok）与 counts 四个键；quality_audit 读它后追加一条常驻 info 报「文件行 / 已注释 / 未注释 / 生成物 / 写明 / 缺」，counts 再加 annotations_uncommented 与 annotations_generated_missing_script 两个键。info 数 7→8，counts 17→19，页面叶值随 counts 键数与 infos 长度一起改变；同时注释检查必须排在 build.py 重建页面之前，否则新报告落盘晚于页面会让新鲜度检查报出一批 warn。因此任何「再加一项检查」的改动，都不能只看它自己的报告对不对，还要把收尾循环重跑到磁盘 quality_report.json 连续两次哈希一致。",
+      "conclusion": "注释检查接入主审计后，info 条数、counts 键数与页面叶值分母三者会同时移动；必须按既有循环重建页面、同步副本并收敛到报告哈希稳定，不能只跑一次检查器。",
+      "application": "加完注释分区后按固定顺序跑：check_script_inventory --write-report → count_claims → 两支加点检查 → quality_audit --write-report → docs/build.py → cp 到发布副本 → check_page_freshness --write-report → 再 quality_audit，直到磁盘报告 md5 连续一致。README 与 index 里提到的叶值数一律取终值，不要手抄中间轮次的数；若首轮审计报出一批新鲜度 warn，那是页面还没重建，按循环继续而不是改断言。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-comment-check-does-not-replace-human-review-so-its-boundary-is-stated-in-the-doc",
+      "title": "注释检查只保证存在与脚本名，所以在口径表里写明边界、不把它说成「注释已校验」",
+      "premises": [
+        "a-doc-listing-parse-failure-is-a-warning-not-an-empty-pass",
+        "an-audit-contract-scattered-across-round-logs-is-not-readable-as-a-contract",
+        "a-tree-spelling-check-compares-names-only-so-a-stale-or-misaligned-comment-is-invisible-to-it",
+        "a-passing-check-must-report-its-denominator"
+      ],
+      "derivation": "检查器全绿的输出很容易被读成「目录树完全可靠」，但注释检查能做到的只有两件事：每行有没有 `#` 之后非空文字、生成物有没有写出可解析的脚本名。它读不出「这条注释是否过时」（脚本职责改了注释没改）、「注释与文件名是否对得上号」（把两行说明互换仍全绿）、也读不出列对齐是否错位。若口径说明不写出这些不判项，后面的人就会把一份全绿报告当成人工通读已经做完。第460轮把审计口径收拢成一节，正是为了让「每支检查查什么、不查什么」在一处可读；本轮就在同一张表里把注释检查的可判与不判分别写明。边界写明之后，检查器的存在不取消人工复核：新增脚本仍要人写一句准确说明，检查器只负责确保这句话存在、且生成物那句里指着的是真脚本。若未来要让机器判注释与职责的对应关系，需要的是把脚本的职责也结构化登记成字段，而不是继续放宽注释检查的猜测范围。口径表里把这句「不查什么」与「查什么」并排写在同一格，比在轮次记录里补一句更不容易被后面的人漏读。",
+      "conclusion": "注释检查必须在口径表里同时写出「查什么」与「不查什么」：查注释存在与生成物脚本名可解析，不查注释准确性、对应关系与列对齐；不得宣称注释已被完整校验。",
+      "application": "更新 README 口径说明表时，在 `check_script_inventory.py` 一行的检查说明末尾补上注释扫描的两条判据与「注释准不准、列对齐不判」的边界，并在收尾命令首行注释里点出行尾注释也在此检查内。对读者回答「注释是否全会自动校对」时应明确否，只保证可判的那一半；新增脚本的说明文字仍要由人写准。",
+      "confidence": "verified"
     }
   ]
 }

@@ -126,6 +126,17 @@
     "ghost": [],
     "ok": true
   },
+  "annotations": {
+    "section": "## 目录结构 / 行尾注释",
+    "parse_error": null,
+    "entries": 45,
+    "commented": 45,
+    "uncommented": [],
+    "generated": 6,
+    "generated_named": 6,
+    "generated_missing_script": [],
+    "ok": true
+  },
   "ok": true,
   "counts": {
     "documented": 16,
@@ -143,6 +154,10 @@
     "schema_documented": 1,
     "schema_actual": 1,
     "schema_undocumented": 0,
-    "schema_ghost": 0
+    "schema_ghost": 0,
+    "annotations_entries": 45,
+    "annotations_uncommented": 0,
+    "annotations_generated": 6,
+    "annotations_generated_missing_script": 0
   }
 }

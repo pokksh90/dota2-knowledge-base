@@ -7207,13 +7207,16 @@ def main():
     except Exception as _e:  # noqa: BLE001
         err(f"check_page_freshness: 接入运行失败 {type(_e).__name__}: {_e}")
 
-    # ---- README 目录清单软检查（scripts/check_script_inventory.py，第 461 轮接 scripts/、第 462 轮扩 data/、第 463 轮扩 docs/ 与 schema/）----
+    # ---- README 目录清单软检查（scripts/check_script_inventory.py，第 461 轮接 scripts/、第 462 轮扩 data/、第 463 轮扩 docs/ 与 schema/、第 464 轮补行尾注释）----
     # README 目录树的 scripts/、data/、docs/、schema/ 段靠手写，目录一变就会落后（第460轮记下的待办）。
     # 这里直接 import 同一份实现取报告：通过时按子树各报一条 info 并报分母（登记数、实际数），
-    # 未登记 / 幽灵条目逐条 warn、不判 error、不改退出码。
+    # 未登记 / 幽灵条目逐条 warn、不判 error、不改退出码；第 464 轮起再报一条注释 info
+    # （文件行数、未注释数、生成物条数与缺脚本名数），异常逐条 warn。
     _si_undoc = _si_ghost = None
     _si_part_undoc = {"data": None, "docs": None, "schema": None}
     _si_part_ghost = {"data": None, "docs": None, "schema": None}
+    _si_anno_uncommented = None
+    _si_anno_missing = None
     try:
         _scripts_dir_si = os.path.dirname(os.path.abspath(__file__))
         if _scripts_dir_si not in sys.path:
@@ -7251,6 +7254,27 @@ def main():
                     _si_part_ghost[_label],
                 )
             )
+        _si_anno = _si_report.get("annotations") or {}
+        _si_anno_uncommented = len(_si_anno.get("uncommented", []))
+        _si_anno_missing = len(_si_anno.get("generated_missing_script", []))
+        INFO.append(
+            "script_inventory: README 目录树文件行 %d 行已带注释 %d 行（未注释 %d）；"
+            "data/ 生成物 %d 条写明真实脚本名 %d 条（缺 %d）"
+            % (
+                _si_anno.get("entries", 0),
+                _si_anno.get("commented", 0),
+                _si_anno_uncommented,
+                _si_anno.get("generated", 0),
+                _si_anno.get("generated_named", 0),
+                _si_anno_missing,
+            )
+        )
+        for _n in _si_anno.get("uncommented", []):
+            warn("script_inventory 目录树行缺少行尾注释：%s（文件行须有 # 注释）" % _n)
+        for _n in _si_anno.get("generated_missing_script", []):
+            warn("script_inventory 生成物未写明真实脚本名：%s（注释含「生成物」须写出 scripts/ 里存在的 *.py/*.sh）" % _n)
+        if _si_anno.get("parse_error"):
+            warn("script_inventory README 目录树解析失败（注释检查）：%s" % _si_anno["parse_error"])
         for _n in _si_report["undocumented"]:
             warn("script_inventory 未登记 %s（scripts/ 有、README 目录树未列）" % _n)
         for _n in _si_report["ghost"]:
@@ -7293,6 +7317,8 @@ def main():
             "docs_inventory_ghost": _si_part_ghost["docs"],
             "schema_inventory_undocumented": _si_part_undoc["schema"],
             "schema_inventory_ghost": _si_part_ghost["schema"],
+            "annotations_uncommented": _si_anno_uncommented,
+            "annotations_generated_missing_script": _si_anno_missing,
         },
     }
     if "--write-report" in sys.argv:

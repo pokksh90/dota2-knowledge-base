@@ -5,6 +5,8 @@ README 的目录树是手写的：文件一多，目录树里的清单就会悄�
 第460轮把 scripts/ 清单当成待办记下来；第461轮给它一个检查器；
 第462轮把同一套双向比对扩到 data/ 子树（只认 *.json，含脚本生成的报告）；
 第463轮再把同一套比对扩到 docs/ 与 schema/ 子树（docs/ 含 .nojekyll 与 README.md）。
+第464轮补查目录树每一行的行尾注释：文件行必须有 `#` 注释，且注释里标了「生成物」的行
+必须写出一个真实存在 scripts/ 里的生成脚本名（只查注释里能被机器判定的这一半）。
 
 做法：
   1. 只认 README 的「## 目录结构」小节里那一个围栏代码块；
@@ -15,7 +17,12 @@ README 的目录树是手写的：文件一多，目录树里的清单就会悄�
      分别双向比对：
      - undocumented：磁盘上有、目录树没登记；
      - ghost：目录树登记了、磁盘上没有（改名或删文件后留下的幽灵）。
-  4. 四个子树各报各的分母（登记数、实际数）与差集，免得一组通过被读成整棵树通过。
+  4. 四个子树各报各的分母（登记数、实际数）与差集，免得一组通过被读成整棵树通过；
+  5. 再扫同一围栏块里的文件行（按行首字形剥掉树线、按 `#` 拆成名字与注释）：
+     - 没有 `#` 或注释为空的行记入 uncommented；
+     - data/ 子树里注释含「生成物」的行必须在注释里写出 `*.py` / `*.sh` 脚本名、
+       且在 scripts/ 实际清单内，否则记入 generated_missing_script。
+     注释文字准不准、列对齐好不好看不判，只判「有没有注释」与「生成物有没有写对脚本名」。
 
 输出报告：--write-report 写 data/script_inventory_report.json。恒 exit 0（软检查），
 未登记 / 幽灵条目以 warn 形式在 quality_audit.py 里出现，不判 error、不改退出码。
@@ -43,6 +50,9 @@ SCRIPT_EXTS = (".py", ".sh")
 DATA_EXTS = (".json",)
 DOCS_EXTS = (".html", ".py", ".md", ".nojekyll")
 SCHEMA_EXTS = (".json",)
+LEAD_GLYPH_RE = re.compile(r"^[\s│|├└─-]+")
+FILE_TOKEN_RE = re.compile(r"^\.?[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*$")
+GEN_SCRIPT_RE = re.compile(r"[A-Za-z0-9_-]+\.(?:py|sh)\b")
 
 
 def _section_block(text):
@@ -160,6 +170,63 @@ def _partition(text, node, entry_re, path, exts):
     }
 
 
+def _annotations(text):
+    """扫目录树围栏块里的文件行：行尾注释有无、生成物是否写明真实脚本名。"""
+    _body, block = _section_block(text)
+    if block is None:
+        return {
+            "section": SECTION + " / 行尾注释",
+            "parse_error": "no-tree-block",
+            "entries": 0,
+            "commented": 0,
+            "uncommented": [],
+            "generated": 0,
+            "generated_named": 0,
+            "generated_missing_script": [],
+            "ok": False,
+        }
+    scripts = set(actual_scripts())
+    data_doc, _derr = documented_data(text)
+    data_names = set(data_doc)
+    entries = []
+    uncommented = []
+    generated = []
+    missing = []
+    for ln in block.splitlines():
+        if not ln.strip():
+            continue
+        if "#" in ln:
+            head, comment = ln.split("#", 1)
+            comment = comment.strip()
+        else:
+            head, comment = ln, None
+        token = LEAD_GLYPH_RE.sub("", head).strip()
+        if not token or token.endswith("/"):
+            continue
+        if not FILE_TOKEN_RE.match(token):
+            continue
+        entries.append(token)
+        if not comment:
+            uncommented.append(token)
+            continue
+        if token in data_names and "生成物" in comment:
+            generated.append(token)
+            m = GEN_SCRIPT_RE.search(comment)
+            if not m or m.group(0) not in scripts:
+                missing.append(token)
+    return {
+        "section": SECTION + " / 行尾注释",
+        "parse_error": None,
+        "entries": len(entries),
+        "commented": len(entries) - len(uncommented),
+        "uncommented": uncommented,
+        "generated": len(generated),
+        "generated_named": len(generated) - len(missing),
+        "generated_missing_script": missing,
+        "ok": (not uncommented and not missing),
+    }
+
+
 def build_report():
     """返回报告 dict（不写盘、不打印）。"""
     with open(README, encoding="utf-8") as f:
@@ -171,6 +238,7 @@ def build_report():
     data_part = _partition(text, "data", DATA_ENTRY_RE, DATA_DIR, DATA_EXTS)
     docs_part = _partition(text, "docs", DOCS_ENTRY_RE, DOCS_DIR, DOCS_EXTS)
     schema_part = _partition(text, "schema", SCHEMA_ENTRY_RE, SCHEMA_DIR, SCHEMA_EXTS)
+    anno_part = _annotations(text)
 
     report = {
         "generated_by": "scripts/check_script_inventory.py",
@@ -184,6 +252,7 @@ def build_report():
         "data": data_part,
         "docs": docs_part,
         "schema": schema_part,
+        "annotations": anno_part,
         "ok": (
             err is None
             and not undocumented
@@ -191,6 +260,7 @@ def build_report():
             and data_part["ok"]
             and docs_part["ok"]
             and schema_part["ok"]
+            and anno_part["ok"]
         ),
         "counts": {
             "documented": len(doc),
@@ -209,6 +279,10 @@ def build_report():
             "schema_actual": len(schema_part["actual"]),
             "schema_undocumented": len(schema_part["undocumented"]),
             "schema_ghost": len(schema_part["ghost"]),
+            "annotations_entries": anno_part["entries"],
+            "annotations_uncommented": len(anno_part["uncommented"]),
+            "annotations_generated": anno_part["generated"],
+            "annotations_generated_missing_script": len(anno_part["generated_missing_script"]),
         },
     }
     return report
@@ -225,7 +299,8 @@ def main():
         "script_inventory: README 目录树 scripts/ 登记 %d 支 / 实际 %d 支（未登记 %d、幽灵 %d）；"
         "data/ 登记 %d 份 / 实际 %d 份（未登记 %d、幽灵 %d）；"
         "docs/ 登记 %d 份 / 实际 %d 份（未登记 %d、幽灵 %d）；"
-        "schema/ 登记 %d 份 / 实际 %d 份（未登记 %d、幽灵 %d）%s"
+        "schema/ 登记 %d 份 / 实际 %d 份（未登记 %d、幽灵 %d）；"
+        "文件行 %d 行（未注释 %d；生成物 %d 条、缺脚本名 %d）%s"
         % (
             c["documented"],
             c["actual"],
@@ -243,6 +318,10 @@ def main():
             c["schema_actual"],
             c["schema_undocumented"],
             c["schema_ghost"],
+            c["annotations_entries"],
+            c["annotations_uncommented"],
+            c["annotations_generated"],
+            c["annotations_generated_missing_script"],
             "" if report["ok"] else "  ← 不一致",
         )
     )
@@ -260,6 +339,10 @@ def main():
             print("  %s 未登记:" % label, n)
         for n in part["ghost"]:
             print("  %s 幽灵条目:" % label, n)
+    for n in report["annotations"]["uncommented"]:
+        print("  缺少行尾注释:", n)
+    for n in report["annotations"]["generated_missing_script"]:
+        print("  生成物未写真实脚本名:", n)
     return 0
 
 
