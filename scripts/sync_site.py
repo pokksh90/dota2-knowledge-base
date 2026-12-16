@@ -23,6 +23,14 @@
 以及注入一个故意写坏内容的 copier 来走「写后不一致」返回 1 的分支。全部在临时目录内
 完成、自动清理，不碰仓库文件与真实发布副本，也不调用 git。
 
+第478轮补边界用例：路径存在但不是普通文件、源页或副本不可读、写入抛权限错误等异常
+此前没有样例走到过去。sync_page 新增可注入的 reader 参数（默认 sha256_file），把源页
+与副本读取包进 OSError 捕获并打印定位信息返回 2，副本路径存在但不是普通文件时返回 2
+且不覆盖，写入抛 OSError 时返回 2 且不把「没抛到上层」当成功，写后校验读取失败返回 1；
+--selftest 在原有八条之外再跑六条：发布目录被普通文件占据、发布目录内额外文件在同步
+后保持原样、源页读取权限错误、副本读取权限错误、copier 抛权限错误、副本路径被目录
+占据；合计十四条，全部仍在临时目录内完成。
+
 用法：python3 scripts/sync_site.py [--check | --selftest]
 """
 import hashlib
@@ -52,20 +60,29 @@ def sha256_file(path):
 
 def sync_page(page, deploy_dir, check_only=False, copier=None,
               page_label="docs/index.html", dir_label="../dota2-kb-site/",
-              file_label="../dota2-kb-site/index.html"):
-    """把 page 同步到 deploy_dir/index.html；返回退出码（0 成功或已一致 / 1 写后不一致 / 2 缺失）。"""
+              file_label="../dota2-kb-site/index.html", reader=None):
+    """把 page 同步到 deploy_dir/index.html；返回退出码（0 成功或已一致 / 1 写后不一致 / 2 缺失、不可读或写入失败）。"""
     deploy = os.path.join(deploy_dir, "index.html")
+    read_sha = reader or sha256_file
     if not os.path.isfile(page):
         print("sync_site: 仓库页缺失：%s" % page_label)
         return 2
     if not os.path.isdir(deploy_dir):
         print("sync_site: 发布副本目录缺失：%s（不自动新建）" % dir_label)
         return 2
-    src_bytes = os.path.getsize(page)
-    src_sha = sha256_file(page)
+    try:
+        src_bytes = os.path.getsize(page)
+        src_sha = read_sha(page)
+    except OSError:
+        print("sync_site: 仓库页不可读：%s" % page_label)
+        return 2
     if os.path.isfile(deploy):
-        dst_bytes = os.path.getsize(deploy)
-        dst_sha = sha256_file(deploy)
+        try:
+            dst_bytes = os.path.getsize(deploy)
+            dst_sha = read_sha(deploy)
+        except OSError:
+            print("sync_site: 副本不可读：%s" % file_label)
+            return 2
         if dst_bytes == src_bytes and dst_sha == src_sha:
             print("sync_site: already-same bytes=%d sha256=%s" % (src_bytes, src_sha))
             return 0
@@ -73,16 +90,27 @@ def sync_page(page, deploy_dir, check_only=False, copier=None,
             print("sync_site: differs src=%d/%s dst=%d/%s" % (src_bytes, src_sha, dst_bytes, dst_sha))
             return 1
         print("sync_site: overwrite dst=%d/%s" % (dst_bytes, dst_sha))
+    elif os.path.lexists(deploy):
+        print("sync_site: 副本路径不是普通文件：%s" % file_label)
+        return 2
     else:
         if check_only:
             print("sync_site: 副本文件缺失：%s" % file_label)
             return 2
         print("sync_site: create %s" % file_label)
-    (copier or shutil.copyfile)(page, deploy)
-    a_bytes = os.path.getsize(page)
-    a_sha = sha256_file(page)
-    b_bytes = os.path.getsize(deploy)
-    b_sha = sha256_file(deploy)
+    try:
+        (copier or shutil.copyfile)(page, deploy)
+    except OSError:
+        print("sync_site: 写入失败：%s" % file_label)
+        return 2
+    try:
+        a_bytes = os.path.getsize(page)
+        a_sha = read_sha(page)
+        b_bytes = os.path.getsize(deploy)
+        b_sha = read_sha(deploy)
+    except OSError:
+        print("sync_site: 写后校验读取失败：%s" % file_label)
+        return 1
     if a_bytes == b_bytes and a_sha == b_sha:
         print("sync_site: synced bytes=%d sha256=%s" % (b_bytes, b_sha))
         return 0
@@ -101,7 +129,7 @@ def _read_bytes(path):
 
 
 def selftest():
-    """在系统临时目录里自检三态与写后不一致分支；不碰仓库文件与真实发布副本。"""
+    """在系统临时目录里自检三态、写后不一致与读取/写入边界分支；不碰仓库文件与真实发布副本。"""
     cases = []
 
     def record(name, ok):
@@ -114,8 +142,8 @@ def selftest():
         deploy = os.path.join(deploy_dir, "index.html")
         os.makedirs(os.path.dirname(page))
 
-        def run(check_only=False, copier=None):
-            return sync_page(page, deploy_dir, check_only=check_only, copier=copier,
+        def run(check_only=False, copier=None, reader=None):
+            return sync_page(page, deploy_dir, check_only=check_only, copier=copier, reader=reader,
                              page_label="<tmp>/docs/index.html",
                              dir_label="<tmp>/dota2-kb-site/",
                              file_label="<tmp>/dota2-kb-site/index.html")
@@ -154,6 +182,53 @@ def selftest():
         record("post-write-mismatch",
                run(copier=lambda a, b: _write_bytes(b, b"broken bytes\n")) == 1
                and _read_bytes(deploy) == b"broken bytes\n")
+
+        # 9 发布目录路径被普通文件占据：返回 2，不把该文件当目录也不在其旁新建
+        not_dir = os.path.join(td, "not-a-dir")
+        _write_bytes(not_dir, b"occupied\n")
+        r9 = sync_page(page, not_dir,
+                       page_label="<tmp>/docs/index.html",
+                       dir_label="<tmp>/not-a-dir/",
+                       file_label="<tmp>/not-a-dir/index.html")
+        record("deploy-dir-is-file",
+               r9 == 2 and _read_bytes(not_dir) == b"occupied\n"
+               and not os.path.exists(os.path.join(not_dir, "index.html")))
+
+        # 10 发布目录内额外文件：同步只改 index.html，额外文件保持原样
+        _write_bytes(deploy, stale)
+        extra = os.path.join(deploy_dir, "keep.txt")
+        _write_bytes(extra, b"keep me\n")
+        record("extra-file-preserved",
+               run() == 0 and _read_bytes(deploy) == src and _read_bytes(extra) == b"keep me\n")
+
+        # 11 源页读取抛权限错误：返回 2，不覆盖已有副本
+        _write_bytes(deploy, stale)
+        def deny_all(path):
+            raise PermissionError("simulated read error")
+        record("page-read-error",
+               run(reader=deny_all) == 2 and _read_bytes(deploy) == stale)
+
+        # 12 副本读取抛权限错误：返回 2，不写不改已有副本
+        def deny_deploy(path):
+            if os.path.abspath(path) == os.path.abspath(deploy):
+                raise PermissionError("simulated deploy read error")
+            return sha256_file(path)
+        record("deploy-read-error",
+               run(reader=deny_deploy) == 2 and _read_bytes(deploy) == stale)
+
+        # 13 copier 抛权限错误：返回 2 而不是异常上抛，副本保持原样
+        def deny_copy(a, b):
+            raise PermissionError("simulated copy error")
+        record("copier-permission-error",
+               run(copier=deny_copy) == 2 and _read_bytes(deploy) == stale)
+
+        # 14 副本路径被目录占据：返回 2，目录及其中文件不被覆盖
+        os.remove(deploy)
+        os.makedirs(deploy)
+        child = os.path.join(deploy, "child.txt")
+        _write_bytes(child, b"child\n")
+        record("deploy-path-is-directory",
+               run() == 2 and os.path.isdir(deploy) and _read_bytes(child) == b"child\n")
 
     passed = sum(1 for _, ok in cases if ok)
     print("sync_site: selftest %d/%d passed" % (passed, len(cases)))

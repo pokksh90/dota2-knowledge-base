@@ -7663,6 +7663,84 @@
       "conclusion": "compare() 的八条用例并入既有 --selftest，开关与逐例汇总口径不变，总用例数从八条扩到十六条，不写报告也不改计数键。",
       "application": "在同一个 selftest() 的 cases 列表尾部追加 compare() 用例，沿用同样的 check 名称与断言风格；跑 --selftest 确认十六条全过且失败时返回一，再跑普通模式确认真实页面仍为一致且不写报告。README 口径表、目录树描述行与说明段同步写明新增八条逐叶比对用例、合计十六条，并说明该自检覆盖的是 compare() 分支而不替代真实新鲜度检查。",
       "confidence": "verified"
+    },
+    {
+      "id": "file-system-selftest-happy-paths-leave-unreadable-and-non-regular-paths-untested",
+      "title": "同步自检原八条用例只覆盖缺失、字节差异与写坏内容，读权限失败与非普通文件路径没有样例",
+      "premises": [
+        "a-sync-script-that-has-only-been-run-by-hand-on-real-files-needs-a-repeatable-selftest",
+        "the-post-write-mismatch-branch-needs-an-injected-copier-to-be-reachable-in-a-test",
+        "a-selftest-runs-in-a-temp-tree-so-it-cannot-touch-the-repo-page-or-the-real-deploy-copy"
+      ],
+      "derivation": "第470轮给 sync_site.py 的八条自检覆盖源页缺失、发布目录缺失、副本文件缺失、写模式新建、副本不同只比对、写模式覆盖、已一致不重写与注入坏 copier 后写后不一致。这八条里文件系统每次都按可读可写的普通路径返回正常字节或缺失，没有一条走到 open/stat 抛 OSError 的分支，也没有一条把发布目录名占成普通文件或把副本路径占成目录。实盘遇到 chmod、ACL、只读挂载、磁盘满或误把路径建错类型时，原实现会在 getsize 或 sha256_file 处直接抛异常退出，既不打印是哪一侧不可读，也不能与「副本缺失」共用退出码 2 让调用方识别；副本路径被目录占据时 copier 会抛 IsADirectoryError，同样落到 traceback。这些分支在正常收尾循环里恰好一次都不走，缺了回归保护后哪怕把「不可读」误判成「已一致」也没有测试会变红。因此需要把路径存在但不是普通文件、读取失败与写入失败分别做成可重复样例，借临时目录与注入函数稳定触发。",
+      "conclusion": "原八条同步自检只覆盖缺失与字节差异路径，不可读文件、非普通文件占位与写入抛错分支无回归保护，必须补独立边界用例把这些分支固定下来。",
+      "application": "给 sync_site.py --selftest 追加边界用例：发布目录路径被普通文件占据、源页读取抛权限错误、副本读取抛权限错误、copier 抛权限错误、副本路径被目录占据，各设一条最小夹具并断言退出码与目标文件保持原样；原八条保持不动，新增用例仍放在同一个临时目录内，不碰仓库页与真实发布副本。",
+      "confidence": "verified"
+    },
+    {
+      "id": "an-unreadable-source-or-copy-must-return-the-missing-class-code-with-a-located-message-not-a-traceback",
+      "title": "源页或已有副本不可读时返回缺失类退出码 2 并打印定位信息，而不是让异常上抛",
+      "premises": [
+        "a-sync-script-that-has-only-been-run-by-hand-on-real-files-needs-a-repeatable-selftest",
+        "a-selftest-failure-is-reported-per-case-plus-a-pass-fraction-so-one-red-case-is-not-hidden",
+        "a-sync-step-must-hash-both-files-again-after-the-write-not-before-it"
+      ],
+      "derivation": "sync_page 在确认路径形态后要读取源页字节数与整文件 SHA256，已有副本存在时也要读取其字节数与指纹来做逐字节比较。若 getsize 或打开文件读哈希抛 OSError，原实现没有捕获，调用方只看到解释器回溯，既不知道是源页不可读还是副本不可读，也拿不到约定退出码。把读取段包进 OSError 捕获，在源页侧打印「仓库页不可读」并返回 2，在副本侧打印「副本不可读」并返回 2：2 在既有约定里表示缺失、不可用这类前置条件失败，与 0 已一致和 1 写后不一致区分开。副本已存在却读不出来时不能贸然覆盖，因为无法确认旧内容也无法证明写前状态，且若配置了只读或权限异常，写入多半同样失败；先返回 2 让操作者修复权限比把异常抛给上层更可控，也能让脚本保持统一的退出码约定。写后重读两侧若再抛读取错误，则写入已经发生但无法完成核对，此时返回 1 而不是 2，避免把「写过但没验成」伪装成「根本没写」。",
+      "conclusion": "源页或副本读取抛 OSError 时应打印带侧别的定位信息并返回 2，不覆盖已有副本；写后校验读取失败返回 1，与缺失类 2 分开。",
+      "application": "实现时用同一个 reader 读取源页与副本，分别在两处 OSError 捕获里打印 page_label 或 file_label 后返回 2；写后重读的 getsize 与哈希也包进 OSError 捕获并返回 1。自检里注入读取抛 PermissionError 的 reader，断言返回 2 且已有副本字节未变；再确认普通模式下退出码仍只有 0、1、2 三档，文档口径同步写明 2 也覆盖不可读与写入失败。",
+      "confidence": "verified"
+    },
+    {
+      "id": "an-injectable-reader-makes-permission-failures-testable-without-changing-file-modes",
+      "title": "可注入 reader 让读权限失败可在不 chmod、不依赖运行用户的前提下稳定自检",
+      "premises": [
+        "the-post-write-mismatch-branch-needs-an-injected-copier-to-be-reachable-in-a-test",
+        "a-classifier-can-be-tested-without-touching-the-real-site-copy-by-passing-temp-dirs",
+        "a-selftest-runs-in-a-temp-tree-so-it-cannot-touch-the-repo-page-or-the-real-deploy-copy"
+      ],
+      "derivation": "真实权限失败很难在测试里稳定复现：chmod 000 在 root 用户或某些文件系统上仍然可读，Windows 与 Unix 的权限模型不同，临时目录的 ACL 也可能被上层策略改写，把测试写成改权限再改回来还可能污染共享临时目录或被中断后无法清理。第470轮注入坏 copier 的做法已经证明，只要把会失败的操作做成可选参数，默认仍用生产实现，就能在内存里稳定让某一步抛 OSError 而不触碰真实文件系统权限。对 sync_page 同样新增可选 reader 参数，默认 sha256_file，正常调用与命令行都不传，行为不变；自检传入一个只对目标路径抛 PermissionError 的 reader，第一次调用验证源页不可读，另一次只在副本路径抛错验证副本不可读。这样不依赖当前用户是否为 root、不改变临时文件模式、不引入平台分支，失败路径也能逐例打印 PASS/FAIL 并计入总用例数。",
+      "conclusion": "给 sync_page 增加默认 sha256_file 的可注入 reader，可在不 chmod、不受运行用户影响的前提下稳定演练源页与副本读取权限失败。",
+      "application": "reader 参数保持缺省 None 并在函数内回落 sha256_file，命令行与生产调用完全不变；自检中用函数对象按路径分支抛 PermissionError，分别断言源页读错与副本读错都返回 2、副本内容未变。日后若新增其他读取失败位置，继续用同一个 reader 注入，不要为了自检去改临时文件权限或依赖系统账号。",
+      "confidence": "verified"
+    },
+    {
+      "id": "copy-permission-failure-returns-two-while-copy-completed-with-wrong-bytes-returns-one",
+      "title": "复制过程抛权限错误返回 2，复制完成但字节不符返回 1：不能把没写成与写坏了混为一档",
+      "premises": [
+        "the-post-write-mismatch-branch-needs-an-injected-copier-to-be-reachable-in-a-test",
+        "an-already-same-skip-is-proven-by-leaving-the-destination-mtime-unchanged",
+        "a-selftest-failure-is-reported-per-case-plus-a-pass-fraction-so-one-red-case-is-not-hidden"
+      ],
+      "derivation": "写入阶段有两类失败：copier 在打开目标或写入途中抛 OSError，整件事没有写成；或 copier 正常返回但文件系统最终落盘内容与源页不一致，写完重读才发现。前一类如果把异常抛到上层，调用方只拿到 traceback，无法按退出码分流；后一类已有第470轮用例，约定返回 1 并打印两侧各自字节数与 SHA256。本轮把 copier 调用包进 OSError 捕获返回 2 并打印「写入失败」，与写后不一致的 1 保持不同：2 表示未完成写入、应先查权限或路径，1 表示写入动作已发生但核对不过、应先查复制实现或文件系统。若把异常也统一改成 1，操作者会去查字节差异却找不到写入后的文件；若把写后不一致也当成 2，又会误以为完全没写。自检必须分别注入抛 PermissionError 的 copier 与写坏字节的 copier，断言前者返回 2 且旧副本保持原样，后者返回 1 且副本为坏字节。",
+      "conclusion": "copier 抛 OSError 时返回 2 并保持目标原样，复制返回但写后重读不一致时仍返回 1；两条故障语义分开，自检各用一条注入用例锁定。",
+      "application": "sync_page 只把 (copier or shutil.copyfile)(page, deploy) 包进 OSError 捕获并返回 2，写后重读后的指纹比对仍走返回 1 的既有分支；自检在原有 post-write-mismatch 之外新增 copier-permission-error，断言返回 2 且 stale 副本未变、未留下半截内容，并在口径表退出码说明里写清 2 包含写入失败。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-sync-must-check-destination-path-kind-before-copy-and-preserve-other-files-in-the-directory",
+      "title": "同步前先判副本路径是否为普通文件，且只替换 index.html、保留发布目录内其他文件",
+      "premises": [
+        "a-sync-script-copies-the-built-page-and-never-rebuilds-it",
+        "a-selftest-runs-in-a-temp-tree-so-it-cannot-touch-the-repo-page-or-the-real-deploy-copy",
+        "adding-a-sync-script-moves-the-scripts-and-annotation-denominators-not-the-page-leaf-count"
+      ],
+      "derivation": "sync_page 用 isfile 判已有副本，isfile 对目录与断链符号链接都返回假，于是会落到副本文件缺失分支；写模式随后直接调用 copier，遇到目录占据 index.html 时会抛 IsADirectoryError，遇到断链符号链接则可能写到意外目标。应在 isfile 为假之后再用 lexists 判断路径是否实际存在：存在但不是普通文件就打印「副本路径不是普通文件」并返回 2，不调用 copier，目录里的子文件与其他占位内容保持原样。另一方面，真实发布目录 ../dota2-kb-site/ 里除 index.html 外还躺着旧的 build.py 与 template.html，脚本只复制 index.html，不应清空或重建目录；自检要放一个额外文件进临时发布目录并断言同步后它仍逐字节不变，证明非空目录不是错误、额外文件也不会被删除。这两件事一起保证脚本的写范围严格限定在部署目录下的 index.html 一个目标。",
+      "conclusion": "副本路径存在但不是普通文件时返回 2 且不覆盖；发布目录内除 index.html 外的额外文件在同步后必须保持原样，写范围只限目标页面。",
+      "application": "在 isfile 为假的 else 分支前加 lexists 检查，命中即打印定位信息并返回 2；写模式与只比对模式共用这一判定。自检新增 deploy-path-is-directory（目录含 child.txt，断言返回 2 且目录与子文件未变）与 extra-file-preserved（发布目录含 keep.txt，同步后断言 keep.txt 字节不变、index.html 已更新），并在 README 口径说明里写明只替换 index.html。",
+      "confidence": "verified"
+    },
+    {
+      "id": "the-sync-site-selftest-extends-in-place-from-eight-to-fourteen-cases-without-changing-report-or-counts",
+      "title": "同步自检在既有 --selftest 内从八条扩到十四条，保持逐例汇总口径且不改报告字段与 counts 键数",
+      "premises": [
+        "adding-a-selftest-flag-inside-the-existing-script-moves-the-leaf-denominator-only-by-the-new-theorems",
+        "a-selftest-failure-is-reported-per-case-plus-a-pass-fraction-so-one-red-case-is-not-hidden",
+        "compare-selftest-cases-append-to-the-existing-flag-and-raise-total-cases-from-eight-to-sixteen"
+      ],
+      "derivation": "sync_site.py 的 --selftest 在 main 开头先于真实路径同步判断，原有八条用例已经形成逐例 PASS/FAIL 加末尾通过数比总数的固定输出口径。本轮新增六条边界用例不需要新开关、新脚本或新报告，只需在同一个临时目录的 with 块尾部继续追加断言并调用 record，合计十四条；任意一条失败仍让总通过数小于总数并返回非零。由于 --selftest 直接返回而不调用 sync_page 的真实路径，也不读写任何 JSON，quality_audit.py 的 counts 键数、info 条数与 page_freshness 报告字段都不因脚本自检变长而变化；页面叶值唯一增量来自本轮新增的六条定理。README 的目录树描述行、口径表、说明段与第478轮记录只需把同步自检写成覆盖十四条用例，并把退出码 2 的说明扩展到不可读与写入失败，旧轮历史快照保持原样不改。",
+      "conclusion": "sync_site 的边界用例并入既有 --selftest，从八条扩到十四条并沿用逐例汇总；自检不写报告、不改 counts 键或 info 条数，叶值只随新增定理增长。",
+      "application": "在 selftest() 原有八条之后顺序追加六条 record 用例，保持同一临时目录并在结尾统一汇总；跑 --selftest 确认十四条全过、再跑 --check 确认真实副本仍已一致，且自检前后真实页与副本的字节数和 SHA256 未变。README 版本锚点、目录树描述行、口径表与说明段同步写明十四条与新增错误分支，不要改旧轮快照数字，也不要在自检里写任何报告文件。",
+      "confidence": "verified"
     }
   ]
 }
