@@ -32,16 +32,24 @@ same_as_docs（与 docs/<同名> 逐字节相同为 true、不同为 false，doc
 只做文件名与字节的静态比对，不调用 git、不评价该不该删，也不改 page_freshness 的 ok 与退出码；
 quality_audit 把同名数与其中字节不同数写进汇总 info 与 counts 两键。extras_detail 同样不进页面载荷。
 
+第474轮：extras_detail 的 docs-shadow 与 orphan 两个分支此前只有真实副本里的两个 docs-shadow
+样例经过，orphan 分支没有真实样例，只能靠读代码相信它。本轮把 classify_extra 与 site_copy_report
+的目录参数化（默认仍指真实副本与 docs/），新增 selftest() 在临时目录里跑八条用例：同名同字节、
+同名异字节、无同名单文件、index.html 与子目录不进 extras、缺 index.html 时 extras 仍照常枚举、
+副本与仓库页同/异字节、副本目录不存在、仓库页缺失；临时目录跑完即删，不碰真实仓库与发布副本。
+--selftest 只打印逐例 PASS/FAIL 与汇总，不写任何报告。
+
 输出报告：--write-report 写 data/page_freshness_report.json。恒 exit 0（软检查），
 差异以 warn 形式在 quality_audit.py 里出现，不判 error、不改退出码。
 
-用法：python3 scripts/check_page_freshness.py [--write-report]
+用法：python3 scripts/check_page_freshness.py [--write-report|--selftest]
 """
 import hashlib
 import importlib.util
 import json
 import os
 import sys
+import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPORT = os.path.join(ROOT, "data", "page_freshness_report.json")
@@ -67,9 +75,11 @@ def sha256_file(path):
     return h.hexdigest()
 
 
-def classify_extra(name):
+def classify_extra(name, site_dir=None, docs_dir=None):
     """给副本目录里的额外文件定性：与 docs/ 同名记 docs-shadow（并记字节是否相同），否则记 orphan。"""
-    extra_path = os.path.join(SITE_DIR, name)
+    site_dir = site_dir or SITE_DIR
+    docs_dir = docs_dir or DOCS_DIR
+    extra_path = os.path.join(site_dir, name)
     item = {
         "name": name,
         "bytes": os.path.getsize(extra_path),
@@ -80,7 +90,7 @@ def classify_extra(name):
         "docs_sha256": None,
         "same_as_docs": None,
     }
-    docs_same = os.path.join(DOCS_DIR, name)
+    docs_same = os.path.join(docs_dir, name)
     if os.path.isfile(docs_same):
         item["kind"] = "docs-shadow"
         item["docs_path"] = DOCS_REL + "/" + name
@@ -90,20 +100,23 @@ def classify_extra(name):
     return item
 
 
-def site_copy_report(repo_page):
+def site_copy_report(repo_page, site_copy=None, site_dir=None, docs_dir=None):
     """发布副本与仓库页的逐字节对比状态：absent / same / stale；另列同目录额外文件及分类。"""
+    site_copy = site_copy or SITE_COPY
+    site_dir = site_dir or SITE_DIR
+    docs_dir = docs_dir or DOCS_DIR
     info = {"path": SITE_COPY_REL, "dir": SITE_DIR_REL, "present": False, "extras": []}
-    if os.path.isdir(SITE_DIR):
+    if os.path.isdir(site_dir):
         info["extras"] = sorted(
-            n for n in os.listdir(SITE_DIR)
-            if n != SITE_PAGE_NAME and os.path.isfile(os.path.join(SITE_DIR, n))
+            n for n in os.listdir(site_dir)
+            if n != SITE_PAGE_NAME and os.path.isfile(os.path.join(site_dir, n))
         )
-    info["extras_detail"] = [classify_extra(n) for n in info["extras"]]
-    if not os.path.exists(SITE_COPY):
+    info["extras_detail"] = [classify_extra(n, site_dir=site_dir, docs_dir=docs_dir) for n in info["extras"]]
+    if not os.path.exists(site_copy):
         return info
     info["present"] = True
-    info["site_sha256"] = sha256_file(SITE_COPY)
-    info["site_bytes"] = os.path.getsize(SITE_COPY)
+    info["site_sha256"] = sha256_file(site_copy)
+    info["site_bytes"] = os.path.getsize(site_copy)
     if os.path.exists(repo_page):
         info["repo_sha256"] = sha256_file(repo_page)
         info["repo_bytes"] = os.path.getsize(repo_page)
@@ -224,7 +237,94 @@ def build_report():
     return report
 
 
+def selftest():
+    """用临时目录跑八条分类/副本比对用例，不碰仓库与真实发布副本。"""
+    cases = []
+
+    def check(name, cond):
+        cases.append((name, bool(cond)))
+
+    def w(path, data):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "wb") as f:
+            f.write(data)
+
+    with tempfile.TemporaryDirectory(prefix="pf-selftest-") as td:
+        site = os.path.join(td, "site")
+        docs = os.path.join(td, "docs")
+        repo_page = os.path.join(td, "repo-index.html")
+        w(repo_page, b"<html>repo</html>")
+        w(os.path.join(docs, "template.html"), b"same")
+        w(os.path.join(docs, "build.py"), b"old-content")
+        w(os.path.join(site, "template.html"), b"same")
+        w(os.path.join(site, "build.py"), b"new-content-longer")
+        w(os.path.join(site, "orphan.txt"), b"orphan-only")
+        w(os.path.join(site, "index.html"), b"<html>repo</html>")
+        w(os.path.join(site, "b.txt"), b"b")
+        w(os.path.join(site, "a.txt"), b"a")
+        os.makedirs(os.path.join(site, "nested"), exist_ok=True)
+
+        it = classify_extra("template.html", site_dir=site, docs_dir=docs)
+        check("shadow-same-bytes", it["kind"] == "docs-shadow" and it["same_as_docs"] is True
+              and it["docs_path"] == "docs/template.html" and it["docs_bytes"] == 4
+              and it["docs_sha256"] == it["sha256"] and it["bytes"] == 4)
+
+        it = classify_extra("build.py", site_dir=site, docs_dir=docs)
+        check("shadow-differs-bytes", it["kind"] == "docs-shadow" and it["same_as_docs"] is False
+              and it["docs_bytes"] == 11 and it["bytes"] == 18
+              and it["docs_sha256"] != it["sha256"])
+
+        it = classify_extra("orphan.txt", site_dir=site, docs_dir=docs)
+        check("orphan-keeps-docs-fields-null", it["kind"] == "orphan"
+              and it["docs_path"] is None and it["docs_bytes"] is None
+              and it["docs_sha256"] is None and it["same_as_docs"] is None
+              and it["bytes"] == 11)
+
+        sc = site_copy_report(repo_page, site_copy=os.path.join(site, "index.html"),
+                              site_dir=site, docs_dir=docs)
+        check("extras-sorted-no-index-no-dir", sc["present"] is True and sc.get("same") is True
+              and sc["extras"] == ["a.txt", "b.txt", "build.py", "orphan.txt", "template.html"]
+              and "nested" not in sc["extras"] and "index.html" not in sc["extras"]
+              and [d["name"] for d in sc["extras_detail"]] == sc["extras"])
+
+        os.remove(os.path.join(site, "index.html"))
+        sc = site_copy_report(repo_page, site_copy=os.path.join(site, "index.html"),
+                              site_dir=site, docs_dir=docs)
+        check("extras-listed-when-page-missing", sc["present"] is False
+              and sc["extras"] == ["a.txt", "b.txt", "build.py", "orphan.txt", "template.html"]
+              and "same" not in sc)
+
+        w(os.path.join(site, "index.html"), b"<html>stale</html>")
+        sc = site_copy_report(repo_page, site_copy=os.path.join(site, "index.html"),
+                              site_dir=site, docs_dir=docs)
+        check("stale-copy-detected", sc["present"] is True and sc.get("same") is False
+              and sc["site_bytes"] == 18 and sc["repo_bytes"] == 17
+              and sc["site_sha256"] != sc["repo_sha256"])
+
+        missing = os.path.join(td, "missing-site")
+        sc = site_copy_report(repo_page, site_copy=os.path.join(missing, "index.html"),
+                              site_dir=missing, docs_dir=docs)
+        check("absent-dir-gives-empty-extras", sc["present"] is False
+              and sc["extras"] == [] and sc["extras_detail"] == [])
+
+        sc = site_copy_report(os.path.join(td, "no-repo-page.html"),
+                              site_copy=os.path.join(site, "index.html"),
+                              site_dir=site, docs_dir=docs)
+        check("repo-page-missing-marks-same-false", sc["present"] is True
+              and sc.get("same") is False and sc["site_bytes"] == 18
+              and "repo_sha256" not in sc)
+
+    passed = 0
+    for name, ok in cases:
+        print("check_page_freshness: selftest %s %s" % ("PASS" if ok else "FAIL", name))
+        passed += 1 if ok else 0
+    print("check_page_freshness: selftest %d/%d passed" % (passed, len(cases)))
+    return 0 if passed == len(cases) else 1
+
+
 def main():
+    if "--selftest" in sys.argv:
+        return selftest()
     report = build_report()
     if "--write-report" in sys.argv:
         with open(REPORT, "w", encoding="utf-8") as f:

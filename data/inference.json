@@ -7351,6 +7351,84 @@
       "conclusion": "职责作用域检查只验证前缀在词表内且属于该行所在子树允许集合，不验证注释角色是否等于文件真实职责；这一边界必须在口径说明与定理应用中明写，保留人工复核与专门审计。",
       "application": "README 口径表与脚本说明段写明只判前缀词表成员与该子树允许范围、不判角色与文件实际职责是否相符；新增或改名脚本时人工核对职责描述与实际行为，脚本内部行为由专项审计脚本或人工复核负责；不要把本检查通过当作职责已核实，也不为追求自动判真实职责而把检查器扩成解析脚本文本的不可靠规则；轮次记录中把作用域检查与词表检查并列为结构约束。",
       "confidence": "verified"
+    },
+    {
+      "id": "an-orphan-branch-with-no-real-sample-is-only-a-code-path-until-a-temp-sample-exercises-it",
+      "title": "没有真实样例走到过的 orphan 分支只是代码路径，要用临时样例跑一遍才算测过",
+      "premises": [
+        "an-extra-file-without-a-same-named-counterpart-in-docs-is-an-orphan-not-a-shadow",
+        "a-sync-script-that-has-only-been-run-by-hand-on-real-files-needs-a-repeatable-selftest",
+        "the-post-write-mismatch-branch-needs-an-injected-copier-to-be-reachable-in-a-test"
+      ],
+      "derivation": "发布副本目录里实际躺着的两个额外文件 build.py 与 template.html 都在 docs/ 下有同名件，所以真实目录每次只会走到 docs-shadow 分支，orphan 分支虽然写在 classify_extra 里，却从未被任何真实输入执行过。代码路径没跑过，不等于逻辑正确：若 orphan 分支把 docs 字段误写成空串、把 same_as_docs 误写成 false，或者提前访问了不存在的 docs 同名文件，日常检查都不会报错，直到某天副本目录第一次出现无同名文件时才会暴露。这与第470轮「写后不一致」分支需要注入坏 copier 才测得到是同一类问题：无法在真实环境自然出现的分支，要用可控的临时输入把它请出来。因此本轮在临时目录里放一个只有 site 侧存在的 orphan.txt，断言其分类结果与全部 docs 字段，让该分支从纸面代码变为有断言守护的路径。",
+      "conclusion": "真实副本只有 docs-shadow 样例时，orphan 分支属于未执行代码；必须另造无同名文件的临时样例直接跑 classify_extra，断言其 kind 与 docs 相关字段，才能证明该分支按契约工作。",
+      "application": "以后给 classify_extra 增加第三种 kind 或新字段时，先在 selftest 的临时目录里放一份只有副本侧存在的文件，跑 --selftest 看 orphan 用例是否仍通过；不要因为实盘目录正好没有 orphan 就认为该分支不需要测试；若实盘目录日后真的出现无同名文件，再对照报告中该条记录确认四字段为 null 与哈希值来源。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-classifier-can-be-tested-without-touching-the-real-site-copy-by-passing-temp-dirs",
+      "title": "把目录参数化就能在临时目录里测分类器，不碰真实发布副本与 docs/",
+      "premises": [
+        "a-selftest-runs-in-a-temp-tree-so-it-cannot-touch-the-repo-page-or-the-real-deploy-copy",
+        "a-selftest-failure-is-reported-per-case-plus-a-pass-fraction-so-one-red-case-is-not-hidden",
+        "naming-an-external-file-against-the-repo-docs-directory-is-a-static-file-comparison-not-a-git-query"
+      ],
+      "derivation": "classify_extra 与 site_copy_report 原先直接读模块级常量 SITE_DIR、SITE_COPY、DOCS_DIR，分类逻辑本身只是文件系统上的静态比对：看目录里有哪些普通文件、按名字找 docs/ 下同名件、读两侧字节算 SHA256，并不调用 git。既然输入全部是目录路径，就可以给两个函数加可省略的 site_dir、docs_dir、site_copy 参数，默认值仍指真实副本与 docs/，生产调用一字不改。自检在自动清理的临时目录里搭最小布局：docs/ 放 template.html 与 build.py，site 侧放宽窄不同的同名件、一个 orphan.txt、index.html、两个字母序颠倒的文本文件和一个子目录。每条用例单独打印 PASS 或 FAIL，结尾打印通过数比总数，只有全部通过才返回零；临时目录退出即删，真实仓库页与发布副本的字节与修改时间都不受影响。",
+      "conclusion": "只要把目录路径参数化并把默认值保留为真实路径，分类器与副本报告就能在临时目录里完整自检，既不碰真实发布副本，也不改变生产调用行为。",
+      "application": "给文件检查类函数写自检时，优先把硬编码目录常量改为带默认值的可选参数，再用 tempfile.TemporaryDirectory 构造最小目录布局；命令入口把 --selftest 放在 build_report 之前，自检模式不读真实页面也不写报告；每次改完分类逻辑先跑一遍自检再跑真实只读检查，两者输出分开看，前者证明分支，后者证明当前仓库与副本状态。",
+      "confidence": "verified"
+    },
+    {
+      "id": "docs-shadow-same-and-differing-bytes-are-two-separate-assertions-of-one-comparison",
+      "title": "同名影子副本的字节相同与不同要用两份夹具分别断言，不能只测一边",
+      "premises": [
+        "a-shadow-copy-reports-its-own-sha256-and-whether-it-matches-the-docs-copy",
+        "an-extra-file-without-a-same-named-counterpart-in-docs-is-an-orphan-not-a-shadow",
+        "an-inventory-check-covers-only-tracked-files-while-the-deploy-copy-belongs-to-the-byte-freshness-check"
+      ],
+      "derivation": "docs-shadow 的核心产出是 same_as_docs 这个布尔值：它说副本目录里的某件文件与 docs/ 同名件是否逐字节相同。若自检只放一份与 docs/ 字节相同的影子文件，那么一个把 same_as_docs 硬编码成 true、或者只比文件名不比内容的实现也会通过；反过来只放一份不同的文件，则硬编码 false 的实现也能通过。所以至少要两份夹具：template.html 两侧同为四个字节，断言 same_as_docs 为 true、docs_bytes 与 bytes 相等、两侧 SHA256 相等；build.py 两侧分别是短内容与更长内容，断言 same_as_docs 为 false、两侧字节数不同、两侧 SHA256 不等，同时 kind 仍为 docs-shadow。两类用例覆盖的都是同一段比较逻辑的两个结果，而不是额外功能；只有两边都断言，才证明该字段来自真实哈希比较。",
+      "conclusion": "验证 docs-shadow 的 same_as_docs 至少需要同字节与异字节两份夹具，分别断言布尔值、字节数与哈希关系，否则硬编码常量的实现也能蒙混通过。",
+      "application": "以后调整 classify_extra 的字段或哈希算法时，保留 shadow-same-bytes 与 shadow-differs-bytes 两条用例；若新增第三态，还应补对应临时夹具并确认旧两态断言不变；并且两条用例都断言 kind 不变，以免为了比字节把分类改错，若日后改哈希算法，同字节用例仍应保持相等、异字节用例仍应保持不等。",
+      "confidence": "verified"
+    },
+    {
+      "id": "an-orphan-record-must-keep-docs-fields-null-not-empty-strings",
+      "title": "orphan 记录的 docs 相关字段必须保持 null，不能退化成空串或 false",
+      "premises": [
+        "an-extra-file-without-a-same-named-counterpart-in-docs-is-an-orphan-not-a-shadow",
+        "a-shadow-copy-reports-its-own-sha256-and-whether-it-matches-the-docs-copy",
+        "classifying-extras-does-not-turn-them-into-warnings-so-the-counts-keys-carry-the-signal"
+      ],
+      "derivation": "extras_detail 每条记录固定带 name、bytes、sha256、kind、docs_path、docs_bytes、docs_sha256、same_as_docs 八个键。对 docs-shadow，后四个键描述真实存在的同名件及其逐字节比较结果；对 orphan，docs/ 下根本没有同名文件，这四个键没有取值对象，契约是保持 null。若实现图省事把它们初始化成空串或 false，读报告的人会误以为确实比较过、只是名字为空或结果不同，下游若做字符串拼接或按 same_as_docs 过滤也会得到错误分类。因此自检对 orphan.txt 不只断言 kind 为 orphan、bytes 与 SHA256 来自副本文件，还逐一断言 docs_path、docs_bytes、docs_sha256、same_as_docs 均为 None，确保无同名文件这一事实以缺失值而非伪造值表达。",
+      "conclusion": "orphan 条目里 docs_path、docs_bytes、docs_sha256、same_as_docs 四个字段必须为 null，自检要逐键断言 None，防止空串或 false 把「没有同名件」伪装成「比较过但不同」。",
+      "application": "改动 classify_extra 的初始化字典时，保留 orphan-keeps-docs-fields-null 用例；读报告写汇总时若遇到 kind 为 orphan 的条目，应直接把 docs 字段当缺失处理而不是当空路径继续拼接；这样下游按 kind 过滤时不会把伪值当成有效比较结果，若未来允许正文引用同名但路径不同的文件，也应新增字段而不是复用这四个键。",
+      "confidence": "verified"
+    },
+    {
+      "id": "extras-are-listed-before-checking-whether-index-html-exists",
+      "title": "额外文件名单要先于 index.html 是否存在的判断生成，缺页时也不能变成空名单",
+      "premises": [
+        "a-byte-comparison-of-one-file-says-nothing-about-its-siblings-in-the-same-deploy-directory",
+        "an-unversioned-copy-of-the-builder-beside-the-deployed-page-is-a-hazard-not-a-deliverable",
+        "a-deploy-directory-is-compared-only-for-the-artifact-it-is-named-for"
+      ],
+      "derivation": "site_copy_report 的职责有两层：一是按整文件 SHA256 比对副本目录里的 index.html 与仓库页，二是把同一目录下除 index.html 外的普通文件列成 extras 并逐件定性。两层彼此独立：只要发布副本目录存在，额外文件就可能已经躺在那里；即使 index.html 恰好缺失，旧 build.py 与 template.html 仍在目录中，将来谁在该目录执行旧构建器仍会覆盖部署物。所以实现必须先枚举目录中的普通文件并生成 extras 与 extras_detail，再判断 index.html 是否存在并填 present、same 等字段；若把枚举放进页面存在分支之后，缺页时 extras 会变成空列表，报告就会漏报同目录的风险源。自检通过删除临时 site 目录里的 index.html 后重跑，断言 present 为 false 而五个额外文件名单仍完整按序保留，锁定这一先后关系。",
+      "conclusion": "extras 与 extras_detail 必须在判断 index.html 存在之前枚举；即使发布页缺失、present 为 false，目录里的额外文件名单仍要照常列出，不能被缺页分支吞掉。",
+      "application": "调整 site_copy_report 的条件分支时，用 extras-listed-when-page-missing 用例守住缺页仍列 extras 的行为；若新增页面状态字段，也放在 extras 生成之后计算，避免早退跳过枚举；缺页时 present 为 false 是整体状态，extras 仍描述目录内容，两者并存才能让报告既说明副本没同步到位，也提醒目录里还有旧构建器。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-freshness-selftest-prints-per-case-result-and-changes-no-report-or-repo-state",
+      "title": "新鲜度自检只打印逐例结果与汇总，不读真实页面、不写报告、不改分母",
+      "premises": [
+        "adding-a-selftest-flag-inside-the-existing-script-moves-the-leaf-denominator-only-by-the-new-theorems",
+        "a-selftest-failure-is-reported-per-case-plus-a-pass-fraction-so-one-red-case-is-not-hidden",
+        "a-comment-check-does-not-replace-human-review-so-its-boundary-is-stated-in-the-doc"
+      ],
+      "derivation": "把 --selftest 加进既有 check_page_freshness.py，而不是新建测试文件或新脚本，因此 scripts/ 实际清单不变、目录树行数不变、quality_audit 的 info 条数与 counts 键数也不变；自检入口在 main 里先于 build_report 判断，命中就直接返回 selftest 的结果，既不调用 build_payload 读真实源，也不写 page_freshness_report.json。每条用例独立打印 PASS 或 FAIL 的用例名，最后打印通过数比总数，只有全部通过才返回零，避免一两条红用例被总成功掩盖。于是页面内联载荷里唯一的变化来自本轮新增的六条定理及其前提键，叶值分母按每条定理九个叶值累计上移，报告里的差异数、副本状态与版本号等仍由正常收尾循环重新生成；收尾时该标志只作为只读自检入口使用，不进入报告字段也不参与 quality_audit 汇总，故不影响既有报告分母与计数口径。",
+      "conclusion": "在既有新鲜度检查脚本里加 --selftest 分支不新增文件也不改报告结构，info 与 counts 键数保持不变；自检只打印逐例 PASS/FAIL 与通过比总数，不读真实页面、不写报告，页面叶值只因新增定理而增长。",
+      "application": "运行收尾循环时把 --selftest 当作独立只读命令，可在 build 前后任意时刻执行；不要把它接进 quality_audit 的常驻 info 或 counts，否则 info 与计数键会增加，页面叶值分母又要重新收敛；执行结果可与人眼读报告分开：自检失败说明分类代码或夹具坏了，真实检查差异说明仓库页或副本落后，两者不可互相替代。",
+      "confidence": "verified"
     }
   ]
 }
