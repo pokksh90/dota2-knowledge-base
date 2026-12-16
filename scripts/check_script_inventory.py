@@ -24,6 +24,9 @@ README 的目录树是手写的：文件一多，目录树里的清单就会悄�
 本轮按目录树把文件行归入 顶层文件、docs/、schema/、data/、scripts/ 五个作用域，每个作用域声明
 允许的职责前缀集合（SCOPE_ROLES），前缀在词表内但不属该作用域允许集合的记入 prefix_scope_invalid
 （附文件名、前缀、作用域），仍只判结构不判角色与文件真实职责是否相符。
+第475轮把口径说明小节里表格行与围栏命令块之外的说明正文也纳入脚本名扫描：正文里带 `scripts/`
+前缀的脚本名只用于幽灵与角色不符核对（正文里提到不存在的脚本、或提到职责不属三类的脚本都会报），
+不计入口径表与命令块那两份「已提及」集合去满足未提及检查，另以 prose_mentioned / prose_only 分列。
 
 做法：
   1. 只认 README 的「## 目录结构」小节里那一个围栏代码块；
@@ -46,7 +49,9 @@ README 的目录树是手写的：文件一多，目录树里的清单就会悄�
      与「职责前缀是否在词表内」；第473轮再判前缀是否属于该文件行所在作用域允许集合。
   6. 第472轮扩到 README 口径说明：从「## 质量审计与软检查（口径说明）」里的表格行与
      「**必须按这个顺序跑**」下方围栏代码块正文抽带 `scripts/` 前缀的 `*.py` / `*.sh` 名字，
-     与目录树注释职责属于 审计／软检查／收尾同步 的实际脚本双向比对（未提及、幽灵、角色不符）。
+     与目录树注释职责属于 审计／软检查／收尾同步 的实际脚本双向比对（未提及、幽灵、角色不符）；
+     第475轮再把该小节表格行与围栏代码块之外的说明正文里同样形状的脚本名抽出来，
+     只并入幽灵与角色不符的核对范围，不计入满足未提及检查的已提及集合。
 
 输出报告：--write-report 写 data/script_inventory_report.json。恒 exit 0（软检查），
 未登记 / 幽灵条目以 warn 形式在 quality_audit.py 里出现，不判 error、不改退出码。
@@ -430,6 +435,32 @@ def _runbook_mentions(text):
     return names, None
 
 
+def _runbook_prose_mentions(text):
+    """抽 README 口径说明小节里表格行与围栏代码块之外说明正文中的 scripts/ 脚本名。"""
+    i = text.find(RUNBOOK_SECTION)
+    if i < 0:
+        return [], "no-runbook-section"
+    j = text.find("\n## ", i + len(RUNBOOK_SECTION))
+    section = text[i:j if j > 0 else len(text)]
+    anchor = section.find(RUNBOOK_CMD_ANCHOR)
+    if anchor < 0:
+        return [], "no-command-anchor"
+    names = []
+    in_fence = False
+    for ln in section.splitlines():
+        stripped = ln.lstrip()
+        if stripped.startswith("```"):
+            in_fence = not in_fence
+            continue
+        if in_fence or stripped.startswith("|"):
+            continue
+        for mm in RUNBOOK_SCRIPT_RE.finditer(ln):
+            name = mm.group(1)
+            if name not in names:
+                names.append(name)
+    return names, None
+
+
 def _annotated_script_roles(text):
     """目录树文件行里带合法职责前缀的脚本名 -> 职责。缺注释/前缀的留给 annotations 分区报。"""
     _body, block = _section_block(text)
@@ -450,25 +481,37 @@ def _annotated_script_roles(text):
 
 
 def _runbook_partition(text):
-    """口径表与收尾命令块正文提到的 scripts/ 脚本名 vs 职责属运行手册三类的实际脚本。"""
+    """口径表与收尾命令块正文提到的 scripts/ 脚本名 vs 职责属运行手册三类的实际脚本；
+    说明正文另抽一份，只并入幽灵与角色核对、不满足未提及检查。"""
     mentioned, err = _runbook_mentions(text)
+    prose, prose_err = _runbook_prose_mentions(text)
+    if err is None and prose_err is not None:
+        err = prose_err
     roles, role_err = _annotated_script_roles(text)
     if err is None and role_err is not None:
         err = role_err
     actual = actual_scripts()
     expected = sorted(n for n in actual if roles.get(n) in RUNBOOK_ROLES)
+    prose_only = [n for n in prose if n not in mentioned]
+    all_mentioned = list(mentioned)
+    for n in prose:
+        if n not in all_mentioned:
+            all_mentioned.append(n)
     missing = [n for n in expected if n not in mentioned]
-    ghost = [n for n in mentioned if n not in actual]
+    ghost = [n for n in all_mentioned if n not in actual]
     role_mismatch = [
         {"file": n, "role": roles.get(n)}
-        for n in mentioned
+        for n in all_mentioned
         if n in actual and roles.get(n) not in RUNBOOK_ROLES
     ]
     return {
-        "section": RUNBOOK_SECTION + " / 口径表与命令块",
+        "section": RUNBOOK_SECTION + " / 口径表、命令块与说明正文",
         "parse_error": err,
         "expected": expected,
         "mentioned": mentioned,
+        "prose_mentioned": prose,
+        "prose_only": prose_only,
+        "all_mentioned": all_mentioned,
         "missing": missing,
         "ghost": ghost,
         "role_mismatch": role_mismatch,

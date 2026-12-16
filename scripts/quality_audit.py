@@ -27,6 +27,9 @@ docs/、schema/、data/、scripts/ 与仓库根实际的非点目录双向比对
 与 kind：与 docs/ 同名记 docs-shadow 并记 same_as_docs，否则记 orphan），同名数与其中字节不同数只入
 info 不升 warn；counts 加 page_freshness_site_extras_shadow / page_freshness_site_extras_shadow_differs
 两项（24→26 键）。
+第 475 轮：check_script_inventory 的 runbook 分区再并入口径说明小节里表格与命令块之外的说明正文
+脚本名，只用于幽灵与角色不符核对、不算进满足未提及检查的已提及集合；既有 runbook info 扩写正文提及与
+仅正文提及数，counts 加 runbook_prose_mentioned / runbook_prose_only 两项（32→34 键）。
 """
 import json
 import os
@@ -7259,6 +7262,8 @@ def main():
     _si_runbook_missing = None
     _si_runbook_ghost = None
     _si_runbook_role_mismatch = None
+    _si_runbook_prose = None
+    _si_runbook_prose_only = None
     try:
         _scripts_dir_si = os.path.dirname(os.path.abspath(__file__))
         if _scripts_dir_si not in sys.path:
@@ -7363,11 +7368,15 @@ def main():
         _si_runbook_missing = len(_si_runbook.get("missing", []))
         _si_runbook_ghost = len(_si_runbook.get("ghost", []))
         _si_runbook_role_mismatch = len(_si_runbook.get("role_mismatch", []))
+        _si_runbook_prose = len(_si_runbook.get("prose_mentioned", []))
+        _si_runbook_prose_only = len(_si_runbook.get("prose_only", []))
         INFO.append(
-            "script_inventory: README 口径表与收尾命令块提及 scripts/ 脚本 %d 支；"
-            "目录树职责属审计/软检查/收尾同步的实际脚本 %d 支（未提及 %d、幽灵 %d、角色不符 %d）"
+            "script_inventory: README 口径表与收尾命令块提及 scripts/ 脚本 %d 支、说明正文另提及 %d 支（其中仅正文 %d 支）；"
+            "目录树职责属审计/软检查/收尾同步的实际脚本 %d 支（未提及 %d、幽灵 %d、角色不符 %d；幽灵与角色不符含正文提及）"
             % (
                 len(_si_runbook.get("mentioned", [])),
+                _si_runbook_prose,
+                _si_runbook_prose_only,
                 len(_si_runbook.get("expected", [])),
                 _si_runbook_missing,
                 _si_runbook_ghost,
@@ -7375,11 +7384,11 @@ def main():
             )
         )
         for _n in _si_runbook.get("missing", []):
-            warn("script_inventory 口径表与收尾命令块未提及脚本：%s（目录树职责属审计/软检查/收尾同步）" % _n)
+            warn("script_inventory 口径表与收尾命令块未提及脚本：%s（目录树职责属审计/软检查/收尾同步，说明正文提及不算已提及）" % _n)
         for _n in _si_runbook.get("ghost", []):
-            warn("script_inventory 口径表与收尾命令块提及的脚本不存在：%s（scripts/ 无此文件）" % _n)
+            warn("script_inventory 口径表、收尾命令块或说明正文提及的脚本不存在：%s（scripts/ 无此文件）" % _n)
         for _n in _si_runbook.get("role_mismatch", []):
-            warn("script_inventory 口径表与收尾命令块提及的脚本职责不属审计/软检查/收尾同步：%s（当前职责：%s）" % (_n.get("file"), _n.get("role")))
+            warn("script_inventory 口径表、收尾命令块或说明正文提及的脚本职责不属审计/软检查/收尾同步：%s（当前职责：%s）" % (_n.get("file"), _n.get("role")))
         if _si_runbook.get("parse_error"):
             warn("script_inventory README 口径表或收尾命令块解析失败：%s" % _si_runbook["parse_error"])
         for _n in _si_report["undocumented"]:
@@ -7451,6 +7460,8 @@ def main():
             "runbook_missing": _si_runbook_missing,
             "runbook_ghost": _si_runbook_ghost,
             "runbook_role_mismatch": _si_runbook_role_mismatch,
+            "runbook_prose_mentioned": _si_runbook_prose,
+            "runbook_prose_only": _si_runbook_prose_only,
         },
     }
     if "--write-report" in sys.argv:

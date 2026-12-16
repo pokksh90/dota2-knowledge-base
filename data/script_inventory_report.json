@@ -197,7 +197,7 @@
     "ok": true
   },
   "runbook": {
-    "section": "## 质量审计与软检查（口径说明） / 口径表与命令块",
+    "section": "## 质量审计与软检查（口径说明） / 口径表、命令块与说明正文",
     "parse_error": null,
     "expected": [
       "audit_skill_plans.py",
@@ -209,6 +209,21 @@
       "sync_site.py"
     ],
     "mentioned": [
+      "quality_audit.py",
+      "check_count_claims.py",
+      "check_page_freshness.py",
+      "check_script_inventory.py",
+      "audit_skill_plans.py",
+      "check_leveling_budget.py",
+      "sync_site.py"
+    ],
+    "prose_mentioned": [
+      "sync_site.py",
+      "check_script_inventory.py",
+      "check_page_freshness.py"
+    ],
+    "prose_only": [],
+    "all_mentioned": [
       "quality_audit.py",
       "check_count_claims.py",
       "check_page_freshness.py",

@@ -7429,6 +7429,84 @@
       "conclusion": "在既有新鲜度检查脚本里加 --selftest 分支不新增文件也不改报告结构，info 与 counts 键数保持不变；自检只打印逐例 PASS/FAIL 与通过比总数，不读真实页面、不写报告，页面叶值只因新增定理而增长。",
       "application": "运行收尾循环时把 --selftest 当作独立只读命令，可在 build 前后任意时刻执行；不要把它接进 quality_audit 的常驻 info 或 counts，否则 info 与计数键会增加，页面叶值分母又要重新收敛；执行结果可与人眼读报告分开：自检失败说明分类代码或夹具坏了，真实检查差异说明仓库页或副本落后，两者不可互相替代。",
       "confidence": "verified"
+    },
+    {
+      "id": "a-script-name-in-an-explanatory-paragraph-is-a-claim-about-the-repository-like-a-table-row",
+      "title": "口径说明正文里的脚本名和表格行一样，都是关于仓库的陈述",
+      "premises": [
+        "a-runbook-table-and-command-block-script-mentions-must-be-reconciled-against-disk",
+        "a-script-name-extraction-in-the-runbook-only-accepts-explicit-scripts-paths",
+        "the-runbook-expected-set-is-derived-from-tree-role-prefixes-not-a-hardcoded-list"
+      ],
+      "derivation": "口径说明小节里的表格行把脚本名、检查内容与报告列在一起，读的人据此知道该跑哪支脚本；同一小节里解释口径的说明正文也会写出带 scripts/ 前缀的脚本路径，例如说明收尾里唯一写文件的是哪支脚本、自检覆盖哪些分支。写下一个带 scripts/ 前缀并以 *.py 或 *.sh 结尾的路径，本质上就是在断言仓库里存在这个文件，而且它承担的职责与说明相符；只要文件被改名、删除，或职责从审计/软检查/收尾同步挪走，这段正文就变成过期陈述。表格行需要与磁盘对账，说明正文同样需要，因为二者都是面向人的可读契约，区别只在于表格是逐项契约、正文是解释性陈述；既然同一正则就能抽出路径名，也没有格式上的歧义，就没有理由只核对前者而把后者留成无人验证的手写文字。进一步说，正文里往往还描述了脚本的行为与触发方式，脚本名一旦失效，整段解释的可信度也随之下降，因此把正文路径纳入核对是文档一致性的直接延伸。文档维护者读正文的时间往往比读表格更多，漏核这一处会让解释性文字长期失真。",
+      "conclusion": "说明正文里带 scripts/ 前缀的脚本路径与表格行同属对仓库现状的陈述，必须与磁盘和职责清单核对，否则文档会保留跑不通的名字。",
+      "application": "扩检查器时不要只盯着结构化表格与命令块，凡是在同一小节正文里写出 scripts/ 路径的地方都应抽取核对；写文档时若只是举例，宁可写不带 scripts/ 前缀的名字或注明是示例路径，免得把示例误变成必须存在的契约。扩写说明段后也重跑一次报告确认仅正文清单与实际一致。维护文档后也应把正文提及清单当作检索入口，确认解释段里的脚本名与当前口径一致。",
+      "confidence": "verified"
+    },
+    {
+      "id": "table-and-command-block-mentions-satisfy-required-coverage-while-prose-mentions-only-feed-ghost-and-role-checks",
+      "title": "满足必须提及只认口径表与命令块，说明正文提及只参与幽灵与角色核对",
+      "premises": [
+        "a-runbook-table-and-command-block-script-mentions-must-be-reconciled-against-disk",
+        "missing-ghost-and-role-mismatch-runbook-scripts-are-three-different-repairs",
+        "one-mention-in-either-the-table-or-the-command-block-counts-once"
+      ],
+      "derivation": "未提及检查要回答的是「审计/软检查/收尾同步脚本有没有在运行手册里被正式登记」：口径表负责列清每支脚本查什么、报告落哪、退出码是什么，收尾命令块负责给出可照抄执行的顺序，只有这两处都算正式登记，用户照着表与命令才跑得全。说明正文是解释文字，可能顺带提到某支脚本做过什么，也可能只是历史沿革或边界说明，并不保证给出可执行命令与报告位置；如果正文提及也算已提及，那么把某支脚本从表格和命令块里删掉、只在正文留一句说明，仍会被判为覆盖完整，未提及检查就被绕过了。反过来，正文里若出现已不存在的脚本名，或出现职责不属这三类的脚本名，那仍是事实错误，必须报幽灵或角色不符。于是同一份正文提及承担两种不同角色：作为幽灵与角色核对的输入，但不作为满足必须提及的凭据。把两类判定拆开之后，报告才能同时回答覆盖是否完整、文档里是否留有失效名字这两个问题，而不会用前者掩盖后者。换句话说，覆盖判定与事实核对需要分开设计。",
+      "conclusion": "未提及检查只看口径表与命令块的已声明集合；说明正文里的脚本名只并入幽灵与角色不符的核对范围，不能顶替正式登记。两者不可混用。",
+      "application": "新增审计或软检查脚本时，必须把它写进口径表并在收尾命令块里给出带参数的那一行，只在说明段里提一句不算完成登记；排查未提及告警时应回到表或命令块补行，而不是在正文里补一句解释。阅读报告时看到仅正文提及清单，应判断该脚本是否本应正式登记，再决定补表补命令还是把正文例句改写掉。报告里的未提及与仅正文清单要分开读。",
+      "confidence": "verified"
+    },
+    {
+      "id": "prose-scanning-for-runbook-mentions-must-exclude-table-rows-and-fenced-code-blocks",
+      "title": "说明正文扫描必须先剔除表格行与围栏代码块",
+      "premises": [
+        "a-script-name-extraction-in-the-runbook-only-accepts-explicit-scripts-paths",
+        "a-runbook-table-and-command-block-script-mentions-must-be-reconciled-against-disk",
+        "one-mention-in-either-the-table-or-the-command-block-counts-once"
+      ],
+      "derivation": "口径说明小节由四种文本混排：引导段、Markdown 表格、说明段落和围栏命令块。表格行与围栏命令块已经由原有提取逻辑扫描过，并形成已声明集合；如果说明正文的扫描只是对这一整节逐行套同一个正则，那么表格行里的脚本名会第二次被抽到，命令块里的脚本名也会被当成正文提及，于是每个已声明脚本都会同时出现在正文提及集合里，仅正文提及集合永远是空集。这样既无法判断某支脚本是否只被正文提到，也会让正文提及计数虚高到接近已声明计数。要得到互补的两个来源，扫描正文时必须跳过以竖线开头的表格行，并在遇到围栏标记时用状态开关跳过整段代码块；表格行还要允许前导空白后再判竖线，围栏标记则要逐行翻转状态以免把块内命令行读成说明文字。剩下的行才是真正的说明文字，从中抽出的名字再与已声明集合求差，才能识别仅正文出现的情况，同时并集去重后也不会因重复出现而多计。这种状态开关也让嵌套缩进与空行不会影响跳过逻辑，行序即文档顺序。",
+      "conclusion": "说明正文提取要跳过表格行与围栏代码块（围栏用逐行状态开关），使正文来源与已声明来源互补，仅正文提及才有可判定的含义。再求差。",
+      "application": "实现正文扫描时按行维护是否在围栏内，围栏行本身与其中的命令行都不参与正文抽取，表格行同样跳过；验收时确认表格或命令块里的每个脚本都不会出现在仅正文清单，而真正只在说明段出现的脚本名才会落在该清单里。写完提取函数可用临时拼接的样本文本做正例与负例核对，再跑真实 README 看计数是否与肉眼扫到的正文脚本名一致。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-ghost-or-role-check-applied-to-declared-mentions-only-leaves-prose-stale-references-unnoticed",
+      "title": "幽灵与角色核对若只看表格与命令块，正文里的旧脚本名会漏报",
+      "premises": [
+        "missing-ghost-and-role-mismatch-runbook-scripts-are-three-different-repairs",
+        "a-runbook-table-and-command-block-script-mentions-must-be-reconciled-against-disk",
+        "a-role-prefix-check-verifies-the-token-not-the-fit-between-role-and-file"
+      ],
+      "derivation": "脚本改名或删除时，维护者通常先改口径表与收尾命令块，因为这两处会直接影响照抄命令能否跑通；解释口径的说明段落最容易被漏改。如果幽灵检查与角色不符检查只拿已声明集合去对磁盘，正文里残留的旧脚本名就不会被扫描到，读者照样会看到一段指向不存在文件的说明；同样，若某支脚本的职责从审计/软检查/收尾同步调整为构建或采集，正文里的旧描述也不会触发角色不符。说明正文和表格行一样都是对磁盘的陈述，幽灵与角色不符判的是「这个名字指向的文件是否存在、职责是否属运行手册三类」，与它出现在表格还是正文无关，也不取决于是否给出完整参数。并且并集去重后每个脚本只核对一次，不会因表格与正文都出现而重复告警。因此把已声明集合与正文提及集合取并集后再做幽灵与角色核对，才能覆盖全部文档提及；未提及检查则仍只用已声明集合，二者互不影响，这样既堵住漏报又没有放宽正式登记的要求。这样幽灵与角色两类告警的覆盖范围就和文档实际提到的名字集合完全一致。",
+      "conclusion": "幽灵与角色不符的核对范围应覆盖口径表、命令块与说明正文的并集；只看已声明集合会漏掉正文里残留的不存在脚本名或错配角色，必须扩到并集。",
+      "application": "排查文档里的旧脚本名时同时看幽灵或角色不符告警与正文提及清单；修改脚本职责后，除了更新目录树前缀与表格行，也要搜一遍口径说明正文里的相关描述，确认并集核对没有告警。日常审查时若幽灵清单为空但正文提及里有可疑名字，也应回读对应段落确认它没有在描述已删除的行为。改文档时先搜正文再提交，避免只改表漏改正文。",
+      "confidence": "verified"
+    },
+    {
+      "id": "prose-only-mentions-should-be-reported-separately-instead-of-being-silently-merged-into-declared-list",
+      "title": "仅正文出现的脚本名应单列，不能悄悄并入口径表提及清单",
+      "premises": [
+        "one-mention-in-either-the-table-or-the-command-block-counts-once",
+        "missing-ghost-and-role-mismatch-runbook-scripts-are-three-different-repairs",
+        "the-runbook-expected-set-is-derived-from-tree-role-prefixes-not-a-hardcoded-list"
+      ],
+      "derivation": "说明正文里出现一个实际存在且职责属审计/软检查/收尾同步的脚本名，可能是两种情形：它已在口径表或命令块里正式登记，正文只是再次解释；或者它只在正文被提到，表格与命令块都漏了它。若把正文提及直接并入口径表提及清单，这两种情形在报告里就区分不开，漏登记的脚本会被掩盖，读者也看不出哪一支只被正文顺带提及。保留原有提及清单只装表格与命令块的名字，同时另报正文提及清单与仅正文出现清单，就能让报告直接指出漏登记候选；幽灵与角色核对则用两者并集作为内部核对集合。这样报告字段既保持既有含义，又让仅正文提及这种中间状态可见，对应修复动作是回口径表与命令块补正式行，而不是删掉正文说明。仅正文清单也有助于发现另一类问题：某支脚本本来只用于解释背景，却因正文里写了带 scripts/ 前缀的路径而被误读为运行手册成员，此时可改写说明措辞或明确标注其职责。这样一份报告就能同时服务覆盖核对与过期文案清理，读者不必自己求差集。",
+      "conclusion": "把正文提及并入已声明清单会掩盖漏登记；应保留已声明清单原义，另列正文提及与仅正文出现清单，并在幽灵与角色核对时使用并集。",
+      "application": "读脚本清单报告时先看仅正文出现清单：若其中有应进运行手册的脚本，就到口径表与命令块补行；若只是解释性提及，也确认其存在且角色相符。不要让报告只给一个混合后的提及总数，也不要为了清零该清单而删掉有价值的解释文字，先判断它是漏登记还是正常说明。处理仅正文告警时先确认该脚本是否真属于运行手册三类，再动手修改文档。",
+      "confidence": "verified"
+    },
+    {
+      "id": "moving-from-two-sources-to-three-keeps-existing-partition-fields-stable-and-adds-two-count-keys",
+      "title": "脚本来源从两处扩到三处时，保持既有分区字段稳定并只新增计数键",
+      "premises": [
+        "a-runbook-mention-check-adds-one-info-line-and-three-count-keys-and-moves-the-leaf-count",
+        "a-scope-prefix-check-reuses-the-annotation-info-and-adds-one-count-key",
+        "a-role-prefix-check-extends-the-existing-annotation-info-without-adding-an-info-line"
+      ],
+      "derivation": "原有运行手册分区已经对外输出未提及、幽灵、角色不符、期望集合与已提及集合，下游质量审计按这些字段逐条升级为告警并汇总计数；扩展来源时若改动这些字段的名字或含义，既有告警和计数对不上，历史报告也无法对照。稳妥做法是保持原有字段与其语义不变——已提及仍只指表格与命令块、未提及仍只按已声明集合判定、幽灵与角色不符仍以相同键名输出——只把核对范围内部扩到并集，再新增正文提及与仅正文出现两个清单。汇总侧同样不改常驻信息行条数，只把既有运行手册汇总行的文字扩写为带正文提及数，并在计数区补两个键。这样信息行条数不变，页面叶值只因新增定理前提键与这两个计数键增长，收尾循环的预期变化量可以事先算清。若另起信息行或重命名旧键，下游脚本要跟着改，页面尺寸与历史快照也会出现难以区分的跳变，因此扩展应落在新增字段而不是改写既有契约上。新增清单只增不改也让旧报告里的字段仍可逐项比对，便于定位是哪一轮引入的新来源与影响范围。",
+      "conclusion": "扩来源时保留既有分区字段名与语义，只新增正文提及清单与对应计数键，并复用既有汇总信息行扩写数字，维持告警口径与叶值增量可预测。",
+      "application": "改完检查器后对照报告确认原有字段仍在且未提及判定未变；质量审计只需扩写原汇总信息行并新增两个计数字段，不要另起一条常驻信息行，最后按收尾循环迭代到报告与页面嵌入值一致。新增计数键后要同步 README 的轮次记录与机制说明里的叶值，并确认计数主张检查没有新增未标注数字。最后核对报告与页面字段一致，再查看计数主张。",
+      "confidence": "verified"
     }
   ]
 }
