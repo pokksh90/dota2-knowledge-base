@@ -31,9 +31,21 @@
 后保持原样、源页读取权限错误、副本读取权限错误、copier 抛权限错误、副本路径被目录
 占据；合计十四条，全部仍在临时目录内完成。
 
+第481轮补 --check 与诊断定位：第478轮补的六条边界用例只看返回码与副本文件状态，
+--check 在副本路径被目录占据或断链符号链接时是否也返 2 没有专门样例，
+各失败分支打印的定位前缀（源页 page_label、副本文件 file_label、发布目录 dir_label）
+也没有断言，标签拼错或漏打时自检仍会全过。sync_page 行为不变，--selftest 在原有
+十四条之后再跑八条：--check 遇到副本路径是目录返 2 且诊断含 file_label、--check
+遇到断链符号链接返 2 且不动符号链接、源页缺失含 page_label、发布目录缺失含
+dir_label、源页不可读含 page_label、副本不可读含 file_label、copier 抛权限错误
+含 file_label、写后不一致含 file_label 与两侧读数；合计二十二条，全部仍在
+临时目录内完成、不碰仓库文件与真实发布副本。
+
 用法：python3 scripts/sync_site.py [--check | --selftest]
 """
+import contextlib
 import hashlib
+import io
 import os
 import shutil
 import sys
@@ -114,7 +126,7 @@ def sync_page(page, deploy_dir, check_only=False, copier=None,
     if a_bytes == b_bytes and a_sha == b_sha:
         print("sync_site: synced bytes=%d sha256=%s" % (b_bytes, b_sha))
         return 0
-    print("sync_site: 写后不一致 src=%d/%s dst=%d/%s" % (a_bytes, a_sha, b_bytes, b_sha))
+    print("sync_site: 写后不一致：%s src=%d/%s dst=%d/%s" % (file_label, a_bytes, a_sha, b_bytes, b_sha))
     return 1
 
 
@@ -229,6 +241,74 @@ def selftest():
         _write_bytes(child, b"child\n")
         record("deploy-path-is-directory",
                run() == 2 and os.path.isdir(deploy) and _read_bytes(child) == b"child\n")
+
+        # 第481轮追加八条：--check 遇目录/断链符号链接返 2，各失败诊断带侧别定位前缀
+        def captured(**kwargs):
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc = run(**kwargs)
+            return rc, buf.getvalue()
+
+        file_tag = "<tmp>/dota2-kb-site/index.html"
+        page_tag = "<tmp>/docs/index.html"
+        dir_tag = "<tmp>/dota2-kb-site/"
+
+        # 15 副本路径被目录占据：--check 也返回 2 且诊断含 file_label，目录内文件不动
+        rc15, out15 = captured(check_only=True)
+        record("check-deploy-path-is-directory",
+               rc15 == 2 and file_tag in out15
+               and os.path.isdir(deploy) and _read_bytes(child) == b"child\n")
+
+        # 16 副本路径是断链符号链接：--check 返回 2 且诊断含 file_label，不删除链接也不新建目标
+        shutil.rmtree(deploy)
+        missing_target = os.path.join(td, "missing-target")
+        os.symlink(missing_target, deploy)
+        rc16, out16 = captured(check_only=True)
+        record("check-broken-symlink-deploy",
+               rc16 == 2 and file_tag in out16 and os.path.islink(deploy)
+               and not os.path.exists(missing_target))
+
+        # 17 源页缺失：诊断含源页 page_label
+        os.remove(deploy)
+        missing_page = os.path.join(td, "missing-page.html")
+        buf17 = io.StringIO()
+        with contextlib.redirect_stdout(buf17):
+            rc17 = sync_page(missing_page, deploy_dir, page_label=page_tag,
+                             dir_label=dir_tag, file_label=file_tag)
+        record("missing-page-label",
+               rc17 == 2 and ("仓库页缺失：" + page_tag) in buf17.getvalue())
+
+        # 18 发布目录缺失：诊断含 dir_label，不自动新建
+        missing_dir = os.path.join(td, "missing-deploy-dir")
+        buf18 = io.StringIO()
+        with contextlib.redirect_stdout(buf18):
+            rc18 = sync_page(page, missing_dir, page_label=page_tag,
+                             dir_label=dir_tag, file_label=file_tag)
+        record("missing-deploy-dir-label",
+               rc18 == 2 and ("发布副本目录缺失：" + dir_tag) in buf18.getvalue()
+               and not os.path.exists(missing_dir))
+
+        # 19 源页不可读：诊断含 page_label 且不覆盖既有副本
+        _write_bytes(deploy, stale)
+        rc19, out19 = captured(reader=deny_all)
+        record("page-read-error-label",
+               rc19 == 2 and page_tag in out19 and _read_bytes(deploy) == stale)
+
+        # 20 副本不可读：诊断含 file_label 且不改既有副本
+        rc20, out20 = captured(reader=deny_deploy)
+        record("deploy-read-error-label",
+               rc20 == 2 and file_tag in out20 and _read_bytes(deploy) == stale)
+
+        # 21 写入抛权限错误：诊断含 file_label 且副本保持原样
+        rc21, out21 = captured(copier=deny_copy)
+        record("copier-error-label",
+               rc21 == 2 and file_tag in out21 and _read_bytes(deploy) == stale)
+
+        # 22 写后不一致：诊断含 file_label 与两侧读数
+        rc22, out22 = captured(copier=lambda a, b: _write_bytes(b, b"broken bytes\n"))
+        record("post-write-mismatch-label",
+               rc22 == 1 and ("sync_site: 写后不一致" in out22 and file_tag in out22
+                              and "src=" in out22 and "dst=" in out22))
 
     passed = sum(1 for _, ok in cases if ok)
     print("sync_site: selftest %d/%d passed" % (passed, len(cases)))

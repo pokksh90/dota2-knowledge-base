@@ -7897,6 +7897,84 @@
       "conclusion": "解析成功页面的 report 的 site_copy 必须原样保留排序后的 extras 与逐件分类字段，副本目录缺失时保持空名单。",
       "application": "自检在临时副本目录放同字节、异字节、孤儿三件文件与一个子目录，借用成功解析页面调用 build_report，断言 extras 排序且无 index.html 与子目录、逐件 kind、same_as_docs、docs_bytes 与空字段正确；再传不存在目录断言 present 为 false 且两个名单皆空。",
       "confidence": "verified"
+    },
+    {
+      "id": "check-only-path-kind-directory-and-broken-symlink-both-return-two-not-one-or-zero",
+      "title": "--check 遇到副本路径是目录或断链符号链接时都返 2，不能当成文件缺失或内容不一致",
+      "premises": [
+        "a-sync-must-check-destination-path-kind-before-copy-and-preserve-other-files-in-the-directory",
+        "file-system-selftest-happy-paths-leave-unreadable-and-non-regular-paths-untested",
+        "the-sync-site-selftest-extends-in-place-from-eight-to-fourteen-cases-without-changing-report-or-counts"
+      ],
+      "derivation": "sync_page 在 --check 模式下先要求副本目录存在并读取源页，再检查 deploy 路径：isfile 为真才比较字节；若路径存在但不是普通文件则打印定位并返回 2；文件确实不存在才进入 check_only 的缺失分支返回 2。目录与断链符号链接都属于存在但不是普通文件：对目录调用 isfile 为假而 lexists 为真，对断链符号链接同样 isfile 为假、lexists 为真，因此二者都走非普通文件分支返回 2，且不写任何内容。第 478 轮的边界用例只对目录在写模式下断言返回 2，--check 的模式分支与断链链接没有样例，而返回 2 与返回 1 代表不同修复动作，不能靠普通差异用例覆盖，否则把目录当文件读取或把断链当缺失的回归都不会被现有十四条发现，返回码档位也会失守；两种输入都要在 --check 与写模式之间保持同一档位判断。目录与断链符号链接都不应触发复制路径或进入内容差异分支，--check 同样要守住这条前置判断。",
+      "conclusion": "--check 遇到副本路径为目录或断链符号链接都返回 2 并保留原路径，不按缺失或差异处理，自检须同时覆盖这两种路径形态。目录与断链符号链接的返回码必须一致为 2 并保留原路径，自检要分别覆盖这两种形态。",
+      "application": "在临时发布目录里把 index.html 替换成同名子目录或指向不存在目标的符号链接，分别用 --check 调用 sync_page，断言返回码为 2、诊断含副本定位名，并核对目录内文件或符号链接本身未被删除，且没有新建任何目标文件。并核对调用前后目录列表一致、没有新建目标文件，确认只比对模式既不写也不覆盖任何路径。",
+      "confidence": "verified"
+    },
+    {
+      "id": "broken-symlink-is-detected-by-lexists-not-isfile-so-check-does-not-treat-it-as-missing",
+      "title": "断链符号链接靠 isfile 与 lexists 的差值识别，不能直接当文件缺失",
+      "premises": [
+        "a-sync-must-check-destination-path-kind-before-copy-and-preserve-other-files-in-the-directory",
+        "check-only-path-kind-directory-and-broken-symlink-both-return-two-not-one-or-zero",
+        "the-sync-site-selftest-extends-in-place-from-eight-to-fourteen-cases-without-changing-report-or-counts"
+      ],
+      "derivation": "os.path.isfile 会沿符号链接解析目标，目标不存在时返回假；os.path.lexists 只检查链接本身存在，返回真。sync_page 先用 isfile(deploy) 决定能否读取并比对，随后在 elif os.path.lexists(deploy) 分支报非普通文件，因此断链符号链接会落到该分支返回 2，而不是落到 else 的副本文件缺失。若用 isfile 单独判断存在性，就会把断链符号链接误判为缺失并改变诊断文字；保留 lexists 分支使 --check 与写模式都不会尝试沿断链读取或覆盖。自检因此需单独摆一个断链符号链接夹具，断言返回码、诊断与链接仍存在，覆盖 isfile 与 lexists 之间的这个差值，避免以后把 lexists 删掉时无人察觉，也避免 isfile 单独存在性判断造成误报；捕获文本只校验当次调用，不需要改动 sync_page 的打印格式。目录与断链符号链接都不应触发复制路径，二者的识别入口不同但失败档位必须一致。",
+      "conclusion": "断链符号链接必须归入存在但非普通文件分支返回 2，不得被当成副本文件缺失，也不得尝试沿链接读取或写入。断链符号链接必须归入存在但非普通文件分支返回 2，不得被当成缺失或内容差异。",
+      "application": "在临时副本目录创建指向不存在路径的符号链接代替 index.html，调用只比对模式并断言返回 2、诊断含副本文件定位名、islink 仍为真且目标未被创建；测试结束后随临时目录自动清理，整个过程不碰真实发布副本与仓库页。并断言诊断含副本文件标签与非普通文件短语，避免把断链误归入缺失分支后悄悄改变修复动作。",
+      "confidence": "verified"
+    },
+    {
+      "id": "diagnostic-labels-are-the-only-locator-when-paths-come-from-another-working-directory",
+      "title": "失败诊断里的 page_label、dir_label、file_label 是操作者唯一的定位线索，标签必须与侧别一一对应",
+      "premises": [
+        "a-selftest-runs-in-a-temp-tree-so-it-cannot-touch-the-repo-page-or-the-real-deploy-copy",
+        "file-system-selftest-happy-paths-leave-unreadable-and-non-regular-paths-untested",
+        "a-warning-about-an-external-directory-belongs-where-the-operator-runs-the-sync-command"
+      ],
+      "derivation": "sync_page 把绝对路径藏在参数里，打印给操作者的只有侧别标签：查仓库页缺失与不可读用 page_label，查发布目录缺失用 dir_label，查副本不可读、非普通文件、写入失败与写后不一致用 file_label；命令行默认标签分别是 docs/index.html、../dota2-kb-site/ 与 ../dota2-kb-site/index.html。自检为了不碰真实文件传入临时目录标签，如果某个分支漏打标签、打错侧别或把页面路径写进副本诊断，操作者看到错误文字却不知道改哪一侧，重试与排障都会走弯路，成功分支不需要标签但失败分支每一条都要有。第 478 轮自检只断言返回码与文件内容，不抓标准输出；要让标签成为契约，就必须在捕获输出后逐条断言对应侧别标签与关键中文短语出现。因此自检对每个失败分支都必须同时锁定返回码与对应侧别标签，不能只核退出码；标签与侧别的对应关系需要逐分支固定下来。",
+      "conclusion": "每个失败分支的输出必须带与侧别对应的标签，自检要同时断言返回码与标签文本，而非只看是否非零。每个失败分支的输出必须带与侧别对应的标签，自检要同时断言返回码与标签文本。",
+      "application": "在临时目录自检里用 redirect_stdout 包住 sync_page 调用，分别触发源页缺失、发布目录缺失、源页不可读、副本不可读与写入失败，断言每个输出含对应 page_label、dir_label 或 file_label 及该分支固定短语，不只比较退出码，断言失败时能直接看出是哪一侧标签漏了。断言每个输出含对应 page_label、dir_label 或 file_label 及该分支固定短语，不只比较退出码。",
+      "confidence": "verified"
+    },
+    {
+      "id": "selftest-must-capture-stdout-because-return-code-alone-cannot-detect-wrong-or-missing-labels",
+      "title": "只断言返回码的自检看不出诊断标签缺失或写错，必须捕获标准输出",
+      "premises": [
+        "diagnostic-labels-are-the-only-locator-when-paths-come-from-another-working-directory",
+        "a-selftest-failure-is-reported-per-case-plus-a-pass-fraction-so-one-red-case-is-not-hidden",
+        "the-sync-site-selftest-extends-in-place-from-eight-to-fourteen-cases-without-changing-report-or-counts"
+      ],
+      "derivation": "sync_page 的所有失败与成功信息都在 print 里，返回值只编码 0、1、2 三档；即使某分支把 page_label 打印成 file_label、省略标签或拼错中文前缀，只要返回码仍是 2，原自检用例也会 PASS。把输出重定向到字符串缓冲后再断言标签与短语，才能让口径变化立刻变红；同时不能让自检自身的 PASS/FAIL 行混入被捕获文本，因此捕获要包住单次 sync_page 调用而不是整个 selftest。捕获用标准库内存缓冲完成，不写文件、不依赖终端编码，符合临时目录自检的只读边界，也不受终端是否附着或输出重定向影响，捕获字符串比较即可稳定判定。自检若只看返回码，标签拼错、侧别互换或整段遗漏都会保持全绿，无法形成回归保护；把输出捕获后比较标签，才能让这类文案回归在临时目录内立刻暴露，同时保持失败说明仍指向具体侧别，不让输出捕获本身破坏逐例 PASS/FAIL 的顺序与汇总。",
+      "conclusion": "诊断类自检必须捕获单次调用输出并断言标签内容，返回值断言不能替代输出断言，否则标签回归会悄悄通过。诊断类自检必须捕获单次调用输出并断言标签内容，返回值断言不能替代输出断言。",
+      "application": "为临时自检写一个 captured() 辅助：用 io.StringIO 与 contextlib.redirect_stdout 只包住一次 run() 调用，返回返回码与完整输出；各诊断用例先解包这两个值，再断言返回码与预期标签、短语，避免重复调用改写状态，也方便每个诊断用例同时检查返回码与输出片段。避免重复调用改写状态，并让每个诊断用例同时核对返回码与输出片段。",
+      "confidence": "verified"
+    },
+    {
+      "id": "sync-self-test-extends-in-place-from-fourteen-to-twenty-two-cases-without-changing-report-or-counts",
+      "title": "同步自检在既有 --selftest 里从十四条扩到二十二条，不改报告字段与 counts 键数",
+      "premises": [
+        "the-sync-site-selftest-extends-in-place-from-eight-to-fourteen-cases-without-changing-report-or-counts",
+        "a-selftest-flag-runs-before-report-building-and-never-rewrites-the-report-or-counts",
+        "adding-a-selftest-flag-inside-the-existing-script-moves-the-leaf-denominator-only-by-the-new-theorems"
+      ],
+      "derivation": "sync_site.py 的 --selftest 在 main 里先于真实同步判断执行，只在临时目录内运行并返回通过数比较结果，不写任何 JSON 报告，也不生成页面载荷。新增的目录只比对、断链符号链接与六条诊断标签用例只是把同一 selftest() 的 cases 列表从十四项扩到二十二项，因此 script_inventory 的脚本数仍是十七、quality_report 的 counts 键数与 info 条数不变，页面叶值分母只随本轮新增定理增长。若为自检另建测试文件或新开关，反而会推进 scripts 清单与口径表分母，与本轮只补分支保护的目标不符。因此新增八条用例仍并入原 selftest 与 --selftest 分支，只扩用例数，不新开脚本或开关，也不触发任何报告写入，清单与计数分母保持不动，真实 --check 仍应与临时自检分开运行、互不替代，前者看真实副本状态，后者只看临时夹具行为。",
+      "conclusion": "新增八条同步自检并入既有 --selftest，总数从十四条到二十二条，报告与计数键不变，文档只更新自检合计条数与新增覆盖说明。新增八条同步自检并入既有 --selftest，总数从十四条到二十二条，报告与计数键不变。",
+      "application": "修改 scripts/sync_site.py 的 selftest() 后先跑 --selftest 确认二十二条全过，再跑 --check 确认真实副本 already-same，最后按固定收尾循环重跑报告并核对 counts 键数与 info 条数保持原值，只有新增定理拉动叶值；反过来若新建独立测试脚本，清单分母与口径表都要跟着动，收益却只有同几项断言，不符合最小改动口径，因此沿用原开关与逐例汇总格式，只增加用例数。再跑 --check 确认真实副本 already-same，最后按固定收尾循环重跑报告并核对 counts 键数与 info 条数。",
+      "confidence": "verified"
+    },
+    {
+      "id": "post-write-mismatch-diagnostic-must-name-destination-file-like-write-failure",
+      "title": "写后不一致的诊断也要带副本文件标签，与写入失败一样能定位到目标文件",
+      "premises": [
+        "a-sync-step-must-hash-both-files-again-after-the-write-not-before-it",
+        "copy-permission-failure-returns-two-while-copy-completed-with-wrong-bytes-returns-one",
+        "diagnostic-labels-are-the-only-locator-when-paths-come-from-another-working-directory"
+      ],
+      "derivation": "写后不一致发生在 copier 已经返回、重新读取两侧并算指纹之后，脚本返回 1 并打印 src 与 dst 两侧的字节数和 SHA256；这与写入抛权限错误返回 2 是不同档位，但对操作者同样指向副本文件这一侧。原实现只在写后不一致行打印两侧读数而不带 file_label，与其余副本失败分支的定位口径不一致，输出被日志收集后无法直接看出目标路径。补上 file_label 后，写后不一致与写入失败、副本不可读、非普通文件共享同一目标定位；自检则断言该行含写后不一致短语、file_label 以及 src 与 dst 两侧读数，验证目标定位与两侧指纹同时在场，避免只拿到一段没有侧别的读数，使返回 1 的分支与返回 2 的写入失败都能直接定位副本文件。因此写后不一致行要与副本不可读、非普通文件、写入失败共享副本文件标签口径，自检要抓输出并检查目标定位，写后不一致与写入失败只差返回码档位、不差副本侧别标签，二者输出都应能直接点名目标文件，既保留 src 与 dst 两侧读数，也保留侧别标签作为定位前缀。",
+      "conclusion": "写后不一致诊断必须包含 file_label 与两侧读数，使返回 1 的分支也具备副本定位信息，与其余副本失败分支保持一致。写后不一致诊断必须包含 file_label 与两侧读数，使返回 1 的分支也具备副本定位信息。",
+      "application": "把 sync_page 写后不一致的打印改为先带 file_label 再输出 src 与 dst 字节数与 SHA256；自检注入写入坏字节的 copier，捕获输出并断言返回 1、含写后不一致短语、副本文件标签与两侧字节数、指纹读数，并确认副本仍是坏字节夹具的内容。断言返回 1、含写后不一致短语、副本文件标签与两侧字节数及指纹读数，并确认副本仍是坏字节夹具内容。",
+      "confidence": "verified"
     }
   ]
 }
