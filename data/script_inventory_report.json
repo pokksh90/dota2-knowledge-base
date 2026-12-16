@@ -92,6 +92,40 @@
     "ghost": [],
     "ok": true
   },
+  "docs": {
+    "section": "## 目录结构 / docs/",
+    "parse_error": null,
+    "documented": [
+      ".nojekyll",
+      "README.md",
+      "index.html",
+      "build.py",
+      "template.html"
+    ],
+    "actual": [
+      ".nojekyll",
+      "README.md",
+      "build.py",
+      "index.html",
+      "template.html"
+    ],
+    "undocumented": [],
+    "ghost": [],
+    "ok": true
+  },
+  "schema": {
+    "section": "## 目录结构 / schema/",
+    "parse_error": null,
+    "documented": [
+      "knowledge-schema.json"
+    ],
+    "actual": [
+      "knowledge-schema.json"
+    ],
+    "undocumented": [],
+    "ghost": [],
+    "ok": true
+  },
   "ok": true,
   "counts": {
     "documented": 16,
@@ -101,6 +135,14 @@
     "data_documented": 20,
     "data_actual": 20,
     "data_undocumented": 0,
-    "data_ghost": 0
+    "data_ghost": 0,
+    "docs_documented": 5,
+    "docs_actual": 5,
+    "docs_undocumented": 0,
+    "docs_ghost": 0,
+    "schema_documented": 1,
+    "schema_actual": 1,
+    "schema_undocumented": 0,
+    "schema_ghost": 0
   }
 }

@@ -6473,6 +6473,84 @@
       "conclusion": "目录清单检查必须排在主审计与页面重建之前，并在目录树改动当轮重跑；顺序颠倒时新报告进不了页面内联，新鲜度检查要到下一轮才会报出差异，滞后的那一份页会在表面上仍然显示旧版本与旧计数。",
       "application": "本轮收尾命令块保持 nine 步写法，第一步是目录清单检查写报告；改完 README 的 data/ 段后，先跑该检查器确认两个分区各自登记对数等于实际对数，再依次跑计数检查、加点审查、预算复核、主审计、构建、复制、新鲜度、主审计，直到磁盘质报告摘要连续一致；若中途脚本重写报告造成键序变化，以内容字段为准并重跑到摘要稳定。",
       "confidence": "verified"
+    },
+    {
+      "id": "a-dotfile-and-hyphenated-names-need-their-own-entry-in-the-tree-parser-before-a-bidirectional-diff-means-anything",
+      "title": "点文件与含连字符的名字要在抽名正则里先被承认，双向比对才算数",
+      "premises": [
+        "a-doc-vs-disk-listing-check-must-be-bidirectional",
+        "a-directory-listing-check-counts-files-only-and-ignores-build-dirs",
+        "a-listing-check-must-scope-to-the-one-authoritative-block-not-the-whole-doc"
+      ],
+      "derivation": "双向比对只有在两侧的收录口径一致时才有意义：磁盘侧按后缀白名单把普通文件列成实际集合，文档侧靠正则从目录树子行里抽名字。若磁盘侧收了 .nojekyll、README.md 这类文件，而抽名正则只认 *.py、*.sh 或 *.json，则它们不可能出现在文档集合里，检查器每一轮都会报未登记，报出的是口径差而不是目录树漏登；反过来，若正则比白名单更宽，磁盘上不在白名单里的文件也会以幽灵条目冒出来。点文件没有主名，形如 [[A-Za-z0-9_-]+\\.后缀] 的写法匹配不到；含连字符的 knowledge-schema.json 若字符类漏了连字符，同样会抽成残缺或抽不到。例如 docs/ 目录里的 .nojekyll 没有主名前的短名，若不单列分支就永远抽不出；knowledge-schema.json 若漏掉连字符，会被截成不完整的名字而报幽灵。因此每个子树都要把两件事成对声明：磁盘后缀白名单与文档名字正则，点文件单独给一条分支，连字符纳入字符类；两侧对齐之后，差集才只剩真正的登记缺口。",
+      "conclusion": "新增子树的目录检查必须先让磁盘后缀白名单与文档抽名正则成对兼容，并显式承认点文件与含连字符的文件名；否则双向比对报出的未登记或幽灵，只是两侧口径不同造成的假差异。",
+      "application": "维护者把目录检查扩到新子树时，先把该目录的文件全集列出来（含 .nojekyll、README.md 这类常被忽略的项），逐类核对磁盘后缀与文档正则是否都认得；看到未登记条目，先判断是目录树真的少写了一行，还是正则不认这种名字，再决定改目录树还是改正则。禁止用「反正报过一次就放宽白名单」的办法把真实文件排除在检查之外。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-multi-subtree-inventory-check-must-report-each-subtree-denominator-or-one-pass-is-read-as-the-whole-tree",
+      "title": "多子树清单检查要逐子树报分母，单行合计会被读成整棵树通过",
+      "premises": [
+        "a-passing-check-must-report-its-denominator",
+        "a-passing-check-still-adds-a-line-to-the-report",
+        "a-script-inventory-outlives-the-directory-listing-it-was-copied-into"
+      ],
+      "derivation": "一份 checklist 的分母只说明它数了哪些东西，不说明它没数哪些东西。目录树里并排着 scripts/、data/、docs/、schema/ 四棵子树，若检查器只打印一个合计或只打印先接入的那一棵，那么「登记数等于实际数」这个结论在读者眼里会覆盖整棵树，而未被枚举的子树即使落后也照样显示通过。把每个子树拆成独立分区并各报一行 info（登记数、实际数、未登记数、幽灵数），等于给每格一个自己的分母：哪一格没对上一眼可见，哪一格分母为零也能看出是空目录还是没接上。报告里同时保留各分区的 parse_error 与 ok，总 ok 取所有分区与脚本段的合取，避免任何一个分区通过就把总 ok 置真，也避免分母被合并且成一个数后读者无从追问缺口落在哪一格；总 ok 为假时再由各分区差集逐条 warn，把注意力导向具体文件；否则读者看到的只是「登记十六支等于实际十六支」这一对数字，无法察觉另一格少了两个文件、另一格全对。",
+      "conclusion": "多子树清单检查必须为每棵子树单独报出登记数与实际数这组分母并各自给出 ok，总 ok 取全部分区的合取；只报一个合计或只报先接入的子树，会把未覆盖分区的落后读成整棵树都通过了。",
+      "application": "扩展目录检查时按子树循环追加 info 行，报告新增分区时同名给出 documented、actual、undocumented、ghost、parse_error、ok 字段，计数键也按子树前缀命名；读报告的人看到「某子树未登记」时直接去改 README 目录树，看到某子树 parse_error 时去修树里那一节的格式，而不是回头放宽总 ok 的合取条件。",
+      "confidence": "verified"
+    },
+    {
+      "id": "an-inventory-check-covers-only-tracked-files-while-the-deploy-copy-belongs-to-the-byte-freshness-check",
+      "title": "目录清单检查只管仓库里纳入版本管理的目录，仓库外的发布副本归字节新鲜度检查",
+      "premises": [
+        "a-deploy-copy-is-compared-by-bytes-not-by-payload",
+        "an-absent-deploy-copy-must-be-reported-not-treated-as-pass",
+        "a-disk-listing-check-must-count-json-files-without-requiring-them-to-be-source"
+      ],
+      "derivation": "清单检查的参照物是 README 里那棵目录树，而目录树描述的是仓库自身的结构：它数 docs/ 下的 build.py、template.html、index.html、README.md 与 .nojekyll，却不数仓库外同级目录 dota2-kb-site/ 里那份发布用的 index.html，因为那份文件不在 git 里、也没有任何目录树行会列它。硬把仓库外文件塞进清单检查，会得到「磁盘有、目录树没写」的永久未登记，除非往目录树里加一行不存在的路径，反而污染仓库结构。发布副本的正确判据在第459轮已定：整文件 SHA256 比对，存在、相同、落后三态由新鲜度检查报告，缺失时显式记未比对。两个检查分工由此确定：清单检查负责仓库内文件是否都登记且不幽灵，新鲜度检查负责仓库页与仓库外副本是否逐字节一致，二者分工清晰；两者混在一起，副本落后不会出现在清单报告里，目录树漏登也不会让指纹比对报错。",
+      "conclusion": "目录清单检查只应枚举仓库内、纳入目录树的目录，仓库外的发布副本不进入清单；副本的状态由按整文件指纹比对的新鲜度检查负责，二者不可互相替代。",
+      "application": "在 README 里给 docs/ 段补行时，只登记仓库 docs/ 目录里真实存在的文件（包括点文件 .nojekyll 与说明 README.md），不把 ../dota2-kb-site/ 写进目录树；验证发布副本是否跟上，仍按收尾顺序在复制之后跑 check_page_freshness 并写报告，看 site_copy 三态，而不是看目录清单的 ok。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-tree-spelling-check-compares-names-only-so-a-stale-or-misaligned-comment-is-invisible-to-it",
+      "title": "目录树检查只比文件名，注释文字与列对齐落后它看不见",
+      "premises": [
+        "a-listing-check-must-scope-to-the-one-authoritative-block-not-the-whole-doc",
+        "a-doc-vs-disk-listing-check-must-be-bidirectional",
+        "a-listing-is-a-promise-only-once-a-check-reads-it"
+      ],
+      "derivation": "抽名正则从目录树子行里只捕获树形前缀之后的文件名 token，行尾的注释、空格与竖线对齐完全不进入比对。于是检查器能保证的是「每个实际文件在树里有一个同名的行、每一行都能找到实际文件」，它保证不了这一行后面的说明是否仍符合文件职责，也保证不了注释是否对齐。文件改了名字但旧注释被保留、或文件职责变了注释没改，检查器都会照常通过；列对齐被改乱同样通过，因为正则先剥掉树形字符再取名字。改名时旧注释若被保留，或职责已变而注释未改，检查器都不会报错，因为这些文字从不进入比对。目录树里每行形如树形前缀加文件名再加注释，抽名只取前缀之后到空白前的那一段 token：行尾注释改写、整段删掉、列对齐增减空格都不改变捕获到的名字集合，检查器因此照常通过。这不是缺陷而是判据类型不同——成员是否存在可以用双向差集写成机器判据，注释是否准确却没有可枚举的参照集合。把边界说清，读者才不会把清单检查通过读成说明文字也正确，也不会误以为检查器会替人复核职责描述。",
+      "conclusion": "目录树清单检查的判据是文件名的双向差集，只负责成员是否登记齐全、有无幽灵；注释内容是否准确与列对齐是否整齐不在它的判据内，需要通过别的方式或人工复核。",
+      "application": "改完文件职责或改名后，即使 check_script_inventory 报全部通过，也要顺手核对目录树那一行的注释是否仍准确；写新说明时不要把「目录清单已全对上」当作注释文字也已审过的证据。维护说明文字仍按第460轮的口径引用脚本职责表，避免两处说明各自过期，改职责时两处一起改并同步 README 职责说明。",
+      "confidence": "verified"
+    },
+    {
+      "id": "each-added-inventory-subtree-adds-its-own-info-and-count-keys-and-moves-the-leaf-denominator-again",
+      "title": "每扩一棵子树就多一条 info 与四个计数键，页面叶值分母要再收敛一遍",
+      "premises": [
+        "adding-a-check-that-is-inlined-adds-its-own-report-line-and-changes-the-report-leaf-count",
+        "a-freshness-check-must-ignore-the-build-timestamp",
+        "a-freshness-check-reads-the-report-before-the-audit-overwrites-it"
+      ],
+      "derivation": "页面内联的是 quality_report，而 quality_report 的 infos 数组每接一棵子树就多一条常驻 info 行，counts 对象每棵子树多 undocumented 与 ghost 两个键；第463轮一次扩 docs/ 与 schema/ 两棵，于是 info 行加二、计数键加四。quality_report 因此变长，docs/index.html 里内联的载荷叶值数也跟着变；而 package 报告的叶值数又写在 index 的 mechanism、README 的新轮次块以及新鲜度报告的 counts 里。若文字里先写死一个叶值数再重建页，新鲜度检查会把旧页判为滞后并报出一串差异，直到「写报告 → 重建页 → 复制发布副本 → 新鲜度 → 主审计」循环到相邻两次报告一致。叶值分母是结果不是输入：先让脚本跑出终值，再把终值写回文字并重跑到不动点，避免在旧轮次记录里修改历史数字。",
+      "conclusion": "每给目录清单检查新增一棵子树，quality_report 就多一条 info 与两个计数键，内联页面的叶值分母随之改变；文字里的叶值必须在收尾循环收敛后取终值，不能提前写死。",
+      "application": "扩子树后先不填叶值数字，或先用占位符，随后按固定顺序重跑目录清单检查、计数检查、加点审查、预算复核、主审计、构建、复制、新鲜度、主审计，直到磁盘质量报告摘要连续一致，再把实测叶值写进 README 与索引说明并再回归一到两轮确认差异为零；若中途报出叶值差异，先检查是不是报告写了之后没重建页，而不是手抄旧数字顶上。",
+      "confidence": "verified"
+    },
+    {
+      "id": "an-omission-in-the-tree-is-fixed-by-registering-the-file-not-by-narrowing-the-checker-scope",
+      "title": "目录树漏登记该补行，不该把检查器收窄到排除那个文件",
+      "premises": [
+        "a-listing-is-a-promise-only-once-a-check-reads-it",
+        "a-doc-listing-parse-failure-is-a-warning-not-an-empty-pass",
+        "a-script-inventory-outlives-the-directory-listing-it-was-copied-into"
+      ],
+      "derivation": "检查器报出 docs/ 未登记 .nojekyll 与 README.md 时，有两种修法：其一把目录树补上这两行，让清单与磁盘一致；其二是把后缀白名单收窄成不含 .nojekyll 与 .md，或给检查器加排除名单，让告警消失。后者在形式上也能让 ok 变为真，但代价是检查范围被缩小到恰好等于当前目录树已经写到的内容，从此这两类文件再加多少都不会被看见，清单检查退化成自证。目录树之所以要列全，是因为它承担了目录结构的承诺：读者靠它知道仓库有哪些文件；把点文件与说明文件排除在清单之外，等于承认它们是「不需要说明的文件」，而 .nojekyll 决定 GitHub Pages 是否走 Jekyll 处理、docs/README.md 写了站点重建方法，都值得一行说明。因此正确的修法是补登记，只有确实不属于仓库结构的临时产物才谈排除。目录树只列了一半文件时，读者按树找文件就找不到 .nojekyll 与 docs/README.md，这两个真实文件实际上成了隐形的。",
+      "conclusion": "目录树与实际目录不一致时，应把漏登记的真实文件补进目录树并写清职责；收窄后缀白名单或加排除名单会让检查范围缩回到当前清单，使漏登不再可见，只适用于临时产物。",
+      "application": "看到某子树报未登记，先判断该文件是不是仓库内容的一部分（源码、模板、说明、点文件配置都算），是就在目录树对应节点下补一行并写明职责；若判断是构建缓存或临时产物，再在检查器的目录忽略规则里排除，并确认该排除不含任何纳入版本管理的文件；补行时按树形符号对齐并把一句职责写在行尾注释，注释不抄任何会变的数字。",
+      "confidence": "verified"
     }
   ]
 }
