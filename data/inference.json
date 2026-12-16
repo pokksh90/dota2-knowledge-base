@@ -6395,6 +6395,84 @@
       "conclusion": "只要新增的检查会把 info 行或 counts 键写进被页面内联的 quality_report，就必须按「审计写报告 → 重建页 → 复制副本 → 新鲜度检查 → 再审计」重跑到报告不再变化，否则页面叶值分母与差异计数都不稳定。",
       "application": "每次给主审计接入新软检查后，按固定顺序跑两到三轮直到相邻两次质量报告 md5 相同且新鲜度报告为零差异；旧的叶值数字只当历史快照不手抄，需要数字一律读 page_freshness 报告的分母字段。把新增检查当作一次会改变报告结构的数据改动来排收尾顺序，而非只改代码；只要 info 行数或 counts 键数一变，叶值分母都会跟着变，md5 与页面内联报告一致才是收敛判据。",
       "confidence": "verified"
+    },
+    {
+      "id": "a-generated-report-omitted-from-the-tree-is-invisible-to-a-listing-check",
+      "title": "树里没登记的生成报告与源文件同样算「未登记」",
+      "premises": [
+        "a-listing-is-a-promise-only-once-a-check-reads-it",
+        "a-script-inventory-outlives-the-directory-listing-it-was-copied-into",
+        "a-claim-check-can-only-see-the-files-it-reads"
+      ],
+      "derivation": "README 的目录树是手写的，手写清单只会记录写它的人当时记得的东西；磁盘上的文件不会因为没被写进树就消失。第461轮把 scripts/ 子树接进检查器以后，同一份目录树里的 data/ 段仍然停在十四行，而 data/ 目录下实际有二十个 json 文件：多出来的六份都是脚本生成物，由 check_count_claims、check_leveling_budget、check_page_freshness、quality_audit、check_script_inventory 与 audit_skill_plans 分别写出。它们不是「可有可无的缓存」，而是每轮审计的输入或输出，读者若只按目录树找文件，会以为这些报告不存在。检查器对磁盘有、文档无的条目一律记为 undocumented，这个定义不区分源文件与生成物：只要目录树承诺「这是目录全貌」，漏掉一份生成物与漏掉一支脚本同样让承诺失真。反过来，如果检查器只扫 *.py 与 *.sh，它就把六份 json 永远算作「不归我管」，于是目录树可以一直少列六行而全绿——那正是「检查器只能看见它读的文件」这条旧定理在目录层复现：检查范围之外的文件不会被报错，只会被沉默地放过。",
+      "conclusion": "目录树一旦被当作目录全貌来读，清单检查就必须把生成报告也算在内；只盯源文件后缀的检查器会把六份报告长期留在「未登记」状态而不发一声警告。",
+      "application": "教练或维护者要判断「这份目录树还能不能信」，先看检查器到底枚举了哪些扩展名：只枚举脚本后缀时，data/ 段的漏登记不会被任何审计拦下；要让承诺成立，就得把 data/ 下的 *.json 一并纳入同一套双向比对，并允许生成报告以「生成物」标注身份，而不是要求它们必须像源文件一样被手写维护；检查报告本身也要把两个子树各自的分母分开写出，读报告的人才知道哪一格真的对上了。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-directory-check-that-owns-one-subtree-must-declare-what-it-leaves-unchecked",
+      "title": "只覆盖一个子树的目录检查，必须写明它没覆盖哪一个",
+      "premises": [
+        "a-doc-vs-disk-listing-check-must-be-bidirectional",
+        "a-passing-check-must-report-its-denominator",
+        "a-listing-check-must-scope-to-the-one-authoritative-block-not-the-whole-doc"
+      ],
+      "derivation": "第461轮的检查器在报告里写明「README 目录树 scripts/ 已登记十六支、实际十六支」，通过时也报出分母，这一点已经做对；但它的名字叫 script_inventory，报告只覆盖 scripts/ 一个子树，而同一份围栏代码块里还并排着 docs/、schema/、data/ 三个节点。分母只报自己那一格时，读者很容易把「十六对十六」误读成「整份目录树都对上了」。检查器没有说谎，它只是没有说边界：它parse 的第一个节点之后就不再往后看，data/ 段的十四行与磁盘的二十个文件之间的差从未进入任何一个字段。要修复这种半覆盖，两种办法都成立——要么把同一套双向算法复用到 data/ 子树，让报告里出现第二组分母与差集；要么在报告的字段里显式写出 covered_nodes 与 unchecked_nodes，让「全绿」只能覆盖已声明的那一格。最坏的是第三种：既不扩范围，也不写边界，让通过信息读起来像全局结论。因此一条目录检查的粒度声明与它的比对结果同样属于输出的一部分，缺了它，通过二字就超出了检查器实际的视界。",
+      "conclusion": "目录检查的输出必须包含「我覆盖了哪些节点、没覆盖哪些节点」以及每个子树各自的分母；只报一个子树的通过，不足以支持整份目录树的结论，读者也无从知道另一格是否被漏掉。",
+      "application": "本轮把同一套双向比对扩到 data/ 段：报告新增 data 分区，在给出登记对数、实际对数、未登记与幽灵两份差集之外，仍保持 scripts/ 段的原有字段不变；改写后检查器对两个子树各报各的分母，任何一段漏登记都会让总 ok 变为 false，并在主审计里落成逐条警告。维护者在读报告时应先看分区分母，再看总布尔值。",
+      "confidence": "verified"
+    },
+    {
+      "id": "generated-reports-must-be-labelled-as-derived-when-listed-in-the-tree",
+      "title": "把生成报告写进目录树时，必须标成「生成物」而不是源文件",
+      "premises": [
+        "a-hand-written-summary-of-a-generated-file-goes-stale-silently",
+        "a-build-artifact-goes-stale-the-moment-its-source-changes",
+        "a-directory-listing-check-counts-files-only-and-ignores-build-dirs"
+      ],
+      "derivation": "data/ 下的二十个 json 并不平等：十五个是手工或脚本维护的源数据，另外五份报告（quality_report、count_claim_report、page_freshness_report、script_inventory_report、leveling_budget_report，以及 skill_plan_audit）是每轮收尾被脚本整份重写的产物。手写目录树如果只写文件名不给身份，后来者会按同样的方式去编辑报告文件，下一次收尾就会被脚本覆盖；或者反过来，把报告当成「只有脚本要读的东西」而不登记，于是目录树与磁盘长期差着六行。两者都不是正确形态：目录树要列它，因为它是目录里的真实文件；但必须用与源数据不同的措辞标出「自动生成、每次审计重写、不要手改、以报告为准」。这正好接上旧定理：手写的生成物摘要会悄悄过时，所以树里只标身份与生成脚本，不抄报告里的任何数字；数字留在报告自身，由报告与页面的逐叶比对去保证一致。标注不是装饰，它决定了读者对这份文件的权限预期——源数据你可以改，生成报告你只能重跑生成它的脚本。",
+      "conclusion": "生成报告应当登记进目录树并注明它是生成物及其生成脚本；漏登会让目录全貌失真，不标身份则会让读者误以为它可以手改、或手抄其中的数字。",
+      "application": "本轮在 README 的 data/ 段补上六行生成报告，每行以「生成物」开头、写明由哪支脚本产出、并注明数值以报告为准；不写任何具体字节数、叶值数或计数，避免手写快照再次过时。后续新增报告时，同一轮就要在 data/ 段补一行生成物标注，否则目录检查会立即报未登记；读者看到某行以生成物开头，就知道改它应当去改生成脚本，而不是直接编辑该 json。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-disk-listing-check-must-count-json-files-without-requiring-them-to-be-source",
+      "title": "磁盘侧枚举只认文件与后缀，不判断该文件是源还是产物",
+      "premises": [
+        "a-directory-listing-check-counts-files-only-and-ignores-build-dirs",
+        "a-doc-vs-disk-listing-check-must-be-bidirectional",
+        "a-passing-check-must-report-its-denominator"
+      ],
+      "derivation": "第461轮给 scripts/ 段定下的枚举规则是「只列 isfile 且后缀命中」，目录如 __pycache__ 不算。把同一套算法用到 data/ 段时，后缀从 .py/.sh 换成 .json，其余不变：不递归、不看内容、不判断这文件是手写还是生成；data/ 下的二十个 json 全部是普通文件，目录里没有子目录，因此实际集合就是二十个文件名。之所以不能在检查器里替文件分类，是因为分类需要读内容或读脚本，而检查器的职责只是「目录树登记的名字集合」与「磁盘上真实存在的名字集合」两份集合的差；一旦按「是否源文件」过滤，生成报告就会从磁盘侧消失，于是把生成报告误写进树也不会被报幽灵，把生成报告漏写也不会被报未登记——检查器反而失去了它唯一能守的契约。分类信息（谁是生成物）属于目录树那一侧的标注，属于文档语义，不属于集合比对。枚举规则越简单，检查结果越不容易被「这个文件算不算数」的争论拖进主观判断，也越容易在下一轮原样复用：同一段抽名函数只要换一个后缀参数，就能从脚本段直接搬到数据段，误差面不增加。",
+      "conclusion": "目录检查的磁盘侧只枚举普通文件并按后缀过滤，不对文件做源文件/生成物的分类；分类由文档标注承担，检查器只保证两边名字集合相等且报出分母。",
+      "application": "本轮 data/ 分区的实际集合由 os.listdir 加 isfile 与 .json 后缀得到，共二十项；文档集合由 README 目录树 data/ 节点的子行抽出。两者双向差集都为空时通过并打印「登记 N / 实际 M」，有差则逐条报未登记或幽灵。新增任何 data/*.json 生成物时，模板保持不变，只需在 README 补行；删除文件时同理，幽灵条目会指回树上那一行，提示把它一起删掉。",
+      "confidence": "verified"
+    },
+    {
+      "id": "extending-a-checker-by-a-second-subtree-changes-the-report-and-the-page-leaf-count-again",
+      "title": "给既有检查器加第二个子树，会再次改变报告长度与页面叶值分母",
+      "premises": [
+        "adding-a-check-that-is-inlined-adds-its-own-report-line-and-changes-the-report-leaf-count",
+        "a-passing-check-still-adds-a-line-to-the-report",
+        "a-freshness-check-must-ignore-the-build-timestamp"
+      ],
+      "derivation": "第461轮已经验证过：新增一条常驻 info 与 counts 里的两个键，会让 data/quality_report.json 变长，而该报告被内联进 docs/index.html，于是页面逐叶比对的叶值分母随之变化，必须先放占位符、跑若干轮收敛、再回填终值。本轮在检查器里补 data/ 分区，报告 data/script_inventory_report.json 自身虽不内联进页面，但 quality_audit 会为它多输出一条 info（或把原 info 改长），并再往 counts 加两个键（数据侧未登记数与幽灵数），这两处都会进入 quality_report，进而继续抬高叶值分母；同时 0.9.190 的页面字数、发布副本 SHA 也会随之变化。如果收尾时只跑一次 quality_audit 就定稿，页面内联的还是上一轮的旧报告，新鲜度检查会报出一串差异；若把中间某轮的叶值数写成终值，下一轮重建又会打脸。因此凡动检查器输出形状，都必须照旧走循环：先跑各检查器写报告，再 quality_audit 写报告，再重建页面并复制发布副本，再跑新鲜度写报告，再跑 quality_audit，直到磁盘上的质报告摘要连续一致。",
+      "conclusion": "扩展检查器输出（多一条 info 或多两个计数键）必然再次改变内联报告的长度与页面叶值分母；文字里的终值必须等循环收敛后再回填，不能沿用上一轮的定型数。",
+      "application": "本轮在 README 与索引机制段先写占位符，按固定收尾顺序循环多轮，待 data/quality_report.json 的磁盘摘要稳定后把叶值数替换进文字，再跑循环确认摘要不变、新鲜度零差异、发布副本逐字节一致。检查 info 条数由四变五、counts 由十一键变十三键时，旧轮次记录里的数字一律保留为历史快照不回头改。",
+      "confidence": "verified"
+    },
+    {
+      "id": "an-inventory-check-must-be-run-before-the-page-is-rebuilt-or-its-new-file-reads-as-stale",
+      "title": "目录检查先落报告再重建页面，否则新报告进不了当轮内联",
+      "premises": [
+        "a-freshness-check-reads-the-report-before-the-audit-overwrites-it",
+        "a-manual-sync-step-becomes-a-checkable-contract-only-when-a-check-reads-it",
+        "a-soft-check-raises-warnings-not-errors"
+      ],
+      "derivation": "发布链条上的顺序不是风格问题而是语义问题：页面内联的是 quality_report，而 quality_report 的 counts 读的是 data/script_inventory_report.json 的字段（若改由 quality_audit 直接 import 构建函数，则读的是 README 与磁盘的当场状态，两种情况都要求 README 的目录树先改对、检查器先能跑通）。如果先构建页面、后改 README 目录树，那么页面内联的仍是旧目录树对应的结论；如果改了 README 却忘了重跑主审计写新报告，页面里的报告与新目录树就对不上，新鲜度检查会在下一轮才报出差异。软检查的约定是警告而非错误，所以它还不会让流程停下，只会安静地留下一份滞后的页。固定顺序因此写成：改数据与文档 → 跑各只读检查器并写报告（含本检查器）→ 跑主审计写报告（报告内嵌于页面）→ 重建页面 → 复制发布副本 → 跑新鲜度检查写报告 → 再跑主审计确认稳定。本轮把这条顺序的第一步就是目录清单检查，正是因为它的输出会流进后续每一份报告。",
+      "conclusion": "目录清单检查必须排在主审计与页面重建之前，并在目录树改动当轮重跑；顺序颠倒时新报告进不了页面内联，新鲜度检查要到下一轮才会报出差异，滞后的那一份页会在表面上仍然显示旧版本与旧计数。",
+      "application": "本轮收尾命令块保持 nine 步写法，第一步是目录清单检查写报告；改完 README 的 data/ 段后，先跑该检查器确认两个分区各自登记对数等于实际对数，再依次跑计数检查、加点审查、预算复核、主审计、构建、复制、新鲜度、主审计，直到磁盘质报告摘要连续一致；若中途脚本重写报告造成键序变化，以内容字段为准并重跑到摘要稳定。",
+      "confidence": "verified"
     }
   ]
 }

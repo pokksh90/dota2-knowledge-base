@@ -7207,11 +7207,12 @@ def main():
     except Exception as _e:  # noqa: BLE001
         err(f"check_page_freshness: 接入运行失败 {type(_e).__name__}: {_e}")
 
-    # ---- README 脚本清单软检查（scripts/check_script_inventory.py，第 461 轮接入）----
-    # README 目录树的 scripts/ 段靠手写，目录一变就会落后（第460轮记下的待办）。
-    # 这里直接 import 同一份实现取报告：通过时汇总为一条 info 并报分母（登记数、实际数），
+    # ---- README 目录清单软检查（scripts/check_script_inventory.py，第 461 轮接 scripts/、第 462 轮扩 data/）----
+    # README 目录树的 scripts/ 与 data/ 段靠手写，目录一变就会落后（第460轮记下的待办）。
+    # 这里直接 import 同一份实现取报告：通过时按子树各报一条 info 并报分母（登记数、实际数），
     # 未登记 / 幽灵条目逐条 warn、不判 error、不改退出码。
     _si_undoc = _si_ghost = None
+    _si_data_undoc = _si_data_ghost = None
     try:
         _scripts_dir_si = os.path.dirname(os.path.abspath(__file__))
         if _scripts_dir_si not in sys.path:
@@ -7221,6 +7222,9 @@ def main():
         _si_report = _csi.build_report()
         _si_undoc = _si_report["counts"]["undocumented"]
         _si_ghost = _si_report["counts"]["ghost"]
+        _si_data = _si_report["data"]
+        _si_data_undoc = len(_si_data["undocumented"])
+        _si_data_ghost = len(_si_data["ghost"])
         INFO.append(
             "script_inventory: README 目录树 scripts/ 已登记 %d 支、实际 %d 支（未登记 %d、幽灵 %d）%s"
             % (
@@ -7231,12 +7235,27 @@ def main():
                 "" if _si_report["ok"] else "；解析异常 %s" % _si_report.get("parse_error"),
             )
         )
+        INFO.append(
+            "script_inventory: README 目录树 data/ 已登记 %d 份、实际 %d 份（未登记 %d、幽灵 %d）"
+            % (
+                _si_data["documented"].__len__(),
+                _si_data["actual"].__len__(),
+                _si_data_undoc,
+                _si_data_ghost,
+            )
+        )
         for _n in _si_report["undocumented"]:
             warn("script_inventory 未登记 %s（scripts/ 有、README 目录树未列）" % _n)
         for _n in _si_report["ghost"]:
             warn("script_inventory 幽灵条目 %s（README 目录树有、scripts/ 无此文件）" % _n)
         if _si_report.get("parse_error"):
             warn("script_inventory README 目录树解析失败：%s" % _si_report["parse_error"])
+        for _n in _si_data["undocumented"]:
+            warn("data_inventory 未登记 %s（data/ 有、README 目录树未列）" % _n)
+        for _n in _si_data["ghost"]:
+            warn("data_inventory 幽灵条目 %s（README 目录树有、data/ 无此文件）" % _n)
+        if _si_data.get("parse_error"):
+            warn("data_inventory README 目录树解析失败：%s" % _si_data["parse_error"])
     except Exception as _e:  # noqa: BLE001
         err(f"check_script_inventory: 接入运行失败 {type(_e).__name__}: {_e}")
 
@@ -7260,6 +7279,8 @@ def main():
             "page_freshness_site_copy_same": _pf_site_same,
             "script_inventory_undocumented": _si_undoc,
             "script_inventory_ghost": _si_ghost,
+            "data_inventory_undocumented": _si_data_undoc,
+            "data_inventory_ghost": _si_data_ghost,
         },
     }
     if "--write-report" in sys.argv:
