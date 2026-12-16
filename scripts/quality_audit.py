@@ -30,7 +30,14 @@ info 不升 warn；counts 加 page_freshness_site_extras_shadow / page_freshness
 第 475 轮：check_script_inventory 的 runbook 分区再并入口径说明小节里表格与命令块之外的说明正文
 脚本名，只用于幽灵与角色不符核对、不算进满足未提及检查的已提及集合；既有 runbook info 扩写正文提及与
 仅正文提及数，counts 加 runbook_prose_mentioned / runbook_prose_only 两项（32→34 键）。
+第 483 轮：给本脚本加 --selftest 作为收尾前唯一入口的只读合计自检：先于任何 load() 分支返回，
+在进程内依次调用 check_script_inventory.selftest()、check_page_freshness.selftest() 与
+sync_site.selftest()，临时关闭字节码写入（sys.dont_write_bytecode）避免生成 __pycache__，
+并在执行前后对八个哨兵文件（README、index、backlog、三份报告、仓库页与发布副本）做
+SHA256 快照复核；不加载数据、不写报告、不改 counts 键或 info 条数，任一自查套件失败或
+任一哨兵文件变动都返回 1。与 --write-report 互斥，先判 --selftest。
 """
+import hashlib
 import json
 import os
 import re
@@ -64,7 +71,79 @@ def load(name):
         return None
 
 
+READONLY_SENTINELS = (
+    "README.md",
+    "index.json",
+    "backlog.json",
+    "data/quality_report.json",
+    "data/page_freshness_report.json",
+    "data/count_claim_report.json",
+    "docs/index.html",
+    "../dota2-kb-site/index.html",
+)
+
+
+def _readonly_snapshot():
+    snap = {}
+    for rel in READONLY_SENTINELS:
+        path = os.path.normpath(os.path.join(ROOT, rel))
+        if os.path.isfile(path):
+            with open(path, "rb") as f:
+                snap[rel] = hashlib.sha256(f.read()).hexdigest()
+        else:
+            snap[rel] = None
+    return snap
+
+
+def _run_selftest_all():
+    scripts_dir = os.path.dirname(os.path.abspath(__file__))
+    if scripts_dir not in sys.path:
+        sys.path.insert(0, scripts_dir)
+    before = _readonly_snapshot()
+    old_dwb = sys.dont_write_bytecode
+    sys.dont_write_bytecode = True
+    suites = []
+    try:
+        import check_page_freshness
+        import check_script_inventory
+        import sync_site
+
+        for name, mod in (
+            ("check_script_inventory", check_script_inventory),
+            ("check_page_freshness", check_page_freshness),
+            ("sync_site", sync_site),
+        ):
+            try:
+                rc = mod.selftest()
+            except Exception as exc:  # noqa: BLE001
+                print("quality_audit: selftest-suite ERROR %s %s: %s" % (name, type(exc).__name__, exc))
+                rc = 2
+            suites.append((name, rc))
+    finally:
+        sys.dont_write_bytecode = old_dwb
+    after = _readonly_snapshot()
+    unchanged = 0
+    for rel in READONLY_SENTINELS:
+        same = before[rel] == after[rel]
+        unchanged += 1 if same else 0
+        print("quality_audit: selftest-readonly %s %s" % ("PASS" if same else "FAIL", rel))
+    suites_ok = sum(1 for _, rc in suites if rc == 0)
+    print(
+        "quality_audit: selftest-all %d/%d suites passed (%s); readonly %d/%d sentinels unchanged"
+        % (
+            suites_ok,
+            len(suites),
+            ", ".join("%s=%d" % (n, rc) for n, rc in suites),
+            unchanged,
+            len(READONLY_SENTINELS),
+        )
+    )
+    return 0 if suites_ok == len(suites) and unchanged == len(READONLY_SENTINELS) else 1
+
+
 def main():
+    if "--selftest" in sys.argv:
+        return _run_selftest_all()
     heroes = load("heroes.json")
     rules = load("rules.json")
     inference = load("inference.json")

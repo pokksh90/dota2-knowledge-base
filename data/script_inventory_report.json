@@ -220,7 +220,8 @@
     "prose_mentioned": [
       "sync_site.py",
       "check_script_inventory.py",
-      "check_page_freshness.py"
+      "check_page_freshness.py",
+      "quality_audit.py"
     ],
     "prose_only": [],
     "all_mentioned": [

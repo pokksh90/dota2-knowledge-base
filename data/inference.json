@@ -8053,6 +8053,84 @@
       "conclusion": "页面新鲜度自检在既有开关内从三十二条扩到四十条，不改变生产报告与 counts 口径，也不新增报告字段，只通过新增定理拉动页面叶值。",
       "application": "后续再给 check_page_freshness.py 追加用例时应继续写进同一个 selftest() 并保持 --selftest 先于 build_report 返回，不另建测试文件或改动报告结构；更新 README 的条数说明与定理记录时只改本轮数字，不回溯旧轮历史快照，并在收尾循环确认 quality_report 仍为 0 error / 0 warning / 11 info / counts 34 键。",
       "confidence": "verified"
+    },
+    {
+      "id": "aggregate-selftest-must-branch-before-loading-data-or-writing-report",
+      "title": "合计自检入口必须在任何数据加载与报告构建之前分支返回",
+      "premises": [
+        "a-selftest-flag-runs-before-report-building-and-never-rewrites-the-report-or-counts",
+        "a-freshness-selftest-prints-per-case-result-and-changes-no-report-or-repo-state",
+        "adding-a-selftest-flag-inside-the-existing-script-moves-the-leaf-denominator-only-by-the-new-theorems"
+      ],
+      "derivation": "三支脚本各自的自检已经证明可以在报告构建前返回，且不重写任何报告或计数；但把它们串成主审计的合计入口时，如果主函数仍先执行原有的一串 `load()` 读取英雄、公理、定理、对位、装备、战术、天赋、中立物品、胜率与出装数据，那么自检还没开始就会读遍全部知识库文件，解析错误还会写进全局错误列表，使只读自检与真实审计状态相互污染，退出码也不再只由自检结果决定。合计入口的职责只是调度三支自查并汇总成败，不是执行半次审计，所以必须在主函数最前、任何数据加载与报告构建之前判断 `--selftest` 并立即返回聚合结果，不进入普通审计路径，也不与 `--write-report` 共用写盘分支。与各脚本既有自检先于报告构建的原则一致，这样一条命令才能只读跑完全部自查而不产生报告、页面或退出码副作用。如果自检分支晚于加载，干净的克隆或损坏的 JSON 都会让一条本应纯内存的命令失败，排障者会把环境解析问题误判为自检代码问题，因此入口前置不是风格问题而是可判定性要求。",
+      "conclusion": "合计 `--selftest` 必须在主审计的任何 `load()` 与报告构建之前分支并直接返回，不得进入普通审计路径，也不能与 `--write-report` 共用写盘分支。",
+      "application": "给主审计脚本加合计自检入口时，把 `--selftest` 判断放在 `main()` 第一行，先于所有 `load()` 调用；自检分支内不读取知识库数据、不初始化报告对象、不写任何 JSON 或页面，普通审计与 `--write-report` 路径保持原样。并检查 `--selftest` 与 `--write-report` 同时出现时仍以自检分支为准、只打印套件摘要与哨兵行，不进入写盘代码。",
+      "confidence": "verified"
+    },
+    {
+      "id": "in-process-selftest-imports-must-disable-bytecode-writing-to-remain-read-only",
+      "title": "进程内调用自检必须临时关闭字节码写入才算真正只读",
+      "premises": [
+        "a-selftest-runs-in-a-temp-tree-so-it-cannot-touch-the-repo-page-or-the-real-deploy-copy",
+        "aggregate-selftest-must-branch-before-loading-data-or-writing-report",
+        "a-selftest-flag-runs-before-report-building-and-never-rewrites-the-report-or-counts"
+      ],
+      "derivation": "把三支自检通过进程内 import 调进同一个入口，看起来不会写任何报告或页面，但 Python 在导入本地模块时默认会把编译后的字节码写到模块同级的 `__pycache__` 目录；如果解释器此前还没有为这些脚本生成缓存，合计自检就会在脚本树里新建或改写 `.pyc` 文件。即使这些缓存被版本控制忽略，也改变了“只读”事实，在干净克隆或不同 Python 版本下还会表现为首次运行写盘、第二次运行不再写盘的不一致副作用。因此调用前必须保存 `sys.dont_write_bytecode` 的旧值并将其临时置真，在 `finally` 中恢复旧值，确保无论某个套件抛异常还是正常结束都不会遗留写缓存状态。只有同时做到不写报告、不碰真实页面与发布副本，并且不产生字节码缓存，进程内合计自检才能称为严格只读。另外，子进程方式虽然不产生导入副作用，但需要额外解释器启动与标准输出拼接，进程内调用后统一恢复字节码开关更直接，因此也把这一开关写进实现约束。",
+      "conclusion": "合计自检在进程内 import 三支脚本前必须临时把 `sys.dont_write_bytecode` 置真并在 `finally` 恢复，否则会在 `scripts/__pycache__` 写入字节码而破坏只读语义。",
+      "application": "实现聚合入口时先保存 `sys.dont_write_bytecode` 旧值，设为真后再 import 三支模块并用 `try/finally` 恢复；自检完成后检查脚本树中没有新增或变化的 `.pyc`，把这一约束与哨兵文件哈希一起视为只读证明。并在自检输出说明中记录字节码开关已恢复，避免后续维护者改成子进程或去掉 try/finally 后悄悄破坏只读保证。",
+      "confidence": "verified"
+    },
+    {
+      "id": "readonly-selftest-guard-must-snapshot-sentinels-before-and-after-including-absence",
+      "title": "只读哨兵护栏必须对固定文件前后取 SHA256 并区分文件缺席与内容未变",
+      "premises": [
+        "a-freshness-selftest-prints-per-case-result-and-changes-no-report-or-repo-state",
+        "in-process-selftest-imports-must-disable-bytecode-writing-to-remain-read-only",
+        "a-selftest-runs-in-a-temp-tree-so-it-cannot-touch-the-repo-page-or-the-real-deploy-copy"
+      ],
+      "derivation": "自检是否真的没有写盘，不能只靠模块作者的口头承诺或代码审查，而要在一次真实运行前后读同一组哨兵文件进行对照。哨兵集合应覆盖最容易被误写的两侧：仓库内的说明、索引、进度与三份报告，以及仓库页和仓库外发布副本；这些文件正好是收尾流程会读写的全部落盘目标。对每项在运行前读取原始字节并计算 SHA256，文件不存在时显式记为 `None`，执行后再按同一路径取一次；比较结果不仅要报整体通过，还要逐项打印通过或失败，这样才能看出哪一件文件发生了变化。缺席转存在或存在转缺席也必须判失败，因为 `None` 与摘要不相等已经能区分这两种变化，不能把缺失当作跳过。八个哨兵全部前后一致，才说明三支自检没有动到仓库与发布副本。之所以选八项固定哨兵而不是临时扫描全部文件，是因为全盘遍历会把 `.git` 与缓存目录纳入噪声，慢且难解释；固定清单与收尾流程的真实落盘面一一对应，输出行还能直接指出哪一件被改写。若未来新增生成报告，只需把新路径加入哨兵清单与说明，前后口径就保持一致。",
+      "conclusion": "只读护栏必须对固定的八个哨兵文件在自检前后各取一次 SHA256，缺席显式记为 `None`，逐项比较并打印结果，任一项变化或从缺席变存在都判失败。",
+      "application": "在聚合入口运行三支自检之前先调用快照函数记录八项路径的摘要或 `None`，运行后再取一次并逐路径打印 `selftest-readonly PASS/FAIL`；把发布副本路径也纳入哨兵，确保不会被误认为仓库外文件而漏查。同时在 README 与定理中写明八项路径名称，后续新增会写盘的脚本时先扩充哨兵名单再依赖这个护栏。",
+      "confidence": "verified"
+    },
+    {
+      "id": "aggregate-selftest-must-run-remaining-suites-after-one-suite-fails",
+      "title": "聚合自检必须逐套捕获异常并跑完其余套件，不能首套失败就中断",
+      "premises": [
+        "a-selftest-failure-is-reported-per-case-plus-a-pass-fraction-so-one-red-case-is-not-hidden",
+        "the-runbook-selftest-reuses-the-same-flag-and-pass-fraction-convention-as-the-other-soft-check-selftests",
+        "aggregate-selftest-must-branch-before-loading-data-or-writing-report"
+      ],
+      "derivation": "单支脚本的 `selftest()` 在用例失败时返回非零，但它也可能因夹具构造失败或环境异常而直接抛出异常；如果聚合器按顺序调用三支自检时没有逐套捕获异常，第一套抛错就会中断后面两套，输出里只剩一次 traceback，既看不到其余套件是否健康，也拿不到全部套件的通过统计。聚合器的价值是把三支自查合成一次可判读的结果，因此每支套件都必须单独包在 `try/except` 中：正常结束记录其退出码，异常时打印套件名与异常类型并记一个失败码，然后继续执行下一支套件。这样一次运行就能同时暴露多处问题，汇总行也能列出每套件的实际结果；只有在全部套件都跑过之后，才根据各套结果与哨兵复核共同决定最终退出码。若把异常吞掉而不打印类型与消息，聚合行只显示一个非零码，排障仍需回到单支脚本重跑；显式打印套件名、异常类型与消息，既保留 traceback 不具备的紧凑性，也让一次总检的结果足以定位到具体脚本。固定顺序执行三支套件还保证输出行顺序稳定，便于对比前后两次运行是否只多出或少了某一行。",
+      "conclusion": "聚合器必须对每支自检单独捕获异常并继续运行其余套件，输出每套件退出码与异常摘要，不能因首套失败而提前中断整轮合计自检。不能因首套失败或抛异常而提前中断整轮合计自检。",
+      "application": "聚合入口按固定顺序循环三支模块，对每次 `selftest()` 调用包 `try/except Exception`，异常时打印 `selftest-suite ERROR <名称> <类型>: <消息>` 并记失败码，保证剩余套件仍被调用并在结尾汇总三套各自结果。并把每套返回码写入结尾汇总括号内，便于只读日志判断是全过还是仅某一套返非零。",
+      "confidence": "verified"
+    },
+    {
+      "id": "aggregate-selftest-exits-zero-only-when-all-suites-and-sentinels-pass",
+      "title": "合计自检只有在全部套件与全部哨兵检查通过时才返回 0",
+      "premises": [
+        "aggregate-selftest-must-run-remaining-suites-after-one-suite-fails",
+        "readonly-selftest-guard-must-snapshot-sentinels-before-and-after-including-absence",
+        "a-check-flag-can-exit-nonzero-while-the-read-only-checker-stays-zero"
+      ],
+      "derivation": "合计自检要给收尾流程提供唯一的是非门，所以退出码必须同时合并两类结果：三支既有自检的返回码，以及八个哨兵文件的前后哈希对照。若只判断套件退出码而忽略哨兵变化，自检偷偷写了报告或页面时命令仍会返回 0；若只判断哨兵而忽略套件返回码，某些用例失败也会被吞掉。因此聚合器应分别统计通过的套件数与未变的哨兵数，任一未达总数都返回 1，只有套件全为零且哨兵全部未变才返回 0。汇总行需要同时打印套件通过比、每套退出码与哨兵不变比，让调用者一眼看出失败属于用例层还是只读层；这与只读检查器本身恒返 0 的约定不同，因为合计命令是收尾前的门禁而非写入报告的软检查。还要注意聚合分支不应调用 `build_report()` 或写 `quality_report`，否则哨兵快照本身就先被写坏，退出码虽然可能为 0 却已经改变了仓库状态；因此汇总只消费套件返回值与前后快照，不把任何统计写入文件。`--selftest` 打印的合计行应把三套退出码按固定顺序列出，使失败发生在脚本清单、页面新鲜度还是发布副本同步一目了然，避免只看到一个总通过比。",
+      "conclusion": "合计自检的退出码必须同时要求三支套件全部返回 0 且八个哨兵文件全部未变，任何一项失败都返回 1，不能只看其中一侧。并且汇总行必须同时展示套件通过比、每套退出码与哨兵不变比。",
+      "application": "聚合入口结尾分别计算 `suites_ok` 与 `unchanged`，输出 `selftest-all <通过>/<总数> suites passed (...); readonly <未变>/<总数> sentinels unchanged`，返回条件写为两者都等于总数；收尾前跑这条命令若返 1 就停止后续发布步骤。任何一侧失败都打印明确失败分母并让命令非零，不继续调用 `sync_site.py` 的写入模式或重建页面。",
+      "confidence": "verified"
+    },
+    {
+      "id": "readme-runbook-must-register-single-command-selftest-entry-before-wrap-up",
+      "title": "README 口径说明必须登记收尾前的单条合计自检命令及其只读边界",
+      "premises": [
+        "aggregate-selftest-exits-zero-only-when-all-suites-and-sentinels-pass",
+        "the-runbook-selftest-reuses-the-same-flag-and-pass-fraction-convention-as-the-other-soft-check-selftests",
+        "a-selftest-flag-runs-before-report-building-and-never-rewrites-the-report-or-counts"
+      ],
+      "derivation": "脚本提供了合计入口但 README 不写，收尾时仍会退回逐支敲三条命令或漏跑其中一支，口径说明的契约作用就落空了。口径表里主审计这一行需要把用法从只有 `--write-report` 扩成也接受 `--selftest`，并写清该模式先于数据加载返回、进程内依次调用三支自查、临时关闭字节码写入、核对八个哨兵文件、不写报告不改计数；命令块或紧邻说明还应给出唯一一条可复制的命令，并注明它与普通审计、写入报告模式的区别。这样读者按口径说明执行一次命令就能同时跑完脚本清单、页面新鲜度与发布副本同步三套自检；任何一套失败或任一哨兵变动都会让命令退出非零，从而在收尾前挡住继续发布。登记时还要避免把合计命令混入「必须按这个顺序跑」的写盘序列中造成误解：它是收尾前的只读预检，不写报告也不重建页面，真正固定顺序的审计、构建与同步步骤仍保持原样。口径说明与命令块中的脚本名要符合脚本清单检查的职责范围，不能因新增说明而出现幽灵脚本或把其他职责脚本写成审计角色；这样文档既给出可复制入口，又不改变收尾顺序与检查器的既有分区。",
+      "conclusion": "README 质量审计口径表与收尾命令说明必须登记主审计脚本的 `--selftest` 用法和唯一一条合计命令，写明三套自检全跑、八项哨兵复核与不写报告边界。",
+      "application": "更新口径表的主审计行签名为同时接受 `--write-report` 与 `--selftest`，说明其只读调度职责；在收尾命令块附近给出 `python3 scripts/quality_audit.py --selftest` 单条命令及三套自查条数与哨兵数，并确保 `check_script_inventory` 的口径说明检查仍无幽灵或未提及脚本。该说明同时不得改变口径表与命令块的脚本提及清单，确保脚本清单软检查继续零未提及、零幽灵、零角色不符。",
+      "confidence": "verified"
     }
   ]
 }
