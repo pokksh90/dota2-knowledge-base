@@ -6960,6 +6960,85 @@
       "conclusion": "extras 分类在 quality_report 里只新增两个 counts 键（page_freshness_site_extras_shadow、page_freshness_site_extras_shadow_differs，24→26 键）、info 仍 10 条，页面叶值分母因两个新键与变长的 info 字符串再上移；extras_detail 留在 page_freshness_report.json 不进口径内叶值，终值须按收尾循环收敛后回填。",
       "application": "本轮收尾按 check_script_inventory → check_count_claims → audit_skill_plans → check_leveling_budget → quality_audit --write-report → docs/build.py → cp → check_page_freshness --write-report → 再 quality_audit 的固定顺序循环，直到 quality_report.json 相邻两次 md5 一致且 page_freshness 差异 0；新增说明里叶值数先写占位符，收敛后替换并再跑一轮确认不动。历史轮次记录的旧叶值数字是当时快照，不改。",
       "confidence": "verified"
+    },
+    {
+      "id": "a-manual-copy-leaves-only-an-after-the-fact-byte-diff-not-a-record-that-the-step-ran",
+      "title": "手工复制只留下事后字节差，证明不了这一步跑过",
+      "premises": [
+        "a-manual-sync-step-becomes-a-checkable-contract-only-when-a-check-reads-it",
+        "a-deploy-copy-is-compared-by-bytes-not-by-payload",
+        "a-verification-step-outside-the-repo-must-leave-a-repo-trace"
+      ],
+      "derivation": "收尾里的手工 cp 是一次性动作：它不往仓库里写任何文件，也不留下带时间或状态的产物；审计能读到的只有复制之后仓库页与发布副本两份文件的字节数、SHA256 是否相等。于是「漏跑」「跑错目录」「复制到一半」与「跑过但源页随后又重建」在报告里都呈现为同一种差异：site_copy 的 same 为 false 或目录为 absent。反过来，若两份字节已经相等，报告也分不出是刚复制过、本来就一致，还是有人手动对齐过。a-manual-sync-step-becomes-a-checkable-contract-only-when-a-check-reads-it 只说明读的一侧能发现违反，并不说明过程有记录；a-verification-step-outside-the-repo-must-leave-a-repo-trace 要求把相对路径与整文件指纹写进仓库内报告，而这份指纹描述的是结果状态，不是动作发生。手工 cp 的契约因此是结果契约：它能惩罚落后，不能确认动作。",
+      "conclusion": "手工复制步骤在审计里只表现为事后两份文件的字节差：它能证明副本当下是否与源页一致，不能证明复制这一步是否真的执行过，也分不出是刚复制过还是本来就一致。",
+      "application": "讲解或复盘发布流程时，不要把「新鲜度检查通过」说成「同步步骤跑过」：报告只能证明此刻两侧字节数与 SHA256 相同。若希望过程可追溯、失败能被当轮拦住，应把复制与写后核对交给一个会返回退出码的脚本，而不是在文档里继续承诺手工 cp；手工步骤越少，事后要靠字节差反推的事情就越少，真正要行动的副本落后也不会被一句「应该已经同步过」盖过去。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-sync-step-must-hash-both-files-again-after-the-write-not-before-it",
+      "title": "同步脚本要在写入之后重新读两侧文件算指纹，复制前的比对只说明旧状态",
+      "premises": [
+        "a-manual-copy-leaves-only-an-after-the-fact-byte-diff-not-a-record-that-the-step-ran",
+        "a-copy-one-build-behind-differs-by-timestamp-even-when-the-source-is-same",
+        "a-deploy-copy-is-compared-by-bytes-not-by-payload"
+      ],
+      "derivation": "同步前的比对只能回答「需不需要写」：两侧不同时它给出的是旧的副本状态，写动作本身——文件被截断、只写了一半、磁盘写满、写到符号链接指向别处、写的同时源文件又被重建——完全没被这一步覆盖。复制函数正常返回、没有抛异常，不等于落盘字节等于源页；只有写入完成后重新分别读源文件与目标文件，各自算字节数与整文件 SHA256，两者都相等才算成功。这和 a-deploy-copy-is-compared-by-bytes-not-by-payload 的判据一致：副本的新鲜度看整文件字节，不忽略任何字段；a-copy-one-build-behind-differs-by-timestamp-even-when-the-source-is-same 也说明时间戳差一点就会在整文件哈希里现形。写前比对只能用来省一次无谓写，写后复算才是校验；少了写后复算，「命令没报错」就会冒充「副本等于源页」，一次半截写入会被留到下一轮才由字节差间接发现。",
+      "conclusion": "同步脚本只有在写入完成后重新读取两侧文件、分别核对字节数与整文件 SHA256，才能把「命令没报错」与「副本确实等于源页」分开。",
+      "application": "写同步或任何跨目录复制工具时，校验一律放在写之后而不是写之前；复制前比对只用来在已一致时跳过重写，不能当作校验结果。写后两侧字节数或哈希不同就返回非零并打印两侧读数，让操作者在当轮看到失败而不是等下一轮审计；写后校验的输出是现场读数，不抄进文档当常量，判定口径与新鲜度检查的整文件 SHA256 保持一致。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-sync-script-copies-the-built-page-and-never-rebuilds-it",
+      "title": "同步脚本只复制已建成的页面，绝不在复制链路里重建页面",
+      "premises": [
+        "an-unversioned-copy-of-the-builder-beside-the-deployed-page-is-a-hazard-not-a-deliverable",
+        "a-sync-step-must-hash-both-files-again-after-the-write-not-before-it",
+        "the-freshness-check-imports-the-payload-builder-instead-of-copying-its-shape"
+      ],
+      "derivation": "页面重建归 docs/build.py：它读 data JSON 与模板、重新内联并刷新 meta.generated_at。新鲜度的两种判据默认链路只有一次构建——仓库页比解码后的载荷，发布副本比整文件字节；若同步脚本顺手重建页面，它就得重复 build.py 的拼装、转义与写入位置，两个入口会在模板升级时分叉，且 a-freshness-check-imports-the-payload-builder-instead-of-copying-its-shape 说的「不要复制形状」也会在同步脚本里破功。更糟的是在部署目录执行旧构建器会用旧模板覆盖副本（an-unversioned-copy-of-the-builder-beside-the-deployed-page-is-a-hazard-not-a-deliverable）。同步脚本只读现成的 docs/index.html，重建留回 build.py；于是写后校验（a-sync-step-must-hash-both-files-again-after-the-write-not-before-it）的比较对象是固定产物，不会因顺手重建而追着新字节跑。",
+      "conclusion": "同步脚本的职责只是把已建成的 docs/index.html 整文件写到发布副本并在写后核对指纹，重建页面必须留给 docs/build.py 单一入口。",
+      "application": "收尾顺序保持「审计写报告 → build.py 重建 → 同步脚本复制并写后核对 → 新鲜度检查 → 回归审计」。看到同步脚本不应期待它刷新 generated_at；页面确实落后时先跑 docs/build.py 再同步。不要在同步工具里加 --build 之类的开关，也不要在部署目录执行任何构建器。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-missing-deploy-directory-is-reported-as-an-error-not-created-on-the-fly",
+      "title": "发布副本目录缺失时同步脚本应报错返回，不自动新建目录",
+      "premises": [
+        "an-absent-deploy-copy-must-be-reported-not-treated-as-pass",
+        "a-sibling-deploy-directory-is-not-under-version-control",
+        "a-manual-copy-leaves-only-an-after-the-fact-byte-diff-not-a-record-that-the-step-ran"
+      ],
+      "derivation": "发布副本目录不在版本管理内（a-sibling-deploy-directory-is-not-under-version-control），它是否存在依赖操作者机器上的目录布局与相对路径的位置，git 里没有任何记录能证明它曾在。若同步脚本在目录不存在时自行新建再写，目录被改名、换了机器或相对路径算错这几种情况都会得到「副本文件存在且字节等于源页」的结果，新鲜度检查随后的 same 为 true，把路径错误读成同步成功——这正是 an-absent-deploy-copy-must-be-reported-not-treated-as-pass 在写路径上的镜像：读的检查要把「没读到」当第三态显式报告，写的工具在目标目录不存在时必须停下。手工 cp 到不存在的目录本来就报错，脚本继承这一点比自作主张新建更安全；新建目录是操作者的决定，不该成为同步动作的隐含副作用，否则一次拼错的相对路径会静默长出一个挂着正确页面的新目录。",
+      "conclusion": "发布副本目录不存在时同步脚本必须报错返回、不新建目录，让路径错误或部署目录改名以失败现形，而不是产出一个看起来成功的副本。",
+      "application": "脚本先判断 ../dota2-kb-site/ 是否目录、再判断 index.html 是否存在；目录缺失返回非零且不写任何文件，副本文件缺失但目录存在才允许新建文件。换机器或首次搭建发布目录时，由操作者显式创建目录后再跑同步；口径说明里写明「不自动新建目录」，免得有人把报错当成脚本缺陷去加 mkdir。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-check-flag-can-exit-nonzero-while-the-read-only-checker-stays-zero",
+      "title": "只读检查恒 exit 0，写工具用 0/1/2 退出码当门",
+      "premises": [
+        "a-soft-check-raises-warnings-not-errors",
+        "a-soft-check-needs-a-stated-exit-code-and-trigger-to-be-trusted",
+        "a-missing-deploy-directory-is-reported-as-an-error-not-created-on-the-fly"
+      ],
+      "derivation": "check_page_freshness.py 是读的软检查：发现副本落后只写 warn、退出码仍为 0，因为它的产物是报告而不是闸门（a-soft-check-raises-warnings-not-errors、a-soft-check-needs-a-stated-exit-code-and-trigger-to-be-trusted）。同步脚本相反：它是写动作，调用者需要一眼知道这次写有没有成立，所以必须用退出码区分：0 成功或已一致、1 写后两侧指纹不一致（真正的失败）、2 源页或副本目录/副本文件缺失（前提不成立，含 a-missing-deploy-directory-is-reported-as-an-error-not-created-on-the-fly 的情形）；加 --check 时只比对不写，相同 0、不同 1、缺失 2。把检查器的恒 0 搬到写工具，「复制完成」就永远是成功；把写工具的严格退出码搬进审计，又会把软检查升成 error。两者职责分开：报告侧留分母与明细给每轮审阅，写侧用非零拦住下游。",
+      "conclusion": "同步这类写工具要用 0/1/2 退出码当门（成功、写后不一致、前提缺失），只读检查器继续恒 0 把发现写进报告，两套退出码语义不能互换。",
+      "application": "收尾时把同步脚本的退出码当作流水线门：0 才继续跑新鲜度检查，1 或 2 立刻停下看打印的两侧字节数与 SHA256。--check 适合只验证不写（例如比对备份），返回 0/1/2 与写模式同义；口径说明里写清这几档，别让「命令成功」被误读成「副本最新」，也别让「检查有 warn」被误读成「复制失败」。",
+      "confidence": "verified"
+    },
+    {
+      "id": "adding-a-sync-script-moves-the-scripts-and-annotation-denominators-not-the-page-leaf-count",
+      "title": "新增同步脚本推进 scripts/ 清单分母与注释行数，不改变页面叶值分母",
+      "premises": [
+        "a-sync-script-copies-the-built-page-and-never-rebuilds-it",
+        "each-added-inventory-subtree-adds-its-own-info-and-count-keys-and-moves-the-leaf-denominator-again",
+        "adding-two-extras-count-keys-moves-the-leaf-denominator-again-and-leaves-the-info-count-alone",
+        "a-passing-check-must-report-its-denominator"
+      ],
+      "derivation": "目录树 scripts/ 段多一行 sync_site.py、磁盘 scripts/ 多一个普通 .py 文件，check_script_inventory.py 的 scripts 分区登记数与实际数同步加一，annotations 的文件行数与已注释数也加一，报告里的分母都变。但这些数字留在 data/script_inventory_report.json，它不内联进 docs/index.html（页面内联的是 data JSON 与 quality_report 等载荷）；同步脚本也不往 quality_report 添 info 行或 counts 键，errors/warnings 列表长度不变，所以页面叶值数不受这次新增影响。与第466~468轮不同——扩分区或加 counts 键会拉动内联报告，这次不拉；页面叶值只因同轮新增定理各自带来的字段与 premises 元素而增加，每个定理固定 7 个字段再加 premises 列表里的元素。要守住的是 a-passing-check-must-report-its-denominator：scripts/ 与 annotations 的分母必须在报告与汇总 info 里如实上移，不能把「清单分母」和「页面叶值分母」混成一个数。",
+      "conclusion": "新增同步脚本只改变 script_inventory 报告的 scripts 分母与 annotations 文件行数，不改 quality_report 的 info 条数、counts 键数与页面叶值分母；页面叶值只因本轮新定理增长。",
+      "application": "加脚本时按清单补齐 README 的 scripts/ 行并写行尾注释，跑 check_script_inventory.py --write-report 核对分母上移、未登记与幽灵均为零；不要为它去改 quality_audit.py 的 info/counts，也不要把叶值变化算到脚本头上。收尾叶值以 page_freshness_report 的 leaf_count 为准，按既定顺序跑到报告不再变化；两种分母各自写清量词与来源。",
+      "confidence": "verified"
     }
   ]
 }
