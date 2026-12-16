@@ -20,6 +20,10 @@ README 的目录树是手写的：文件一多，目录树里的清单就会悄�
 提到的 `scripts/` 脚本名，与目录树注释职责为 审计／软检查／收尾同步 的三类实际脚本双向比对：
 提到但磁盘没有记幽灵、三类脚本在这两处都没出现记未提及、出现在这两处但职责不属三类记角色不符；
 只认带 `scripts/` 前缀的 `*.py` / `*.sh` 路径，`docs/build.py` 等非 scripts/ 路径不在口径内。
+第473轮给职责前缀补作用域检查：先前只判前缀在十五词词表内，任何文件行写任何角色都能通过；
+本轮按目录树把文件行归入 顶层文件、docs/、schema/、data/、scripts/ 五个作用域，每个作用域声明
+允许的职责前缀集合（SCOPE_ROLES），前缀在词表内但不属该作用域允许集合的记入 prefix_scope_invalid
+（附文件名、前缀、作用域），仍只判结构不判角色与文件真实职责是否相符。
 
 做法：
   1. 只认 README 的「## 目录结构」小节里那一个围栏代码块；
@@ -39,7 +43,7 @@ README 的目录树是手写的：文件一多，目录树里的清单就会悄�
      - 注释必须以 `前缀：` 开头且前缀在 ROLE_PREFIXES 词表内：没有冒号前缀记入 prefix_missing，
        前缀不在词表记入 prefix_unknown（第471轮）。
      注释文字准不准、列对齐好不好看不判，只判「有没有注释」「生成物有没有写对脚本名」
-     与「职责前缀是否在词表内」。
+     与「职责前缀是否在词表内」；第473轮再判前缀是否属于该文件行所在作用域允许集合。
   6. 第472轮扩到 README 口径说明：从「## 质量审计与软检查（口径说明）」里的表格行与
      「**必须按这个顺序跑**」下方围栏代码块正文抽带 `scripts/` 前缀的 `*.py` / `*.sh` 名字，
      与目录树注释职责属于 审计／软检查／收尾同步 的实际脚本双向比对（未提及、幽灵、角色不符）。
@@ -98,6 +102,13 @@ ROLE_PREFIXES = (
 )
 RUNBOOK_ROLES = ("审计", "软检查", "收尾同步")
 RUNBOOK_SCRIPT_RE = re.compile(r"scripts/([A-Za-z0-9_-]+\.(?:py|sh))\b")
+SCOPE_ROLES = {
+    "top": ("说明", "索引", "进度"),
+    "docs": ("配置", "说明", "生成物", "构建", "模板"),
+    "schema": ("契约",),
+    "data": ("数据", "生成物"),
+    "scripts": ("构建", "维护", "采集", "发布", "软检查", "审计", "收尾同步"),
+}
 
 
 def _section_block(text):
@@ -309,6 +320,7 @@ def _annotations(text):
             "prefixed": 0,
             "prefix_missing": [],
             "prefix_unknown": [],
+            "prefix_scope_invalid": [],
             "prefix_counts": {},
             "generated": 0,
             "generated_named": 0,
@@ -322,12 +334,19 @@ def _annotations(text):
     uncommented = []
     prefix_missing = []
     prefix_unknown = []
+    prefix_scope_invalid = []
     prefix_counts = {}
     generated = []
     missing = []
+    scope = None
     for ln in block.splitlines():
         if not ln.strip():
             continue
+        mdir = TOP_DIR_RE.match(ln)
+        if mdir:
+            scope = mdir.group(1)
+        elif TOP_ENTRY_RE.match(ln):
+            scope = "top"
         if "#" in ln:
             head, comment = ln.split("#", 1)
             comment = comment.strip()
@@ -348,7 +367,11 @@ def _annotations(text):
         elif m.group(1) not in ROLE_PREFIXES:
             prefix_unknown.append({"file": token, "prefix": m.group(1)})
         else:
-            prefix_counts[m.group(1)] = prefix_counts.get(m.group(1), 0) + 1
+            prefix = m.group(1)
+            prefix_counts[prefix] = prefix_counts.get(prefix, 0) + 1
+            allowed = SCOPE_ROLES.get(scope, ())
+            if prefix not in allowed:
+                prefix_scope_invalid.append({"file": token, "prefix": prefix, "scope": scope})
         if token in data_names and "生成物" in comment:
             generated.append(token)
             mm = GEN_SCRIPT_RE.search(comment)
@@ -364,11 +387,18 @@ def _annotations(text):
         "prefixed": prefixed,
         "prefix_missing": prefix_missing,
         "prefix_unknown": prefix_unknown,
+        "prefix_scope_invalid": prefix_scope_invalid,
         "prefix_counts": {k: prefix_counts[k] for k in sorted(prefix_counts)},
         "generated": len(generated),
         "generated_named": len(generated) - len(missing),
         "generated_missing_script": missing,
-        "ok": (not uncommented and not missing and not prefix_missing and not prefix_unknown),
+        "ok": (
+            not uncommented
+            and not missing
+            and not prefix_missing
+            and not prefix_unknown
+            and not prefix_scope_invalid
+        ),
     }
 
 
@@ -520,6 +550,7 @@ def build_report():
             "annotations_prefixed": anno_part["prefixed"],
             "annotations_prefix_missing": len(anno_part["prefix_missing"]),
             "annotations_prefix_unknown": len(anno_part["prefix_unknown"]),
+            "annotations_prefix_scope_invalid": len(anno_part["prefix_scope_invalid"]),
             "annotations_generated": anno_part["generated"],
             "annotations_generated_missing_script": len(anno_part["generated_missing_script"]),
             "runbook_expected": len(runbook_part["expected"]),
@@ -546,7 +577,7 @@ def main():
         "schema/ 登记 %d 份 / 实际 %d 份（未登记 %d、幽灵 %d）；"
         "顶层文件 登记 %d 份 / 实际 %d 份（未登记 %d、幽灵 %d）；"
         "顶层目录 登记 %d 个 / 实际 %d 个（未登记 %d、幽灵 %d）；"
-        "文件行 %d 行（未注释 %d；职责前缀 %d/%d、缺前缀 %d、未知前缀 %d；生成物 %d 条、缺脚本名 %d）；"
+        "文件行 %d 行（未注释 %d；职责前缀 %d/%d、缺前缀 %d、未知前缀 %d、作用域不符 %d；生成物 %d 条、缺脚本名 %d）；"
         "口径表与命令块提及脚本 %d 支 / 应提及 %d 支（未提及 %d、幽灵 %d、角色不符 %d）%s"
         % (
             c["documented"],
@@ -579,6 +610,7 @@ def main():
             c["annotations_entries"],
             c["annotations_prefix_missing"],
             c["annotations_prefix_unknown"],
+            c["annotations_prefix_scope_invalid"],
             c["annotations_generated"],
             c["annotations_generated_missing_script"],
             c["runbook_mentioned"],
@@ -611,6 +643,8 @@ def main():
         print("  注释缺少职责前缀:", n)
     for n in report["annotations"]["prefix_unknown"]:
         print("  注释职责前缀不在词表:", n["file"], "→", n["prefix"])
+    for n in report["annotations"]["prefix_scope_invalid"]:
+        print("  注释职责前缀不在该作用域允许集合:", n["file"], "→", n["prefix"], "(", n["scope"], ")")
     if report["runbook"]["parse_error"]:
         print("  runbook parse_error:", report["runbook"]["parse_error"])
     for n in report["runbook"]["missing"]:

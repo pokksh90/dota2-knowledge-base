@@ -173,6 +173,7 @@
     "prefixed": 46,
     "prefix_missing": [],
     "prefix_unknown": [],
+    "prefix_scope_invalid": [],
     "prefix_counts": {
       "发布": 1,
       "契约": 1,
@@ -252,6 +253,7 @@
     "annotations_prefixed": 46,
     "annotations_prefix_missing": 0,
     "annotations_prefix_unknown": 0,
+    "annotations_prefix_scope_invalid": 0,
     "annotations_generated": 6,
     "annotations_generated_missing_script": 0,
     "runbook_expected": 7,

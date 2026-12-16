@@ -7273,6 +7273,84 @@
       "conclusion": "口径表与命令块脚本提及检查新增一条常驻 info 行与三个质量计数键，并使页面叶值分母在定理增长之外再增加四项，终值以报告为准，旧轮次叶值与 info 数为历史快照不改。",
       "application": "quality_audit.py 增加 runbook 脚本提及 info 与三类 warn，counts 增 runbook_missing/runbook_ghost/runbook_role_mismatch；script_inventory_report.json 增五个 runbook 计数键；README 新轮次块只写收敛后的终值，旧轮次叶值数字保留为历史快照，收尾按 qa→build→sync→pf→qa 跑到报告 md5 稳定、副本一致与页面叶值一致。",
       "confidence": "verified"
+    },
+    {
+      "id": "vocabulary-membership-does-not-prove-a-role-fits-the-subtree",
+      "title": "职责前缀在词表内不等于它适合所在子树",
+      "premises": [
+        "a-role-prefix-check-verifies-the-token-not-the-fit-between-role-and-file",
+        "a-role-prefix-vocabulary-must-cover-every-line-in-the-tree-not-one-subtree",
+        "a-directory-check-that-owns-one-subtree-must-declare-what-it-leaves-unchecked"
+      ],
+      "derivation": "第471轮把目录树行尾注释的职责前缀限制在十五词词表内，但词表是全局的：顶层 README.md 写「软检查：」、data/ 里某份数据写「发布：」、scripts/ 里某支脚本写「说明：」，前缀都在词表里，检查器仍然判通过。目录树各子树职责分明：顶层放说明、索引、进度三类文件，docs/ 放配置、说明、生成物、构建、模板，schema/ 只放契约，data/ 只放数据与生成物，scripts/ 放构建、维护、采集、发布、软检查、审计、收尾同步七类脚本。全局词表检查只能证明用了一个被承认的角色名，不能证明这个角色名放在这个目录下说得通；第471轮已指出前缀检查只验证 token，不验证角色与文件职责是否相符。本轮补的是中间一层：不细到逐文件判真实职责，但至少判该前缀是否属于该行所在作用域声明的允许集合。若不做这层，把 data/ 数据行误写成「审计：」与把 scripts/ 审计脚本写成「审计：」在报告里没有任何区别，角色分类信号会被放错位置却仍然显示通过。",
+      "conclusion": "职责前缀检查必须再按目录树作用域限定允许集合：前缀先要在词表内，还要属于该行所在顶层或子树的允许集合，否则记作作用域不符并单独列出文件、前缀与作用域。",
+      "application": "在 check_script_inventory.py 定义 SCOPE_ROLES 映射并让 _annotations 追踪每行所属作用域；前缀在词表内但不属于该作用域集合时写入 prefix_scope_invalid，quality_audit.py 在既有注释 info 上报作用域不符数并逐条 warn；新增文件行先按所在子树选前缀，无法归类时先核实文件该放哪棵子树，不要靠放宽允许集合掩盖放错位置的文件。",
+      "confidence": "verified"
+    },
+    {
+      "id": "each-tree-scope-declares-its-allowed-role-prefixes-in-one-lookup-table",
+      "title": "每个目录树作用域用一张扁平映射声明允许职责前缀",
+      "premises": [
+        "a-multi-subtree-inventory-check-must-report-each-subtree-denominator-or-one-pass-is-read-as-the-whole-tree",
+        "a-role-prefix-check-reads-only-the-comment-head-and-a-declared-vocabulary",
+        "a-role-prefix-check-verifies-the-token-not-the-fit-between-role-and-file"
+      ],
+      "derivation": "既然作用域要限定允许的职责前缀，规则放在哪里决定了它会不会过期。若把每个文件该用什么前缀逐行写进检查器，新增一份数据文件或一支脚本时就要改检查器与 README 两处，漏改就重现手写清单过期的问题；若把允许集合藏进注释正文或说明段再解析，又多了第二份需要维护的手写文本。目录树本身已经把文件分在顶层、docs/、schema/、data/、scripts/ 五个位置里，作用域与子树一一对应，因此只需一张以作用域名为键、以允许前缀元组为值的扁平映射：子行继承其所属顶层节点的作用域，目录节点行不参与前缀判定，映射里没有的作用域视为不允许任何前缀。这样新增文件只写行尾注释，不再增加检查器分支；规则与词表分开，词表管有哪些角色，映射管某个位置能出现哪些角色。映射的键是目录树顶层节点名字，值是允许前缀元组，检查器读一行时只做 scope = 当前顶层节点 与 prefix in SCOPE_ROLES[scope] 两步判断；若以后新增子树，只需在映射加键并在顶层目录分区登记，若新增角色，先改词表再决定放进哪些作用域。",
+      "conclusion": "每个目录树作用域应在检查器里用一张扁平映射声明其允许的职责前缀集合，子行继承所属顶层节点的作用域，不逐文件硬编码角色，也不另立第二份手写文件清单。",
+      "application": "check_script_inventory.py 增加 SCOPE_ROLES 字典，五个键分别对应顶层文件、docs/、schema/、data/、scripts/；SCOPE_ROLES 随新增子树或角色调整并同步 README 口径表和注释；判断前缀时只查一次字典，不在循环里写 if 分支或维护文件名白名单，新增文件只需在目录树写好所在子树与合法前缀。",
+      "confidence": "verified"
+    },
+    {
+      "id": "scope-role-sets-are-checked-by-tree-position-not-by-file-suffix",
+      "title": "职责作用域由目录树中的顶层节点位置决定而非文件后缀",
+      "premises": [
+        "a-listing-check-must-scope-to-the-one-authoritative-block-not-the-whole-doc",
+        "a-role-prefix-vocabulary-must-cover-every-line-in-the-tree-not-one-subtree",
+        "a-role-prefix-check-verifies-the-token-not-the-fit-between-role-and-file"
+      ],
+      "derivation": "判断一行属于哪个作用域时，文件后缀不可靠：schema/ 的契约与 data/ 的数据都是 json，docs/ 与 scripts/ 都有 py 文件，顶层也有 md 与 json 两种文件；若按后缀分配作用域，docs/build.py 会与 scripts/ 脚本混进同一类，data/ 的生成报告与 schema/ 契约也分不开。全文搜索段落名同样不可靠，因为口径说明与轮次记录里也常出现 scripts/ 和 docs/ 字样。目录树的围栏代码块是文件归属的唯一权威位置：顶层目录节点行以列首字形标出 docs/、schema/、data/、scripts/，其后直到下一个顶层节点之前的文件行都属于该子树；顶层的三个文件行在第一个目录节点之前，单独归为顶层作用域。解析时按行读取顶层目录节点并切换当前作用域，遇到下一个顶层节点就切走；每块开始时当前作用域为空，目录节点行本身以 / 结尾不参与文件行前缀判定；后缀只用于清单抽取，不参与角色作用域判定。",
+      "conclusion": "职责前缀的作用域由目录树中的顶层节点位置决定：解析器按顶层目录节点行切换当前作用域并让子行继承，顶格的顶层文件行归入顶层作用域，不按文件后缀或全文搜索推断。",
+      "application": "在 _annotations 的围栏块循环里用 TOP_DIR_RE 匹配列首顶层目录节点并更新 scope，用 TOP_ENTRY_RE 把顶层文件行记作 top；子行的缩进以树线字形开头，不会误切换作用域；后续新增子树须在该映射与顶层目录分区同时登记，不要通过扩展名猜作用域，也不要跨出目录树围栏块去正文里收集文件行。",
+      "confidence": "verified"
+    },
+    {
+      "id": "an-out-of-scope-prefix-and-an-unknown-prefix-are-two-different-repairs",
+      "title": "前缀不在所在子树允许集合与前缀不在词表是两类不同修复",
+      "premises": [
+        "a-missing-prefix-and-an-unknown-prefix-are-two-different-repairs",
+        "a-role-prefix-check-verifies-the-token-not-the-fit-between-role-and-file",
+        "a-soft-check-raises-warnings-not-errors"
+      ],
+      "derivation": "词表检查与作用域检查会得到两种表面相似但修法不同的异常。前缀不在词表（prefix_unknown）表示这个词根本不是系统承认的角色，例如生造「杂项：」，需要改词表或换成已承认角色；前缀在词表内但不属于该行所在作用域允许集合（prefix_scope_invalid）表示角色名合法、位置不对，例如 scripts/ 里写「数据：」或 data/ 里写「软检查：」，要么把文件挪到合适子树，要么改成该子树允许的前缀。若把两者合并成一个异常数，运维只看到有错却分不清是认词问题还是放错位置；若作用域不符只报不列文件名、前缀、作用域，就无法定位是哪一行。两类都属于软检查异常，逐条 warn 而不判 error，修复后重跑清单检查即可确认。报告结构上也要可区分：prefix_unknown 的元素带文件与前缀，prefix_scope_invalid 的元素带文件、前缀与作用域，quality_audit.py 对两类分别逐条 warn，读者从报告即可判断该改词表还是改位置。",
+      "conclusion": "前缀不在词表与前缀不在所在作用域允许集合必须分成 prefix_unknown 与 prefix_scope_invalid 两个独立清单，后者带文件名、前缀与作用域，分别定位改词表和改位置两类修复动作。",
+      "application": "_annotations 只在词表判定通过后继续判作用域，合法前缀但越界时追加 dict 到 prefix_scope_invalid，不混入 prefix_unknown；报告与 quality_audit.py 分别打印并各自计数，作用域不符逐条 warn；修 README 时先看作用域再改前缀，若确实需要新角色或新子树允许关系，同步调整 ROLE_PREFIXES 或 SCOPE_ROLES 并在口径说明写明边界。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-scope-prefix-check-reuses-the-annotation-info-and-adds-one-count-key",
+      "title": "职责作用域检查并进既有注释 info 且只多一个计数键",
+      "premises": [
+        "a-role-prefix-check-extends-the-existing-annotation-info-without-adding-an-info-line",
+        "a-passing-check-must-report-its-denominator",
+        "a-soft-check-raises-warnings-not-errors"
+      ],
+      "derivation": "作用域判定与词表判定读的是同一批目录树文件行、同一个职责前缀，只是多查一次该行的顶层作用域；它没有新增待检查对象集合，也没有新增独立报告分区。沿用第471轮的处理方式：不新增常驻 info 行，只在既有目录树注释 info 里追加作用域不符数，并新增一个 annotations_prefix_scope_invalid 计数键，让通过数与异常数一起进入分母。若为它另开一条 info，会把同一批文件行统计两遍，读者误以为存在两套对象清单，还会让页面叶值无故增加一项；若只报总数不设计数键，质量报告又读不到这项指标。作用域不符与缺前缀、未知前缀同样逐条 warn 而不判 error，保持软检查口径。这个选择还保证旧轮次的报告口径保持可比：quality_audit.py 的 info 条数不变，脚本清单报告新增一个 counts 键，页面叶值只增加定理带来的固定增量与该计数键一项；若新增 info 行会同时拉长页面载荷并打乱既有分母预期。",
+      "conclusion": "职责作用域检查复用既有目录树注释 info，不新增 info 行，只新增一个作用域不符计数键并让页内报告叶值相应加一，异常逐条 warn 不判 error。",
+      "application": "check_script_inventory.py 的 annotations 分区输出 prefix_scope_invalid 并新增一个 counts 键；quality_audit.py 初始化并汇总 annotations_prefix_scope_invalid，把作用域不符数拼进既有注释 info 字符串、逐条 warn 并写入 counts；README 口径表与轮次记录说明不新增 info 行、counts 键数只加一，新增叶子数以终跑质量报告和页面新鲜度报告为准。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-scope-role-check-still-checks-location-not-true-file-responsibility",
+      "title": "职责作用域检查只判位置与词表不判文件真实职责",
+      "premises": [
+        "a-role-prefix-check-verifies-the-token-not-the-fit-between-role-and-file",
+        "a-comment-check-does-not-replace-human-review-so-its-boundary-is-stated-in-the-doc",
+        "a-role-prefix-check-reads-only-the-comment-head-and-a-declared-vocabulary"
+      ],
+      "derivation": "加上作用域后，检查器能拦下把「发布：」写在 data/ 文件行、把「数据：」写在 scripts/ 脚本行这类明显错位，但它仍只读行尾注释头部的前缀与所在目录树节点，没有任何机制核对文件真实行为：docs/ 下某支脚本写「构建：」即便它实际做的是维护也会通过，scripts/ 的某支软检查脚本写「审计：」只要在 scripts/ 允许集合里也不会报错，清单里已登记的脚本名为审计但其行为若变了同样看不出。换言之，作用域检查把「前缀是合法角色名」加强为「角色名在这个位置被允许」，仍不是「注释描述与文件真实职责一致」。这一边界若不在口径说明写明，读者会把通过当成职责已核验，掩盖需要人工审查或专项审计的情况。这与第471轮确定的检查边界同源：前缀词表检查只证明角色名存在，作用域检查只证明角色名与目录位置匹配，两者都不能替代对文件真实内容的审查，仍要保留人工复核；口径说明必须写出这条限制，避免把结构检查说成职责审计。",
+      "conclusion": "职责作用域检查只验证前缀在词表内且属于该行所在子树允许集合，不验证注释角色是否等于文件真实职责；这一边界必须在口径说明与定理应用中明写，保留人工复核与专门审计。",
+      "application": "README 口径表与脚本说明段写明只判前缀词表成员与该子树允许范围、不判角色与文件实际职责是否相符；新增或改名脚本时人工核对职责描述与实际行为，脚本内部行为由专项审计脚本或人工复核负责；不要把本检查通过当作职责已核实，也不为追求自动判真实职责而把检查器扩成解析脚本文本的不可靠规则；轮次记录中把作用域检查与词表检查并列为结构约束。",
+      "confidence": "verified"
     }
   ]
 }

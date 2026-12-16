@@ -7254,6 +7254,7 @@ def main():
     _si_anno_uncommented = None
     _si_anno_prefixed = None
     _si_anno_prefix_invalid = None
+    _si_anno_scope_invalid = None
     _si_anno_missing = None
     _si_runbook_missing = None
     _si_runbook_ghost = None
@@ -7325,10 +7326,11 @@ def main():
         _si_anno_prefix_missing = len(_si_anno.get("prefix_missing", []))
         _si_anno_prefix_unknown = len(_si_anno.get("prefix_unknown", []))
         _si_anno_prefix_invalid = _si_anno_prefix_missing + _si_anno_prefix_unknown
+        _si_anno_scope_invalid = len(_si_anno.get("prefix_scope_invalid", []))
         _si_anno_missing = len(_si_anno.get("generated_missing_script", []))
         INFO.append(
             "script_inventory: README 目录树文件行 %d 行已带注释 %d 行（未注释 %d）；"
-            "职责前缀在词表内 %d/%d（缺前缀 %d、未知前缀 %d）；"
+            "职责前缀在词表内 %d/%d（缺前缀 %d、未知前缀 %d、作用域不符 %d）；"
             "data/ 生成物 %d 条写明真实脚本名 %d 条（缺 %d）"
             % (
                 _si_anno.get("entries", 0),
@@ -7338,6 +7340,7 @@ def main():
                 _si_anno.get("entries", 0),
                 _si_anno_prefix_missing,
                 _si_anno_prefix_unknown,
+                _si_anno_scope_invalid,
                 _si_anno.get("generated", 0),
                 _si_anno.get("generated_named", 0),
                 _si_anno_missing,
@@ -7349,6 +7352,8 @@ def main():
             warn("script_inventory 目录树行注释缺少职责前缀：%s（须以 职责： 开头且职责在检查器词表内）" % _n)
         for _n in _si_anno.get("prefix_unknown", []):
             warn("script_inventory 目录树行注释职责前缀不在词表：%s（前缀：%s）" % (_n.get("file"), _n.get("prefix")))
+        for _n in _si_anno.get("prefix_scope_invalid", []):
+            warn("script_inventory 目录树行注释职责前缀不在该作用域允许集合：%s（前缀：%s，作用域：%s）" % (_n.get("file"), _n.get("prefix"), _n.get("scope")))
         for _n in _si_anno.get("generated_missing_script", []):
             warn("script_inventory 生成物未写明真实脚本名：%s（注释含「生成物」须写出 scripts/ 里存在的 *.py/*.sh）" % _n)
         if _si_anno.get("parse_error"):
@@ -7441,6 +7446,7 @@ def main():
             "annotations_uncommented": _si_anno_uncommented,
             "annotations_prefixed": _si_anno_prefixed,
             "annotations_prefix_invalid": _si_anno_prefix_invalid,
+            "annotations_prefix_scope_invalid": _si_anno_scope_invalid,
             "annotations_generated_missing_script": _si_anno_missing,
             "runbook_missing": _si_runbook_missing,
             "runbook_ghost": _si_runbook_ghost,
