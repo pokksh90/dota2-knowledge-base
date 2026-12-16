@@ -143,6 +143,25 @@
     "ghost": [],
     "ok": true
   },
+  "top_dirs": {
+    "section": "## 目录结构 / 顶层目录",
+    "parse_error": null,
+    "documented": [
+      "docs",
+      "schema",
+      "data",
+      "scripts"
+    ],
+    "actual": [
+      "data",
+      "docs",
+      "schema",
+      "scripts"
+    ],
+    "undocumented": [],
+    "ghost": [],
+    "ok": true
+  },
   "annotations": {
     "section": "## 目录结构 / 行尾注释",
     "parse_error": null,
@@ -176,6 +195,10 @@
     "top_actual": 3,
     "top_undocumented": 0,
     "top_ghost": 0,
+    "top_dirs_documented": 4,
+    "top_dirs_actual": 4,
+    "top_dirs_undocumented": 0,
+    "top_dirs_ghost": 0,
     "annotations_entries": 45,
     "annotations_uncommented": 0,
     "annotations_generated": 6,

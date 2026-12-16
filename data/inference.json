@@ -6798,6 +6798,88 @@
       "conclusion": "树里没有节点行的顶层分区不得伪造 `top/` 去套通用 `_documented()`；应单写顶格抽名函数并复用 `_diff` 与磁盘枚举，分区 dict 与子树同构，审计侧也单列一条文案不通用的 info。",
       "application": "`scripts/check_script_inventory.py` 新增 `documented_top()` 与 `_top_partition()`，后者的返回键序与 `_partition()` 一致（section / parse_error / documented / actual / undocumented / ghost / ok）；`scripts/quality_audit.py` 的 `_si_parts` 保持 data/docs/schema 三元组不动，在循环后用 `_si_top` 单独拼 info、单独逐条 warn，并把 `top_inventory_undocumented` / `top_inventory_ghost` 写进 counts。`scripts/check_script_inventory.py` 的 `main()` 打印循环里可把 `('top', '顶层')` 加进四元组标签对，让异常清单沿用同一格式。",
       "confidence": "verified"
+    },
+    {
+      "id": "a-directory-node-line-at-column-zero-is-skipped-by-the-file-regex-and-needs-its-own-reader",
+      "title": "顶格目录节点行被文件正则与四棵子树解析同时跳过，必须另设读取函数",
+      "premises": [
+        "an-inventory-partition-for-the-tree-root-must-read-only-column-zero-glyph-lines",
+        "a-top-level-entry-regex-must-reject-a-token-followed-by-a-slash-before-the-suffix-filter",
+        "a-partition-whose-node-does-not-exist-in-the-tree-needs-its-own-reader-not-a-fake-node-name",
+        "an-omission-in-the-tree-is-fixed-by-registering-the-file-not-by-narrowing-the-checker-scope"
+      ],
+      "derivation": "466 轮的顶层文件分区用 `TOP_ENTRY_RE = ^[├└]──\\s+([A-Za-z0-9_][A-Za-z0-9._-]*)(?=\\s|$)` 抽名，再按后缀白名单 `*.md` / `*.json` 过滤。目录树顶行里的 `├── docs/`、`├── schema/`、`├── data/`、`└── scripts/` 在名字后面紧跟的是 `/`，`(?=\\s|$)` 这层前瞻在结构层就直接不匹配，后缀过滤也过不了，于是这四条目录行在顶层文件分区里既不算 documented 也不算 ghost——它们只是没被任何一侧读到。再去看四棵子树：`_documented(text, \"docs\", ...)` 只验证 `docs/` 节点行存在，然后从它往下读子行，节点行自身对不对、以及仓库根有没有第五个目录从来不在任何比对里。一个检查器如果对某一类行既不收集也不报错，那类行的落后就完全静默：目录被改名时只能靠子文件变成幽灵间接暴露，新目录出现时更是毫无信号。因此需要与 `documented_top()` 并列的第五个读取函数 `documented_top_dirs()`：只认顶格 `├──` / `└──` 后紧跟 `名字/` 且后面是空白或行尾的行，不带后缀过滤，与 `actual_top_dirs()` 枚举的仓库根非点目录做同一套 `_diff()`。",
+      "conclusion": "顶格目录节点行既过不了顶层文件分区的后缀白名单，也不被四棵子树解析复核；必须为它单写只认「名字/」的抽取函数并配独立的目录分区，否则目录层面的漏登或幽灵永远不会产生信号。",
+      "application": "在 `scripts/check_script_inventory.py` 增加 `TOP_DIR_RE = ^[├└]──\\s+([A-Za-z0-9_][A-Za-z0-9._-]*)/(?=\\s|$)`、`documented_top_dirs()`、`actual_top_dirs()` 与 `_top_dirs_partition()`；报告顶层键序把 `top_dirs` 放在 `top` 之后、`annotations` 之前，总 `ok` 改为七段相与，counts 增 `top_dirs_documented` / `top_dirs_actual` / `top_dirs_undocumented` / `top_dirs_ghost` 四键；`scripts/quality_audit.py` 单列 info 与 warn，README 口径表同步写顶层目录分区。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-root-directory-partition-must-state-its-hidden-directory-and-tool-directory-exclusions",
+      "title": "顶层目录分区要写明排除隐藏目录与工具目录，否则 .git 会变成永久的未登记",
+      "premises": [
+        "a-top-level-partition-must-state-its-suffix-whitelist-so-tooling-dotfiles-stay-out",
+        "a-root-file-outside-every-subtree-is-still-a-file-the-tree-claims-to-list",
+        "a-directory-check-that-owns-one-subtree-must-declare-what-it-leaves-unchecked",
+        "an-omission-in-the-tree-is-fixed-by-registering-the-file-not-by-narrowing-the-checker-scope"
+      ],
+      "derivation": "文件分区的口径靠后缀白名单把 `.gitignore` 这类工具点文件挡在门外，因为 `TOP_EXTS = (\".md\", \".json\")` 天然不匹配。目录分区没有可依附的后缀当筛子：仓库根下 `os.listdir` 会枚举到 `.git`，而 `scripts/` 与 `docs/` 下还可能出现 `__pycache__`（461 轮起就明确忽略）。若直接按 `os.path.isdir` 全收，README 目录树不可能也不应该登记 `.git`，分区会长期报告一条「未登记 .git」的假 warn，把真正要行动的目录落后淹没；这与 465 轮 extras 只入 info 不升 warn 的取舍同型。所以口径必须显式写成两条排除：名字以 `.` 开头的隐藏目录，与 `__pycache__` 这种工具目录；同时 `scripts/` 侧只认 `*.py` / `*.sh` 普通文件、目录天然不进比对，本来就是靠后缀白名单做到的，目录分区只能靠名字规则补上同等声明。`TOP_DIR_RE` 的字符类首位限定 `[A-Za-z0-9_]`，登记侧同样读不出点开头的名字，两侧对称，既不会多报也不会少报。",
+      "conclusion": "顶层目录分区必须双向声明排除规则——隐藏目录（`.` 开头，如 `.git`）与 `__pycache__` 工具目录不进比对；登记侧正则与磁盘侧枚举用同一套名字规则，既避免永久假 warn，也避免把工具目录误报成漏登。",
+      "application": "`actual_top_dirs()` 对 `os.listdir(ROOT)` 的目录跳过 `startswith(\".\")` 与 `== \"__pycache__\"`，只返回 `os.path.isdir` 为真的项并按名排序；`TOP_DIR_RE` 的名字首字符限定 `[A-Za-z0-9_]`；README 口径表 `check_script_inventory.py` 行写明「顶层目录只认非点目录，隐藏目录与 `__pycache__` 不在口径内」，与顶层文件的点文件口径并列陈述。",
+      "confidence": "verified"
+    },
+    {
+      "id": "the-trailing-slash-is-what-separates-a-directory-entry-from-a-file-entry-in-the-top-level-parser",
+      "title": "顶层解析里目录与文件的分界是名字后面那个斜杠，两条正则要在结构层各自写死边界",
+      "premises": [
+        "a-top-level-entry-regex-must-reject-a-token-followed-by-a-slash-before-the-suffix-filter",
+        "a-directory-node-line-at-column-zero-is-skipped-by-the-file-regex-and-needs-its-own-reader",
+        "an-inventory-partition-for-the-tree-root-must-read-only-column-zero-glyph-lines"
+      ],
+      "derivation": "目录树顶行有四种形态：`├── README.md`、`├── docs/`、`├── schema/`、`└── scripts/`。顶层文件正则 `TOP_ENTRY_RE = ^[├└]──\\s+([A-Za-z0-9_][A-Za-z0-9._-]*)(?=\\s|$)` 的字符类含点，会尽量多地吃掉名字字符，靠 `(?=\\s|$)` 前瞻挡住「名字后面还有别的字符」的行：对 `├── docs/` 而言，吃到 `docs` 时下一个字符是 `/`，既不是空白也不是行尾，匹配失败，这一行就被文件分区放过。但匹配失败不等于被另一侧接管——目录分区若也放宽成不带 `/` 且 `(?=\\s|$)` 收尾，要么漏掉 `docs/`，要么先在 `docs/` 上匹配出 `docs` 再交给后缀过滤，把目录名读成无后缀文件，分类就错位了。正确写法是让两条正则各自把边界写死在结构层：文件条目要求名字后是空白或行尾，目录条目要求名字后紧跟 `/` 再是空白或行尾；两边都锚在 `^[├└]──\\s+`，所以子树孙行（`│   ├──` 开头）在结构上就进不来。`_annotations()` 那一路对 `/` 结尾的目录行跳过，也是同一约定的第三处体现。",
+      "conclusion": "顶层目录与文件的分界应由正则本身写死：文件条目要求名字后是空白或行尾，目录条目要求名字后紧跟「/」再是空白或行尾；任一侧放宽都会把目录行读成无后缀文件或整行漏读。",
+      "application": "`TOP_ENTRY_RE` 保持 `(?=\\s|$)` 收尾，新增 `TOP_DIR_RE = ^[├└]──\\s+([A-Za-z0-9_][A-Za-z0-9._-]*)/(?=\\s|$)`；两条正则共享同一行首锚与同一名字字符集；维护规则：在 README 目录树顶层新增目录条目按「名字/ + 行尾注释」写，新增文件条目按「名字 + 行尾注释」写，不要给目录行省掉那个斜杠。",
+      "confidence": "verified"
+    },
+    {
+      "id": "four-subtree-parsers-verify-their-own-node-line-exists-but-not-that-no-other-directory-exists",
+      "title": "四棵子树解析只证实节点行存在，不证实在其之外没有多余目录",
+      "premises": [
+        "an-inventory-check-covers-only-tracked-files-while-the-deploy-copy-belongs-to-the-byte-freshness-check",
+        "a-directory-check-that-owns-one-subtree-must-declare-what-it-leaves-unchecked",
+        "a-multi-subtree-inventory-check-must-report-each-subtree-denominator-or-one-pass-is-read-as-the-whole-tree",
+        "an-omission-in-the-tree-is-fixed-by-registering-the-file-not-by-narrowing-the-checker-scope"
+      ],
+      "derivation": "461~463 轮的 `_documented(text, node, ...)` 对每个子树做两件事：在树块里找 `node/` 或 `node` 行（找不到就返回 `no-<node>-node`），然后只往下读子行。它能回答「README 里有没有 docs/ 这一行」以及「docs/ 下登记的文件全不全」，却回答不了另外两个方向：一是仓库根真的存在 docs/ 目录吗——目录被改名时节点行还在、子文件会变成幽灵，只能间接暴露；二是仓库根有没有第五个目录没在树里出现——四棵子树各自的 `_actual_files(path, exts)` 只看自己那条路径，不会去列仓库根。集合论上这是覆盖偏差：四个单点子集的双向比对全部通过，只能证明这四个子集对得上，不能证明全集就是这四个。补一个顶层目录分区后，`documented_top_dirs()` 抽顶格目录节点行、`actual_top_dirs()` 枚举仓库根非点目录，两者双向差集恰好回答这两个方向；总 `ok` 从六段相与改为七段相与，任一目录多出或缺失都会让报告掉 ok 并给出逐条 warn。",
+      "conclusion": "四棵子树的双向比对只能证明各自子集，不能证明根目录全集就是它们；必须再加一个顶层目录分区，枚举仓库根非点目录并与顶格目录节点行双向比对，才能发现第五个未登记目录或落空的目录节点行。",
+      "application": "`scripts/check_script_inventory.py` 的 `build_report()` 增加 `top_dirs_part = _top_dirs_partition(text)`，报告顶层键序在 `top` 之后、`annotations` 之前插入 `top_dirs`，总 `ok` 追加 `and top_dirs_part[\"ok\"]`；`main()` 打印串加「顶层目录 登记 %d 个 / 实际 %d 个（未登记 %d、幽灵 %d）；」并把 `(\"top_dirs\", \"顶层目录\")` 加进异常清单标签对，让漏登或幽灵逐条列出。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-sixth-partition-in-the-inventory-check-adds-one-info-line-and-two-count-keys",
+      "title": "清单检查每加一个分区：报告多四键、审计多一条 info 与两个 counts 键、页面叶值再变",
+      "premises": [
+        "each-added-inventory-subtree-adds-its-own-info-and-count-keys-and-moves-the-leaf-denominator-again",
+        "a-fifth-partition-in-the-inventory-check-adds-one-info-line-and-two-count-keys",
+        "a-passing-check-still-adds-a-line-to-the-report",
+        "adding-an-extra-file-count-adds-one-counts-key-and-moves-the-leaf-denominator-again"
+      ],
+      "derivation": "462 轮起每扩一个分区，`check_script_inventory.py` 的报告 `counts` 就多四键（`*_documented` / `*_actual` / `*_undocumented` / `*_ghost`），`quality_audit.py` 就多一条常驻 info（成功也照写，用来报分母）与两个 counts 键（`*_inventory_undocumented` / `*_inventory_ghost`）。本轮 `top_dirs` 同样：报告 counts 从 24 键变 28 键，quality_audit 的 info 从 9 条变 10 条、counts 从 22 键变 24 键。这些 counts 与 infos 都会经 `quality_report.json` 内联进 `docs/index.html`，每个新键与新增 info 字符串各贡献叶值，叶值分母又要重新收敛；README 与 mechanism 里写死的旧分母也必须同步，否则 `check_count_claims` 会报 UNTAGGED。另一条代价与 466 相同：新分区的 info 不能塞进 `_si_parts` 循环（格式串会给标签补 `/`），必须单列在循环外；`_si_part_undoc` / `_si_part_ghost` 字典各加一个 `\"top_dirs\"` 键占位，counts 键名用 `top_dirs_inventory_*` 与已有的 `top_inventory_*` 区分开。",
+      "conclusion": "第六个分区在报告侧加四个 counts 键，在审计侧加一条常驻 info 与两个 counts 键，并把页面叶值分母再次推高；键名须与 top_inventory 区分，info 须单列在子树循环之外。",
+      "application": "`scripts/check_script_inventory.py` 报告 counts 加 `top_dirs_documented` / `top_dirs_actual` / `top_dirs_undocumented` / `top_dirs_ghost`（24→28 键）；`scripts/quality_audit.py` 在 `_si_top` 之后单列一条「README 目录树顶层目录（根目录非点目录）已登记 %d 个、实际 %d 个（未登记 %d、幽灵 %d）」info，counts 加 `top_dirs_inventory_undocumented` / `top_dirs_inventory_ghost`（22→24 键），warn 前缀用 `top_dirs_inventory`；README 与 index 里的分母与叶值在收尾循环收敛之后回填。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-directory-partition-counts-in-ge-so-the-denominator-wording-must-change-from-fen-to-ge",
+      "title": "目录分区的量词是「个」不是「份」，新 info 与报告语句不能沿用文件分区的措辞",
+      "premises": [
+        "a-passing-check-must-report-its-denominator",
+        "a-multi-subtree-inventory-check-must-report-each-subtree-denominator-or-one-pass-is-read-as-the-whole-tree",
+        "a-directory-node-line-at-column-zero-is-skipped-by-the-file-regex-and-needs-its-own-reader"
+      ],
+      "derivation": "前五个分区的单位都是文件：scripts 用「支」，data、docs、schema 与顶层文件用「份」，报告打印串与 quality_audit 的 info 一路沿用「已登记 %d 份、实际 %d 份」。顶层目录数的是目录：`actual_top_dirs()` 返回 docs、schema、data、scripts 四个目录名，`documented_top_dirs()` 同样返回四个名字；若文案照抄「份」，报告里「顶层文件 登记 3 份……顶层目录 登记 4 份」会让读报告的人把目录当成文件清单的一节，与目录树里「/」结尾的形态对不上。分母的意义是让人一眼核对口径，量词错位会把两个不同层级的分区混读成同一层。所以 info 与打印串都要把量词改成「个」，并保留「（未登记 %d、幽灵 %d）」分母格式；同一句里要带出「根目录非点目录」，让分母 4 的口径（已排除 `.git`）可追溯，而不是让人猜为什么不是 5。",
+      "conclusion": "目录分区沿用文件分区的分母格式，但量词必须改为「个」，并在同一句里写明「根目录非点目录」，使分母 4 的口径与排除规则可以自查。",
+      "application": "`scripts/check_script_inventory.py` 的 `main()` 打印串写「顶层目录 登记 %d 个 / 实际 %d 个（未登记 %d、幽灵 %d）；」；`scripts/quality_audit.py` 的 info 写「README 目录树顶层目录（根目录非点目录）已登记 %d 个、实际 %d 个（未登记 %d、幽灵 %d）」；README 口径表与第467轮记录沿用同一量词「个」。",
+      "confidence": "verified"
     }
   ]
 }

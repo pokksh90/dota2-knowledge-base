@@ -10,6 +10,9 @@ README 的目录树是手写的：文件一多，目录树里的清单就会悄�
 第466轮再把比对补到仓库根顶层：目录树顶行（行首 `├──` / `└──`）里的 `*.md` / `*.json`
 文件（README.md、index.json、backlog.json）与仓库根目录实际的普通 `*.md` / `*.json` 双向比对，
 点文件（如 .gitignore）不在口径内；四棵子树之外多一个「顶层文件」分区。
+第467轮再补仓库根顶层目录：目录树顶行以 `/` 结尾的目录节点行（docs/、schema/、data/、scripts/）
+与仓库根实际存在的非点目录双向比对（隐藏目录如 .git、以及 __pycache__ 这类工具目录不在口径内），
+四棵子树的节点行本身是否有对应目录、目录有没有多出未登记的，都由这个「顶层目录」分区回答。
 
 做法：
   1. 只认 README 的「## 目录结构」小节里那一个围栏代码块；
@@ -56,6 +59,7 @@ DOCS_EXTS = (".html", ".py", ".md", ".nojekyll")
 SCHEMA_EXTS = (".json",)
 TOP_EXTS = (".md", ".json")
 TOP_ENTRY_RE = re.compile(r"^[├└]──\s+([A-Za-z0-9_][A-Za-z0-9._-]*)(?=\s|$)")
+TOP_DIR_RE = re.compile(r"^[├└]──\s+([A-Za-z0-9_][A-Za-z0-9._-]*)/(?=\s|$)")
 LEAD_GLYPH_RE = re.compile(r"^[\s│|├└─-]+")
 FILE_TOKEN_RE = re.compile(r"^\.?[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*$")
 GEN_SCRIPT_RE = re.compile(r"[A-Za-z0-9_-]+\.(?:py|sh)\b")
@@ -140,6 +144,22 @@ def documented_top(text):
     return names, None
 
 
+def documented_top_dirs(text):
+    """从 README 目录树顶层（行首 ├── / └──）抽根层目录名（以 / 结尾的目录节点行）。"""
+    _body, block = _section_block(text)
+    if block is None:
+        return [], "no-tree-block"
+    names = []
+    for ln in block.splitlines():
+        m = TOP_DIR_RE.match(ln)
+        if not m:
+            continue
+        name = m.group(1)
+        if name not in names:
+            names.append(name)
+    return names, None
+
+
 def _actual_files(path, exts):
     """目录里的实际文件（只列普通文件，目录如 __pycache__ 不算）。"""
     if not os.path.isdir(path):
@@ -172,6 +192,21 @@ def actual_schema(path=SCHEMA_DIR):
     return _actual_files(path, SCHEMA_EXTS)
 
 
+def actual_top_dirs(path=ROOT):
+    """仓库根实际存在的非点目录（隐藏目录 .git 与 __pycache__ 这类工具目录不算）。"""
+    if not os.path.isdir(path):
+        return []
+    out = []
+    for name in sorted(os.listdir(path)):
+        full = os.path.join(path, name)
+        if not os.path.isdir(full):
+            continue
+        if name.startswith(".") or name == "__pycache__":
+            continue
+        out.append(name)
+    return out
+
+
 def _diff(doc, act):
     undocumented = [n for n in act if n not in doc]
     ghost = [n for n in doc if n not in act]
@@ -201,6 +236,22 @@ def _top_partition(text):
     undocumented, ghost = _diff(doc, act)
     return {
         "section": SECTION + " / 顶层文件",
+        "parse_error": err,
+        "documented": doc,
+        "actual": act,
+        "undocumented": undocumented,
+        "ghost": ghost,
+        "ok": (err is None and not undocumented and not ghost),
+    }
+
+
+def _top_dirs_partition(text):
+    """仓库根顶层目录的比对分区（docs/、schema/、data/、scripts/，只认非点目录）。"""
+    doc, err = documented_top_dirs(text)
+    act = actual_top_dirs()
+    undocumented, ghost = _diff(doc, act)
+    return {
+        "section": SECTION + " / 顶层目录",
         "parse_error": err,
         "documented": doc,
         "actual": act,
@@ -279,6 +330,7 @@ def build_report():
     docs_part = _partition(text, "docs", DOCS_ENTRY_RE, DOCS_DIR, DOCS_EXTS)
     schema_part = _partition(text, "schema", SCHEMA_ENTRY_RE, SCHEMA_DIR, SCHEMA_EXTS)
     top_part = _top_partition(text)
+    top_dirs_part = _top_dirs_partition(text)
     anno_part = _annotations(text)
 
     report = {
@@ -294,6 +346,7 @@ def build_report():
         "docs": docs_part,
         "schema": schema_part,
         "top": top_part,
+        "top_dirs": top_dirs_part,
         "annotations": anno_part,
         "ok": (
             err is None
@@ -303,6 +356,7 @@ def build_report():
             and docs_part["ok"]
             and schema_part["ok"]
             and top_part["ok"]
+            and top_dirs_part["ok"]
             and anno_part["ok"]
         ),
         "counts": {
@@ -326,6 +380,10 @@ def build_report():
             "top_actual": len(top_part["actual"]),
             "top_undocumented": len(top_part["undocumented"]),
             "top_ghost": len(top_part["ghost"]),
+            "top_dirs_documented": len(top_dirs_part["documented"]),
+            "top_dirs_actual": len(top_dirs_part["actual"]),
+            "top_dirs_undocumented": len(top_dirs_part["undocumented"]),
+            "top_dirs_ghost": len(top_dirs_part["ghost"]),
             "annotations_entries": anno_part["entries"],
             "annotations_uncommented": len(anno_part["uncommented"]),
             "annotations_generated": anno_part["generated"],
@@ -348,6 +406,7 @@ def main():
         "docs/ 登记 %d 份 / 实际 %d 份（未登记 %d、幽灵 %d）；"
         "schema/ 登记 %d 份 / 实际 %d 份（未登记 %d、幽灵 %d）；"
         "顶层文件 登记 %d 份 / 实际 %d 份（未登记 %d、幽灵 %d）；"
+        "顶层目录 登记 %d 个 / 实际 %d 个（未登记 %d、幽灵 %d）；"
         "文件行 %d 行（未注释 %d；生成物 %d 条、缺脚本名 %d）%s"
         % (
             c["documented"],
@@ -370,6 +429,10 @@ def main():
             c["top_actual"],
             c["top_undocumented"],
             c["top_ghost"],
+            c["top_dirs_documented"],
+            c["top_dirs_actual"],
+            c["top_dirs_undocumented"],
+            c["top_dirs_ghost"],
             c["annotations_entries"],
             c["annotations_uncommented"],
             c["annotations_generated"],
@@ -383,7 +446,7 @@ def main():
         print("  scripts 未登记:", n)
     for n in report["ghost"]:
         print("  scripts 幽灵条目:", n)
-    for key, label in (("data", "data"), ("docs", "docs"), ("schema", "schema"), ("top", "顶层")):
+    for key, label in (("data", "data"), ("docs", "docs"), ("schema", "schema"), ("top", "顶层"), ("top_dirs", "顶层目录")):
         part = report[key]
         if part["parse_error"]:
             print("  %s parse_error:" % label, part["parse_error"])
