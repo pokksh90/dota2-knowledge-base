@@ -23,6 +23,10 @@ page_freshness_site_copy_same 一项（true / false / null=副本不存在）。
 第 467 轮：check_script_inventory 再报一条顶层目录分区 info（README 目录树顶行以 / 结尾的目录节点行
 docs/、schema/、data/、scripts/ 与仓库根实际的非点目录双向比对，隐藏目录 .git 与 __pycache__ 不在口径内），
 逐条 warn 沿用同一套；counts 加 top_dirs_inventory_undocumented / top_dirs_inventory_ghost 两项（22→24 键）。
+第 468 轮：page_freshness 汇总行再带上 extras 的分类（site_copy.extras_detail 逐件给 name/bytes/sha256
+与 kind：与 docs/ 同名记 docs-shadow 并记 same_as_docs，否则记 orphan），同名数与其中字节不同数只入
+info 不升 warn；counts 加 page_freshness_site_extras_shadow / page_freshness_site_extras_shadow_differs
+两项（24→26 键）。
 """
 import json
 import os
@@ -7167,6 +7171,7 @@ def main():
     # 它不归 git 管、靠每轮手工 cp，落后了只能在汇总行里报；副本落后逐条 warn，不存在记
     # 「未见」（不当作通过，也不判 error：换个 clone 就没有这个同级目录）。
     _pf_diffs = _pf_leaves = _pf_site_same = _pf_site_extras = None
+    _pf_site_extras_shadow = _pf_site_extras_shadow_differs = None
     try:
         import check_page_freshness as _cpf
 
@@ -7176,9 +7181,23 @@ def main():
         _sc = _pf_report.get("site_copy") or {}
         _extras = _sc.get("extras") or []
         _pf_site_extras = len(_extras)
+        # 第 468 轮：extras 逐件分类（与 docs/ 同名 = docs-shadow，并记字节是否与 docs/ 相同；否则 orphan）。
+        _extras_detail = _sc.get("extras_detail") or []
+        _extras_shadow = [d for d in _extras_detail if d.get("kind") == "docs-shadow"]
+        _pf_site_extras_shadow = len(_extras_shadow)
+        _pf_site_extras_shadow_differs = sum(
+            1 for d in _extras_shadow if d.get("same_as_docs") is False
+        )
         if _extras:
             _extra_text = "；副本目录 %s 另有 %d 个额外文件不在比对内（%s）——不归 git 管，勿在该目录执行旧构建器以免覆盖副本" % (
                 _sc.get("dir", "../dota2-kb-site"), len(_extras), "、".join(_extras))
+            if _extras_detail:
+                _extra_text += "；其中 %d 个与 docs/ 同名（字节与 docs/ 不同 %d 个、相同 %d 个）、无同名 %d 个" % (
+                    _pf_site_extras_shadow,
+                    _pf_site_extras_shadow_differs,
+                    _pf_site_extras_shadow - _pf_site_extras_shadow_differs,
+                    len(_extras_detail) - _pf_site_extras_shadow,
+                )
         else:
             _extra_text = "；副本目录无额外文件"
         if not _sc.get("present"):
@@ -7363,6 +7382,8 @@ def main():
             "page_freshness_leaves": _pf_leaves,
             "page_freshness_site_copy_same": _pf_site_same,
             "page_freshness_site_extras": _pf_site_extras,
+            "page_freshness_site_extras_shadow": _pf_site_extras_shadow,
+            "page_freshness_site_extras_shadow_differs": _pf_site_extras_shadow_differs,
             "script_inventory_undocumented": _si_undoc,
             "script_inventory_ghost": _si_ghost,
             "data_inventory_undocumented": _si_part_undoc["data"],

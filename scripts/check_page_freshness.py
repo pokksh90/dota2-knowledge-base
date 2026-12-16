@@ -25,6 +25,13 @@ SHA256 与仓库里的 docs/index.html 比（不解析载荷：改一个空格�
 quality_audit 写进汇总 info 与 counts，只报不判错：这些文件不参与副本字节比对、不归 git 管，
 名字与字节都不作评价，只把「目录里还有别的东西」摆到报告里。extras 仍不进页面内联载荷。
 
+第468轮：extras 名单只有名字与个数，读的人看不出它们和仓库里 docs/ 同名文件是什么关系——
+本轮给每个额外文件补 extras_detail（按名字排序的逐件记录）：name / bytes / sha256 / kind
+（docs/ 下存在同名文件时记 docs-shadow，否则记 orphan）/ docs_path / docs_bytes / docs_sha256 /
+same_as_docs（与 docs/<同名> 逐字节相同为 true、不同为 false，docs/ 无同名时为 null）。
+只做文件名与字节的静态比对，不调用 git、不评价该不该删，也不改 page_freshness 的 ok 与退出码；
+quality_audit 把同名数与其中字节不同数写进汇总 info 与 counts 两键。extras_detail 同样不进页面载荷。
+
 输出报告：--write-report 写 data/page_freshness_report.json。恒 exit 0（软检查），
 差异以 warn 形式在 quality_audit.py 里出现，不判 error、不改退出码。
 
@@ -46,6 +53,9 @@ SITE_COPY = os.path.join(os.path.dirname(ROOT), "dota2-kb-site", "index.html")
 SITE_DIR = os.path.dirname(SITE_COPY)
 SITE_DIR_REL = "../dota2-kb-site"
 SITE_PAGE_NAME = "index.html"
+# 仓库里的 docs/ 目录：extras 里的文件若与它同名，按字节与它比一下（不调 git，只看磁盘）。
+DOCS_DIR = os.path.join(ROOT, "docs")
+DOCS_REL = "docs"
 
 
 def sha256_file(path):
@@ -57,14 +67,38 @@ def sha256_file(path):
     return h.hexdigest()
 
 
+def classify_extra(name):
+    """给副本目录里的额外文件定性：与 docs/ 同名记 docs-shadow（并记字节是否相同），否则记 orphan。"""
+    extra_path = os.path.join(SITE_DIR, name)
+    item = {
+        "name": name,
+        "bytes": os.path.getsize(extra_path),
+        "sha256": sha256_file(extra_path),
+        "kind": "orphan",
+        "docs_path": None,
+        "docs_bytes": None,
+        "docs_sha256": None,
+        "same_as_docs": None,
+    }
+    docs_same = os.path.join(DOCS_DIR, name)
+    if os.path.isfile(docs_same):
+        item["kind"] = "docs-shadow"
+        item["docs_path"] = DOCS_REL + "/" + name
+        item["docs_bytes"] = os.path.getsize(docs_same)
+        item["docs_sha256"] = sha256_file(docs_same)
+        item["same_as_docs"] = item["docs_sha256"] == item["sha256"]
+    return item
+
+
 def site_copy_report(repo_page):
-    """发布副本与仓库页的逐字节对比状态：absent / same / stale；另列同目录额外文件。"""
+    """发布副本与仓库页的逐字节对比状态：absent / same / stale；另列同目录额外文件及分类。"""
     info = {"path": SITE_COPY_REL, "dir": SITE_DIR_REL, "present": False, "extras": []}
     if os.path.isdir(SITE_DIR):
         info["extras"] = sorted(
             n for n in os.listdir(SITE_DIR)
             if n != SITE_PAGE_NAME and os.path.isfile(os.path.join(SITE_DIR, n))
         )
+    info["extras_detail"] = [classify_extra(n) for n in info["extras"]]
     if not os.path.exists(SITE_COPY):
         return info
     info["present"] = True
@@ -212,6 +246,14 @@ def main():
     if extras:
         print("site_copy: %s 目录另有 %d 个额外文件不在比对内：%s"
               % (sc.get("dir", SITE_DIR_REL), len(extras), ", ".join(extras)))
+    detail = sc.get("extras_detail") or []
+    if detail:
+        shadow = [d for d in detail if d.get("kind") == "docs-shadow"]
+        shadow_diff = [d for d in shadow if d.get("same_as_docs") is False]
+        shadow_same = [d for d in shadow if d.get("same_as_docs") is True]
+        orphans = [d["name"] for d in detail if d.get("kind") == "orphan"]
+        print("site_copy: 额外文件分类：与 docs/ 同名 %d 个（字节不同 %d、相同 %d）、无同名 %d 个"
+              % (len(shadow), len(shadow_diff), len(shadow_same), len(orphans)))
     return 0
 
 

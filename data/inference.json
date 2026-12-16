@@ -6880,6 +6880,86 @@
       "conclusion": "目录分区沿用文件分区的分母格式，但量词必须改为「个」，并在同一句里写明「根目录非点目录」，使分母 4 的口径与排除规则可以自查。",
       "application": "`scripts/check_script_inventory.py` 的 `main()` 打印串写「顶层目录 登记 %d 个 / 实际 %d 个（未登记 %d、幽灵 %d）；」；`scripts/quality_audit.py` 的 info 写「README 目录树顶层目录（根目录非点目录）已登记 %d 个、实际 %d 个（未登记 %d、幽灵 %d）」；README 口径表与第467轮记录沿用同一量词「个」。",
       "confidence": "verified"
+    },
+    {
+      "id": "an-extra-file-in-a-deploy-directory-is-classified-by-whether-docs-has-a-same-named-file",
+      "title": "发布副本目录的额外文件先按「仓库 docs/ 里有没有同名文件」定性",
+      "premises": [
+        "a-byte-comparison-of-one-file-says-nothing-about-its-siblings-in-the-same-deploy-directory",
+        "a-deploy-directory-is-compared-only-for-the-artifact-it-is-named-for",
+        "an-unversioned-copy-of-the-builder-beside-the-deployed-page-is-a-hazard-not-a-deliverable",
+        "a-known-extra-file-is-reported-as-an-info-line-and-a-warn-is-kept-for-real-divergence"
+      ],
+      "derivation": "发布副本目录里只对 index.html 一个文件做字节比对，同目录的其他普通文件按定义都不在比对内，465 轮起它们只以 extras 名字清单出现。名字清单能回答「目录里还有什么」，却回答不了「这些文件是什么」：build.py 和 template.html 与仓库 docs/ 下的两支文件恰好同名，而仓库里 docs/ 是这两类文件的源头目录（页面构建器与页面模板都在那里，且已随仓库纳入版本管理）。同名不是巧合，是这两个额外文件当初被复制到部署目录留下的影子；反过来，如果某个额外文件在 docs/ 里找不到同名文件，它在仓库里就没有源头，只是一份孤立的遗留物。所以对 extras 逐件做第一步判定只需要一个静态条件：仓库 docs/ 下是否存在同名普通文件。这一步不需要调用 git，也不需要对文件内容做任何解释，只是把文件系统里已有的两份目录按名字对照一次。定性结果有两种：有同名源头记为 docs-shadow，无同名源头记为 orphan；两种都只是描述，不评价该不该删。",
+      "conclusion": "副本目录额外文件的第一层分类是纯静态的同名判定：仓库 docs/ 有同名普通文件记 docs-shadow（仓库里有源头的影子副本），无同名文件记 orphan（无源头的孤立遗留物）；分类只描述来源关系，不调用 git，也不代表处置意见。",
+      "application": "check_page_freshness.py 的 classify_extra() 对 extras 名单逐个检查 docs/<同名> 是否为普通文件：是则 kind=docs-shadow 并写上 docs_path=docs/<名字>，否则 kind=orphan 且 docs_* 字段与 same_as_docs 留 null。当前实测 extras 为 build.py 与 template.html 两件，两件都命中 docs/ 同名文件，都被记为 docs-shadow、orphan 为 0。教练或维护者看 page_freshness_report.json 的 site_copy.extras_detail 时，无需再猜这些文件与仓库的关系。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-shadow-copy-reports-its-own-sha256-and-whether-it-matches-the-docs-copy",
+      "title": "影子副本要报自己的字节指纹，并与 docs/ 的同名件逐字节比出同或不同",
+      "premises": [
+        "an-extra-file-in-a-deploy-directory-is-classified-by-whether-docs-has-a-same-named-file",
+        "a-deploy-copy-is-compared-by-bytes-not-by-payload",
+        "a-known-extra-file-is-reported-as-an-info-line-and-a-warn-is-kept-for-real-divergence"
+      ],
+      "derivation": "同名只说明两边有对应关系，不说明内容是否一致：部署目录里的 build.py 是 12/4 留下的旧副本，仓库 docs/build.py 已经继续演进，两者字节数不同、SHA256 也不同。既然副本类检查一贯以字节为判据（部署目录的 index.html 就是按整文件 SHA256 比，不解析载荷），那么影子文件与源头文件的关系也应落到字节上：对额外文件与 docs/<同名> 各算一份 SHA256 与字节数，再把「指纹是否相等」折成一个布尔字段 same_as_docs（docs/ 无同名时该字段无意义，写 null）。字节相同说明这份额外文件只是源头的一份重复拷贝；字节不同说明它是旧版本或改写版——用它执行构建就会以旧模板覆盖新产物，风险正来自「不同」这个事实。名字判定与字节判定是两层：第一层决定有没有资格比，第二层给出比的结果；两层都只描述事实，不替人做删除决定；至于删不删、要不要在部署目录留说明，属于仓库外环境的人工处置，检查器只负责把「是否相同」如实写进报告。",
+      "conclusion": "docs-shadow 条目必须带自己的 bytes 与 sha256、docs/ 同名件的 docs_bytes 与 docs_sha256，以及布尔值 same_as_docs（字节相同为 true、不同为 false、无同名件为 null）；字节不同才是「旧副本会覆盖新产物」风险的成立条件。",
+      "application": "classify_extra() 对 docs-shadow 计算两份文件的字节数与 SHA256，并写 same_as_docs = (docs_sha256 == sha256)；当前两份影子副本都为 false（build.py 8,782 vs docs/ 10,426 字节，template.html 127,364 vs docs/ 142,716 字节，数字以报告为准）。quality_audit 汇总 info 末尾追加「其中 N 个与 docs/ 同名（字节与 docs/ 不同 M 个、相同 K 个）」，counts 记 page_freshness_site_extras_shadow_differs；README「发布副本目录注意」一段据此写明勿在部署目录执行旧构建器。",
+      "confidence": "verified"
+    },
+    {
+      "id": "an-extra-file-without-a-same-named-counterpart-in-docs-is-an-orphan-not-a-shadow",
+      "title": "docs/ 无同名件的额外文件记 orphan；docs 字段与 same_as_docs 留 null 而不是 false",
+      "premises": [
+        "an-extra-file-in-a-deploy-directory-is-classified-by-whether-docs-has-a-same-named-file",
+        "an-absent-deploy-copy-must-be-reported-not-treated-as-pass",
+        "a-known-extra-file-is-reported-as-an-info-line-and-a-warn-is-kept-for-real-divergence"
+      ],
+      "derivation": "第一层判定把 extras 分成两类：仓库 docs/ 有同名文件的 docs-shadow，和没有同名文件的 orphan。对 orphan 来说，仓库里根本不存在可比的源头文件，此时若把 same_as_docs 写成 false，读者会把它读成「与 docs/ 版本不同」，凭空造出一次并不存在的比对；同理 docs_bytes 写 0、docs_sha256 写空串也会被当成真实数值参与汇总。对照 459 轮确立的三态原则：仓库外副本不存在时要显式写「未见」并记 null，绝不能沉默算通过，也不能伪造一份读数。orphan 的正确表示是：kind=orphan，docs_path / docs_bytes / docs_sha256 / same_as_docs 全部为 null，同时 orphan 文件自己的 bytes 与 sha256 照常记录，这样「无同名」与「同名但不同」在报告里一眼可分，汇总计数也按 kind 分开统计而不是靠 same_as_docs 猜。",
+      "conclusion": "无同名件的额外文件记 kind=orphan，docs_path、docs_bytes、docs_sha256 与 same_as_docs 一律为 null（不是 false、0 或空串）；它自己的 bytes 与 sha256 仍照常记录，汇总时 orphan 与 docs-shadow 分开计数。",
+      "application": "classify_extra() 先把 kind 设为 orphan、四个 docs 字段全置 None，只有确认 docs/<同名> 是普通文件后才改写为 docs-shadow 并填数值；quality_audit 用「extras_detail 总数 − 同名数」得到无同名个数写进 info。当前两件 extras 都是 docs-shadow、orphan 计数为 0，若日后部署目录出现第三份无源头文件，报告会把它标成 orphan 且 same_as_docs 保持 null，不会混进「字节不同」的统计里。",
+      "confidence": "verified"
+    },
+    {
+      "id": "naming-an-external-file-against-the-repo-docs-directory-is-a-static-file-comparison-not-a-git-query",
+      "title": "把外部文件对照 docs/ 定名是静态文件比对，不调用 git 也能说清「不在版本管理内」",
+      "premises": [
+        "an-inventory-check-covers-only-tracked-files-while-the-deploy-copy-belongs-to-the-byte-freshness-check",
+        "a-sibling-deploy-directory-is-not-under-version-control",
+        "a-deploy-copy-is-compared-by-bytes-not-by-payload"
+      ],
+      "derivation": "发布副本目录在仓库外，不归 git 管；检查脚本一直在仓库内以文件系统只读方式工作，从未调用 git 子进程。要把「这份额外文件是仓库文件的旧影子」说清楚，并不需要查询它是否被 git 跟踪：仓库 docs/ 目录本身在版本管理内，只要 docs/ 下存在同名普通文件，就足以说明这个文件名在仓库里有正式源头，部署目录里那一份只是目录外的副本。这带来两条边界：其一，检查结果只依赖磁盘状态（docs/<名字> 是否存在、字节是否相等），所以在任何一份 clone 上、有没有装 git、git 状态是否干净，结果都一样；其二，脚本的报告措辞只能说「与 docs/ 同名」「字节与 docs/ 不同」，不能说「已被 git 跟踪的副本」之类需要 git 查询才能成立的结论——版本管理关系写在 README 口径说明里，不写进脚本判定。反过来说，若为了多写一句「是否被跟踪」而引入 git 调用，检查结果就会随仓库状态的深浅、暂存与否而漂移，软检查追求的可复现也就被破坏了。",
+      "conclusion": "extras 的定性只做两次文件系统读（docs/<名字> 是否存在、两份文件各算 SHA256），不调用 git、不解析差异；报告字段与 info 文案只声称「与 docs/ 同名」「字节相同/不同」这类磁盘事实，「不在 git」只作为口径说明由 README 交代。",
+      "application": "classify_extra() 只用 os.path.isfile(os.path.join(DOCS_DIR, name)) 与 sha256_file() 两个静态操作，没有 subprocess 或 git 依赖；quality_audit 的 info 文案同样只写「与 docs/ 同名（字节与 docs/ 不同 M 个、相同 K 个）、无同名 N 个」。这样检查在无 git 环境或浅克隆里行为一致，也不会因为 .git 状态变化产生假 warn；「部署目录不归 git 管」由 README 口径表 check_page_freshness.py 行与「发布副本目录注意」段陈述。",
+      "confidence": "verified"
+    },
+    {
+      "id": "classifying-extras-does-not-turn-them-into-warnings-so-the-counts-keys-carry-the-signal",
+      "title": "给 extras 分类不把它们升成 warn：信号走常驻 info 与两个 counts 键",
+      "premises": [
+        "a-known-extra-file-is-reported-as-an-info-line-and-a-warn-is-kept-for-real-divergence",
+        "a-soft-check-raises-warnings-not-errors",
+        "a-passing-check-must-report-its-denominator"
+      ],
+      "derivation": "465 轮定下的分级原则是：已知且每轮固定出现的额外文件只入 info 不升 warn，否则告警计数长期非零，真正要行动的「副本落后」会被淹没。分类之后，两份影子副本的 same_as_docs 都为 false，看起来像「发现了不一致」，但这条不一致本身是预期内的常态——它们从 12/4、12/5 起就躺在那儿，每轮都不会自己消失。若把 same_as_docs=false 升成 warn，审计每轮会固定带两条 warn，warn 计数从 0 变成 2，「0 error / 0 warning」这个健康信号立刻失效，而且给了后续轮次一个误报噪声。因此分类结果只做两件事：把逐件明细落进报告字段 extras_detail，把汇总数字写进常驻 info 的末尾并加两个 counts 键；warn 仍然只留给发布副本落后、页面差异和副本目录读取异常这些需要人动手的情形。把常态写进 info、把异常留给 warn，告警列表才是可行动清单而不是历史账本。",
+      "conclusion": "extras 的分类结果只写进 site_copy.extras_detail、page_freshness 汇总 info 的尾句和 counts 新键，不产生 warn、不改 error 与退出码；warn 仍只对应副本落后、页面差异等需要行动的状态，「字节不同」是预期常态而非告警。",
+      "application": "quality_audit.py 在 page_freshness 段只读 extras_detail 算两个数追加到汇总 info，没有为其新增任何 warn() 调用；本轮终跑仍 0 error / 0 warning，info 条数保持 10 条不变（分类句接在既有那条 page_freshness info 末尾）。读报告的人看 info「其中 2 个与 docs/ 同名（字节与 docs/ 不同 2 个、相同 0 个）、无同名 0 个」即可知道有旧影子存在，而 warnings 数组为空表示没有需要立刻处理的新问题。",
+      "confidence": "verified"
+    },
+    {
+      "id": "adding-two-extras-count-keys-moves-the-leaf-denominator-again-and-leaves-the-info-count-alone",
+      "title": "extras 分类只加两个 counts 键：info 条数不动，叶值分母再上移",
+      "premises": [
+        "adding-an-extra-file-count-adds-one-counts-key-and-moves-the-leaf-denominator-again",
+        "a-passing-check-still-adds-a-line-to-the-report",
+        "a-sixth-partition-in-the-inventory-check-adds-one-info-line-and-two-count-keys",
+        "a-freshness-check-reads-the-report-before-the-audit-overwrites-it"
+      ],
+      "derivation": "页面内联的是 quality_report.json 整份对象，它的 counts 每个键、infos 每条字符串、errors 与 warnings 每个元素都各算叶值。465 轮给 site_copy 加 extras 时是在既有 info 末尾接名字、只新增一个 counts 键，所以 info 条数不变而叶值分母上移；本轮分类结果同样接在同一条 page_freshness info 末尾，不再新开 info，因此 info 条数停在 10，只新增 page_freshness_site_extras_shadow 与 page_freshness_site_extras_shadow_differs 两个 counts 键（24→26 键），每个键连同整份报告与外层页面的 counts 各多一个叶值。同时 extras_detail 只写在 page_freshness_report.json 里，不进页面内联载荷，所以它不直接拉动叶值——真正拉动叶值的是 quality_report 的 counts 键数与变长的 info 字符串。按 458 轮起的老规矩：报告内容一变页就旧了，必须写报告 → 重建页 → 复制副本 → 再跑审计，直到相邻两次报告 md5 一致且新鲜度差异为 0。",
+      "conclusion": "extras 分类在 quality_report 里只新增两个 counts 键（page_freshness_site_extras_shadow、page_freshness_site_extras_shadow_differs，24→26 键）、info 仍 10 条，页面叶值分母因两个新键与变长的 info 字符串再上移；extras_detail 留在 page_freshness_report.json 不进口径内叶值，终值须按收尾循环收敛后回填。",
+      "application": "本轮收尾按 check_script_inventory → check_count_claims → audit_skill_plans → check_leveling_budget → quality_audit --write-report → docs/build.py → cp → check_page_freshness --write-report → 再 quality_audit 的固定顺序循环，直到 quality_report.json 相邻两次 md5 一致且 page_freshness 差异 0；新增说明里叶值数先写占位符，收敛后替换并再跑一轮确认不动。历史轮次记录的旧叶值数字是当时快照，不改。",
+      "confidence": "verified"
     }
   ]
 }
