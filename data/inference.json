@@ -7117,6 +7117,84 @@
       "conclusion": "在既有脚本内加自检标志不改变 scripts 与报告的分母，页面叶值只因本轮新增定理而增长，每个新定理按固定字段与前提元素计数，旧轮快照不随之改写。",
       "application": "收尾仍按既有循环跑到 quality_report.json 的 md5 稳定、页内嵌 quality 与磁盘一致，再用 page_freshness_report.json 的 leaf_count 回填 README、index 与 backlog 里的叶值文字，不手算旧轮快照，也不把自检输出当成报告数值来源。",
       "confidence": "verified"
+    },
+    {
+      "id": "a-comment-with-content-is-not-yet-a-classified-role",
+      "title": "有注释只证明文件行被解释过，职责仍要靠前缀才能机器分类",
+      "premises": [
+        "a-file-line-in-the-tree-must-carry-a-comment-before-it-counts-as-documented",
+        "only-the-machine-checkable-half-of-an-annotation-is-worth-a-check",
+        "a-tree-spelling-check-compares-names-only-so-a-stale-or-misaligned-comment-is-invisible-to-it"
+      ],
+      "derivation": "第464轮的注释检查只判两件事：文件行有非空注释、data/ 里含「生成物」的行写出真实脚本名。其余文字即使完整，对检查器也只是任意字符串：同一段「生成物：scripts/foo.py 写出」若前面没有固定角色词，机器只能读到整串，读不出该把它归进哪一类；反过来一个只有「维护：补齐…」的脚本行与「数据：…」的文件行在结构上没有任何可判字段的差别。第464轮定理已说明注释只有存在性与脚本名两半能交给机器，这里再往前一步：要让角色本身也能判，注释必须有一个固定位置的分类标记，而不是靠全文里偶然出现某个关键词。关键词出现在句中还会与生成物规则相撞，所以角色也不能用搜索获得，只能约定在注释起始处以「职责：」的形态出现。前缀之后的具体描述仍可自由书写，检查器不解析它；前缀只负责把这一行归入一个报告可计数的类别。没有前缀的注释在报告里只能落进自由文本，既不能按角色统计也不能按角色告警。因此前缀是机器分类的唯一入口，而不是注释的装饰。",
+      "conclusion": "行尾注释的文字内容只证明文件被解释过；要让检查器按职责分类，必须约定一个位于注释起始、取值来自固定词表的前缀，全文搜索不能代替它。",
+      "application": "维护 README 目录树时，每个文件行注释先写「数据：」「软检查：」「生成物：」这类前缀，再写具体说明；检查器只需读注释开头到第一个中文冒号的部分，不在正文里找角色词。新增文件行时先定角色再写一句职责描述；描述可长可短，但前缀不能省略或写到冒号后面；若前缀不在词表内，检查器会按未知前缀报告并提示改用已有角色。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-role-prefix-check-reads-only-the-comment-head-and-a-declared-vocabulary",
+      "title": "职责前缀检查只读注释头部并查词表，不做语义判断",
+      "premises": [
+        "the-same-word-in-a-script-description-must-not-trigger-the-generated-artifact-rule",
+        "only-the-machine-checkable-half-of-an-annotation-is-worth-a-check",
+        "a-comment-check-does-not-replace-human-review-so-its-boundary-is-stated-in-the-doc"
+      ],
+      "derivation": "第464轮吃过一次关键词误判：scripts/ 段落描述里出现「生成物」曾被当成生成物标注，修法是先用 data/ 成员集合做作用域门。职责前缀如果也用「包含某词」判定，同样会把「说明：这一行不是生成物」或「维护：修复生成物脚本名解析」错分成生成物。可机器判的形状只能是位置固定、分隔固定、取值枚举：位置固定在注释开头，分隔固定是全角冒号，取值必须属于检查器内声明的一份词表；解析用锚定在开头的正则，不做子串搜索、也不判断该词是否贴合文件内容。词表外的文字即使语义上说得通，也按未知前缀报告；词表内的前缀即使与文件真实职责不符，检查器也不会发现，这一半留给人工复核，边界须在口径说明里写明。这种只认头部与枚举的做法与第464轮「只判注释存在性与脚本名可解析」保持同一种克制。若前缀解析改为全文搜索，「说明：含生成物字样」也会被误归入生成物，重演第464轮的误判。这正是把判据限定在注释开头并查词表的理由。",
+      "conclusion": "职责前缀的可判部分是「注释开头的中文冒号前缀是否属于检查器声明词表」，不是前缀与文件的语义匹配，也不是正文里出现过的角色词。",
+      "application": "在 check_script_inventory.py 里用锚定开头的前缀正则解析注释首段，再查 ROLE_PREFIXES 成员；警告文案要说清是缺前缀还是前缀不在词表，口径表写明不判角色与文件是否匹配。检查输出应把缺前缀与未知前缀分开显示，便于写作者判断该补前缀还是改词表；词表本身写在检查器常量里，与 README 口径表保持同一份职责名。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-role-prefix-vocabulary-must-cover-every-line-in-the-tree-not-one-subtree",
+      "title": "职责前缀词表必须覆盖目录树的全部文件行，不能只约束某一子树",
+      "premises": [
+        "a-multi-subtree-inventory-check-must-report-each-subtree-denominator-or-one-pass-is-read-as-the-whole-tree",
+        "a-directory-check-that-owns-one-subtree-must-declare-what-it-leaves-unchecked",
+        "an-annotation-check-adds-another-info-line-and-two-count-keys-and-moves-the-leaf-count"
+      ],
+      "derivation": "目录树里并排着顶层三行、docs/、schema/、data/、scripts/ 四棵子树，前几轮反复证明只查一格会被读成整棵树都对上：第462轮 data/ 落后、第463轮 docs/ 落后、第466与467轮顶层文件与目录行没人比对。职责前缀同理：若只要求 scripts/ 的行写前缀，data/ 的十四个数据文件与六个生成物、docs/ 的五个文件、schema/ 的一个契约都能继续用自由文本，报告若只给一个子集的分母，读者会以为整个目录树已按角色分类。统一词表让 46 个文件行共用同一判据，并让检查器报「词表内 46/46、缺前缀 0、未知前缀 0」这样的全量分母；新增行不管落在哪棵子树，都按同一形状补前缀，不另开一套口径。报告中的前缀计数再按词表逐项列出，可看出一行属于哪类，而不是只报一个总数。这样新增一行落到哪棵子树都会被同一条规则扫到，不会出现「scripts 有前缀而 data 仍是自由文本」的半覆盖状态。词表按仓库既有职责归纳，而不是为某棵子树特设。",
+      "conclusion": "职责前缀是目录树文件行的全量约束：顶层、docs/、schema/、data/、scripts/ 每一行都按同一词表判定，报告分子分母都取全部文件行。",
+      "application": "给目录树所有 46 个文件行补齐前缀（说明、索引、进度、配置、模板、契约、构建、维护、采集、发布、数据、生成物、软检查、审计、收尾同步），检查器不按子树分表，只在注释信息里报全部文件行的前缀通过数。后续再加文件时沿用既有前缀，不新增词表外角色；若确有新角色，先更新检查器常量与口径表再改目录树，再重跑检查确认分母同步。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-missing-prefix-and-an-unknown-prefix-are-two-different-repairs",
+      "title": "缺前缀与未知前缀要分成两个清单报告，因为修复动作不同",
+      "premises": [
+        "a-passing-check-must-report-its-denominator",
+        "a-comment-check-does-not-replace-human-review-so-its-boundary-is-stated-in-the-doc",
+        "a-soft-check-needs-a-stated-exit-code-and-trigger-to-be-trusted"
+      ],
+      "derivation": "注释没有以「职责：」开头，说明这一行只写了自由说明、需要补一个角色词；注释有前缀但词不在 ROLE_PREFIXES 内，说明写作者已表达角色意图、只是用了词表外的新词（例如旧写法「主审计：」「基础数据层：」），修复要么改用词表内已有词、要么扩展词表并同步检查器常量。两者若合成同一个布尔或同一个清单，告警只说「前缀检查失败」，写作者分不清是补前缀还是换词，维护者也无法判断该不该扩词表。和第457轮「通过也要报分母」同型：报告字段本身要携带诊断形状，缺前缀记 prefix_missing、未知前缀记 prefix_unknown 并带出见到的前缀值，汇总计数再给一个 invalid 总数用于质量审计。两类清单都是字符串或带前缀的条目，修复完重跑即可各自归零。质量审计只汇总非法总数并不丢原始清单，读报告的人仍能知道该补前缀还是换词。两条清单分开后，汇总计数不会掩盖其中一类。分开报告也让修复者一次看清两种问题的数量。",
+      "conclusion": "缺前缀与未知前缀的修复动作不同，必须分列两个清单分别告警；质量审计只汇总一个非法总数与通过数，但原始报告保留两种形状与未知前缀取值。",
+      "application": "check_script_inventory.py 的 annotations 分区输出 prefix_missing 与 prefix_unknown（后者带 file 与 prefix），quality_audit.py 分别 warn，不合成一条；新增行若用了新角色词，先决定扩词表还是改用旧词；改完重跑 check_script_inventory.py 确认 prefix_missing 与 prefix_unknown 都归零。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-role-prefix-check-extends-the-existing-annotation-info-without-adding-an-info-line",
+      "title": "职责前缀并进既有注释检查，只多计数键不改 info 条数与分母口径",
+      "premises": [
+        "an-annotation-check-adds-another-info-line-and-two-count-keys-and-moves-the-leaf-count",
+        "adding-a-check-that-is-inlined-adds-its-own-report-line-and-changes-the-report-leaf-count",
+        "a-passing-check-still-adds-a-line-to-the-report"
+      ],
+      "derivation": "第464轮新增注释分区时单独加了一条 info（info 7→8）；第461至467轮每新增一个分区也各加一条 info 与两个 counts 键。职责前缀与注释存在性、生成物脚本名同属 annotations 这一分区的三个判据，若再开一条 info 会把同一批文件行的分母报两遍，也会让 quality_report 多出一个 info 元素从而改变叶值口径。并进既有注释 info、在末尾扩写「职责前缀在词表内 N/M（缺前缀 a、未知前缀 b）」，既保留分母也避免重复报行数；计数侧沿用既有惯例只加两个汇总键：通过数 annotations_prefixed 与非法总数 annotations_prefix_invalid。收益是 info 条数仍为 10，页面叶值只因两个 counts 键与新增定理增长，读者也不必在两行 info 之间对账。若将来前缀检查独立成新分区，才另加 info 与计数键，并重新走一遍收尾收敛。命名上沿用既有注释字段，不新增顶层分区，脚本报告只往 annotations 分区与 counts 追加键。",
+      "conclusion": "职责前缀检查复用已有注释 info 行并在其中带出通过数/总行数与两类异常数，只新增两个质量计数键，不新增 info 行、不改变 10 条 info 的既定形状。",
+      "application": "quality_audit.py 只在原注释 info 格式串中追加前缀字段、counts 加 annotations_prefixed 与 annotations_prefix_invalid；收尾按既定循环收敛到 quality_report.json 与页面内嵌一致，叶值终值以 page_freshness 报告为准。旧轮次写下的旧 info 条数与叶值是历史快照，不回改。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-role-prefix-check-verifies-the-token-not-the-fit-between-role-and-file",
+      "title": "职责前缀检查只保证每行有词表内角色，不保证角色与文件职责相符",
+      "premises": [
+        "a-comment-check-does-not-replace-human-review-so-its-boundary-is-stated-in-the-doc",
+        "only-the-machine-checkable-half-of-an-annotation-is-worth-a-check",
+        "a-soft-check-raises-warnings-not-errors"
+      ],
+      "derivation": "词表是一组短词，检查器能确认「这一行注释开头用了数据、生成物、软检查、审计、收尾同步等十五个词之一」，但无法确认该词是否贴合文件：把 check_page_freshness.py 标成「生成物：」仍会在词表内通过，把 rules.json 标成「软检查：」同样通过。要判相符需要另一张「文件到职责」的对照表或从文件内容推断，前者等于把角色重复登记一遍、后者超出本检查只解析目录树的边界，且语义判断容易出错。按第464轮确立的边界，注释检查只接手机器可判的一半，其余留人工复核并在口径表写明；这项检查失败时按软检查惯例只升 warn 不判 error、不改 quality_audit 退出码，避免把角色选错的文字问题升级成阻塞发布的硬错。因此通过检查也不能被读成角色登记正确，只能读成每一行都写了词表内的前缀。角色选错不会触发告警，只会在人工复核或后续分类统计里被发现。把通过率当作职责登记正确率会给出错误的安全感。",
+      "conclusion": "职责前缀检查的保证范围仅是「文件行有注释且注释以词表内角色前缀开头」，不保证前缀与文件真实职责一致，角色贴合度仍靠人工复核。",
+      "application": "口径表与目录树检查器描述里写明只判前缀词表成员；评审新增文件时人工确认前缀选得对（数据源用「数据：」、脚本生成的报告用「生成物：」、只读检查脚本用「软检查：」），发现职责变化就改前缀而不是让检查器猜。检查器只保证形状，贴合度靠人看；这条边界写进口径表，避免通过率被误读成语义正确率。若需要检查角色贴合度，另立文件到角色的对照表，不在注释解析器里做推断。",
+      "confidence": "verified"
     }
   ]
 }

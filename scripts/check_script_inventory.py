@@ -13,6 +13,9 @@ README 的目录树是手写的：文件一多，目录树里的清单就会悄�
 第467轮再补仓库根顶层目录：目录树顶行以 `/` 结尾的目录节点行（docs/、schema/、data/、scripts/）
 与仓库根实际存在的非点目录双向比对（隐藏目录如 .git、以及 __pycache__ 这类工具目录不在口径内），
 四棵子树的节点行本身是否有对应目录、目录有没有多出未登记的，都由这个「顶层目录」分区回答。
+第471轮给行尾注释加职责前缀检查：注释必须以 `职责：` 开头且职责在前缀词表内（说明、索引、进度、
+配置、模板、契约、构建、维护、采集、发布、数据、生成物、软检查、审计、收尾同步），
+缺前缀与未知前缀分列两个清单，只判前缀词表成员、不判角色与文件是否匹配。
 
 做法：
   1. 只认 README 的「## 目录结构」小节里那一个围栏代码块；
@@ -28,8 +31,11 @@ README 的目录树是手写的：文件一多，目录树里的清单就会悄�
   5. 再扫同一围栏块里的文件行（按行首字形剥掉树线、按 `#` 拆成名字与注释）：
      - 没有 `#` 或注释为空的行记入 uncommented；
      - data/ 子树里注释含「生成物」的行必须在注释里写出 `*.py` / `*.sh` 脚本名、
-       且在 scripts/ 实际清单内，否则记入 generated_missing_script。
-     注释文字准不准、列对齐好不好看不判，只判「有没有注释」与「生成物有没有写对脚本名」。
+       且在 scripts/ 实际清单内，否则记入 generated_missing_script；
+     - 注释必须以 `前缀：` 开头且前缀在 ROLE_PREFIXES 词表内：没有冒号前缀记入 prefix_missing，
+       前缀不在词表记入 prefix_unknown（第471轮）。
+     注释文字准不准、列对齐好不好看不判，只判「有没有注释」「生成物有没有写对脚本名」
+     与「职责前缀是否在词表内」。
 
 输出报告：--write-report 写 data/script_inventory_report.json。恒 exit 0（软检查），
 未登记 / 幽灵条目以 warn 形式在 quality_audit.py 里出现，不判 error、不改退出码。
@@ -63,6 +69,24 @@ TOP_DIR_RE = re.compile(r"^[├└]──\s+([A-Za-z0-9_][A-Za-z0-9._-]*)/(?=\s|
 LEAD_GLYPH_RE = re.compile(r"^[\s│|├└─-]+")
 FILE_TOKEN_RE = re.compile(r"^\.?[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*$")
 GEN_SCRIPT_RE = re.compile(r"[A-Za-z0-9_-]+\.(?:py|sh)\b")
+PREFIX_RE = re.compile(r"^([^：\s]+)：")
+ROLE_PREFIXES = (
+    "说明",
+    "索引",
+    "进度",
+    "配置",
+    "模板",
+    "契约",
+    "构建",
+    "维护",
+    "采集",
+    "发布",
+    "数据",
+    "生成物",
+    "软检查",
+    "审计",
+    "收尾同步",
+)
 
 
 def _section_block(text):
@@ -262,7 +286,7 @@ def _top_dirs_partition(text):
 
 
 def _annotations(text):
-    """扫目录树围栏块里的文件行：行尾注释有无、生成物是否写明真实脚本名。"""
+    """扫目录树围栏块里的文件行：注释有无、职责前缀词表、生成物是否写明真实脚本名。"""
     _body, block = _section_block(text)
     if block is None:
         return {
@@ -271,6 +295,10 @@ def _annotations(text):
             "entries": 0,
             "commented": 0,
             "uncommented": [],
+            "prefixed": 0,
+            "prefix_missing": [],
+            "prefix_unknown": [],
+            "prefix_counts": {},
             "generated": 0,
             "generated_named": 0,
             "generated_missing_script": [],
@@ -281,6 +309,9 @@ def _annotations(text):
     data_names = set(data_doc)
     entries = []
     uncommented = []
+    prefix_missing = []
+    prefix_unknown = []
+    prefix_counts = {}
     generated = []
     missing = []
     for ln in block.splitlines():
@@ -300,21 +331,33 @@ def _annotations(text):
         if not comment:
             uncommented.append(token)
             continue
+        m = PREFIX_RE.match(comment)
+        if not m:
+            prefix_missing.append(token)
+        elif m.group(1) not in ROLE_PREFIXES:
+            prefix_unknown.append({"file": token, "prefix": m.group(1)})
+        else:
+            prefix_counts[m.group(1)] = prefix_counts.get(m.group(1), 0) + 1
         if token in data_names and "生成物" in comment:
             generated.append(token)
-            m = GEN_SCRIPT_RE.search(comment)
-            if not m or m.group(0) not in scripts:
+            mm = GEN_SCRIPT_RE.search(comment)
+            if not mm or mm.group(0) not in scripts:
                 missing.append(token)
+    prefixed = len(entries) - len(uncommented) - len(prefix_missing) - len(prefix_unknown)
     return {
         "section": SECTION + " / 行尾注释",
         "parse_error": None,
         "entries": len(entries),
         "commented": len(entries) - len(uncommented),
         "uncommented": uncommented,
+        "prefixed": prefixed,
+        "prefix_missing": prefix_missing,
+        "prefix_unknown": prefix_unknown,
+        "prefix_counts": {k: prefix_counts[k] for k in sorted(prefix_counts)},
         "generated": len(generated),
         "generated_named": len(generated) - len(missing),
         "generated_missing_script": missing,
-        "ok": (not uncommented and not missing),
+        "ok": (not uncommented and not missing and not prefix_missing and not prefix_unknown),
     }
 
 
@@ -386,6 +429,9 @@ def build_report():
             "top_dirs_ghost": len(top_dirs_part["ghost"]),
             "annotations_entries": anno_part["entries"],
             "annotations_uncommented": len(anno_part["uncommented"]),
+            "annotations_prefixed": anno_part["prefixed"],
+            "annotations_prefix_missing": len(anno_part["prefix_missing"]),
+            "annotations_prefix_unknown": len(anno_part["prefix_unknown"]),
             "annotations_generated": anno_part["generated"],
             "annotations_generated_missing_script": len(anno_part["generated_missing_script"]),
         },
@@ -407,7 +453,7 @@ def main():
         "schema/ 登记 %d 份 / 实际 %d 份（未登记 %d、幽灵 %d）；"
         "顶层文件 登记 %d 份 / 实际 %d 份（未登记 %d、幽灵 %d）；"
         "顶层目录 登记 %d 个 / 实际 %d 个（未登记 %d、幽灵 %d）；"
-        "文件行 %d 行（未注释 %d；生成物 %d 条、缺脚本名 %d）%s"
+        "文件行 %d 行（未注释 %d；职责前缀 %d/%d、缺前缀 %d、未知前缀 %d；生成物 %d 条、缺脚本名 %d）%s"
         % (
             c["documented"],
             c["actual"],
@@ -435,6 +481,10 @@ def main():
             c["top_dirs_ghost"],
             c["annotations_entries"],
             c["annotations_uncommented"],
+            c["annotations_prefixed"],
+            c["annotations_entries"],
+            c["annotations_prefix_missing"],
+            c["annotations_prefix_unknown"],
             c["annotations_generated"],
             c["annotations_generated_missing_script"],
             "" if report["ok"] else "  ← 不一致",
@@ -458,6 +508,10 @@ def main():
         print("  缺少行尾注释:", n)
     for n in report["annotations"]["generated_missing_script"]:
         print("  生成物未写真实脚本名:", n)
+    for n in report["annotations"]["prefix_missing"]:
+        print("  注释缺少职责前缀:", n)
+    for n in report["annotations"]["prefix_unknown"]:
+        print("  注释职责前缀不在词表:", n["file"], "→", n["prefix"])
     return 0
 
 

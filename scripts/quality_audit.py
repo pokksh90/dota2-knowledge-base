@@ -7252,6 +7252,8 @@ def main():
     _si_part_undoc = {"data": None, "docs": None, "schema": None, "top": None, "top_dirs": None}
     _si_part_ghost = {"data": None, "docs": None, "schema": None, "top": None, "top_dirs": None}
     _si_anno_uncommented = None
+    _si_anno_prefixed = None
+    _si_anno_prefix_invalid = None
     _si_anno_missing = None
     try:
         _scripts_dir_si = os.path.dirname(os.path.abspath(__file__))
@@ -7316,14 +7318,23 @@ def main():
         )
         _si_anno = _si_report.get("annotations") or {}
         _si_anno_uncommented = len(_si_anno.get("uncommented", []))
+        _si_anno_prefixed = _si_anno.get("prefixed", 0)
+        _si_anno_prefix_missing = len(_si_anno.get("prefix_missing", []))
+        _si_anno_prefix_unknown = len(_si_anno.get("prefix_unknown", []))
+        _si_anno_prefix_invalid = _si_anno_prefix_missing + _si_anno_prefix_unknown
         _si_anno_missing = len(_si_anno.get("generated_missing_script", []))
         INFO.append(
             "script_inventory: README 目录树文件行 %d 行已带注释 %d 行（未注释 %d）；"
+            "职责前缀在词表内 %d/%d（缺前缀 %d、未知前缀 %d）；"
             "data/ 生成物 %d 条写明真实脚本名 %d 条（缺 %d）"
             % (
                 _si_anno.get("entries", 0),
                 _si_anno.get("commented", 0),
                 _si_anno_uncommented,
+                _si_anno_prefixed,
+                _si_anno.get("entries", 0),
+                _si_anno_prefix_missing,
+                _si_anno_prefix_unknown,
                 _si_anno.get("generated", 0),
                 _si_anno.get("generated_named", 0),
                 _si_anno_missing,
@@ -7331,6 +7342,10 @@ def main():
         )
         for _n in _si_anno.get("uncommented", []):
             warn("script_inventory 目录树行缺少行尾注释：%s（文件行须有 # 注释）" % _n)
+        for _n in _si_anno.get("prefix_missing", []):
+            warn("script_inventory 目录树行注释缺少职责前缀：%s（须以 职责： 开头且职责在检查器词表内）" % _n)
+        for _n in _si_anno.get("prefix_unknown", []):
+            warn("script_inventory 目录树行注释职责前缀不在词表：%s（前缀：%s）" % (_n.get("file"), _n.get("prefix")))
         for _n in _si_anno.get("generated_missing_script", []):
             warn("script_inventory 生成物未写明真实脚本名：%s（注释含「生成物」须写出 scripts/ 里存在的 *.py/*.sh）" % _n)
         if _si_anno.get("parse_error"):
@@ -7397,6 +7412,8 @@ def main():
             "top_dirs_inventory_undocumented": _si_part_undoc["top_dirs"],
             "top_dirs_inventory_ghost": _si_part_ghost["top_dirs"],
             "annotations_uncommented": _si_anno_uncommented,
+            "annotations_prefixed": _si_anno_prefixed,
+            "annotations_prefix_invalid": _si_anno_prefix_invalid,
             "annotations_generated_missing_script": _si_anno_missing,
         },
     }
