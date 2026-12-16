@@ -14,6 +14,9 @@ page_freshness_diffs / page_freshness_leaves 两项。
 第 459 轮：page_freshness 汇总行再接上仓库外发布副本 ../dota2-kb-site/index.html 的
 逐字节状态（一致 / 落后 / 未见），副本落后时逐条 warn；counts 加
 page_freshness_site_copy_same 一项（true / false / null=副本不存在）。
+第 465 轮：page_freshness 汇总行再带上发布副本目录里除 index.html 以外的额外文件
+（extras 名单：同目录旧 build.py / template.html，不在 git、不参与比对、执行旧脚本会覆盖
+副本），只入 info 不升 warn；counts 加 page_freshness_site_extras 一项（个数，目录不存在为 0）。
 """
 import json
 import os
@@ -7157,7 +7160,7 @@ def main():
     # 第 459 轮：同一份检查还看仓库外的发布副本（../dota2-kb-site/index.html）——
     # 它不归 git 管、靠每轮手工 cp，落后了只能在汇总行里报；副本落后逐条 warn，不存在记
     # 「未见」（不当作通过，也不判 error：换个 clone 就没有这个同级目录）。
-    _pf_diffs = _pf_leaves = _pf_site_same = None
+    _pf_diffs = _pf_leaves = _pf_site_same = _pf_site_extras = None
     try:
         import check_page_freshness as _cpf
 
@@ -7165,6 +7168,13 @@ def main():
         _pf_diffs = _pf_report["diff_count"]
         _pf_leaves = _pf_report["leaf_count"]
         _sc = _pf_report.get("site_copy") or {}
+        _extras = _sc.get("extras") or []
+        _pf_site_extras = len(_extras)
+        if _extras:
+            _extra_text = "；副本目录 %s 另有 %d 个额外文件不在比对内（%s）——不归 git 管，勿在该目录执行旧构建器以免覆盖副本" % (
+                _sc.get("dir", "../dota2-kb-site"), len(_extras), "、".join(_extras))
+        else:
+            _extra_text = "；副本目录无额外文件"
         if not _sc.get("present"):
             _pf_site_same = None
             _site_text = "发布副本 %s 未见（未比对）" % _sc.get("path")
@@ -7176,7 +7186,7 @@ def main():
                 _site_text = "发布副本 %s 落后于仓库页（仓库 %s 字节 vs 副本 %s 字节）" % (
                     _sc["path"], _sc.get("repo_bytes"), _sc.get("site_bytes"))
         INFO.append(
-            "page_freshness: %s 与现源一致=%s（版本 %s，比对 %d 个顶层键、%d 个叶值，忽略 %s；差异 %d 处）；%s"
+            "page_freshness: %s 与现源一致=%s（版本 %s，比对 %d 个顶层键、%d 个叶值，忽略 %s；差异 %d 处）；%s%s"
             % (
                 _pf_report["page"],
                 "是" if _pf_report["ok"] else "否",
@@ -7186,6 +7196,7 @@ def main():
                 ", ".join(_pf_report["ignored"]),
                 _pf_report["diff_count"],
                 _site_text,
+                _extra_text,
             )
         )
         for _d in _pf_report["diffs"]:
@@ -7309,6 +7320,7 @@ def main():
             "page_freshness_diffs": _pf_diffs,
             "page_freshness_leaves": _pf_leaves,
             "page_freshness_site_copy_same": _pf_site_same,
+            "page_freshness_site_extras": _pf_site_extras,
             "script_inventory_undocumented": _si_undoc,
             "script_inventory_ghost": _si_ghost,
             "data_inventory_undocumented": _si_part_undoc["data"],

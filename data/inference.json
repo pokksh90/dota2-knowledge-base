@@ -6633,6 +6633,90 @@
       "conclusion": "注释检查必须在口径表里同时写出「查什么」与「不查什么」：查注释存在与生成物脚本名可解析，不查注释准确性、对应关系与列对齐；不得宣称注释已被完整校验。",
       "application": "更新 README 口径说明表时，在 `check_script_inventory.py` 一行的检查说明末尾补上注释扫描的两条判据与「注释准不准、列对齐不判」的边界，并在收尾命令首行注释里点出行尾注释也在此检查内。对读者回答「注释是否全会自动校对」时应明确否，只保证可判的那一半；新增脚本的说明文字仍要由人写准。",
       "confidence": "verified"
+    },
+    {
+      "id": "a-byte-comparison-of-one-file-says-nothing-about-its-siblings-in-the-same-deploy-directory",
+      "title": "发布副本按整文件比对只覆盖那一个文件，同目录的兄弟文件不进任何判据",
+      "premises": [
+        "a-deploy-copy-is-compared-by-bytes-not-by-payload",
+        "a-sibling-deploy-directory-is-not-under-version-control",
+        "a-freshness-check-reads-the-report-before-the-audit-overwrites-it",
+        "an-inventory-check-covers-only-tracked-files-while-the-deploy-copy-belongs-to-the-byte-freshness-check"
+      ],
+      "derivation": "发布副本检查的设计是拿仓库里刚构建好的 docs/index.html 与仓库外 ../dota2-kb-site/index.html 比 SHA256，判据只回答「这一个文件是不是逐字节等于构建产物」。同一目录里还有什么，从来没有进入任何一条判据：目录清单软检查只枚举 git 里的 scripts/、data/、docs/、schema/ 四棵树，仓库外目录不在其中；新鲜度检查只打开 index.html 一个路径。于是同目录里躺着的旧 build.py 与 template.html 既不会被报成未登记、也不会被报成幽灵或落后，检查全绿与目录里有陷阱可以同时成立。姊妹目录不归版本控制这一前提进一步说明：这些文件的来源、版本、是否被改过都没有仓库记录可回溯，只能靠目录枚举把它们摆到报告里。整文件比对本身没有错——它对自己声称的那个文件仍然是最强判据——错在把「一个文件一致」读成「部署目录干净」。",
+      "conclusion": "对发布副本的单文件字节比对只对其声称的那一个文件负责；同目录兄弟文件既不在仓库清单里也不在新鲜度比对的路径上，因此检查全绿并不代表部署目录只剩构建产物。",
+      "application": "在 page_freshness 报告的 site_copy 分区里增设 extras 名单（列出站点目录中除 index.html 外的普通文件），并让 quality_audit 的汇总 info 报出个数与名字；口径表里明确写清这一项只报不判、不参与字节比对。读到发布副本「一致」时，同时看 site_copy.extras 是否为空，而不是假定目录干净。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-deploy-directory-is-compared-only-for-the-artifact-it-is-named-for",
+      "title": "仓库外目录的比对范围只到被点名的那件部署物，其余内容必须单独列出",
+      "premises": [
+        "an-absent-deploy-copy-must-be-reported-not-treated-as-pass",
+        "a-deploy-copy-is-compared-by-bytes-not-by-payload",
+        "a-verification-step-outside-the-repo-must-leave-a-repo-trace",
+        "a-passing-check-must-report-its-denominator"
+      ],
+      "derivation": "第459轮把发布副本纳入检查时，定位对象写死为 ../dota2-kb-site/index.html 这一个文件：缺席要报「未见」不当作通过，在则按字节比对给 same 或 stale。这个设计隐含一个范围声明——检查的判据是为「被点名的那件部署物」量身定的，对目录里其余东西没有判据。范围一旦不写出来，读者会按目录名把报告理解成对整个 ../dota2-kb-site/ 的体检。既然仓库外目录要求「验证步骤必须在仓库里留痕」，而报告又是唯一的痕迹，那么痕迹的边界必须与判据的边界一致：比了什么、没比什么都要在报告字段里说得出。本轮的做法是在 site_copy 里加 dir 与 extras 两个字段，把目录内容从「未提」变成「已列出但未评价」：extras 是名单不是通过/失败判定，分母是目录里的实际普通文件数而不是一句「目录已查」。这样「只剩 index.html」与「还有两个旧文件」在报告里不再长得一样。",
+      "conclusion": "对仓库外部署目录的比对，判据只覆盖被点名的部署物（index.html）；同目录其余普通文件必须作为 extras 名单连同目录路径一起写进报告，不能因为比对通过就默认目录干净。",
+      "application": "check_page_freshness.py 的 site_copy_report() 在检测到站点目录存在时枚举其中除 index.html 外的普通文件并按名排序写入 extras（目录不存在则为空表），报告同时保留 dir 字段；main() 在存在额外文件时多打印一行分母（个数 + 名字）。quality_audit.py 读 extras 计入 counts 并写进汇总 info，不把这些文件当成待部署产物，也不允许它们影响 same 判定。",
+      "confidence": "verified"
+    },
+    {
+      "id": "an-unversioned-copy-of-the-builder-beside-the-deployed-page-is-a-hazard-not-a-deliverable",
+      "title": "躺在部署目录里、不在 git 的旧构建器与模板是风险源，不是交付物",
+      "premises": [
+        "a-deploy-copy-is-compared-by-bytes-not-by-payload",
+        "a-sibling-deploy-directory-is-not-under-version-control",
+        "the-freshness-check-imports-the-payload-builder-instead-of-copying-its-shape",
+        "a-build-artifact-goes-stale-the-moment-its-source-changes"
+      ],
+      "derivation": "构建链路的真源只有仓库里的 docs/build.py 与 docs/template.html：新鲜度检查直接 import 仓库 build.py 的 build_payload() 取现源载荷，收尾命令也从仓库根目录执行 python3 docs/build.py。而 ../dota2-kb-site/ 下另有一份旧的 build.py（第464轮时距今已十二天）与旧 template.html，不在 git、没有版本记录、也不被任何检查读取。这两份文件一旦被谁在该目录里执行，就会按旧模板与旧载荷生成页面并写进部署目录，把刚刚 cp 好的、逐字节一致的发布副本覆盖成一份落后页面；由于它们不归 git 管，这种覆盖没有提交记录，只能等下一轮新鲜度检查报 stale 才发现。因此它们不是「多出来的备份」或「可交付产物」，而是放在交付物旁边的风险源：既不参与比对，也不该被运行。机器能做的是把名字摆进报告，让人知道要避开它们。",
+      "conclusion": "部署目录里不在 git 的旧 build.py 与 template.html 不是交付物而是风险源：执行其中旧构建器会用旧模板覆盖发布副本且无提交记录，只能靠报告把名字列出并在文档里写明勿执行。",
+      "application": "报告与汇总 info 中写明副本目录另有额外文件、不归 git 管、勿在该目录执行旧构建器；收尾命令的 cp 一行注释注明重建一律用仓库里的 python3 docs/build.py。若在部署目录发现其它名字的额外文件，先按同名旧脚本对待，确认来源前不要执行，也不要为了方便把仓库脚本拷进去；发现旧文件被人清理后 extras 变为空表属正常收益，不需要改检查口径。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-known-extra-file-is-reported-as-an-info-line-and-a-warn-is-kept-for-real-divergence",
+      "title": "已知且不影响判据的额外文件只进 info，warn 留给真正的落后与差异",
+      "premises": [
+        "a-soft-check-raises-warnings-not-errors",
+        "a-passing-check-still-adds-a-line-to-the-report",
+        "an-absent-deploy-copy-must-be-reported-not-treated-as-pass",
+        "a-passing-check-must-report-its-denominator"
+      ],
+      "derivation": "软检查的分级约定是 error 判结构硬错、warn 报需要人处理的不一致、info 记录通过项与分母。发布副本目录里的旧 build.py / template.html 是已知存在且不会被检查自动修掉的：每轮都会在 extras 里出现，若把它升成 warn，warning 计数将长期非零，真正需要行动的「副本落后」「页面有差异」就会淹没在固定噪音里。但「不升 warn」不等于「不说」：第459轮对缺席副本记「未见」不当作通过，本轮同样不能让 extras 沉默——它必须出现在报告字段（site_copy.extras）、counts（page_freshness_site_extras）与汇总 info 文字里。也就是说：告警等级取决于该项是否指示本轮必须做什么动作，副本 stale 与页面差异是必须处理的，固定存在的旧文件是必须知道的背景，二者分属 warn 与 info 两层。这个划分也让「0 error / 0 warning」仍可作为交付读数而不掩盖目录里有额外文件。",
+      "conclusion": "部署目录里已知且每轮固定出现的额外文件不升 warn，只进 info 汇总行与报告字段、并计入 counts；warn 保留给副本落后、页面差异这类本轮必须处理的不一致。",
+      "application": "quality_audit.py 的 page_freshness 汇总 info 末尾带上副本目录额外文件个数与名字；counts 加 page_freshness_site_extras；副本 stale 仍走原有逐条 warn。阅读审计结果时，若要从「0 warning」推断部署目录状态，必须同时看该 info 后缀与 site_copy.extras，不能只看告警计数。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-warning-about-an-external-directory-belongs-where-the-operator-runs-the-sync-command",
+      "title": "关于仓库外目录的警示要写在操作者会读到的命令块与口径表里，而不是只埋在轮次记录",
+      "premises": [
+        "a-verification-step-outside-the-repo-must-leave-a-repo-trace",
+        "a-manual-sync-step-becomes-a-checkable-contract-only-when-a-check-reads-it",
+        "a-runbook-is-only-correct-if-its-command-list-executes-to-the-stated-steady-state",
+        "an-audit-contract-scattered-across-round-logs-is-not-readable-as-a-contract"
+      ],
+      "derivation": "收尾动作是一份按顺序执行的命令块：重建仓库页、cp 到 ../dota2-kb-site/index.html、跑新鲜度检查。执行者在做这几步时看的是口径说明表与命令块，不是按轮次倒序的几百段记录。旧 build.py 的危险恰恰发生在「操作者站在部署目录里、手边正好有一个能跑的 build.py」的时刻，所以「勿在部署目录执行旧构建器」这句话必须出现在他那时会读的地方：cp 那一行的行尾注释，以及口径表里 check_page_freshness.py 一行的范围说明。轮次记录写清楚来龙去脉也有用，但按「口径散在轮次记录里不是可读契约」这条前提，它只是存档，不是契约。同时口径表要让读者区分两份同名的 build.py：重建认仓库里的 docs/build.py，部署目录里的同名文件不在检查链路里。把警示写在与命令并列的位置，才可能在覆盖发生之前被读到。反过来，若只在轮次记录里写「注意旧文件」，下一轮的人照着命令块动手时根本不会翻到那段；而口径表一行比命令注释更能顺带说清「为什么不判错」，让读者明白 extras 非空不是脚本失败。两处合起来才把口头提醒变成可核对的操作契约。",
+      "conclusion": "仓库外部署目录的警示必须写进收尾命令块注释与审计口径表对应行，说明重建只用仓库 docs/build.py、勿在部署目录执行旧构建器；轮次记录只作存档不能替代这两处。",
+      "application": "README 的收尾命令块在 cp 一行注释写明「该目录存在时；重建只用仓库 docs/build.py，勿在该目录执行旧 build.py」；口径表 check_page_freshness.py 行补上 site_copy 列出额外文件、只报不判的说明，并说明 extras 不进页面内联载荷。每轮新发现的外部目录风险，都按「口径表 + 命令块」两处同步登记。",
+      "confidence": "verified"
+    },
+    {
+      "id": "adding-an-extra-file-count-adds-one-counts-key-and-moves-the-leaf-denominator-again",
+      "title": "多报一条目录额外文件计数就多一个 counts 键，叶值分母随之再挪一格",
+      "premises": [
+        "adding-a-check-that-is-inlined-adds-its-own-report-line-and-changes-the-report-leaf-count",
+        "each-added-inventory-subtree-adds-its-own-info-and-count-keys-and-moves-the-leaf-denominator-again",
+        "a-freshness-check-reads-the-report-before-the-audit-overwrites-it",
+        "a-count-rots-silently-because-nobody-rereads-a-number"
+      ],
+      "derivation": "quality_report.json 会被 docs/build.py 内联进页面，页面新鲜度检查按叶值逐项比对内联载荷；quality_report 里每多一个 counts 键，内联载荷就多一个叶值，页面里手写的叶值总数与 version_scope.mechanism 里的数字就跟着多一。本轮在 counts 里加 page_freshness_site_extras（副本目录额外文件个数），info 条数不变（沿用 page_freshness 既有汇总行，只在其文字末尾追加后缀），于是叶值在上一轮 74,916 的基础上按「新增键数 + 新增定理的字段数」上移。另一方面，本轮把 extras 放进 page_freshness_report 而不放进内联载荷，所以 compare() 的分母不会为 extras 名单本身变化，只有 counts 那一个键在下游计数。又因为审计读的是磁盘上上一轮写好的 quality_report.json，首轮构建出来的页面与改完文案后的报告必然差若干个叶值，必须按固定顺序跑收尾循环，直到相邻两次磁盘报告 md5 一致、新鲜度差异为零，再把终值写进 README 与 mechanism。",
+      "conclusion": "在 quality_report 的 counts 里新增 page_freshness_site_extras 会多出一个内联叶值，使页面叶值分母在上一轮基础上再次上移；终值必须由收尾循环收敛后回填，不能手算或沿用旧数。",
+      "application": "本轮按「先跑各软检查写报告 → quality_audit --write-report → docs/build.py → cp 发布副本 → check_page_freshness --write-report → 再 quality_audit」循环，直到 data/quality_report.json 的 md5 连续一致且 page_freshness 差异为 0；先把 README 与 version_scope.mechanism 里的叶值写成占位符，拿到终值后替换再重跑收敛。不要改旧轮次记录里的历史叶值数字，也不要把 page_freshness_report 的字段数算进内联载荷。",
+      "confidence": "verified"
     }
   ]
 }

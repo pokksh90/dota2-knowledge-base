@@ -18,6 +18,13 @@ SHA256 与仓库里的 docs/index.html 比（不解析载荷：改一个空格�
 不是构建产物）；副本不存在时记 present=false 并在汇总行写「未见」，不当作通过。
 报告新增 site_copy 字段，不进页面内联载荷。
 
+第465轮：比对的只是站点目录里的 index.html 一个文件，同目录其它文件此前完全不进报告——
+而 ../dota2-kb-site/ 里实际还躺着旧的 build.py 与 template.html（不在 git），谁要在该目录
+执行旧 build.py，就会用旧模板覆盖刚同步好的发布副本。本轮让 site_copy 再列出同一目录里
+除 index.html 以外的普通文件（extras 名单，按名字排序，目录不存在时为空），由
+quality_audit 写进汇总 info 与 counts，只报不判错：这些文件不参与副本字节比对、不归 git 管，
+名字与字节都不作评价，只把「目录里还有别的东西」摆到报告里。extras 仍不进页面内联载荷。
+
 输出报告：--write-report 写 data/page_freshness_report.json。恒 exit 0（软检查），
 差异以 warn 形式在 quality_audit.py 里出现，不判 error、不改退出码。
 
@@ -36,6 +43,9 @@ MAX_EXCERPT = 120
 # 发布副本在仓库外（同级目录 dota2-kb-site），不归 git 管；报告里只写相对路径。
 SITE_COPY_REL = "../dota2-kb-site/index.html"
 SITE_COPY = os.path.join(os.path.dirname(ROOT), "dota2-kb-site", "index.html")
+SITE_DIR = os.path.dirname(SITE_COPY)
+SITE_DIR_REL = "../dota2-kb-site"
+SITE_PAGE_NAME = "index.html"
 
 
 def sha256_file(path):
@@ -48,8 +58,13 @@ def sha256_file(path):
 
 
 def site_copy_report(repo_page):
-    """发布副本与仓库页的逐字节对比状态：absent / same / stale。"""
-    info = {"path": SITE_COPY_REL, "present": False}
+    """发布副本与仓库页的逐字节对比状态：absent / same / stale；另列同目录额外文件。"""
+    info = {"path": SITE_COPY_REL, "dir": SITE_DIR_REL, "present": False, "extras": []}
+    if os.path.isdir(SITE_DIR):
+        info["extras"] = sorted(
+            n for n in os.listdir(SITE_DIR)
+            if n != SITE_PAGE_NAME and os.path.isfile(os.path.join(SITE_DIR, n))
+        )
     if not os.path.exists(SITE_COPY):
         return info
     info["present"] = True
@@ -193,6 +208,10 @@ def main():
         print("site_copy: %s %s (%d bytes, sha256 %s)"
               % (sc["path"], "SAME" if sc.get("same") else "STALE",
                  sc.get("site_bytes", 0), (sc.get("site_sha256") or "")[:12]))
+    extras = sc.get("extras") or []
+    if extras:
+        print("site_copy: %s 目录另有 %d 个额外文件不在比对内：%s"
+              % (sc.get("dir", SITE_DIR_REL), len(extras), ", ".join(extras)))
     return 0
 
 
