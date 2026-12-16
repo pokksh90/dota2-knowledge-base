@@ -7975,6 +7975,84 @@
       "conclusion": "写后不一致诊断必须包含 file_label 与两侧读数，使返回 1 的分支也具备副本定位信息，与其余副本失败分支保持一致。写后不一致诊断必须包含 file_label 与两侧读数，使返回 1 的分支也具备副本定位信息。",
       "application": "把 sync_page 写后不一致的打印改为先带 file_label 再输出 src 与 dst 字节数与 SHA256；自检注入写入坏字节的 copier，捕获输出并断言返回 1、含写后不一致短语、副本文件标签与两侧字节数、指纹读数，并确认副本仍是坏字节夹具的内容。断言返回 1、含写后不一致短语、副本文件标签与两侧字节数及指纹读数，并确认副本仍是坏字节夹具内容。",
       "confidence": "verified"
+    },
+    {
+      "id": "compare-returns-all-diffs-while-truncation-belongs-to-report-serialization",
+      "title": "compare() 返回全部差异，截断只发生在 build_report() 写报告时",
+      "premises": [
+        "a-compare-selftest-must-assert-both-diff-shape-and-leaf-count-because-early-return-truncates-the-denominator",
+        "a-freshness-selftest-prints-per-case-result-and-changes-no-report-or-repo-state",
+        "build-report-payload-parameter-keeps-production-default-while-enabling-parsed-path-selftest"
+      ],
+      "derivation": "第482轮检查 check_page_freshness.py 的两层职责：compare(page, fresh) 递归 walk 把每处差异 append 到局部 diffs 列表，最后直接返回 (diffs, leaves[0])，函数体内没有任何切片或上限判断；全文件唯一出现 diffs[:200] 的位置在 build_report() 组装 report 的 report.update(...) 调用里。因此把截断断言写成「compare() 只返回 200 条」是错误预期；正确自检要直接用 205 个键的字典调用 compare()，断言返回 205 条差异且叶值为 205，再由 build_report() 注入载荷的页面夹具断言报告里的 diffs 被截到 200 条而 diff_count 仍是 205。这区分了比对层保留完整差异集、展示层最多列出 200 条摘录的职责边界，也解释了为何排查整页差异时不能只看报告 diffs 列表的长度，而应读取 diff_count 并知道比对函数本身没有丢数据。",
+      "conclusion": "compare() 必须返回完整差异列表，diffs[:200] 只是 build_report() 报告层的展示截断，自检必须分别断言这两层而不是混为一谈。",
+      "application": "修改 check_page_freshness.py 或下游消费者时，若要判断差异总数应读报告里的 diff_count 而不是 len(diffs)，调用 compare() 的代码也不应假定返回值最多 200 条；自检里保留 205 键字典直调 compare() 的断言，再配合 build_report() 注入载荷验证报告截断，避免把展示上限误当比对上限或以后重构时把切片提前到 compare() 内部。",
+      "confidence": "verified"
+    },
+    {
+      "id": "diffs-truncation-keeps-full-diff-count-leaf-count-and-version",
+      "title": "diffs 截到前 200 条时 diff_count、leaf_count、top_keys 与 version 仍按全量汇总",
+      "premises": [
+        "compare-returns-all-diffs-while-truncation-belongs-to-report-serialization",
+        "a-compare-selftest-must-assert-both-diff-shape-and-leaf-count-because-early-return-truncates-the-denominator",
+        "build-report-must-take-injectable-page-and-site-paths-to-test-early-exits-in-temp-dir"
+      ],
+      "derivation": "build_report() 成功路径先调用 diffs, leaves = compare(page, fresh)，随后在同一个 report.update(...) 中一次性写入 ok、diff_count=len(diffs)、top_keys=len(fresh)、leaf_count=leaves、diffs=diffs[:200] 与 version=(fresh.get(\"meta\") or {}).get(\"version\")。切片只作用在 diffs 字段的取值上，不会回头修改由 len(diffs) 算出的 diff_count，也不会重算已经统计好的 leaf_count 或 top_keys。因此夹具含 meta 加 200 个差异键时报告 diff_count 为 200、diffs 长度 200、leaf_count 与 top_keys 均为 201；含 meta 加 201 个差异键时 diff_count 为 201 而 diffs 长度 200、leaf_count 与 top_keys 均为 202；含 205 个差异键时 diff_count 为 205、diffs 长度 200、leaf_count 与 top_keys 均为 206。若消费者把 len(report[\"diffs\"]) 当作总数，超过 200 处差异后就会系统性低估问题规模；自检必须显式断言这份全量摘要。",
+      "conclusion": "diffs 截断不得改变 diff_count、leaf_count、top_keys、ok 与 version 的全量口径，差异总数只能读 diff_count。",
+      "application": "质量审计与修复提示应以 report[\"diff_count\"] 和 report[\"leaf_count\"] 为准，展示页面差异时再使用截断后的 diffs；自检用 200、201 与 205 键三组注入载荷断言 len(diffs)=min(n,200) 而 diff_count=n，并核对 version 与分母字段，防止后续重构把切片提前到计数之前或把截断后的长度写回 diff_count。",
+      "confidence": "verified"
+    },
+    {
+      "id": "diffs-200-cap-boundary-must-test-both-200-and-201",
+      "title": "差异上限 200 的边界必须同时测 200 条全保留与 201 条截一条",
+      "premises": [
+        "compare-returns-all-diffs-while-truncation-belongs-to-report-serialization",
+        "diffs-truncation-keeps-full-diff-count-leaf-count-and-version",
+        "a-selftest-failure-is-reported-per-case-plus-a-pass-fraction-so-one-red-case-is-not-hidden"
+      ],
+      "derivation": "Python 切片 diffs[:200] 对长度恰为 200 的列表返回全部 200 条，对长度 201 才丢掉最后一条。若自检只写一条 205 条差异的样例，就无法区分上限被误写成 199、误写成 201、或在恰好 200 时多截一条等偏移错误，因为 205 在多数错误上限下同样会触发截断并让长度断言通过。本轮同时构造 200、201 与 205 三组注入载荷：200 组断言 ok 为 false、diff_count 为 200、len(diffs) 为 200、leaf_count 与 top_keys 均为 201；201 组断言 diff_count 为 201、len(diffs) 为 200、leaf_count 为 202、报告最后一条路径为 k199；205 组断言 diff_count 为 205、len(diffs) 为 200、leaf_count 与 top_keys 均为 206。三组共同锁定「最多保留 200 条、从第 201 条起丢弃」的闭区间口径，也让边界两侧的计数变化都有独立失败信号。",
+      "conclusion": "差异截断自检必须同时覆盖 200 与 201 两侧边界，只测远大于上限的单一夹具无法发现上限偏移一位或恰好 200 时误截断的错误。",
+      "application": "以后调整 MAX_DIFFS 或切片表达式时，保留 200、201 与 205 三组断言并核对 diff_count、leaf_count、top_keys 的配套数字；若报告新增字段改变了叶值分母，先重算夹具期望值再落盘，避免期望数字过期导致自检表面全绿；发现差异摘要缺尾项时先看条数是否恰好 200 再判断是否触发了截断上限。",
+      "confidence": "verified"
+    },
+    {
+      "id": "truncated-diffs-must-keep-sorted-head-and-drop-old-tail",
+      "title": "截断必须保留排序后的前 200 条头部并丢弃尾部，需断言首尾路径防切片反向或错位",
+      "premises": [
+        "diffs-truncation-keeps-full-diff-count-leaf-count-and-version",
+        "diffs-200-cap-boundary-must-test-both-200-and-201",
+        "a-compare-selftest-must-assert-both-diff-shape-and-leaf-count-because-early-return-truncates-the-denominator"
+      ],
+      "derivation": "compare() 对字典用 sorted(set(a) | set(b)) 遍历键，因此差异列表天然按路径字典序产生；build_report() 的 diffs[:200] 应保留前 200 条、丢弃第 201 条以后。如果切片被误写成 diffs[-200:]、diffs[1:201] 或截断前重排，差异摘要就会丢掉最靠前的键或错留尾部，把操作者引向错误的页面区域。由于 200 条截断在 200、201、205 三种夹具下都可能得到长度 200，单看长度发现不了起点或方向错误，必须断言报告中第一条路径是 k000、最后一条路径是 k199、路径列表里不含 k200，并检查保留下来的 200 条仍然全是 value 类型。逐项核对完整路径列表与 k000 至 k199 的字典序一致更稳妥。k000 / k199 / k200 三处路径断言同时锁定排序方向、切片起点、切片终点与条目形状，任何反向切片、起点偏移一位或尾部重排都会立即让用例失败。",
+      "conclusion": "差异截断自检必须同时断言首条路径、末条路径、越界路径缺席、保留条目的类型与头部顺序，而不能只断列表长度或只看差异总条数。",
+      "application": "阅读页面新鲜度报告时，diffs 的第一条应是最靠前字典序的差异；若看到末尾键或缺少 k000，就说明切片方向或起点错了。维护自检时保持 205 键夹具的 k000、k199、k200 三处路径断言与 value 类型检查，后续若要倒序展示应在报告层另行说明而不是改切片方向，也不能改动已验收的排序口径而不更新测试。",
+      "confidence": "verified"
+    },
+    {
+      "id": "early-return-reports-omit-page-chars-while-success-path-only-has-it",
+      "title": "缺页与不可解析早退报告不返回 page_chars，只有解析成功路径才有该键",
+      "premises": [
+        "build-report-must-take-injectable-page-and-site-paths-to-test-early-exits-in-temp-dir",
+        "build-report-valid-page-must-return-character-count-not-byte-count",
+        "build-report-page-path-pointing-to-directory-is-an-unparsable-page-not-missing-page"
+      ],
+      "derivation": "build_report() 在函数开头构造 report 字典时并没有放入 page_chars 键；缺页分支在 os.path.exists(page_path) 判断失败后写入 missing-page 差异并直接 return report，不可解析分支在 read_page_payload(page_path) 抛异常后写入带类型前缀的 unparsable-page 差异并直接 return report，两条路径都没有走到后面的 report.update(...) 调用，而 page_chars 只在成功路径的 report.update 中与 ok、diff_count、top_keys、leaf_count、diffs、version 一起写入。因此早退报告没有 page_chars 是代码结构的既成口径而不是字段遗漏；调用方若在坏页场景无条件读取 report[\"page_chars\"] 就会抛 KeyError。第482轮在自检里显式断言 missing-page 与 unparsable-page 两份报告都不含 page_chars 键，同时既有成功路径用例断言 page_chars 等于解码后的字符数，从而把「仅成功路径提供该键」固化为可回归的契约。",
+      "conclusion": "缺页与不可解析的早退报告都没有 page_chars 键，只有解析成功路径才提供字符数；调用方必须按路径分支判断，不能假定该字段恒存。",
+      "application": "下游统计或打印页面字符数时用 report.get(\"page_chars\")，或在确认报告不是 missing-page 与 unparsable-page 早退后再取；修改 build_report() 时若决定给早退也补 page_chars，必须同步更新这两条自检与 README 口径说明，避免文档、测试与实现再次分叉；排障看到 KeyError 先检查页面是否缺失或不可解析。",
+      "confidence": "verified"
+    },
+    {
+      "id": "page-freshness-selftest-extends-in-place-from-32-to-40-without-changing-counts",
+      "title": "页面新鲜度自检在既有 --selftest 内从三十二条扩到四十条，不改报告字段与 counts 键",
+      "premises": [
+        "page-freshness-selftest-extends-in-place-from-sixteen-to-twenty-four-cases",
+        "adding-a-selftest-flag-inside-the-existing-script-moves-the-leaf-denominator-only-by-the-new-theorems",
+        "a-freshness-selftest-prints-per-case-result-and-changes-no-report-or-repo-state"
+      ],
+      "derivation": "第482轮没有新增脚本或新命令行开关，只在 check_page_freshness.py 既有 selftest() 的 cases 列表尾部追加八条用例，返回码仍定为全部通过才返回 0；--selftest 仍位于 main() 最前并在 build_report() 之前返回，所以不读取真实 docs/index.html、不重写 data/page_freshness_report.json，也不改变 quality_report.json 的 counts 34 键或 info 11 条。新增八条只消费临时目录夹具与 compare()/build_report() 的返回值，不改生产函数签名、默认参数或报告字段；页面叶值因此只因六条新定理各九个叶值而比上轮增加 54，与自检条数无关。自检打印仍逐例输出 PASS/FAIL 并给出通过数比总数，最终显示 40/40，使新增的截断边界与旧用例共享同一失败可见性，任何一条红都会使整体返回 1。",
+      "conclusion": "页面新鲜度自检在既有开关内从三十二条扩到四十条，不改变生产报告与 counts 口径，也不新增报告字段，只通过新增定理拉动页面叶值。",
+      "application": "后续再给 check_page_freshness.py 追加用例时应继续写进同一个 selftest() 并保持 --selftest 先于 build_report 返回，不另建测试文件或改动报告结构；更新 README 的条数说明与定理记录时只改本轮数字，不回溯旧轮历史快照，并在收尾循环确认 quality_report 仍为 0 error / 0 warning / 11 info / counts 34 键。",
+      "confidence": "verified"
     }
   ]
 }

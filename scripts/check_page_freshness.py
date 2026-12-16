@@ -68,6 +68,15 @@ MAX_EXCERPT 时的截断与字符串不加引号口径都没有样例；build_re
 目录缺失时 present=false、页面路径是目录时的 unparsable-page。合计三十二条，仍不读
 真实页面、不写报告、不改 counts 键或 info 条数。
 
+第482轮：第479轮给 build_report() 补的多差异自检最多只有四处，超长差异列表在报告里的
+截断边界没有样例——compare() 本身返回全部差异，build_report() 写报告时把 diffs 截到
+前 200 条，而 diff_count 与 leaf_count 仍按全量计；缺页与不可解析两条早退路径不返回
+page_chars，只有解析成功路径才有该键。本轮追加八条用例：compare() 对 205 个标量差异
+返回全部 205 条且按字典序、200 处差异全部保留、201 处截到 200 条且计数仍为 201、
+205 处截到 200 条时头部保留与首尾路径、截断不影响 ok / version / top_keys / leaf_count
+汇总、缺页早退无 page_chars 键、非法页早退无 page_chars 键；合计四十条，仍不读真实页面、
+不写报告、不改 counts 键或 info 条数。
+
 输出报告：--write-report 写 data/page_freshness_report.json。恒 exit 0（软检查），
 差异以 warn 形式在 quality_audit.py 里出现，不判 error、不改退出码。
 
@@ -273,7 +282,7 @@ def build_report(page_path=None, site_copy=None, site_dir=None, docs_dir=None, p
 
 
 def selftest():
-    """用临时目录跑八条分类/副本比对用例，再直接调用 compare()/build_report() 跑二十四条逐叶比对、解析成功路径与早退分支用例，共三十二条，不碰仓库与真实发布副本。"""
+    """用临时目录跑八条分类/副本比对用例，再直接调用 compare()/build_report() 跑三十二条逐叶比对、解析成功路径、截断边界与早退分支用例，共四十条，不碰仓库与真实发布副本。"""
     cases = []
 
     def check(name, cond):
@@ -552,6 +561,83 @@ def selftest():
           and r["diffs"][0]["kind"] == "unparsable-page"
           and r["diffs"][0]["page"].startswith("IsADirectoryError: ")
           and r["top_keys"] == 0 and r["version"] is None)
+
+    # 第482轮：超过 200 处差异的截断边界与早退路径无 page_chars 口径（八条）。
+    a_many = {"k%03d" % i: 0 for i in range(205)}
+    b_many = {"k%03d" % i: 1 for i in range(205)}
+    d_many, l_many = compare(a_many, b_many)
+    check("compare-over-200-returns-all-diffs",
+          len(d_many) == 205 and l_many == 205
+          and all(x["kind"] == "value" for x in d_many))
+
+    check("compare-over-200-sorted-key-order",
+          [x["path"] for x in d_many] == ["k%03d" % i for i in range(205)]
+          and d_many[0]["page"] == "0" and d_many[-1]["fresh"] == "1")
+
+    def many_page(n):
+        obj = {"meta": {"version": "9.9.9"}}
+        for i in range(n):
+            obj["k%03d" % i] = 0
+        body = '<script>const DATA = %s;</script>' % json.dumps(
+            obj, ensure_ascii=False, separators=(",", ":"))
+        path = os.path.join(td, "br-many-%d.html" % n)
+        w(path, body.encode("utf-8"))
+        return path
+
+    def many_fresh(n):
+        obj = {"meta": {"version": "9.9.9"}}
+        for i in range(n):
+            obj["k%03d" % i] = 1
+        return obj
+
+    many_site = os.path.join(td, "no-many-site")
+    r200 = build_report(page_path=many_page(200),
+                        site_copy=os.path.join(many_site, "index.html"),
+                        site_dir=many_site, docs_dir=br_docs, payload=many_fresh(200))
+    check("build-report-200-diffs-kept-all",
+          r200["ok"] is False and r200["diff_count"] == 200
+          and len(r200["diffs"]) == 200 and r200["leaf_count"] == 201
+          and r200["top_keys"] == 201)
+
+    r201 = build_report(page_path=many_page(201),
+                        site_copy=os.path.join(many_site, "index.html"),
+                        site_dir=many_site, docs_dir=br_docs, payload=many_fresh(201))
+    check("build-report-201-diffs-truncated-to-200",
+          r201["ok"] is False and r201["diff_count"] == 201
+          and len(r201["diffs"]) == 200 and r201["leaf_count"] == 202
+          and r201["diffs"][-1]["path"] == "k199")
+
+    r205 = build_report(page_path=many_page(205),
+                        site_copy=os.path.join(many_site, "index.html"),
+                        site_dir=many_site, docs_dir=br_docs, payload=many_fresh(205))
+    paths205 = [x["path"] for x in r205["diffs"]]
+    check("build-report-205-diffs-truncation-head-tail",
+          len(r205["diffs"]) == 200 and paths205[0] == "k000"
+          and paths205[-1] == "k199" and "k200" not in paths205
+          and all(x["kind"] == "value" for x in r205["diffs"]))
+
+    check("build-report-truncation-keeps-full-counts-summary",
+          r205["ok"] is False and r205["diff_count"] == 205
+          and r205["leaf_count"] == 206 and r205["top_keys"] == 206
+          and r205["version"] == "9.9.9")
+
+    r_early_missing = build_report(
+        page_path=os.path.join(td, "missing-build-page.html"),
+        site_copy=os.path.join(many_site, "index.html"),
+        site_dir=many_site, docs_dir=br_docs, payload=many_fresh(1))
+    check("build-report-missing-page-omits-page-chars",
+          r_early_missing["ok"] is False and "page_chars" not in r_early_missing
+          and r_early_missing["diff_count"] == 1
+          and r_early_missing["diffs"][0]["kind"] == "missing-page")
+
+    r_early_bad = build_report(page_path=bad_marker,
+                               site_copy=os.path.join(many_site, "index.html"),
+                               site_dir=many_site, docs_dir=br_docs,
+                               payload=many_fresh(1))
+    check("build-report-unparsable-page-omits-page-chars",
+          r_early_bad["ok"] is False and "page_chars" not in r_early_bad
+          and r_early_bad["diff_count"] == 1
+          and r_early_bad["diffs"][0]["kind"] == "unparsable-page")
 
     passed = 0
     for name, ok in cases:
