@@ -7819,6 +7819,84 @@
       "conclusion": "新增的八条用例应并入既有 --selftest，从十六条扩到二十四条并沿用逐例汇总；自检不写报告、不改 counts 键与 info 条数。",
       "application": "在 check_page_freshness.py 的 selftest() 原有十六条检查之后顺序追加八条，保持同一临时目录与统一的 passed 汇总；跑 --selftest 确认二十四条全过，再跑普通模式确认页面仍 FRESH 且发布副本仍一致，并核对 data/page_freshness_report.json 与 data/quality_report.json 的字段集合不变。",
       "confidence": "verified"
+    },
+    {
+      "id": "build-report-payload-parameter-keeps-production-default-while-enabling-parsed-path-selftest",
+      "title": "build_report 增加可选 payload 参数：默认仍读真实源数据，自检用注入载荷走通解析成功路径",
+      "premises": [
+        "build-report-must-take-injectable-page-and-site-paths-to-test-early-exits-in-temp-dir",
+        "page-freshness-selftest-extends-in-place-from-sixteen-to-twenty-four-cases",
+        "a-freshness-selftest-prints-per-case-result-and-changes-no-report-or-repo-state"
+      ],
+      "derivation": "build_report 此前只把页面与副本路径参数化，页面一旦解析成功就会无条件调用 load_builder().build_payload() 读取仓库真实 data/ 并生成完整现源载荷；临时页面若没有逐字段复制这份载荷，成功路径就只能得到大量差异，无法用最小夹具验证 page_chars、version、top_keys 与 ok 为 true 等字段。把函数签名扩为 payload=None，默认 None 仍调用 load_builder().build_payload()，生产调用与 quality_audit 导入调用都不传该参数，行为与报告字段保持不变；自检只需要显式传入一个两键小字典，就能让临时页面与现源完全一致，再改其中一个值制造精确的两处差异，从而在临时目录里走通解析成功路径而不读取真实页面数据。由于 --selftest 仍在 build_report 之前返回且不写报告，新增参数只打开测试入口，不改变报告键集合或 counts 键。",
+      "conclusion": "build_report 增加可选 payload 参数，默认 None 保持生产调用与报告字段不变，自检可用注入载荷走通解析成功路径。",
+      "application": "在 build_report 签名末尾增加 payload=None，解析成功后用 payload if payload is not None else load_builder().build_payload() 取现源；自检写一份最小 HTML，用同样两键字典断言 ok 为 true、版本、顶层键数与叶值正确，再传改值后的字典断言两条 value 差异，生产调用与 quality_audit 均不传该参数。",
+      "confidence": "verified"
+    },
+    {
+      "id": "build-report-valid-page-must-return-character-count-not-byte-count",
+      "title": "解析成功路径的 page_chars 按解码后字符数返回，夹具必须含多字节字符才能与字节数区分",
+      "premises": [
+        "build-report-payload-parameter-keeps-production-default-while-enabling-parsed-path-selftest",
+        "a-page-payload-must-be-compared-after-decoding-not-as-raw-text",
+        "a-compare-selftest-must-assert-both-diff-shape-and-leaf-count-because-early-return-truncates-the-denominator"
+      ],
+      "derivation": "read_page_payload 以 encoding 为 utf-8 的文本模式打开页面，读出的 html 是 Python 字符串，返回的第二个值是 len(html)，也就是 Unicode 码点个数而不是磁盘字节数；build_report 把它写进 page_chars。若夹具只含 ASCII，字符数与字节数相等，把 len(html) 误写成 os.path.getsize 也照样能过；一旦页面前言带汉字，每个汉字占三字节，page_chars 必须严格小于文件字节数且等于解码后字符串长度。要让这条断言真正有区分力，夹具必须包含多字节字符，同时解析成功路径需要注入载荷才能不读取真实数据。除此之外还应同时断言 version、top_keys 与 leaf_count 来自现源载荷，避免只测长度而漏测报告主体字段。只有把字符数与字节数同时立成断言，读取层未来改用二进制读入时才会在自检里立刻暴露口径变化。",
+      "conclusion": "page_chars 必须按解码后的字符数返回并用含多字节字符的夹具验证，同时校验 version、top_keys 与叶值。",
+      "application": "自检页面写入带中文前言的最小 HTML，用注入载荷调用 build_report，断言 page_chars 等于 len(page_body) 且小于 os.path.getsize 的字节数，同时 ok 为 true、version 与注入载荷一致、top_keys 为二、leaf_count 为二。",
+      "confidence": "verified"
+    },
+    {
+      "id": "malformed-utf8-page-exits-before-json-decode-with-unicode-error-type-prefix",
+      "title": "畸形 UTF-8 页面在读取阶段就归 unparsable-page，并保留 UnicodeDecodeError 类型前缀",
+      "premises": [
+        "missing-marker-and-broken-json-both-surface-as-unparsable-page-with-type-prefix",
+        "build-report-must-take-injectable-page-and-site-paths-to-test-early-exits-in-temp-dir",
+        "a-page-payload-must-be-compared-after-decoding-not-as-raw-text"
+      ],
+      "derivation": "read_page_payload 先以 utf-8 文本模式一次性读取整个页面，之后才查找 const DATA = 标记并解码 JSON；若页面字节里含非法 UTF-8 序列，解码会在查找标记之前直接抛 UnicodeDecodeError。build_report 外层用同一个 except Exception 捕获，把差异写成 kind 为 unparsable-page、path 为空、fresh 为 None，page 字段取「异常类型名: 消息前八十字符」，并保持 ok 为 false、diff_count 为一、top_keys 与 leaf_count 为零、version 为 None。此前只测过缺标记的 ValueError 与坏 JSON 的 JSONDecodeError，没有任何用例覆盖编码层失败；若不补畸形 UTF-8 夹具，读取改成二进制再手动解码却吞掉异常时，报告会错走正常比对路径或丢掉类型前缀，让人无法把损坏文件与标记缺失区分开。",
+      "conclusion": "畸形 UTF-8 页面应在读取阶段就归 unparsable-page 并保留 UnicodeDecodeError: 前缀，不进入标记查找与 JSON 解码。",
+      "application": "自检写一份含非法字节的最小 HTML，传入不存在的副本目录与注入载荷调用 build_report，断言 ok 为 false、diff_count 为一、唯一差异 kind 为 unparsable-page、path 为空、fresh 为 None、page 以 UnicodeDecodeError: 开头，top_keys 为零且 version 为 None。",
+      "confidence": "verified"
+    },
+    {
+      "id": "build-report-page-path-pointing-to-directory-is-an-unparsable-page-not-missing-page",
+      "title": "页面路径是目录时归 unparsable-page 并保留 IsADirectoryError 前缀，与 missing-page 明确区分",
+      "premises": [
+        "missing-marker-and-broken-json-both-surface-as-unparsable-page-with-type-prefix",
+        "build-report-must-take-injectable-page-and-site-paths-to-test-early-exits-in-temp-dir",
+        "build-report-payload-parameter-keeps-production-default-while-enabling-parsed-path-selftest"
+      ],
+      "derivation": "build_report 用 os.path.exists(page_path) 判断缺页，目录路径在该判断里返回真，因此不会进入 missing-page 分支，而是继续调用 read_page_payload；文本模式 open 一个目录在 POSIX 上抛 IsADirectoryError。该异常同样被 except Exception 捕获并转成 unparsable-page，page 字段以 IsADirectoryError: 开头。目录路径和不存在路径在报告里必须区分：前者是存在但不可解析，后者才是 missing-page；若把 os.path.exists 改成 os.path.isfile 却没有同步口径，同一夹具就会落入 missing-page 并给出不同的 kind 与 path。写一条临时目录夹具既固定「存在判断不看是否普通文件」的现状，也为以后调整判断提供可观察契约。",
+      "conclusion": "页面路径是目录时应走 unparsable-page 且保留 IsADirectoryError: 前缀，与不存在路径的 missing-page 明确区分。",
+      "application": "在临时目录创建名为页面路径的目录，传入不存在副本目录与注入载荷调用 build_report，断言 ok 为 false、diff_count 为一、唯一差异 kind 为 unparsable-page 且 page 以 IsADirectoryError: 开头，top_keys 保持零、version 为 None。",
+      "confidence": "verified"
+    },
+    {
+      "id": "build-report-site-copy-same-and-stale-passthrough-without-changing-page-ok",
+      "title": "build_report 在成功路径原样透传副本 same 与 stale 状态，副本 stale 不改变页面 ok",
+      "premises": [
+        "build-report-must-take-injectable-page-and-site-paths-to-test-early-exits-in-temp-dir",
+        "extras-are-listed-before-checking-whether-index-html-exists",
+        "a-classifier-can-be-tested-without-touching-the-real-site-copy-by-passing-temp-dirs"
+      ],
+      "derivation": "build_report 先构造报告字典并立即调用 site_copy_report(page_path, site_copy=site_copy, site_dir=site_dir, docs_dir=docs_dir)，把结果写入 report 的 site_copy 键，之后才判断页面是否存在与解析。因此临时页与临时副本逐字节相同时，报告里的 site_copy 应保持 present 为 true、same 为 true、site_bytes 与 repo_bytes 相等、两侧 SHA256 相等；替换副本内容后再次调用，应得到 present 为 true、same 为 false、字节数与 SHA 都不相等。副本状态只描述部署物是否与仓库页一致，不参与页面载荷比对，所以即使副本 stale，页面本身与注入载荷一致时 report 的 ok 仍为 true、diff_count 仍为零。此前只在缺页分支里断言过 present 为 false，没有断言同字节与 stale 在解析成功路径上的透传。",
+      "conclusion": "临时副本同字节与 stale 两种状态都必须原样透传到 report 的 site_copy，且副本 stale 不改变页面比对的 ok 与差异数。",
+      "application": "自检在临时目录写页面与同字节副本，调用 build_report 断言 site_copy 的 present、same、site_bytes、repo_bytes 及两侧 sha 相等；再把副本改成短文本复跑，断言 same 为 false、字节与 sha 不等而报告的 ok 仍为 true、diff_count 为零。",
+      "confidence": "verified"
+    },
+    {
+      "id": "extras-detail-classification-passes-through-unchanged-on-parsed-page-and-absent-copy",
+      "title": "解析成功路径原样保留排序后的 extras 与逐件分类，副本目录缺失时保持空名单",
+      "premises": [
+        "build-report-site-copy-same-and-stale-passthrough-without-changing-page-ok",
+        "classifying-extras-does-not-turn-them-into-warnings-so-the-counts-keys-carry-the-signal",
+        "a-classifier-can-be-tested-without-touching-the-real-site-copy-by-passing-temp-dirs"
+      ],
+      "derivation": "site_copy_report 在临时副本目录里先枚举除 index.html 外的普通文件并排序，再逐件调用 classify_extra，得到 extras 名单与 extras_detail 列表；build_report 把这个字典整体放进 report 的 site_copy 键，不裁剪任何逐件字段。于是临时目录里放同名同字节文件、同名异字节文件、无同名文件与子目录时，解析成功路径的报告应保留排序后的 extras，并保留 docs-shadow 的 docs_path、docs_bytes、same_as_docs 为 true 或 false 以及 orphan 的四个空字段，同时子目录与 index.html 不进名单。另一方面，当临时副本目录不存在时，即使页面解析成功，site_copy 也应为 present 为 false、extras 与 extras_detail 都为空列表。此前分类只在直接调用 classify_extra 与缺页分支里测过，解析成功路径的透传没有被断言。",
+      "conclusion": "解析成功页面的 report 的 site_copy 必须原样保留排序后的 extras 与逐件分类字段，副本目录缺失时保持空名单。",
+      "application": "自检在临时副本目录放同字节、异字节、孤儿三件文件与一个子目录，借用成功解析页面调用 build_report，断言 extras 排序且无 index.html 与子目录、逐件 kind、same_as_docs、docs_bytes 与空字段正确；再传不存在目录断言 present 为 false 且两个名单皆空。",
+      "confidence": "verified"
     }
   ]
 }

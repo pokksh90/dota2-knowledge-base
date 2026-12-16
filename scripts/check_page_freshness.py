@@ -58,6 +58,16 @@ MAX_EXCERPT 时的截断与字符串不加引号口径都没有样例；build_re
 参数（默认 None 仍指真实页面与发布副本，生产调用不变）；selftest 仍不读真实页面、
 不写报告，合计二十四条。
 
+第480轮：第479轮让 build_report() 能接收临时页面与副本路径，但解析成功路径仍只走过真实页，
+临时副本 same/stale 与 extras 分类是否原样透传进报告、page_chars 是否按字符数返回、
+畸形 UTF-8 页面与页面路径是目录时的早退分支都没有样例。本轮给 build_report() 再增加
+可选 payload 参数（默认 None 仍调用 docs/build.py 的 build_payload()，生产调用不变），
+让自检能在不读真实数据的前提下走通解析成功路径；追加八条用例：成功解析的 page_chars
+按字符数计且版本/顶层键/叶值正确、注入载荷制造两处差异、临时副本 same 透传、stale
+透传、extras_detail 三件分类透传、畸形 UTF-8 页面的 unparsable-page、解析成功但副本
+目录缺失时 present=false、页面路径是目录时的 unparsable-page。合计三十二条，仍不读
+真实页面、不写报告、不改 counts 键或 info 条数。
+
 输出报告：--write-report 写 data/page_freshness_report.json。恒 exit 0（软检查），
 差异以 warn 形式在 quality_audit.py 里出现，不判 error、不改退出码。
 
@@ -215,11 +225,12 @@ def compare(page, fresh):
     return diffs, leaves[0]
 
 
-def build_report(page_path=None, site_copy=None, site_dir=None, docs_dir=None):
+def build_report(page_path=None, site_copy=None, site_dir=None, docs_dir=None, payload=None):
     """只算不写盘不打印；quality_audit.py 直接 import 本函数取报告。
 
     page_path / site_copy / site_dir / docs_dir 供 --selftest 在临时目录演练缺页与坏页分支，
-    默认 None 仍指真实页面、发布副本与 docs/，生产调用不变。
+    payload 供 --selftest 注入现源载荷以走通解析成功路径；默认 None 仍指真实页面、
+    发布副本、docs/ 与 build_payload()，生产调用不变。
     """
     page_path = page_path or os.path.join(ROOT, "docs", "index.html")
     report = {
@@ -247,7 +258,7 @@ def build_report(page_path=None, site_copy=None, site_dir=None, docs_dir=None):
         report["diff_count"] = 1
         return report
 
-    fresh = load_builder().build_payload()
+    fresh = payload if payload is not None else load_builder().build_payload()
     diffs, leaves = compare(page, fresh)
     report.update({
         "page_chars": page_chars,
@@ -262,7 +273,7 @@ def build_report(page_path=None, site_copy=None, site_dir=None, docs_dir=None):
 
 
 def selftest():
-    """用临时目录跑八条分类/副本比对用例，再直接调用 compare()/build_report() 跑十六条逐叶比对与早退分支用例，共二十四条，不碰仓库与真实发布副本。"""
+    """用临时目录跑八条分类/副本比对用例，再直接调用 compare()/build_report() 跑二十四条逐叶比对、解析成功路径与早退分支用例，共三十二条，不碰仓库与真实发布副本。"""
     cases = []
 
     def check(name, cond):
@@ -441,6 +452,105 @@ def selftest():
           r["ok"] is False and r["diff_count"] == 1
           and r["diffs"][0]["kind"] == "unparsable-page"
           and r["diffs"][0]["page"].startswith("JSONDecodeError: ")
+          and r["top_keys"] == 0 and r["version"] is None)
+
+    # 第480轮：build_report() 解析成功路径、site_copy 透传、page_chars 与畸形 UTF-8 早退（八条）。
+    br_docs = os.path.join(td, "br-docs")
+    br_site = os.path.join(td, "br-site")
+    w(os.path.join(br_docs, "shadow-same.txt"), b"same")
+    w(os.path.join(br_docs, "shadow-diff.txt"), b"old")
+    w(os.path.join(br_site, "shadow-same.txt"), b"same")
+    w(os.path.join(br_site, "shadow-diff.txt"), b"newer")
+    w(os.path.join(br_site, "orphan.bin"), b"orphan")
+    os.makedirs(os.path.join(br_site, "nested"), exist_ok=True)
+    page_body = '前言 汉字\n<script>const DATA = {"meta":{"version":"9.9.9"},"x":1};</script>\n'
+    valid_page = os.path.join(td, "br-valid.html")
+    w(valid_page, page_body.encode("utf-8"))
+    w(os.path.join(br_site, "index.html"), page_body.encode("utf-8"))
+    payload_same = {"meta": {"version": "9.9.9"}, "x": 1}
+    r_same = build_report(page_path=valid_page,
+                          site_copy=os.path.join(br_site, "index.html"),
+                          site_dir=br_site, docs_dir=br_docs, payload=payload_same)
+    check("build-report-valid-page-chars-version",
+          r_same["ok"] is True and r_same["diff_count"] == 0
+          and r_same["version"] == "9.9.9" and r_same["top_keys"] == 2
+          and r_same["leaf_count"] == 2 and r_same["page_chars"] == len(page_body)
+          and r_same["page_chars"] < os.path.getsize(valid_page))
+
+    r_diff = build_report(page_path=valid_page,
+                          site_copy=os.path.join(br_site, "index.html"),
+                          site_dir=br_site, docs_dir=br_docs,
+                          payload={"meta": {"version": "9.9.10"}, "x": 2})
+    check("build-report-diff-through-injected-payload",
+          r_diff["ok"] is False and r_diff["diff_count"] == 2
+          and r_diff["version"] == "9.9.10" and r_diff["leaf_count"] == 2
+          and [(d["path"], d["kind"]) for d in r_diff["diffs"]]
+          == [("meta/version", "value"), ("x", "value")])
+
+    sc = r_same["site_copy"]
+    check("build-report-site-copy-same-passthrough",
+          sc["present"] is True and sc.get("same") is True
+          and sc["site_bytes"] == os.path.getsize(valid_page)
+          and sc["repo_bytes"] == os.path.getsize(valid_page)
+          and sc["site_sha256"] == sc["repo_sha256"]
+          and sc["extras"] == ["orphan.bin", "shadow-diff.txt", "shadow-same.txt"])
+
+    w(os.path.join(br_site, "index.html"), b"stale copy\n")
+    r_stale = build_report(page_path=valid_page,
+                           site_copy=os.path.join(br_site, "index.html"),
+                           site_dir=br_site, docs_dir=br_docs, payload=payload_same)
+    sc = r_stale["site_copy"]
+    check("build-report-site-copy-stale-passthrough",
+          r_stale["ok"] is True and sc["present"] is True and sc.get("same") is False
+          and sc["site_bytes"] == 11 and sc["site_bytes"] != sc["repo_bytes"]
+          and sc["site_sha256"] != sc["repo_sha256"])
+
+    by_name = {d["name"]: d for d in r_same["site_copy"]["extras_detail"]}
+    check("build-report-extras-classification-passthrough",
+          [d["name"] for d in r_same["site_copy"]["extras_detail"]]
+          == ["orphan.bin", "shadow-diff.txt", "shadow-same.txt"]
+          and by_name["shadow-same.txt"]["kind"] == "docs-shadow"
+          and by_name["shadow-same.txt"]["same_as_docs"] is True
+          and by_name["shadow-same.txt"]["docs_path"] == "docs/shadow-same.txt"
+          and by_name["shadow-diff.txt"]["kind"] == "docs-shadow"
+          and by_name["shadow-diff.txt"]["same_as_docs"] is False
+          and by_name["shadow-diff.txt"]["bytes"] == 5
+          and by_name["shadow-diff.txt"]["docs_bytes"] == 3
+          and by_name["orphan.bin"]["kind"] == "orphan"
+          and by_name["orphan.bin"]["same_as_docs"] is None
+          and by_name["orphan.bin"]["docs_path"] is None)
+
+    bad_utf8 = os.path.join(td, "page-bad-utf8.html")
+    w(bad_utf8, b"<html>\xff\xfe const DATA = {};</html>")
+    r = build_report(page_path=bad_utf8,
+                     site_copy=os.path.join(missing_site, "index.html"),
+                     site_dir=missing_site, docs_dir=br_docs, payload=payload_same)
+    check("build-report-malformed-utf8-page",
+          r["ok"] is False and r["diff_count"] == 1
+          and r["diffs"][0]["kind"] == "unparsable-page"
+          and r["diffs"][0]["path"] == ""
+          and r["diffs"][0]["page"].startswith("UnicodeDecodeError: ")
+          and r["diffs"][0]["fresh"] is None
+          and r["top_keys"] == 0 and r["version"] is None)
+
+    r_no_site = build_report(page_path=valid_page,
+                             site_copy=os.path.join(missing_site, "index.html"),
+                             site_dir=missing_site, docs_dir=br_docs, payload=payload_same)
+    check("build-report-absent-site-copy-parsed",
+          r_no_site["ok"] is True and r_no_site["page_chars"] == len(page_body)
+          and r_no_site["site_copy"]["present"] is False
+          and r_no_site["site_copy"]["extras"] == []
+          and r_no_site["site_copy"]["extras_detail"] == [])
+
+    page_dir = os.path.join(td, "page-path-is-dir")
+    os.makedirs(page_dir, exist_ok=True)
+    r = build_report(page_path=page_dir,
+                     site_copy=os.path.join(missing_site, "index.html"),
+                     site_dir=missing_site, docs_dir=br_docs, payload=payload_same)
+    check("build-report-page-path-directory",
+          r["ok"] is False and r["diff_count"] == 1
+          and r["diffs"][0]["kind"] == "unparsable-page"
+          and r["diffs"][0]["page"].startswith("IsADirectoryError: ")
           and r["top_keys"] == 0 and r["version"] is None)
 
     passed = 0
