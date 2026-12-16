@@ -126,6 +126,23 @@
     "ghost": [],
     "ok": true
   },
+  "top": {
+    "section": "## 目录结构 / 顶层文件",
+    "parse_error": null,
+    "documented": [
+      "README.md",
+      "index.json",
+      "backlog.json"
+    ],
+    "actual": [
+      "README.md",
+      "backlog.json",
+      "index.json"
+    ],
+    "undocumented": [],
+    "ghost": [],
+    "ok": true
+  },
   "annotations": {
     "section": "## 目录结构 / 行尾注释",
     "parse_error": null,
@@ -155,6 +172,10 @@
     "schema_actual": 1,
     "schema_undocumented": 0,
     "schema_ghost": 0,
+    "top_documented": 3,
+    "top_actual": 3,
+    "top_undocumented": 0,
+    "top_ghost": 0,
     "annotations_entries": 45,
     "annotations_uncommented": 0,
     "annotations_generated": 6,

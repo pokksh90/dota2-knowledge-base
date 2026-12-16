@@ -17,6 +17,9 @@ page_freshness_site_copy_same 一项（true / false / null=副本不存在）。
 第 465 轮：page_freshness 汇总行再带上发布副本目录里除 index.html 以外的额外文件
 （extras 名单：同目录旧 build.py / template.html，不在 git、不参与比对、执行旧脚本会覆盖
 副本），只入 info 不升 warn；counts 加 page_freshness_site_extras 一项（个数，目录不存在为 0）。
+第 466 轮：check_script_inventory 再报一条顶层文件分区 info（README 目录树顶行 *.md / *.json
+与仓库根实际的 README.md / index.json / backlog.json 双向比对，点文件不在口径内），逐条 warn
+沿用同一套；counts 加 top_inventory_undocumented / top_inventory_ghost 两项（20→22 键）。
 """
 import json
 import os
@@ -7218,14 +7221,14 @@ def main():
     except Exception as _e:  # noqa: BLE001
         err(f"check_page_freshness: 接入运行失败 {type(_e).__name__}: {_e}")
 
-    # ---- README 目录清单软检查（scripts/check_script_inventory.py，第 461 轮接 scripts/、第 462 轮扩 data/、第 463 轮扩 docs/ 与 schema/、第 464 轮补行尾注释）----
+    # ---- README 目录清单软检查（scripts/check_script_inventory.py，第 461 轮接 scripts/、第 462 轮扩 data/、第 463 轮扩 docs/ 与 schema/、第 464 轮补行尾注释、第 466 轮扩顶层文件）----
     # README 目录树的 scripts/、data/、docs/、schema/ 段靠手写，目录一变就会落后（第460轮记下的待办）。
     # 这里直接 import 同一份实现取报告：通过时按子树各报一条 info 并报分母（登记数、实际数），
     # 未登记 / 幽灵条目逐条 warn、不判 error、不改退出码；第 464 轮起再报一条注释 info
     # （文件行数、未注释数、生成物条数与缺脚本名数），异常逐条 warn。
     _si_undoc = _si_ghost = None
-    _si_part_undoc = {"data": None, "docs": None, "schema": None}
-    _si_part_ghost = {"data": None, "docs": None, "schema": None}
+    _si_part_undoc = {"data": None, "docs": None, "schema": None, "top": None}
+    _si_part_ghost = {"data": None, "docs": None, "schema": None, "top": None}
     _si_anno_uncommented = None
     _si_anno_missing = None
     try:
@@ -7242,6 +7245,7 @@ def main():
             ("docs", _si_report["docs"]),
             ("schema", _si_report["schema"]),
         )
+        _si_top = _si_report.get("top") or {}
         INFO.append(
             "script_inventory: README 目录树 scripts/ 已登记 %d 支、实际 %d 支（未登记 %d、幽灵 %d）%s"
             % (
@@ -7265,6 +7269,17 @@ def main():
                     _si_part_ghost[_label],
                 )
             )
+        _si_part_undoc["top"] = len(_si_top.get("undocumented", []))
+        _si_part_ghost["top"] = len(_si_top.get("ghost", []))
+        INFO.append(
+            "script_inventory: README 目录树顶层文件（根目录 *.md / *.json）已登记 %d 份、实际 %d 份（未登记 %d、幽灵 %d）"
+            % (
+                len(_si_top.get("documented", [])),
+                len(_si_top.get("actual", [])),
+                _si_part_undoc["top"],
+                _si_part_ghost["top"],
+            )
+        )
         _si_anno = _si_report.get("annotations") or {}
         _si_anno_uncommented = len(_si_anno.get("uncommented", []))
         _si_anno_missing = len(_si_anno.get("generated_missing_script", []))
@@ -7299,6 +7314,12 @@ def main():
                 warn("%s_inventory 幽灵条目 %s（README 目录树有、%s/ 无此文件）" % (_label, _n, _label))
             if _part.get("parse_error"):
                 warn("%s_inventory README 目录树解析失败：%s" % (_label, _part["parse_error"]))
+        for _n in _si_top.get("undocumented", []):
+            warn("top_inventory 未登记 %s（仓库根有、README 目录树顶层未列）" % _n)
+        for _n in _si_top.get("ghost", []):
+            warn("top_inventory 幽灵条目 %s（README 目录树顶层有、仓库根无此文件）" % _n)
+        if _si_top.get("parse_error"):
+            warn("top_inventory README 目录树解析失败：%s" % _si_top["parse_error"])
     except Exception as _e:  # noqa: BLE001
         err(f"check_script_inventory: 接入运行失败 {type(_e).__name__}: {_e}")
 
@@ -7329,6 +7350,8 @@ def main():
             "docs_inventory_ghost": _si_part_ghost["docs"],
             "schema_inventory_undocumented": _si_part_undoc["schema"],
             "schema_inventory_ghost": _si_part_ghost["schema"],
+            "top_inventory_undocumented": _si_part_undoc["top"],
+            "top_inventory_ghost": _si_part_ghost["top"],
             "annotations_uncommented": _si_anno_uncommented,
             "annotations_generated_missing_script": _si_anno_missing,
         },
