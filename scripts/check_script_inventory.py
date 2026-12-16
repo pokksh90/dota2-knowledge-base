@@ -27,6 +27,10 @@ README 的目录树是手写的：文件一多，目录树里的清单就会悄�
 第475轮把口径说明小节里表格行与围栏命令块之外的说明正文也纳入脚本名扫描：正文里带 `scripts/`
 前缀的脚本名只用于幽灵与角色不符核对（正文里提到不存在的脚本、或提到职责不属三类的脚本都会报），
 不计入口径表与命令块那两份「已提及」集合去满足未提及检查，另以 prose_mentioned / prose_only 分列。
+第476轮给 runbook 分区补 --selftest 自检：runbook 检查过去只在真实 README 上跑，围栏跳过、表格行跳过、
+仅正文不能顶替未提及、正文幽灵与正文角色不符这些分支都没有回归保护；本轮新增可注入 README 文本的夹具
+用例，并把 _runbook_partition() 的实际脚本清单参数化（默认仍取真实 scripts/ 目录），
+自检在内存里跑八条用例、不读仓库文件、不碰真实报告，也不改报告字段或 counts 键数。
 
 做法：
   1. 只认 README 的「## 目录结构」小节里那一个围栏代码块；
@@ -51,12 +55,13 @@ README 的目录树是手写的：文件一多，目录树里的清单就会悄�
      「**必须按这个顺序跑**」下方围栏代码块正文抽带 `scripts/` 前缀的 `*.py` / `*.sh` 名字，
      与目录树注释职责属于 审计／软检查／收尾同步 的实际脚本双向比对（未提及、幽灵、角色不符）；
      第475轮再把该小节表格行与围栏代码块之外的说明正文里同样形状的脚本名抽出来，
-     只并入幽灵与角色不符的核对范围，不计入满足未提及检查的已提及集合。
+     只并入幽灵与角色不符的核对范围，不计入满足未提及检查的已提及集合；
+     第476轮给这一分区加 --selftest，夹具文本注入内存跑八条用例，不读写仓库文件与报告。
 
 输出报告：--write-report 写 data/script_inventory_report.json。恒 exit 0（软检查），
 未登记 / 幽灵条目以 warn 形式在 quality_audit.py 里出现，不判 error、不改退出码。
 
-用法：python3 scripts/check_script_inventory.py [--write-report]
+用法：python3 scripts/check_script_inventory.py [--write-report|--selftest]
 """
 import json
 import os
@@ -480,7 +485,7 @@ def _annotated_script_roles(text):
     return roles, None
 
 
-def _runbook_partition(text):
+def _runbook_partition(text, actual=None):
     """口径表与收尾命令块正文提到的 scripts/ 脚本名 vs 职责属运行手册三类的实际脚本；
     说明正文另抽一份，只并入幽灵与角色核对、不满足未提及检查。"""
     mentioned, err = _runbook_mentions(text)
@@ -490,7 +495,10 @@ def _runbook_partition(text):
     roles, role_err = _annotated_script_roles(text)
     if err is None and role_err is not None:
         err = role_err
-    actual = actual_scripts()
+    if actual is None:
+        actual = actual_scripts()
+    else:
+        actual = list(actual)
     expected = sorted(n for n in actual if roles.get(n) in RUNBOOK_ROLES)
     prose_only = [n for n in prose if n not in mentioned]
     all_mentioned = list(mentioned)
@@ -606,7 +614,170 @@ def build_report():
     return report
 
 
+def _selftest_fixture(roles, table=(), command=(), prose_before="", fence="", prose_after=""):
+    """内存里的最小 README 夹具：目录树脚本行带职责前缀，口径表两行起，命令块在锚点后。"""
+    lines = [SECTION, "", "```", "├── scripts/"]
+    keys = list(roles.keys())
+    for i, name in enumerate(keys):
+        branch = "└──" if i == len(keys) - 1 else "├──"
+        lines.append("%s %s        # %s：自检夹具" % (branch, name, roles[name]))
+    lines += ["```", "", RUNBOOK_SECTION, ""]
+    if prose_before:
+        lines += [prose_before, ""]
+    lines += ["| 脚本 | 说明 |", "| --- | --- |"]
+    for name in table:
+        lines.append("| `scripts/%s` | 自检夹具 |" % name)
+    lines += ["", RUNBOOK_CMD_ANCHOR, "", "```bash"]
+    for name in command:
+        lines.append("python3 scripts/%s --write-report" % name)
+    lines += ["```", ""]
+    if fence:
+        lines += [fence, ""]
+    if prose_after:
+        lines += [prose_after, ""]
+    return "\n".join(lines) + "\n"
+
+
+def _selftest_check(case, text, actual, checks):
+    part = _runbook_partition(text, actual=actual)
+    bad = []
+    for key, expected in checks.items():
+        if part.get(key) != expected:
+            bad.append("%s: %r != %r" % (key, part.get(key), expected))
+    if bad:
+        print("check_script_inventory: selftest FAIL %s (%s)" % (case, "; ".join(bad)))
+        return False
+    print("check_script_inventory: selftest PASS %s" % case)
+    return True
+
+
+def selftest():
+    """用内存夹具跑 runbook 分区的八条用例；不读真实 README、不写报告。"""
+    roles = {
+        "quality_audit.py": "审计",
+        "check_script_inventory.py": "软检查",
+        "sync_site.py": "收尾同步",
+        "fetch_data.py": "采集",
+    }
+    actual = list(roles.keys())
+    base = [ "quality_audit.py", "check_script_inventory.py" ]
+    results = []
+
+    # 1. 基线：表 + 命令块覆盖三支运行手册脚本，正文只提已在命令块里的 sync_site
+    text = _selftest_fixture(
+        roles,
+        table=["quality_audit.py", "check_script_inventory.py"],
+        command=["sync_site.py"],
+        prose_before="说明：`scripts/sync_site.py` 是收尾唯一写文件的脚本。",
+    )
+    results.append(_selftest_check("baseline-ok", text, actual, {
+        "parse_error": None,
+        "mentioned": ["quality_audit.py", "check_script_inventory.py", "sync_site.py"],
+        "prose_mentioned": ["sync_site.py"],
+        "prose_only": [],
+        "all_mentioned": ["quality_audit.py", "check_script_inventory.py", "sync_site.py"],
+        "missing": [], "ghost": [], "role_mismatch": [], "ok": True,
+    }))
+
+    # 2. 表格行与命令块里的脚本不进正文清单
+    text = _selftest_fixture(
+        roles,
+        table=["quality_audit.py", "sync_site.py"],
+        command=["check_script_inventory.py"],
+    )
+    results.append(_selftest_check("table-entries-not-prose", text, actual, {
+        "prose_mentioned": [], "prose_only": [],
+        "missing": [], "ghost": [], "role_mismatch": [], "ok": True,
+    }))
+
+    # 3. 围栏代码块内的脚本名整段跳过（既不算正文，也不当幽灵或角色不符）
+    fence = "```text\n历史命令：scripts/ghost_inside.py 与 scripts/fetch_data.py\n```"
+    text = _selftest_fixture(
+        roles,
+        table=["quality_audit.py"],
+        command=["check_script_inventory.py", "sync_site.py"],
+        fence=fence,
+        prose_after="说明：`scripts/quality_audit.py` 已在表内。",
+    )
+    results.append(_selftest_check("fenced-block-skipped", text, actual, {
+        "prose_mentioned": ["quality_audit.py"], "prose_only": [],
+        "ghost": [], "role_mismatch": [], "ok": True,
+    }))
+
+    # 4. 围栏开关正常翻转：围栏前与围栏后的正文都能抽到，围栏内不抽
+    text = _selftest_fixture(
+        roles,
+        table=["quality_audit.py", "check_script_inventory.py"],
+        command=["sync_site.py"],
+        prose_before="先提 `scripts/sync_site.py`。",
+        fence="```\nscripts/totally_inside.py\n```",
+        prose_after="再提 `scripts/check_script_inventory.py`。",
+    )
+    results.append(_selftest_check("prose-before-and-after-fence", text, actual, {
+        "prose_mentioned": ["sync_site.py", "check_script_inventory.py"],
+        "prose_only": [],
+        "ghost": [], "ok": True,
+    }))
+
+    # 5. 正文提到不存在的脚本：进 ghost、prose_only 与 all_mentioned
+    text = _selftest_fixture(
+        roles,
+        table=["quality_audit.py", "check_script_inventory.py"],
+        command=["sync_site.py"],
+        prose_after="旧说明：`scripts/removed_tool.py`。",
+    )
+    results.append(_selftest_check("prose-ghost-detected", text, actual, {
+        "prose_mentioned": ["removed_tool.py"],
+        "prose_only": ["removed_tool.py"],
+        "all_mentioned": ["quality_audit.py", "check_script_inventory.py", "sync_site.py", "removed_tool.py"],
+        "ghost": ["removed_tool.py"], "role_mismatch": [], "ok": False,
+    }))
+
+    # 6. 正文提到职责不属三类的实际脚本：进 role_mismatch
+    text = _selftest_fixture(
+        roles,
+        table=["quality_audit.py", "check_script_inventory.py"],
+        command=["sync_site.py"],
+        prose_after="采集脚本 `scripts/fetch_data.py` 不参与报告生成。",
+    )
+    results.append(_selftest_check("prose-role-mismatch-detected", text, actual, {
+        "prose_mentioned": ["fetch_data.py"], "prose_only": ["fetch_data.py"],
+        "ghost": [],
+        "role_mismatch": [{"file": "fetch_data.py", "role": "采集"}],
+        "ok": False,
+    }))
+
+    # 7. 只在正文出现的脚本不能顶替未提及检查：missing 与 prose_only 同时列出
+    text = _selftest_fixture(
+        roles,
+        table=["quality_audit.py", "sync_site.py"],
+        command=["sync_site.py"],
+        prose_after="软检查 `scripts/check_script_inventory.py` 还会读目录树。",
+    )
+    results.append(_selftest_check("prose-only-not-enough-for-coverage", text, actual, {
+        "mentioned": ["quality_audit.py", "sync_site.py"],
+        "prose_mentioned": ["check_script_inventory.py"],
+        "prose_only": ["check_script_inventory.py"],
+        "all_mentioned": ["quality_audit.py", "sync_site.py", "check_script_inventory.py"],
+        "missing": ["check_script_inventory.py"], "ghost": [], "role_mismatch": [], "ok": False,
+    }))
+
+    # 8. 缺少口径说明小节：报 parse_error 而不是空清单通过
+    text = "## 目录结构\n\n```\n├── scripts/\n└── quality_audit.py        # 审计：夹具\n```\n"
+    results.append(_selftest_check("missing-runbook-section", text, actual, {
+        "parse_error": "no-runbook-section",
+        "mentioned": [], "prose_mentioned": [], "prose_only": [],
+        "all_mentioned": [], "ghost": [], "role_mismatch": [], "ok": False,
+    }))
+
+    passed = sum(1 for r in results if r)
+    print("check_script_inventory: selftest %d/%d passed" % (passed, len(results)))
+    return 0 if passed == len(results) else 1
+
+
 def main():
+    if "--selftest" in sys.argv:
+        return selftest()
     report = build_report()
     if "--write-report" in sys.argv:
         with open(REPORT, "w", encoding="utf-8") as f:

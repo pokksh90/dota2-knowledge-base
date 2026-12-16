@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-16"
+    "last_updated": "2026-12-17"
   },
   "inferences": [
     {
@@ -7506,6 +7506,84 @@
       "derivation": "原有运行手册分区已经对外输出未提及、幽灵、角色不符、期望集合与已提及集合，下游质量审计按这些字段逐条升级为告警并汇总计数；扩展来源时若改动这些字段的名字或含义，既有告警和计数对不上，历史报告也无法对照。稳妥做法是保持原有字段与其语义不变——已提及仍只指表格与命令块、未提及仍只按已声明集合判定、幽灵与角色不符仍以相同键名输出——只把核对范围内部扩到并集，再新增正文提及与仅正文出现两个清单。汇总侧同样不改常驻信息行条数，只把既有运行手册汇总行的文字扩写为带正文提及数，并在计数区补两个键。这样信息行条数不变，页面叶值只因新增定理前提键与这两个计数键增长，收尾循环的预期变化量可以事先算清。若另起信息行或重命名旧键，下游脚本要跟着改，页面尺寸与历史快照也会出现难以区分的跳变，因此扩展应落在新增字段而不是改写既有契约上。新增清单只增不改也让旧报告里的字段仍可逐项比对，便于定位是哪一轮引入的新来源与影响范围。",
       "conclusion": "扩来源时保留既有分区字段名与语义，只新增正文提及清单与对应计数键，并复用既有汇总信息行扩写数字，维持告警口径与叶值增量可预测。",
       "application": "改完检查器后对照报告确认原有字段仍在且未提及判定未变；质量审计只需扩写原汇总信息行并新增两个计数字段，不要另起一条常驻信息行，最后按收尾循环迭代到报告与页面嵌入值一致。新增计数键后要同步 README 的轮次记录与机制说明里的叶值，并确认计数主张检查没有新增未标注数字。最后核对报告与页面字段一致，再查看计数主张。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-runbook-check-exercised-only-on-the-live-readme-leaves-its-branches-without-regression-protection",
+      "title": "只在真实 README 上跑过的运行手册检查，各分支没有回归保护",
+      "premises": [
+        "prose-scanning-for-runbook-mentions-must-exclude-table-rows-and-fenced-code-blocks",
+        "an-orphan-branch-with-no-real-sample-is-only-a-code-path-until-a-temp-sample-exercises-it",
+        "a-ghost-or-role-check-applied-to-declared-mentions-only-leaves-prose-stale-references-unnoticed"
+      ],
+      "derivation": "运行手册分区从第472轮的表与命令块，扩到第475轮的说明正文，新增了围栏状态逐行翻转、跳过表格行、正文幽灵入幽灵清单、正文角色不符入角色不符清单、仅正文不能顶替未提及检查等多条分支。真实 README 当下恰好处于全绿状态：表格与命令块覆盖三支运行手册脚本，说明正文另提的三支也已声明，所以实盘只验证了通过路径；任何一次重构若把围栏开关写反、把表格行算进正文，或让正文误算成已提及，真实输入都不会立刻报错，问题要等到有人在 README 里写了旧脚本名才暴露。临时夹具定理已经说明，没有真实样例走到的分支只是纸面代码，必须用可重复的样例跑一遍才能算有回归保护。把同类推理用到本检查器：分支的存在不等于分支被验证，只有每条负例都有一份最小输入断言其输出形状，才能在后续改动中立即发现退化。回归保护的意义在于让后续每次小改动都能自动撞到旧分支：只要某条规则被改坏，对应夹具应在同一轮收尾循环里变红并指出字段差异，而不是等几轮后检查某份历史文档才发现。",
+      "conclusion": "只在真实 README 上运行且恰逢全绿的运行手册检查，对围栏跳过、表格跳过、正文负例与未提及判定等分支没有回归保护，需要可注入文本的样例用例。",
+      "application": "给 runbook 分区补自检夹具时，先列出本轮新增或依赖的每条分支，为每条分支各设一个最小用例并断言输出字段的具体清单；自检应能在一次命令内复现全部通过或指出哪条分支输出不符，而不是靠改真实 README 手工试。后续若再扩来源或改扫描规则，先扩自检用例再改实现。自检不必覆盖全部解析逻辑，但必须覆盖本轮新增或刚被真实样例走到过的分支；运行方式写进脚本用法与 README 口径表，方便每次改扫描器前先跑一次。",
+      "confidence": "verified"
+    },
+    {
+      "id": "injecting-readme-text-into-the-runbook-partition-tests-branches-without-editing-real-docs-or-reports",
+      "title": "把 README 文本注入运行手册分区，可在不改真实文档与报告的前提下测分支",
+      "premises": [
+        "a-classifier-can-be-tested-without-touching-the-real-site-copy-by-passing-temp-dirs",
+        "prose-only-mentions-should-be-reported-separately-instead-of-being-silently-merged-into-declared-list",
+        "table-and-command-block-mentions-satisfy-required-coverage-while-prose-mentions-only-feed-ghost-and-role-checks"
+      ],
+      "derivation": "运行手册分区的输入就是一份 README 文本，角色映射从同一文本的目录树块解析，幽灵与角色核对再对照实际脚本清单。既然扫描器已经是文本进、分区字典出的纯函数，验证分支就不必改仓库里的真实 README，也不必先生成一份报告再删掉；直接在内存里拼一份最小夹具文本，包含目录树脚本行与职责前缀、两张以上的口径表行、命令锚点与围栏命令块、说明正文与可选围栏块，把夹具传给分区函数即可读到 mentioned、prose_mentioned、prose_only、all_mentioned、missing、ghost、role_mismatch 与 ok。夹具随用例内联，不落盘、不进 git、不污染真实 README，也不触碰 data/script_inventory_report.json，因此随时能跑、跑完仓库字节不变。这正是临时目录自检思路在纯文本检查器上的对应形态：把外部依赖缩成参数，用最小输入覆盖分支，生产调用仍走真实文件。",
+      "conclusion": "将运行手册分区的文本输入参数化并用内存夹具注入，可在不修改真实 README、不写报告的情况下验证各分支，且不改变生产调用。",
+      "application": "实现自检时把夹具拼装收敛到一个辅助函数，固定包含目录树职责行、两行以上口径表、命令锚点与围栏命令块，再按用例追加正文、围栏或省略小节；每个用例只断言与本分支相关的字段，同时确认整个 selftest 前后真实报告文件字节与 mtime 不变。不要为了自检往仓库添加临时 README 或测试数据文件。若日后扫描规则增加对更多节的依赖，只需在夹具辅助函数里补对应段落，而不是把真实 README 复制进仓库。",
+      "confidence": "verified"
+    },
+    {
+      "id": "the-runbook-selftest-must-inject-both-the-script-role-map-and-the-actual-script-list",
+      "title": "运行手册自检必须同时注入脚本职责映射与实际脚本清单",
+      "premises": [
+        "a-classifier-can-be-tested-without-touching-the-real-site-copy-by-passing-temp-dirs",
+        "moving-from-two-sources-to-three-keeps-existing-partition-fields-stable-and-adds-two-count-keys",
+        "prose-scanning-for-runbook-mentions-must-exclude-table-rows-and-fenced-code-blocks"
+      ],
+      "derivation": "运行手册分区有两个外部输入：脚本职责映射由 _annotated_script_roles 从传入文本的目录树注释解析，实际脚本清单原先直接调用 actual_scripts() 读取真实 scripts/ 目录。若自检只注入夹具文本而不把实际清单参数化，夹具里的脚本名必须碰巧都存在于真实目录，否则应提及集合与幽灵判定会随仓库脚本改名而漂移；想测幽灵又得挑一个真实目录里不存在的名字，但无法控制实际清单里其他脚本是否干扰期望集合。把实际清单也做成可选参数（默认仍取真实目录），自检传入与夹具一致的列表，就能让期望集合、幽灵与角色不符全部由夹具完全决定，不依赖磁盘状态。这样测试结果只反映扫描逻辑是否正确，不会因为以后新增或删除某支脚本而假红或假绿；生产调用不传参数时行为完全不变，报告字段也不增加。换句话说，角色表与实际清单必须来自同一份夹具定义，才能构造出表里有、实际没有的幽灵样例与表里角色不符的样例；如果一侧来自夹具另一侧来自磁盘，代价是测试会依赖仓库当前文件列表，收益却为零。",
+      "conclusion": "仅注入 README 文本不够，运行手册分区还需接受可注入的实际脚本清单，自检才能脱离真实 scripts/ 目录、避免随仓库改名而漂移。",
+      "application": "把 _runbook_partition 的实际脚本参数设为默认 None、内部再回落 actual_scripts()，保持 build_report 调用不变；自检夹具的目录树角色表与实际清单使用同一份字典的键，幽灵用例只用夹具里刻意不登记的脚本名，角色不符用例用夹具里标为采集的实际脚本。运行自检后再跑一次真实检查，确认报告字段与计数与改动前一致。",
+      "confidence": "verified"
+    },
+    {
+      "id": "fence-skip-table-skip-prose-ghost-prose-role-and-prose-only-missing-need-separate-selftest-cases",
+      "title": "围栏跳过、表格跳过、正文幽灵、正文角色不符与仅正文未顶替，各需独立用例",
+      "premises": [
+        "prose-scanning-for-runbook-mentions-must-exclude-table-rows-and-fenced-code-blocks",
+        "prose-only-mentions-should-be-reported-separately-instead-of-being-silently-merged-into-declared-list",
+        "a-ghost-or-role-check-applied-to-declared-mentions-only-leaves-prose-stale-references-unnoticed"
+      ],
+      "derivation": "运行手册正文扫描至少有五种互不等价的失败方式：第一，围栏代码块没有被整段跳过，块里的历史脚本名被误收进正文；第二，表格行被当成正文，导致表格脚本同时出现在 prose_mentioned；第三，正文里不存在的脚本没有进 ghost，旧引用被放过；第四，正文里出现的真实脚本若职责不属审计、软检查、收尾同步，没有进 role_mismatch；第五，只在正文出现的脚本被误算成已提及，从而让 missing 漏报。一个全绿基线用例只能证明正常路径成立，无法区分这五种反转；若把多个检查塞进同一夹具，失败时也难判断是哪条分支退化。因此每条分支应有独立用例与只针对该分支的断言：围栏用例在围栏内放一个不存在脚本与一个采集脚本并断言两者都不出现在结果里，表格用例断言正文清单为空，幽灵用例断言 ghost 与 prose_only 同步包含该名，角色用例断言 role_mismatch 带文件名与角色，仅正文用例断言 missing 与 prose_only 同时列出同一脚本。",
+      "conclusion": "围栏跳过、表格跳过、正文幽灵、正文角色不符与仅正文不顶替未提及是五种独立退化方式，各自需要单独的最小夹具与针对性断言，不能用一条全绿基线代替。",
+      "application": "编写自检用例表时按这五类各留一条，并给每条只写能区分该分支的断言字段；另保留一条全绿基线与一条缺少小节时报 parse_error 的负例。新增扫描规则时按同样方式先补负例，再观察生产 README 是否仍全绿。把这五类写成独立用例后，再核对每条用例只改一个变量：围栏用例不要同时改动职责，角色用例不要同时改动表覆盖，避免一次失败牵扯多个原因。以后改扫描器时先跑一遍自检确认五条仍绿，再看真实报告是否全绿。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-selftest-flag-runs-before-report-building-and-never-rewrites-the-report-or-counts",
+      "title": "自检开关应在生成报告之前执行，且不得重写报告或改动计数",
+      "premises": [
+        "a-freshness-selftest-prints-per-case-result-and-changes-no-report-or-repo-state",
+        "moving-from-two-sources-to-three-keeps-existing-partition-fields-stable-and-adds-two-count-keys",
+        "a-script-name-in-an-explanatory-paragraph-is-a-claim-about-the-repository-like-a-table-row"
+      ],
+      "derivation": "主入口默认会读取真实 README、解析目录树与各个分区并组装报告，带 --write-report 时还会覆盖 data/script_inventory_report.json。若自检放在报告生成之后，即便断言与真实文件无关，也可能因真实 README 临时不一致或解析失败而被牵连，或误触写盘分支改变报告字节；一旦报告变化，质量审计与页面新鲜度报告的叶值分母都会受影响。把 --selftest 判断放在调用 build_report 之前，自检只运行夹具用例并直接返回退出码，完全不读取真实 README、不写任何报告，也不新增报告字段或计数键；因此报告结构、质量审计的常驻信息行与计数键数保持原样，页面叶值只因本轮新增定理而增长。这个顺序也与页面新鲜度检查的自检实现一致：先判断开关，再进入真实构建路径。顺带的好处是自检失败不会留下半份新报告，也不会让 quality_report 或页面新鲜度报告在收尾循环里出现中间态抖动；维护者看到的失败只来自夹具断言本身。",
+      "conclusion": "--selftest 必须在 build_report 之前分流，只跑内存夹具并返回通过与否，不读写真实报告、不增加计数键或信息行。",
+      "application": "在 main 函数开头先判 --selftest 并直接返回 selftest() 的退出码，普通模式与 --write-report 逻辑保持不变；跑自检前后用 sha256sum 确认 data/script_inventory_report.json 与真实 README 未变，再跑质量审计确认 counts 键数与 info 条数没有变化。",
+      "confidence": "verified"
+    },
+    {
+      "id": "the-runbook-selftest-reuses-the-same-flag-and-pass-fraction-convention-as-the-other-soft-check-selftests",
+      "title": "运行手册自检沿用其他软检查的 --selftest 开关与逐例通过率口径",
+      "premises": [
+        "a-freshness-selftest-prints-per-case-result-and-changes-no-report-or-repo-state",
+        "a-sync-script-that-has-only-been-run-by-hand-on-real-files-needs-a-repeatable-selftest",
+        "a-selftest-failure-is-reported-per-case-plus-a-pass-fraction-so-one-red-case-is-not-hidden"
+      ],
+      "derivation": "仓库里已给发布同步脚本与页面新鲜度检查各加了 --selftest 开关：不带其它参数即可运行，逐例打印 PASS 或 FAIL 与用例名，末尾打印通过数比总数，全过返回 0、有失败返回非 0，便于人工直接执行也便于未来在收尾流程里串起来。运行手册自检没有理由另造一套开关名或输出格式；复用同一约定可以让维护者用一条命令记住三个检查器的自检入口，也让输出能被人眼和脚本同时读懂。逐例打印能直接指出哪条分支退化，通过率汇总给出整体状态；失败时返回非 0 而普通软检查模式仍恒返回 0，保持软检查不阻塞收尾循环的定位，同时让自检在将来接入自动化时能被当作真正的断言使用。自检用例数固定为八条并在 README 与轮次记录写明，便于改动后对照是否少跑用例。另外，自检输出只进终端、不进数据报告，因此不会影响报告字段与页面叶值，常规软检查仍可按既定顺序在收尾循环里运行，不必为自检新增报告分区或计数键，也不用改动页面结构。",
+      "conclusion": "运行手册分区采用与其他软检查相同的 --selftest 开关、逐例 PASS/FAIL 加通过数比总数的输出格式，以及失败时非 0 的退出码。",
+      "application": "命令行入口只认 --selftest 一个参数，逐例打印 check_script_inventory: selftest PASS|FAIL <用例名>，末行打印通过数比总数；正常检查模式仍恒 exit 0，自检有任一用例失败时返回 1。README 口径表与说明段写明 --selftest 只覆盖运行手册分区的内存夹具分支，不替代真实检查。",
       "confidence": "verified"
     }
   ]
