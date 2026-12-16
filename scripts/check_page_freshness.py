@@ -47,6 +47,17 @@ compare() 的逐叶比对在真实页与现源一致时只走到全等路径—�
 missing-in-page、多键归 extra-in-page、列表长度不等只报一条 length 且叶值为零、忽略路径连
 类型不等与叶值都跳过、嵌套列表值差异路径与叶值数；逐例 PASS/FAIL，16/16 才返回 0。
 
+第479轮：第477轮给 compare() 补的八条自检仍只覆盖单个差异，多个差异同时出现时按
+排序键与列表下标输出的顺序、不同 kind 混排时的叶值累计，以及 excerpt() 在超过
+MAX_EXCERPT 时的截断与字符串不加引号口径都没有样例；build_report() 的缺页、
+找不到 DATA 标记与坏 JSON 三个早退分支也只在真实页上走过全等路径，没有临时夹具。
+本轮再补八条用例：多差异按根键排序与列表下标输出且叶值分母正确、缺键/长度/类型/
+值差混排时只把实际比较到的标量计叶值、短标量 excerpt 口径、长字符串不加引号并按
+上限截断、结构值按 JSON 文本截断、缺页分支、缺标记分支与坏 JSON 分支。为让后三条
+能在临时目录演练，build_report() 新增可选 page_path / site_copy / site_dir / docs_dir
+参数（默认 None 仍指真实页面与发布副本，生产调用不变）；selftest 仍不读真实页面、
+不写报告，合计二十四条。
+
 输出报告：--write-report 写 data/page_freshness_report.json。恒 exit 0（软检查），
 差异以 warn 形式在 quality_audit.py 里出现，不判 error、不改退出码。
 
@@ -204,9 +215,13 @@ def compare(page, fresh):
     return diffs, leaves[0]
 
 
-def build_report():
-    """只算不写盘不打印；quality_audit.py 直接 import 本函数取报告。"""
-    page_path = os.path.join(ROOT, "docs", "index.html")
+def build_report(page_path=None, site_copy=None, site_dir=None, docs_dir=None):
+    """只算不写盘不打印；quality_audit.py 直接 import 本函数取报告。
+
+    page_path / site_copy / site_dir / docs_dir 供 --selftest 在临时目录演练缺页与坏页分支，
+    默认 None 仍指真实页面、发布副本与 docs/，生产调用不变。
+    """
+    page_path = page_path or os.path.join(ROOT, "docs", "index.html")
     report = {
         "generated_by": "scripts/check_page_freshness.py",
         "page": "docs/index.html",
@@ -217,7 +232,8 @@ def build_report():
         "ignored": ["/".join(p) for p in IGNORED],
         "diffs": [],
         "version": None,
-        "site_copy": site_copy_report(page_path),
+        "site_copy": site_copy_report(page_path, site_copy=site_copy,
+                                      site_dir=site_dir, docs_dir=docs_dir),
     }
     if not os.path.exists(page_path):
         report["diffs"] = [{"path": "", "kind": "missing-page", "page": None, "fresh": None}]
@@ -246,7 +262,7 @@ def build_report():
 
 
 def selftest():
-    """用临时目录跑八条分类/副本比对用例，再直接调用 compare() 跑八条逐叶比对用例，共十六条，不碰仓库与真实发布副本。"""
+    """用临时目录跑八条分类/副本比对用例，再直接调用 compare()/build_report() 跑十六条逐叶比对与早退分支用例，共二十四条，不碰仓库与真实发布副本。"""
     cases = []
 
     def check(name, cond):
@@ -359,6 +375,73 @@ def selftest():
     d, l = compare({"items": [{"n": 1}, {"n": 2}]}, {"items": [{"n": 1}, {"n": 3}]})
     check("compare-nested-list-path-and-leaf-count",
           d == [{"path": "items/1/n", "kind": "value", "page": "2", "fresh": "3"}] and l == 2)
+
+    # 第479轮：多差异排序、excerpt 截断与 build_report 缺页/坏页早退分支（后三条只在临时目录）。
+    d, l = compare(
+        {"z": 1, "a": {"m": [1, 2], "b": "x"}, "arr": [{"k": 1}, {"k": 2}]},
+        {"z": 2, "a": {"m": [1, 9], "b": "y"}, "arr": [{"k": 1}, {"k": 3}]},
+    )
+    check("compare-multi-diff-dict-key-and-list-order",
+          [x["path"] for x in d] == ["a/b", "a/m/1", "arr/1/k", "z"]
+          and [x["kind"] for x in d] == ["value", "value", "value", "value"] and l == 6)
+
+    d, l = compare(
+        {"b": {"x": 1}, "m": [1, 2], "t": 1, "z": 1},
+        {"a": 1, "b": {"x": 1}, "m": [1], "t": "1", "z": 2},
+    )
+    check("compare-mixed-kinds-sorted-and-leaf-accounting",
+          [(x["path"], x["kind"]) for x in d]
+          == [("a", "missing-in-page"), ("m", "length"), ("t", "type"), ("z", "value")]
+          and l == 2)
+
+    check("excerpt-short-scalars-formatting",
+          excerpt("short") == "short" and excerpt(3) == "3"
+          and excerpt(True) == "true" and excerpt(None) == "null")
+
+    long_str = "汉" * (MAX_EXCERPT + 30)
+    e = excerpt(long_str)
+    check("excerpt-long-string-unquoted-truncated",
+          len(e) == MAX_EXCERPT + 1 and e.endswith("…")
+          and e == long_str[:MAX_EXCERPT] + "…" and '"' not in e)
+
+    big = {"k": "v" * (MAX_EXCERPT + 50)}
+    e = excerpt(big)
+    check("excerpt-structured-value-truncated",
+          len(e) == MAX_EXCERPT + 1 and e.endswith("…")
+          and e == json.dumps(big, ensure_ascii=False)[:MAX_EXCERPT] + "…")
+
+    missing_site = os.path.join(td, "no-site-build")
+    r = build_report(page_path=os.path.join(td, "missing-build-page.html"),
+                     site_copy=os.path.join(missing_site, "index.html"),
+                     site_dir=missing_site, docs_dir=docs)
+    check("build-report-missing-page",
+          r["ok"] is False and r["diff_count"] == 1 and r["top_keys"] == 0
+          and r["leaf_count"] == 0
+          and r["diffs"] == [{"path": "", "kind": "missing-page", "page": None, "fresh": None}]
+          and r["site_copy"]["present"] is False and r["site_copy"]["extras"] == [])
+
+    bad_marker = os.path.join(td, "page-no-marker.html")
+    w(bad_marker, b"<html><body>no payload here</body></html>")
+    r = build_report(page_path=bad_marker,
+                     site_copy=os.path.join(missing_site, "index.html"),
+                     site_dir=missing_site, docs_dir=docs)
+    check("build-report-page-missing-marker",
+          r["ok"] is False and r["diff_count"] == 1
+          and r["diffs"][0]["kind"] == "unparsable-page"
+          and r["diffs"][0]["path"] == "" and r["diffs"][0]["fresh"] is None
+          and r["diffs"][0]["page"].startswith("ValueError: ")
+          and "找不到" in r["diffs"][0]["page"] and r["version"] is None)
+
+    bad_json = os.path.join(td, "page-bad-json.html")
+    w(bad_json, b"<html><script>const DATA = {broken;</script></html>")
+    r = build_report(page_path=bad_json,
+                     site_copy=os.path.join(missing_site, "index.html"),
+                     site_dir=missing_site, docs_dir=docs)
+    check("build-report-page-invalid-json",
+          r["ok"] is False and r["diff_count"] == 1
+          and r["diffs"][0]["kind"] == "unparsable-page"
+          and r["diffs"][0]["page"].startswith("JSONDecodeError: ")
+          and r["top_keys"] == 0 and r["version"] is None)
 
     passed = 0
     for name, ok in cases:

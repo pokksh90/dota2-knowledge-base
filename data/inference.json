@@ -7741,6 +7741,84 @@
       "conclusion": "sync_site 的边界用例并入既有 --selftest，从八条扩到十四条并沿用逐例汇总；自检不写报告、不改 counts 键或 info 条数，叶值只随新增定理增长。",
       "application": "在 selftest() 原有八条之后顺序追加六条 record 用例，保持同一临时目录并在结尾统一汇总；跑 --selftest 确认十四条全过、再跑 --check 确认真实副本仍已一致，且自检前后真实页与副本的字节数和 SHA256 未变。README 版本锚点、目录树描述行、口径表与说明段同步写明十四条与新增错误分支，不要改旧轮快照数字，也不要在自检里写任何报告文件。",
       "confidence": "verified"
+    },
+    {
+      "id": "compare-selftest-needs-multi-diff-order-and-mixed-kind-leaf-accounting",
+      "title": "单差异用例不足以保证多差异排序与混排叶值：compare() 自检要补排序与分母用例",
+      "premises": [
+        "a-compare-selftest-must-assert-both-diff-shape-and-leaf-count-because-early-return-truncates-the-denominator",
+        "missing-extra-and-type-diffs-report-a-subtree-once-without-counting-its-leaves",
+        "a-list-length-mismatch-reports-one-length-entry-and-zero-leaves-instead-of-comparing-elements"
+      ],
+      "derivation": "第477轮给 compare() 补的八条自检每条只制造一处差异：一个值差、一个类型不等、一个缺键、一个多键或一条长度不等，断言的是「只出现这个差异字典且叶值分母是某个数」。但真实页面与现源同时出现多处差异时，compare() 先在字典分支按 sorted(set(a) | set(b)) 合并键，再在每个键上递归，遇到列表按枚举下标递归，所以差异输出顺序由根键字典序与列表下标顺序共同决定；同时不同 kind 对叶值的贡献并不相同——标量值差计一个叶值，缺键、多键、类型不等与列表长度不等都整体报告一条且不计内部叶值。若没有一条同时混排缺键、长度、类型与值差的用例，排序写错（例如先遍历页面的键再遍历现源的键）、漏掉某个键的递归或把早退分支也计入叶值，都不会被单差异用例发现，分母错误还会悄悄改变审计对「比了多少叶值」的判断，而且单差异用例没有约束多个差异在列表里的相邻顺序，排序规则被替换时也不会报警。",
+      "conclusion": "compare() 自检必须至少有一条多差异用例断言输出路径顺序，并有一条混排缺键、长度、类型与值差的用例断言各自动 kind 与最终叶值分母。",
+      "application": "在 check_page_freshness.py 的 selftest() 追加两条纯内存用例：第一条给根键乱序、嵌套字典与两元素列表各设差异，断言路径顺序为字典键排序后接列表下标；第二条把缺键、长度不等、类型不等与值差放在同一层，断言差异 kind 顺序为 missing-in-page、length、type、value，且叶值只数相等字典的键与值差标量。",
+      "confidence": "verified"
+    },
+    {
+      "id": "excerpt-truncates-strings-verbatim-and-non-strings-as-json-at-a-fixed-limit",
+      "title": "excerpt() 的引号与截断口径没有直测：短标量、长字符串与结构值要分别断言",
+      "premises": [
+        "a-compare-selftest-must-assert-both-diff-shape-and-leaf-count-because-early-return-truncates-the-denominator",
+        "a-consistent-page-exercises-only-the-equal-leaf-path-and-leaves-mismatch-branches-untested",
+        "a-selftest-failure-is-reported-per-case-plus-a-pass-fraction-so-one-red-case-is-not-hidden"
+      ],
+      "derivation": "compare() 在差异字段 page 与 fresh 里放的不是原始值，而是 excerpt() 生成的短文本：字符串直接保留正文、不套双引号，非字符串先用 ensure_ascii=False 的 json.dumps 序列化，再统一判断长度是否超过 MAX_EXCERPT，超过就截到上限并在末尾加一个省略号。第477轮的八条用例只检查了短字符串与整棵子树的短 JSON，长度都低于上限，因此「字符串不加引号」「整数转成十进制文本」「布尔值是小写 true」「None 变成 null」以及「超过上限时先按文本截断再加省略号」这些分支都没有被直接断言；若某次改动把字符串也走 json.dumps，或把截断写成先加省略号再切片，差异输出会悄悄变样而既有八条用例仍全绿。把短标量格式、长字符串截断与结构值截断分成三条用例，各自锁定输出长度与前后缀，才能在不依赖真实页面的情况下固定 excerpt() 的对外口径。",
+      "conclusion": "excerpt() 需要分别锁定短标量格式、长字符串不加引号截断与结构值按 JSON 文本截断三类结果，断言长度上限加一且末字符为省略号。",
+      "application": "在 selftest() 中直接调用 excerpt()：短字符串、整数、布尔与 None 断言原样或小写文本且短字符串不带引号；长度超过上限的纯中文字符串断言等于前 MAX_EXCERPT 个字符加省略号且不含双引号；长度超过上限的字典断言等于其 json.dumps 文本的前 MAX_EXCERPT 个字符加省略号。",
+      "confidence": "verified"
+    },
+    {
+      "id": "build-report-early-exits-stay-untested-while-the-real-page-parses",
+      "title": "真实页永远可解析导致 build_report() 的缺页与坏页早退分支无回归保护",
+      "premises": [
+        "a-consistent-page-exercises-only-the-equal-leaf-path-and-leaves-mismatch-branches-untested",
+        "a-selftest-runs-in-a-temp-tree-so-it-cannot-touch-the-repo-page-or-the-real-deploy-copy",
+        "a-freshness-selftest-prints-per-case-result-and-changes-no-report-or-repo-state"
+      ],
+      "derivation": "build_report() 在正常仓库里总是从 docs/index.html 读取页面并解析内联 DATA，页面存在且标记完整、JSON 合法，所以它只走到与现源逐叶比对的主路径；但函数开头还有三个早退分支：页面路径不存在时直接返回 missing-page 差异，页面里找不到 DATA 标记时捕获 ValueError 返回 unparsable-page，页面标记后的 JSON 损坏时捕获 JSONDecodeError 同样返回 unparsable-page。后两条都把异常类型名与截断后的消息写入差异的 page 字段，并把 ok 保持为 false、diff_count 设为一条、top_keys 与 leaf_count 保持零。只在真实页上跑检查时，这些分支从未执行，误改差异 kind、丢掉异常类型前缀或忘把 version 留空都不会有人发现；要演练它们又不能在仓库里移动或写坏真实页面，只能把页面路径和发布副本路径变成可注入参数，在临时目录里放缺页、无标记页与坏 JSON 三种夹具。",
+      "conclusion": "build_report() 的缺页、缺 DATA 标记与坏 JSON 三条早退分支必须用临时夹具自检，分别断言差异 kind、异常类型前缀与零分母字段。",
+      "application": "为 build_report() 增加默认 None 的 page_path、site_copy、site_dir、docs_dir 可选参数，生产调用仍走真实页面与真实副本；自检在临时目录里依次传入不存在的页面路径、无标记 HTML 与带 const DATA 但花括号未闭合的 HTML，并断言 ok 为 false、diff_count 为一、差异 kind 分别为 missing-page、unparsable-page、unparsable-page，且后两条 page 字段分别以 ValueError: 与 JSONDecodeError: 开头。",
+      "confidence": "verified"
+    },
+    {
+      "id": "build-report-must-take-injectable-page-and-site-paths-to-test-early-exits-in-temp-dir",
+      "title": "早退分支要能在临时目录自检：build_report() 必须把页面与副本路径参数化",
+      "premises": [
+        "a-selftest-runs-in-a-temp-tree-so-it-cannot-touch-the-repo-page-or-the-real-deploy-copy",
+        "a-classifier-can-be-tested-without-touching-the-real-site-copy-by-passing-temp-dirs",
+        "a-freshness-selftest-prints-per-case-result-and-changes-no-report-or-repo-state"
+      ],
+      "derivation": "第474轮为了让 classify_extra() 与 site_copy_report() 能在临时目录自检，把副本目录与 docs 目录做成默认回落真实常量的可选参数，同样第477轮的 compare() 是纯函数可以直接喂内存对象。build_report() 此前只把真实 ROOT 拼出的页面路径写死在函数体里，并在构造报告时调用默认 site_copy_report()，所以即使临时目录里准备了坏页夹具，也没有入口让 build_report() 去读它；若为测试临时改全局常量再改回来，中途断言失败就可能把后续真实检查指向错误路径，还会触碰真实发布副本。把 page_path 与三个副本相关路径都做成默认 None 的可选参数，并在函数内对 None 回落真实值，既保持命令行、quality_audit 导入与真实报告字段完全不变，又能让缺页与坏页用例只在 tempfile.TemporaryDirectory 内读临时文件，同时把 site_copy 的 present 与 extras 结果也限定在临时目录。",
+      "conclusion": "build_report() 应接受默认 None 的页面与发布副本路径参数并回落真实常量，使早退分支自检完全在临时目录内完成且生产调用不变。",
+      "application": "把 build_report() 的签名改为带 page_path、site_copy、site_dir、docs_dir 四个默认 None 的参数，page_path 在开头用 or 回落真实 docs/index.html，site_copy_report() 调用原样透传三者；selftest 的缺页与坏页用例全部传入临时目录内的不存在路径或坏页文件，既不断言真实副本状态，也不向 data/page_freshness_report.json 写入任何内容。",
+      "confidence": "verified"
+    },
+    {
+      "id": "missing-marker-and-broken-json-both-surface-as-unparsable-page-with-type-prefix",
+      "title": "缺失标记与坏 JSON 都归 unparsable-page，但必须保留异常类型前缀以便定位",
+      "premises": [
+        "a-page-payload-must-be-compared-after-decoding-not-as-raw-text",
+        "a-freshness-selftest-prints-per-case-result-and-changes-no-report-or-repo-state",
+        "a-selftest-failure-is-reported-per-case-plus-a-pass-fraction-so-one-red-case-is-not-hidden"
+      ],
+      "derivation": "read_page_payload() 先在 HTML 文本里找 const DATA = 标记，找不到就抛 ValueError；找到标记后再从后面定位左花括号并用 JSONDecoder().raw_decode 解码，遇到坏 JSON 则抛 JSONDecodeError。build_report() 用同一个 except Exception 捕获这两类失败，把差异写成 kind 为 unparsable-page、path 为空、fresh 为 None，page 字段取「异常类型名: 截断到八十字符的消息」，并让 ok 为 false、diff_count 为一、top_keys 与 leaf_count 保持零。若自检只断言 kind 与 ok 而不检查 page 前缀，异常捕获改成裸字符串时「找不到标记」与「JSON 损坏」在报告里会变成同一种无法区分的信息；把两类夹具分开并用 ValueError: 与 JSONDecodeError: 前缀断言，也顺带固定了消息被截断前的类型名拼接口径。",
+      "conclusion": "缺 DATA 标记与坏 JSON 两条夹具都要断言 kind 为 unparsable-page、page 字段带各自异常类型前缀且 version、top_keys、leaf_count 保持初值。",
+      "application": "在 selftest() 里分别写一份不含 const DATA = 的 HTML 与一份带 const DATA = {broken; 的 HTML，调用 build_report() 并断言差异 path 为空、fresh 为 None、page 分别以 ValueError: 与 JSONDecodeError: 开头，前者消息含「找不到」，两者 ok 为 false、diff_count 为一、version 为 None、top_keys 与 leaf_count 为零。",
+      "confidence": "verified"
+    },
+    {
+      "id": "page-freshness-selftest-extends-in-place-from-sixteen-to-twenty-four-cases",
+      "title": "页面新鲜度自检并入既有开关从十六条扩到二十四条，不改报告字段与计数键",
+      "premises": [
+        "compare-selftest-cases-append-to-the-existing-flag-and-raise-total-cases-from-eight-to-sixteen",
+        "adding-a-selftest-flag-inside-the-existing-script-moves-the-leaf-denominator-only-by-the-new-theorems",
+        "a-selftest-failure-is-reported-per-case-plus-a-pass-fraction-so-one-red-case-is-not-hidden"
+      ],
+      "derivation": "check_page_freshness.py 的 --selftest 自第477轮起在同一次调用里先跑临时目录的八条分类与副本比对用例，再跑八条纯内存 compare() 用例，输出口径固定为逐例 PASS/FAIL 加末尾通过数比总数，且在 main 里先于 build_report() 返回，不读真实页面也不写报告。本轮新增的排序、混排叶值、excerpt 三类纯内存用例与缺页、缺标记、坏 JSON 三类临时目录用例，都可以直接接在同一个 cases 列表尾部，不需要新开关、新脚本或新报告；build_report() 虽然多出四个可选路径参数，但默认值保持原调用与报告键集合不变，quality_report 的 counts 键数与 info 条数也不变。于是自检只把汇总从十六条改成二十四条，叶值分母仍只因新增定理而增长，不会因为自检本身改动报告结构；新增用例还顺带覆盖 build_report() 的四个可选路径参数默认值，确保普通模式调用签名与报告字段不变。",
+      "conclusion": "新增的八条用例应并入既有 --selftest，从十六条扩到二十四条并沿用逐例汇总；自检不写报告、不改 counts 键与 info 条数。",
+      "application": "在 check_page_freshness.py 的 selftest() 原有十六条检查之后顺序追加八条，保持同一临时目录与统一的 passed 汇总；跑 --selftest 确认二十四条全过，再跑普通模式确认页面仍 FRESH 且发布副本仍一致，并核对 data/page_freshness_report.json 与 data/quality_report.json 的字段集合不变。",
+      "confidence": "verified"
     }
   ]
 }
