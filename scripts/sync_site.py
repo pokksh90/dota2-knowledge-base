@@ -15,12 +15,21 @@
 不重建页面（重建只用仓库里的 python3 docs/build.py）、不调用 git、不读写任何 JSON 报告，
 打印的字节数与 SHA256 都是现场读数，不落进文档当常量。
 
-用法：python3 scripts/sync_site.py [--check]
+第470轮补充 --selftest：第469轮的三态与「写后不一致」分支只在真实仓库与发布副本上
+手工验证过一次，改动本脚本后没有可重复的回归手段。--selftest 在系统临时目录里搭一份
+最小布局（临时 docs/index.html 与临时发布目录），逐个覆盖：源页缺失、发布目录缺失
+（且不自动新建）、目录在但副本文件缺失时 --check 返 2 不写、写模式新建并核对、副本
+不同时 --check 返 1 且不改副本、写模式覆盖后两侧一致、已一致时不重写（mtime 不动）、
+以及注入一个故意写坏内容的 copier 来走「写后不一致」返回 1 的分支。全部在临时目录内
+完成、自动清理，不碰仓库文件与真实发布副本，也不调用 git。
+
+用法：python3 scripts/sync_site.py [--check | --selftest]
 """
 import hashlib
 import os
 import shutil
 import sys
+import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGE = os.path.join(ROOT, "docs", "index.html")
@@ -41,19 +50,22 @@ def sha256_file(path):
     return h.hexdigest()
 
 
-def main(argv):
-    check_only = "--check" in argv[1:]
-    if not os.path.isfile(PAGE):
-        print("sync_site: 仓库页缺失：docs/index.html")
+def sync_page(page, deploy_dir, check_only=False, copier=None,
+              page_label="docs/index.html", dir_label="../dota2-kb-site/",
+              file_label="../dota2-kb-site/index.html"):
+    """把 page 同步到 deploy_dir/index.html；返回退出码（0 成功或已一致 / 1 写后不一致 / 2 缺失）。"""
+    deploy = os.path.join(deploy_dir, "index.html")
+    if not os.path.isfile(page):
+        print("sync_site: 仓库页缺失：%s" % page_label)
         return 2
-    if not os.path.isdir(DEPLOY_DIR):
-        print("sync_site: 发布副本目录缺失：../dota2-kb-site/（不自动新建）")
+    if not os.path.isdir(deploy_dir):
+        print("sync_site: 发布副本目录缺失：%s（不自动新建）" % dir_label)
         return 2
-    src_bytes = os.path.getsize(PAGE)
-    src_sha = sha256_file(PAGE)
-    if os.path.isfile(DEPLOY):
-        dst_bytes = os.path.getsize(DEPLOY)
-        dst_sha = sha256_file(DEPLOY)
+    src_bytes = os.path.getsize(page)
+    src_sha = sha256_file(page)
+    if os.path.isfile(deploy):
+        dst_bytes = os.path.getsize(deploy)
+        dst_sha = sha256_file(deploy)
         if dst_bytes == src_bytes and dst_sha == src_sha:
             print("sync_site: already-same bytes=%d sha256=%s" % (src_bytes, src_sha))
             return 0
@@ -63,19 +75,97 @@ def main(argv):
         print("sync_site: overwrite dst=%d/%s" % (dst_bytes, dst_sha))
     else:
         if check_only:
-            print("sync_site: 副本文件缺失：../dota2-kb-site/index.html")
+            print("sync_site: 副本文件缺失：%s" % file_label)
             return 2
-        print("sync_site: create ../dota2-kb-site/index.html")
-    shutil.copyfile(PAGE, DEPLOY)
-    a_bytes = os.path.getsize(PAGE)
-    a_sha = sha256_file(PAGE)
-    b_bytes = os.path.getsize(DEPLOY)
-    b_sha = sha256_file(DEPLOY)
+        print("sync_site: create %s" % file_label)
+    (copier or shutil.copyfile)(page, deploy)
+    a_bytes = os.path.getsize(page)
+    a_sha = sha256_file(page)
+    b_bytes = os.path.getsize(deploy)
+    b_sha = sha256_file(deploy)
     if a_bytes == b_bytes and a_sha == b_sha:
         print("sync_site: synced bytes=%d sha256=%s" % (b_bytes, b_sha))
         return 0
     print("sync_site: 写后不一致 src=%d/%s dst=%d/%s" % (a_bytes, a_sha, b_bytes, b_sha))
     return 1
+
+
+def _write_bytes(path, data):
+    with open(path, "wb") as f:
+        f.write(data)
+
+
+def _read_bytes(path):
+    with open(path, "rb") as f:
+        return f.read()
+
+
+def selftest():
+    """在系统临时目录里自检三态与写后不一致分支；不碰仓库文件与真实发布副本。"""
+    cases = []
+
+    def record(name, ok):
+        cases.append((name, ok))
+        print("sync_site: selftest %s %s" % ("PASS" if ok else "FAIL", name))
+
+    with tempfile.TemporaryDirectory(prefix="sync_site_selftest_") as td:
+        page = os.path.join(td, "docs", "index.html")
+        deploy_dir = os.path.join(td, "dota2-kb-site")
+        deploy = os.path.join(deploy_dir, "index.html")
+        os.makedirs(os.path.dirname(page))
+
+        def run(check_only=False, copier=None):
+            return sync_page(page, deploy_dir, check_only=check_only, copier=copier,
+                             page_label="<tmp>/docs/index.html",
+                             dir_label="<tmp>/dota2-kb-site/",
+                             file_label="<tmp>/dota2-kb-site/index.html")
+
+        # 1 源页缺失：返回 2，不创建发布目录
+        record("missing-page", run() == 2 and not os.path.exists(deploy_dir))
+
+        # 2 发布目录缺失：返回 2，不自动新建目录
+        src = b"round470 synctest payload\n"
+        _write_bytes(page, src)
+        record("missing-deploy-dir", run() == 2 and not os.path.exists(deploy_dir))
+
+        # 3 目录在、副本文件缺失：--check 返回 2 且不写文件
+        os.makedirs(deploy_dir)
+        record("missing-file-check", run(check_only=True) == 2 and not os.path.exists(deploy))
+
+        # 4 副本文件缺失写模式：新建副本并写后核对通过，两侧逐字节相同
+        record("create-then-verify", run() == 0 and os.path.isfile(deploy) and _read_bytes(deploy) == src)
+
+        # 5 副本不同：--check 返回 1 且不改副本
+        stale = b"stale bytes\n"
+        _write_bytes(deploy, stale)
+        record("differs-check", run(check_only=True) == 1 and _read_bytes(deploy) == stale)
+
+        # 6 副本不同：写模式覆盖，写后核对通过，两侧一致
+        record("overwrite-then-verify", run() == 0 and _read_bytes(deploy) == src)
+
+        # 7 已逐字节一致：写模式与 --check 都返回 0，且不重写（mtime 保持旧值）
+        os.utime(deploy, (1000000000, 1000000000))
+        mtime_before = os.path.getmtime(deploy)
+        ok_same = run() == 0 and run(check_only=True) == 0
+        record("already-same-no-rewrite", ok_same and os.path.getmtime(deploy) == mtime_before)
+
+        # 8 注入写坏内容的 copier：写后重读两侧不一致，返回 1
+        _write_bytes(deploy, stale)
+        record("post-write-mismatch",
+               run(copier=lambda a, b: _write_bytes(b, b"broken bytes\n")) == 1
+               and _read_bytes(deploy) == b"broken bytes\n")
+
+    passed = sum(1 for _, ok in cases if ok)
+    print("sync_site: selftest %d/%d passed" % (passed, len(cases)))
+    return 0 if passed == len(cases) else 1
+
+
+def main(argv):
+    args = argv[1:]
+    if "--selftest" in args:
+        return selftest()
+    check_only = "--check" in args
+    return sync_page(PAGE, DEPLOY_DIR, check_only=check_only)
 
 
 if __name__ == "__main__":

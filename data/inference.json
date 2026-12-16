@@ -7039,6 +7039,84 @@
       "conclusion": "新增同步脚本只改变 script_inventory 报告的 scripts 分母与 annotations 文件行数，不改 quality_report 的 info 条数、counts 键数与页面叶值分母；页面叶值只因本轮新定理增长。",
       "application": "加脚本时按清单补齐 README 的 scripts/ 行并写行尾注释，跑 check_script_inventory.py --write-report 核对分母上移、未登记与幽灵均为零；不要为它去改 quality_audit.py 的 info/counts，也不要把叶值变化算到脚本头上。收尾叶值以 page_freshness_report 的 leaf_count 为准，按既定顺序跑到报告不再变化；两种分母各自写清量词与来源。",
       "confidence": "verified"
+    },
+    {
+      "id": "a-sync-script-that-has-only-been-run-by-hand-on-real-files-needs-a-repeatable-selftest",
+      "title": "只在真实文件上手工跑过的同步脚本没有回归保护，须在脚本内提供可重复自检入口",
+      "premises": [
+        "a-manual-copy-leaves-only-an-after-the-fact-byte-diff-not-a-record-that-the-step-ran",
+        "a-sync-script-copies-the-built-page-and-never-rebuilds-it",
+        "a-soft-check-needs-a-stated-exit-code-and-trigger-to-be-trusted"
+      ],
+      "derivation": "第469轮加入 scripts/sync_site.py，把复制与写后校验合成一步，但三态与写后不一致分支只在真实仓库与真实发布副本上手工验证过一次。手工验证依赖当时磁盘状态——副本恰好存在、恰好落后或恰好一致——过程不会留在仓库里，也不可重复；脚本日后一旦改动，提交前没有任何手段重新确认 0/1/2 三条退出路径仍然成立。若测试只能触碰真实发布副本，它只在特定机器与特定副本状态下成立，还可能污染运维现场：已一致时只打印 already-same，走不到 create 与 overwrite 分支；写分支又会改动真实副本，失败时留下半写状态。要把「曾在某轮手测通过」变成「每次运行都能重放」，需要一个自含、可重复、在隔离目录里运行的自检入口，入口不调 git、不写任何报告，也不依赖真实副本当前状态。自检入口只在命令行显式传 --selftest 时运行，平时收尾的写模式与 --check 行为保持不变，避免测试入口悄悄影响正式同步路径，也使「跑过自检」与「跑过真实同步」在输出里一眼可分。",
+      "conclusion": "只在真实文件上手工跑过的同步脚本没有回归保护；须在脚本内提供可重复自检入口，把三态与写后不一致分支固化成可重放检查，改动后提交前即可重跑。",
+      "application": "改 sync_site.py 后、进入收尾循环前先跑 python3 scripts/sync_site.py --selftest，确认全部用例 PASS 再继续；自检只验证脚本自身三条退出路径与写后复核，不替代对真实发布副本的 --check，两者一条管逻辑一条管现场状态；若自检报 FAIL，先修脚本再看真实副本，不可拿 --check 的 0 掩盖分支测试没跑。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-selftest-runs-in-a-temp-tree-so-it-cannot-touch-the-repo-page-or-the-real-deploy-copy",
+      "title": "自检必须在自动清理的临时目录里搭最小布局，真实仓库页与发布副本全程不参与",
+      "premises": [
+        "a-sibling-deploy-directory-is-not-under-version-control",
+        "a-deploy-copy-is-compared-by-bytes-not-by-payload",
+        "a-sync-script-copies-the-built-page-and-never-rebuilds-it"
+      ],
+      "derivation": "发布副本目录在仓库外、不在版本控制内，真实页面 docs/index.html 是构建产物。若自检借用真实路径，测试一旦走到写分支就会改写这份页面副本，中途失败还会留下半写状态；而且测试结果会依赖当时副本状态——副本已一致时只会打印 already-same，压根覆盖不到 create、overwrite 与写坏这几条分支，换一台副本缺失的机器又会直接返回 2。做法是把同步逻辑参数化成「源文件路径、发布目录路径、是否只比对、可替换的复制函数」，自检用 tempfile.TemporaryDirectory 搭一份最小布局：临时 docs/index.html 与临时发布目录，所有读写都落在这个临时树里，退出 with 块即自动删除。这样每条分支的初始状态由测试自己摆放，真实仓库页与 ../dota2-kb-site/ 全程不被读写。临时树里只放最小源页与空发布目录，不引用外部模板或报告，因此自检也不依赖仓库其他文件是否存在，也不受站点页面大小影响。",
+      "conclusion": "自检必须在自动清理的临时目录里搭建最小源页与发布目录，把待测路径参数化；真实仓库页与真实发布副本全程不参与，也不受其当前状态影响。",
+      "application": "自检用 tempfile 创建临时目录并在其中创建 docs/index.html 与发布目录，所有路径参数都指向临时树；提交前可用 sha256sum 或 mtime 对比确认自检前后仓库 docs/index.html 与 ../dota2-kb-site/index.html 未变，自检打印路径带临时目录标记以示区分。",
+      "confidence": "verified"
+    },
+    {
+      "id": "an-already-same-skip-is-proven-by-leaving-the-destination-mtime-unchanged",
+      "title": "「已一致不重写」要用副本 mtime 不变加退出码 0 共同证明，单看返回码无法区分跳过与重写",
+      "premises": [
+        "a-sync-step-must-hash-both-files-again-after-the-write-not-before-it",
+        "a-deploy-copy-is-compared-by-bytes-not-by-payload",
+        "a-passing-check-must-report-its-denominator"
+      ],
+      "derivation": "「已一致就不重写」若只看退出码 0，无法区分「跳过写入」与「用相同字节重写一遍」：重写同样让两侧字节数与 SHA256 相等并返回 0，却会刷新副本 mtime，还在大文件上多做一次无谓写盘，对发布目录的只读挂载或时间戳审计也会造成误判。检验跳过分支必须断言副作用不存在：先把副本 mtime 用 os.utime 设到一个过去时刻，再调用写模式让它返回 0，随后读 mtime 是否仍等于那个旧值；再用 --check 返回 0 确认两侧确实逐字节一致。两个断言合起来才同时证明「判定为相同」与「没有发生写操作」；只看两次返回 0，等于把两种不同行为当成同一件事，也看不出大文件有没有被重复写。mtime 断言取副本文件本身的修改时间，先设旧值再运行写模式，若代码误把 copyfile 放在比对之前或无条件覆盖，时间戳就会跳到当前时刻，用例立即转红；把旧值设得足够早也能避开同秒精度造成的假通过；这项检查不需要读文件内容，成本固定，适合每次提交前重放。",
+      "conclusion": "「已一致不重写」须用副本 mtime 不变加退出码 0 共同证明；单看返回码无法区分跳过与重写同内容的写入，也看不出是否多做了一次写盘。",
+      "application": "自检里对副本设一个固定旧 mtime，跑写模式断言返回 0 且 getmtime 不变，再跑 --check 断言返回 0；收尾时若发现发布副本 mtime 被刷新，说明该轮确实执行过覆盖写，可据此判断同步步骤有没有真的跑过，而不是凭记忆；同时确认 --check 不写文件、不刷新 mtime，才能让只读比对与写模式的行为在自检里分开验证。",
+      "confidence": "verified"
+    },
+    {
+      "id": "the-post-write-mismatch-branch-needs-an-injected-copier-to-be-reachable-in-a-test",
+      "title": "「写后不一致返回 1」分支须通过可注入的 copier 参数触发，正常复制不会自然走到这条分支",
+      "premises": [
+        "a-sync-step-must-hash-both-files-again-after-the-write-not-before-it",
+        "a-check-flag-can-exit-nonzero-while-the-read-only-checker-stays-zero",
+        "a-soft-check-needs-a-stated-exit-code-and-trigger-to-be-trusted"
+      ],
+      "derivation": "写后复核分支只有在复制动作返回之后、重新读到两侧字节或 SHA256 不等时才触发。正常的 shutil.copyfile 在本地文件系统上不会出现「复制完却内容不同」，所以常规自检即使覆盖了新建与覆盖写，也走不到「写后不一致返回 1」这条路径，它会长期处在未执行状态，日后有人改坏重读比对或把异常当成功也没人发现。要让它在测试里可达，需把复制动作本身作为可替换参数注入（默认仍是 shutil.copyfile），自检传入一个故意往目标写坏字节的函数，使写后重读比对必然失配，再断言返回码为 1 且副本确实是坏内容。这样不用 mock 文件系统、也不依赖磁盘故障，就能验证返回 1 的逻辑确实接在重读比对之后，且发生在复制调用之后。注入点只影响复制这一步，两侧字节数、逐文件 SHA256 与退出码判定仍走正式代码路径，所以这条用例验证的是接在复制之后的复核逻辑，而不是另写一套假比较；注入函数只接收源与目标两个参数，与 shutil.copyfile 同签名，替换后不改调用处代码。",
+      "conclusion": "「写后不一致返回 1」分支须通过可注入的 copier 参数触发；正常复制不会自然走到这条分支，不注入就永远测不到，失败有被当成成功的风险。",
+      "application": "自检用 lambda 传入一个只往目标写坏字节的复制函数，断言退出码为 1 且副本内容为坏字节；日后改动写后校验时仍由这条用例守住「写完重读两侧再判定」的底线，防止把没核对当成成功。写后不一致时脚本会打印两侧各自字节数与 SHA256，自检只需断言退出码为 1 和副本内容，不依赖打印文本；若未来把退出码改错，这条用例与逐用例汇总行会一起变红。",
+      "confidence": "verified"
+    },
+    {
+      "id": "a-selftest-failure-is-reported-per-case-plus-a-pass-fraction-so-one-red-case-is-not-hidden",
+      "title": "自检要逐用例打印 PASS/FAIL 并在结尾报「通过数/总数」，只有全部通过才返回 0",
+      "premises": [
+        "a-passing-check-must-report-its-denominator",
+        "a-passing-check-still-adds-a-line-to-the-report",
+        "a-soft-check-raises-warnings-not-errors"
+      ],
+      "derivation": "自检内部有多个互相独立的用例：源页缺失、发布目录缺失、目录在但副本缺失时只比对返回 2、写模式新建、副本不同时只比对返回 1、写模式覆盖、已一致跳过不重写、注入坏复制函数触发写后不一致。若只打印最终一行「通过」或只返回 0/1，前一条用例失败而后面恰好通过时，读者不知道是哪条坏，也不知道分母是多少；反过来若某条用例根本没写进列表，光看总数也察觉不到覆盖有洞。每条用例单独打印 PASS/FAIL 与用例名，并在结尾给出「通过数/总数」，读者既能定位失败分支，又能看出覆盖了几条路径；返回码只在通过数等于总数时为 0，否则为 1。至少一条 FAIL 时两者不相等，汇总行就无法掩盖单点失败，也与检查器须报告分母的既有口径一致。用例列表本身也固定写在函数里，新增或删除一条分支时配套用例跟着改，避免出现脚本加了分支而自检分母没动的静默缺口；汇总行格式固定为「成功数/总数 passed」，并由同一次运行返回对应退出码，读者与后续调用方拿到的口径一致。",
+      "conclusion": "自检要逐用例打印 PASS/FAIL 并在结尾报「通过数/总数」，只有全部通过才返回 0，单点失败不能被汇总行掩盖，覆盖数也一目了然。",
+      "application": "运行 python3 scripts/sync_site.py --selftest 时逐行看用例名与末尾「selftest 8/8 passed」；若出现 FAIL 或 N/M 不等，直接定位对应分支再修，不要只看退出码；自检结果属于运维现场输出，不写进任何 JSON 报告，也不改任何数据文件；需要贴进汇报时只写通过数与总数，不把临时路径当证据。",
+      "confidence": "verified"
+    },
+    {
+      "id": "adding-a-selftest-flag-inside-the-existing-script-moves-the-leaf-denominator-only-by-the-new-theorems",
+      "title": "在既有脚本内加自检标志不改变 scripts 与报告的分母，页面叶值只因本轮新增定理而增长",
+      "premises": [
+        "adding-a-sync-script-moves-the-scripts-and-annotation-denominators-not-the-page-leaf-count",
+        "each-added-inventory-subtree-adds-its-own-info-and-count-keys-and-moves-the-leaf-denominator-again",
+        "a-passing-check-must-report-its-denominator"
+      ],
+      "derivation": "本轮只在已有 scripts/sync_site.py 内加 --selftest 与参数化函数，不新增脚本文件，也不新增 JSON 报告、不新增 info 行或 counts 键：scripts 清单仍是既有的十七支，目录树注释行数与口径表行数不变，quality_audit 仍十条 info、counts 仍二十六键，因此页面的 counts 与 infos 长度都不变，叶值分母不会因自检而变，quality_audit 的汇总行与 script_inventory 报告的分母也都不动。页面叶值数只随 data/inference.json 新增定理增长：每条定理贡献六个固定标量字段各一个叶值，再加 premises 数组的每个元素各一个叶值，本轮新增六条定理、每条三个前提，共六乘六加十八等于五十四个叶值。旧轮次写下的叶值数字是当时快照不改，本轮只同步 README 目录树、index 与 backlog 的新总数，并以 page_freshness_report.json 的实测为准。",
+      "conclusion": "在既有脚本内加自检标志不改变 scripts 与报告的分母，页面叶值只因本轮新增定理而增长，每个新定理按固定字段与前提元素计数，旧轮快照不随之改写。",
+      "application": "收尾仍按既有循环跑到 quality_report.json 的 md5 稳定、页内嵌 quality 与磁盘一致，再用 page_freshness_report.json 的 leaf_count 回填 README、index 与 backlog 里的叶值文字，不手算旧轮快照，也不把自检输出当成报告数值来源。",
+      "confidence": "verified"
     }
   ]
 }
