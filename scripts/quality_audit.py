@@ -81,6 +81,12 @@ importer 验证两类失败都落进逐套 try、该套记退出码 2、其余�
 语法错误模块、三类混合顺序与路径卫生、异常摘要占位与单行、包与语法夹具清理后无
 __pycache__。主审计自检三十六条→四十二条，四套合计 11+42+28+42=123 条，仍不加载
 数据、不写报告、不改 counts 34 键与 info 11 条，终值 0.9.219、页面叶值 76,408。
+第 492 轮：路径卫生守卫 _path_leaks 再补「路径针互为前缀」的命中集合与顺序用例：短针是
+长针的前缀时，含长针文本按传入顺序返回两针（短先/长先各一条），只含短针文本不误报长针，
+重复针与空串并存时仍按首次出现顺序去重；同一短前缀下多个兄弟长针仍按传入顺序全部返回；
+再让打印长针路径的假套件走完整聚合链路，确认聚合输出按传入顺序命中短针与长针且对仓库根
+保持干净。主审计自检四十二条→四十八条，四套合计 11+42+28+48=129 条，仍不加载数据、
+不写报告、不改 counts 34 键与 info 11 条，终值 0.9.220、页面叶值 76,462。
 """
 import hashlib
 import importlib
@@ -145,7 +151,7 @@ def _readonly_snapshot(root=None, sentinels=None):
 
 
 def _path_leaks(text, paths):
-    """返回 text 中出现的路径针（按传入顺序去重，跳过空值）；路径卫生断言的共用守卫。"""
+    """返回 text 中出现的路径针（按传入顺序去重，跳过空值；互为前缀的针各自独立命中）；路径卫生断言的共用守卫。"""
     leaks = []
     for p in paths:
         if p and p in text and p not in leaks:
@@ -810,6 +816,58 @@ def selftest():
             and summary_multi.startswith("first line <file>")
         )
         record("exception-summary-scrubs-absolute-filename-and-collapses-lines", ok)
+
+        # 第492轮追加六条：路径针互为前缀时的命中集合与顺序（守卫仍按传入顺序去重）。
+        prefix_short = "/needle-route-492"
+        prefix_long = prefix_short + "/sub/leaf.py"
+        ok = (
+            _path_leaks("trace at " + prefix_long + " end", (prefix_short, prefix_long))
+            == [prefix_short, prefix_long]
+        )
+        record("path-guard-prefix-needles-short-first-reports-both-in-order", ok)
+
+        ok = (
+            _path_leaks("trace at " + prefix_long + " end", (prefix_long, prefix_short))
+            == [prefix_long, prefix_short]
+        )
+        record("path-guard-prefix-needles-long-first-reports-both-in-order", ok)
+
+        ok = _path_leaks("trace at " + prefix_short + " end", (prefix_long, prefix_short)) == [prefix_short]
+        record("path-guard-prefix-needles-short-only-text-reports-short-only", ok)
+
+        ok = (
+            _path_leaks(
+                prefix_long + " and again " + prefix_long,
+                (prefix_short, prefix_long, prefix_short, "", prefix_long),
+            )
+            == [prefix_short, prefix_long]
+        )
+        record("path-guard-prefix-needles-deduplicate-with-empty-needles", ok)
+
+        prefix_sib_a = prefix_short + "/a/leaf.py"
+        prefix_sib_b = prefix_short + "/b/leaf.py"
+        ok = (
+            _path_leaks(
+                prefix_sib_b + " then " + prefix_sib_a,
+                (prefix_sib_a, prefix_short, prefix_sib_b, prefix_sib_a),
+            )
+            == [prefix_sib_a, prefix_short, prefix_sib_b]
+        )
+        record("path-guard-prefix-needles-report-multiple-siblings-in-needle-order", ok)
+
+        def prefix_leaky_suite():
+            print("quality_audit: selftest-suite ERROR prefix RuntimeError: " + prefix_long)
+            return 2
+
+        rc, out_prefix = run([("prefix", prefix_leaky_suite)], ["a.txt"], td)
+        prefix_leaks = _path_leaks(out_prefix, (td, prefix_short, prefix_long, abs_td, ROOT))
+        ok = (
+            rc == 1
+            and "selftest-all 0/1 suites passed (prefix=2)" in out_prefix
+            and prefix_leaks == [prefix_short, prefix_long]
+            and _path_leaks(out_prefix, (ROOT,)) == []
+        )
+        record("path-guard-prefix-needles-turn-red-on-aggregated-output", ok)
 
     fails = sum(1 for _, ok in results if not ok)
     print("quality_audit: selftest %d/%d passed" % (len(results) - fails, len(results)))
