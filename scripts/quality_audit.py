@@ -64,6 +64,13 @@ AttributeError、导入期非 ModuleNotFoundError 异常与调用期 TypeError �
 finally 移除临时 sys.path 项并清理模块缓存，再断言没有生成 __pycache__（字节码开关对真实
 导入生效）；主审计自检追加六条至三十条，四套合计一百零七条，仍不加载数据、不写报告、
 不改 counts 34 键与 info 11 条。
+第 490 轮：把路径卫生断言从各用例里散落的子串判断收拢为 _path_leaks(text, paths)：按传入
+顺序返回诊断文本里出现的路径针（去重、跳过空值），既有三处路径卫生检查改用它，使同一
+守卫同时被正向日常用例和新增负例覆盖。自检再追加六条：故意把仓库根绝对路径、临时目录
+与多个路径针注入文本，断言 _path_leaks 返回非空且按针顺序去重；干净文本与正常套件输出
+返回空表；构造会打印临时绝对路径的假套件走完整聚合器，确认注入泄漏后守卫确实变红而非
+永不报警。主审计自检三十条→三十六条，四套合计一百一十七条，仍不加载数据、不写报告、
+不改 counts 34 键与 info 11 条，终值 0.9.218、页面叶值 76,354。
 """
 import hashlib
 import importlib
@@ -125,6 +132,15 @@ def _readonly_snapshot(root=None, sentinels=None):
         else:
             snap[rel] = None
     return snap
+
+
+def _path_leaks(text, paths):
+    """返回 text 中出现的路径针（按传入顺序去重，跳过空值）；路径卫生断言的共用守卫。"""
+    leaks = []
+    for p in paths:
+        if p and p in text and p not in leaks:
+            leaks.append(p)
+    return leaks
 
 
 def _lazy_selftest(module_name, importer=None):
@@ -413,8 +429,7 @@ def selftest():
         ok = (
             rc == 1
             and "selftest-readonly PASS a.txt" in out
-            and td not in out
-            and abs_td not in out
+            and not _path_leaks(out, (td, abs_td))
         )
         record("aggregate-diagnostics-omit-temp-abs-path", ok)
 
@@ -459,9 +474,7 @@ def selftest():
 
         ok = (
             rc == 1
-            and td not in out
-            and abs_td not in out
-            and ROOT not in out
+            and not _path_leaks(out, (td, abs_td, ROOT))
             and "selftest-readonly PASS a.txt" in out
         )
         record("real-missing-module-output-omits-repo-and-temp-paths", ok)
@@ -588,7 +601,7 @@ def selftest():
                 rc == 1
                 and out_order.index("selftest-suite ERROR real_noattr") < out_order.index("selftest-readonly PASS a.txt")
                 and out_order.index("selftest-readonly PASS a.txt") < out_order.index("selftest-all 0/2 suites passed")
-                and td not in out_order and abs_td not in out_order and ROOT not in out_order
+                and not _path_leaks(out_order, (td, abs_td, ROOT))
                 and "selftest-readonly PASS a.txt" in out_order
             )
             record("real-bad-module-file-diagnostics-omit-paths-and-keep-order", ok)
@@ -602,6 +615,51 @@ def selftest():
             and not os.path.exists(os.path.join(td, "__pycache__"))
         )
         record("real-bad-module-fixtures-restore-path-modules-and-create-no-bytecode", ok)
+
+        # 第490轮追加六条：路径卫生守卫的负例，故意注入含路径文本确认它真的会变红。
+        injected_root = "prefix " + ROOT + "/scripts/quality_audit.py suffix"
+        ok = _path_leaks(injected_root, (ROOT,)) == [ROOT]
+        record("hygiene-guard-flags-repo-root-in-injected-text", ok)
+
+        injected_tmp = "Traceback: " + abs_td + "/quality_audit_bad_490.py"
+        ok = _path_leaks(injected_tmp, (abs_td,)) == [abs_td]
+        record("hygiene-guard-flags-temp-abs-path-in-injected-text", ok)
+
+        needle_a = "/needle-alpha-490"
+        needle_b = "/needle-beta-490"
+        mixed = needle_b + " then " + needle_a + " then " + needle_b + " again"
+        ok = _path_leaks(mixed, (needle_a, needle_b, needle_a, "")) == [needle_a, needle_b]
+        record("hygiene-guard-returns-all-leaks-in-needle-order-without-duplicates", ok)
+
+        ok = (
+            _path_leaks("selftest-suite ERROR fake RuntimeError: boom", (td, abs_td, ROOT)) == []
+            and _path_leaks("", (td, abs_td, ROOT)) == []
+        )
+        record("hygiene-guard-passes-clean-diagnostic-text-with-empty-list", ok)
+
+        def leaky_suite():
+            print("quality_audit: selftest-suite ERROR leaky RuntimeError: /%s/leaky_490.py" % abs_td)
+            return 2
+
+        rc, out_leaky = run([("leaky", leaky_suite)], ["a.txt"], td)
+        leaks = _path_leaks(out_leaky, (td, abs_td, ROOT))
+        ok = (
+            rc == 1
+            and "selftest-all 0/1 suites passed (leaky=2)" in out_leaky
+            and abs_td in leaks
+            and "selftest-readonly PASS a.txt" in out_leaky
+        )
+        record("hygiene-guard-turns-red-on-injected-path-printed-by-suite", ok)
+
+        calls.clear()
+        rc, out_clean = run([("good", good)], ["a.txt"], td)
+        ok = (
+            rc == 0
+            and calls == ["good"]
+            and _path_leaks(out_clean, (td, abs_td, ROOT)) == []
+            and "selftest-all 1/1 suites passed (good=0)" in out_clean
+        )
+        record("hygiene-guard-clean-suite-output-stays-green", ok)
 
     fails = sum(1 for _, ok in results if not ok)
     print("quality_audit: selftest %d/%d passed" % (len(results) - fails, len(results)))

@@ -8599,6 +8599,84 @@
       "conclusion": "写后重读失败四条用例原地追加后，sync_site 自检从二十四条增至二十八条，四套合计从一百零七条增至一百一十一条，且不改报告字段、counts 键与 info 条数。",
       "application": "实测 python3 scripts/sync_site.py --selftest 打印 28/28 passed，python3 scripts/quality_audit.py --selftest 打印 selftest 30/30 passed、selftest-cases 111/111 cases passed across 4 suites、4/4 suites passed 与 readonly 8/8 sentinels unchanged；README 目录树描述、收尾命令段与第489轮记录同步改为二十八条和一百一十一条。",
       "confidence": "verified"
+    },
+    {
+      "id": "path-hygiene-assertions-need-a-reusable-leak-check-not-inline-substring-tests",
+      "title": "路径卫生必须有可复用的泄漏检测守卫，不能只散落成各用例里的内联子串判断",
+      "premises": [
+        "selftest-output-must-omit-real-repo-absolute-roots",
+        "selftest-output-must-omit-temp-dir-absolute-paths",
+        "selftest-path-hygiene-must-cover-recorded-cases-and-captured-diagnostics"
+      ],
+      "derivation": "路径卫生若写成每条用例里的内联判断，如分别检查临时目录与仓库根是否不在输出中，虽然平时能发现真实泄漏，却无法回答一个更基础的问题：当诊断里真的出现路径时，这套判断会不会报警。内联子串比较只有「当前输入恰好干净」这一个观测点，没有把「文本加针得到告警」与「干净文本不告警」分开验证；一旦有人把条件写反、漏传某个路径针，或者新用例复制粘贴时只断言了返回码而忘了断言输出，守卫就会静默失效而所有用例照绿。把判断收拢为按传入顺序去重、跳过空值的 _path_leaks(text, paths)，既让既有三处路径卫生检查共用同一实现，也能用构造文本直接验证守卫在含路径时的返回值形状。更关键的是，如果负例只对纯函数调用而不经过聚合器的重定向、转发与追加流程，那么即使转发时丢掉了套件打印的路径，单测仍会通过而真实链路已经失效；所以还要用会打印路径的假套件走一遍完整聚合路径，确认捕获文本上的守卫同样返回非空。这样助手层与链路层共享同一守卫实现，既消除了复制粘贴的漂移，也保证注入路径的测试能真正反映生产诊断是否会泄露。",
+      "conclusion": "路径卫生判断必须抽成可独立调用的泄漏检测守卫，以同一实现承接既有正例与注入路径的负例，既能复用子串检查，也能直接验证含路径文本一定会得到非空命中列表，而不是只靠各用例内联比较。",
+      "application": "在 scripts/quality_audit.py 中新增 _path_leaks(text, paths)，既有聚合诊断、真实缺失模块与真实坏模块文件三处路径卫生断言改用它，并在自检里用构造的含仓库根、含临时目录和含多路径针文本验证返回值，同时用一个打印临时绝对路径的假套件走完整聚合链路验证守卫变红。",
+      "confidence": "reasoned"
+    },
+    {
+      "id": "a-hygiene-guard-that-never-goes-red-is-indistinguishable-from-no-guard",
+      "title": "从不报警的路径卫生守卫与没有守卫等价，必须用含路径文本证明它会变红",
+      "premises": [
+        "a-selftest-failure-is-reported-per-case-plus-a-pass-fraction-so-one-red-case-is-not-hidden",
+        "diagnostic-labels-are-the-only-locator-when-paths-come-from-another-working-directory",
+        "selftest-output-must-omit-real-repo-absolute-roots"
+      ],
+      "derivation": "只验证正常输出里没有绝对路径，只能证明当前实现没有泄漏，却不能证明守卫具备识别泄漏的能力。假设 _path_leaks 的实现总是返回空列表，或者路径针列表因参数错误始终为空，那么所有正向的「输出不含路径」断言都会通过，自检依旧全绿，但真正的路径泄漏会被无声放行。这种恒定通过的守卫比没有守卫更危险，因为它给人已经受保护的错觉。要排除空真，必须补一个已知会泄漏的输入：在文本里显式拼入仓库根绝对路径或临时目录，断言 _path_leaks 返回非空且包含该针；再拿正常干净文本断言返回空列表，二者一红一绿才说明守卫能区分。除此之外还应验证多针同时存在时返回值不是布尔真而是包含每个命中针的列表，否则实现若只做全串包含判断，调用方无法分辨泄露的是仓库根还是临时目录；去重与顺序同属输出契约，顺序稳定还能让失败输出可复现，避免集合遍历导致测试或人工排查结果时好时坏。此外，若守卫只在调试日志里打印命中却不把列表返回给断言，测试仍无法在失败时定位是哪一根针，故返回值必须可被调用方直接比较。",
+      "conclusion": "路径卫生守卫必须同时具备会变红的负例与保持通过的干净例，只靠干净例无法证明守卫有效；且命中结果应返回可分辨的针列表，不能退化为单个布尔判断。",
+      "application": "自检里用含仓库根路径、含临时目录路径的构造文本调用 _path_leaks 并断言返回对应单项列表；用不含任何路径针的诊断文本与空串断言返回空列表，再以一个打印临时路径的假套件走完整聚合流程，断言守卫返回非空，排除空列表实现或空针参数造成的假通过，并断言注入用例返回非空而干净例返回空表，确认守卫不是恒定通过或恒定失败。",
+      "confidence": "verified"
+    },
+    {
+      "id": "injected-path-text-must-make-hygiene-guard-return-nonempty",
+      "title": "故意把临时绝对路径注入假套件输出后，聚合器捕获文本上的路径守卫必须返回非空",
+      "premises": [
+        "aggregator-diagnostics-must-omit-temp-absolute-paths",
+        "selftest-path-hygiene-must-cover-recorded-cases-and-captured-diagnostics",
+        "a-selftest-failure-is-reported-per-case-plus-a-pass-fraction-so-one-red-case-is-not-hidden"
+      ],
+      "derivation": "单独对构造文本调用守卫还不够贴近真实链路：聚合器先重定向捕获套件标准输出，再把内容原样转发并追加只读复核与汇总行，如果转发环节丢掉了套件输出，或者捕获缓冲区在异常套件路径上被提前清空，那么真实诊断里的路径泄漏也不会进入被检查的文本。因此要再写一个假套件，在标准输出里打印带临时绝对路径的错误行并返回非零；走完整 _run_selftest_all 后，聚合器既应返回失败并输出汇总，又应把泄漏行转发进捕获文本，使 _path_leaks 在整段聚合输出上返回非空并包含该临时目录。这与另一个干净假套件在经过同一条链路后守卫返回空表正好成对。需要额外注意的是，注入的假套件只打印路径并返回非零，不抛异常，这样测试覆盖的是正常逐套收集后的原样转发路径；如果它靠抛异常让聚合器打印异常文本，就会混入异常处理分支自己的格式化行为，反而看不清套件标准输出是否被转发，因此最终断言必须确认泄漏针确实来自被转发的套件行。",
+      "conclusion": "注入临时路径的假套件走完整聚合链路后，转发下来的输出必须让路径守卫返回非空并包含该临时目录，证明真实链路上的泄漏能被抓到，而不仅是纯函数上的子串判断。",
+      "application": "自检定义 leaky_suite 打印带 abs_td 的错误行并返回 2，调用 run 后断言退出码为失败、汇总为 0/1、abs_td 出现在 _path_leaks 结果中且只读哨兵仍复核；再跑干净 good 套件断言守卫返回空表，形成注入泄漏与干净输出的一红一绿对照，同时对照干净假套件在同一 run 下得到的空列表结果。",
+      "confidence": "verified"
+    },
+    {
+      "id": "hygiene-guard-must-report-leaks-in-needle-order-without-duplicates",
+      "title": "路径守卫必须按传入针顺序返回全部命中且去重，不能只返回单个布尔或重复项",
+      "premises": [
+        "selftest-path-hygiene-must-cover-recorded-cases-and-captured-diagnostics",
+        "real-bad-module-file-diagnostics-must-omit-paths-and-keep-order",
+        "selftest-output-must-omit-temp-dir-absolute-paths"
+      ],
+      "derivation": "路径卫生检查常用形式是断言泄漏列表为空；当列表非空时，返回全部命中的路径针而不是第一个命中的布尔值，才能在失败报告里一眼看出究竟泄露了仓库根、临时目录还是两者都有。实现还必须固定顺序与去重：调用方可能把临时目录及其绝对路径、仓库根一起传入，若按集合遍历输出，诊断文案会随哈希顺序漂移；若同一个针因参数重复传入多次，返回值会重复出现，给上层比较或打印造成噪声。口径因此定为按传入顺序逐针判断子串命中，已加入结果的不再重复追加，空字符串直接跳过，这样同一输入总得到确定的针列表，且单针时列表长度为一看得出命中。还要避免把路径针写死成固定三类：助手只接收调用方给的针并原样判断，既有三处调用分别传临时目录、绝对路径与仓库根的组合，未来新增哨兵路径时无需再改助手内部，只要把新针加入调用参数，顺序与去重规则仍保持一致。调用方因此既能判断有没有泄漏，也能在失败时按固定顺序打印出具体命中的路径针，便于直接定位。",
+      "conclusion": "路径守卫必须返回按传入顺序去重后的全部命中针列表，单针命中为一元素列表，重复针与空针不得产生重复项，既不能退化成布尔值，也不能依赖集合的无序输出。",
+      "application": "自检构造同时含两个路径针且其中一个重复出现、参数里另含空串的文本，调用 _path_leaks 后断言返回值恰为按传入顺序排列的两个针且无重复；含仓库根与含临时目录的单针文本分别断言返回对应单项列表，并检查空输入与干净输入返回空列表；重复针与空针的输入专门覆盖去重与跳过空值规则，确保返回列表长度和顺序稳定。",
+      "confidence": "reasoned"
+    },
+    {
+      "id": "clean-suite-output-must-yield-empty-leak-list",
+      "title": "干净假套件经同一聚合链路后路径守卫必须返回空表，防止恒定报警造成误判",
+      "premises": [
+        "selftest-output-must-omit-real-repo-absolute-roots",
+        "aggregator-diagnostics-must-omit-temp-absolute-paths",
+        "selftest-path-hygiene-must-cover-recorded-cases-and-captured-diagnostics"
+      ],
+      "derivation": "守卫的负例证明含路径会报警，还需正例确认不含路径时不报警；否则一个总是返回非空的实现也会通过所有注入用例，却让任何正常自检都被判失败。聚合器的干净路径很简单：只含逐套结果行、只读哨兵复核行与最终汇总行，不打印临时目录，也不打印仓库根。用返回零的 good 套件走一遍 run，断言退出码为零、汇总为 1/1、只读哨兵通过，并在整段捕获文本上调用 _path_leaks 检查临时目录、绝对路径与仓库根三针，结果必须为空列表；并断言同一组三针在负例中确实命中，说明正例不是参数缺失造成的假通过，从而以同一组参数证明守卫既能变红也能保持绿色。这个干净例还承担对照作用：它必须与注入路径的负例使用同一个临时目录、同一个根路径与同一组针，且都经过同一个 run 函数，才能排除参数不一致造成的假阴性或假阳性。若干净例不用聚合器而直接传空串，就无法发现聚合器自身在逐套转发或只读复核行里意外拼进路径的问题，所以测试要尽量让正负两例在唯一变量上不同，这样正负两例共享同一组参数与路径，差异只剩套件是否打印临时目录这一点，归因最清晰。",
+      "conclusion": "正常套件经完整聚合链路产生的输出必须让路径守卫返回空列表，与注入路径的负例共同约束守卫不会恒定报警，同时验证聚合器自身的只读行与汇总行也不含路径。",
+      "application": "自检调用只记录调用次数并返回 0 的 good 套件，捕获输出后断言 rc 为 0、selftest-all 1/1 suites passed、良好调用发生，并用与负例相同的临时目录、绝对路径和仓库根三针对整段输出调用 _path_leaks，结果必须为空列表，同时确认 rc 与汇总行均为通过态，证明干净路径不会被守卫误伤。",
+      "confidence": "verified"
+    },
+    {
+      "id": "hygiene-negative-cases-extend-quality-audit-selftest-to-36-total-117",
+      "title": "路径卫生守卫六条负例原地并入后，主审计自检三十条→三十六条、四套合计一百一十七条",
+      "premises": [
+        "selftest-path-hygiene-cases-must-extend-in-place-without-changing-report",
+        "sync-site-selftest-adds-four-reread-cases-to-28-total-111",
+        "post-write-reread-diagnostic-must-be-one-placeholder-line-only"
+      ],
+      "derivation": "上一轮结束时四套用例数是脚本清单十一条、页面新鲜度四十二条、发布副本同步二十八条、主审计自身三十条，合计一百一十一条；聚合器按各套末次 selftest 通过率行累加实际用例数，主审计这一套增加样例会直接抬高汇总分子与分母。本轮只在 scripts/quality_audit.py 的 selftest() 末尾、临时目录作用域之内追加六条路径卫生守卫用例，并把既有三处内联判断换成调用同一个 _path_leaks 助手；不改生产聚合逻辑、不新增报告字段、不改 counts 键或 info 条数。因此主审计自检由三十条变为三十六条，四套合计变为十一加四十二加二十八加三十六等于一百一十七条；新增六条定理后页面叶值只因每条九个叶值增加五十四个，报告与页面内嵌计数保持不变。和此前批次相同，新用例追加在临时目录作用域结束前，复用已有的 run、good 与临时哨兵文件，既不新建第二套夹具，也不触发额外共享状态，使计数变化完全由新增断言数解释。",
+      "conclusion": "路径卫生守卫六条用例原地追加后，主审计自检从三十条增至三十六条，四套合计从一百一十一条增至一百一十七条，且不改报告字段、计数键与 info 条数，叶值只随新增六条定理增长。",
+      "application": "实测 python3 scripts/quality_audit.py --selftest 打印 selftest 36/36 passed、selftest-cases 117/117 cases passed across 4 suites、4/4 suites passed 与 readonly 8/8 sentinels unchanged；README 的目录树、收尾命令段与第490轮记录同步改为三十六条和一百一十七条。",
+      "confidence": "verified"
     }
   ]
 }
