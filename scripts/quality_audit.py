@@ -131,6 +131,12 @@ _exception_summary()（不新增模块、不改 0/1/2 返回码、不改写后�
 /data+td 嵌入前缀两次被拒，随后在真实 td/sub/x 子路径命中，断言 _path_leaks 返回 [td]；主审计
 自检五十八条→五十九条，七套合计 17+8+8+8+48+31+59=179 条，仍不加载数据、不写报告、不改
 counts 34 键与 info 11 条。
+
+第 502 轮：给真实坏模块文件演练再补一类「模块导入成功但 selftest() 调用期抛 RuntimeError」夹具
+qa_bad_callraise_502，走默认 importer 验证调用期 RuntimeError 落进逐套 try、该套记退出码 2、
+其余套件与哨兵照常、ERROR 行保留异常类型与消息且输出不含仓库根或临时路径；主审计自检
+五十九条→六十条，七套合计 17+8+8+8+48+31+60=180 条，仍不加载数据、不写报告、不改
+counts 34 键与 info 11 条。
 """
 import hashlib
 import importlib
@@ -634,9 +640,11 @@ def selftest():
         bad_noattr = "qa_bad_noattr_488"
         bad_raise = "qa_bad_raise_488"
         bad_noncall = "qa_bad_noncall_488"
+        bad_callraise = "qa_bad_callraise_502"
         fixtures = (
             (bad_noattr, "PLACEHOLDER = 1\n"),
             (bad_raise, "raise RuntimeError('bad module import 488')\n"),
+            (bad_callraise, "def selftest():\n    raise RuntimeError('bad selftest call 502')\n"),
             (bad_noncall, "selftest = 42\n"),
         )
         for modname, body in fixtures:
@@ -673,6 +681,23 @@ def selftest():
                 and "selftest-readonly PASS a.txt" in out
             )
             record("real-module-file-import-time-exception-diagnosed", ok)
+
+            calls.clear()
+            rc, out = run([
+                ("real_callraise", _lazy_selftest(bad_callraise)),
+                ("good", good),
+            ], ["a.txt"], td)
+            ok = (
+                rc == 1
+                and calls == ["good"]
+                and bad_callraise in sys.modules
+                and "selftest-suite ERROR real_callraise RuntimeError: bad selftest call 502" in out
+                and out.index("selftest-suite ERROR real_callraise") < out.index("selftest-readonly PASS a.txt")
+                and out.index("selftest-readonly PASS a.txt") < out.index("selftest-all 1/2 suites passed")
+                and "selftest-all 1/2 suites passed (real_callraise=2, good=0)" in out
+                and not _path_leaks(out, (td, abs_td, ROOT))
+            )
+            record("real-module-selftest-call-time-runtime-error-diagnosed", ok)
 
             rc, out = run([("real_noncall", _lazy_selftest(bad_noncall))], ["a.txt"], td)
             ok = (

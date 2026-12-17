@@ -9536,6 +9536,84 @@
       "conclusion": "第501轮完成后版本号为 0.9.229，定理层 724 条，页面叶值应为 76,949，README、index、backlog、页面与发布副本需同步一致。",
       "application": "依次更新 index 与 README、backlog 和页面生成物，跑 docs/build.py → sync_site.py → check_page_freshness.py --write-report → quality_audit.py --write-report 循环至 quality_report.json md5 连续稳定、freshness diff 0、site same true；最后核对 git push 远端改动文件 SHA 与本地一致，并用 present_files 只交付本轮改动文件。",
       "confidence": "verified"
+    },
+    {
+      "id": "main-audit-selftest-must-cover-module-call-time-runtime-error",
+      "title": "主审计聚合器自检必须覆盖模块 selftest() 调用期抛 RuntimeError 的真实夹具",
+      "premises": [
+        "bad-module-file-fixtures-must-restore-sys-path-and-sys-modules",
+        "bad-module-import-exceptions-map-to-suite-error-code-2",
+        "real-bad-module-file-diagnostics-must-omit-paths-and-keep-order"
+      ],
+      "derivation": "第488轮主审计 selftest() 已在临时目录写三个真实坏模块文件并走默认 importer：缺 selftest 属性触发 AttributeError、顶层 raise RuntimeError 触发导入期异常、selftest = 42 触发调用期 TypeError；聚合器 _lazy_selftest.run() 先 import_module 再调用 mod.selftest()，两步都在 _run_selftest_all() 的同一 except Exception 内，因此导入期异常与调用期 TypeError 都记该套退出码 2 并继续后续套件。但「模块能成功导入、selftest() 函数本体一被调用就抛 RuntimeError」这一常见坏套件形态没有夹具：若以后把异常捕获缩到 import_module 外层、只特判 TypeError，或把 mod.selftest() 挪出逐套 try，第488轮三条用例仍可能通过，而真实的调用期 RuntimeError 会中断整条 --selftest，后面的套件、只读哨兵复核与汇总都不再执行。该形态与导入期 RuntimeError 的差别在于模块必须先进入 sys.modules 并在调用时抛出，诊断里仍须带套名、RuntimeError 类型与原始消息。",
+      "conclusion": "主审计 selftest 必须追加一条真实模块夹具用例：模块导入成功但 selftest() 调用时抛 RuntimeError，聚合器须记该套退出码 2、打印带套名与异常类型的 ERROR，并继续运行其余套件与哨兵复核。",
+      "application": "在 quality_audit.py 的 selftest() 内第488轮临时 sys.path 夹具块追加 qa_bad_callraise_502 模块文件，走默认 importer 与 _lazy_selftest 执行并混入 good 套件，断言退出码 1、good 被调用、错误行含 real_callraise RuntimeError: bad selftest call 502、汇总为 1/2 套通过且哨兵输出仍 PASS；finally 清理 sys.path 与模块缓存后断言无 __pycache__。",
+      "confidence": "verified"
+    },
+    {
+      "id": "main-audit-call-time-runtime-error-fixture-must-differ-from-import-time-failure",
+      "title": "调用期 RuntimeError 夹具必须让导入先成功再在 selftest() 内抛出",
+      "premises": [
+        "real-bad-module-file-diagnostics-must-omit-paths-and-keep-order",
+        "aggregator-lazy-suite-must-preserve-selftest-return-codes-and-import-once",
+        "main-audit-selftest-must-cover-module-call-time-runtime-error"
+      ],
+      "derivation": "第488轮的 bad_raise 夹具在模块顶层直接 raise RuntimeError，import_module 还没返回模块对象就抛异常，因此它验证的是惰性套件导入阶段的降级，不能替代调用阶段：如果新夹具也把 raise 写在顶层，测试只会重复导入期分支，_lazy_selftest.run() 里「模块已导入但 mod.selftest() 抛 RuntimeError」那一行仍未被覆盖。要让夹具真正落在调用期，模块顶层只能定义 def selftest(): raise RuntimeError('bad selftest call 502')，不执行任何抛错副作用；运行后应同时断言 qa_bad_callraise_502 已进入 sys.modules、错误行类型是 RuntimeError 且消息为 bad selftest call 502，并继续保留第488轮导入期夹具的既有消息 bad module import 488，避免两个分支被同一夹具糊成一条。",
+      "conclusion": "调用期 RuntimeError 夹具必须顶层只定义 selftest 函数、运行时先成功进入 sys.modules 再在调用中抛出，且诊断消息与第488轮导入期夹具明确区分。",
+      "application": "在 selftest() 的临时 sys.path 夹具元组中新增第四个模块名 qa_bad_callraise_502，文件内容为 def selftest(): raise RuntimeError('bad selftest call 502')；执行该套件后断言 bad_callraise in sys.modules、输出含 real_callraise RuntimeError: bad selftest call 502，同时原有 real_raise 仍输出 bad module import 488。",
+      "confidence": "verified"
+    },
+    {
+      "id": "main-audit-call-time-runtime-error-must-preserve-diagnostics-and-continue",
+      "title": "调用期 RuntimeError 须保留错误诊断、继续后续套件并完成哨兵复核",
+      "premises": [
+        "aggregator-import-failure-diagnostic-needs-exception-type-and-ordering",
+        "aggregate-selftest-must-run-remaining-suites-after-one-suite-fails",
+        "readonly-selftest-guard-must-snapshot-sentinels-before-and-after-including-absence"
+      ],
+      "derivation": "聚合器对每个套件先快照八个只读文件，再在重定向 stdout 的逐套 try 中执行 fn()，正常返回打印缓存输出，异常返回则先转存缓存、打印 selftest-suite ERROR <套名> <Type>: <摘要> 并把该套退出码记为 2。调用期 RuntimeError 落入该分支后必须与导入期异常同口径：错误行早于 selftest-readonly PASS a.txt 与 selftest-all 汇总行，good 套件仍在同一轮被调用并记为 0，最终汇总为 1/2 套通过并返回 1；同时诊断文本只能出现套名、RuntimeError 与净化后的消息，不得带临时目录、其 abspath 或仓库根。若实现把调用异常误当致命错误直接抛出，后续套件与哨兵行都会消失，因此这一条必须同时在同一次捕获输出中核对报错、顺序、继续执行、哨兵 PASS 与路径卫生五项，缺一都不能算通过，必须全部为真。",
+      "conclusion": "调用期 RuntimeError 必须输出单行套名加类型的 ERROR，排在只读行与汇总行之前，且后续 good 套件继续执行、哨兵保持 PASS、输出不含临时或仓库路径。",
+      "application": "在 quality_audit.py 的 selftest() 用例中同时传入 real_callraise 与 good 两套及哨兵 a.txt，断言 rc==1、calls==['good']、selftest-suite ERROR real_callraise RuntimeError: bad selftest call 502 存在且位于 selftest-readonly PASS a.txt 与 selftest-all 1/2 suites passed 之前，并用 _path_leaks(out, (td, abs_td, ROOT)) == [] 复核不泄露路径。",
+      "confidence": "verified"
+    },
+    {
+      "id": "main-audit-call-time-runtime-error-fixture-must-stay-temporary-and-readonly",
+      "title": "调用期 RuntimeError 夹具必须留在临时目录并保持自检只读与清理",
+      "premises": [
+        "bad-module-real-import-drill-must-prove-no-bytecode-artifacts",
+        "in-process-selftest-imports-must-disable-bytecode-writing-to-remain-read-only",
+        "aggregate-selftest-must-branch-before-loading-data-or-writing-report"
+      ],
+      "derivation": "quality_audit.py --selftest 的只读契约要求先于数据加载与报告写入返回，并在整个聚合期间把 sys.dont_write_bytecode 暂设为 True、在 finally 恢复，以免真实导入临时模块时生成 __pycache__。新增的 qa_bad_callraise_502.py 必须写在用例已有的 tempfile.TemporaryDirectory 的 td 内，与其余三个坏模块同批登记到 fixtures 元组，借 finally 统一移除临时 sys.path、清理全部同名 sys.modules，并继续用 td 下不存在 __pycache__ 的总断言兜底；不能把夹具放进仓库 scripts/ 或写入真实报告。该用例如只扩自检、不改生产函数，也不改 counts 34 键头与 info 11 条，只让主审计自检分母加一，不改动任何报告字段、info 或 counts。",
+      "conclusion": "调用期 RuntimeError 夹具必须写入临时目录、随既有 finally 恢复 sys.path 与模块缓存并保持无字节码，同时不读写仓库数据、不改变报告结构。",
+      "application": "在 quality_audit.py 的 selftest() 中复用现有 TemporaryDirectory 与 fixtures 清理循环，将 qa_bad_callraise_502 加入到元组，执行后断言 td not in sys.path、所有夹具模块不在 sys.modules、os.path.exists(os.path.join(td,'__pycache__')) 为假，并确认 --selftest 仍不创建或改动 data/quality_report.json。",
+      "confidence": "verified"
+    },
+    {
+      "id": "main-audit-call-time-runtime-error-case-extends-seven-suites-to-180",
+      "title": "主审计新增调用期 RuntimeError 用例后七套自检汇总为一百八十条",
+      "premises": [
+        "bad-module-file-drill-adds-six-cases-to-30-total-107",
+        "path-guard-order-and-resume-cases-extend-seven-suites-to-179",
+        "aggregator-default-specs-must-list-seven-suites-with-quality-audit-last"
+      ],
+      "derivation": "第501轮七套用例分布为 check_script_inventory 17、check_count_claims 8、audit_skill_plans 8、check_leveling_budget 8、check_page_freshness 48、sync_site 31、quality_audit 59，合计 179，且默认套件名单固定为上述六支脚本加末位的 quality_audit。本轮只修改 scripts/quality_audit.py：在自检的真实坏模块夹具块增加 qa_bad_callraise_502 并追加一条 real-module-selftest-call-time-runtime-error-diagnosed 用例，因此主审计自身由 59 增至 60，其余六支脚本自检数不变，七套分布变为 17/8/8/8/48/31/60，按顺序相加为 180。聚合器解析各套末次 selftest N/M passed 后应输出 selftest-cases 180/180 cases passed across 7 suites 与 selftest-all 7/7 suites passed，只读哨兵仍为 8/8。",
+      "conclusion": "主审计新增一条调用期 RuntimeError 用例后，七套用例分布为 17/8/8/8/48/31/60，合计 180 条，主审计自身为六十条。",
+      "application": "修改 quality_audit.py 后先跑 quality_audit.py --selftest 确认六支输出仍为 17/17、8/8、8/8、8/8、48/48、31/31，主审计输出 60/60，并核对 selftest-cases 180/180、selftest-all 7/7 与 readonly 8/8；同步更新 README 的当前合计为一百八十条，并重跑 build → sync_site → page_freshness → quality_audit 循环。",
+      "confidence": "verified"
+    },
+    {
+      "id": "call-time-runtime-error-case-bumps-version-and-leaf-count",
+      "title": "调用期 RuntimeError 用例补入后版本升至 0.9.230、页面叶值随六条定理增至 77,003",
+      "premises": [
+        "path-guard-order-and-resume-cases-bump-version-and-leaf-count",
+        "adding-a-selftest-flag-inside-the-existing-script-moves-the-leaf-denominator-only-by-the-new-theorems",
+        "main-audit-write-report-summary-case-extends-seven-suites-to-172"
+      ],
+      "derivation": "第501轮版本为 0.9.229、页面叶值 76,949，其中每条新增定理含 6 个标量字段（id、title、derivation、conclusion、application、confidence）与 premises 列表 3 个元素，共 9 个叶值，六条即增加 54 个叶值；本轮不新增 counts 键、不新增 info 行，页面叶值应变为 76,949+54=77,003。版本按惯例修订号加一为 0.9.230，README 的目录树定理条数从 724 改为 730、第502轮记录置于第501轮块前，index 的版本、三处时间（2026-12-19 01:25）、inference 模块 count 730 与模块 note 同步，backlog 追加第502轮队列项与 run_log 并保留现有 517 项队列与 570 条日志的历史行。页面仍需内联新的 quality_report，发布副本由 sync_site.py 复制并逐字节一致。",
+      "conclusion": "第502轮完成后版本号为 0.9.230，定理层 730 条，页面叶值应为 77,003，README、index、backlog、页面与发布副本需同步一致。",
+      "application": "依次更新 index 与 README、backlog 与页面生成物，跑 docs/build.py → sync_site.py → check_page_freshness.py --write-report → quality_audit.py --write-report 循环至 quality_report.json md5 连续稳定、freshness diff 0、site same true；最后核对 git push 远端改动文件 SHA 与本地一致，并用 present_files 只交付本轮改动文件。",
+      "confidence": "verified"
     }
   ]
 }
