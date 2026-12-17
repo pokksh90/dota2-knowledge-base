@@ -8911,6 +8911,84 @@
       "conclusion": "写后重读用例并入后，check_page_freshness 自检为四十五条、quality_audit 自检为五十一条，四套合计 11+45+28+51=135 条；聚合入口应打印 135/135、4/4 suites passed 与只读哨兵 8/8 未变。",
       "application": "收尾前运行 `python3 scripts/quality_audit.py --selftest` 应看到 page_freshness 45/45、主审计 51/51、四套 135/135 cases passed across 4 suites、4/4 suites passed 与 readonly 8/8；README 第493轮记录、版本 0.9.221 与页面叶值（上轮 76,462 加六条定理各九个叶值）必须同步为终跑实测值，且自检不写任何真实报告、不改 counts 34 键与 info 11 条。",
       "confidence": "verified"
+    },
+    {
+      "id": "inventory-write-report-must-reread-and-compare-after-writing",
+      "title": "脚本清单检查器的报告写入同样必须写后重读解析并与内存报告逐值比较",
+      "premises": [
+        "write-report-must-reread-and-compare-after-writing",
+        "a-generated-report-omitted-from-the-tree-is-invisible-to-a-listing-check",
+        "a-sync-step-must-hash-both-files-again-after-the-write-not-before-it"
+      ],
+      "derivation": "定理 write-report-must-reread-and-compare-after-writing 已经规定：任何把 JSON 报告落盘的审计或软检查，写入调用本身返回不等于写成功，必须重新读取文本、解析并与内存报告逐值比较。脚本清单报告 data/script_inventory_report.json 会被 quality_audit.py 读取并汇总成软检查 info 与 warn，若它被截断、目录不存在时写入失败，或磁盘对象与内存 counts 不一致，上游质量报告会拿残缺或旧内容做判断；而 a-generated-report-omitted-from-the-tree-is-invisible-to-a-listing-check 说明这类生成报告本身不进入被核对的文件树、不会因内容错而触发登记检查。a-sync-step-must-hash-both-files-again-after-the-write-not-before-it 则从同步步骤给出同一模式：写前或写时状态不能替代写后的可读验证。把同一 write_report 口径应用到 check_script_inventory.py 是这两条前提的直接推广，不需要为每个报告另立一套弱化标准。",
+      "conclusion": "check_script_inventory.py 的 --write-report 必须把报告写入封装为 write_report()，写入后重读并解析 JSON，再与内存报告逐值比较，只有一致才返回成功 0。",
+      "application": "教练或维护者改 check_script_inventory.py 时，不应保留 json.dump 后直接打印并返回的短路写法；应像页面新鲜度与主审计脚本一样调用 write_report(report)，让写后重读覆盖文本截断、编码错位、对象被改写与目录缺失等情形，并把比较失败暴露给调用方，避免用一份未经验证的清单报告继续判 README 是否缺项。",
+      "confidence": "verified"
+    },
+    {
+      "id": "inventory-write-report-failure-codes-must-match-unified-0-1-2",
+      "title": "脚本清单的写后校验失败必须沿用 0/1/2 统一返回码且保留已写文件",
+      "premises": [
+        "write-report-post-write-read-failure-must-return-one",
+        "write-report-mismatch-or-corrupt-reread-must-return-one",
+        "write-report-write-failure-returns-two-and-does-not-claim-success"
+      ],
+      "derivation": "此前已经确立：写报告失败分三类，写后读取异常返回 1，写后解析失败或内容不一致返回 1，写入本身 OSError 返回 2，且写后校验失败时已写文件保留而不自动删除。这套三分码把「尚未写成」与「写成但不可信」分开，便于调用者判断是否留下半成品。脚本清单脚本过去被描述为软检查恒 exit 0，但恒零只适用于只读检查模式；--write-report 是写文件模式，若吞掉 write_report 的非零返回码，外部脚本会把写入失败或写后不一致误当成报告已更新。进一步说，目录缺失导致的 FileNotFoundError 应在打开写入时被识别为返回 2 且不自动创建目录；写后读取与解析或对象比较的失败则返回 1，让已写文件保持原样以便复核。把同一返回码合同套到 check_script_inventory 上，是三条前提在第四个写报告入口的直接结论。若调用者看到 0 才可继续读报告；看到 1 应重读核对并修复权限或磁盘；看到 2 则说明写入路径本身有问题，不能把旧报告当新报告。",
+      "conclusion": "check_script_inventory.py 的 write_report() 必须返回 0/1/2：写入 OSError 为 2，写后读取、解析或一致性校验失败为 1，且三类失败都不得报成功或删除已写文件。",
+      "application": "在 CI、收尾脚本或人工维护时，如果 check_script_inventory.py --write-report 返回 1 或 2，应先按诊断检查磁盘报告、目录与权限并重跑，而不是认为软检查恒零而忽略；自检需分别覆盖坏目录返回 2、注入 reader 抛错返回 1、改值与坏 JSON 返回 1，并断言已写报告在返回 1 后仍保持完整。",
+      "confidence": "verified"
+    },
+    {
+      "id": "inventory-write-report-diagnostics-must-use-relative-label-only",
+      "title": "脚本清单的写报告诊断只使用稳定相对标签与异常类型名，不得泄露临时路径",
+      "premises": [
+        "post-write-reread-diagnostic-must-be-one-placeholder-line-only",
+        "post-write-mismatch-diagnostic-must-name-destination-file-like-write-failure",
+        "aggregator-diagnostics-must-omit-temp-absolute-paths"
+      ],
+      "derivation": "既定诊断口径要求写后校验失败收在一条占位式诊断行里，不一致信息必须像写入失败那样点名目标文件，并且聚合器与自检诊断不得带临时绝对路径或仓库根，以免日志随机漂移和泄露机器路径。check_script_inventory.py 的 write_report 在 --selftest 里会拿临时目录与注入 reader 制造失败，如果直接打印 path 或 reader 异常里的绝对路径，就会同时违反单行占位、目标可辨认与路径卫生三条。使用常量 REPORT_REL=\"data/script_inventory_report.json\" 作为默认 label，并只拼接异常类型名，既可让维护者定位是哪个报告，又能让诊断在不同机器与临时目录下保持稳定；这是上述三条前提在脚本清单报告上的直接约束。否则一旦把临时目录拼进错误行，聚合自检的路径卫生断言会变红，而真实收尾日志也会因机器路径不同无法比对，故必须坚持相对标签口径。",
+      "conclusion": "check_script_inventory.py 的写报告与写后校验诊断必须使用稳定相对标签 data/script_inventory_report.json 加异常类型名，不得输出临时绝对路径、仓库根或原始绝对文件名。",
+      "application": "实现 write_report 时不要打印绝对 REPORT 路径，也不要把 except 中的异常对象整段 str 到屏幕；应打印固定前缀、相对标签和 type(e).__name__。自检用临时目录断言诊断只出现一次、包含相对标签与 PermissionError/JSONDecodeError 等类型名，同时断言临时目录与仓库根均不在诊断文本里。",
+      "confidence": "verified"
+    },
+    {
+      "id": "inventory-write-report-main-must-propagate-nonzero-status",
+      "title": "脚本清单的 main 必须把 write_report 的非零返回码透传为进程退出码",
+      "premises": [
+        "write-report-main-flows-must-propagate-verification-status",
+        "a-soft-check-needs-a-stated-exit-code-and-trigger-to-be-trusted",
+        "a-check-flag-can-exit-nonzero-while-the-read-only-checker-stays-zero"
+      ],
+      "derivation": "前面的定理规定两支审计脚本的 main 必须把 write_report 的返回码透传出去，另一条规则指出软检查若没有明确退出码与触发条件就难以被信任，且检查标志与只读检查器可以拥有不同的退出码：只读模式保持恒零，写入模式遇到失败必须非零。check_script_inventory.py 的只读检查传统上恒 exit 0，这只说明目录树不一致以 warn 呈现；当调用者加上 --write-report 时，写入失败或写后不一致必须让进程返回 1 或 2，否则外层收尾流程无法区分「报告已可靠写出」与「报告仍在旧状态」。因此 main 应先取 wrc=0，在 --write-report 下用 write_report 的结果覆盖，并在完整打印清单摘要与解析错误等诊断之后返回 wrc；这样既不影响 stdout 的可读性，又让退出码反映写盘结果，测试也能通过返回码明确区分成功与失败的结果。",
+      "conclusion": "check_script_inventory.py 的 main 在 --write-report 下必须把 write_report 的返回码保存并作为进程退出码返回，普通只读运行仍保持 0。",
+      "application": "修改 main 时不要继续无条件 return 0；设 wrc=0，--write-report 时 wrc=write_report(report)，随后照常打印清单摘要，最后 return wrc。文档串与 README 口径表也应同步写明普通运行恒 0、--write-report 写入失败 2 与写后校验失败 1，使调用者能据此决定是否重试或检查磁盘。",
+      "confidence": "verified"
+    },
+    {
+      "id": "inventory-write-report-selftests-extend-inventory-suite-to-14",
+      "title": "脚本清单的三条写后重读自检纳入后自检集从 11 条增至 14 条、四套合计 138 条",
+      "premises": [
+        "write-report-reread-cases-extend-selftests-to-45-and-51-total-135",
+        "an-injectable-reader-makes-permission-failures-testable-without-changing-file-modes",
+        "selftest-path-hygiene-cases-must-extend-in-place-without-changing-report"
+      ],
+      "derivation": "第493轮把写后重读的三类用例并入页面新鲜度与主审计，使四套合计从一百二十九条增到一百三十五条；注入 reader 的方法让读取失败无需依赖 chmod 或当前用户权限，路径卫生用例则要求原地追加且不改真实报告。脚本清单自检原本有八条 runbook 用例与三条输出路径卫生断言共十一条，给 write_report 补样例时同样最少需要三类：回读成功与坏目录写入返回 2、注入 reader 抛 PermissionError 返回 1 且文件完整、注入改值与坏 JSON 返回 1。按既有原地追加口径并入后，脚本清单十四条，加上新鲜度四十五条、发布副本同步二十八条与主审计五十一条，四套合计一百三十八条；总数变化来自新用例而不是新报告字段。这些用例还复用注入 reader 与临时目录，不必改权限，也不改真实文件或 counts 键，符合「测试替身不依赖环境且结果可复现」的既有原则，同时保持新增用例名稳定清晰。",
+      "conclusion": "check_script_inventory.py 的自检集必须原地增加到十四条，聚合自检四套合计从一百三十五条变为一百三十八条，且不改报告字段与计数键。",
+      "application": "在 selftest 末尾追加三条用例并在临时目录内用上下文捕获 write_report 输出，逐例打印 PASS/FAIL，汇总应显示 check_script_inventory: selftest 14/14 passed；quality_audit.py --selftest 应汇总 selftest-cases 138/138 cases passed across 4 suites。README 的脚本描述、口径表与合计说明需同步从十一条/一百三十五条改为十四条/一百三十八条。",
+      "confidence": "verified"
+    },
+    {
+      "id": "inventory-write-report-selftest-stays-readonly-and-off-real-report",
+      "title": "脚本清单的写后重读自检仍须先于报告构建返回、只在临时目录写文件且不碰真实报告",
+      "premises": [
+        "a-selftest-flag-runs-before-report-building-and-never-rewrites-the-report-or-counts",
+        "selftest-path-hygiene-cases-must-extend-in-place-without-changing-report",
+        "write-report-reread-cases-extend-selftests-to-45-and-51-total-135"
+      ],
+      "derivation": "既定规则要求 --selftest 开关在 build_report 之前返回，不读真实数据、不重写真实报告，也不改 counts 键与 info 条数；路径卫生与写后重读用例都必须原地追加并保持只读。脚本清单的 --selftest 现在要验证 write_report，如果直接写 data/script_inventory_report.json，就会把自检变成写操作，破坏聚合器八个哨兵文件不变与只读检查约定，也会让 --selftest 与 --write-report 的职责混在一起。正确做法是把三条新用例都放在 tempfile.TemporaryDirectory 里，用注入 reader 触发读取失败，不传真实 REPORT 路径；这样既覆盖 0/1/2 返回码与路径卫生，又不触碰仓库文件和真实报告，与主审计聚合的只读快照不冲突，也不会留下需要清理的临时报告文件，并保持聚合自检的只读承诺完整。",
+      "conclusion": "check_script_inventory.py 的 --selftest 必须继续先于 build_report 返回，写后重读用例只在临时目录写入并用注入 reader，绝不改写真实脚本清单报告或 counts 键。",
+      "application": "新增 write_report 自检时，所有成功写入、坏目录、权限失败、改值与坏 JSON 分支都应使用 tempfile 下的临时路径，reader 通过参数注入；不要在 selftest 中调用 main 或写 REPORT。修改后运行 check_script_inventory.py --selftest 与 quality_audit.py --selftest，确认真实 data/script_inventory_report.json 未变、八个哨兵文件 SHA256 不变，再执行收尾构建与报告重写。",
+      "confidence": "verified"
     }
   ]
 }

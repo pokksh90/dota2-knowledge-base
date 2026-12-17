@@ -58,7 +58,8 @@ README 的目录树是手写的：文件一多，目录树里的清单就会悄�
      只并入幽灵与角色不符的核对范围，不计入满足未提及检查的已提及集合；
      第476轮给这一分区加 --selftest，夹具文本注入内存跑八条用例，不读写仓库文件与报告。
 
-输出报告：--write-report 写 data/script_inventory_report.json。恒 exit 0（软检查），
+输出报告：--write-report 写 data/script_inventory_report.json。普通运行恒 exit 0（软检查），
+--write-report 写入失败返回 2、写后重读/解析失败或内容不一致返回 1；
 未登记 / 幽灵条目以 warn 形式在 quality_audit.py 里出现，不判 error、不改退出码。
 
 第486轮补 --selftest 输出路径卫生断言：runbook 自检只打印逐例 PASS/FAIL 与内存夹具
@@ -66,12 +67,20 @@ README 的目录树是手写的：文件一多，目录树里的清单就会悄�
 追加三条用例检查已记录的逐例结果行，合计十一条，仍不读真实 README、不写报告、
 不改报告字段与 counts 键。
 
+第494轮给 --write-report 补 write_report() 写后重读校验：写入后重读文本、json.loads 解析并与内存报告逐值比较，
+成功返回 0，写后读取异常/解析失败/内容不一致返回 1（保留已写文件），写入本身 OSError 返回 2；
+诊断只用稳定相对标签 data/script_inventory_report.json 与异常类型名；main 透传非零返回码。
+自检原地追加三条写后重读用例，合计十四条，仍不读真实 README、不写真实报告、不改报告字段与 counts 键数。
+
 用法：python3 scripts/check_script_inventory.py [--write-report|--selftest]
 """
+import contextlib
+import io
 import json
 import os
 import re
 import sys
+import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 README = os.path.join(ROOT, "README.md")
@@ -80,6 +89,7 @@ DATA_DIR = os.path.join(ROOT, "data")
 DOCS_DIR = os.path.join(ROOT, "docs")
 SCHEMA_DIR = os.path.join(ROOT, "schema")
 REPORT = os.path.join(ROOT, "data", "script_inventory_report.json")
+REPORT_REL = "data/script_inventory_report.json"
 SECTION = "## 目录结构"
 RUNBOOK_SECTION = "## 质量审计与软检查（口径说明）"
 RUNBOOK_CMD_ANCHOR = "**必须按这个顺序跑**"
@@ -662,8 +672,43 @@ def _selftest_check(case, text, actual, checks, emitted=None):
     return True
 
 
+def write_report(report, path=None, reader=None, label=None):
+    """写报告后重读并核对：0=成功、1=写后读取/解析失败或内容不一致、2=写入失败。
+
+    reader 可注入（默认按 UTF-8 读回文本），让读取失败分支不必依赖权限或 chmod；
+    label 只用稳定的仓库相对标签，诊断不携带临时绝对路径。
+    """
+    path = path or REPORT
+    label = label or REPORT_REL
+    try:
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(report, f, ensure_ascii=False, indent=2)
+            f.write("\n")
+    except OSError as e:
+        print("check_script_inventory: 写报告失败：%s (%s)" % (label, type(e).__name__))
+        return 2
+    if reader is None:
+        def reader(p):
+            with open(p, encoding="utf-8") as f:
+                return f.read()
+    try:
+        raw = reader(path)
+    except Exception as e:  # noqa: BLE001
+        print("check_script_inventory: 写后校验读取失败：%s (%s)" % (label, type(e).__name__))
+        return 1
+    try:
+        reread = json.loads(raw)
+    except Exception as e:  # noqa: BLE001
+        print("check_script_inventory: 写后校验解析失败：%s (%s)" % (label, type(e).__name__))
+        return 1
+    if reread != report:
+        print("check_script_inventory: 写后校验不一致：%s" % label)
+        return 1
+    return 0
+
+
 def selftest():
-    """用内存夹具跑 runbook 分区的八条用例；不读真实 README、不写报告。"""
+    """用内存夹具跑 runbook 分区的八条用例，第494轮追加三条 write_report 写后重读校验用例，共十四条；不读真实 README、不写真实报告。"""
     roles = {
         "quality_audit.py": "审计",
         "check_script_inventory.py": "软检查",
@@ -798,6 +843,52 @@ def selftest():
                 all(ln.startswith("check_script_inventory: selftest ") and "/" not in ln
                     for ln in emitted))
 
+    def _capture_write(report, **kw):
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = write_report(report, **kw)
+        return rc, buf.getvalue()
+
+    with tempfile.TemporaryDirectory(prefix="si-selftest-") as td:
+        sample = {"ok": True, "counts": {"a": 1}, "items": ["x", "汉"]}
+        p_ok = os.path.join(td, "si-report-ok.json")
+        rc_ok, out_ok = _capture_write(sample, path=p_ok)
+        with open(p_ok, encoding="utf-8") as f:
+            raw_ok = f.read()
+        bad_dir_path = os.path.join(td, "no-such-dir-494", "si-report.json")
+        rc_bad, out_bad = _capture_write(sample, path=bad_dir_path)
+        check_plain("write-report-roundtrip-with-newline-and-write-failure-code",
+                    rc_ok == 0 and raw_ok.endswith("\n") and json.loads(raw_ok) == sample
+                    and rc_bad == 2 and "写报告失败" in out_bad and "FileNotFoundError" in out_bad
+                    and td not in out_bad and "no-such-dir-494" not in out_bad)
+
+        p_r = os.path.join(td, "si-report-read-fail.json")
+
+        def boom_reader(_p):
+            raise PermissionError("denied " + td)
+
+        rc_r, out_r = _capture_write(sample, path=p_r, reader=boom_reader, label=REPORT_REL)
+        with open(p_r, encoding="utf-8") as f:
+            raw_r = f.read()
+        check_plain("write-report-reread-oserror-returns-1-and-keeps-file",
+                    rc_r == 1 and raw_r.endswith("\n") and json.loads(raw_r) == sample
+                    and "写后校验读取失败" in out_r and "PermissionError" in out_r
+                    and REPORT_REL in out_r and out_r.count("\n") == 1
+                    and td not in out_r and ROOT not in out_r)
+
+        p_m = os.path.join(td, "si-report-mismatch.json")
+        rc_m, out_m = _capture_write(sample, path=p_m,
+                                     reader=lambda _p: json.dumps({"ok": False}), label=REPORT_REL)
+        p_c = os.path.join(td, "si-report-corrupt.json")
+        rc_c, out_c = _capture_write(sample, path=p_c,
+                                     reader=lambda _p: "{not-json", label=REPORT_REL)
+        check_plain("write-report-mismatch-and-corrupt-reread-return-1",
+                    rc_m == 1 and "写后校验不一致" in out_m and REPORT_REL in out_m and td not in out_m
+                    and rc_c == 1 and "写后校验解析失败" in out_c and "JSONDecodeError" in out_c
+                    and td not in out_c
+                    and json.loads(open(p_m, encoding="utf-8").read()) == sample
+                    and json.loads(open(p_c, encoding="utf-8").read()) == sample)
+
     passed = sum(1 for r in results if r)
     print("check_script_inventory: selftest %d/%d passed" % (passed, len(results)))
     return 0 if passed == len(results) else 1
@@ -807,10 +898,9 @@ def main():
     if "--selftest" in sys.argv:
         return selftest()
     report = build_report()
+    wrc = 0
     if "--write-report" in sys.argv:
-        with open(REPORT, "w", encoding="utf-8") as f:
-            json.dump(report, f, ensure_ascii=False, indent=2)
-            f.write("\n")
+        wrc = write_report(report)
     c = report["counts"]
     print(
         "script_inventory: README 目录树 scripts/ 登记 %d 支 / 实际 %d 支（未登记 %d、幽灵 %d）；"
@@ -895,7 +985,7 @@ def main():
         print("  口径表与命令块幽灵脚本:", n)
     for n in report["runbook"]["role_mismatch"]:
         print("  口径表与命令块角色不符:", n["file"], "→", n["role"])
-    return 0
+    return wrc
 
 
 if __name__ == "__main__":
