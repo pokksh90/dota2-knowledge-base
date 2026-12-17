@@ -8209,6 +8209,84 @@
       "conclusion": "quality_audit 的十条失败路径自检必须作为第四套并入既有 `--selftest`，合计八十条、汇总四套全过，仍不写报告且不改 counts 与 info。",
       "application": "默认套件列表追加 `(\"quality_audit\", selftest)`，README 合计命令说明与口径表同步为四套八十条并登记失败路径覆盖范围；收尾仍只运行 `python3 scripts/quality_audit.py --selftest`，报告与页面由后续构建循环按原顺序生成，自检不读取真实页面也不写任何报告。",
       "confidence": "verified"
+    },
+    {
+      "id": "aggregator-module-import-failure-must-be-caught-per-suite-not-abort-selftest",
+      "title": "聚合器模块导入失败必须留在逐套 try 内，不能中断整条 --selftest",
+      "premises": [
+        "aggregate-selftest-must-run-remaining-suites-after-one-suite-fails",
+        "aggregate-selftest-exits-zero-only-when-all-suites-and-sentinels-pass",
+        "in-process-selftest-imports-must-disable-bytecode-writing-to-remain-read-only"
+      ],
+      "derivation": "聚合器的契约是逐套运行并汇总：单套抛异常只记该套失败，其余套件、只读哨兵复核与末尾汇总都要照常完成。若默认分支在进入逐套循环之前就 `import check_page_freshness`、`import check_script_inventory`、`import sync_site`，任一模块导入失败都会在这里抛出未捕获的 `ImportError`，函数直接带着 traceback 退出，既不会打印 `selftest-suite ERROR`，也不会执行后续套件、复核哨兵或输出汇总，调用方只能看到一个没有套件定位的栈。把导入推迟到套件函数内部（惰性包装），导入动作就落进已有的 `try/except Exception`，异常类型与消息可以按套名打印并把该套记为退出码 2，满足「跑完其余套件」与「全部通过才返回 0」两条既有约束；字节码开关仍在 `finally` 恢复，导入失败也不会留下 `__pycache__`。",
+      "conclusion": "默认四套自检必须采用惰性导入，模块导入失败只能让对应套件打印 ERROR 并记退出码 2，其余套件、哨兵复核与汇总必须照常完成，整条 --selftest 不能因导入异常抛出 traceback。",
+      "application": "在 `scripts/quality_audit.py` 抽出 `_lazy_selftest(module_name, importer=None)`，返回一个调用时才导入模块并执行 `selftest()` 的函数；`_default_suite_specs()` 用惰性包装前三支脚本，第四套直接放本脚本 `selftest`。自检注入会抛 `ModuleNotFoundError` 的假 importer，断言其余好套件仍被调用、输出含套名与异常消息、汇总为 `1/2 suites passed (check_page_freshness=2, good=0)` 且返回 1。",
+      "confidence": "verified"
+    },
+    {
+      "id": "aggregator-default-suite-specs-must-be-lazy-and-keep-four-names",
+      "title": "默认套件构造必须无副作用，保持四套名称与自身 selftest 身份",
+      "premises": [
+        "aggregate-selftest-failure-path-requires-injectable-suite-specs",
+        "aggregate-selftest-extends-as-fourth-suite-from-70-to-80-without-changing-counts",
+        "aggregate-selftest-must-run-remaining-suites-after-one-suite-fails"
+      ],
+      "derivation": "套件规格是可注入的 `(名称, 可调用)` 列表，汇总行按传入顺序打印各套退出码，因此默认规格的构造本身必须无副作用：调用 `_default_suite_specs()` 时不应导入任何脚本，否则导入失败会发生在逐套 try 之外；它还必须保持稳定的套名与顺序，前三套为脚本清单、页面新鲜度、发布副本同步，第四套为质量审计自身，且第四套必须直接引用本模块的 `selftest` 函数而不是再次导入模块，避免 `--selftest` 递归调用自身时多一层导入或取到旧缓存。把构造与执行分离后，自检才能在调用前断言「尚未导入任何模块」，在执行后用假 importer 验证导入只在调用瞬间发生；若把 import 放回构造里，脚本清单模块在 sys.path 变动时会提前报错，测试替身也无法把导入失败注入到某单套，且第四套还可能因二次导入拿到不同函数对象而失去自身身份；构造期零导入同时让默认规格可在任意工作目录下先断言名单、再由执行阶段决定导入成功或失败。",
+      "conclusion": "_default_suite_specs() 必须只返回四套惰性规格而不触发导入，名称与顺序固定为 check_script_inventory、check_page_freshness、sync_site、quality_audit，第四套直接引用本脚本 selftest。",
+      "application": "`_default_suite_specs()` 返回四元组列表，前三个元素是 `_lazy_selftest(\"模块名\")`，第四个元素是 `(\"quality_audit\", selftest)`。自检直接调用该函数，断言名称列表完全一致、每项可调用、第四项 `is selftest`；再另造惰性套件配假 importer，调用前导入计数为空、调用后恰好记录一次模块名。",
+      "confidence": "verified"
+    },
+    {
+      "id": "aggregator-import-failure-diagnostic-needs-exception-type-and-ordering",
+      "title": "导入失败诊断必须带套名与异常类型，且 ERROR 行早于只读复核与汇总",
+      "premises": [
+        "aggregate-selftest-must-capture-stdout-to-assert-error-and-summary",
+        "selftest-must-capture-stdout-because-return-code-alone-cannot-detect-wrong-or-missing-labels",
+        "aggregate-selftest-must-run-remaining-suites-after-one-suite-fails"
+      ],
+      "derivation": "只断言返回码为 1 无法区分是套件失败、哨兵变动还是空列表拒绝；只看汇总行也看不出是哪一套、因为什么异常失败。聚合器的既有诊断格式是 `quality_audit: selftest-suite ERROR <套名> <异常类型>: <消息>`，导入失败要走同一格式，至少包含套名、`ModuleNotFoundError` 或 `AttributeError` 这样的类型名和原始消息，让收尾者不读源码就能定位缺失模块或缺失 `selftest` 属性。该 ERROR 行在逐套循环中即时打印，必然排在全部套件跑完后的 `selftest-readonly` 复核行与最后的 `selftest-all` 汇总行之前；若不锁死顺序，缓冲或重构可能把诊断挪到汇总之后，破坏「先报错后汇总」的阅读顺序；错误消息为空时也要保留类型名，保证不同失败形态可由日志直接分辨，因为汇总行只列套名与退出码，不重复异常类型与原因。",
+      "conclusion": "惰性套件导入失败必须打印含套名、异常类型与消息的 selftest-suite ERROR 行，并保证该行早于 selftest-readonly 复核行与 selftest-all 汇总行。",
+      "application": "自检用假 importer 分别抛 `ModuleNotFoundError(\"No module named 'missing_suite'\")` 和返回没有 `selftest` 属性的假模块，捕获标准输出断言 ERROR 行文本与汇总 `0/1 suites passed (broken_attr=2)`；再在同一份输出上用 `index()` 断言 ERROR 行位置小于只读复核 PASS 行、后者小于汇总行。",
+      "confidence": "verified"
+    },
+    {
+      "id": "aggregator-lazy-suite-must-preserve-selftest-return-codes-and-import-once",
+      "title": "惰性包装必须透传 selftest 退出码且只在调用时导入一次",
+      "premises": [
+        "aggregate-selftest-exits-zero-only-when-all-suites-and-sentinels-pass",
+        "aggregate-selftest-failure-path-requires-injectable-suite-specs",
+        "a-selftest-failure-is-reported-per-case-plus-a-pass-fraction-so-one-red-case-is-not-hidden"
+      ],
+      "derivation": "聚合器用每套的返回值统计通过套数，只有全部套件退出码为 0 且全部哨兵未变才返回 0；如果惰性包装吞掉模块 `selftest()` 的非零返回、统一改成 0，那么脚本内部有失败用例时聚合器仍会把它算作通过，违反逐套透传的判定。包装函数也不应在构造时预热导入或在多次调用时重复导入，而应把导入放进函数体、每次调用恰好导入一次并立即调用模块的 `selftest()`，把返回值原样返回；缺少 `selftest` 属性时让 `AttributeError` 原样抛出，交给外层逐套捕获，既保留失败信息又不静默降级。若包装函数在构造时就调用 importer，自检里记录导入次数的断言会看到导入提前发生；若把结果缓存在闭包外还会跨调用串味。保持单次导入也避免重复执行模块顶层代码或引入重复副作用；缺属性时若静默返回 0 会把配置错误伪装成全绿，必须让异常走统一 ERROR 路径，并由外层把该套退出码记为 2，不能当成通过继续统计。",
+      "conclusion": "_lazy_selftest 返回的套件函数必须调用时导入且只导入一次，把模块 selftest() 的返回码原样透传给聚合器，缺失属性时原样抛出 AttributeError。",
+      "application": "自检用假 importer 记录导入模块名，先断言构造惰性套件后导入列表为空，调用返回 0 的假模块后列表恰为该项；再用返回 1 的假模块断言包装函数仍返回 1；另用缺少 selftest 的假模块断言聚合结果为 ERROR 行与 `broken_attr=2`、整条返回 1；还断言默认四套名单构造期零导入、返回码 0/1 原样透传。",
+      "confidence": "verified"
+    },
+    {
+      "id": "aggregator-diagnostics-must-omit-temp-absolute-paths",
+      "title": "聚合自检的诊断输出不得泄露临时目录绝对路径",
+      "premises": [
+        "diagnostic-labels-are-the-only-locator-when-paths-come-from-another-working-directory",
+        "a-selftest-runs-in-a-temp-tree-so-it-cannot-touch-the-repo-page-or-the-real-deploy-copy",
+        "aggregate-selftest-sentinel-mutation-tests-need-temp-root"
+      ],
+      "derivation": "聚合器自检在系统临时目录里建哨兵文件，并把相对名称 `a.txt`、`b.txt` 作为哨兵名单传入；只读复核逐件打印的是相对标签，套件异常行打印的是套名与异常消息，因此正常与失败输出都不应出现 `TemporaryDirectory` 的真实绝对路径。若某处不慎把 `os.path.join(td, rel)` 或 `td` 拼进日志，输出会随机器、用户与随机后缀变化，既无法在 README 或定理里做稳定断言，也会在共享日志时泄露主机目录结构；诊断本来只靠套名与相对哨兵标签定位就足够。临时目录前缀虽然固定，但随机后缀每次不同，任何包含它的断言都不能跨运行重复；相对标签如 `a.txt` 则是固定可复现的，`td not in out` 与 `os.path.abspath(td) not in out` 双断言可同时防相对临时路径与规范化绝对路径泄漏，并保留哨兵相对标签作为唯一路径线索。",
+      "conclusion": "聚合器在临时目录里运行时的所有诊断输出必须只出现套名与相对哨兵标签，不得包含临时目录路径或其绝对路径，同时必须保留 `a.txt` 这类相对哨兵标签和末尾汇总行。",
+      "application": "自检对含异常套件与正常套件的捕获输出断言 `td not in out` 且 `os.path.abspath(td) not in out`，同时仍断言 `selftest-readonly PASS a.txt` 与 `selftest-all` 汇总存在，并检查异常输出也满足同样约束；这样锁死相对标签口径，又不把任何主机绝对路径写入测试断言或文档。",
+      "confidence": "verified"
+    },
+    {
+      "id": "aggregator-import-failure-cases-extend-selftest-10-to-18-total-88",
+      "title": "导入失败八条自检并入主审计第四套，十条→十八条、合计八十八条且不改 counts",
+      "premises": [
+        "aggregate-selftest-extends-as-fourth-suite-from-70-to-80-without-changing-counts",
+        "adding-a-selftest-flag-inside-the-existing-script-moves-the-leaf-denominator-only-by-the-new-theorems",
+        "page-freshness-selftest-extends-in-place-from-32-to-40-without-changing-counts"
+      ],
+      "derivation": "前一轮已把主审计自身自检作为第四套并入合计入口，四套为脚本清单八条、页面新鲜度四十条、发布副本同步二十二条、主审计自身十条，合计八十条；本轮为惰性导入与诊断补的用例仍挂在同一个 `selftest()` 函数里，不新增开关、不新增报告字段，也不改 counts 的三十四个键或 info 的十一条。新增八条后主审计自身从十条变十八条，四套合计从八十条变八十八条（八加四十加二十二加十八），`--selftest` 仍先于数据加载返回、不写任何报告，所以页面叶值分母只因定理层新增六条（每条九个叶值，共五十四）变化。新增用例只调用注入假 importer 与临时哨兵，不导入真实脚本也不碰真实哨兵，四套真实自检仍按原样执行；普通审计与 `--write-report` 路径没有改任何分支，`quality_report.json` 的 error、warning、info 与 counts 键集合不变。",
+      "conclusion": "导入失败八条用例必须并入既有主审计 selftest()，使其十条→十八条、四套合计八十→八十八条，且不改 counts 三十四键、info 十一条与报告文件，叶子只随新增定理增长。",
+      "application": "在 `quality_audit.py` 既有 `selftest()` 末尾追加八条用例并更新 docstring；README 的合计命令说明与第485轮记录同步改为四套八十八条，口径表保持四套；收尾仍只跑 `python3 scripts/quality_audit.py --selftest`，断言输出恰有八十八条 PASS 与八个哨兵 PASS，页面由后续构建循环按原顺序重生成。",
+      "confidence": "verified"
     }
   ]
 }

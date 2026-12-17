@@ -41,8 +41,17 @@ SHA256 快照复核；不加载数据、不写报告、不改 counts 键或 info
 selftest() 作为第四套并列；本脚本自检只注入假套件与临时哨兵目录，覆盖异常套件打印
 ERROR 后继续跑完其余、非零套件、哨兵被改写/新建/删除、前后同缺席、字节码开关在异常后
 恢复、全部套件异常与空套件列表返回 1 等十条用例，全程不碰仓库与真实哨兵。
+第 485 轮：把默认套件改为惰性导入（模块导入与取 selftest 都发生在逐套 try 内），
+某个模块导入失败只让该套记 ERROR 与退出码 2、其余套件与哨兵复核照常完成，不再整条
+--selftest 抛 traceback；抽出 _lazy_selftest() / _default_suite_specs() 供自检注入
+假 importer。主审计自检追加八条：导入失败只影响该套且打印 ModuleNotFoundError、
+缺 selftest 属性打印 AttributeError、惰性套件只在调用时导入、透传非零返回、默认四套
+名单与自身 selftest 身份、诊断输出不含临时目录绝对路径、ERROR 行早于只读复核与汇总、
+两套导入失败汇总 0/2 且哨兵复核仍执行；合计八十八条（8+40+22+18），仍不加载数据、
+不写报告、不改 counts 34 键与 info 11 条。
 """
 import hashlib
+import importlib
 import json
 import os
 import re
@@ -102,6 +111,24 @@ def _readonly_snapshot(root=None, sentinels=None):
     return snap
 
 
+def _lazy_selftest(module_name, importer=None):
+    """惰性套件：调用时才导入模块并执行其 selftest()，导入失败留给聚合器逐套诊断。"""
+    def run():
+        mod = (importer or importlib.import_module)(module_name)
+        return mod.selftest()
+    return run
+
+
+def _default_suite_specs():
+    """默认四套：三支脚本惰性导入 + 本脚本 selftest；构造时不导入任何模块。"""
+    return [
+        ("check_script_inventory", _lazy_selftest("check_script_inventory")),
+        ("check_page_freshness", _lazy_selftest("check_page_freshness")),
+        ("sync_site", _lazy_selftest("sync_site")),
+        ("quality_audit", selftest),
+    ]
+
+
 def _run_selftest_all(suite_specs=None, sentinels=None, root=None):
     base = ROOT if root is None else root
     rels = READONLY_SENTINELS if sentinels is None else tuple(sentinels)
@@ -114,16 +141,7 @@ def _run_selftest_all(suite_specs=None, sentinels=None, root=None):
             scripts_dir = os.path.dirname(os.path.abspath(__file__))
             if scripts_dir not in sys.path:
                 sys.path.insert(0, scripts_dir)
-            import check_page_freshness
-            import check_script_inventory
-            import sync_site
-
-            suite_specs = [
-                ("check_script_inventory", check_script_inventory.selftest),
-                ("check_page_freshness", check_page_freshness.selftest),
-                ("sync_site", sync_site.selftest),
-                ("quality_audit", selftest),
-            ]
+            suite_specs = _default_suite_specs()
         for name, fn in suite_specs:
             try:
                 rc = fn()
@@ -272,6 +290,106 @@ def selftest():
         rc, out = run([], ["a.txt"], td)
         ok = rc == 1 and "selftest-all 0/0 suites passed" in out
         record("aggregate-empty-suite-list-returns-1", ok)
+
+        imported = []
+
+        def fake_missing(name):
+            imported.append(name)
+            raise ModuleNotFoundError("No module named %r" % name)
+
+        calls.clear()
+        rc, out = run([
+            ("check_page_freshness", _lazy_selftest("missing_suite", importer=fake_missing)),
+            ("good", good),
+        ], ["a.txt"], td)
+        ok = (
+            rc == 1
+            and calls == ["good"]
+            and imported == ["missing_suite"]
+            and "selftest-suite ERROR check_page_freshness ModuleNotFoundError: No module named 'missing_suite'" in out
+            and "selftest-all 1/2 suites passed (check_page_freshness=2, good=0)" in out
+        )
+        record("lazy-import-failure-diagnosed-and-other-suites-run", ok)
+
+        class NoSelftest(object):
+            pass
+
+        def fake_no_attr(name):
+            imported.append(name)
+            return NoSelftest()
+
+        imported.clear()
+        rc, out = run([
+            ("broken_attr", _lazy_selftest("m", importer=fake_no_attr)),
+        ], ["a.txt"], td)
+        ok = (
+            rc == 1
+            and imported == ["m"]
+            and "selftest-suite ERROR broken_attr AttributeError: " in out
+            and "selftest-all 0/1 suites passed (broken_attr=2)" in out
+        )
+        record("lazy-missing-selftest-attribute-diagnosed", ok)
+
+        imported.clear()
+
+        class GoodMod(object):
+            @staticmethod
+            def selftest():
+                return 0
+
+        fn = _lazy_selftest("probe", importer=lambda name: imported.append(name) or GoodMod)
+        ok = imported == [] and fn() == 0 and imported == ["probe"]
+        record("lazy-selftest-imports-only-when-called", ok)
+
+        class BadMod(object):
+            @staticmethod
+            def selftest():
+                return 1
+
+        fn = _lazy_selftest("badprobe", importer=lambda name: BadMod)
+        record("lazy-selftest-preserves-nonzero-return", fn() == 1)
+
+        specs = _default_suite_specs()
+        ok = (
+            [n for n, _ in specs] == ["check_script_inventory", "check_page_freshness", "sync_site", "quality_audit"]
+            and all(callable(f) for _, f in specs)
+            and specs[3][1] is selftest
+        )
+        record("default-specs-four-names-with-self-selftest", ok)
+
+        abs_td = os.path.abspath(td)
+        rc, out = run([("boom", boom), ("good", good)], ["a.txt"], td)
+        ok = (
+            rc == 1
+            and "selftest-readonly PASS a.txt" in out
+            and td not in out
+            and abs_td not in out
+        )
+        record("aggregate-diagnostics-omit-temp-abs-path", ok)
+
+        calls.clear()
+        rc, out = run([
+            ("check_page_freshness", _lazy_selftest("missing_suite", importer=fake_missing)),
+            ("good", good),
+        ], ["a.txt"], td)
+        ok = (
+            rc == 1
+            and out.index("selftest-suite ERROR check_page_freshness") < out.index("selftest-readonly PASS a.txt")
+            and out.index("selftest-readonly PASS a.txt") < out.index("selftest-all 1/2 suites passed")
+        )
+        record("import-error-line-precedes-readonly-and-summary", ok)
+
+        rc, out = run([
+            ("a", _lazy_selftest("m1", importer=fake_missing)),
+            ("b", _lazy_selftest("m2", importer=fake_missing)),
+        ], ["a.txt"], td)
+        ok = (
+            rc == 1
+            and out.count("selftest-suite ERROR") == 2
+            and "selftest-all 0/2 suites passed (a=2, b=2)" in out
+            and "readonly 1/1 sentinels unchanged" in out
+        )
+        record("two-import-failures-summary-0-of-2-still-checks-sentinels", ok)
 
     fails = sum(1 for _, ok in results if not ok)
     print("quality_audit: selftest %d/%d passed" % (len(results) - fails, len(results)))
