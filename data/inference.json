@@ -9614,6 +9614,84 @@
       "conclusion": "第502轮完成后版本号为 0.9.230，定理层 730 条，页面叶值应为 77,003，README、index、backlog、页面与发布副本需同步一致。",
       "application": "依次更新 index 与 README、backlog 与页面生成物，跑 docs/build.py → sync_site.py → check_page_freshness.py --write-report → quality_audit.py --write-report 循环至 quality_report.json md5 连续稳定、freshness diff 0、site same true；最后核对 git push 远端改动文件 SHA 与本地一致，并用 present_files 只交付本轮改动文件。",
       "confidence": "verified"
+    },
+    {
+      "id": "main-audit-must-cover-consecutive-module-call-time-exceptions",
+      "title": "主审计聚合器必须补连续两个模块 selftest() 调用期异常的回归夹具",
+      "premises": [
+        "main-audit-selftest-must-cover-module-call-time-runtime-error",
+        "aggregate-selftest-must-run-remaining-suites-after-one-suite-fails",
+        "aggregator-import-failure-diagnostic-needs-exception-type-and-ordering"
+      ],
+      "derivation": "第502轮只用一个 qa_bad_callraise_502 夹具验证单次调用期 RuntimeError 落入逐套 try；单次异常只能证明首个失败被捕获，无法锁定两次连续异常时逐套状态是否被覆盖、退出码汇总是否仍按套累加、后续套件是否还能执行。按聚合器的逐套循环与失败退出码记 2 的口径，第二个调用期异常必须同样在套内边界被捕获，不能短路后续 good 套件，也不能把第一套的退出码覆盖或丢失。若缺少两个异常套件同场执行的用例，未来改动把错误状态提升到循环外或只保留末条异常时，单夹具用例仍可能通过而多失败场景已经退化，因此必须补一条同时覆盖连续两次调用期异常的回归用例。此外，现有 real-mixed 用例只混入缺 selftest 属性、导入期 raise 与不可调用三类，未覆盖两个调用期异常模块连续失败；新增夹具还应纳入临时 sys.path 与 finally 清理，避免第二个模块残留缓存干扰后续测试。",
+      "conclusion": "主审计 selftest 必须新增一条同时传入两个调用期异常模块套件与一个正常套件的用例，锁住连续两次异常仍逐套隔离且不中断后续套件。",
+      "application": "在 quality_audit.py 的临时 sys.path 夹具块新增 qa_bad_callraise2_503.py，并新增 real-module-consecutive-call-time-exceptions-aggregate-counts：把 real_callraise、real_callraise2 与 good 三套及哨兵 a.txt 传入聚合器，断言 rc==1、calls==['good']、两条 ERROR 都在、只读行在 ERROR 之后且 good 仍被执行。",
+      "confidence": "verified"
+    },
+    {
+      "id": "consecutive-call-time-exception-fixtures-must-differ-by-module-and-exception",
+      "title": "连续调用期异常夹具的模块名与异常类型消息必须与既有夹具区分",
+      "premises": [
+        "main-audit-call-time-runtime-error-fixture-must-differ-from-import-time-failure",
+        "bad-module-file-fixtures-must-restore-sys-path-and-sys-modules",
+        "aggregator-lazy-suite-must-preserve-selftest-return-codes-and-import-once"
+      ],
+      "derivation": "聚合器通过 import_module 导入模块并把模块对象缓存在 sys.modules，若第二个夹具复用 qa_bad_callraise_502 或同名文件，导入会命中缓存或覆盖同一路径，导致第二套实际复跑第一个模块，既不能证明两次独立调用期异常，也让日志消息难以区分哪一套失败。第488轮与第502轮已明确夹具必须顶层只定义 selftest 函数、导入成功后在调用时抛异常；为了让连续两套计数与诊断可分辨，第二个夹具还应使用不同异常类型与不同消息，使 ERROR 行和汇总计数都能被逐套核对，避免两套同名或同消息时计数看似通过、实际只验证了同一分支。同时，第二套若抛与第一套完全相同的消息，ERROR 行文本会重复，断言只能按出现次数通过，无法发现套名与摘要串行或套件顺序交换；使用 ValueError 与独立消息还能顺带验证异常类型从动态类型名获取，而非写死为 RuntimeError。",
+      "conclusion": "连续调用期异常夹具必须使用独立模块文件名与独立模块名，并在 selftest() 调用时抛带可区分异常类型和消息的异常，不能复用既有夹具名或导入期 raise。",
+      "application": "在 fixtures 元组中新增 qa_bad_callraise2_503，内容为顶层 def selftest(): raise ValueError('bad selftest call 503')；与 qa_bad_callraise_502 的 RuntimeError 消息并存，用例分别断言两条 ERROR 行文本及 real_callraise=2、real_callraise2=2 两个套件退出码。",
+      "confidence": "verified"
+    },
+    {
+      "id": "consecutive-call-time-exceptions-must-aggregate-both-exit-codes",
+      "title": "连续两次调用期异常后汇总行必须同时记录两个套件的退出码 2",
+      "premises": [
+        "main-audit-must-cover-consecutive-module-call-time-exceptions",
+        "main-audit-call-time-runtime-error-must-preserve-diagnostics-and-continue",
+        "aggregator-import-failure-diagnostic-needs-exception-type-and-ordering"
+      ],
+      "derivation": "聚合器为每个失败套件记录退出码 2，并在汇总行按传入顺序打印「passed/total suites passed (name=code, ...)」。当 real_callraise、real_callraise2、good 三套里前两套都在调用期抛异常时，只有 good 返回 0，因此通过数必须为 1、总数必须为 3，括号内必须同时出现 real_callraise=2 与 real_callraise2=2 以及 good=0。如果实现只保留最后一个失败码、把第二个失败误计为 0，或把第一条异常抛出循环，汇总文本就会与逐套 ERROR 数量不一致，必须靠断言完整汇总串而非仅查 rc 来锁定。汇总行里的括号明细必须保留传入顺序而非字典排序或去重，real_callraise 在前、real_callraise2 在后、good 在末；若把两个失败套件合并或只打印总数，测试也必须失败，这样才真正锁住逐套退出码账本。",
+      "conclusion": "连续两个调用期异常加一个正常套件时，汇总行必须精确为 1/3 suites passed (real_callraise=2, real_callraise2=2, good=0)，且总退出码为 1。",
+      "application": "在 real-module-consecutive-call-time-exceptions-aggregate-counts 中断言 rc==1、out 含上述完整汇总串、out.count('selftest-suite ERROR')==2，并断言 calls==['good'] 与 readonly 1/1 sentinels unchanged，同时核对两个坏模块都在 sys.modules 中。",
+      "confidence": "verified"
+    },
+    {
+      "id": "consecutive-call-time-exception-diagnostics-must-keep-order-and-hygiene",
+      "title": "连续调用期异常的两条 ERROR 必须按套件顺序先于只读行且不泄漏路径",
+      "premises": [
+        "consecutive-call-time-exceptions-must-aggregate-both-exit-codes",
+        "real-bad-module-file-diagnostics-must-omit-paths-and-keep-order",
+        "main-audit-call-time-runtime-error-must-preserve-diagnostics-and-continue"
+      ],
+      "derivation": "聚合器按传入顺序逐套执行，失败时先打印 selftest-suite ERROR <套名> <异常类型>: <净化摘要>，全部套件结束后才做只读哨兵检查，最后打印 selftest-all 汇总。因此连续两次调用期异常场景中，real_callraise 的 ERROR 行必须早于 real_callraise2 的 ERROR 行，两条都必须早于 selftest-readonly PASS a.txt，只读行又必须早于 selftest-all 1/3 suites passed。异常消息与文件名都来自临时目录，若诊断输出直接包含 repr(e) 或文件名路径，会把临时目录或仓库根泄漏出去，因此必须继续用净化摘要并对整段输出做 _path_leaks 校验。此外还要断言只会出现两条 selftest-suite ERROR，防止某个异常被重复打印或第二套被吞掉；整段输出只允许出现哨兵相对名 a.txt，不出现临时绝对路径。",
+      "conclusion": "连续调用期异常用例必须断言两条 ERROR 按传入套件顺序排列、早于只读 PASS 行与汇总行，并确认整段输出不含临时目录、其绝对路径与仓库根。",
+      "application": "在新用例中用 out.index 链式断言 real_callraise ERROR < real_callraise2 ERROR < selftest-readonly PASS a.txt < selftest-all 1/3 suites passed，并对 (td, abs_td, ROOT) 调用 _path_leaks 断言为空表，保持与第502轮单异常用例相同的路径卫生口径。",
+      "confidence": "verified"
+    },
+    {
+      "id": "consecutive-call-time-exception-fixtures-share-cleanup-and-remain-readonly",
+      "title": "新增第二个调用期异常夹具必须并入既有 fixtures 清理并保持只读",
+      "premises": [
+        "main-audit-call-time-runtime-error-fixture-must-stay-temporary-and-readonly",
+        "bad-module-real-import-drill-must-prove-no-bytecode-artifacts",
+        "bad-module-file-fixtures-must-restore-sys-path-and-sys-modules"
+      ],
+      "derivation": "quality_audit.py --selftest 在临时目录写入全部真实坏模块文件，并在 finally 中统一移除 sys.path 插入项、从 sys.modules 弹出 fixtures 元组里的每个模块名，再断言临时目录不存在 __pycache__。第503轮新增的 qa_bad_callraise2_503 如果单独写入却不加入同一 fixtures 元组，清理循环就漏掉它，模块缓存与临时文件状态可能残留；同时新用例仍必须走 _lazy_selftest 与 _run_selftest_all 的内存捕获路径，不加载 data 文件、不改写报告，才能保持 --selftest 的只读契约。此外，新夹具所在临时目录的清理检查必须放在 finally 之后，并断言 sys.path 不再包含 td、fixtures 中全部模块名都不在 sys.modules，防止测试顺序依赖或第二次导入命中残留对象。",
+      "conclusion": "第二个调用期异常模块文件必须写入同一个 TemporaryDirectory 并加入同一个 fixtures 元组参与 finally 清理，新增用例不得加载仓库数据、写报告或触发字节码落盘。",
+      "application": "在 quality_audit.py 的 fixtures 元组中把 (bad_callraise2, ...) 与四个既有夹具并列，清理断言仍遍历 fixtures 检查所有模块均不在 sys.modules、td 不在 sys.path、临时目录无 __pycache__；--selftest 仍先于 build_report() 返回。",
+      "confidence": "verified"
+    },
+    {
+      "id": "consecutive-call-time-exception-case-extends-seven-suites-to-181",
+      "title": "主审计补连续调用期异常用例后七套自检合计一百八十一条，版本升至 0.9.231",
+      "premises": [
+        "main-audit-call-time-runtime-error-case-extends-seven-suites-to-180",
+        "call-time-runtime-error-case-bumps-version-and-leaf-count",
+        "adding-a-selftest-flag-inside-the-existing-script-moves-the-leaf-denominator-only-by-the-new-theorems"
+      ],
+      "derivation": "第502轮七套用例分布为 check_script_inventory 17、check_count_claims 8、audit_skill_plans 8、check_leveling_budget 8、check_page_freshness 48、sync_site 31、quality_audit 60，合计 180 条；第503轮只在主审计 selftest 追加一条 real-module-consecutive-call-time-exceptions-aggregate-counts，六支脚本均未改动，因此新分布为主审计 61、合计 181。本轮新增六条定理，每条含 6 个标量字段与 3 个 premises 元素共 9 个叶值，六条共增加 54 个叶值，不新增 counts 键或 info 条数，所以页面叶值从 77,003 变为 77,057，版本从 0.9.230 升到 0.9.231。",
+      "conclusion": "第503轮完成后主审计自检为 61 条、七套合计 181 条，版本号为 0.9.231，定理层 736 条，页面叶值应为 77,057，README、index、backlog 与页面需同步一致。",
+      "application": "改完脚本与定理后先跑 quality_audit.py --selftest 确认 17/17、8/8、8/8、8/8、48/48、31/31、61/61、181/181 与 7/7，再按 build → sync_site → check_page_freshness --write-report → quality_audit --write-report 的循环收敛并核对版本、叶值与远端提交。",
+      "confidence": "verified"
     }
   ]
 }

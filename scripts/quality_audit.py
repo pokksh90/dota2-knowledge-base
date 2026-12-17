@@ -137,6 +137,13 @@ qa_bad_callraise_502，走默认 importer 验证调用期 RuntimeError 落进逐
 其余套件与哨兵照常、ERROR 行保留异常类型与消息且输出不含仓库根或临时路径；主审计自检
 五十九条→六十条，七套合计 17+8+8+8+48+31+60=180 条，仍不加载数据、不写报告、不改
 counts 34 键与 info 11 条。
+
+第 503 轮：在临时 sys.path 夹具元组追加第二个调用期异常模块 qa_bad_callraise2_503（顶层定义
+selftest() 并在调用时抛 ValueError），新增 real-module-consecutive-call-time-exceptions-aggregate-counts
+用例，一次传入两个调用期异常套件与 good 套件，验证两套都记退出码 2、两条 ERROR 按顺序先于只读
+PASS 与汇总行、汇总为 1/3 suites passed (real_callraise=2, real_callraise2=2, good=0)，且输出路径
+卫生干净；主审计自检六十条→六十一条，七套合计 17+8+8+8+48+31+61=181 条，仍不加载数据、
+不写报告、不改 counts 34 键与 info 11 条。
 """
 import hashlib
 import importlib
@@ -641,10 +648,12 @@ def selftest():
         bad_raise = "qa_bad_raise_488"
         bad_noncall = "qa_bad_noncall_488"
         bad_callraise = "qa_bad_callraise_502"
+        bad_callraise2 = "qa_bad_callraise2_503"
         fixtures = (
             (bad_noattr, "PLACEHOLDER = 1\n"),
             (bad_raise, "raise RuntimeError('bad module import 488')\n"),
             (bad_callraise, "def selftest():\n    raise RuntimeError('bad selftest call 502')\n"),
+            (bad_callraise2, "def selftest():\n    raise ValueError('bad selftest call 503')\n"),
             (bad_noncall, "selftest = 42\n"),
         )
         for modname, body in fixtures:
@@ -698,6 +707,29 @@ def selftest():
                 and not _path_leaks(out, (td, abs_td, ROOT))
             )
             record("real-module-selftest-call-time-runtime-error-diagnosed", ok)
+
+            calls.clear()
+            rc, out = run([
+                ("real_callraise", _lazy_selftest(bad_callraise)),
+                ("real_callraise2", _lazy_selftest(bad_callraise2)),
+                ("good", good),
+            ], ["a.txt"], td)
+            ok = (
+                rc == 1
+                and calls == ["good"]
+                and bad_callraise in sys.modules
+                and bad_callraise2 in sys.modules
+                and out.count("selftest-suite ERROR") == 2
+                and "selftest-suite ERROR real_callraise RuntimeError: bad selftest call 502" in out
+                and "selftest-suite ERROR real_callraise2 ValueError: bad selftest call 503" in out
+                and out.index("selftest-suite ERROR real_callraise") < out.index("selftest-suite ERROR real_callraise2")
+                and out.index("selftest-suite ERROR real_callraise2") < out.index("selftest-readonly PASS a.txt")
+                and out.index("selftest-readonly PASS a.txt") < out.index("selftest-all 1/3 suites passed")
+                and "selftest-all 1/3 suites passed (real_callraise=2, real_callraise2=2, good=0)" in out
+                and "readonly 1/1 sentinels unchanged" in out
+                and not _path_leaks(out, (td, abs_td, ROOT))
+            )
+            record("real-module-consecutive-call-time-exceptions-aggregate-counts", ok)
 
             rc, out = run([("real_noncall", _lazy_selftest(bad_noncall))], ["a.txt"], td)
             ok = (
