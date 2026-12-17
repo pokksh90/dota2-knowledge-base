@@ -159,6 +159,16 @@ td/x.json 记录行并返回 0 的假套件走完整聚合输出，断言聚合�
 _path_leaks(out, (td, abs_td)) 为 [td]、对 (ROOT,) 为空表，干净 good 套件输出对三针仍为
 空表；主审计自检六十二条→六十三条，七套合计 18+10+10+10+49+32+63=192 条，仍不加载
 数据、不写报告、不改 counts 34 键与 info 11 条。
+
+第 507 轮：主审计已有仓库根与临时目录各自的假套件记录行注入用例，但缺同一假套件输出
+同时含两条记录行时的双针遍历顺序对照。新增
+output-hygiene-guard-turns-red-on-injected-dual-lines-needle-order：假套件依次打印
+td/x.json 与 ROOT/README.md 两条 PASS 记录行并返回 0，走完整聚合输出后按
+(ROOT, td, abs_td) 针表断言返回 [ROOT, td]、按 (td, ROOT, abs_td) 断言返回 [td, ROOT]，
+干净 good 套件对三针仍为空表；主审计自检六十三条→六十四条。其余三支脚本
+check_script_inventory、check_page_freshness 与 sync_site 的独立 "probe " 注入文本
+同轮改拼实际记录行通道并各补一条双针保序用例，自检 18→19、49→50、32→33，七套合计
+19+10+10+10+50+33+64=196 条，仍不加载数据、不写报告、不改 counts 34 键与 info 11 条。
 """
 import hashlib
 import importlib
@@ -1193,6 +1203,28 @@ def selftest():
             and _path_leaks(out_clean506, (ROOT, td, abs_td)) == []
         )
         record("output-hygiene-guard-turns-red-on-injected-temp-line-in-suite-output", ok)
+
+        # 第507轮追加一条：同一假套件聚合输出同时含临时目录与仓库根记录行，按两种针表返回保序双针。
+        dual_td_line = os.path.join(td, "x.json")
+        dual_root_line = os.path.join(ROOT, "README.md")
+
+        def dual_leaky_suite():
+            print("quality_audit: selftest PASS fake-case at " + dual_td_line)
+            print("quality_audit: selftest PASS fake-case at " + dual_root_line)
+            return 0
+
+        rc_dual, out_dual = run([("dualleak", dual_leaky_suite)], ["a.txt"], td)
+        rc_clean507, out_clean507 = run([("good", good)], ["a.txt"], td)
+        ok = (
+            rc_dual == 0
+            and "quality_audit: selftest PASS fake-case at " + dual_td_line in out_dual
+            and "quality_audit: selftest PASS fake-case at " + dual_root_line in out_dual
+            and _path_leaks(out_dual, (ROOT, td, abs_td)) == [ROOT, td]
+            and _path_leaks(out_dual, (td, ROOT, abs_td)) == [td, ROOT]
+            and rc_clean507 == 0
+            and _path_leaks(out_clean507, (ROOT, td, abs_td)) == []
+        )
+        record("output-hygiene-guard-turns-red-on-injected-dual-lines-needle-order", ok)
 
     fails = sum(1 for _, ok in results if not ok)
     print("quality_audit: selftest %d/%d passed" % (len(results) - fails, len(results)))

@@ -115,6 +115,13 @@ str(e) 截进报告 diffs；write_report() 三行失败诊断也在异常类型�
 selftest 风格文本，断言 _path_leaks 严格返回 [ROOT] 与 [td]，并用 rendered 对
 (ROOT, td, os.path.abspath(td)) 三重针再确认干净输出返回空表，避免恒空守卫让原断言空转；
 自检四十八条→四十九条，仍不读真实页面、不写真实报告。
+
+第 507 轮：把第505轮的独立 "probe " 注入文本改拼进与实际记录行同格式的 rendered 通道
+（root_line 含 ROOT/README.md、temp_line 含 td/x.json），并追加一条
+output-hygiene-guard-turns-red-on-injected-record-needle-order 用例：同一段 rendered
+同时拼 temp_line 与 root_line，按 (ROOT, td, abspath(td)) 针表断言返回 [ROOT, td]、
+按 (td, ROOT, abspath(td)) 断言返回 [td, ROOT]，原 rendered 对三针仍为空表；
+自检四十九条→五十条，仍不读真实页面、不写真实报告。
 """
 import hashlib
 import importlib.util
@@ -808,10 +815,18 @@ def selftest():
           _path_leaks(rendered, (td, os.path.abspath(td))) == [])
 
     # 第505轮追加一条：对整段输出卫生断言所用守卫做注入路径正向探针，证明它不是恒空守卫。
+    # 第507轮：探针改拼与实际记录行同格式的 rendered 通道，并补双针保序用例。
+    root_line = "check_page_freshness: selftest PASS fake-case at " + os.path.join(ROOT, "README.md")
+    temp_line = "check_page_freshness: selftest PASS fake-case at " + os.path.join(td, "x.json")
     check("output-hygiene-guard-turns-red-on-injected-repo-and-temp-paths",
-          _path_leaks(rendered + "\nprobe " + os.path.join(ROOT, "README.md"), (ROOT,)) == [ROOT]
-          and _path_leaks(rendered + "\nprobe " + os.path.join(td, "x.json"),
-                          (td, os.path.abspath(td))) == [td]
+          _path_leaks(rendered + "\n" + root_line, (ROOT,)) == [ROOT]
+          and _path_leaks(rendered + "\n" + temp_line, (td, os.path.abspath(td))) == [td]
+          and _path_leaks(rendered, (ROOT, td, os.path.abspath(td))) == [])
+    check("output-hygiene-guard-turns-red-on-injected-record-needle-order",
+          _path_leaks(rendered + "\n" + temp_line + "\n" + root_line,
+                      (ROOT, td, os.path.abspath(td))) == [ROOT, td]
+          and _path_leaks(rendered + "\n" + temp_line + "\n" + root_line,
+                          (td, ROOT, os.path.abspath(td))) == [td, ROOT]
           and _path_leaks(rendered, (ROOT, td, os.path.abspath(td))) == [])
 
     p_x = os.path.join(td, "pf-report-multi.json")

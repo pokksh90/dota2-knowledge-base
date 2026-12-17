@@ -77,6 +77,13 @@ sync_page() 的仓库页不可读、副本不可读、写入失败三行诊断�
 文本、把临时目录嵌进诊断风格文本，分别断言 _path_leaks 严格返回 [ROOT] 与 [td]，并用
 joined_out 对 ROOT、captured_diag 对 td 与 os.path.abspath(td) 再确认干净输出返回空表，
 避免恒空守卫让原两条断言空转；自检三十一条→三十二条，仍不碰真实仓库与发布副本。
+
+第 507 轮：把第505轮的独立 "probe " 注入文本改拼进与实际记录行同格式的 joined_out 与
+captured_diag 通道（root_line 含 ROOT/README.md、temp_line 含 td/x.py），并追加一条
+output-hygiene-guard-turns-red-on-injected-record-needle-order 用例：把两通道与两条记录行
+拼成 dual_channel，按 (ROOT, td, abspath(td)) 针表断言返回 [ROOT, td]、按
+(td, ROOT, abspath(td)) 断言返回 [td, ROOT]，两条原始通道仍分别对单针为空表；
+自检三十二条→三十三条，仍不碰真实仓库与发布副本。
 """
 import contextlib
 import hashlib
@@ -487,10 +494,19 @@ def selftest():
            and _path_leaks(captured_diag, (td, os.path.abspath(td))) == []
            and _path_leaks(captured_diag, (ROOT,)) == [])
     # 第505轮追加一条：对整段输出与捕获诊断卫生断言所用守卫做注入路径正向探针。
+    # 第507轮：探针改拼与实际记录行同格式的 joined_out / captured_diag 通道，并补双针保序用例。
+    root_line = "sync_site: selftest PASS fake-case at " + os.path.join(ROOT, "README.md")
+    temp_line = "sync_site: selftest PASS fake-case at " + os.path.join(td, "x.py")
     record("output-hygiene-guard-turns-red-on-injected-repo-and-temp-paths",
-           _path_leaks(joined_out + "\nprobe " + os.path.join(ROOT, "README.md"), (ROOT,)) == [ROOT]
-           and _path_leaks(captured_diag + "\nprobe " + os.path.join(td, "x.py"),
+           _path_leaks(joined_out + "\n" + root_line, (ROOT,)) == [ROOT]
+           and _path_leaks(captured_diag + "\n" + temp_line,
                            (td, os.path.abspath(td))) == [td]
+           and _path_leaks(joined_out, (ROOT,)) == []
+           and _path_leaks(captured_diag, (td, os.path.abspath(td))) == [])
+    dual_channel = joined_out + "\n" + root_line + "\n" + captured_diag + "\n" + temp_line
+    record("output-hygiene-guard-turns-red-on-injected-record-needle-order",
+           _path_leaks(dual_channel, (ROOT, td, os.path.abspath(td))) == [ROOT, td]
+           and _path_leaks(dual_channel, (td, ROOT, os.path.abspath(td))) == [td, ROOT]
            and _path_leaks(joined_out, (ROOT,)) == []
            and _path_leaks(captured_diag, (td, os.path.abspath(td))) == [])
 

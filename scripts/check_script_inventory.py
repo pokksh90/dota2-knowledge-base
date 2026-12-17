@@ -95,6 +95,13 @@ write_report 捕获的多行异常输出仍单行且不含临时目录/仓库根
 绝对路径分别嵌进 selftest 风格文本，断言 _path_leaks 严格返回 [ROOT] 与 [README]，并用
 emitted_text 对 (ROOT, README) 双重针再确认干净输出返回空表，避免恒空守卫让原断言空转；
 自检十七条→十八条，仍不读真实 README、不写真实报告。
+
+第 507 轮：把第505轮的独立 "probe " 注入文本改拼进与实际记录行同格式的 emitted_text 通道
+（root_line 含 ROOT/x.py、readme_line 含 README），并追加一条
+output-hygiene-guard-turns-red-on-injected-record-needle-order 用例：同一段 emitted_text
+先拼仓库根记录行再拼 README 记录行，按 (ROOT, README) 针表断言返回 [ROOT, README]、
+按 (README, ROOT) 断言返回 [README, ROOT]，原 emitted_text 仍为空表；自检十八条→十九条，
+仍不读真实 README、不写真实报告。
 """
 import contextlib
 import io
@@ -907,9 +914,16 @@ def selftest():
                 all(ln.startswith("check_script_inventory: selftest ") and "/" not in ln
                     for ln in emitted))
     # 第505轮追加一条：对整段输出卫生断言所用守卫做注入路径正向探针，证明它不是恒空守卫。
+    # 第507轮：探针改拼与实际记录行同格式的 emitted_text 通道，并补双针保序用例。
+    root_line = "check_script_inventory: selftest PASS fake-case at " + os.path.join(ROOT, "x.py")
+    readme_line = "check_script_inventory: selftest PASS fake-case at " + README
     check_plain("output-hygiene-guard-turns-red-on-injected-repo-and-readme-paths",
-                _path_leaks(emitted_text + "\nprobe " + os.path.join(ROOT, "x.py"), (ROOT,)) == [ROOT]
-                and _path_leaks(emitted_text + "\nprobe " + README, (README,)) == [README]
+                _path_leaks(emitted_text + "\n" + root_line, (ROOT,)) == [ROOT]
+                and _path_leaks(emitted_text + "\n" + readme_line, (README,)) == [README]
+                and _path_leaks(emitted_text, (ROOT, README)) == [])
+    check_plain("output-hygiene-guard-turns-red-on-injected-record-needle-order",
+                _path_leaks(emitted_text + "\n" + root_line + "\n" + readme_line, (ROOT, README)) == [ROOT, README]
+                and _path_leaks(emitted_text + "\n" + root_line + "\n" + readme_line, (README, ROOT)) == [README, ROOT]
                 and _path_leaks(emitted_text, (ROOT, README)) == [])
 
     def _capture_write(report, **kw):
