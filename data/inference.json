@@ -9302,6 +9302,84 @@
       "conclusion": "六支脚本的路径守卫对齐必须只影响自检实现与用例计数，不得改变 write_report 的 0/1/2 返回码、main 的普通退出语义、哨兵文件或报告字段。",
       "application": "改完脚本后先分别跑六支 --selftest 确认全过，再跑 quality_audit.py --selftest 确认真实只读哨兵 8/8 未变；随后依次跑 audit_skill_plans.py --write-report、check_leveling_budget.py --write-report、check_page_freshness.py --write-report、check_count_claims.py --all --write-report 与 quality_audit.py --write-report，核对三份报告仍是 0 error / 0 warning 且计数主张保持 204 处。",
       "confidence": "verified"
+    },
+    {
+      "id": "closing-script-exception-summary-must-scrub-roots-and-collapse-lines",
+      "title": "异常摘要占位必须推广到其余六支收尾脚本且保持同一替换与压行口径",
+      "premises": [
+        "exception-summary-must-scrub-absolute-filenames-before-diagnostic",
+        "exception-diagnostic-must-collapse-multiline-text-to-single-line",
+        "closing-script-hygiene-probes-must-stay-inside-temp-dir-and-readonly"
+      ],
+      "derivation": "主审计脚本在第491轮已经用 _exception_summary(exc, base=None) 证明：诊断文本若直接拼接 str(exc)，可能把仓库根、临时目录、异常自带的 filename/filename2 绝对路径带进输出，而且多行异常会破坏逐行诊断的单行结构。其余六支收尾脚本此前要么只打印异常类型名、丢弃了可读原因，要么像新鲜度检查那样直接截取 str(e)[:80] 放进报告差异字段，口径并不一致。把同一函数按本地实现复制进 check_script_inventory、check_count_claims、audit_skill_plans、check_leveling_budget、check_page_freshness 与 sync_site：先收集 ROOT、base 的绝对路径与异常自带的绝对 filename/filename2，按字符串长度从长到短排序去重后逐个替换为 <file>，最后用 splitlines 拼成单行。不反向导入 quality_audit 以保持脚本独立运行和惰性聚合自检不形成循环依赖。",
+      "conclusion": "六支收尾脚本必须各自拥有与主审计同口径的 _exception_summary，先替换绝对路径再压成单行，且不得反向导入 quality_audit。",
+      "application": "修改任何会打印或写入异常信息的收尾脚本时，先确认诊断文本经过本地 _exception_summary；自检用带绝对 filename 的 SyntaxError 与含临时目录的多行自定义异常做夹具，断言输出含 <file>、不含换行且 _path_leaks 对临时目录、其绝对形式与仓库根都返回空表。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-script-write-report-diagnostics-must-append-sanitized-exception-summary",
+      "title": "五支写报告脚本的失败诊断必须在相对标签与类型名后追加已净化的异常摘要",
+      "premises": [
+        "inventory-write-report-diagnostics-must-use-relative-label-only",
+        "leveling-write-report-diagnostics-must-use-relative-label-only",
+        "closing-script-exception-summary-must-scrub-roots-and-collapse-lines"
+      ],
+      "derivation": "第494至496轮给五支脚本建立 write_report 时，为了不泄露临时路径，诊断只打印稳定相对标签和 type(e).__name__，并把捕获到的异常对象 e 闲置不用；这样虽然安全，但 FileNotFoundError 与 PermissionError、JSONDecodeError 的具体原因被完全吞掉，排障只能复现。现在已有本地 _exception_summary，且它会把 ROOT、base 与异常绝对路径替换为 <file> 再压成单行，所以可以在保留标签和类型名的前提下追加「: 摘要」。五支脚本统一把 base 取为目标报告路径的 dirname(abspath(path))：写失败时异常 filename 与目录都会被替换，写后读取失败时注入异常消息里出现的临时目录也会被替换，解析失败时 JSONDecodeError 自带的行列信息保留。输出仍是一行，前缀与返回码 0/1/2 不变。",
+      "conclusion": "五支写报告脚本的三类失败诊断必须输出「标签 (异常类型: 净化摘要)」，base 取目标报告目录，返回码和前缀保持不变。",
+      "application": "改 write_report 诊断格式时同步更新五支脚本自检：保留原有返回码与单行断言，再用多行 PermissionError 与坏目录写失败检查输出含 <file> 占位符、不含临时目录及仓库根路径；全部跑完后运行 quality_audit --selftest，聚合捕获后仍须 171/171 通过且真实只读哨兵不变。",
+      "confidence": "verified"
+    },
+    {
+      "id": "freshness-unparsable-page-diff-must-use-sanitized-exception-summary",
+      "title": "页面新鲜度检查的不可解析页面诊断不得再截入含绝对路径的原始异常文本",
+      "premises": [
+        "exception-summary-must-scrub-absolute-filenames-before-diagnostic",
+        "path-hygiene-assertions-need-a-reusable-leak-check-not-inline-substring-tests",
+        "closing-script-exception-summary-must-scrub-roots-and-collapse-lines"
+      ],
+      "derivation": "check_page_freshness.build_report 在读取页面失败时，把 page 字段写成「异常类型名: str(e)[:80]」并进入 diffs，随后 main 用 DIFF 行打印。缺 DATA 标记和坏 JSON 的消息不含路径，但页面路径是目录时 IsADirectoryError 的消息会带上该目录的绝对路径，畸形 UTF-8 的 UnicodeDecodeError 也可能携带位置上下文；一旦页面路径是临时目录或部署时的绝对路径，这条报告与打印就会泄漏路径，而此前自检只验证类型名前缀，没有验证路径卫生。既然本地已有 _exception_summary，unparsable-page 分支应先用页面所在目录为 base 净化并压成单行，再截取前 80 个字符；异常类型名前缀和早期返回字段形状保持不变，原有四条坏页用例仍按前缀识别错误种类，页面缺失与非目录型坏页的既有诊断保持不变。",
+      "conclusion": "新鲜度报告的 unparsable-page 诊断必须先用页面目录为 base 的异常摘要净化再截断，不能直接截取原始 str(e)。",
+      "application": "自检用目录充当页面路径触发 IsADirectoryError，断言 page 字段仍以 IsADirectoryError: 开头、含 <file> 占位符且 _path_leaks 对临时目录及其绝对形式和仓库根都为空；同时检查坏 JSON、畸形 UTF-8 与缺标记三条既有前缀断言以及截断口径不回退。",
+      "confidence": "verified"
+    },
+    {
+      "id": "sync-site-error-diagnostics-must-use-sanitized-summary-without-changing-reread-exact-line",
+      "title": "同步脚本的读写失败诊断追加净化摘要，但写后重读失败的精确单行标签保持不变",
+      "premises": [
+        "post-write-reread-diagnostic-must-be-one-placeholder-line-only",
+        "exception-summary-must-scrub-absolute-filenames-before-diagnostic",
+        "closing-script-exception-summary-must-scrub-roots-and-collapse-lines"
+      ],
+      "derivation": "sync_site 的源页不可读、副本不可读与写入失败三处 OSError 捕获此前没有绑定异常变量，只打印固定占位标签，导致 PermissionError 与磁盘写满、路径类型错误等原因无法区分；而它的写后校验读取失败输出已有精确单行标签断言「写后校验读取失败：<tmp>/dota2-kb-site/index.html」并用 endswith 检查，不能随意追加内容。因此只给前三处 OSError 绑定 e，并在标签后用本地 _exception_summary 追加「(异常类型: 摘要)」，base 分别取仓库页所在目录或发布目录；写后校验读取失败的两行保持原样。这样既恢复失败原因又不破坏第489轮验收的精确诊断行；注入的模拟异常消息本身不含路径，摘要仍会经过占位与压行，因此诊断输出与捕获到的全部诊断文本都满足路径卫生，且 --check 与写模式共用同一 sync_page 路径。",
+      "conclusion": "同步脚本的源页读取、副本读取与写入失败三类诊断必须在占位标签后追加已净化的异常摘要，而写后校验读取失败仍保持既有精确单行标签不变。",
+      "application": "自检新增用例断言三条失败诊断分别含 PermissionError 与 simulated read/deploy read/copy 文案、不含临时目录或仓库根，且既有 post-write-reread-diagnostic-exact-line 断言继续通过；修改同步脚本后先跑 --selftest 确认 30/30。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-script-exception-summary-cases-must-cover-multiline-and-embedded-subpaths",
+      "title": "异常摘要自检必须同时覆盖多行异常、绝对 filename 与嵌套子路径夹具",
+      "premises": [
+        "exception-summary-must-scrub-absolute-filenames-before-diagnostic",
+        "exception-diagnostic-must-collapse-multiline-text-to-single-line",
+        "closing-script-exception-summary-must-scrub-roots-and-collapse-lines"
+      ],
+      "derivation": "仅验证「输出里有 <file>」不足以证明摘要函数完整：异常可能自带绝对 filename 而消息文本不重复该路径；可能含换行把一行诊断拆成多行；也可能在消息里把临时目录拼接成更深子路径，替换前缀后留下 /sub/x 这样的后缀。为此六支脚本各追加同构用例：构造带绝对 filename 与换行的 SyntaxError，传入临时目录为 base，断言摘要含 <file>、不含换行、以「invalid syntax at <file>」结束且路径卫生守卫返回空表；再注入多行 PermissionError，消息包含临时目录本身与其下 sub/x 子路径，走真实 write_report 或 sync_page 捕获输出，断言输出只有一个换行、含「first line denied <file>」且对临时目录、其 abspath 与仓库根的泄漏检查全为空。新鲜度脚本还把同一断言扩展到目录型页面的 unparsable-page 字段。",
+      "conclusion": "每支脚本的异常摘要用例必须同时覆盖 SyntaxError 绝对 filename、多行异常压行与嵌套子路径替换，并走真实诊断输出链路。",
+      "application": "新增用例时保留原有路径卫生守卫断言，统一用 _path_leaks 对临时目录、os.path.abspath(临时目录) 与仓库根三针验证摘要、写后输出与报告字段；改完逐支运行 --selftest，确认通过数分别为 16、7、7、7、47、30，并确认各脚本输出中不再出现未替换的临时目录或仓库根。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-script-exception-summary-cases-extend-seven-suites-to-171",
+      "title": "六支脚本各补一条异常摘要用例后七套自检汇总为一百七十一条",
+      "premises": [
+        "closing-script-hygiene-cases-extend-seven-suites-to-165",
+        "closing-script-exception-summary-cases-must-cover-multiline-and-embedded-subpaths",
+        "closing-script-path-guard-alignment-keeps-return-codes-and-report-omission"
+      ],
+      "derivation": "第498轮七套用例分布为 check_script_inventory 15、check_count_claims 6、audit_skill_plans 6、check_leveling_budget 6、check_page_freshness 46、sync_site 29、quality_audit 57，合计 165。本轮六支脚本各自在原有临时目录作用域内追加一条异常摘要用例，分别从 15 增至 16、6 增至 7、6 增至 7、6 增至 7、46 增至 47、29 增至 30；主审计 quality_audit 本身未改，仍为 57。逐项相加得到 16+7+7+7+47+30+57=171。新增用例沿用 check_plain 或 record 在同一结果列表中追加，故各脚本末行 passed 分母与聚合器的 selftest-cases 计数同步变化；聚合器按末次 selftest N/M passed 累加，总通过数应等于 171，且七套退出码仍全部为 0，只读哨兵保持 8/8 不变。",
+      "conclusion": "六支脚本各新增一条异常摘要自检后，七套用例分布为 16/7/7/7/47/30/57，合计 171 条，主审计自身仍 57 条。",
+      "application": "改完后逐支跑 --selftest 核对各自 passed 分母，再跑 quality_audit.py --selftest 核对输出 selftest-cases 171/171 与 selftest-all 7/7；在 README 与 index 中同步写明各套用例数与新合计，并重跑收尾固定循环让页面叶值、计数报告与新鲜度报告收敛。",
+      "confidence": "verified"
     }
   ]
 }

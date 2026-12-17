@@ -60,6 +60,13 @@ dir_label、源页不可读含 page_label、副本不可读含 file_label、copi
 路径尾部的同名片段不命中，子路径与带分隔符的精确路径仍命中；自检二十八条→二十九条。
 
 用法：python3 scripts/sync_site.py [--check | --selftest]
+
+第 499 轮：新增本地 _exception_summary(exc, base=None)，把仓库根、base 目录与异常自带的绝对
+filename/filename2 换成 <file> 占位符并把多行异常压成单行（与 quality_audit 第 491 轮同口径）；
+sync_page() 的仓库页不可读、副本不可读、写入失败三行诊断在既有占位标签后追加
+「异常类型名: 摘要」（base 取对应目录），写后校验读取失败仍保持既有精确单行标签不变；
+自检追加一条：SyntaxError 摘要占位压行且不含临时目录/仓库根，三条失败诊断含异常类型与
+占位摘要且路径干净；自检二十九条→三十条。
 """
 import contextlib
 import hashlib
@@ -88,6 +95,21 @@ def sha256_file(path):
     return h.hexdigest()
 
 
+def _exception_summary(exc, base=None):
+    """异常诊断单行文本：把仓库根、base 与异常绝对文件名替换为 <file> 占位符并压成一行。"""
+    text = str(exc)
+    roots = [ROOT]
+    if base:
+        roots.append(os.path.abspath(base))
+    for attr in ("filename", "filename2"):
+        val = getattr(exc, attr, None)
+        if isinstance(val, str) and os.path.isabs(val):
+            roots.append(val)
+    for p in sorted({p for p in roots if p}, key=len, reverse=True):
+        text = text.replace(p, "<file>")
+    return " ".join(text.splitlines())
+
+
 def sync_page(page, deploy_dir, check_only=False, copier=None,
               page_label="docs/index.html", dir_label="../dota2-kb-site/",
               file_label="../dota2-kb-site/index.html", reader=None):
@@ -103,15 +125,18 @@ def sync_page(page, deploy_dir, check_only=False, copier=None,
     try:
         src_bytes = os.path.getsize(page)
         src_sha = read_sha(page)
-    except OSError:
-        print("sync_site: 仓库页不可读：%s" % page_label)
+    except OSError as e:
+        print("sync_site: 仓库页不可读：%s (%s: %s)" % (
+            page_label, type(e).__name__,
+            _exception_summary(e, os.path.dirname(os.path.abspath(page)))))
         return 2
     if os.path.isfile(deploy):
         try:
             dst_bytes = os.path.getsize(deploy)
             dst_sha = read_sha(deploy)
-        except OSError:
-            print("sync_site: 副本不可读：%s" % file_label)
+        except OSError as e:
+            print("sync_site: 副本不可读：%s (%s: %s)" % (
+                file_label, type(e).__name__, _exception_summary(e, deploy_dir)))
             return 2
         if dst_bytes == src_bytes and dst_sha == src_sha:
             print("sync_site: already-same bytes=%d sha256=%s" % (src_bytes, src_sha))
@@ -130,8 +155,9 @@ def sync_page(page, deploy_dir, check_only=False, copier=None,
         print("sync_site: create %s" % file_label)
     try:
         (copier or shutil.copyfile)(page, deploy)
-    except OSError:
-        print("sync_site: 写入失败：%s" % file_label)
+    except OSError as e:
+        print("sync_site: 写入失败：%s (%s: %s)" % (
+            file_label, type(e).__name__, _exception_summary(e, deploy_dir)))
         return 2
     try:
         a_bytes = os.path.getsize(page)
@@ -412,6 +438,18 @@ def selftest():
                and out25.count("写后校验读取失败") == 1
                and _path_leaks(out23, (td,)) == [] and _path_leaks(out24, (td,)) == []
                and _path_leaks(out25, (td,)) == [])
+
+        abs_td = os.path.abspath(td)
+        fake_mod = os.path.join(td, "pkg", "mod.py")
+        syn = SyntaxError("invalid syntax\nat " + fake_mod, (fake_mod, 1, 1, "x\n", 1, 2))
+        summ = _exception_summary(syn, td)
+        record("exception-summary-scrubs-absolute-paths-and-collapses-lines",
+               "\n" not in summ and "<file>" in summ and "invalid syntax at <file>" in summ
+               and _path_leaks(summ, (td, abs_td, ROOT)) == []
+               and "PermissionError: simulated read error" in out19
+               and "PermissionError: simulated deploy read error" in out20
+               and "PermissionError: simulated copy error" in out21
+               and _path_leaks(out19 + out20 + out21, (td, abs_td, ROOT)) == [])
 
         sibling = td + "-extra"
         record("path-hygiene-guard-uses-word-boundaries",

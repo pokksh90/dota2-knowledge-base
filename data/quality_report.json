@@ -8,7 +8,7 @@
   "infos": [
     "matchups.json: 双向成对记录 disruptor<->faceless-void（counter/countered_by 或 synergy 双写，属同一对关系的两种表述）",
     "count_claims: 204 处主张 → OK 129 / SNAPSHOT 75 / UNTAGGED 0 / UNRESOLVED 0（引文跳过 105、增量跳过 92、操作词跳过 40、name 6；按来源：tactics 46, inference 25, index 59, readme 67, matchups 6, items 1）",
-    "page_freshness: docs/index.html 与现源一致=是（版本 0.9.226，比对 19 个顶层键、76787 个叶值，忽略 meta/generated_at；差异 0 处）；发布副本 ../dota2-kb-site/index.html 与仓库页逐字节一致（6131232 字节）；副本目录 ../dota2-kb-site 另有 2 个额外文件不在比对内（build.py、template.html）——不归 git 管，勿在该目录执行旧构建器以免覆盖副本；其中 2 个与 docs/ 同名（字节与 docs/ 不同 2 个、相同 0 个）、无同名 0 个",
+    "page_freshness: docs/index.html 与现源一致=是（版本 0.9.227，比对 19 个顶层键、76841 个叶值，忽略 meta/generated_at；差异 0 处）；发布副本 ../dota2-kb-site/index.html 与仓库页逐字节一致（6142756 字节）；副本目录 ../dota2-kb-site 另有 2 个额外文件不在比对内（build.py、template.html）——不归 git 管，勿在该目录执行旧构建器以免覆盖副本；其中 2 个与 docs/ 同名（字节与 docs/ 不同 2 个、相同 0 个）、无同名 0 个",
     "script_inventory: README 目录树 scripts/ 已登记 17 支、实际 17 支（未登记 0、幽灵 0）",
     "script_inventory: README 目录树 data/ 已登记 20 份、实际 20 份（未登记 0、幽灵 0）",
     "script_inventory: README 目录树 docs/ 已登记 5 份、实际 5 份（未登记 0、幽灵 0）",
@@ -21,12 +21,12 @@
   "counts": {
     "heroes": 127,
     "rules": 65,
-    "inference": 706,
+    "inference": 712,
     "count_claims": 204,
     "count_claims_untagged": 0,
     "count_claims_unresolved": 0,
     "page_freshness_diffs": 0,
-    "page_freshness_leaves": 76787,
+    "page_freshness_leaves": 76841,
     "page_freshness_site_copy_same": true,
     "page_freshness_site_extras": 2,
     "page_freshness_site_extras_shadow": 2,

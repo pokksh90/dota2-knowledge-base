@@ -98,6 +98,13 @@ exit 0（软检查），写入失败返回 2、写后重读校验失败返回 1�
 路径尾部的同名片段不命中，子路径与带分隔符的精确路径仍命中；自检四十五条→四十六条。
 
 用法：python3 scripts/check_page_freshness.py [--write-report|--selftest]
+
+第 499 轮：新增本地 _exception_summary(exc, base=None)，把仓库根、base 目录与异常自带的绝对
+filename/filename2 换成 <file> 占位符并把多行异常压成单行（与 quality_audit 第 491 轮同口径）；
+build_report() 的 unparsable-page 诊断改用它（base 取页面所在目录），不再把含绝对路径的
+str(e) 截进报告 diffs；write_report() 三行失败诊断也在异常类型名后追加该摘要。自检追加一条：
+目录型页面的 IsADirectoryError 摘要含 <file> 且不含临时目录，SyntaxError 摘要压成单行，
+写后读取的多行 PermissionError 输出仍单行且路径干净；自检四十六条→四十七条。
 """
 import hashlib
 import importlib.util
@@ -281,7 +288,7 @@ def build_report(page_path=None, site_copy=None, site_dir=None, docs_dir=None, p
         page, page_chars = read_page_payload(page_path)
     except Exception as e:  # noqa: BLE001
         report["diffs"] = [{"path": "", "kind": "unparsable-page",
-                            "page": "%s: %s" % (type(e).__name__, str(e)[:80]), "fresh": None}]
+                            "page": "%s: %s" % (type(e).__name__, _exception_summary(e, os.path.dirname(os.path.abspath(page_path)))[:80]), "fresh": None}]
         report["diff_count"] = 1
         return report
 
@@ -299,6 +306,21 @@ def build_report(page_path=None, site_copy=None, site_dir=None, docs_dir=None, p
     return report
 
 
+def _exception_summary(exc, base=None):
+    """异常诊断单行文本：把仓库根、base 与异常绝对文件名替换为 <file> 占位符并压成一行。"""
+    text = str(exc)
+    roots = [ROOT]
+    if base:
+        roots.append(os.path.abspath(base))
+    for attr in ("filename", "filename2"):
+        val = getattr(exc, attr, None)
+        if isinstance(val, str) and os.path.isabs(val):
+            roots.append(val)
+    for p in sorted({p for p in roots if p}, key=len, reverse=True):
+        text = text.replace(p, "<file>")
+    return " ".join(text.splitlines())
+
+
 def write_report(report, path=None, reader=None, label=None):
     """写报告后重读并核对：0=成功、1=写后读取/解析失败或内容不一致、2=写入失败。
 
@@ -307,12 +329,13 @@ def write_report(report, path=None, reader=None, label=None):
     """
     path = path or REPORT
     label = label or REPORT_REL
+    base = os.path.dirname(os.path.abspath(path))
     try:
         with open(path, "w", encoding="utf-8") as f:
             json.dump(report, f, ensure_ascii=False, indent=2)
             f.write("\n")
     except OSError as e:
-        print("check_page_freshness: 写报告失败：%s (%s)" % (label, type(e).__name__))
+        print("check_page_freshness: 写报告失败：%s (%s: %s)" % (label, type(e).__name__, _exception_summary(e, base)))
         return 2
     if reader is None:
         def reader(p):
@@ -321,12 +344,12 @@ def write_report(report, path=None, reader=None, label=None):
     try:
         raw = reader(path)
     except Exception as e:  # noqa: BLE001
-        print("check_page_freshness: 写后校验读取失败：%s (%s)" % (label, type(e).__name__))
+        print("check_page_freshness: 写后校验读取失败：%s (%s: %s)" % (label, type(e).__name__, _exception_summary(e, base)))
         return 1
     try:
         reread = json.loads(raw)
     except Exception as e:  # noqa: BLE001
-        print("check_page_freshness: 写后校验解析失败：%s (%s)" % (label, type(e).__name__))
+        print("check_page_freshness: 写后校验解析失败：%s (%s: %s)" % (label, type(e).__name__, _exception_summary(e, base)))
         return 1
     if reread != report:
         print("check_page_freshness: 写后校验不一致：%s" % label)
@@ -772,6 +795,30 @@ def selftest():
     check("selftest-output-omits-repo-root", _path_leaks(rendered, (ROOT,)) == [])
     check("selftest-output-omits-temp-abs-path",
           _path_leaks(rendered, (td, os.path.abspath(td))) == [])
+
+    p_x = os.path.join(td, "pf-report-multi.json")
+
+    def multi_reader(_p):
+        raise PermissionError("first line\ndenied " + td + " and " + os.path.join(td, "sub", "x.html"))
+
+    rc_x, out_x = _capture_write(sample, path=p_x, reader=multi_reader,
+                                 label="data/page_freshness_report.json")
+    abs_td = os.path.abspath(td)
+    fake_mod = os.path.join(td, "pkg", "mod.py")
+    syn = SyntaxError("invalid syntax\nat " + fake_mod, (fake_mod, 1, 1, "x\n", 1, 2))
+    summ = _exception_summary(syn, td)
+    r_dir = build_report(page_path=page_dir,
+                         site_copy=os.path.join(missing_site, "index.html"),
+                         site_dir=missing_site, docs_dir=br_docs, payload=payload_same)
+    page_msg = r_dir["diffs"][0]["page"] if r_dir["diffs"] else ""
+    check("exception-summary-scrubs-paths-collapses-lines-and-sanitizes-unparsable-page",
+          rc_x == 1 and out_x.count("\n") == 1 and "<file>" in out_x
+          and "PermissionError: first line denied <file>" in out_x
+          and "\n" not in summ and "<file>" in summ and "invalid syntax at <file>" in summ
+          and page_msg.startswith("IsADirectoryError: ") and "<file>" in page_msg
+          and _path_leaks(summ, (td, abs_td, ROOT)) == []
+          and _path_leaks(out_x, (td, abs_td, ROOT)) == []
+          and _path_leaks(page_msg, (td, abs_td, ROOT)) == [])
 
     sibling = td + "-extra"
     check("path-hygiene-guard-uses-word-boundaries",

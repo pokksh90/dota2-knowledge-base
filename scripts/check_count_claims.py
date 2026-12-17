@@ -65,6 +65,12 @@ selftest() 在临时目录跑五条用例：回读成功与坏目录写入返 2�
 兄弟目录与嵌在更长路径尾部的同名片段不命中，子路径与带分隔符的精确路径仍命中；自检五条→六条。
 
 用法：python3 scripts/check_count_claims.py [--all] [--write-report]
+
+第 499 轮：新增本地 _exception_summary(exc, base=None)，把仓库根、base 目录与异常自带的绝对
+filename/filename2 换成 <file> 占位符并把多行异常压成单行（与 quality_audit 第 491 轮同口径），
+write_report() 的写报告失败/写后校验读取失败/解析失败三行诊断在异常类型名后追加该摘要，
+base 取目标报告所在目录；自检追加一条：SyntaxError 绝对文件名与含临时目录的多行
+PermissionError 均被替换并压成一行，write_report 输出仍单行且不含临时目录/仓库根，自检六条→七条。
 """
 import json
 import os
@@ -360,16 +366,32 @@ def build_report():
     return report, claims
 
 
+def _exception_summary(exc, base=None):
+    """异常诊断单行文本：把仓库根、base 与异常绝对文件名替换为 <file> 占位符并压成一行。"""
+    text = str(exc)
+    roots = [ROOT]
+    if base:
+        roots.append(os.path.abspath(base))
+    for attr in ("filename", "filename2"):
+        val = getattr(exc, attr, None)
+        if isinstance(val, str) and os.path.isabs(val):
+            roots.append(val)
+    for p in sorted({p for p in roots if p}, key=len, reverse=True):
+        text = text.replace(p, "<file>")
+    return " ".join(text.splitlines())
+
+
 def write_report(report, path=None, reader=None, label=None):
     """写报告后重读并核对：0=成功、1=写后读取/解析失败或内容不一致、2=写入失败。"""
     path = path or os.path.join(ROOT, 'data', 'count_claim_report.json')
     label = label or REPORT_REL
+    base = os.path.dirname(os.path.abspath(path))
     try:
         with open(path, 'w', encoding='utf-8') as f:
             json.dump(report, f, ensure_ascii=False, indent=2)
             f.write('\n')
     except OSError as e:
-        print('check_count_claims: 写报告失败：%s (%s)' % (label, type(e).__name__))
+        print('check_count_claims: 写报告失败：%s (%s: %s)' % (label, type(e).__name__, _exception_summary(e, base)))
         return 2
     if reader is None:
         def reader(p):
@@ -378,12 +400,12 @@ def write_report(report, path=None, reader=None, label=None):
     try:
         raw = reader(path)
     except Exception as e:  # noqa: BLE001
-        print('check_count_claims: 写后校验读取失败：%s (%s)' % (label, type(e).__name__))
+        print('check_count_claims: 写后校验读取失败：%s (%s: %s)' % (label, type(e).__name__, _exception_summary(e, base)))
         return 1
     try:
         reread = json.loads(raw)
     except Exception as e:  # noqa: BLE001
-        print('check_count_claims: 写后校验解析失败：%s (%s)' % (label, type(e).__name__))
+        print('check_count_claims: 写后校验解析失败：%s (%s: %s)' % (label, type(e).__name__, _exception_summary(e, base)))
         return 1
     expected = json.loads(json.dumps(report, ensure_ascii=False))
     if reread != expected:
@@ -488,6 +510,23 @@ def selftest():
                rc6 == 0 and out6 == ''
                and json.loads(open(ordered, encoding='utf-8').read())
                == json.loads(json.dumps(ordered_sample, ensure_ascii=False)))
+
+        p_x = os.path.join(td, 'multi.json')
+
+        def multi_reader(_p):
+            raise PermissionError('first line\ndenied ' + td + ' and ' + os.path.join(td, 'sub', 'x.json'))
+
+        rc_x, out_x = capture(sample, path=p_x, reader=multi_reader)
+        abs_td = os.path.abspath(td)
+        fake_mod = os.path.join(td, 'pkg', 'mod.py')
+        syn = SyntaxError('invalid syntax\nat ' + fake_mod, (fake_mod, 1, 1, 'x\n', 1, 2))
+        summ = _exception_summary(syn, td)
+        record('exception-summary-scrubs-absolute-paths-and-collapses-lines',
+               rc_x == 1 and out_x.count('\n') == 1 and '<file>' in out_x
+               and 'PermissionError: first line denied <file>' in out_x
+               and '\n' not in summ and '<file>' in summ and 'invalid syntax at <file>' in summ
+               and _path_leaks(summ, (td, abs_td, ROOT)) == []
+               and _path_leaks(out_x, (td, abs_td, ROOT)) == [])
 
         sibling = td + '-extra'
         sibling_probe = 'sibling ' + sibling + '/cc.json ok'
