@@ -46,6 +46,14 @@ dir_label、源页不可读含 page_label、副本不可读含 file_label、copi
 之后再跑两条：已记录的逐例结果行不含仓库根路径；第481轮八条诊断输出使用 <tmp>/ 占位标签，
 不含仓库根路径也不含临时目录绝对路径；合计二十四条，仍不碰仓库文件与真实发布副本。
 
+第489轮补写后重读失败用例：第478轮把「写后校验读取失败」的返回码定为 1，但 --selftest 里
+没有样例走到过该分支（注入的 reader 只在读源页或读旧副本时抛错，走的是返回 2 的路径）。
+--selftest 在既有二十四条之后再跑四条：写后重读源页抛 OSError 返回 1、副本保持刚复制好的
+逐字节内容且不打印 synced；写后重读副本抛 OSError 返回 1（即使两侧字节已一致也不能
+把「读不到」当成功），诊断含 file_label；副本原本不存在时写后新建再重读副本失败仍返回 1
+且新副本内容完整；两条写后重读失败的诊断都是单行「写后校验读取失败：<tmp>/...」且不泄露
+临时目录；合计二十八条，仍全部在临时目录内完成。
+
 用法：python3 scripts/sync_site.py [--check | --selftest]
 """
 import contextlib
@@ -318,7 +326,64 @@ def selftest():
                rc22 == 1 and ("sync_site: 写后不一致" in out22 and file_tag in out22
                               and "src=" in out22 and "dst=" in out22))
 
-    captured_diag = "".join([out15, out16, buf17.getvalue(), buf18.getvalue(), out19, out20, out21, out22])
+        # 第489轮追加四条：写后重读源页/副本抛 OSError 返回 1，诊断带 file_label，不能当成功
+        # 23 写后重读源页失败：复制已发生，副本为刚写入的 src，返回 1 且不打印 synced
+        _write_bytes(deploy, stale)
+        reads23 = []
+
+        def fail_page_on_reread(path):
+            reads23.append(path)
+            if len(reads23) == 3:
+                raise PermissionError("simulated post-write page reread error")
+            return sha256_file(path)
+
+        rc23, out23 = captured(reader=fail_page_on_reread)
+        record("post-write-page-reread-error",
+               rc23 == 1 and len(reads23) == 3 and _read_bytes(deploy) == src
+               and ("写后校验读取失败：" + file_tag) in out23 and "synced" not in out23)
+
+        # 24 写后重读副本失败：两侧其实已逐字节一致，读不到仍返回 1，不把未验成当成功
+        _write_bytes(deploy, stale)
+        reads24 = []
+
+        def fail_deploy_on_reread(path):
+            reads24.append(path)
+            if len(reads24) == 4:
+                raise PermissionError("simulated post-write deploy reread error")
+            return sha256_file(path)
+
+        rc24, out24 = captured(reader=fail_deploy_on_reread)
+        record("post-write-deploy-reread-error",
+               rc24 == 1 and len(reads24) == 4 and _read_bytes(deploy) == src
+               and ("写后校验读取失败：" + file_tag) in out24 and "synced" not in out24)
+
+        # 25 副本原本不存在：写后新建副本再重读副本失败，返回 1 且新副本内容完整
+        os.remove(deploy)
+        reads25 = []
+
+        def fail_deploy_reread_after_create(path):
+            reads25.append(path)
+            if len(reads25) == 3:
+                raise PermissionError("simulated post-create reread error")
+            return sha256_file(path)
+
+        rc25, out25 = captured(reader=fail_deploy_reread_after_create)
+        record("post-write-reread-error-after-create",
+               rc25 == 1 and len(reads25) == 3 and os.path.isfile(deploy)
+               and _read_bytes(deploy) == src and ("写后校验读取失败：" + file_tag) in out25
+               and "synced" not in out25)
+
+        # 26 三条写后重读失败输出都以同一条占位标签诊断收尾，每份只出现一次且不带临时目录
+        expected_reread = "sync_site: 写后校验读取失败：" + file_tag + "\n"
+        record("post-write-reread-diagnostic-exact-line",
+               out23.endswith(expected_reread) and out24.endswith(expected_reread)
+               and out25.endswith(expected_reread)
+               and out23.count("写后校验读取失败") == 1 and out24.count("写后校验读取失败") == 1
+               and out25.count("写后校验读取失败") == 1
+               and td not in out23 and td not in out24 and td not in out25)
+
+    captured_diag = "".join([out15, out16, buf17.getvalue(), buf18.getvalue(), out19, out20, out21, out22,
+                             out23, out24, out25])
     joined_out = "\n".join(emitted)
     record("selftest-output-omits-repo-root",
            ROOT not in joined_out and ROOT not in captured_diag)

@@ -8521,6 +8521,84 @@
       "conclusion": "真实坏模块文件演练原地追加六条自检后，主审计为三十条、四套合计一百零七条，且不改报告字段、counts 键或 info 条数，页面叶值只随六条定理增加五十四个。",
       "application": "本轮实测 quality_audit.py --selftest 打印 selftest 30/30 passed 与 selftest-cases 107/107 cases passed across 4 suites，套件汇总为 4/4 suites passed 且八个送兵哨兵未变；README 合计说明与目录树 quality_audit.py 描述同步写三十条与一百零七条，页面重建后按新鲜度报告核对叶值 76,246 与 0 差异。",
       "confidence": "verified"
+    },
+    {
+      "id": "post-write-reread-failure-returns-one-not-two-or-zero",
+      "title": "写后重读失败必须返回 1（已写未验成），不能与写前读取失败返回 2 或成功返回 0 混用",
+      "premises": [
+        "a-sync-step-must-hash-both-files-again-after-the-write-not-before-it",
+        "the-post-write-mismatch-branch-needs-an-injected-copier-to-be-reachable-in-a-test",
+        "post-write-mismatch-diagnostic-must-name-destination-file-like-write-failure"
+      ],
+      "derivation": "sync_page 的退出码按「写入是否已经发生」分层：源页或旧副本在读阶段抛 OSError 时还没有动过发布副本，返回 2（未写、可安全重试）；复制动作抛出 OSError 时也返回 2；而复制之后再读两侧做核对时抛 OSError，副本可能已经被覆盖或新建，此时既不能返回 0 冒充「已验证一致」，也不能返回 2 冒充「根本没写」。既有第478轮把写后校验读取失败定为返回 1，与写后不一致同一档（已写但未验成），但此前注入的 reader 只在读源页或预读旧副本时失败、走的是返回 2 的分支，第478轮文档里写下的返回 1 没有样例走到过。按退出码分层与「写后必须再核对」两前提，写后重读失败的返回值只能钉死在 1，并把诊断写成专门的写后校验读取失败行。对照第478轮六条边界用例：page-read-error 与 deploy-read-error 都发生在复制之前，副本保持 stale 不动，所以它们断言返回 2；写后重读失败发生在复制之后，副本已被改写或新建，二者不能共用同一个返回码，否则调用方无法区分「可原样重试」与「需要人工核对副本」。",
+      "conclusion": "写后重读任一侧文件抛出 OSError 时，sync_page 必须返回 1（已写但未验成），不能返回 0 当作成功，也不能返回 2 与写前读取失败混为一谈。",
+      "application": "第489轮在 sync_site.py 的 selftest() 用例 23 与 24 里，用按调用次数抛 PermissionError 的 reader 让初始读取成功、复制完成后的第 3 次或第 4 次读取失败，逐条断言返回码等于 1；若实现把该分支并进 except OSError 返回 2 或漏掉 try 让异常上抛，这两条会立刻变红，也不会误把未完成的核对算进通过数。",
+      "confidence": "verified"
+    },
+    {
+      "id": "post-write-reread-failure-must-withhold-synced-even-when-copy-landed",
+      "title": "写后重读源页失败时副本虽已落盘，输出不得打印 synced 且仍要带副本文件标签",
+      "premises": [
+        "a-sync-script-that-has-only-been-run-by-hand-on-real-files-needs-a-repeatable-selftest",
+        "diagnostic-labels-are-the-only-locator-when-paths-come-from-another-working-directory",
+        "a-selftest-runs-in-a-temp-tree-so-it-cannot-touch-the-repo-page-or-the-real-deploy-copy"
+      ],
+      "derivation": "写模式先打印 overwrite 或 create 行，再执行复制；复制成功后按第489轮第 23 条用例，写后第一次读取（重读源页）就抛 OSError。此时磁盘上的发布副本已经是刚复制好的新字节，但核对流程在算出一致结论之前中断，所以该次运行的语义只能是「已写但未验成」，而不是「同步成功」。如果诊断沿用 overwrite 行后没有任何失败提示，或错打印出 synced 行，操作者会以为副本已通过双侧 SHA256 校验；同时异常被捕获后打印的行必须带 file_label 占位标签，才能在不是仓库根目录的工作目录下定位到副本文件。因此该分支必须同时满足：返回 1、副本内容等于源页、诊断含「写后校验读取失败：<tmp>/...」、输出不含 synced 字样。这与写后不一致的排除逻辑同构：两者都算已写未验成返回 1，但写后不一致拿到了两侧指纹并打印 src= 与 dst=，写后重读失败连指纹都没拿全，所以只打印错误行与 file_label，不打印任何伪造的读数；把 synced 与 read 失败同时出现在日志里会直接误导收尾判断。",
+      "conclusion": "写后重读源页失败时，副本即使已经写入完整新内容，也只能报告写后校验读取失败并返回 1，输出不得出现 synced，且诊断必须带副本 file_label。",
+      "application": "selftest 用例 post-write-page-reread-error 在旧副本为 stale 时注入第 3 次读取失败，断言 rc23 等于 1、reader 恰好被调用 3 次、副本字节等于源页 src、诊断含「写后校验读取失败：<tmp>/dota2-kb-site/index.html」且全文不含 synced；这样把「写已发生」与「验成」拆成两个可分别断言的事实。",
+      "confidence": "verified"
+    },
+    {
+      "id": "post-write-byte-equality-without-readable-verification-is-not-success",
+      "title": "写后两侧字节其实一致但重读副本失败，仍不能当成功：读不到就不能算验证通过",
+      "premises": [
+        "a-sync-step-must-hash-both-files-again-after-the-write-not-before-it",
+        "a-passing-check-must-report-its-denominator",
+        "a-selftest-failure-is-reported-per-case-plus-a-pass-fraction-so-one-red-case-is-not-hidden"
+      ],
+      "derivation": "写出「同步成功」的充分条件是写后重新读到两侧文件的字节数与 SHA256 全部相等，而不是事先知道复制函数理论上会复制完整。若重读源页成功、重读副本时抛 OSError，即便根据复制前的读数与 copier 的语义可以推断两侧很可能逐字节相同，脚本也拿不到副本的写后指纹，核对分母缺了一项，不能宣称验证通过。把这种情况返 0 会把「推断一致」偷换成「实测一致」；返 2 又会把已复制的状态说成没写。按写前返回 2、写后不一致返回 1 的既有分层，唯一正确行为是返回 1 并打印写后校验读取失败，同时把「重读次数确实到过第 4 次」写成断言，防止用例在更早的读取阶段误伤前一条分支。用例里还断言 reader 调用次数恰为 4，这一计数把执行路径钉死为「预读源页、预读旧副本、写后重读源页、写后重读副本」四步；如果实现漏掉写后核对、或提前返回，调用次数与返回码都会一起对不上，单看返回 1 无法暴露少读一次的问题。",
+      "conclusion": "写后两侧实际字节已经一致，只要重读副本这一步抛出 OSError 没拿到指纹，就不得返回 0，必须返回 1 并报告写后校验读取失败。",
+      "application": "selftest 用例 post-write-deploy-reread-error 让 reader 在前三次调用（源页预读、旧副本预读、写后重读源页）正常返回，只在第 4 次重读副本时抛 PermissionError；断言 rc24 等于 1、调用次数为 4、副本内容等于 src、诊断带 file_label 且没有 synced，从而单独锁死「可读性失败优先于字节相等」这一条。",
+      "confidence": "verified"
+    },
+    {
+      "id": "post-write-reread-failure-after-create-still-returns-one-and-keeps-file",
+      "title": "副本原本不存在时写后新建再重读失败，也走返回 1：新文件完整保留且不误报成功",
+      "premises": [
+        "the-sync-site-selftest-extends-in-place-from-eight-to-fourteen-cases-without-changing-report-or-counts",
+        "a-sync-must-check-destination-path-kind-before-copy-and-preserve-other-files-in-the-directory",
+        "file-system-selftest-happy-paths-leave-unreadable-and-non-regular-paths-untested"
+      ],
+      "derivation": "发布副本不存在且不是 --check 时，sync_page 打印 create 行后复制并新建副本；这条路径与覆盖既有副本的区别在于预读阶段少了读旧副本一次，因此总读取次数从 4 次降到 3 次，攻击点也随之改变：写后第一次读取是第 2 次调用，重读副本是第 3 次调用。此前十四条文件系统边界用例只覆盖了「副本缺失写模式新建并核对成功」，没有覆盖「新建之后核对读取失败」。按第489轮写后失败统一返回 1 的口径，新建路径在重读副本失败时同样返回 1；同时不能因为核对失败就删掉刚建好的副本，它仍需保持完整字节，供操作者事后直接比对或手工接管。新建分支的读取调用序列是「预读源页」加「写后重读源页、副本」三次，与覆盖分支的四次不同；用例同时断言调用次数等于 3、新副本存在且字节等于 src、失败字样与 file_label 在输出里，三者缺一都可能让分支被其它路径误覆盖，也不能证明新建后的副本文件确实完整留在磁盘上供人工复核。",
+      "conclusion": "副本原本不存在时，写后重读副本失败同样返回 1 并打印写后校验读取失败，新建的副本文件必须保留且内容与源页逐字节一致。，并由计数断言确认新增分支确实被走到。",
+      "application": "selftest 用例 post-write-reread-error-after-create 先删掉临时发布副本，再注入一个只在第 3 次调用抛 PermissionError 的 reader；断言返回 1、调用次数恰为 3、副本已存在且字节等于 src、诊断含 file_label 且不出 synced，与已有的写后新建成功用例互为正反两面。",
+      "confidence": "verified"
+    },
+    {
+      "id": "post-write-reread-diagnostic-must-be-one-placeholder-line-only",
+      "title": "写后重读失败的输出以单行占位标签诊断收尾，前置 overwrite/create 行可有但不得带临时路径",
+      "premises": [
+        "selftest-diagnostic-labels-must-be-relative-placeholders",
+        "diagnostic-labels-are-the-only-locator-when-paths-come-from-another-working-directory",
+        "selftest-path-hygiene-must-cover-recorded-cases-and-captured-diagnostics"
+      ],
+      "derivation": "写模式在复制前会先打印一行 overwrite dst=... 或 create <tmp>/... 的提示，所以捕获到的完整输出并不是只有错误行，而是「一行进度 + 一行失败诊断」两行。若为了断言方便把整个输出拿去与错误行做全等比较，会把正常的前置进度行误判为失败；但若只检查是否包含错误字样，又无法防止实现多打一份读数或把真实临时目录拼进诊断。正确口径是：输出必须以「sync_site: 写后校验读取失败：<tmp>/dota2-kb-site/index.html\\n」这行精确收尾，写后校验读取失败字样在每份输出中恰好出现一次，且三份捕获输出（源页重读失败、副本重读失败、新建后重读失败）都不含 td 及任何绝对临时路径；同时这些捕获要并入 captured_diag，继续受两条路径卫生用例把守。这三条输出同时加入了 captured_diag 与 emitted：前者喂给诊断不含临时路径的卫生断言，后者让逐例结果行继续被不含仓库根路径的断言覆盖，保证新增用例不会把路径泄漏回日志。",
+      "conclusion": "写后重读失败的输出允许带前置 overwrite/create 进度行，但必须以单行占位标签诊断结尾且只出现一次，三份捕获都不含临时目录和仓库根路径。",
+      "application": "selftest 用例 post-write-reread-diagnostic-exact-line 不要求整段输出等于错误行，而断言三份捕获都以 expected_reread 结尾、失败字样各计 1 次、td 不出现在任何一份里；随后把这三次输出追加进 captured_diag 与 emitted 一起喂给既有的路径卫生断言，避免新增分支绕开卫生检查。",
+      "confidence": "verified"
+    },
+    {
+      "id": "sync-site-selftest-adds-four-reread-cases-to-28-total-111",
+      "title": "写后重读失败四条用例原地并入后，同步自检二十四→二十八条、四套合计一百一十一条",
+      "premises": [
+        "sync-self-test-extends-in-place-from-fourteen-to-twenty-two-cases-without-changing-report-or-counts",
+        "the-sync-site-selftest-extends-in-place-from-eight-to-fourteen-cases-without-changing-report-or-counts",
+        "selftest-path-hygiene-cases-must-extend-in-place-without-changing-report"
+      ],
+      "derivation": "第488轮结束时四套用例数是脚本清单十一条、页面新鲜度四十二条、发布副本同步二十四条、主审计自身三十条，合计一百零七条；quality_audit 的聚合器按各套末次 selftest N/M passed 行累加实际用例数，任何一套数量变化都会直接反映到 selftest-cases 行。本轮只在 scripts/sync_site.py 的 selftest() 末尾、captured_diag 汇总之前原地追加四条（源页写后重读失败、副本写后重读失败、新建后重读失败、诊断精确单行），不动脚本行为、不新增报告字段、不改 counts 键或 info 条数。于是同步套件由二十四条变为二十八条，四套合计变为十一加四十二加二十八加三十等于一百一十一条，新增六条定理后页面叶值只随每条的九个叶值增加五十四个。这类原地追加方式与此前四十二、二十八、三十条的扩法一致：脚本行为只在 selftest 内增加样例与文档字符串说明，生产分支一行不改，因此页面的 counts 三十四键与 info 十一条保持不变，叶值增量可以精确归因到新增的六条定理。",
+      "conclusion": "写后重读失败四条用例原地追加后，sync_site 自检从二十四条增至二十八条，四套合计从一百零七条增至一百一十一条，且不改报告字段、counts 键与 info 条数。",
+      "application": "实测 python3 scripts/sync_site.py --selftest 打印 28/28 passed，python3 scripts/quality_audit.py --selftest 打印 selftest 30/30 passed、selftest-cases 111/111 cases passed across 4 suites、4/4 suites passed 与 readonly 8/8 sentinels unchanged；README 目录树描述、收尾命令段与第489轮记录同步改为二十八条和一百一十一条。",
+      "confidence": "verified"
     }
   ]
 }
