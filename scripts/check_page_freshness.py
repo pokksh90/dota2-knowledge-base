@@ -92,6 +92,11 @@ page_chars，只有解析成功路径才有该键。本轮追加八条用例：c
 exit 0（软检查），写入失败返回 2、写后重读校验失败返回 1。
 差异以 warn 形式在 quality_audit.py 里出现，不判 error、不改退出码。
 
+第 498 轮：本脚本自检里的路径卫生断言从内联子串判断改为 _path_leaks(text, paths) 的路径词边界口径
+（与 quality_audit._path_leaks 第 497 轮一致：针后遇字母/数字/下划线/连字符/点/反斜杠视为更长名字跳过，
+斜杠与分隔符/结尾命中；针前遇路径名字符跳过），并新增一条正负用例：同名前缀兄弟目录与嵌在更长
+路径尾部的同名片段不命中，子路径与带分隔符的精确路径仍命中；自检四十五条→四十六条。
+
 用法：python3 scripts/check_page_freshness.py [--write-report|--selftest]
 """
 import hashlib
@@ -327,6 +332,31 @@ def write_report(report, path=None, reader=None, label=None):
         print("check_page_freshness: 写后校验不一致：%s" % label)
         return 1
     return 0
+
+
+def _path_leaks(text, paths):
+    """按路径词边界返回 text 中命中的路径针（按传入顺序去重）；与 quality_audit._path_leaks 同口径。"""
+    def _name_char(ch):
+        return ch.isalnum() or ch in "_-."
+
+    out = []
+    for p in paths:
+        if not p or p in out:
+            continue
+        start = 0
+        while True:
+            i = text.find(p, start)
+            if i < 0:
+                break
+            before = text[i - 1] if i > 0 else ""
+            after = text[i + len(p)] if i + len(p) < len(text) else ""
+            left_ok = (not before) or not _name_char(before)
+            right_ok = (not after) or not (_name_char(after) or after == "\\")
+            if left_ok and right_ok:
+                out.append(p)
+                break
+            start = i + 1
+    return out
 
 
 def selftest():
@@ -710,7 +740,7 @@ def selftest():
     check("write-report-roundtrip-with-newline-and-write-failure-code",
           rc_ok == 0 and raw_ok.endswith("\n") and json.loads(raw_ok) == sample
           and rc_bad == 2 and "写报告失败" in out_bad and "FileNotFoundError" in out_bad
-          and td not in out_bad and "no-such-dir-493" not in out_bad)
+          and _path_leaks(out_bad, (td,)) == [] and "no-such-dir-493" not in out_bad)
 
     p_r = os.path.join(td, "pf-report-read-fail.json")
 
@@ -723,7 +753,7 @@ def selftest():
           rc_r == 1 and raw_r.endswith("\n") and json.loads(raw_r) == sample
           and "写后校验读取失败" in out_r and "PermissionError" in out_r
           and "data/page_freshness_report.json" in out_r
-          and out_r.count("\n") == 1 and td not in out_r and ROOT not in out_r)
+          and out_r.count("\n") == 1 and _path_leaks(out_r, (td, ROOT)) == [])
 
     p_m = os.path.join(td, "pf-report-mismatch.json")
     rc_m, out_m = _capture_write(
@@ -732,15 +762,24 @@ def selftest():
     rc_c, out_c = _capture_write(
         sample, path=p_c, reader=lambda _p: "{not-json", label="data/page_freshness_report.json")
     check("write-report-mismatch-and-corrupt-reread-return-1",
-          rc_m == 1 and "写后校验不一致" in out_m and "data/page_freshness_report.json" in out_m and td not in out_m
+          rc_m == 1 and "写后校验不一致" in out_m and "data/page_freshness_report.json" in out_m
+          and _path_leaks(out_m, (td,)) == []
           and rc_c == 1 and "写后校验解析失败" in out_c and "JSONDecodeError" in out_c
-          and td not in out_c
+          and _path_leaks(out_c, (td,)) == []
           and json.loads(open(p_m, encoding="utf-8").read()) == sample
           and json.loads(open(p_c, encoding="utf-8").read()) == sample)
 
-    check("selftest-output-omits-repo-root", ROOT not in rendered)
+    check("selftest-output-omits-repo-root", _path_leaks(rendered, (ROOT,)) == [])
     check("selftest-output-omits-temp-abs-path",
-          td not in rendered and os.path.abspath(td) not in rendered)
+          _path_leaks(rendered, (td, os.path.abspath(td))) == [])
+
+    sibling = td + "-extra"
+    check("path-hygiene-guard-uses-word-boundaries",
+          td in sibling
+          and _path_leaks("at " + sibling + "/leaf.html", (td,)) == []
+          and _path_leaks("at " + os.path.join(td, "sub", "leaf.html"), (td,)) == [td]
+          and _path_leaks('path "' + td + '" end', (td,)) == [td]
+          and _path_leaks("at /data" + td, (td,)) == [])
 
     passed = 0
     for name, ok in cases:

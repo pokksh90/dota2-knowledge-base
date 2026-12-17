@@ -24,6 +24,11 @@ audit_skill_plans.py 只查「then 里有 MARK、预算等式 a+b=c=14、含 18 
 selftest() 在临时目录跑五条用例：写入并回读相等且带结尾换行、坏目录写入返 2 且不报成功、
 注入 reader 抛 PermissionError 返 1 且已写文件完整、注入改值 JSON 与坏 JSON 分别返 1、
 含元组的报告按 JSON 形状规范化后比较（元组经落盘重读会变成数组，不能直接与内存元组判等）。
+
+第 498 轮：自检里的路径卫生断言从 `td not in out` 的朴素子串判断改为本脚本 _path_leaks(text, paths)
+的路径词边界口径（与 quality_audit._path_leaks 第 497 轮一致：针后遇字母/数字/下划线/连字符/点/反斜杠
+视为更长名字跳过，斜杠与分隔符/结尾命中；针前遇路径名字符跳过），并新增一条正负用例：同名前缀
+兄弟目录与嵌在更长路径尾部的同名片段不命中，子路径与带分隔符的精确路径仍命中；自检五条→六条。
 """
 import json
 import os
@@ -93,6 +98,31 @@ def write_report(report, path=None, reader=None, label=None):
     return 0
 
 
+def _path_leaks(text, paths):
+    """按路径词边界返回 text 中命中的路径针（按传入顺序去重）；与 quality_audit._path_leaks 同口径。"""
+    def _name_char(ch):
+        return ch.isalnum() or ch in "_-."
+
+    out = []
+    for p in paths:
+        if not p or p in out:
+            continue
+        start = 0
+        while True:
+            i = text.find(p, start)
+            if i < 0:
+                break
+            before = text[i - 1] if i > 0 else ""
+            after = text[i + len(p)] if i + len(p) < len(text) else ""
+            left_ok = (not before) or not _name_char(before)
+            right_ok = (not after) or not (_name_char(after) or after == "\\")
+            if left_ok and right_ok:
+                out.append(p)
+                break
+            start = i + 1
+    return out
+
+
 def selftest():
     """临时目录内验证 write_report() 的 0/1/2 返回码与诊断口径，不读真实数据、不写真实报告。"""
     import contextlib
@@ -122,7 +152,7 @@ def selftest():
         record('write-report-roundtrip-with-newline-and-write-failure-code',
                rc == 0 and out == '' and raw.endswith('\n') and json.loads(raw) == sample
                and rc2 == 2 and '写报告失败' in out2 and 'FileNotFoundError' in out2
-               and REPORT_REL in out2 and td not in out2 and out2.count('\n') == 1
+               and REPORT_REL in out2 and _path_leaks(out2, (td,)) == [] and out2.count('\n') == 1
                and not os.path.exists(bad_dir))
 
         keep = os.path.join(td, 'keep.json')
@@ -136,21 +166,21 @@ def selftest():
                rc3 == 1 and raw3.endswith('\n') and json.loads(raw3) == sample
                and '写后校验读取失败' in out3 and 'PermissionError' in out3
                and REPORT_REL in out3 and out3.count('\n') == 1
-               and td not in out3 and ROOT not in out3)
+               and _path_leaks(out3, (td, ROOT)) == [])
 
         mis = os.path.join(td, 'mis.json')
         rc4, out4 = capture(sample, path=mis,
                             reader=lambda _p: json.dumps({'checked_strict': 2}))
         record('write-report-mismatch-returns-1-and-keeps-file',
                rc4 == 1 and '写后校验不一致' in out4 and REPORT_REL in out4
-               and out4.count('\n') == 1 and td not in out4
+               and out4.count('\n') == 1 and _path_leaks(out4, (td,)) == []
                and json.loads(open(mis, encoding='utf-8').read()) == sample)
 
         corrupt = os.path.join(td, 'corrupt.json')
         rc5, out5 = capture(sample, path=corrupt, reader=lambda _p: '{not-json')
         record('write-report-corrupt-reread-returns-1-and-keeps-file',
                rc5 == 1 and '写后校验解析失败' in out5 and 'JSONDecodeError' in out5
-               and REPORT_REL in out5 and out5.count('\n') == 1 and td not in out5
+               and REPORT_REL in out5 and out5.count('\n') == 1 and _path_leaks(out5, (td,)) == []
                and json.loads(open(corrupt, encoding='utf-8').read()) == sample)
 
         tup = os.path.join(td, 'tuple.json')
@@ -161,6 +191,17 @@ def selftest():
                rc6 == 0 and out6 == ''
                and json.loads(open(tup, encoding='utf-8').read())
                == json.loads(json.dumps(tuple_sample, ensure_ascii=False)))
+
+        sibling = td + '-extra'
+        sibling_probe = 'sibling ' + sibling + '/leveling.json ok'
+        child_probe = 'child ' + os.path.join(td, 'sub', 'leveling.json')
+        exact_probe = 'path "' + td + '" end'
+        embed_probe = 'embedded /data' + td
+        record('path-hygiene-guard-uses-word-boundaries',
+               td in sibling_probe and _path_leaks(sibling_probe, (td,)) == []
+               and _path_leaks(child_probe, (td,)) == [td]
+               and _path_leaks(exact_probe, (td,)) == [td]
+               and _path_leaks(embed_probe, (td,)) == [])
     fails = sum(1 for _, ok in results if not ok)
     print('check_leveling_budget: selftest %d/%d passed'
           % (len(results) - fails, len(results)))

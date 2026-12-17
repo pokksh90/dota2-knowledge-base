@@ -9224,6 +9224,84 @@
       "conclusion": "本轮六条路径边界用例并入后主审计自检应报 57/57 passed，七套用例汇总应报 159/159 cases passed across 7 suites，且 counts 与 info 保持不变。",
       "application": "以后继续在主审计 selftest 末尾追加守卫用例时，同步更新本文件顶部轮次说明、README 目录树与口径说明里的主审计用例数、七套合计与总条目说明，并只改 index 的机制段与模块 note 前置段；不要改历史轮次的数字快照；改完按 build → sync_site → page_freshness → quality_audit 循环收敛到磁盘报告 md5 稳定。",
       "confidence": "verified"
+    },
+    {
+      "id": "closing-script-hygiene-assertions-must-align-with-word-boundary-path-guard",
+      "title": "其余六支收尾脚本自检里的路径卫生断言必须对齐路径词边界守卫",
+      "premises": [
+        "path-hygiene-assertions-need-a-reusable-leak-check-not-inline-substring-tests",
+        "path-guard-must-not-flag-same-prefix-sibling-directories",
+        "path-guard-left-boundary-must-reject-embedded-suffix-paths"
+      ],
+      "derivation": "第 490 轮只在主审计 quality_audit.py 里把路径卫生判断收拢成带路径词边界的 _path_leaks，第 497 轮又给它补了左右边界语义；但其余六支收尾脚本（check_script_inventory、check_count_claims、audit_skill_plans、check_leveling_budget、check_page_freshness、sync_site）的自检仍沿用旧写法，直接判断临时目录 td 或仓库根 ROOT 是否作为朴素子串出现在输出里。朴素子串会把同名前缀兄弟目录（td 后接 -extra、_bak、数字或点号）以及嵌在更长路径尾部的同名片段当成泄漏：输出里只要出现 td + \"-extra/leaf.html\" 或 \"/data\" + td，\"td not in out\" 就为假，哪怕脚本根本没有打印临时目录本身，收尾自检也会误报失败。既然统一口径已经把兄弟目录和嵌入尾部排除在泄漏之外，其余六支脚本的断言就必须与主审计同口径，否则同一份输出在一个脚本里算干净、在另一个脚本里算泄漏。为避免在惰性聚合的导入顺序里形成环，每支脚本各自保留一份同名同义的本地 _path_leaks(text, paths)，而不是反向 import quality_audit。",
+      "conclusion": "其余六支收尾脚本自检中的所有路径卫生断言都必须改用本脚本 _path_leaks 的路径词边界判断，不得再用 td not in out 或 ROOT not in out 这类朴素子串判断。",
+      "application": "修改任一收尾脚本时，在 write_report 旁放一份与主审计同口径的 _path_leaks（左边界只拒绝路径名字符，右边界拒绝字母/数字/下划线/连字符/点/反斜杠而放行斜杠与分隔符），把自检里的 td not in out_x、ROOT not in out 等断言统一替换为 _path_leaks(out_x, (td, ROOT)) == []；以后新增路径卫生断言也走这个守卫，不再写内联子串判断。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-script-path-guards-must-exclude-sibling-and-embedded-suffix-paths",
+      "title": "六支收尾脚本的路径守卫必须排除同名前缀兄弟目录与嵌入更长路径尾部的同名片段",
+      "premises": [
+        "path-guard-must-not-flag-same-prefix-sibling-directories",
+        "path-guard-left-boundary-must-reject-embedded-suffix-paths",
+        "path-guard-boundary-matching-must-preserve-needle-order-and-dedupe"
+      ],
+      "derivation": "同名前缀兄弟目录 td + \"-extra\" 与嵌入尾部路径 \"/data\" + td 在文件系统上都不是 td 目录本身：前者是另一个目录名，后者是另一条更长的绝对路径，只是字符串上包含 td 片段。路径词边界守卫对针右侧要求下一个字符不是字母、数字、下划线、连字符、点或反斜杠，因此 \"-extra\" 被拒绝；对针左侧要求前一个字符不是路径名字符，因此 \"/data\" 末尾的 a 让这次出现被拒绝，扫描继续向后也找不到合法出现，返回空表。六支脚本新增的自检用例必须先构造 sibling_probe = \"sibling \" + td + \"-extra/...\"，并断言朴素子串 td in sibling_probe 为真（证明旧写法确实会误报），再断言 _path_leaks(sibling_probe, (td,)) == []；嵌入尾部用 \"embedded /data\" + td 构造，同样断言空表。",
+      "conclusion": "六支收尾脚本的 _path_leaks 必须让同名前缀兄弟目录与嵌入更长路径尾部的同名片段返回空表，即使朴素子串判断会在这些文本上命中。",
+      "application": "为任一收尾脚本补路径边界用例时，用临时目录 td 拼出 td + \"-extra/...\" 与 \"/data\" + td 两类负例，同时保留 td in sibling_probe 的对照断言，确保守卫不放宽到永远返回空表；读自检输出时应看到新增 PASS 行，而正常用例输出仍不含 tempfile 目录。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-script-path-guards-must-still-flag-child-and-delimited-exact-paths",
+      "title": "六支收尾脚本的路径守卫收紧边界后仍必须命中子路径与带分隔符的精确路径",
+      "premises": [
+        "path-guard-must-still-flag-child-paths-and-delimited-exact-paths",
+        "a-hygiene-guard-that-never-goes-red-is-indistinguishable-from-no-guard",
+        "selftest-output-must-omit-temp-dir-absolute-paths"
+      ],
+      "derivation": "路径边界收紧只应排除更长名字的延续，不能把真正的泄漏一起放过：真实泄漏经常以子文件路径 td + \"/sub/xxx\" 出现，针后紧跟正斜杠，右边界放行斜杠，所以必须命中；也可能出现在引号、括号、冒号或空白分隔的文本里，精确路径 td 前后都是分隔符，左右边界均放行。如果守卫实现退化成始终返回空表，连真正的临时目录泄漏也会被放过，所有负例与正例都会通过，路径卫生断言就失去意义；反过来，如果守卫退化成普通子串查找，兄弟目录负例又会误报。因此六支脚本的新增用例必须把正负两类绑在同一条 record/check 里：同一个 td 下，兄弟目录与嵌入尾部的文本必须返回空表，子路径 os.path.join(td, \"sub\", ...) 与带引号的精确路径 td 必须返回 [td]，并且用 td in sibling_probe 证明朴素子串会命中同类文本，用一正一反证明边界规则确实在生效而不是恒真或恒空。",
+      "conclusion": "六支收尾脚本的 _path_leaks 在排除兄弟目录与嵌入尾部的同时，必须对 td 的子路径和引号分隔的精确路径返回 [td]，且正负断言放在同一条用例内。",
+      "application": "新增或复核路径用例时，至少构造 child_probe = \"child \" + os.path.join(td, \"sub\", \"file\") 与 exact_probe = 'path \"' + td + '\" end'，断言守卫都返回单元素列表 [td]；如果改动守卫实现，先跑这条用例确认正负两侧同时成立，再看整份自检总数是否与报告一致。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-script-hygiene-probes-must-stay-inside-temp-dir-and-readonly",
+      "title": "六支收尾脚本的路径边界探针必须留在临时目录作用域内且保持只读自检",
+      "premises": [
+        "selftest-output-must-omit-temp-dir-absolute-paths",
+        "path-guard-sibling-directory-cases-must-run-through-aggregator-output",
+        "new-write-report-selftests-stay-readonly-and-off-real-reports"
+      ],
+      "derivation": "新增的路径边界用例只是用临时目录名 td 拼出内存字符串，不创建兄弟目录、不写探针文件、不读真实数据或真实报告；它们放进各脚本已有的 tempfile.TemporaryDirectory 作用域里，复用同一个 td 变量，因此不会多出目录残留或跨用例相互污染。自检入口仍在 main() 首行先判 --selftest 并直接返回，不执行 load、build_report 或 write_report；每条结果只打印用例名与 PASS/FAIL，不打印探针文本，所以整段 --selftest 输出里不会出现临时目录绝对路径或仓库根。主审计聚合入口的只读哨兵仍覆盖 README、index、backlog、三份报告、仓库页与发布副本八项，用例前后 SHA256 不变；新增用例只增加用例计数，不改 counts 34 键与 info 11 条；因此重复跑 --selftest 既不会在磁盘上留下 sibling 目录，也不会让报告字节或页面内容发生漂移，符合收尾脚本自检不产生副作用的一贯口径。",
+      "conclusion": "六支脚本新增的路径边界用例必须复用既有临时目录作用域、只做内存字符串判断、不触碰真实文件与报告，并保持 --selftest 先于数据加载返回。",
+      "application": "写这类用例时直接放在现有 with tempfile.TemporaryDirectory() 块内，用 td 派生的字符串调用 _path_leaks，不调用 os.mkdir/write；把用例收进既有 record/check 计数体系，跑完单脚本再跑 quality_audit.py --selftest，确认 readonly 8/8 sentinels unchanged 且 counts 与 info 条数未变。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-script-hygiene-cases-extend-seven-suites-to-165",
+      "title": "六支脚本各补一条路径边界自检后，七套用例汇总为一百六十五条",
+      "premises": [
+        "path-guard-boundary-cases-extend-quality-audit-selftest-to-57-total-159",
+        "count-claims-and-skill-plan-selftests-add-five-cases-each-and-seventh-suite-total-153",
+        "selftest-path-hygiene-cases-must-extend-in-place-without-changing-report"
+      ],
+      "derivation": "第 497 轮结束时七套用例数是脚本清单十四条、计数主张五条、加点方案审查五条、加点预算五条、页面新鲜度四十五条、发布副本同步二十八条、主审计自身五十七条，合计 14+5+5+5+45+28+57=159 条。本轮给前六支脚本各原地追加一条 path-hygiene-guard-uses-word-boundaries 用例：脚本清单 14→15、计数主张 5→6、加点方案审查 5→6、加点预算 5→6、页面新鲜度 45→46、发布副本同步 28→29；主审计自身仍为 57 条。重新求和得 15+6+6+6+46+29+57=165 条。聚合器逐套读取各脚本末次 selftest N/M passed 行，把 N 累加为 selftest-cases 输出，并对每一套要求 N 与 M 相等；只要某套一条失败，该套返回 1，聚合退出码也非零；新增的一条用例都使用同一个稳定的相对用例名，便于从逐套转发输出里直接数出每套 N 与 M 相等。",
+      "conclusion": "六支脚本各追加一条路径边界用例后，各套自检分别为十五条、六条、六条、六条、四十六条、二十九条、五十七条，七套合计 165 条。",
+      "application": "跑 python3 scripts/quality_audit.py --selftest 后应看到 selftest-cases 165/165 cases passed across 7 suites 与 7/7 suites passed；单独跑六支脚本应分别报 15/15、6/6、6/6、6/6、46/46、29/29 passed；README、index 与 backlog 中的用例数口径同步改为一百六十五条，且不新增被计数检查认作主张的计数形状。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-script-path-guard-alignment-keeps-return-codes-and-report-omission",
+      "title": "路径守卫对齐只改自检断言与本地辅助函数，不改变写报告返回码与报告生成行为",
+      "premises": [
+        "leveling-write-report-failure-codes-must-override-normal-error-status",
+        "write-report-main-flows-must-propagate-verification-status",
+        "a-selftest-flag-runs-before-report-building-and-never-rewrites-the-report-or-counts"
+      ],
+      "derivation": "本轮改动限定在六支收尾脚本的自检断言、辅助函数与 docstring：write_report 的 0/1/2 返回码分支、写后重读与 JSON 形状规范化比较、诊断前缀与相对标签都没有改变；main() 在 --selftest 下仍先于数据加载和报告构建返回，普通模式仍保持各自原本的退出语义（软检查恒 0、加点方案审查有错返回 1），--write-report 仍由校验非零码覆盖。新增用例只改变各脚本自检的用例总数与聚合器的 selftest-cases 汇总，不改 data/quality_report.json 的 counts 键数、info 条数或三份报告的内容形状；哨兵复核要求 README、index、backlog、三份报告、页面与发布副本在 --selftest 前后 SHA256 不变，所以不能因为改脚本而顺手重写任何报告；新增的辅助函数只被自检调用，生产构建、同步、审计与报告打印路径不经过它，运行普通模式时输出与报告字段应与上一轮保持一致。",
+      "conclusion": "六支脚本的路径守卫对齐必须只影响自检实现与用例计数，不得改变 write_report 的 0/1/2 返回码、main 的普通退出语义、哨兵文件或报告字段。",
+      "application": "改完脚本后先分别跑六支 --selftest 确认全过，再跑 quality_audit.py --selftest 确认真实只读哨兵 8/8 未变；随后依次跑 audit_skill_plans.py --write-report、check_leveling_budget.py --write-report、check_page_freshness.py --write-report、check_count_claims.py --all --write-report 与 quality_audit.py --write-report，核对三份报告仍是 0 error / 0 warning 且计数主张保持 204 处。",
+      "confidence": "verified"
     }
   ]
 }

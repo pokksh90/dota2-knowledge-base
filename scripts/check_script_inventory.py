@@ -72,6 +72,11 @@ README 的目录树是手写的：文件一多，目录树里的清单就会悄�
 诊断只用稳定相对标签 data/script_inventory_report.json 与异常类型名；main 透传非零返回码。
 自检原地追加三条写后重读用例，合计十四条，仍不读真实 README、不写真实报告、不改报告字段与 counts 键数。
 
+第 498 轮：本脚本自检里的路径卫生断言从内联子串判断改为 _path_leaks(text, paths) 的路径词边界口径
+（与 quality_audit._path_leaks 第 497 轮一致：针后遇字母/数字/下划线/连字符/点/反斜杠视为更长名字跳过，
+斜杠与分隔符/结尾命中；针前遇路径名字符跳过），并新增一条正负用例：同名前缀兄弟目录与嵌在更长
+路径尾部的同名片段不命中，子路径与带分隔符的精确路径仍命中；自检十四条→十五条。
+
 用法：python3 scripts/check_script_inventory.py [--write-report|--selftest]
 """
 import contextlib
@@ -707,6 +712,31 @@ def write_report(report, path=None, reader=None, label=None):
     return 0
 
 
+def _path_leaks(text, paths):
+    """按路径词边界返回 text 中命中的路径针（按传入顺序去重）；与 quality_audit._path_leaks 同口径。"""
+    def _name_char(ch):
+        return ch.isalnum() or ch in "_-."
+
+    out = []
+    for p in paths:
+        if not p or p in out:
+            continue
+        start = 0
+        while True:
+            i = text.find(p, start)
+            if i < 0:
+                break
+            before = text[i - 1] if i > 0 else ""
+            after = text[i + len(p)] if i + len(p) < len(text) else ""
+            left_ok = (not before) or not _name_char(before)
+            right_ok = (not after) or not (_name_char(after) or after == "\\")
+            if left_ok and right_ok:
+                out.append(p)
+                break
+            start = i + 1
+    return out
+
+
 def selftest():
     """用内存夹具跑 runbook 分区的八条用例，第494轮追加三条 write_report 写后重读校验用例，共十四条；不读真实 README、不写真实报告。"""
     roles = {
@@ -837,8 +867,8 @@ def selftest():
         results.append(ok)
         print("check_script_inventory: selftest %s %s" % ("PASS" if ok else "FAIL", name))
 
-    check_plain("selftest-output-omits-repo-root", ROOT not in emitted_text)
-    check_plain("selftest-output-omits-readme-abs-path", README not in emitted_text)
+    check_plain("selftest-output-omits-repo-root", _path_leaks(emitted_text, (ROOT,)) == [])
+    check_plain("selftest-output-omits-readme-abs-path", _path_leaks(emitted_text, (README,)) == [])
     check_plain("selftest-output-uses-relative-case-labels",
                 all(ln.startswith("check_script_inventory: selftest ") and "/" not in ln
                     for ln in emitted))
@@ -860,7 +890,7 @@ def selftest():
         check_plain("write-report-roundtrip-with-newline-and-write-failure-code",
                     rc_ok == 0 and raw_ok.endswith("\n") and json.loads(raw_ok) == sample
                     and rc_bad == 2 and "写报告失败" in out_bad and "FileNotFoundError" in out_bad
-                    and td not in out_bad and "no-such-dir-494" not in out_bad)
+                    and _path_leaks(out_bad, (td,)) == [] and "no-such-dir-494" not in out_bad)
 
         p_r = os.path.join(td, "si-report-read-fail.json")
 
@@ -874,7 +904,7 @@ def selftest():
                     rc_r == 1 and raw_r.endswith("\n") and json.loads(raw_r) == sample
                     and "写后校验读取失败" in out_r and "PermissionError" in out_r
                     and REPORT_REL in out_r and out_r.count("\n") == 1
-                    and td not in out_r and ROOT not in out_r)
+                    and _path_leaks(out_r, (td, ROOT)) == [])
 
         p_m = os.path.join(td, "si-report-mismatch.json")
         rc_m, out_m = _capture_write(sample, path=p_m,
@@ -883,11 +913,20 @@ def selftest():
         rc_c, out_c = _capture_write(sample, path=p_c,
                                      reader=lambda _p: "{not-json", label=REPORT_REL)
         check_plain("write-report-mismatch-and-corrupt-reread-return-1",
-                    rc_m == 1 and "写后校验不一致" in out_m and REPORT_REL in out_m and td not in out_m
+                    rc_m == 1 and "写后校验不一致" in out_m and REPORT_REL in out_m
+                    and _path_leaks(out_m, (td,)) == []
                     and rc_c == 1 and "写后校验解析失败" in out_c and "JSONDecodeError" in out_c
-                    and td not in out_c
+                    and _path_leaks(out_c, (td,)) == []
                     and json.loads(open(p_m, encoding="utf-8").read()) == sample
                     and json.loads(open(p_c, encoding="utf-8").read()) == sample)
+
+        sibling = td + "-extra"
+        check_plain("path-hygiene-guard-uses-word-boundaries",
+                    td in sibling
+                    and _path_leaks("at " + sibling + "/x.py", (td,)) == []
+                    and _path_leaks("at " + os.path.join(td, "sub", "x.py"), (td,)) == [td]
+                    and _path_leaks('path "' + td + '" end', (td,)) == [td]
+                    and _path_leaks("at /data" + td, (td,)) == [])
 
     passed = sum(1 for r in results if r)
     print("check_script_inventory: selftest %d/%d passed" % (passed, len(results)))
