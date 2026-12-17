@@ -9692,6 +9692,84 @@
       "conclusion": "第503轮完成后主审计自检为 61 条、七套合计 181 条，版本号为 0.9.231，定理层 736 条，页面叶值应为 77,057，README、index、backlog 与页面需同步一致。",
       "application": "改完脚本与定理后先跑 quality_audit.py --selftest 确认 17/17、8/8、8/8、8/8、48/48、31/31、61/61、181/181 与 7/7，再按 build → sync_site → check_page_freshness --write-report → quality_audit --write-report 的循环收敛并核对版本、叶值与远端提交。",
       "confidence": "verified"
+    },
+    {
+      "id": "closing-script-selftest-output-hygiene-must-cover-entire-emitted-text",
+      "title": "三支收尾脚本的自检路径卫生必须覆盖全部已输出用例行与汇总行",
+      "premises": [
+        "selftest-output-must-omit-real-repo-absolute-roots",
+        "selftest-output-must-omit-temp-dir-absolute-paths",
+        "selftest-path-hygiene-must-cover-recorded-cases-and-captured-diagnostics"
+      ],
+      "derivation": "第503轮结束时，脚本清单、页面新鲜度与发布副本同步三支自检已有整段输出不含仓库根与临时目录绝对路径的断言，主审计也对聚合输出与真实坏模块输出做 _path_leaks 校验；但加点方案审查、计数主张与加点预算三支自检只对 write_report() 捕获的失败诊断做路径断言，从未检查 record() 最终打印的逐条用例行与汇总行。若以后这些脚本把用例名、临时目录或仓库根拼进 PASS 行，或汇总行误带绝对路径，现有八条用例仍会全绿，日志却已泄漏本机路径。因此三支脚本必须在各自 selftest() 中同步收集 record() 输出，在临时目录作用域末尾把八条既有用例行、预期 9/9 汇总行与审计成功行合并成整段文本，交给本地 _path_leaks 对 ROOT、td 与 os.path.abspath(td) 三针断言为空表，且该断言自身要放进第九条 record() 计入总数。",
+      "conclusion": "加点方案审查、计数主张与加点预算三支脚本的自检必须新增整段输出路径卫生断言，覆盖全部已打印用例行、汇总行以及审计成功行，不能用局部捕获诊断替代整段输出检查。",
+      "application": "在三支脚本 selftest() 开头维护 emitted 列表，record() 打印前把格式化行追加进去；在临时目录块末尾构造 rendered，调用 _path_leaks(rendered, (ROOT, td, os.path.abspath(td))) == []，再以第 504 轮用例名 selftest-output-omits-repo-root-and-temp-abs-path 记录结果，使三支自检由八条升为九条。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-script-selftest-output-hygiene-must-check-relative-prefix-and-success-label",
+      "title": "自检输出检查必须验证逐行相对前缀与报告成功行相对标签",
+      "premises": [
+        "selftest-diagnostic-labels-must-be-relative-placeholders",
+        "skill-plan-audit-write-report-must-reread-and-return-relative-report-line",
+        "exception-summary-must-scrub-absolute-filenames-before-diagnostic"
+      ],
+      "derivation": "仅断言渲染文本里没有仓库根与临时目录，并不能覆盖另一种路径泄漏：如果某条用例行把当前工作目录、脚本绝对路径或报告绝对路径拼进标签，而该前缀恰好既不是 ROOT 也不是 td，三针检查仍可能放行。因此新增用例还要验证 emitted 中每一条记录行都以稳定的本脚本前缀（如 audit_skill_plans: selftest ）开头，保证标签结构固定且只含相对用例名。审计脚本的 main 在 --write-report 成功时另打印 report -> data/skill_plan_audit.json，必须继续由相对常量 REPORT_REL 拼接并断言 not os.path.isabs(REPORT_REL)，避免第496轮已经修掉的绝对成功行再次回归。计数主张与加点预算的 --write-report 成功行只打印计数摘要与变体摘要，本就不含路径字段，但同样要纳入整段输出卫生检查。",
+      "conclusion": "三支新增自检必须断言所有用例行使用脚本固定前缀，并断言加点方案审查的 --write-report 成功行仍只输出相对 REPORT_REL、不得是绝对路径。",
+      "application": "在三支新用例中追加 all(ln.startswith('<脚本名>: selftest ') for ln in emitted)；audit_skill_plans.py 再把 'report -> ' + REPORT_REL 拼进 rendered，并断言 not os.path.isabs(REPORT_REL)，同时保持成功行只在 wrc == 0 时打印。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-script-write-report-success-and-failure-outputs-must-remain-path-hygienic",
+      "title": "收尾脚本 --write-report 的成功行与失败诊断都必须保持路径卫生",
+      "premises": [
+        "closing-script-write-report-diagnostics-must-append-sanitized-exception-summary",
+        "write-report-main-flows-must-propagate-verification-status",
+        "remaining-write-report-scripts-failure-codes-must-override-normal-status"
+      ],
+      "derivation": "收尾阶段既会运行各脚本的 --selftest，也会运行 --write-report，两者的标准输出都会进入日志；失败诊断已由第499轮统一接入 _exception_summary(e, base) 替换仓库根、目标报告目录与异常绝对文件名，成功输出则必须只包含相对标签或纯数值摘要。逐支核对实际输出：audit_skill_plans 仅打印 checked 摘要与 report -> data/skill_plan_audit.json；check_count_claims 打印 claims 统计与 by source 相对来源名；check_leveling_budget 打印 V 行与 checked 统计；其余三支写报告脚本也只用相对标签或固定占位符。由于失败时返回码 2 或 1、成功时返回 0 并由 main 合并普通错误状态，新增路径卫生用例不得改写这些 0/1/2 语义，也不得在成功路径额外打印临时路径。",
+      "conclusion": "收尾脚本的 --write-report 不论成功还是失败，输出都只能含相对标签、占位符或数值摘要，不能出现仓库根、目标目录或临时绝对路径，且退出码语义保持不变。",
+      "application": "逐支运行收尾脚本的 --write-report 并核对输出，同时让新增自检通过渲染预期成功行与既有失败诊断捕获一起做 _path_leaks 校验；改动只限 selftest() 的记录与断言，不修改 write_report() 的写后重读比较、0/1/2 返回码以及 main() 的返回码合并逻辑。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-script-selftest-output-hygiene-case-must-stay-readonly-and-keep-return-codes",
+      "title": "三支收尾脚本的新增输出卫生用例必须留在只读自检路径内且不改返回码",
+      "premises": [
+        "closing-script-hygiene-probes-must-stay-inside-temp-dir-and-readonly",
+        "new-write-report-selftests-stay-readonly-and-off-real-reports",
+        "aggregator-diagnostics-must-omit-temp-absolute-paths"
+      ],
+      "derivation": "收尾前的 quality_audit.py --selftest 会按进程内顺序调用七套自检，并对八个哨兵文件做前后 SHA256 快照，任何新增自检若读取真实数据、写真实报告或改动报告字段，都会直接破坏只读契约或额外拉动 counts 键与页面叶值分母。三支脚本的新增用例只遍历内存中的 emitted 列表、拼接固定汇总行与相对 REPORT_REL，并调用纯函数 _path_leaks，不需要新开文件、读取 data 目录或写入报告；注入探针 'probe ' + td 与 'probe ' + ROOT 也只是字符串，全程不触碰磁盘写入。main() 仍须在 --selftest 分支先于 load 与 build_report 返回，所有用例通过返回 0、任一失败返回 1，原有 write_report 的 0/1/2 分支不被触碰，counts 34 键与 info 11 条保持不变。",
+      "conclusion": "新增输出卫生用例必须只使用临时目录内已有上下文与内存字符串，不加载数据、不写报告、不改 counts 或 info，并保持三支脚本 --selftest 与 --write-report 的返回码语义。",
+      "application": "把新用例放在既有 TemporaryDirectory 作用域的末尾，仅用 emitted、ROOT、td 与 os.path.abspath(td) 构造断言；改完运行三支脚本 --selftest 确认 9/9，再跑 quality_audit.py --selftest 确认只读哨兵 8/8 未变且用例总数为 184。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-script-output-hygiene-cases-extend-seven-suites-to-184",
+      "title": "三支收尾脚本各补一条输出卫生用例后七套自检合计一百八十四条",
+      "premises": [
+        "consecutive-call-time-exception-case-extends-seven-suites-to-181",
+        "adding-a-selftest-flag-inside-the-existing-script-moves-the-leaf-denominator-only-by-the-new-theorems",
+        "closing-script-hygiene-probes-must-stay-inside-temp-dir-and-readonly"
+      ],
+      "derivation": "第503轮七套用例分布为 check_script_inventory 17、check_count_claims 8、audit_skill_plans 8、check_leveling_budget 8、check_page_freshness 48、sync_site 31、quality_audit 61，合计 181 条。第504轮只在 audit_skill_plans、check_count_claims 与 check_leveling_budget 三支各补一条 selftest-output-omits-repo-root-and-temp-abs-path，其余四支不改，因此新分布为 17、9、9、9、48、31、61，合计 184 条。本轮新增六条定理，每条含 6 个标量字段与 3 个 premises 元素共 9 个叶值，六条共增加 54 个叶值，不新增 counts 键或 info 条数，页面叶值由 77,057 增至 77,111，版本号由 0.9.231 升到 0.9.232，定理层由 736 条增至 742 条。",
+      "conclusion": "第504轮完成后七套自检分布为 17/9/9/9/48/31/61、合计 184 条，版本号 0.9.232，定理层 742 条，页面叶值应为 77,111，README、index、backlog 与页面需同步一致。",
+      "application": "改完后运行 quality_audit.py --selftest，核对三支 9/9 与 selftest-cases 184/184 cases passed across 7 suites、selftest-all 7/7 suites passed、readonly 8/8 sentinels unchanged，再按 build → sync_site → check_page_freshness --write-report → quality_audit --write-report 循环收敛并核对版本与叶值。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-script-output-hygiene-case-must-prove-guard-turns-red-on-injected-paths",
+      "title": "新增输出卫生用例必须用含路径注入文本证明守卫会变红",
+      "premises": [
+        "injected-path-text-must-make-hygiene-guard-return-nonempty",
+        "a-hygiene-guard-that-never-goes-red-is-indistinguishable-from-no-guard",
+        "closing-script-path-guards-must-exclude-sibling-and-embedded-suffix-paths"
+      ],
+      "derivation": "如果新增的整段输出检查只写 _path_leaks(rendered, (ROOT, td, abs_td)) == []，而 _path_leaks 因参数顺序写错、恒返回空表或比较符号写反而失效，干净输出仍会通过，用例无法区分真守卫与永不报警的假守卫。第490轮已确立路径守卫必须能被注入路径文本触发非空，本轮三支新用例因此在检查渲染文本为空表的同时，额外对 'probe ' + td 与 'probe ' + ROOT 分别调用同一个 _path_leaks，断言前者严格返回 [td]、后者严格返回 [ROOT]。这两条正向探针保证针表、左右词边界与返回顺序都真实生效，且与干净输出负例共用同一组路径针；探针文本以空格开头并用独立完整路径，使命中来自边界放行而不是子串偶然匹配；兄弟目录与嵌入后缀按既有词边界语义仍不命中，不把合法相对标签误判为泄漏；这种正负同组断言也便于后续重构时发现守卫实现漂移。",
+      "conclusion": "三支脚本的新增输出卫生用例必须在断言干净渲染文本为空表之外，再用含 td 与 ROOT 的注入文本证明同一守卫分别返回 [td] 与 [ROOT]，避免恒空守卫让用例空转。",
+      "application": "在新 record() 条件中加入 _path_leaks('probe ' + td, (ROOT, td, os.path.abspath(td))) == [td] 与 _path_leaks('probe ' + ROOT, (ROOT, td, os.path.abspath(td))) == [ROOT]，保留 rendered 为空表断言与逐行相对前缀断言，不改 _path_leaks 实现。",
+      "confidence": "verified"
     }
   ]
 }
