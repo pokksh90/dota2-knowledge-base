@@ -89,6 +89,12 @@ write_report 捕获的多行异常输出仍单行且不含临时目录/仓库根
 第 501 轮：给本地 _path_leaks 补一条自检用例（用例名 path-hygiene-guard-dedupes-needles-and-resumes-scan）：
 逆序文本配正序针表且混入重复针与空串时，返回表仍严格按传入针序去重；同一段文本先被同名前缀
 兄弟目录与嵌入路径尾部边界拒绝后，扫描从下一位置继续并在后续合法子路径处命中。自检十六条→十七条。
+
+第 505 轮：给既有的整段自检输出路径卫生断言补一条注入路径正向探针用例
+（output-hygiene-guard-turns-red-on-injected-repo-and-readme-paths）：把仓库根与 README
+绝对路径分别嵌进 selftest 风格文本，断言 _path_leaks 严格返回 [ROOT] 与 [README]，并用
+emitted_text 对 (ROOT, README) 双重针再确认干净输出返回空表，避免恒空守卫让原断言空转；
+自检十七条→十八条，仍不读真实 README、不写真实报告。
 """
 import contextlib
 import io
@@ -900,6 +906,11 @@ def selftest():
     check_plain("selftest-output-uses-relative-case-labels",
                 all(ln.startswith("check_script_inventory: selftest ") and "/" not in ln
                     for ln in emitted))
+    # 第505轮追加一条：对整段输出卫生断言所用守卫做注入路径正向探针，证明它不是恒空守卫。
+    check_plain("output-hygiene-guard-turns-red-on-injected-repo-and-readme-paths",
+                _path_leaks(emitted_text + "\nprobe " + os.path.join(ROOT, "x.py"), (ROOT,)) == [ROOT]
+                and _path_leaks(emitted_text + "\nprobe " + README, (README,)) == [README]
+                and _path_leaks(emitted_text, (ROOT, README)) == [])
 
     def _capture_write(report, **kw):
         buf = io.StringIO()

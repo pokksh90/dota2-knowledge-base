@@ -9770,6 +9770,84 @@
       "conclusion": "三支脚本的新增输出卫生用例必须在断言干净渲染文本为空表之外，再用含 td 与 ROOT 的注入文本证明同一守卫分别返回 [td] 与 [ROOT]，避免恒空守卫让用例空转。",
       "application": "在新 record() 条件中加入 _path_leaks('probe ' + td, (ROOT, td, os.path.abspath(td))) == [td] 与 _path_leaks('probe ' + ROOT, (ROOT, td, os.path.abspath(td))) == [ROOT]，保留 rendered 为空表断言与逐行相对前缀断言，不改 _path_leaks 实现。",
       "confidence": "verified"
+    },
+    {
+      "id": "output-hygiene-checks-need-in-suite-injected-probes-not-only-negative-assertions",
+      "title": "整段输出卫生断言必须在同一套自检内配套注入路径正向探针",
+      "premises": [
+        "a-hygiene-guard-that-never-goes-red-is-indistinguishable-from-no-guard",
+        "injected-path-text-must-make-hygiene-guard-return-nonempty",
+        "selftest-path-hygiene-must-cover-recorded-cases-and-captured-diagnostics"
+      ],
+      "derivation": "第504轮给 audit_skill_plans、check_count_claims 与 check_leveling_budget 三支收尾脚本的整段输出检查，骨架都是把渲染文本交给 _path_leaks 并断言返回空表；脚本清单、页面新鲜度、发布副本同步与主审计也有同类空表断言。空表断言在输出干净时通过，但若 _path_leaks 被误改成恒返回空表、路径针表传错、比较符号写反，或渲染变量拼接错位导致实际扫描的是另一段干净文本，原用例仍会全绿，无法区分真守卫与永不报警的假守卫。第490轮定理已经指出永不变红的守卫与没有守卫不可区分，第654条要求用含路径的注入文本证明守卫返回非空，第631条要求整段输出卫生同时覆盖记录行与捕获诊断。主审计在第490轮已补过直接调用 _path_leaks 的单元探针与打印临时路径的假套件，但其余三支此前只有空表断言；本轮因此要求凡保留整段输出卫生断言的脚本，都在本套 selftest() 内把同一组路径针以注入文本拼进它实际扫描的输出通道，先确认干净通道仍为空表，再确认注入后严格返回对应非空路径列表，测试名要能直接指出这是让卫生守卫变红的正向探针。",
+      "conclusion": "凡保留整段输出卫生断言的收尾脚本，都必须在本套自检内用同一输出通道同时断言干净文本返回空表、注入仓库根或临时目录文本严格返回对应非空路径列表，不能只保留空表断言。",
+      "application": "在 check_script_inventory、check_page_freshness、sync_site 与 quality_audit 的 selftest() 中各保留一条注入正向探针用例：以本套既有的 ROOT、README、td 与 os.path.abspath(td) 作为路径针，把注入文本拼进 emitted_text、rendered、joined_out/captured_diag 或假套件记录行，断言返回列表严格对应预期且原通道仍为空表；运行四支 --selftest 分别确认 18/18、49/49、32/32、62/62，再跑 quality_audit.py --selftest 确认七套 188/188 与 readonly 8/8 未变。",
+      "confidence": "verified"
+    },
+    {
+      "id": "inventory-output-hygiene-probe-must-cover-repo-root-and-readme-needles",
+      "title": "脚本清单的输出卫生探针必须分别覆盖 ROOT 与 README 两枚路径针",
+      "premises": [
+        "closing-script-output-hygiene-case-must-prove-guard-turns-red-on-injected-paths",
+        "selftest-output-must-omit-real-repo-absolute-roots",
+        "path-guard-must-not-flag-same-prefix-sibling-directories"
+      ],
+      "derivation": "check_script_inventory.py 的整段输出卫生由两条并列断言组成：一条把 emitted_text 交给 _path_leaks(emitted_text, (ROOT,)) 判空，另一条交给 _path_leaks(emitted_text, (README,)) 判空，其中 README 是仓库根下的绝对文件路径。只注入仓库根子路径的单一探针只能证明 ROOT 针有效，若 README 分支的针表写错、变量传空或比较失效，干净文本仍会让两条空表断言同时通过，README 针的失效不会被发现。因此正向探针必须对两枚针分别构造含该完整路径的文本并断言返回单位列表：ROOT 用 os.path.join(ROOT, 'x.py') 验证目录根命中，README 用 README 全路径验证文件级针命中；同时保留对原 emitted_text 以 (ROOT, README) 双针扫描为空表的负例。两枚探针都必须遵守第497轮确立的路径词边界语义，兄弟目录或嵌入更长路径尾部的同名片段按第696条仍被拒绝，不能为了变红而把兄弟目录文本当命中；这样同一用例同时覆盖路径针清单、左右边界与干净输出负例三个方面。",
+      "conclusion": "check_script_inventory 的输出卫生正向探针必须分别用仓库根子路径与 README 绝对路径命中 ROOT、README 两枚针，并继续断言原 emitted_text 对双针返回空表。",
+      "application": "在 check_script_inventory.py 的 selftest() 中新增 check_plain 用例 output-hygiene-guard-turns-red-on-injected-repo-and-readme-paths：断言 _path_leaks(emitted_text + '\\nprobe ' + os.path.join(ROOT, 'x.py'), (ROOT,)) == [ROOT]、_path_leaks(emitted_text + '\\nprobe ' + README, (README,)) == [README] 与 _path_leaks(emitted_text, (ROOT, README)) == []；运行 --selftest 确认为 18/18，并经主审计聚合确认 188/188 且不读真实 README、不写报告。",
+      "confidence": "verified"
+    },
+    {
+      "id": "page-freshness-output-hygiene-probe-must-cover-repo-root-and-temp-dir",
+      "title": "页面新鲜度的输出卫生探针必须同时覆盖仓库根与临时目录路径针",
+      "premises": [
+        "closing-script-output-hygiene-case-must-prove-guard-turns-red-on-injected-paths",
+        "selftest-output-must-omit-temp-dir-absolute-paths",
+        "closing-script-selftest-output-hygiene-must-cover-entire-emitted-text"
+      ],
+      "derivation": "check_page_freshness.py 在 selftest 末尾把逐例结果行与汇总行拼成 rendered，再用两条并列断言检查：对 (ROOT,) 为空表、对 (td, os.path.abspath(td)) 为空表。这两枚针分别对应仓库根与临时目录，合法输出里都只允许出现相对路径或 <tmp>/ 占位标签；若只注入仓库根，临时目录针表若失效，干净输出仍通过两条空表断言；若只注入临时目录，仓库根针失效同样不可见。因此第505轮新增的正向探针必须两针都打：在 rendered 后分别拼入含 os.path.join(ROOT, 'README.md') 与含 os.path.join(td, 'x.json') 的探针行，对 ROOT 断言返回 [ROOT]，对 (td, os.path.abspath(td)) 断言按传入顺序去重为 [td]；再对原 rendered 用 (ROOT, td, os.path.abspath(td)) 三重针确认仍为空表。探针文本需带完整路径并前置普通分隔符，避免同名前缀兄弟目录被词边界拒绝而令用例假红；同时保持纯内存、不改 rendered 既有内容、不写真实报告，也不新增 counts 键或 info 条数。",
+      "conclusion": "check_page_freshness 的输出卫生正向探针必须分别注入仓库根子路径与临时目录子路径，证明 ROOT 与 (td, abspath(td)) 两组针都会报非空且原 rendered 仍为空表。",
+      "application": "在 check_page_freshness.py 的 selftest() 中新增 output-hygiene-guard-turns-red-on-injected-repo-and-temp-paths 用例：断言 rendered 追加 ROOT 探针后 _path_leaks(..., (ROOT,)) == [ROOT]，追加 td 探针后 _path_leaks(..., (td, os.path.abspath(td))) == [td]，原 rendered 对三针为空表；运行 --selftest 确认 49/49，再经主审计聚合确认 188/188 与 readonly 8/8 未变。",
+      "confidence": "verified"
+    },
+    {
+      "id": "sync-site-output-hygiene-probe-must-cover-emitted-lines-and-captured-diagnostics",
+      "title": "发布副本同步的输出卫生探针必须分别注入记录行通道与捕获诊断通道",
+      "premises": [
+        "closing-script-output-hygiene-case-must-prove-guard-turns-red-on-injected-paths",
+        "selftest-path-hygiene-must-cover-recorded-cases-and-captured-diagnostics",
+        "closing-script-selftest-output-hygiene-must-check-relative-prefix-and-success-label"
+      ],
+      "derivation": "sync_site.py 的自检输出卫生不只检查一条文本，而是分两个通道：joined_out 收集 record() 打印的逐条用例行，captured_diag 拼接各次 sync_page() 与写后校验捕获的失败诊断；随后两条断言分别要求 joined_out 与 captured_diag 不含 ROOT、captured_diag 含 <tmp>/ 占位且不含 td 与 os.path.abspath(td)。若新增探针只造一段脱离通道的独立字符串，就无法证明真正被断言的 joined_out 或 captured_diag 拼接表达式会把这些文本纳入扫描；若只测其中一个通道，另一通道的变量漏拼或截断也仍可能通过旧的空表断言。因此探针需在 joined_out 后拼接含 os.path.join(ROOT, 'README.md') 的 selftest 风格行并对 ROOT 断言 [ROOT]，在 captured_diag 后拼接含 os.path.join(td, 'x.py') 的诊断风格行并对 (td, os.path.abspath(td)) 断言去重后的 [td]，同时保留原 joined_out 对 ROOT、原 captured_diag 对临时目录双针返回空表的负例。这样两条输出卫生断言各自都有同通道的变红证明，且不触碰真实仓库页与发布副本。",
+      "conclusion": "sync_site 的输出卫生正向探针必须把 ROOT 注入 joined_out 通道、把临时目录注入 captured_diag 通道分别断言命中，并确认两条原通道对原路径针仍返回空表。",
+      "application": "在 sync_site.py 的 selftest() 中新增 record 用例 output-hygiene-guard-turns-red-on-injected-repo-and-temp-paths：断言 joined_out 追加含 ROOT 子路径的行后 _path_leaks 返回 [ROOT]，captured_diag 追加含 td 子路径的行后 _path_leaks 返回 [td]，原 joined_out/captured_diag 仍为空表；运行 --selftest 确认 32/32，再经主审计聚合确认 188/188 且不碰真实发布副本。",
+      "confidence": "verified"
+    },
+    {
+      "id": "main-audit-in-suite-injected-probe-must-cover-recorded-suite-lines",
+      "title": "主审计的套内注入探针必须用假套件记录行走完整聚合输出验证守卫变红",
+      "premises": [
+        "injected-path-text-must-make-hygiene-guard-return-nonempty",
+        "selftest-output-must-omit-real-repo-absolute-roots",
+        "selftest-path-hygiene-must-cover-recorded-cases-and-captured-diagnostics"
+      ],
+      "derivation": "主审计在第490轮已有直接调用 _path_leaks 的仓库根与临时路径单元探针，也有打印临时路径并返回 2 的 leaky 假套件用例，但这些检查要么绕过 _run_selftest_all 的捕获转发链路，要么只针对临时路径且靠非零退出码触发失败汇总。若某次改动只让逐套捕获与转发逻辑漏掉带仓库根路径的普通记录行，或只在套件失败时才保留首行诊断，直接单元探针仍全绿，原有 leaky 用例也可能因退出码非零掩盖漏行。第505轮因此补一条套内注入探针：构造打印含 ROOT/README.md 的 selftest PASS 风格记录行并返回 0 的假套件，走完整 run() 聚合链路，断言聚合返回 0、输出原样包含该行且 _path_leaks(out, (ROOT,)) 严格返回 [ROOT]，再对同一输出确认不含 td 与 abs_td；随后跑干净 good 套件断言输出对 (ROOT, td, abs_td) 为空表。该用例同时覆盖成功退出码路径、记录行转发与仓库根针三者的联动，证明正常成功输出里的绝对路径不会被聚合器静默吞掉。",
+      "conclusion": "主审计必须在自检中构造返回 0 且记录行含仓库根子路径的假套件，经完整聚合输出断言 _path_leaks 返回 [ROOT]，并用干净假套件确认空表。",
+      "application": "在 scripts/quality_audit.py 的 selftest() 临时目录块末尾新增 record 用例 output-hygiene-guard-turns-red-on-injected-repo-line-in-suite-output：root_leaky_suite 打印含 os.path.join(ROOT, 'README.md') 的 PASS 行并返回 0，断言聚合返回 0、输出保留该行且 _path_leaks(out_root, (ROOT,)) == [ROOT]、对 (td, abs_td) 为空表，good 套件输出对三针为空表；运行 --selftest 确认主审计 62/62、七套 188/188 与 readonly 8/8。",
+      "confidence": "verified"
+    },
+    {
+      "id": "in-suite-output-hygiene-probes-extend-seven-suites-to-188",
+      "title": "四支脚本各补一条套内输出卫生探针后七套自检合计一百八十八条",
+      "premises": [
+        "closing-script-output-hygiene-cases-extend-seven-suites-to-184",
+        "adding-a-selftest-flag-inside-the-existing-script-moves-the-leaf-denominator-only-by-the-new-theorems",
+        "closing-script-hygiene-probes-must-stay-inside-temp-dir-and-readonly"
+      ],
+      "derivation": "第504轮结束时七套 selftest 用例分布为 check_script_inventory 17、check_count_claims 9、audit_skill_plans 9、check_leveling_budget 9、check_page_freshness 48、sync_site 31、quality_audit 61，合计 17+9+9+9+48+31+61=184 条，定理层 742 条，版本 0.9.232，页面叶值 77,111。第505轮在 check_script_inventory、check_page_freshness、sync_site 与 quality_audit 四支各追加一条注入路径正向探针用例，另外三支不改，新分布为 18、9、9、9、49、32、62，合计 188 条。新增用例只在既有 selftest 内追加记录与内存断言，不加载数据、不写报告、不新增 counts 键或 info 条数；本轮新增六条定理，每条含 6 个标量字段与 3 个 premises 元素共 9 个叶值，六条共增加 54 个叶值，页面叶值应由 77,111 增至 77,165，不含新定理的叶值增量仍为新增用例与说明文字，版本号由 0.9.232 升到 0.9.233，定理层由 742 条增至 748 条。",
+      "conclusion": "第505轮完成后七套自检分布为 18/9/9/9/49/32/62、合计 188 条，版本号 0.9.233，定理层 748 条，页面叶值应为 77,165，README、index、backlog 与页面需同步一致。",
+      "application": "改完后跑四支脚本 --selftest 确认 18/18、49/49、32/32、62/62，再跑 quality_audit.py --selftest 核对 selftest-cases 188/188 cases passed across 7 suites、selftest-all 7/7 suites passed 与 readonly 8/8 sentinels unchanged；随后按 docs/build.py → sync_site.py → check_page_freshness.py --write-report → quality_audit.py --write-report 循环收敛并核对版本、定理数与叶值。",
+      "confidence": "verified"
     }
   ]
 }

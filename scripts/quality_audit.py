@@ -144,6 +144,14 @@ selftest() 并在调用时抛 ValueError），新增 real-module-consecutive-cal
 PASS 与汇总行、汇总为 1/3 suites passed (real_callraise=2, real_callraise2=2, good=0)，且输出路径
 卫生干净；主审计自检六十条→六十一条，七套合计 17+8+8+8+48+31+61=181 条，仍不加载数据、
 不写报告、不改 counts 34 键与 info 11 条。
+
+第 505 轮：主审计虽有 _path_leaks 直接注入探针与打印临时路径假套件用例，但缺一条「假套件
+记录行里嵌入仓库根、走完整聚合输出后再由同一组输出卫生守卫复核」的套内注入正向探针：
+新增 output-hygiene-guard-turns-red-on-injected-repo-line-in-suite-output，构造打印
+ROOT/README.md 的假套件，断言聚合返回 1、输出含该套 ERROR 行且 _path_leaks(out, (ROOT,))
+严格等于 [ROOT]，同时干净 good 套件输出对 (ROOT, td, abs_td) 仍为空表；主审计自检
+六十一条→六十二条，七套合计 18+9+9+9+49+32+62=188 条，仍不加载数据、不写报告、不改
+counts 34 键与 info 11 条。
 """
 import hashlib
 import importlib
@@ -1140,6 +1148,25 @@ def selftest():
         late_501 = "at " + td + "-extra/x then at /data" + td + " then at " + td + "/sub/x"
         ok = _path_leaks(late_501, (td,)) == [td]
         record("hygiene-guard-resumes-after-rejected-boundary-hits", ok)
+
+        # 第505轮追加一条：假套件记录行注入仓库根子路径，走完整聚合输出后确认输出卫生守卫会变红。
+        repo_line = os.path.join(ROOT, "README.md")
+
+        def root_leaky_suite():
+            print("quality_audit: selftest PASS fake-case at " + repo_line)
+            return 0
+
+        rc_root, out_root = run([("rootleak", root_leaky_suite)], ["a.txt"], td)
+        rc_clean, out_clean505 = run([("good", good)], ["a.txt"], td)
+        ok = (
+            rc_root == 0
+            and "quality_audit: selftest PASS fake-case at " + repo_line in out_root
+            and _path_leaks(out_root, (ROOT,)) == [ROOT]
+            and _path_leaks(out_root, (td, abs_td)) == []
+            and rc_clean == 0
+            and _path_leaks(out_clean505, (ROOT, td, abs_td)) == []
+        )
+        record("output-hygiene-guard-turns-red-on-injected-repo-line-in-suite-output", ok)
 
     fails = sum(1 for _, ok in results if not ok)
     print("quality_audit: selftest %d/%d passed" % (len(results) - fails, len(results)))

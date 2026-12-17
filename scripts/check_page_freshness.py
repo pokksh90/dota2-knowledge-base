@@ -109,6 +109,12 @@ str(e) 截进报告 diffs；write_report() 三行失败诊断也在异常类型�
 第 501 轮：给本地 _path_leaks 补一条自检用例（用例名 path-hygiene-guard-dedupes-needles-and-resumes-scan）：
 逆序文本配正序针表且混入重复针与空串时，返回表仍严格按传入针序去重；同一段文本先被同名前缀
 兄弟目录与嵌入路径尾部边界拒绝后，扫描从下一位置继续并在后续合法子路径处命中。自检四十七条→四十八条。
+
+第 505 轮：给既有的整段自检输出路径卫生断言补一条注入路径正向探针用例
+（output-hygiene-guard-turns-red-on-injected-repo-and-temp-paths）：把仓库根与临时目录嵌进
+selftest 风格文本，断言 _path_leaks 严格返回 [ROOT] 与 [td]，并用 rendered 对
+(ROOT, td, os.path.abspath(td)) 三重针再确认干净输出返回空表，避免恒空守卫让原断言空转；
+自检四十八条→四十九条，仍不读真实页面、不写真实报告。
 """
 import hashlib
 import importlib.util
@@ -800,6 +806,13 @@ def selftest():
     check("selftest-output-omits-repo-root", _path_leaks(rendered, (ROOT,)) == [])
     check("selftest-output-omits-temp-abs-path",
           _path_leaks(rendered, (td, os.path.abspath(td))) == [])
+
+    # 第505轮追加一条：对整段输出卫生断言所用守卫做注入路径正向探针，证明它不是恒空守卫。
+    check("output-hygiene-guard-turns-red-on-injected-repo-and-temp-paths",
+          _path_leaks(rendered + "\nprobe " + os.path.join(ROOT, "README.md"), (ROOT,)) == [ROOT]
+          and _path_leaks(rendered + "\nprobe " + os.path.join(td, "x.json"),
+                          (td, os.path.abspath(td))) == [td]
+          and _path_leaks(rendered, (ROOT, td, os.path.abspath(td))) == [])
 
     p_x = os.path.join(td, "pf-report-multi.json")
 

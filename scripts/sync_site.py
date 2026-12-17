@@ -71,6 +71,12 @@ sync_page() 的仓库页不可读、副本不可读、写入失败三行诊断�
 第 501 轮：给本地 _path_leaks 补一条自检用例（用例名 path-hygiene-guard-dedupes-needles-and-resumes-scan）：
 逆序文本配正序针表且混入重复针与空串时，返回表仍严格按传入针序去重；同一段文本先被同名前缀
 兄弟目录与嵌入路径尾部边界拒绝后，扫描从下一位置继续并在后续合法子路径处命中。自检三十条→三十一条。
+
+第 505 轮：给既有的整段自检输出与捕获诊断路径卫生断言补一条注入路径正向探针用例
+（output-hygiene-guard-turns-red-on-injected-repo-and-temp-paths）：把仓库根嵌进 selftest 风格
+文本、把临时目录嵌进诊断风格文本，分别断言 _path_leaks 严格返回 [ROOT] 与 [td]，并用
+joined_out 对 ROOT、captured_diag 对 td 与 os.path.abspath(td) 再确认干净输出返回空表，
+避免恒空守卫让原两条断言空转；自检三十一条→三十二条，仍不碰真实仓库与发布副本。
 """
 import contextlib
 import hashlib
@@ -480,6 +486,13 @@ def selftest():
            "<tmp>/" in captured_diag
            and _path_leaks(captured_diag, (td, os.path.abspath(td))) == []
            and _path_leaks(captured_diag, (ROOT,)) == [])
+    # 第505轮追加一条：对整段输出与捕获诊断卫生断言所用守卫做注入路径正向探针。
+    record("output-hygiene-guard-turns-red-on-injected-repo-and-temp-paths",
+           _path_leaks(joined_out + "\nprobe " + os.path.join(ROOT, "README.md"), (ROOT,)) == [ROOT]
+           and _path_leaks(captured_diag + "\nprobe " + os.path.join(td, "x.py"),
+                           (td, os.path.abspath(td))) == [td]
+           and _path_leaks(joined_out, (ROOT,)) == []
+           and _path_leaks(captured_diag, (td, os.path.abspath(td))) == [])
 
     passed = sum(1 for _, ok in cases if ok)
     print("sync_site: selftest %d/%d passed" % (passed, len(cases)))
