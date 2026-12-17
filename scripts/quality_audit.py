@@ -94,6 +94,11 @@ __pycache__。主审计自检三十六条→四十二条，四套合计 11+42+28
 主审计自检四十八条→五十一条（临时文件写后可回读且不写结尾换行、坏目录写入返 2、注入
 reader 抛 PermissionError 返 1 且文件完整保留、注入改值与坏 JSON 分别报不一致/解析失败返 1），
 四套合计 11+45+28+51=135 条，仍不加载数据、不写报告、不改 counts 34 键与 info 11 条。
+第 495 轮：把 check_leveling_budget.py 纳入默认自检套件：该脚本新增 write_report() 写后重读
+校验与五条临时目录自检（回读成功与坏目录返 2、注入 reader 权限失败返 1 且保留文件、改值与
+坏 JSON 分别返 1、含元组报告按 JSON 形状规范化后比较），默认套件由四套变五套（脚本清单、
+加点预算、页面新鲜度、发布副本同步、主审计自身），合计 14+5+45+28+51=143 条；默认名单
+自检改为五组并断言本脚本 selftest 在末位。
 """
 import hashlib
 import importlib
@@ -190,9 +195,10 @@ def _lazy_selftest(module_name, importer=None):
 
 
 def _default_suite_specs():
-    """默认四套：三支脚本惰性导入 + 本脚本 selftest；构造时不导入任何模块。"""
+    """默认五套：四支脚本惰性导入 + 本脚本 selftest；构造时不导入任何模块。"""
     return [
         ("check_script_inventory", _lazy_selftest("check_script_inventory")),
+        ("check_leveling_budget", _lazy_selftest("check_leveling_budget")),
         ("check_page_freshness", _lazy_selftest("check_page_freshness")),
         ("sync_site", _lazy_selftest("sync_site")),
         ("quality_audit", selftest),
@@ -456,11 +462,12 @@ def selftest():
 
         specs = _default_suite_specs()
         ok = (
-            [n for n, _ in specs] == ["check_script_inventory", "check_page_freshness", "sync_site", "quality_audit"]
+            [n for n, _ in specs] == ["check_script_inventory", "check_leveling_budget",
+                                      "check_page_freshness", "sync_site", "quality_audit"]
             and all(callable(f) for _, f in specs)
-            and specs[3][1] is selftest
+            and specs[4][1] is selftest
         )
-        record("default-specs-four-names-with-self-selftest", ok)
+        record("default-specs-five-names-with-self-selftest", ok)
 
         abs_td = os.path.abspath(td)
         rc, out = run([("boom", boom), ("good", good)], ["a.txt"], td)

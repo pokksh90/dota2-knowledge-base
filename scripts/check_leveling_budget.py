@@ -14,6 +14,16 @@ audit_skill_plans.py 只查「then 里有 MARK、预算等式 a+b=c=14、含 18 
      4 档技能数不等于 3 的记为变体（部分英雄有 4 条基础，属结构差异，不判错）
 
 用法：python3 scripts/check_leveling_budget.py [--write-report]
+
+第 495 轮：给 --write-report 增加 write_report(report, path=None, reader=None, label=None)：
+写入 JSON 与结尾换行后重新读取文本、json.loads 解析并与内存报告逐值比较；成功 0，
+写后读取异常、解析失败或对象不一致返回 1（保留已写文件），写入本身 OSError 返回 2
+（不自动创建目录）；诊断只用稳定相对标签 data/leveling_budget_report.json 与异常类型名，
+不输出临时路径或仓库根。main() 先判 --selftest（不读数据、不写报告），普通运行沿用
+1 error / 0 无错，--write-report 的写后校验非零码覆盖普通返回码。
+selftest() 在临时目录跑五条用例：写入并回读相等且带结尾换行、坏目录写入返 2 且不报成功、
+注入 reader 抛 PermissionError 返 1 且已写文件完整、注入改值 JSON 与坏 JSON 分别返 1、
+含元组的报告按 JSON 形状规范化后比较（元组经落盘重读会变成数组，不能直接与内存元组判等）。
 """
 import json
 import os
@@ -21,6 +31,7 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REPORT_REL = 'data/leveling_budget_report.json'
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 from audit_skill_plans import cap_of  # 口径与审计脚本一致，不另建版本
 
@@ -50,7 +61,115 @@ def segments(then):
     return out
 
 
+def write_report(report, path=None, reader=None, label=None):
+    """写报告后重读并核对：0=成功、1=写后读取/解析失败或内容不一致、2=写入失败。"""
+    path = path or os.path.join(ROOT, 'data', 'leveling_budget_report.json')
+    label = label or REPORT_REL
+    try:
+        with open(path, 'w', encoding='utf-8') as f:
+            json.dump(report, f, ensure_ascii=False, indent=2)
+            f.write('\n')
+    except OSError as e:
+        print('check_leveling_budget: 写报告失败：%s (%s)' % (label, type(e).__name__))
+        return 2
+    if reader is None:
+        def reader(p):
+            with open(p, encoding='utf-8') as f:
+                return f.read()
+    try:
+        raw = reader(path)
+    except Exception as e:  # noqa: BLE001
+        print('check_leveling_budget: 写后校验读取失败：%s (%s)' % (label, type(e).__name__))
+        return 1
+    try:
+        reread = json.loads(raw)
+    except Exception as e:  # noqa: BLE001
+        print('check_leveling_budget: 写后校验解析失败：%s (%s)' % (label, type(e).__name__))
+        return 1
+    expected = json.loads(json.dumps(report, ensure_ascii=False))
+    if reread != expected:
+        print('check_leveling_budget: 写后校验不一致：%s' % label)
+        return 1
+    return 0
+
+
+def selftest():
+    """临时目录内验证 write_report() 的 0/1/2 返回码与诊断口径，不读真实数据、不写真实报告。"""
+    import contextlib
+    import io
+    import tempfile
+
+    results = []
+
+    def record(name, ok):
+        results.append((name, ok))
+        print('check_leveling_budget: selftest %s %s' % ('PASS' if ok else 'FAIL', name))
+
+    def capture(report, path=None, reader=None, label=None):
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = write_report(report, path=path, reader=reader, label=label)
+        return rc, buf.getvalue()
+
+    sample = {'checked_strict': 1, 'error_count': 0, 'errors': [],
+              'variant_count': 0, 'variants': []}
+    with tempfile.TemporaryDirectory() as td:
+        good = os.path.join(td, 'leveling.json')
+        rc, out = capture(sample, path=good)
+        raw = open(good, encoding='utf-8').read()
+        bad_dir = os.path.join(td, 'missing-dir', 'leveling.json')
+        rc2, out2 = capture(sample, path=bad_dir)
+        record('write-report-roundtrip-with-newline-and-write-failure-code',
+               rc == 0 and out == '' and raw.endswith('\n') and json.loads(raw) == sample
+               and rc2 == 2 and '写报告失败' in out2 and 'FileNotFoundError' in out2
+               and REPORT_REL in out2 and td not in out2 and out2.count('\n') == 1
+               and not os.path.exists(bad_dir))
+
+        keep = os.path.join(td, 'keep.json')
+
+        def boom(_p):
+            raise PermissionError('denied ' + td)
+
+        rc3, out3 = capture(sample, path=keep, reader=boom)
+        raw3 = open(keep, encoding='utf-8').read()
+        record('write-report-reread-oserror-returns-1-and-keeps-file',
+               rc3 == 1 and raw3.endswith('\n') and json.loads(raw3) == sample
+               and '写后校验读取失败' in out3 and 'PermissionError' in out3
+               and REPORT_REL in out3 and out3.count('\n') == 1
+               and td not in out3 and ROOT not in out3)
+
+        mis = os.path.join(td, 'mis.json')
+        rc4, out4 = capture(sample, path=mis,
+                            reader=lambda _p: json.dumps({'checked_strict': 2}))
+        record('write-report-mismatch-returns-1-and-keeps-file',
+               rc4 == 1 and '写后校验不一致' in out4 and REPORT_REL in out4
+               and out4.count('\n') == 1 and td not in out4
+               and json.loads(open(mis, encoding='utf-8').read()) == sample)
+
+        corrupt = os.path.join(td, 'corrupt.json')
+        rc5, out5 = capture(sample, path=corrupt, reader=lambda _p: '{not-json')
+        record('write-report-corrupt-reread-returns-1-and-keeps-file',
+               rc5 == 1 and '写后校验解析失败' in out5 and 'JSONDecodeError' in out5
+               and REPORT_REL in out5 and out5.count('\n') == 1 and td not in out5
+               and json.loads(open(corrupt, encoding='utf-8').read()) == sample)
+
+        tup = os.path.join(td, 'tuple.json')
+        tuple_sample = {'errors': [('hero', 'L1', 'msg')],
+                        'variants': [('hero', '4档技能 1 个', {'a': 4})]}
+        rc6, out6 = capture(tuple_sample, path=tup)
+        record('write-report-tuple-report-roundtrips-as-json-list',
+               rc6 == 0 and out6 == ''
+               and json.loads(open(tup, encoding='utf-8').read())
+               == json.loads(json.dumps(tuple_sample, ensure_ascii=False)))
+    fails = sum(1 for _, ok in results if not ok)
+    print('check_leveling_budget: selftest %d/%d passed'
+          % (len(results) - fails, len(results)))
+    return 0 if fails == 0 else 1
+
+
 def main():
+    if '--selftest' in sys.argv:
+        return selftest()
     hb = load('hero_builds.json')['heroes']
     ab = load('ability_base.json')['abilities']
     hbase = load('hero_base.json')['heroes']
@@ -137,15 +256,16 @@ def main():
 
     report = {'checked_strict': checked, 'error_count': len(errors), 'errors': errors,
               'variant_count': len(variants), 'variants': variants}
+    wrc = 0
     if '--write-report' in sys.argv:
-        with open(os.path.join(ROOT, 'data', 'leveling_budget_report.json'), 'w', encoding='utf-8') as f:
-            f.write(json.dumps(report, indent=2, ensure_ascii=False) + '\n')
+        wrc = write_report(report)
     for e in errors:
         print('E', e)
     for v in variants:
         print('V', v[0], v[1])
     print('checked %d strict, errors %d, variants %d' % (checked, len(errors), len(variants)))
-    return 1 if errors else 0
+    rc = 1 if errors else 0
+    return wrc if wrc else rc
 
 
 if __name__ == '__main__':

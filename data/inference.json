@@ -8989,6 +8989,85 @@
       "conclusion": "check_script_inventory.py 的 --selftest 必须继续先于 build_report 返回，写后重读用例只在临时目录写入并用注入 reader，绝不改写真实脚本清单报告或 counts 键。",
       "application": "新增 write_report 自检时，所有成功写入、坏目录、权限失败、改值与坏 JSON 分支都应使用 tempfile 下的临时路径，reader 通过参数注入；不要在 selftest 中调用 main 或写 REPORT。修改后运行 check_script_inventory.py --selftest 与 quality_audit.py --selftest，确认真实 data/script_inventory_report.json 未变、八个哨兵文件 SHA256 不变，再执行收尾构建与报告重写。",
       "confidence": "verified"
+    },
+    {
+      "id": "leveling-write-report-must-reread-and-compare-after-writing",
+      "title": "加点预算复核的报告写入同样必须写后重读解析并与内存报告逐值比较",
+      "premises": [
+        "write-report-must-reread-and-compare-after-writing",
+        "inventory-write-report-must-reread-and-compare-after-writing",
+        "a-generated-report-omitted-from-the-tree-is-invisible-to-a-listing-check"
+      ],
+      "derivation": "定理 write-report-must-reread-and-compare-after-writing 已经规定：任何把 JSON 报告落盘的审计或软检查，写入调用返回不等于写成功，必须重读文本、json.loads 解析并与内存报告逐值比较。第494轮又把同一口径推广到 check_script_inventory.py，说明「每个写报告入口共用同一合同」而不是只保护两支主打脚本。check_leveling_budget.py 的 --write-report 仍用 with open 加 f.write(json.dumps(...)) 后直接返回错误计数；它的报告 data/leveling_budget_report.json 含有 checked_strict、error_count、errors 与 variants 四组字段，会被收尾审计与人工复核消费。而 a-generated-report-omitted-from-the-tree-is-invisible-to-a-listing-check 指出生成报告不靠登记检查兜底，内容截断、权限变化、目录缺失或落盘对象与内存不一致只能靠写后校验暴露。把这套合同接到加点预算报告，是上述前提的直接推广，不需要另立弱化标准。",
+      "conclusion": "check_leveling_budget.py 的 --write-report 必须把报告写入封装为 write_report()，写入后重读并解析 JSON，再与内存报告比较，只有一致才返回成功 0。",
+      "application": "修改 check_leveling_budget.py 时不要保留直接 open 写入后打印摘要并返回旧错误码的写法；应调用 write_report(report)，使写后重读覆盖截断、编码错位、坏目录与对象不一致，并把校验失败暴露给调用方，避免把未经验证的加点预算报告继续当成最新结论。收尾时先跑 --selftest 确认临时目录内的 0/1/2 分支全过，再跑真实 --write-report 确认返回 0。",
+      "confidence": "verified"
+    },
+    {
+      "id": "leveling-write-report-must-compare-json-normalized-shape-not-raw-memory-object",
+      "title": "含元组的加点预算报告必须先按 JSON 形状规范化再与磁盘重读结果比较",
+      "premises": [
+        "leveling-write-report-must-reread-and-compare-after-writing",
+        "write-report-mismatch-or-corrupt-reread-must-return-one",
+        "inventory-write-report-failure-codes-must-match-unified-0-1-2"
+      ],
+      "derivation": "写后比较的目标是确认磁盘内容等于准备落盘的报告，但比较对象必须先经过序列化形状规范化。check_leveling_budget.py 构造 report 时把 errors 存成 (slug, code, msg) 三元组、把 variants 存成 (slug, note, detail) 三元组；json.dump 会把元组写成为 JSON 数组，而 json.loads 读回来的是 Python list。若直接执行 reread != report，真实运行中即使文件完全正确也会在 errors 或 variants 非空时判为不一致，第495轮实跑就出现「写后校验不一致」并返回 1。定理 write-report-mismatch-or-corrupt-reread-must-return-one 要求把内容不一致归为 1，但前提是这种不一致反映真实磁盘差异；因此应先把内存报告用 json.loads(json.dumps(report, ensure_ascii=False)) 规范化为 JSON 形状，再与 reread 比较。这样元组写成数组不会被误报，而字段增删、数值变化、顺序或字符串差异仍会被捕获，也与统一 0/1/2 返回码兼容。",
+      "conclusion": "check_leveling_budget.py 的 write_report() 必须先把内存报告规范化为 JSON 形状（元组转数组）再与重读解析结果比较，不能用原始 Python 对象直接判等。",
+      "application": "实现比较时先计算 expected = json.loads(json.dumps(report, ensure_ascii=False))，再判断 reread != expected；自检须补一条含元组的报告样例，断言回读为 JSON 数组且 write_report 返回 0，同时保留改值与坏 JSON 返回 1 的用例，防止为兼容元组而把比较放宽成永不报错。",
+      "confidence": "verified"
+    },
+    {
+      "id": "leveling-write-report-failure-codes-must-override-normal-error-status",
+      "title": "加点预算的 --write-report 校验失败码必须覆盖普通错误计数，普通模式仍保留 1 error / 0 无错",
+      "premises": [
+        "inventory-write-report-failure-codes-must-match-unified-0-1-2",
+        "write-report-main-flows-must-propagate-verification-status",
+        "a-check-flag-can-exit-nonzero-while-the-read-only-checker-stays-zero"
+      ],
+      "derivation": "check_leveling_budget.py 的普通只读模式以 skill_plan 是否存在 L1/L2/L3 错误决定返回码：有 errors 返回 1，无错返回 0。写报告模式下，除了普通检查结果之外还叠加 write_report 的 0/1/2 语义，因此不能把两者简单相加或忽略其一。a-check-flag-can-exit-nonzero-while-the-read-only-checker-stays-zero 说明检查标志可以让进程非零退出而不改变只读检查的语义；inventory 的统一码规定写入失败返 2、写后校验失败返 1；main 透传规则要求写入结果进入退出码。正确次序是初始化 wrc=0，在 --write-report 下执行 wrc=write_report(report)，照常打印 E/V 与摘要，最后若 wrc 非零就返回 wrc，否则返回普通检查的 1/0。这样写入失败 2 不会被普通「有 errors」码 1 掩盖，写后校验失败 1 也不会被「无 errors」的 0 掩盖。",
+      "conclusion": "check_leveling_budget.py 的 main 必须保留普通模式 1 error / 0 无错，并在 --write-report 下让 write_report 的非零返回码覆盖普通返回码。",
+      "application": "重构 main 时不要把 write_report 的返回值丢弃或只保存不返回；应先取 wrc，再打印检查与变体明细，最后按 wrc 优先、普通检查码兜底返回。自检应覆盖坏目录写入返 2 与写后读取/解析/不一致返 1，并由 quality_audit --selftest 汇总确认退出码或结果状态未被吞掉。",
+      "confidence": "verified"
+    },
+    {
+      "id": "leveling-write-report-diagnostics-must-use-relative-label-only",
+      "title": "加点预算的写报告诊断只使用稳定相对标签与异常类型名，不得泄露临时路径",
+      "premises": [
+        "inventory-write-report-diagnostics-must-use-relative-label-only",
+        "post-write-reread-diagnostic-must-be-one-placeholder-line-only",
+        "selftest-output-must-omit-temp-dir-absolute-paths"
+      ],
+      "derivation": "前一轮已把脚本清单写报告诊断收束为稳定相对标签加异常类型名，并明确单行占位与路径卫生。check_leveling_budget.py 的 write_report 同样在 selftest 里用临时目录与注入 reader 制造写入失败、读取失败、解析失败与不一致，若诊断直接打印 path 或异常里的绝对路径，就会同时违反单行占位、目标可辨认与不泄露临时路径三条。常量 REPORT_REL 设为 data/leveling_budget_report.json，默认 label 使用它，诊断前缀为 check_leveling_budget，异常只输出 type(e).__name__，可让维护者知道报告与失败类型，同时让不同机器与临时目录下输出保持稳定。这样聚合自检的路径卫生断言与八个哨兵只读检查不会因日志漂移失效，也方便把每次写后校验结果与固定前缀直接比对；若把临时目录写进诊断，测试断言也会随随机目录名变得不可复现。",
+      "conclusion": "check_leveling_budget.py 的写报告与写后校验诊断必须使用相对标签 data/leveling_budget_report.json 加异常类型名，单行输出且不带临时目录、仓库根或原始绝对路径。",
+      "application": "实现 write_report 时不要打印绝对 REPORT 路径，也不要把异常对象整段 str 到屏幕；应打印固定前缀、REPORT_REL 和 type(e).__name__。自检捕获标准输出，断言每类失败只出现一行、包含相对标签与 FileNotFoundError/PermissionError/JSONDecodeError，并不含临时目录或仓库根。",
+      "confidence": "verified"
+    },
+    {
+      "id": "leveling-write-report-selftest-adds-five-cases-and-fifth-suite-total-143",
+      "title": "加点预算自检五条并入默认套件后成为第五套，五套合计用例从 138 增到 143",
+      "premises": [
+        "inventory-write-report-selftests-extend-inventory-suite-to-14",
+        "write-report-reread-cases-extend-selftests-to-45-and-51-total-135",
+        "an-injectable-reader-makes-permission-failures-testable-without-changing-file-modes",
+        "aggregator-lazy-suite-must-preserve-selftest-return-codes-and-import-once"
+      ],
+      "derivation": "第494轮把写后重读自检并入脚本清单后，四套合计是 14+45+28+51=138 条。check_leveling_budget.py 此前没有 --selftest，也没有被默认聚合器加载；本轮给它补 selftest()，最少需要五条用例：写入并回读相等且带结尾换行、坏目录写入返回 2 且不报成功、注入 reader 抛 PermissionError 返回 1 且已写文件完整、注入改值与坏 JSON 返回 1、含元组报告按 JSON 形状规范化后比较。注入 reader 让权限失败无需 chmod，惰性包装保证导入只在调用时发生且保留返回码。给 quality_audit._default_suite_specs() 追加 check_leveling_budget 套件后，默认套件从四套变五套，聚合器按末次 selftest N/M passed 累加，14+5+45+28+51=143 条；原默认名单自检同步改为五组并断言主审计 selftest 仍在末位。",
+      "conclusion": "check_leveling_budget.py 必须新增五条临时目录自检并作为第五套接入 quality_audit 默认聚合，使五套合计用例数由 138 变为 143。",
+      "application": "在 check_leveling_budget.py 实现 selftest() 并让 main 最前判 --selftest 返回；在 quality_audit.py 的 _default_suite_specs() 插入惰性套件 check_leveling_budget，并更新自检名单断言。运行 python3 scripts/quality_audit.py --selftest 应看到 check_leveling_budget: selftest 5/5 passed、selftest-cases 143/143 cases passed across 5 suites 与 selftest-all 5/5 suites passed，README 的合计说明同步为五套一百四十三条。",
+      "confidence": "verified"
+    },
+    {
+      "id": "leveling-write-report-selftest-stays-readonly-and-off-real-report",
+      "title": "加点预算的写后重读自检仍须先于数据加载返回、只在临时目录写文件且不碰真实报告",
+      "premises": [
+        "leveling-write-report-selftest-adds-five-cases-and-fifth-suite-total-143",
+        "a-selftest-flag-runs-before-report-building-and-never-rewrites-the-report-or-counts",
+        "readonly-selftest-guard-must-snapshot-sentinels-before-and-after-including-absence"
+      ],
+      "derivation": "既定规则要求 --selftest 开关在任何数据加载与报告构建之前分支返回，不读真实数据、不重写真实报告，也不改 counts 键与 info 条数；聚合器还要在运行前后对八个哨兵文件取 SHA256 并区分缺席与未变。check_leveling_budget.py 的 selftest 若要验证 write_report 的 0/1/2，必须使用 tempfile.TemporaryDirectory 里的路径和注入 reader，而不能调用 main 或写 data/leveling_budget_report.json，否则自检本身就是一次写盘，不仅破坏只读约定，还可能把真实报告改成测试样例。把 --selftest 判断放在 main 最前、load 之前，且把五条用例全部留在临时目录作用域内，可以保证临时目录自动清理、不碰真实报告与数据，也不生成需要清理的残留文件，让聚合器的八个哨兵前后 SHA256 保持完全一致。",
+      "conclusion": "check_leveling_budget.py 的 --selftest 必须继续先于 load 与报告构建返回，五条写后重读用例只在临时目录写入并用注入 reader，绝不读写真实数据或真实加点预算报告。",
+      "application": "新增 selftest 时不要在用例里调用 main，也不要传入真实 REPORT 路径；所有成功写入、坏目录、权限失败、改值与坏 JSON 分支使用 tempfile 下的临时文件，reader 由参数注入。改完先跑 check_leveling_budget.py --selftest 与 quality_audit.py --selftest，确认八个哨兵未变，再执行 audit_skill_plans.py、check_leveling_budget.py --write-report 与主审计收尾。",
+      "confidence": "verified"
     }
   ]
 }
