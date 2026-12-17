@@ -36,6 +36,11 @@ sync_site.selftest()，临时关闭字节码写入（sys.dont_write_bytecode）�
 并在执行前后对八个哨兵文件（README、index、backlog、三份报告、仓库页与发布副本）做
 SHA256 快照复核；不加载数据、不写报告、不改 counts 键或 info 条数，任一自查套件失败或
 任一哨兵文件变动都返回 1。与 --write-report 互斥，先判 --selftest。
+第 484 轮：给 --selftest 的聚合器补失败路径自检：把套件映射（suite_specs）、哨兵名单
+与根目录（sentinels/root）参数化，默认仍运行真实三支脚本的自检，并把本脚本自身的
+selftest() 作为第四套并列；本脚本自检只注入假套件与临时哨兵目录，覆盖异常套件打印
+ERROR 后继续跑完其余、非零套件、哨兵被改写/新建/删除、前后同缺席、字节码开关在异常后
+恢复、全部套件异常与空套件列表返回 1 等十条用例，全程不碰仓库与真实哨兵。
 """
 import hashlib
 import json
@@ -83,10 +88,12 @@ READONLY_SENTINELS = (
 )
 
 
-def _readonly_snapshot():
+def _readonly_snapshot(root=None, sentinels=None):
+    base = ROOT if root is None else root
+    rels = READONLY_SENTINELS if sentinels is None else tuple(sentinels)
     snap = {}
-    for rel in READONLY_SENTINELS:
-        path = os.path.normpath(os.path.join(ROOT, rel))
+    for rel in rels:
+        path = os.path.normpath(os.path.join(base, rel))
         if os.path.isfile(path):
             with open(path, "rb") as f:
                 snap[rel] = hashlib.sha256(f.read()).hexdigest()
@@ -95,35 +102,40 @@ def _readonly_snapshot():
     return snap
 
 
-def _run_selftest_all():
-    scripts_dir = os.path.dirname(os.path.abspath(__file__))
-    if scripts_dir not in sys.path:
-        sys.path.insert(0, scripts_dir)
-    before = _readonly_snapshot()
+def _run_selftest_all(suite_specs=None, sentinels=None, root=None):
+    base = ROOT if root is None else root
+    rels = READONLY_SENTINELS if sentinels is None else tuple(sentinels)
+    before = _readonly_snapshot(base, rels)
     old_dwb = sys.dont_write_bytecode
     sys.dont_write_bytecode = True
     suites = []
     try:
-        import check_page_freshness
-        import check_script_inventory
-        import sync_site
+        if suite_specs is None:
+            scripts_dir = os.path.dirname(os.path.abspath(__file__))
+            if scripts_dir not in sys.path:
+                sys.path.insert(0, scripts_dir)
+            import check_page_freshness
+            import check_script_inventory
+            import sync_site
 
-        for name, mod in (
-            ("check_script_inventory", check_script_inventory),
-            ("check_page_freshness", check_page_freshness),
-            ("sync_site", sync_site),
-        ):
+            suite_specs = [
+                ("check_script_inventory", check_script_inventory.selftest),
+                ("check_page_freshness", check_page_freshness.selftest),
+                ("sync_site", sync_site.selftest),
+                ("quality_audit", selftest),
+            ]
+        for name, fn in suite_specs:
             try:
-                rc = mod.selftest()
+                rc = fn()
             except Exception as exc:  # noqa: BLE001
                 print("quality_audit: selftest-suite ERROR %s %s: %s" % (name, type(exc).__name__, exc))
                 rc = 2
             suites.append((name, rc))
     finally:
         sys.dont_write_bytecode = old_dwb
-    after = _readonly_snapshot()
+    after = _readonly_snapshot(base, rels)
     unchanged = 0
-    for rel in READONLY_SENTINELS:
+    for rel in rels:
         same = before[rel] == after[rel]
         unchanged += 1 if same else 0
         print("quality_audit: selftest-readonly %s %s" % ("PASS" if same else "FAIL", rel))
@@ -135,10 +147,135 @@ def _run_selftest_all():
             len(suites),
             ", ".join("%s=%d" % (n, rc) for n, rc in suites),
             unchanged,
-            len(READONLY_SENTINELS),
+            len(rels),
         )
     )
-    return 0 if suites_ok == len(suites) and unchanged == len(READONLY_SENTINELS) else 1
+    passed = bool(suites) and bool(rels) and suites_ok == len(suites) and unchanged == len(rels)
+    return 0 if passed else 1
+
+
+def selftest():
+    """聚合器失败路径与只读护栏自检：只注入假套件与临时目录，不碰仓库与真实哨兵。"""
+    import contextlib
+    import io
+    import tempfile
+
+    results = []
+
+    def record(name, ok):
+        results.append((name, bool(ok)))
+        print("quality_audit: selftest %s %s" % ("PASS" if ok else "FAIL", name))
+
+    def run(specs, sentinels, root):
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = _run_selftest_all(specs, sentinels, root)
+        return rc, buf.getvalue()
+
+    with tempfile.TemporaryDirectory() as td:
+        with open(os.path.join(td, "a.txt"), "w", encoding="utf-8") as f:
+            f.write("alpha")
+        with open(os.path.join(td, "b.txt"), "w", encoding="utf-8") as f:
+            f.write("beta")
+
+        calls = []
+
+        def boom():
+            raise RuntimeError("boom")
+
+        def good():
+            calls.append("good")
+            return 0
+
+        def bad_rc():
+            calls.append("bad")
+            return 1
+
+        calls.clear()
+        rc, out = run([("boom", boom), ("good", good)], ["a.txt"], td)
+        ok = (
+            rc == 1
+            and calls == ["good"]
+            and "selftest-suite ERROR boom RuntimeError: boom" in out
+            and "selftest-all 1/2 suites passed (boom=2, good=0)" in out
+        )
+        record("aggregate-exception-suite-continues-and-returns-1", ok)
+
+        calls.clear()
+        rc, out = run([("bad", bad_rc), ("good", good)], ["a.txt"], td)
+        ok = rc == 1 and calls == ["bad", "good"] and "selftest-all 1/2 suites passed (bad=1, good=0)" in out
+        record("aggregate-nonzero-suite-returns-1-and-runs-rest", ok)
+
+        rc, out = run([("a", lambda: 0), ("b", lambda: 0)], ["a.txt", "b.txt"], td)
+        ok = (
+            rc == 0
+            and "selftest-all 2/2 suites passed (a=0, b=0); readonly 2/2 sentinels unchanged" in out
+            and out.count("selftest-readonly PASS") == 2
+        )
+        record("aggregate-all-pass-sentinels-unchanged-returns-0", ok)
+
+        def mutate():
+            with open(os.path.join(td, "a.txt"), "w", encoding="utf-8") as f:
+                f.write("changed")
+            return 0
+
+        rc, out = run([("mutate", mutate)], ["a.txt"], td)
+        ok = (
+            rc == 1
+            and "selftest-readonly FAIL a.txt" in out
+            and "readonly 0/1 sentinels unchanged" in out
+            and "1/1 suites passed" in out
+        )
+        record("aggregate-modified-sentinel-prints-fail-and-returns-1", ok)
+        with open(os.path.join(td, "a.txt"), "w", encoding="utf-8") as f:
+            f.write("alpha")
+
+        def create():
+            with open(os.path.join(td, "new.txt"), "w", encoding="utf-8") as f:
+                f.write("new")
+            return 0
+
+        rc, out = run([("create", create)], ["new.txt"], td)
+        ok = rc == 1 and "selftest-readonly FAIL new.txt" in out and "readonly 0/1 sentinels unchanged" in out
+        record("aggregate-created-sentinel-from-absent-returns-1", ok)
+        os.remove(os.path.join(td, "new.txt"))
+
+        rc, out = run([("ok", lambda: 0)], ["never.txt"], td)
+        ok = rc == 0 and "selftest-readonly PASS never.txt" in out and "readonly 1/1 sentinels unchanged" in out
+        record("aggregate-absent-sentinel-both-sides-passes", ok)
+
+        def delete():
+            os.remove(os.path.join(td, "b.txt"))
+            return 0
+
+        rc, out = run([("delete", delete)], ["b.txt"], td)
+        ok = rc == 1 and "selftest-readonly FAIL b.txt" in out and "readonly 0/1 sentinels unchanged" in out
+        record("aggregate-deleted-sentinel-returns-1", ok)
+        with open(os.path.join(td, "b.txt"), "w", encoding="utf-8") as f:
+            f.write("beta")
+
+        old = sys.dont_write_bytecode
+        seen = []
+
+        def check_flag():
+            seen.append(sys.dont_write_bytecode)
+            raise ValueError("flag")
+
+        _rc, _out = run([("flag", check_flag)], ["a.txt"], td)
+        ok = seen == [True] and sys.dont_write_bytecode == old
+        record("aggregate-disables-bytecode-and-restores-after-error", ok)
+
+        rc, out = run([("e1", boom), ("e2", boom)], ["a.txt"], td)
+        ok = rc == 1 and "selftest-all 0/2 suites passed (e1=2, e2=2)" in out and out.count("selftest-suite ERROR") == 2
+        record("aggregate-all-suites-error-summary-zero-passed", ok)
+
+        rc, out = run([], ["a.txt"], td)
+        ok = rc == 1 and "selftest-all 0/0 suites passed" in out
+        record("aggregate-empty-suite-list-returns-1", ok)
+
+    fails = sum(1 for _, ok in results if not ok)
+    print("quality_audit: selftest %d/%d passed" % (len(results) - fails, len(results)))
+    return 0 if fails == 0 else 1
 
 
 def main():

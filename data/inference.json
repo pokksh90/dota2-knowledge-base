@@ -8131,6 +8131,84 @@
       "conclusion": "README 质量审计口径表与收尾命令说明必须登记主审计脚本的 `--selftest` 用法和唯一一条合计命令，写明三套自检全跑、八项哨兵复核与不写报告边界。",
       "application": "更新口径表的主审计行签名为同时接受 `--write-report` 与 `--selftest`，说明其只读调度职责；在收尾命令块附近给出 `python3 scripts/quality_audit.py --selftest` 单条命令及三套自查条数与哨兵数，并确保 `check_script_inventory` 的口径说明检查仍无幽灵或未提及脚本。该说明同时不得改变口径表与命令块的脚本提及清单，确保脚本清单软检查继续零未提及、零幽灵、零角色不符。",
       "confidence": "verified"
+    },
+    {
+      "id": "aggregate-selftest-failure-path-requires-injectable-suite-specs",
+      "title": "聚合自检的失败路径必须靠可注入的套件映射演练，不能等真实套件出错",
+      "premises": [
+        "aggregate-selftest-must-run-remaining-suites-after-one-suite-fails",
+        "an-injectable-reader-makes-permission-failures-testable-without-changing-file-modes",
+        "build-report-must-take-injectable-page-and-site-paths-to-test-early-exits-in-temp-dir"
+      ],
+      "derivation": "真实三支脚本的自检在全绿状态下只会走成功分支，异常套件、非零套件和「一套失败后其余套件仍须继续」三条路径始终没有样例；如果只把套件列表写死在聚合器内部，自检既无法制造抛异常的假套件，也无法在不破坏真实脚本的前提下拉出失败分支。把 `_run_selftest_all` 的 `suite_specs` 做成默认 `None` 的参数，默认时仍导入三支脚本并追加主审计自身自检，传入假套件列表时则只运行注入函数，就能在同一进程内分别演练：第一套抛异常时打印 `selftest-suite ERROR` 并记退出码 2、后面的正常套件仍被执行且调用记录完整、汇总打印 `1/2 suites passed` 并返回 1；第二套返回非零时同理照常跑完剩余套件。注入边界只替换套件映射，不改各套件的真实断言与输出格式，因此既能验证「逐套 try/except 后继续」的实现，也不会在正常收尾入口引入任何假套件。",
+      "conclusion": "聚合自检必须把套件映射参数化并允许注入假套件，才能在真实套件全绿时演练异常、非零与「失败后继续」三条失败路径，并验证失败后其余套件仍被调用。",
+      "application": "让 `_run_selftest_all(suite_specs=None, ...)` 默认导入三支脚本与本脚本自检，自检中传入抛异常与返回非零的假套件，断言后续套件仍被调用、`ERROR` 行含套件名与异常类型、汇总退出码正确且返回值 1；生产 `--selftest` 不传参数，保持真实套件集合不变。",
+      "confidence": "verified"
+    },
+    {
+      "id": "aggregate-selftest-must-capture-stdout-to-assert-error-and-summary",
+      "title": "聚合自检必须捕获标准输出，才能断言 ERROR/FAIL 行与汇总套件退出码",
+      "premises": [
+        "selftest-must-capture-stdout-because-return-code-alone-cannot-detect-wrong-or-missing-labels",
+        "aggregate-selftest-exits-zero-only-when-all-suites-and-sentinels-pass",
+        "aggregate-selftest-must-run-remaining-suites-after-one-suite-fails"
+      ],
+      "derivation": "聚合器的契约不只是一枚退出码：套件失败时要打印带套件名、异常类型与消息的 `quality_audit: selftest-suite ERROR ...`，套件汇总行要列出每套退出码与通过数，哨兵变动时要逐件打印 `PASS`/`FAIL` 并在汇总里给出不变数。只断言返回值为 1 无法区分「确实跑了异常套件并继续」与「第一套就崩掉、没产出诊断」，也无法发现汇总里套件名或退出码写错。用 `contextlib.redirect_stdout(io.StringIO())` 包住一次假套件调用，把 `_run_selftest_all` 的打印收进内存字符串，就能逐项断言：异常行匹配 `RuntimeError: boom` 与套件名、正常套件随后仍被调用、`selftest-all 1/2 suites passed (boom=2, good=0)` 精确出现、非零套件汇总为 `bad=1`、全过时 `a=0, b=0` 与两条 `selftest-readonly PASS` 同时存在；重定向只影响本次注入演练，外层真实自检输出不被吞掉，因为假运行的结果只留在缓冲区里供断言。",
+      "conclusion": "聚合器自检必须用内存标准输出捕获逐条断言 ERROR 行、逐套退出码汇总与 PASS/FAIL 行，三类输出缺一不可，不能只看返回值。",
+      "application": "在 quality_audit 自检的 `run()` 包装里用 `redirect_stdout` 收集每次假调用的输出，并分别检查异常套件含 `RuntimeError: boom`、`boom=2, good=0`、`bad=1`、`2/2` 全过汇总与哨兵 PASS/FAIL 行；该包装只在临时演练中使用，不改变 `--selftest` 终端打印。",
+      "confidence": "verified"
+    },
+    {
+      "id": "aggregate-selftest-sentinel-mutation-tests-need-temp-root",
+      "title": "哨兵护栏的改写、新建与删除分支必须用临时根目录演练",
+      "premises": [
+        "readonly-selftest-guard-must-snapshot-sentinels-before-and-after-including-absence",
+        "a-selftest-runs-in-a-temp-tree-so-it-cannot-touch-the-repo-page-or-the-real-deploy-copy",
+        "build-report-must-take-injectable-page-and-site-paths-to-test-early-exits-in-temp-dir"
+      ],
+      "derivation": "只读护栏的八个真实哨兵在正常收尾里必须保持不变，所以真实路径上永远只走到 `PASS` 分支；一旦把改动、新建、删除三个失败分支留在真实文件上演练，就等于故意破坏仓库状态。把 `_readonly_snapshot` 与 `_run_selftest_all` 的根目录和哨兵名单参数化后，自检可以在 `tempfile.TemporaryDirectory` 里放两个小文件，分别让假套件：改写已存在的 `a.txt`，断言 `selftest-readonly FAIL a.txt`、`readonly 0/1 sentinels unchanged` 且即使套件本身返回 0 仍整体返回 1；在缺席文件名 `new.txt` 上新建文件，断言快照由 `None` 变为哈希后判 `FAIL`；删除已存在的 `b.txt`，断言同样判 `FAIL`；对前后都不存在的 `never.txt` 断言 `None == None` 判 `PASS` 且返回 0。临时目录自动清理，真实 README、index、backlog、三份报告、仓库页与发布副本完全未被读取改写的路径影响。",
+      "conclusion": "只读哨兵护栏的改写、新建、删除与前后同缺席四条分支必须在临时根目录注入演练，不能触碰真实哨兵，并在同一次演练里同时覆盖返 0 的通过分支与全部失败分支。",
+      "application": "给 `_readonly_snapshot` 和 `_run_selftest_all` 增加 `root` 与 `sentinels` 可选参数（默认仍为仓库根与八哨兵），自检在临时目录写入小夹具并断言四条 `PASS/FAIL` 输出与返回码；生产入口不传参数，八哨兵名单与路径不变，断言只依赖相对标签与退出码。",
+      "confidence": "verified"
+    },
+    {
+      "id": "aggregate-selftest-bytecode-restore-must-be-asserted-after-raising-suite",
+      "title": "字节码开关的恢复必须在抛异常套件之后断言，而非只在正常路径验证",
+      "premises": [
+        "in-process-selftest-imports-must-disable-bytecode-writing-to-remain-read-only",
+        "aggregate-selftest-must-run-remaining-suites-after-one-suite-fails",
+        "an-injectable-reader-makes-permission-failures-testable-without-changing-file-modes"
+      ],
+      "derivation": "`_run_selftest_all` 在进程内导入三支脚本前把 `sys.dont_write_bytecode` 置真，并在 `finally` 中恢复原值；如果某个套件抛出未预期异常，恢复逻辑一旦漏进普通分支，交互式解释器或上层调用者的字节码策略就会被永久改写，后续操作可能悄悄写出 `__pycache__`。正常路径只能证明「没事时恢复了」，不能证明「异常后也恢复」。注入一个先记录 `sys.dont_write_bytecode` 再抛 `ValueError` 的假套件，就能同时断言两点：假套件运行期间该开关确实为真（导入与执行阶段都禁止写字节码），调用结束后开关回到调用前保存的 `old` 值；由于恢复在 `finally` 内，即使该套件以异常退出、聚合器还能继续打印 ERROR 与汇总并返回 1，开关也不会泄漏成真或假。这样把只读性从「约定」升级成可复测的进程状态不变量，且测试不需要改文件权限或碰真实模块。",
+      "conclusion": "聚合器自检必须注入一个抛异常的假套件，同时断言运行期 `sys.dont_write_bytecode` 为真、结束后恢复原值。",
+      "application": "在 quality_audit 自检中记录调用前开关，注入先记录开关再抛 `ValueError` 的假套件，断言运行期读到 `True` 且调用后开关等于调用前值；`_run_selftest_all` 继续用 `try/finally` 包裹导入与全部套件执行，该假套件不读取也不写入任何真实文件或报告。",
+      "confidence": "verified"
+    },
+    {
+      "id": "aggregate-selftest-empty-suite-list-and-all-error-cases-return-one",
+      "title": "空套件列表与全部套件异常必须返回 1，不能出现 0/0 全过的空真",
+      "premises": [
+        "aggregate-selftest-exits-zero-only-when-all-suites-and-sentinels-pass",
+        "aggregate-selftest-must-run-remaining-suites-after-one-suite-fails",
+        "a-selftest-failure-is-reported-per-case-plus-a-pass-fraction-so-one-red-case-is-not-hidden"
+      ],
+      "derivation": "若只按「通过套数等于套件数」判断成功，则套件列表为空时 0 等于 0 会被误判为全过，汇总还会打印 `0/0 suites passed` 并返回 0，收尾前看似通过实际上什么也没跑；同理，如果两个假套件都抛异常，通过数 0 必须配上 `0/2 suites passed (e1=2, e2=2)` 与返回 1，否则「一个都没过」与「没有套件」会被混在一起。把成功条件写成「套件列表非空、哨兵名单非空、通过数等于总数、未变哨兵数等于总数」四项同时成立，才能封住空真：空列表被显式拒绝返回 1，全异常返回 1 且打印两条带套件名的 ERROR 行，只有至少一套且每套返回 0、全部哨兵未变才返回 0。这样退出码的语义与汇总行一致，既不会把漏配套件当成成功，也不会因哨兵名单为空而把「没有检查对象」当成只读通过。若把判定写成无条件通过，空列表会让收尾在没有任何检查执行的情况下继续发布，因此必须把非空与通过计数并列为门。",
+      "conclusion": "聚合器成功条件必须显式要求套件列表与哨兵名单非空，空套件列表和全部套件异常都必须返回 1 并打印失败汇总，而不是依赖 0 与 0 相等的空真判定。",
+      "application": "在 `_run_selftest_all` 末尾用 `bool(suites) and bool(rels)` 与通过数、未变数一起判定，自检分别注入空列表与两个抛异常套件，断言返回 1 且输出含 `selftest-all 0/0 suites passed` 或 `0/2 suites passed (e1=2, e2=2)`。",
+      "confidence": "verified"
+    },
+    {
+      "id": "aggregate-selftest-extends-as-fourth-suite-from-70-to-80-without-changing-counts",
+      "title": "聚合器失败路径自检作为第四套并列，总数七十→八十且不改 counts 与 info",
+      "premises": [
+        "aggregate-selftest-must-branch-before-loading-data-or-writing-report",
+        "page-freshness-selftest-extends-in-place-from-32-to-40-without-changing-counts",
+        "sync-self-test-extends-in-place-from-fourteen-to-twenty-two-cases-without-changing-report-or-counts"
+      ],
+      "derivation": "前几轮把页面新鲜度自检从三十二扩到四十、发布副本同步自检从十四扩到二十二，都是在既有 `--selftest` 入口内追加用例而不改报告字段与 counts；本轮若另起一个单独开关，收尾前又会出现第二条命令，违背上一轮「一条只读合计命令」的约定。把 quality_audit 自身的十条失败路径用例实现为 `selftest()` 并在默认套件映射里与前三支并列为 `(\"quality_audit\", selftest)`，合计从七十条增至八十条，汇总行变为 `4/4 suites passed (check_script_inventory=0, check_page_freshness=0, sync_site=0, quality_audit=0)`；虽然套件数从三变四，但该分支仍先于任何 `load()` 返回、不写 `quality_report.json`、不改 counts 的三十四个键与 info 的十一条数，叶值分母只因新增定理而增长。这样既保住单条命令入口与只读边界，也让聚合器自身的失败处理进入每轮收尾必跑的同一套自检，而不是靠一次性人工演练。",
+      "conclusion": "quality_audit 的十条失败路径自检必须作为第四套并入既有 `--selftest`，合计八十条、汇总四套全过，仍不写报告且不改 counts 与 info。",
+      "application": "默认套件列表追加 `(\"quality_audit\", selftest)`，README 合计命令说明与口径表同步为四套八十条并登记失败路径覆盖范围；收尾仍只运行 `python3 scripts/quality_audit.py --selftest`，报告与页面由后续构建循环按原顺序生成，自检不读取真实页面也不写任何报告。",
+      "confidence": "verified"
     }
   ]
 }
