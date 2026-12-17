@@ -9068,6 +9068,84 @@
       "conclusion": "check_leveling_budget.py 的 --selftest 必须继续先于 load 与报告构建返回，五条写后重读用例只在临时目录写入并用注入 reader，绝不读写真实数据或真实加点预算报告。",
       "application": "新增 selftest 时不要在用例里调用 main，也不要传入真实 REPORT 路径；所有成功写入、坏目录、权限失败、改值与坏 JSON 分支使用 tempfile 下的临时文件，reader 由参数注入。改完先跑 check_leveling_budget.py --selftest 与 quality_audit.py --selftest，确认八个哨兵未变，再执行 audit_skill_plans.py、check_leveling_budget.py --write-report 与主审计收尾。",
       "confidence": "verified"
+    },
+    {
+      "id": "count-claims-write-report-must-reread-and-compare-after-writing",
+      "title": "计数主张软检查的 --write-report 同样必须写后重读解析并与内存报告比较才算成功",
+      "premises": [
+        "write-report-must-reread-and-compare-after-writing",
+        "write-report-post-write-read-failure-must-return-one",
+        "inventory-write-report-diagnostics-must-use-relative-label-only"
+      ],
+      "derivation": "check_count_claims.py 是被 quality_audit.py 通过同一份 build_report() 直接消费的软检查，它的 data/count_claim_report.json 会喂给主审计汇总 info 与 warn，且里面含 OrderedDict 构造的 actual、counts、claims_by_source 与二维 unresolved 列表。此前 --write-report 只用 open 加 json.dumps(indent=2, ensure_ascii=False) 加结尾换行写盘后恒返回 0，缓冲区截断、目录缺失、写后权限变化或落盘对象与内存不一致都无保护。按写后重读的统一口径，write_report(report, path=None, reader=None, label=None) 在写入后按 UTF-8 重读文本、json.loads 解析，并先把内存报告用 json.loads(json.dumps(report, ensure_ascii=False)) 规范化为 JSON 形状再逐值比较；成功 0，写后读取异常、解析失败或内容不一致返 1 且保留已写文件，写入本身 OSError 返 2 且不自动建目录。诊断只用固定前缀 check_count_claims:、稳定相对标签 data/count_claim_report.json 与异常类型名，不输出临时路径或仓库根；main() 先判 --selftest，普通软检查模式仍恒 0，--write-report 下以非零 wrc 覆盖 0。",
+      "conclusion": "check_count_claims.py 的 --write-report 必须经由 write_report() 写后重读解析并按 JSON 形状比较，成功 0、写后读取/解析/不一致 1 且保留文件、写入失败 2，诊断只用相对标签与异常类型名。",
+      "application": "以后改计数主张报告字段或输出格式时，不得绕开 write_report() 直接 open 写入；若新增 OrderedDict 或元组嵌套，继续先规范化为 JSON 形状再比较。改完先跑 check_count_claims.py --selftest 确认 5/5，再跑 --write-report 确认返回 0、报告带结尾换行且 claim_count 不变。",
+      "confidence": "verified"
+    },
+    {
+      "id": "skill-plan-audit-write-report-must-reread-and-return-relative-report-line",
+      "title": "加点方案审查的 --write-report 必须写后重读、补结尾换行且成功行只写相对标签",
+      "premises": [
+        "write-report-must-reread-and-compare-after-writing",
+        "write-report-main-flows-must-propagate-verification-status",
+        "selftest-diagnostic-labels-must-be-relative-placeholders"
+      ],
+      "derivation": "audit_skill_plans.py 是 data/skill_plan_audit.json 的唯一写者，这份报告的 data_gaps 还被 check_count_claims.py 读入作为数据缺口计数的来源。此前 --write-report 用 json.dump 写盘但不写结尾换行，既与其余报告的换行口径不一致，也没有写后重读；最后一行还打印 report -> 加仓库绝对路径 out，把机器相关的绝对路径带进日志。按统一口径新增 REPORT_REL 与 write_report(report, path=None, reader=None, label=None)：写入 JSON 后补一个结尾换行，按 UTF-8 重读文本、json.loads 解析并把内存报告规范化为 JSON 形状后逐值比较；成功 0，写后读取异常、解析失败或内容不一致返 1 且保留文件，写入本身 OSError 返 2，诊断只用相对标签 data/skill_plan_audit.json 与异常类型名。成功路径打印 report -> 时也只写 REPORT_REL，且仅在 wrc 等于 0 时打印，避免写入或校验失败后仍给出成功行；main() 先判 --selftest，不读 hero_builds 等真实数据。",
+      "conclusion": "audit_skill_plans.py 的 --write-report 必须写后重读比较并写结尾换行，失败码沿用 0/1/2 统一口径，成功行与失败诊断都只出现相对标签 data/skill_plan_audit.json。",
+      "application": "后续若要给 skill_plan_audit.json 增字段或改变缩进，继续通过 write_report() 写入并在 selftest 中校验换行与回读；不要在 main 或诊断里打印 out 的绝对路径。改完先跑 audit_skill_plans.py --selftest 确认 5/5，再跑 --write-report 确认返回 0 且报告文件以换行结尾。",
+      "confidence": "verified"
+    },
+    {
+      "id": "remaining-write-report-scripts-failure-codes-must-override-normal-status",
+      "title": "两支脚本的 --write-report 校验失败码必须覆盖普通返回码，但校验通过时要保留普通模式的错误状态",
+      "premises": [
+        "leveling-write-report-failure-codes-must-override-normal-error-status",
+        "inventory-write-report-main-must-propagate-nonzero-status",
+        "write-report-main-flows-must-propagate-verification-status"
+      ],
+      "derivation": "两支最后接入 write_report() 的脚本各有自己的普通返回码语义：check_count_claims.py 是软检查，普通模式恒返回 0；audit_skill_plans.py 在存在 errors 时普通模式返回 1、无错返回 0。若在 --write-report 下直接 return write_report(report)，那么写入与校验成功返回 0 时会把 audit_skill_plans 的普通 error 状态也覆盖成 0；若反过来忽略 wrc 只返回普通状态，又会把写入失败 2 或写后读取/解析/不一致 1 静默吞掉。正确写法是先把普通状态算成 rc，再保存 wrc，最终返回 wrc if wrc else rc：wrc 非零时优先作为进程退出码，wrc 为 0 时继续沿用普通模式的 1 error / 0 无错或软检查的恒 0。两支脚本还都要在 main 首行先判 --selftest 返回，避免自检触发真实数据加载与报告写入。",
+      "conclusion": "两支脚本在 --write-report 下必须用 wrc if wrc else rc 合并返回码：写后校验失败码覆盖普通状态，校验成功时仍保留 audit_skill_plans 的 1 error / 0 无错与 check_count_claims 的恒 0。",
+      "application": "修改这两支脚本的 main() 时，不要把 --write-report 分支写成单独 return write_report(report) 或恒 return 0；把 --selftest 判断放在最前，普通状态与 wrc 分开保存后再合并。测试时可分别构造 errors 非空但写盘成功的路径，确认仍返 1，且坏目录下无论普通状态如何都返 2。",
+      "confidence": "verified"
+    },
+    {
+      "id": "count-claims-and-skill-plan-selftests-add-five-cases-each-and-seventh-suite-total-153",
+      "title": "计数主张与加点方案审查各补五条写后重读自检并接入默认七套，合计一百五十三条",
+      "premises": [
+        "leveling-write-report-selftest-adds-five-cases-and-fifth-suite-total-143",
+        "aggregator-lazy-suite-must-preserve-selftest-return-codes-and-import-once",
+        "write-report-reread-cases-extend-selftests-to-45-and-51-total-135"
+      ],
+      "derivation": "计数主张检查与加点方案审查此前都没有 selftest，也就没有样例覆盖 write_report() 的三类失败分支。按 check_leveling_budget.py 刚验证过的五条结构，两支各补五条临时目录用例：回读成功且带结尾换行、坏目录写入返 2 且不建目录；注入 reader 抛 PermissionError 返 1 且保留已写文件、诊断单行且不含临时目录或仓库根；注入改值 JSON 返 1 且文件完整；注入坏 JSON 返 1；计数主张用 OrderedDict 与二维列表、加点方案审查用 data_gaps / errors / counts 嵌套对象各验证按 JSON 形状回读成功。两条自检都打印固定前缀的逐例 PASS/FAIL 与 selftest 5/5 passed 汇总，可被聚合器按末次计数行读取。把这两支惰性套件加入 quality_audit 的默认套件后，七套用例数为脚本清单十四条、计数主张五条、加点方案审查五条、加点预算五条、页面新鲜度四十五条、发布副本同步二十八条、主审计自身五十一条，合计一百五十三条。",
+      "conclusion": "计数主张与加点方案审查各新增五条写后重读自检并接入默认自检，默认套件由五套变七套，七套合计 14+5+5+5+45+28+51=153 条，selftest-cases 应报 153/153。",
+      "application": "这两支脚本以后再扩用例时继续在各自 selftest() 末尾原地追加并保持 selftest N/M passed 汇总格式；同步更新 quality_audit 默认名单、主审计默认名测试与 README 口径说明的套件数与合计条数。收尾先跑 quality_audit.py --selftest，确认出现 5/5、5/5、153/153 与 7/7 suites passed。",
+      "confidence": "verified"
+    },
+    {
+      "id": "aggregator-default-specs-must-list-seven-suites-with-quality-audit-last",
+      "title": "聚合器默认套件名单必须精确列出七套并保持惰性导入，主审计自身 selftest 仍在末位",
+      "premises": [
+        "aggregator-default-suite-specs-must-be-lazy-and-keep-four-names",
+        "aggregator-lazy-suite-must-preserve-selftest-return-codes-and-import-once",
+        "leveling-write-report-selftest-adds-five-cases-and-fifth-suite-total-143"
+      ],
+      "derivation": "默认套件从最初的惰性四套走到加点预算接入后的五套，本轮再把最后两支 --write-report 脚本接进来。默认名单若只追加而没有用例锁住完整顺序与末位身份，容易出现漏加、重复、把本脚本 selftest 挤到中间或提前导入模块等退化：主审计自己若不在末位，逐套捕获顺序和汇总按套名归因就会漂移；若构造 specs 时就导入模块，导入失败又会绕过逐套 try 直接打断整条自检。因而 _default_suite_specs() 必须返回且只返回七项：check_script_inventory、check_count_claims、audit_skill_plans、check_leveling_budget、check_page_freshness、sync_site 六支惰性脚本套件，末尾接本脚本的 selftest 本体；每一项都返回可调用对象，构造阶段不导入任何模块，主审计自检的默认名单用例也由五组改为断言这七个名称、全部可调用且第七项 is selftest。",
+      "conclusion": "quality_audit 的默认套件必须精确为七套且顺序固定，前六套惰性导入，末项必须仍是本脚本的 selftest 本体，默认名单自检改名并验七组。",
+      "application": "以后再加自检套件时，按同一模式在 _default_suite_specs() 的 quality_audit 项之前插入惰性套件，并同步改主审计默认名单用例的名称与切片身份断言。不要改成提前 import 或把 selftest 放到列表中间；改完跑 quality_audit.py --selftest 核对 selftest-suite 错误降级与 7/7 汇总。",
+      "confidence": "verified"
+    },
+    {
+      "id": "new-write-report-selftests-stay-readonly-and-off-real-reports",
+      "title": "计数主张与加点方案审查的写后重读自检必须先于数据加载返回、只在临时目录写文件且不碰真实报告",
+      "premises": [
+        "a-selftest-flag-runs-before-report-building-and-never-rewrites-the-report-or-counts",
+        "readonly-selftest-guard-must-snapshot-sentinels-before-and-after-including-absence",
+        "leveling-write-report-selftest-stays-readonly-and-off-real-report"
+      ],
+      "derivation": "两支持续被聚合器纳入默认套件的脚本一旦在 --selftest 里调用 main() 或 build_report()，就会读取真实 tactics、inference、hero_builds 等数据，甚至把真实 data/count_claim_report.json 或 data/skill_plan_audit.json 改写成测试样例；这既破坏只读约定，也会污染主审计的软检查输入与八个哨兵文件。既定规则要求 --selftest 开关在任何 load()、build_report() 与报告构建之前分支返回，自检只用 tempfile.TemporaryDirectory 的路径和注入 reader，绝不传真实 REPORT 路径。把两支脚本的 --selftest 判断放在 main() 第一行，五个用例全部包在临时目录作用域内，临时文件随目录自动清理，不产生仓库内残留，也不生成需要清理的 __pycache__；聚合器在执行前后仍对 README、index、backlog、三份报告、仓库页与发布副本八个哨兵取 SHA256，前后必须逐项一致。",
+      "conclusion": "计数主张与加点方案审查的 --selftest 必须先于 load 与 build_report 返回，五条写后重读用例只在临时目录写入并用注入 reader，绝不读写真实数据或真实报告。",
+      "application": "给这两支脚本扩展 selftest 时不要在用例里调用 main、build_report 或 load，也不要传入真实 REPORT_REL 对应的路径；所有成功写入、坏目录、权限失败、改值与坏 JSON 分支使用 tempfile 下的临时文件。改完先跑各自 --selftest 与 quality_audit.py --selftest，确认 readonly 8/8 sentinels unchanged 后再跑真实 --write-report 收尾。",
+      "confidence": "verified"
     }
   ]
 }

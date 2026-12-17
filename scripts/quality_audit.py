@@ -99,6 +99,14 @@ reader 抛 PermissionError 返 1 且文件完整保留、注入改值与坏 JSON
 坏 JSON 分别返 1、含元组报告按 JSON 形状规范化后比较），默认套件由四套变五套（脚本清单、
 加点预算、页面新鲜度、发布副本同步、主审计自身），合计 14+5+45+28+51=143 条；默认名单
 自检改为五组并断言本脚本 selftest 在末位。
+第 496 轮：把最后两支 --write-report 脚本 check_count_claims.py 与 audit_skill_plans.py 纳入默认
+自检套件：两支各新增 write_report() 写后重读校验（成功 0、写后读取/解析失败或内容不一致 1 且保留
+文件、写入 OSError 2；诊断只用稳定相对标签与异常类型名，audit_skill_plans 的成功行也只写相对标签）
+与五条临时目录自检（回读成功与坏目录返 2、注入 reader 权限失败返 1 且保留文件、改值返 1、坏 JSON
+返 1、嵌套/OrderedDict 报告按 JSON 形状回读成功），main 先判 --selftest 并在 --write-report 下以
+非零校验码覆盖普通返回码；默认套件由五套变七套（脚本清单、计数主张、加点方案审查、加点预算、
+页面新鲜度、发布副本同步、主审计自身），合计 14+5+5+5+45+28+51=153 条；默认名单自检改为七组
+并断言本脚本 selftest 仍在末位。
 """
 import hashlib
 import importlib
@@ -195,9 +203,11 @@ def _lazy_selftest(module_name, importer=None):
 
 
 def _default_suite_specs():
-    """默认五套：四支脚本惰性导入 + 本脚本 selftest；构造时不导入任何模块。"""
+    """默认七套：六支脚本惰性导入 + 本脚本 selftest；构造时不导入任何模块。"""
     return [
         ("check_script_inventory", _lazy_selftest("check_script_inventory")),
+        ("check_count_claims", _lazy_selftest("check_count_claims")),
+        ("audit_skill_plans", _lazy_selftest("audit_skill_plans")),
         ("check_leveling_budget", _lazy_selftest("check_leveling_budget")),
         ("check_page_freshness", _lazy_selftest("check_page_freshness")),
         ("sync_site", _lazy_selftest("sync_site")),
@@ -462,12 +472,13 @@ def selftest():
 
         specs = _default_suite_specs()
         ok = (
-            [n for n, _ in specs] == ["check_script_inventory", "check_leveling_budget",
+            [n for n, _ in specs] == ["check_script_inventory", "check_count_claims",
+                                      "audit_skill_plans", "check_leveling_budget",
                                       "check_page_freshness", "sync_site", "quality_audit"]
             and all(callable(f) for _, f in specs)
-            and specs[4][1] is selftest
+            and specs[6][1] is selftest
         )
-        record("default-specs-five-names-with-self-selftest", ok)
+        record("default-specs-seven-names-with-self-selftest", ok)
 
         abs_td = os.path.abspath(td)
         rc, out = run([("boom", boom), ("good", good)], ["a.txt"], td)

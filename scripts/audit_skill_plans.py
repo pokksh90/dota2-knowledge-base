@@ -13,6 +13,14 @@
     C 去重技能满级档位之和 == 15；then 含「18 级」
     E pending 4~6 条；order.why >= 40、talents.why >= 40、talents.swap_when >= 20
   旧格式（第 351 轮前）没有结构性说明、pending 允许 3 条，计入 legacy 统计，不判错。
+
+第 496 轮：给 --write-report 增加 write_report(report, path=None, reader=None, label=None)：
+写入 JSON 与结尾换行后重新读取文本、json.loads 解析并先把内存报告规范化为 JSON 形状再逐值比较；
+成功 0，写后读取异常、解析失败或对象不一致返回 1（保留已写文件），写入本身 OSError 返回 2
+（不自动创建目录）；诊断只用稳定相对标签 data/skill_plan_audit.json 与异常类型名，成功行也只写
+相对标签。main() 先判 --selftest 返回（不读数据、不写报告），普通模式保留 1 error / 0 无错，
+--write-report 的校验非零码覆盖普通返回码。selftest() 在临时目录跑五条用例：回读成功与坏目录写入返 2、
+注入 reader 抛 PermissionError 返 1 且文件完整、注入改值返 1、坏 JSON 返 1、嵌套报告按 JSON 形状回读成功。
 """
 import json
 import os
@@ -20,6 +28,7 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REPORT_REL = 'data/skill_plan_audit.json'
 KEYS = ['status', 'confidence', 'caveat', 'order', 'then', 'talents', 'pending']
 CONF = {'verified', 'reasoned', 'assumption'}
 TIERS = [10, 15, 20, 25]
@@ -60,7 +69,117 @@ def cap_of(ab):
     return max(1, min(4, min(lens)))
 
 
+def write_report(report, path=None, reader=None, label=None):
+    """写报告后重读并核对：0=成功、1=写后读取/解析失败或内容不一致、2=写入失败。"""
+    path = path or os.path.join(ROOT, 'data', 'skill_plan_audit.json')
+    label = label or REPORT_REL
+    try:
+        with open(path, 'w', encoding='utf-8') as f:
+            json.dump(report, f, ensure_ascii=False, indent=2)
+            f.write('\n')
+    except OSError as e:
+        print('audit_skill_plans: 写报告失败：%s (%s)' % (label, type(e).__name__))
+        return 2
+    if reader is None:
+        def reader(p):
+            with open(p, encoding='utf-8') as f:
+                return f.read()
+    try:
+        raw = reader(path)
+    except Exception as e:  # noqa: BLE001
+        print('audit_skill_plans: 写后校验读取失败：%s (%s)' % (label, type(e).__name__))
+        return 1
+    try:
+        reread = json.loads(raw)
+    except Exception as e:  # noqa: BLE001
+        print('audit_skill_plans: 写后校验解析失败：%s (%s)' % (label, type(e).__name__))
+        return 1
+    expected = json.loads(json.dumps(report, ensure_ascii=False))
+    if reread != expected:
+        print('audit_skill_plans: 写后校验不一致：%s' % label)
+        return 1
+    return 0
+
+
+def selftest():
+    """临时目录内验证 write_report() 的 0/1/2 返回码与诊断口径，不读真实数据、不写真实报告。"""
+    import contextlib
+    import io
+    import tempfile
+
+    results = []
+
+    def record(name, ok):
+        results.append((name, ok))
+        print('audit_skill_plans: selftest %s %s' % ('PASS' if ok else 'FAIL', name))
+
+    def capture(report, path=None, reader=None, label=None):
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = write_report(report, path=path, reader=reader, label=label)
+        return rc, buf.getvalue()
+
+    sample = {'checked': 126, 'strict_convention': 121, 'legacy_convention': 5,
+              'data_gaps': [], 'errors': [], 'warnings': [], 'counts': {'heroes': 127}}
+    with tempfile.TemporaryDirectory() as td:
+        good = os.path.join(td, 'spa.json')
+        rc, out = capture(sample, path=good)
+        raw = open(good, encoding='utf-8').read()
+        bad_dir = os.path.join(td, 'missing-dir', 'spa.json')
+        rc2, out2 = capture(sample, path=bad_dir)
+        record('write-report-roundtrip-with-newline-and-write-failure-code',
+               rc == 0 and out == '' and raw.endswith('\n') and json.loads(raw) == sample
+               and rc2 == 2 and '写报告失败' in out2 and 'FileNotFoundError' in out2
+               and REPORT_REL in out2 and td not in out2 and out2.count('\n') == 1
+               and not os.path.exists(bad_dir))
+
+        keep = os.path.join(td, 'keep.json')
+
+        def boom(_p):
+            raise PermissionError('denied ' + td)
+
+        rc3, out3 = capture(sample, path=keep, reader=boom)
+        raw3 = open(keep, encoding='utf-8').read()
+        record('write-report-reread-oserror-returns-1-and-keeps-file',
+               rc3 == 1 and raw3.endswith('\n') and json.loads(raw3) == sample
+               and '写后校验读取失败' in out3 and 'PermissionError' in out3
+               and REPORT_REL in out3 and out3.count('\n') == 1
+               and td not in out3 and ROOT not in out3)
+
+        mis = os.path.join(td, 'mis.json')
+        rc4, out4 = capture(sample, path=mis,
+                            reader=lambda _p: json.dumps({'checked': 125}))
+        record('write-report-mismatch-returns-1-and-keeps-file',
+               rc4 == 1 and '写后校验不一致' in out4 and REPORT_REL in out4
+               and out4.count('\n') == 1 and td not in out4
+               and json.loads(open(mis, encoding='utf-8').read()) == sample)
+
+        corrupt = os.path.join(td, 'corrupt.json')
+        rc5, out5 = capture(sample, path=corrupt, reader=lambda _p: '{not-json')
+        record('write-report-corrupt-reread-returns-1-and-keeps-file',
+               rc5 == 1 and '写后校验解析失败' in out5 and 'JSONDecodeError' in out5
+               and REPORT_REL in out5 and out5.count('\n') == 1 and td not in out5
+               and json.loads(open(corrupt, encoding='utf-8').read()) == sample)
+
+        nested = os.path.join(td, 'nested.json')
+        nested_sample = {'legacy_heroes': ['beastmaster', 'claw'],
+                         'data_gaps': [{'hero': 'beastmaster', 'skill': 'x'}],
+                         'errors': [{'hero': 'a', 'check': 'keys', 'detail': '[]'}],
+                         'counts': {'heroes': 127, 'plans': 126}}
+        rc6, out6 = capture(nested_sample, path=nested)
+        record('write-report-nested-report-roundtrips-as-json-object',
+               rc6 == 0 and out6 == ''
+               and json.loads(open(nested, encoding='utf-8').read())
+               == json.loads(json.dumps(nested_sample, ensure_ascii=False)))
+    fails = sum(1 for _, ok in results if not ok)
+    print('audit_skill_plans: selftest %d/%d passed'
+          % (len(results) - fails, len(results)))
+    return 0 if fails == 0 else 1
+
+
 def main():
+    if '--selftest' in sys.argv:
+        return selftest()
     hb = load('hero_builds.json')
     ab = load('ability_base.json')['abilities']
     ta = load('talents.json')['heroes']
@@ -169,12 +288,12 @@ def main():
     for a, b, c in warns[:20]:
         print('  WARN', a, b, c)
 
+    wrc = 0
     if '--write-report' in sys.argv:
-        out = os.path.join(ROOT, 'data', 'skill_plan_audit.json')
-        with open(out, 'w', encoding='utf-8') as f:
-            json.dump(report, f, ensure_ascii=False, indent=2)
-        print('report ->', out)
-    return 1 if errors else 0
+        wrc = write_report(report)
+        if wrc == 0:
+            print('report ->', REPORT_REL)
+    return wrc if wrc else (1 if errors else 0)
 
 
 if __name__ == '__main__':

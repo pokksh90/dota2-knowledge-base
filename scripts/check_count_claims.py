@@ -51,6 +51,14 @@ items.source_note。口径补四条：
   - 抽出 build_report() 供 scripts/quality_audit.py 直接 import 调用（同一份实现，不复制正则）：
     审计报告里恒有一条 count_claims 汇总 info；UNTAGGED / UNRESOLVED 非空时逐条升为 warn。
 
+第 496 轮：给 --write-report 增加 write_report(report, path=None, reader=None, label=None)：
+写入 JSON 与结尾换行后重新读取文本、json.loads 解析并先把内存报告规范化为 JSON 形状再逐值比较；
+成功 0，写后读取异常、解析失败或对象不一致返回 1（保留已写文件），写入本身 OSError 返回 2
+（不自动创建目录）；诊断只用稳定相对标签 data/count_claim_report.json 与异常类型名。main() 先判
+--selftest 返回（不读数据、不写报告），普通模式仍恒 0，--write-report 的非零校验码覆盖 0。
+selftest() 在临时目录跑五条用例：回读成功与坏目录写入返 2、注入 reader 抛 PermissionError 返 1
+且文件完整、注入改值返 1、坏 JSON 返 1、OrderedDict 与列表嵌套按 JSON 形状回读成功。
+
 用法：python3 scripts/check_count_claims.py [--all] [--write-report]
 """
 import json
@@ -60,6 +68,7 @@ import sys
 from collections import OrderedDict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REPORT_REL = 'data/count_claim_report.json'
 
 # 自指条目：数自己所在清单的那一条（见定理 a-count-inside-the-entry-it-counts-is-off-by-one-forever）
 SELF_INDEX = {'teamfight.checks': 1, 'support_vision.checks': 1}
@@ -346,7 +355,118 @@ def build_report():
     return report, claims
 
 
+def write_report(report, path=None, reader=None, label=None):
+    """写报告后重读并核对：0=成功、1=写后读取/解析失败或内容不一致、2=写入失败。"""
+    path = path or os.path.join(ROOT, 'data', 'count_claim_report.json')
+    label = label or REPORT_REL
+    try:
+        with open(path, 'w', encoding='utf-8') as f:
+            json.dump(report, f, ensure_ascii=False, indent=2)
+            f.write('\n')
+    except OSError as e:
+        print('check_count_claims: 写报告失败：%s (%s)' % (label, type(e).__name__))
+        return 2
+    if reader is None:
+        def reader(p):
+            with open(p, encoding='utf-8') as f:
+                return f.read()
+    try:
+        raw = reader(path)
+    except Exception as e:  # noqa: BLE001
+        print('check_count_claims: 写后校验读取失败：%s (%s)' % (label, type(e).__name__))
+        return 1
+    try:
+        reread = json.loads(raw)
+    except Exception as e:  # noqa: BLE001
+        print('check_count_claims: 写后校验解析失败：%s (%s)' % (label, type(e).__name__))
+        return 1
+    expected = json.loads(json.dumps(report, ensure_ascii=False))
+    if reread != expected:
+        print('check_count_claims: 写后校验不一致：%s' % label)
+        return 1
+    return 0
+
+
+def selftest():
+    """临时目录内验证 write_report() 的 0/1/2 返回码与诊断口径，不读真实数据、不写真实报告。"""
+    import contextlib
+    import io
+    import tempfile
+
+    results = []
+
+    def record(name, ok):
+        results.append((name, ok))
+        print('check_count_claims: selftest %s %s' % ('PASS' if ok else 'FAIL', name))
+
+    def capture(report, path=None, reader=None, label=None):
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = write_report(report, path=path, reader=reader, label=label)
+        return rc, buf.getvalue()
+
+    sample = {'claim_count': 1, 'counts': {'OK': 1, 'SNAPSHOT': 0, 'UNTAGGED': 0},
+              'untagged': [], 'unresolved': []}
+    with tempfile.TemporaryDirectory() as td:
+        good = os.path.join(td, 'cc.json')
+        rc, out = capture(sample, path=good)
+        raw = open(good, encoding='utf-8').read()
+        bad_dir = os.path.join(td, 'missing-dir', 'cc.json')
+        rc2, out2 = capture(sample, path=bad_dir)
+        record('write-report-roundtrip-with-newline-and-write-failure-code',
+               rc == 0 and out == '' and raw.endswith('\n') and json.loads(raw) == sample
+               and rc2 == 2 and '写报告失败' in out2 and 'FileNotFoundError' in out2
+               and REPORT_REL in out2 and td not in out2 and out2.count('\n') == 1
+               and not os.path.exists(bad_dir))
+
+        keep = os.path.join(td, 'keep.json')
+
+        def boom(_p):
+            raise PermissionError('denied ' + td)
+
+        rc3, out3 = capture(sample, path=keep, reader=boom)
+        raw3 = open(keep, encoding='utf-8').read()
+        record('write-report-reread-oserror-returns-1-and-keeps-file',
+               rc3 == 1 and raw3.endswith('\n') and json.loads(raw3) == sample
+               and '写后校验读取失败' in out3 and 'PermissionError' in out3
+               and REPORT_REL in out3 and out3.count('\n') == 1
+               and td not in out3 and ROOT not in out3)
+
+        mis = os.path.join(td, 'mis.json')
+        rc4, out4 = capture(sample, path=mis,
+                            reader=lambda _p: json.dumps({'claim_count': 2}))
+        record('write-report-mismatch-returns-1-and-keeps-file',
+               rc4 == 1 and '写后校验不一致' in out4 and REPORT_REL in out4
+               and out4.count('\n') == 1 and td not in out4
+               and json.loads(open(mis, encoding='utf-8').read()) == sample)
+
+        corrupt = os.path.join(td, 'corrupt.json')
+        rc5, out5 = capture(sample, path=corrupt, reader=lambda _p: '{not-json')
+        record('write-report-corrupt-reread-returns-1-and-keeps-file',
+               rc5 == 1 and '写后校验解析失败' in out5 and 'JSONDecodeError' in out5
+               and REPORT_REL in out5 and out5.count('\n') == 1 and td not in out5
+               and json.loads(open(corrupt, encoding='utf-8').read()) == sample)
+
+        ordered = os.path.join(td, 'ordered.json')
+        ordered_sample = OrderedDict([
+            ('actual', OrderedDict([('inferences', 688), ('counts', OrderedDict([('OK', 129)]))])),
+            ('claims_by_source', OrderedDict([('tactics', 46), ('readme', 67)])),
+            ('unresolved', [['readme', 'README.md', 'x', 1]]),
+        ])
+        rc6, out6 = capture(ordered_sample, path=ordered)
+        record('write-report-ordered-mapping-report-roundtrips-as-json-object',
+               rc6 == 0 and out6 == ''
+               and json.loads(open(ordered, encoding='utf-8').read())
+               == json.loads(json.dumps(ordered_sample, ensure_ascii=False)))
+    fails = sum(1 for _, ok in results if not ok)
+    print('check_count_claims: selftest %d/%d passed'
+          % (len(results) - fails, len(results)))
+    return 0 if fails == 0 else 1
+
+
 def main():
+    if '--selftest' in sys.argv:
+        return selftest()
     report, claims = build_report()
     counts = report['counts']
     by_source = report['claims_by_source']
@@ -356,9 +476,9 @@ def main():
     name_claims = report['name_claims']
     unresolved = report['unresolved']
     lengths = (len(claims), counts['OK'], counts['SNAPSHOT'], counts['UNTAGGED'], len(unresolved), skipped_quoted, skipped_delta, skipped_op, len(name_claims))
+    wrc = 0
     if '--write-report' in sys.argv:
-        with open(os.path.join(ROOT, 'data', 'count_claim_report.json'), 'w', encoding='utf-8') as f:
-            f.write(json.dumps(report, indent=2, ensure_ascii=False) + '\n')
+        wrc = write_report(report)
     if '--all' in sys.argv:
         for c in claims:
             print(c['status'], c['file'], c['path'], '|', c['claim'], '→', c['owner'], c['actual'])
@@ -368,7 +488,7 @@ def main():
         print('UNRESOLVED', u[0], u[1], '|', u[2])
     print('claims %d: OK %d / SNAPSHOT %d / UNTAGGED %d / UNRESOLVED %d (quoted skipped %d, delta skipped %d, op skipped %d, name claims %d)' % lengths)
     print('by source: ' + ', '.join('%s %d' % (k, v) for k, v in by_source.items()))
-    return 0
+    return wrc if wrc else 0
 
 
 if __name__ == '__main__':
