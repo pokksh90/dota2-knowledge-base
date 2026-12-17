@@ -125,6 +125,12 @@ _exception_summary()（不新增模块、不改 0/1/2 返回码、不改写后�
 三种场景后，断言三类诊断各只有一行、保留异常类型名与净化摘要、并把临时目录、其 abspath
 与仓库根交给 _path_leaks 校验为空表；七套合计 16+7+7+7+47+30+58=172 条，仍不加载数据、
 不写报告、不改 counts 34 键与 info 11 条。
+
+第 501 轮：在 _path_leaks 文档串补明边界拒绝后继续扫描，并在主审计 selftest 的路径卫生组末尾
+追加一条 hygiene-guard-resumes-after-rejected-boundary-hits：单针 td 先在 td-extra 后缀与
+/data+td 嵌入前缀两次被拒，随后在真实 td/sub/x 子路径命中，断言 _path_leaks 返回 [td]；主审计
+自检五十八条→五十九条，七套合计 17+8+8+8+48+31+59=179 条，仍不加载数据、不写报告、不改
+counts 34 键与 info 11 条。
 """
 import hashlib
 import importlib
@@ -198,7 +204,8 @@ def _path_leaks(text, paths):
     命中要求路径词边界：针后的字符不能是路径名字符（字母/数字/下划线/连字符/点），但允许
     斜杠以继续命中子路径与分隔符；针前的字符不能是路径名字符，以免把嵌在更长路径
     尾部的同名目录误判为独立路径。这样 /tmp/foo 不会命中 /tmp/foo-extra，但会命中
-    /tmp/foo/sub/file.py 与带引号、括号、空白或冒号分隔的 /tmp/foo。
+    /tmp/foo/sub/file.py 与带引号、括号、空白或冒号分隔的 /tmp/foo。某次出现被边界拒绝
+    时不会终止扫描，会从下一字符继续查找后续合法出现。
     """
     leaks = []
     for p in paths:
@@ -1071,6 +1078,11 @@ def selftest():
             and _path_leaks(out_par, (base497,)) == [base497]
         )
         record("path-guard-aggregated-output-distinguishes-sibling-from-parent-path", ok)
+
+        # 第501轮追加一条：被兄弟后缀与嵌入前缀两次拒绝后，单针扫描仍命中后续合法子路径。
+        late_501 = "at " + td + "-extra/x then at /data" + td + " then at " + td + "/sub/x"
+        ok = _path_leaks(late_501, (td,)) == [td]
+        record("hygiene-guard-resumes-after-rejected-boundary-hits", ok)
 
     fails = sum(1 for _, ok in results if not ok)
     print("quality_audit: selftest %d/%d passed" % (len(results) - fails, len(results)))

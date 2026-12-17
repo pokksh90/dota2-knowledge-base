@@ -105,6 +105,10 @@ build_report() 的 unparsable-page 诊断改用它（base 取页面所在目录�
 str(e) 截进报告 diffs；write_report() 三行失败诊断也在异常类型名后追加该摘要。自检追加一条：
 目录型页面的 IsADirectoryError 摘要含 <file> 且不含临时目录，SyntaxError 摘要压成单行，
 写后读取的多行 PermissionError 输出仍单行且路径干净；自检四十六条→四十七条。
+
+第 501 轮：给本地 _path_leaks 补一条自检用例（用例名 path-hygiene-guard-dedupes-needles-and-resumes-scan）：
+逆序文本配正序针表且混入重复针与空串时，返回表仍严格按传入针序去重；同一段文本先被同名前缀
+兄弟目录与嵌入路径尾部边界拒绝后，扫描从下一位置继续并在后续合法子路径处命中。自检四十七条→四十八条。
 """
 import hashlib
 import importlib.util
@@ -358,7 +362,8 @@ def write_report(report, path=None, reader=None, label=None):
 
 
 def _path_leaks(text, paths):
-    """按路径词边界返回 text 中命中的路径针（按传入顺序去重）；与 quality_audit._path_leaks 同口径。"""
+    """按路径词边界返回 text 中命中的路径针（按传入顺序去重，空值跳过；被边界拒绝的出现
+    不会终止扫描，会从下一位置继续查找）；与 quality_audit._path_leaks 同口径。"""
     def _name_char(ch):
         return ch.isalnum() or ch in "_-."
 
@@ -827,6 +832,13 @@ def selftest():
           and _path_leaks("at " + os.path.join(td, "sub", "leaf.html"), (td,)) == [td]
           and _path_leaks('path "' + td + '" end', (td,)) == [td]
           and _path_leaks("at /data" + td, (td,)) == [])
+    order_501 = "/needle-order-501-b then /needle-order-501-a then /needle-order-501-b"
+    late_501 = ("at " + sibling + "/leaf.html then at /data" + td
+                + " then at " + os.path.join(td, "sub", "leaf.html"))
+    check("path-hygiene-guard-dedupes-needles-and-resumes-scan",
+          _path_leaks(order_501, ("/needle-order-501-a", "/needle-order-501-b",
+                                  "/needle-order-501-a", "")) == ["/needle-order-501-a", "/needle-order-501-b"]
+          and _path_leaks(late_501, (td,)) == [td])
 
     passed = 0
     for name, ok in cases:

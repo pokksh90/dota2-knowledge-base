@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-18"
+    "last_updated": "2026-12-19"
   },
   "inferences": [
     {
@@ -9457,6 +9457,84 @@
       "derivation": "第499轮七套用例分布为 check_script_inventory 16、check_count_claims 7、audit_skill_plans 7、check_leveling_budget 7、check_page_freshness 47、sync_site 30、quality_audit 57，合计 171。本轮只改 quality_audit.py，在既有自检结果列表追加一条 write-report-failure-diagnostics-use-sanitized-exception-summary，主审计由 57 增至 58，其余六支脚本未改，仍为 16、7、7、7、47、30。逐项相加得到 16+7+7+7+47+30+58=172；新增定理六条各九个叶值，页面叶值分母在 76,841 基础上增加 54 成为 76,895，counts 键数、info 条数与 reports 形状都不变。聚合器按各套末次 selftest N/M passed 累加，总通过数应等于 172，且七套退出码仍为 0、八个哨兵保持只读。",
       "conclusion": "主审计新增一条异常摘要自检后，七套用例分布为 16/7/7/7/47/30/58，合计 172 条，页面叶值在 499 轮基础上增加 54。",
       "application": "改完先跑 quality_audit.py --selftest 确认 selftest-cases 172/172 与 7/7 suites passed，再更新 README 的目录树定理条数、当前版本锚点、口径说明合计句与第500轮记录，更新 index.json 版本与计数，最后按 build → sync_site → page_freshness --write-report → quality_audit --write-report 的固定循环跑到质量报告 md5 连续一致、页内嵌 quality 与磁盘一致、新鲜度差异 0 且发布副本同字节。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-script-path-guard-selftests-must-cover-needle-order-and-dedupe",
+      "title": "六支收尾脚本的本地路径守卫自检必须覆盖针序去重，不能只测单针",
+      "premises": [
+        "path-guard-boundary-matching-must-preserve-needle-order-and-dedupe",
+        "closing-script-hygiene-assertions-must-align-with-word-boundary-path-guard",
+        "closing-script-path-guard-alignment-keeps-return-codes-and-report-omission"
+      ],
+      "derivation": "主审计第497轮已把 _path_leaks 的契约写成「按传入针顺序返回、跳过空值并去重」，其自检在第490轮也有一条 mixed 用例：让 needle_b 出现在 needle_a 之前，再把 (needle_a, needle_b, needle_a, \"\") 传给守卫，断言返回 [needle_a, needle_b]。但第498轮把同一口径推广到六支收尾脚本时，本地 _path_leaks 虽然逐字复制了 if not p or p in out 与 out.append(p) 的去重逻辑，各支自检却只追加了一条单针正负边界用例，从未断言多针顺序或重复针。这样若后续有人把 out 改成 set、按文本首次出现位置排序，或忘记跳过重复针，六支脚本的自检仍会全绿，聚合测试也抓不到。从测试设计角度，针表顺序与文本出现顺序故意相反，才能区分「按入参顺序返回」和「按首次命中顺序追加」；同一针重复两次并夹空串，则同时锁住 in out 去重和空值跳过两个分支。缺少这类断言时，把实现改成 set 或按出现位置排序都不会被现有单针边界用例发现。",
+      "conclusion": "六支收尾脚本的路径卫生自检必须各补一条多针用例：逆序文本配正序针表且混入重复针与空串，断言返回严格等于按入参顺序去重的列表。",
+      "application": "在六支脚本各自 selftest 的临时目录作用域内、既有单针边界用例之后追加 path-hygiene-guard-dedupes-needles-and-resumes-scan，以 /needle-order-501-a 与 /needle-order-501-b 构造输入，并保留原有 _path_leaks 调用；变更不得修改脚本运行逻辑、报告字段或退出码。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-script-path-guard-selftests-must-cover-resume-after-rejected-hit",
+      "title": "六支收尾脚本的路径守卫自检必须覆盖拒绝命中后继续扫描到后续合法出现",
+      "premises": [
+        "path-guard-left-boundary-must-reject-embedded-suffix-paths",
+        "path-guard-boundary-matching-must-preserve-needle-order-and-dedupe",
+        "closing-script-path-guards-must-exclude-sibling-and-embedded-suffix-paths"
+      ],
+      "derivation": "_path_leaks 的扫描循环在每次出现处检查前后边界；若被边界拒绝，主审计实现用 start = i + 1 推进并从下一字符继续 find，直到命中合法出现或扫描结束。六支本地副本也复制了这一循环，但既有单针用例只分别测试「兄弟目录前不命中」和「独立子路径单独出现时命中」，没有把两种文本放进同一段并让拒绝出现排在合法出现之前。假如有人把拒绝分支写成 break 而不是 start = i + 1，或者只在第一个 find 位置判边界后直接返回，现有六条仍会通过；只有同段文本先含 sibling 后缀或 /data 嵌入前缀再含真实 td 子路径，才能证明拒绝不会终止扫描。因此探针文本必须把三种形态串在同一行：先出现同名前缀兄弟目录路径，再出现嵌在更长路径尾部的同名片段，最后才出现以分隔符或斜杠结尾的合法子路径。对 (td,) 的期望只返回 [td]；若代码在第一次边界拒绝后 break，返回会是空表，测试立刻失败。",
+      "conclusion": "六支收尾脚本的路径守卫自检必须各补一条「先被兄弟目录终界或嵌入前缀拒绝、随后出现同针合法子路径」用例，断言最终返回 [td]。",
+      "application": "在新增多针去重用例的同一 record/check_plain/check 调用里追加 late 探针文本，依次包含 sibling + suffix、/data + td 与 os.path.join(td, \"sub\", ...)，对 (td,) 断言 [td]；所有探针必须是纯内存字符串，留在临时目录作用域内，不写仓库文件。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-script-path-guard-order-and-resume-cases-must-stay-readonly",
+      "title": "六支脚本新增路径守卫用例必须保持只读且不改返回码与报告字段",
+      "premises": [
+        "closing-script-hygiene-probes-must-stay-inside-temp-dir-and-readonly",
+        "closing-script-path-guard-alignment-keeps-return-codes-and-report-omission",
+        "new-write-report-selftests-stay-readonly-and-off-real-reports"
+      ],
+      "derivation": "六支脚本的 selftest 都先于任何数据加载或报告构建返回，且既有路径边界探针只在 TemporaryDirectory 的 td/sibling 字符串上做纯内存调用；新增的两类断言只构造字符串和调用 _path_leaks，不打开文件、不写 JSON、不改 sys.argv 或环境变量。由于不触碰 write_report()、build_report() 的返回结构与诊断格式，六支脚本的 0/1/2 返回码约定、成功行相对标签、报告 counts 键数与 info 条数必须与第501轮前一致。自检仍需打印逐例 PASS/FAIL 并在末尾维持各套新的 passed 分母；主审计聚合输出只看到 179/179 与 7/7，不因此多出新的 counts 项或 info 行。新增断言也不应改变 selftest 的调用顺序：六支脚本仍在 main 判定 --selftest 后立刻进入临时目录用例组并返回退出码，不触发 build_report 或 write_report；因此只读哨兵与报告文件保持原样，计数主张与页面叶值不会因测试字符串变化而漂移。",
+      "conclusion": "新增路径守卫用例必须完全留在临时目录与内存字符串中，不触碰真实数据或报告，并保持脚本返回码、报告字段与 counts/info 口径不变。",
+      "application": "改后用 git diff 确认六支脚本只增加 selftest 用例与 docstring；逐支运行 --selftest 核对 17/17、8/8、8/8、8/8、48/48、31/31；再跑 quality_audit.py --selftest 核对 readonly 8/8 sentinels unchanged，并确认 quality_report 仍为 0 error / 0 warning / 11 info / 34 个 counts 键。",
+      "confidence": "verified"
+    },
+    {
+      "id": "main-audit-path-guard-selftest-must-cover-resume-after-rejected-hits",
+      "title": "主审计路径卫生自检必须补拒绝边界命中后继续扫描的用例",
+      "premises": [
+        "path-guard-boundary-matching-must-preserve-needle-order-and-dedupe",
+        "path-guard-left-boundary-must-reject-embedded-suffix-paths",
+        "path-guard-sibling-directory-cases-must-run-through-aggregator-output"
+      ],
+      "derivation": "主审计 quality_audit.py 的 selftest 已有 hygiene-guard-returns-all-leaks-in-needle-order-without-duplicates 覆盖多针逆序文本与重复针去重，另有第497轮一组兄弟目录、嵌入尾部与聚合输出用例；但这些用例要么把 sibling 和 real 同时作为针传入并期望返回 [base, sibling]，要么整段文本只包含被拒的 sibling 路径。没有一条是单针 td 在同一段文本里先出现于 td-extra 或 /data 前缀中、随后出现在合法子路径里。若未来将 _path_leaks 的 start = i + 1 误改为 break，或只检查首次 find 的边界，主审计现有 58 条全部保持通过，只有追加这条恢复扫描用例才能锁住行为。这条用例与既有 mixed 用例互补：mixed 锁的是多针顺序与去重，本条锁的是单针扫描循环在拒绝分支后的延续，二者都通过才覆盖 _path_leaks 返回契约的两半。",
+      "conclusion": "主审计 selftest 必须追加一条单针拒绝后恢复扫描用例：文本先后包含 td-extra 后缀、/data+td 嵌入与真实 td 子路径时，_path_leaks 必须返回 [td]。",
+      "application": "在 quality_audit.py 的 selftest 内、原第497轮兄弟与聚合用例之后原地追加 hygiene-guard-resumes-after-rejected-boundary-hits，只使用现有 TemporaryDirectory 的 td 变量与纯内存字符串；改完跑 quality_audit.py --selftest 确认主审计 59/59、selftest-cases 179/179、selftest-all 7/7 与 readonly 8/8。",
+      "confidence": "verified"
+    },
+    {
+      "id": "path-guard-order-and-resume-cases-extend-seven-suites-to-179",
+      "title": "六支脚本与主审计各补一条路径守卫用例后七套自检汇总为一百七十九条",
+      "premises": [
+        "main-audit-write-report-summary-case-extends-seven-suites-to-172",
+        "closing-script-path-guard-selftests-must-cover-needle-order-and-dedupe",
+        "main-audit-path-guard-selftest-must-cover-resume-after-rejected-hits"
+      ],
+      "derivation": "第500轮七套用例分布为 check_script_inventory 16、check_count_claims 7、audit_skill_plans 7、check_leveling_budget 7、check_page_freshness 47、sync_site 30、quality_audit 58，合计 172。本轮在六支收尾脚本各自原有临时目录作用域内分别追加一条 path-hygiene-guard-dedupes-needles-and-resumes-scan，使前六套依次变为 17、8、8、8、48、31；主审计在自身路径卫生用例组再追加一条 hygiene-guard-resumes-after-rejected-boundary-hits，由 58 增至 59。聚合器仍按各套末次 selftest N/M passed 实测累加，新分布 17+8+8+8+48+31+59=179，不涉及新增文件或套件。",
+      "conclusion": "六支脚本各加一条、主审计加一条路径守卫用例后，七套用例分布为 17/8/8/8/48/31/59，合计 179 条，主审计自身为五十九条。",
+      "application": "改完逐支跑 --selftest 核对各自分母，再跑 quality_audit.py --selftest 核对 selftest-cases 179/179 与 selftest-all 7/7；同步更新 README 与 index 的当前合计为一百七十九条，并重跑 build → sync_site → page_freshness → quality_audit 收敛页面与报告。",
+      "confidence": "verified"
+    },
+    {
+      "id": "path-guard-order-and-resume-cases-bump-version-and-leaf-count",
+      "title": "路径守卫补测后版本升至 0.9.229、页面叶值随六条定理增至 76,949",
+      "premises": [
+        "path-guard-boundary-cases-extend-quality-audit-selftest-to-57-total-159",
+        "main-audit-write-report-summary-cases-stay-readonly-and-preserve-suite-total",
+        "closing-script-exception-summary-cases-extend-seven-suites-to-171"
+      ],
+      "derivation": "第500轮版本为 0.9.228、页面叶值 76,895，其中每新增一条定理含 6 个标量字段（id、title、derivation、conclusion、application、confidence）与 premises 列表 3 个元素，共 9 个叶值，六条即增加 54 个叶值；本轮不新增 counts 键、不新增 info 行，页面叶值应变为 76,895+54=76,949。版本按惯例加一位修订号为 0.9.229，README 的目录树定理条数从 718 改为 724、第501轮记录置于第500轮块前，index 的版本、三处时间（2026-12-19 00:25）与 inference 模块 count 724 同步，backlog 追加第501轮队列项与 run_log 并保留原有队列全部 done。更新文档与收尾循环时必须按这一新值核对：目录树「② 定理层：724 条可回溯推导」与 README 当前版本锚点、index 版本与时间、backlog 队列和 run_log 一起改，再重建页面让内联 DATA 的 quality 与磁盘报告一致。",
+      "conclusion": "第501轮完成后版本号为 0.9.229，定理层 724 条，页面叶值应为 76,949，README、index、backlog、页面与发布副本需同步一致。",
+      "application": "依次更新 index 与 README、backlog 和页面生成物，跑 docs/build.py → sync_site.py → check_page_freshness.py --write-report → quality_audit.py --write-report 循环至 quality_report.json md5 连续稳定、freshness diff 0、site same true；最后核对 git push 远端改动文件 SHA 与本地一致，并用 present_files 只交付本轮改动文件。",
       "confidence": "verified"
     }
   ]
