@@ -116,6 +116,15 @@ reader 抛 PermissionError 返 1 且文件完整保留、注入改值与坏 JSON
 嵌在更长路径尾部不命中、兄弟针与真实路径并存时只报真实命中且保持针顺序、聚合输出里只含
 兄弟路径保持干净而含真实父路径子文件时变红；主审计自检五十一条→五十七条，七套合计
 14+5+5+5+45+28+57=159 条，仍不加载数据、不写报告、不改 counts 34 键与 info 11 条。
+第 500 轮：给本脚本自己的 write_report() 三类失败诊断也接上与第 499 轮其余六支脚本一致的
+净化异常摘要：写报告失败、写后校验读取失败、写后校验解析失败三行由「<label> (<Type>)」改为
+「<label> (<Type>: <摘要>)」，base 取目标报告路径的所在目录，直接复用同文件既有的
+_exception_summary()（不新增模块、不改 0/1/2 返回码、不改写后校验不一致行的精确标签）。
+主审计自检五十七条→五十八条，在向 write_report 注入多行 PermissionError（消息含临时目录与
+其下 sub/x 子路径）、把目标路径设为目录触发 IsADirectoryError、以及注入坏 JSON 触发解析失败
+三种场景后，断言三类诊断各只有一行、保留异常类型名与净化摘要、并把临时目录、其 abspath
+与仓库根交给 _path_leaks 校验为空表；七套合计 16+7+7+7+47+30+58=172 条，仍不加载数据、
+不写报告、不改 counts 34 键与 info 11 条。
 """
 import hashlib
 import importlib
@@ -976,6 +985,30 @@ def selftest():
                and json.loads(open(q_mis, encoding="utf-8").read()) == qsample
                and json.loads(open(q_cor, encoding="utf-8").read()) == qsample)
 
+        # 第500轮追加一条：主审计 write_report 三类失败诊断追加净化异常摘要。
+        q_multi = os.path.join(td, "qa-report-multiline-500.json")
+
+        def q_multi_err(_p):
+            raise PermissionError("first line\ndenied " + td + " and " + os.path.join(td, "sub", "x"))
+
+        qrc_x, qout_x = capture_write(qsample, path=q_multi, reader=q_multi_err,
+                                      label="data/quality_report.json")
+        q_dir = os.path.join(td, "qa-dir-target-500")
+        os.mkdir(q_dir)
+        qrc_d, qout_d = capture_write(qsample, path=q_dir)
+        q_parse = os.path.join(td, "qa-report-parse-500.json")
+        qrc_p, qout_p = capture_write(qsample, path=q_parse, reader=lambda _p: "{bad",
+                                      label="data/quality_report.json")
+        record("write-report-failure-diagnostics-use-sanitized-exception-summary",
+               qrc_x == 1 and qout_x.count("\n") == 1 and "<file>" in qout_x
+               and "PermissionError: first line denied <file> and <file>/sub/x" in qout_x
+               and qrc_d == 2 and qout_d.count("\n") == 1
+               and "IsADirectoryError: " in qout_d and "<file>" in qout_d
+               and qrc_p == 1 and qout_p.count("\n") == 1
+               and "JSONDecodeError: Expecting" in qout_p
+               and all(_path_leaks(t, (td, abs_td, ROOT)) == []
+                       for t in (qout_x, qout_d, qout_p)))
+
         # 第497轮追加六条：路径针的词边界语义，界定同名前缀兄弟目录与子路径、嵌入后缀。
         base497 = "/needle-boundary-497"
         sib497 = base497 + "-extra"
@@ -1051,11 +1084,12 @@ def write_report(report, path=None, reader=None, label=None):
     """
     path = path or os.path.join(D, "quality_report.json")
     label = label or "data/quality_report.json"
+    base = os.path.dirname(os.path.abspath(path))
     try:
         with open(path, "w", encoding="utf-8") as f:
             json.dump(report, f, ensure_ascii=False, indent=2)
     except OSError as e:
-        print("quality_audit: 写报告失败：%s (%s)" % (label, type(e).__name__))
+        print("quality_audit: 写报告失败：%s (%s: %s)" % (label, type(e).__name__, _exception_summary(e, base)))
         return 2
     if reader is None:
         def reader(p):
@@ -1064,12 +1098,12 @@ def write_report(report, path=None, reader=None, label=None):
     try:
         raw = reader(path)
     except Exception as e:  # noqa: BLE001
-        print("quality_audit: 写后校验读取失败：%s (%s)" % (label, type(e).__name__))
+        print("quality_audit: 写后校验读取失败：%s (%s: %s)" % (label, type(e).__name__, _exception_summary(e, base)))
         return 1
     try:
         reread = json.loads(raw)
     except Exception as e:  # noqa: BLE001
-        print("quality_audit: 写后校验解析失败：%s (%s)" % (label, type(e).__name__))
+        print("quality_audit: 写后校验解析失败：%s (%s: %s)" % (label, type(e).__name__, _exception_summary(e, base)))
         return 1
     if reread != report:
         print("quality_audit: 写后校验不一致：%s" % label)

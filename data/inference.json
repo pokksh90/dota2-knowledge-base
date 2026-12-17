@@ -9380,6 +9380,84 @@
       "conclusion": "六支脚本各新增一条异常摘要自检后，七套用例分布为 16/7/7/7/47/30/57，合计 171 条，主审计自身仍 57 条。",
       "application": "改完后逐支跑 --selftest 核对各自 passed 分母，再跑 quality_audit.py --selftest 核对输出 selftest-cases 171/171 与 selftest-all 7/7；在 README 与 index 中同步写明各套用例数与新合计，并重跑收尾固定循环让页面叶值、计数报告与新鲜度报告收敛。",
       "confidence": "verified"
+    },
+    {
+      "id": "main-audit-write-report-diagnostics-must-append-sanitized-exception-summary",
+      "title": "主审计自身写报告的三类失败诊断必须与其余脚本同样追加净化异常摘要",
+      "premises": [
+        "closing-script-write-report-diagnostics-must-append-sanitized-exception-summary",
+        "exception-summary-must-scrub-absolute-filenames-before-diagnostic",
+        "exception-diagnostic-must-collapse-multiline-text-to-single-line"
+      ],
+      "derivation": "第499轮把净化异常摘要推广到其余六支收尾脚本时，主审计 quality_audit.py 自身的 write_report() 仍停留在第493轮口径：写报告失败、写后校验读取失败与写后校验解析失败三行只打印稳定相对标签和异常类型名，捕获到的异常对象 e 被闲置。可是这三条分支同样可能暴露绝对路径：目标路径是目录时 IsADirectoryError 的消息带有路径，注入 reader 抛出的 OSError 消息可能含临时目录甚至多行文本，解析失败的 JSONDecodeError 虽通常不含路径但同属异常诊断。既然主审计已在本文件内定义 _exception_summary(exc, base=None)（把仓库根、base 与异常自带绝对 filename 按长度降序替换为 <file> 并把换行压成单行），就没有理由只在聚合 ERROR 行使用而让自身写报告诊断继续裸打类型名。本轮将 base 取为目标报告路径的所在目录，三行诊断统一改为「<label> (<Type>: <摘要>)」，复用同一函数而不复制第二份实现。",
+      "conclusion": "主审计 quality_audit.py 的 write_report() 三类失败诊断必须复用同文件 _exception_summary()，按「<label> (<Type>: <净化摘要>)」输出，与其余六支脚本同口径。",
+      "application": "修改 quality_audit.py 的 write_report() 时，先在函数开头计算 base=os.path.dirname(os.path.abspath(path))，再在写报告失败、写后读取失败、写后解析失败三处分别接入 _exception_summary(e, base)；不要改返回码 2/1/1，也不要在写后校验不一致行附加摘要。改完先跑 quality_audit.py --selftest，确认既有的写报告失败、注入 reader 与坏 JSON 用例继续通过，且 58/58。",
+      "confidence": "verified"
+    },
+    {
+      "id": "main-audit-write-report-summary-base-must-use-target-report-directory",
+      "title": "主审计写报告异常摘要的 base 必须取目标报告目录而非固定数据目录",
+      "premises": [
+        "write-report-post-write-read-failure-must-return-one",
+        "write-report-write-failure-returns-two-and-does-not-claim-success",
+        "closing-script-write-report-diagnostics-must-append-sanitized-exception-summary"
+      ],
+      "derivation": "_exception_summary 的替换集合由仓库根 ROOT、可选 base 与异常自带的绝对 filename/filename2 组成，并按字符串长度降序逐个替换，以免短前缀先替换后破坏长路径的匹配。write_report() 的 path 参数可被自检或调用方指向任意临时目录里的报告文件，因此 base 若写死为 data 目录，临时目录不会被纳入替换集合：目录目标触发的 IsADirectoryError 只能靠异常自带的绝对 filename 命中，而注入 reader 抛出的自定义 PermissionError 没有 filename 属性，消息里的临时目录与临时目录下的 sub/x 子路径将原样泄漏。把 base 取为 os.path.dirname(os.path.abspath(path)) 后，无论报告路径落在真实 data 目录还是临时目录，摘要都会先替换更长的完整文件路径，再把目录前缀替换为 <file>，嵌套子路径随之变成 <file>/sub/x，输出只保留单行且不再包含临时目录或其绝对形式。",
+      "conclusion": "主审计 write_report() 的异常摘要 base 必须取目标报告路径的旁目录（os.path.dirname(os.path.abspath(path))），不得写死仓库 data 目录。",
+      "application": "在 write_report(report, path=None, reader=None, label=None) 里统一由传入 path 推导 base，并让写入失败、读取失败与解析失败三处共用这一 base；新增测试时把报告路径放进 TemporaryDirectory，并断言临时目录、os.path.abspath(临时目录) 与仓库根三针交给 _path_leaks 均为空表，防止以后有人把 base 改回固定目录。",
+      "confidence": "verified"
+    },
+    {
+      "id": "main-audit-write-report-summary-diagnostics-must-preserve-return-codes-and-mismatch-label",
+      "title": "主审计写报告诊断接入异常摘要不得改变 0/1/2 返回码与不一致行精确标签",
+      "premises": [
+        "write-report-must-reread-and-compare-after-writing",
+        "write-report-mismatch-or-corrupt-reread-must-return-one",
+        "write-report-write-failure-returns-two-and-does-not-claim-success"
+      ],
+      "derivation": "第493轮已把主审计 write_report() 的返回值固定为：写入成功后重读并解析，内容一致返回 0；写入过程 OSError 返回 2；写后读取异常返回 1；写后 JSON 解析失败返回 1；重读对象与内存 report 不一致返回 1。本轮只改三类异常诊断括号内的文本，在类型名后追加冒号、空格与 _exception_summary(e, base)，不触碰任何 return 语句，也不改三处 print 的固定前缀与稳定相对标签。写后校验不一致行本来就不打印异常（它是比较结果而非异常），必须保持「写后校验不一致：<label>」精确形状，不附加摘要，避免既有测试与日志解析口径漂移。由于摘要把换行压成单行，并优先替换更长的完整文件名与目标目录前缀为 <file>，成功行与各失败行仍维持一行，原有第493轮写后重读断言与第500轮摘要断言可以同时成立。这样后续维护者给诊断补充原因时，不会误改有测试保护的退出码分档，也不会把写后不一致这种无异常的比较结果错改成带摘要的形状。",
+      "conclusion": "接入净化摘要只能是诊断括号内的增量变化：0/1/2 返回码、固定前缀、相对标签与「写后校验不一致：<label>」精确单行都保持不变。",
+      "application": "改动后逐条核对现有 write-report 自检：坏目录写入仍返回 2 且输出含 FileNotFoundError 与摘要；注入 PermissionError 读取仍返回 1 且文件保留；注入改值仍返回 1 并打印精确的不一致行；坏 JSON 仍返回 1 并带 JSONDecodeError 摘要。若为了打印摘要而调整 return 位置或给不一致行追加文本，须视为破坏既有契约并回退。",
+      "confidence": "verified"
+    },
+    {
+      "id": "main-audit-write-report-summary-cases-must-cover-write-read-parse-and-multiline-nested-path",
+      "title": "主审计写报告异常摘要自检必须覆盖写入/读取/解析三类分支与多行嵌套子路径",
+      "premises": [
+        "closing-script-exception-summary-cases-must-cover-multiline-and-embedded-subpaths",
+        "exception-summary-must-scrub-absolute-filenames-before-diagnostic",
+        "write-report-post-write-read-failure-must-return-one"
+      ],
+      "derivation": "只断言输出含有 <file> 不足以证明主审计三类诊断都接上了摘要：写入失败分支需要构造带绝对 filename 的异常（把目标 path 设为已存在目录即可触发 IsADirectoryError），读取失败分支需要注入无 filename 但消息含换行、临时目录及临时目录下 sub/x 子路径的 PermissionError，解析失败分支需要注入坏 JSON 让 json.loads 抛 JSONDecodeError。三条都通过 capture_write 走真实 write_report() 并捕获标准输出，分别断言返回码 2/1/1、输出各只有一个换行、包含类型名与净化后的摘要文本、目录分支含 <file>、读取分支含「first line denied <file> and <file>/sub/x」、解析分支含 JSONDecodeError 的 Expecting 提示，并把三份输出交给 _path_leaks 对临时目录、其绝对路径与仓库根做泄漏检查，结果必须全为空表。这样任一分支退回只打类型名或泄漏原始消息都能立刻变红。",
+      "conclusion": "主审计异常摘要用例必须一次覆盖写入（目录型 IsADirectoryError）、读取（多行 PermissionError 与嵌套子路径）和解析（坏 JSON）三类分支，并对三份输出做路径卫生断言。",
+      "application": "在 quality_audit.py 的 selftest() 第493轮 write_report 三条用例之后追加 write-report-failure-diagnostics-use-sanitized-exception-summary：在 TemporaryDirectory 内创建目录目标、注入多行 PermissionError reader 与坏 JSON reader，逐项断言返回码、单行形状、类型名、<file> 与摘要片段，再用 _path_leaks(t, (td, abs_td, ROOT)) == [] 统一收口；不写真实报告，用例结束后临时目录自动清理。",
+      "confidence": "verified"
+    },
+    {
+      "id": "main-audit-write-report-summary-cases-stay-readonly-and-preserve-suite-total",
+      "title": "主审计新增异常摘要用例必须留在临时目录且不改只读哨兵与报告字段",
+      "premises": [
+        "closing-script-hygiene-probes-must-stay-inside-temp-dir-and-readonly",
+        "new-write-report-selftests-stay-readonly-and-off-real-reports",
+        "aggregator-default-specs-must-list-seven-suites-with-quality-audit-last"
+      ],
+      "derivation": "主审计的 selftest() 在 --selftest 分支先于任何 load() 与报告构建返回，其 write_report 用例全部在 TemporaryDirectory 的 td 里创建报告文件、目录目标与注入 reader，不碰仓库的 data/quality_report.json 与其余真实报告；新增用例沿用同一 capture_write 与临时目录作用域，因此不会写盘到仓库，也不会改变报告 counts 键数或 info 条数。新增断言把目录目标 qa-dir-target-500 建在 td 内，测试完成后由 TemporaryDirectory 自动清理。用例只追加一条记录，主审计自检由五十七条增至五十八条；聚合器按各套末次 selftest N/M passed 累加后为 16+7+7+7+47+30+58=172 条，八个只读哨兵仍须全部 PASS，任一哨兵变动、任一套件失败或计数不相等都会让 --selftest 返回非零。",
+      "conclusion": "新增用例必须只写临时目录、不触碰真实报告与数据，不改变 counts 34 键与 info 11 条，并让主审计自检 57→58、七套合计 171→172 且只读哨兵保持 8/8。",
+      "application": "跑 quality_audit.py --selftest 后核对输出：主审计末行 selftest 58/58 passed、各套分别为 16/16、7/7、7/7、7/7、47/47、30/30、58/58、selftest-cases 172/172 cases passed across 7 suites、selftest-all 7/7 suites passed 与 readonly 8/8 sentinels unchanged；同时确认 git 状态里测试未改动任何报告文件，所有新增临时对象都在销毁的 td 内。",
+      "confidence": "verified"
+    },
+    {
+      "id": "main-audit-write-report-summary-case-extends-seven-suites-to-172",
+      "title": "主审计补一条异常摘要用例后七套自检汇总为一百七十二条",
+      "premises": [
+        "closing-script-exception-summary-cases-extend-seven-suites-to-171",
+        "main-audit-write-report-summary-cases-must-cover-write-read-parse-and-multiline-nested-path",
+        "main-audit-write-report-summary-cases-stay-readonly-and-preserve-suite-total"
+      ],
+      "derivation": "第499轮七套用例分布为 check_script_inventory 16、check_count_claims 7、audit_skill_plans 7、check_leveling_budget 7、check_page_freshness 47、sync_site 30、quality_audit 57，合计 171。本轮只改 quality_audit.py，在既有自检结果列表追加一条 write-report-failure-diagnostics-use-sanitized-exception-summary，主审计由 57 增至 58，其余六支脚本未改，仍为 16、7、7、7、47、30。逐项相加得到 16+7+7+7+47+30+58=172；新增定理六条各九个叶值，页面叶值分母在 76,841 基础上增加 54 成为 76,895，counts 键数、info 条数与 reports 形状都不变。聚合器按各套末次 selftest N/M passed 累加，总通过数应等于 172，且七套退出码仍为 0、八个哨兵保持只读。",
+      "conclusion": "主审计新增一条异常摘要自检后，七套用例分布为 16/7/7/7/47/30/58，合计 172 条，页面叶值在 499 轮基础上增加 54。",
+      "application": "改完先跑 quality_audit.py --selftest 确认 selftest-cases 172/172 与 7/7 suites passed，再更新 README 的目录树定理条数、当前版本锚点、口径说明合计句与第500轮记录，更新 index.json 版本与计数，最后按 build → sync_site → page_freshness --write-report → quality_audit --write-report 的固定循环跑到质量报告 md5 连续一致、页内嵌 quality 与磁盘一致、新鲜度差异 0 且发布副本同字节。",
+      "confidence": "verified"
     }
   ]
 }
