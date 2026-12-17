@@ -87,6 +87,13 @@ __pycache__。主审计自检三十六条→四十二条，四套合计 11+42+28
 再让打印长针路径的假套件走完整聚合链路，确认聚合输出按传入顺序命中短针与长针且对仓库根
 保持干净。主审计自检四十二条→四十八条，四套合计 11+42+28+48=129 条，仍不加载数据、
 不写报告、不改 counts 34 键与 info 11 条，终值 0.9.220、页面叶值 76,462。
+第 493 轮：给本脚本 --write-report 的写入加与 check_page_freshness 同口径的写后重读校验
+（write_report()：写入后重读并解析 JSON、与内存 report 比较；0 成功、1 写后读取/解析失败或
+内容不一致、2 写入失败；诊断用稳定相对标签 data/quality_report.json 与异常类型名，不泄露
+临时路径）。main() 在 --write-report 校验失败时仍打印报告 JSON，但以该非零码替代原返回码；
+主审计自检四十八条→五十一条（临时文件写后可回读且不写结尾换行、坏目录写入返 2、注入
+reader 抛 PermissionError 返 1 且文件完整保留、注入改值与坏 JSON 分别报不一致/解析失败返 1），
+四套合计 11+45+28+51=135 条，仍不加载数据、不写报告、不改 counts 34 键与 info 11 条。
 """
 import hashlib
 import importlib
@@ -869,9 +876,89 @@ def selftest():
         )
         record("path-guard-prefix-needles-turn-red-on-aggregated-output", ok)
 
+        # 第493轮追加三条：--write-report 写后重读校验（临时路径 + 可注入 reader，不碰真实报告）。
+        def capture_write(report, path=None, reader=None, label=None):
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc = write_report(report, path=path, reader=reader, label=label)
+            return rc, buf.getvalue()
+
+        qsample = {"ok": True, "version": "9.9.9", "items": [1, "汉"], "counts": {"inference": 670}}
+        q_ok = os.path.join(td, "qa-report-ok.json")
+        qrc_ok, qout_ok = capture_write(qsample, path=q_ok)
+        qraw_ok = open(q_ok, encoding="utf-8").read()
+        q_badpath = os.path.join(td, "no-such-dir-493", "qa-report.json")
+        qrc_bad, qout_bad = capture_write(qsample, path=q_badpath)
+        record("write-report-roundtrip-without-newline-and-write-failure-code",
+               qrc_ok == 0 and not qraw_ok.endswith("\n") and json.loads(qraw_ok) == qsample
+               and qrc_bad == 2 and "写报告失败" in qout_bad and "FileNotFoundError" in qout_bad
+               and td not in qout_bad and "no-such-dir-493" not in qout_bad)
+
+        q_read = os.path.join(td, "qa-report-read-fail.json")
+
+        def q_boom_reader(_p):
+            raise PermissionError("denied " + td)
+
+        qrc_r, qout_r = capture_write(qsample, path=q_read, reader=q_boom_reader,
+                                      label="data/quality_report.json")
+        qraw_r = open(q_read, encoding="utf-8").read()
+        record("write-report-reread-oserror-returns-1-and-keeps-file",
+               qrc_r == 1 and not qraw_r.endswith("\n") and json.loads(qraw_r) == qsample
+               and "写后校验读取失败" in qout_r and "PermissionError" in qout_r
+               and "data/quality_report.json" in qout_r
+               and qout_r.count("\n") == 1 and td not in qout_r and ROOT not in qout_r)
+
+        q_mis = os.path.join(td, "qa-report-mismatch.json")
+        qrc_m, qout_m = capture_write(
+            qsample, path=q_mis, reader=lambda _p: json.dumps({"ok": False}),
+            label="data/quality_report.json")
+        q_cor = os.path.join(td, "qa-report-corrupt.json")
+        qrc_c, qout_c = capture_write(
+            qsample, path=q_cor, reader=lambda _p: "{not-json", label="data/quality_report.json")
+        record("write-report-mismatch-and-corrupt-reread-return-1",
+               qrc_m == 1 and "写后校验不一致" in qout_m and "data/quality_report.json" in qout_m
+               and td not in qout_m
+               and qrc_c == 1 and "写后校验解析失败" in qout_c and "JSONDecodeError" in qout_c
+               and td not in qout_c
+               and json.loads(open(q_mis, encoding="utf-8").read()) == qsample
+               and json.loads(open(q_cor, encoding="utf-8").read()) == qsample)
+
     fails = sum(1 for _, ok in results if not ok)
     print("quality_audit: selftest %d/%d passed" % (len(results) - fails, len(results)))
     return 0 if fails == 0 else 1
+
+
+def write_report(report, path=None, reader=None, label=None):
+    """写报告后重读并核对：0=成功、1=写后读取/解析失败或内容不一致、2=写入失败。
+
+    reader 可注入（默认按 UTF-8 读回文本），label 为稳定相对标签，诊断不带临时绝对路径。
+    """
+    path = path or os.path.join(D, "quality_report.json")
+    label = label or "data/quality_report.json"
+    try:
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(report, f, ensure_ascii=False, indent=2)
+    except OSError as e:
+        print("quality_audit: 写报告失败：%s (%s)" % (label, type(e).__name__))
+        return 2
+    if reader is None:
+        def reader(p):
+            with open(p, encoding="utf-8") as f:
+                return f.read()
+    try:
+        raw = reader(path)
+    except Exception as e:  # noqa: BLE001
+        print("quality_audit: 写后校验读取失败：%s (%s)" % (label, type(e).__name__))
+        return 1
+    try:
+        reread = json.loads(raw)
+    except Exception as e:  # noqa: BLE001
+        print("quality_audit: 写后校验解析失败：%s (%s)" % (label, type(e).__name__))
+        return 1
+    if reread != report:
+        print("quality_audit: 写后校验不一致：%s" % label)
+        return 1
+    return 0
 
 
 def main():
@@ -8276,11 +8363,13 @@ def main():
             "runbook_prose_only": _si_runbook_prose_only,
         },
     }
+    rc = 0 if not ERRORS else 1
     if "--write-report" in sys.argv:
-        with open(os.path.join(D, "quality_report.json"), "w", encoding="utf-8") as f:
-            json.dump(report, f, ensure_ascii=False, indent=2)
+        wrc = write_report(report)
+        if wrc:
+            rc = wrc
     print(json.dumps(report, ensure_ascii=False, indent=2))
-    return 0 if not ERRORS else 1
+    return rc
 
 
 if __name__ == "__main__":

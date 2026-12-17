@@ -81,7 +81,15 @@ page_chars，只有解析成功路径才有该键。本轮追加八条用例：c
 不应出现真实仓库绝对路径或本次临时目录绝对路径；追加两条用例对既有结果行与汇总行
 拼出的文本做字符串检查，合计四十二条，仍不读真实页面、不写报告、不改 counts 键或 info 条数。
 
-输出报告：--write-report 写 data/page_freshness_report.json。恒 exit 0（软检查），
+第493轮：给 --write-report 的写入加写后重读校验（write_report()：写入后重新读取并解析 JSON、
+与会话内 report 逐值比较；成功返 0、写后读取/解析失败或内容不一致返 1、写入失败返 2，
+诊断只带稳定相对标签与异常类型名，不泄露临时路径）。main() 在 --write-report 非零时
+直接返回该退出码；普通运行仍恒 exit 0。selftest 原地追加三条：临时文件写入后带换行
+并可回读相等且坏目录写入返 2、注入 reader 抛 PermissionError 时返 1 且已写文件完整保留、
+注入 reader 返回改值 JSON 或坏 JSON 时分别报不一致与解析失败并返 1；合计四十五条。
+
+输出报告：--write-report 写 data/page_freshness_report.json；普通运行与写入校验成功时
+exit 0（软检查），写入失败返回 2、写后重读校验失败返回 1。
 差异以 warn 形式在 quality_audit.py 里出现，不判 error、不改退出码。
 
 用法：python3 scripts/check_page_freshness.py [--write-report|--selftest]
@@ -95,6 +103,7 @@ import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPORT = os.path.join(ROOT, "data", "page_freshness_report.json")
+REPORT_REL = "data/page_freshness_report.json"
 IGNORED = [("meta", "generated_at")]
 MAX_EXCERPT = 120
 # 发布副本在仓库外（同级目录 dota2-kb-site），不归 git 管；报告里只写相对路径。
@@ -285,8 +294,43 @@ def build_report(page_path=None, site_copy=None, site_dir=None, docs_dir=None, p
     return report
 
 
+def write_report(report, path=None, reader=None, label=None):
+    """写报告后重读并核对：0=成功、1=写后读取/解析失败或内容不一致、2=写入失败。
+
+    reader 可注入（默认按 UTF-8 读回文本），让读取失败分支不必依赖权限或 chmod；
+    label 只用稳定的仓库相对标签，诊断不携带临时绝对路径。
+    """
+    path = path or REPORT
+    label = label or REPORT_REL
+    try:
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(report, f, ensure_ascii=False, indent=2)
+            f.write("\n")
+    except OSError as e:
+        print("check_page_freshness: 写报告失败：%s (%s)" % (label, type(e).__name__))
+        return 2
+    if reader is None:
+        def reader(p):
+            with open(p, encoding="utf-8") as f:
+                return f.read()
+    try:
+        raw = reader(path)
+    except Exception as e:  # noqa: BLE001
+        print("check_page_freshness: 写后校验读取失败：%s (%s)" % (label, type(e).__name__))
+        return 1
+    try:
+        reread = json.loads(raw)
+    except Exception as e:  # noqa: BLE001
+        print("check_page_freshness: 写后校验解析失败：%s (%s)" % (label, type(e).__name__))
+        return 1
+    if reread != report:
+        print("check_page_freshness: 写后校验不一致：%s" % label)
+        return 1
+    return 0
+
+
 def selftest():
-    """用临时目录跑八条分类/副本比对用例，再直接调用 compare()/build_report() 跑三十二条逐叶比对、解析成功路径、截断边界与早退分支用例，共四十条，不碰仓库与真实发布副本。"""
+    """用临时目录跑八条分类/副本比对用例，再直接调用 compare()/build_report() 跑三十二条逐叶比对、解析成功路径、截断边界与早退分支用例，第493轮追加三条写后重读校验用例，共四十五条，不碰仓库与真实发布副本。"""
     cases = []
 
     def check(name, cond):
@@ -647,6 +691,53 @@ def selftest():
         ["check_page_freshness: selftest %s %s" % ("PASS" if ok else "FAIL", name) for name, ok in cases]
         + ["check_page_freshness: selftest %d/%d passed" % (sum(1 for _, ok in cases if ok), len(cases))]
     )
+    # 第493轮追加三条：--write-report 写后重读校验与写入/读取失败分支（全部用临时路径与注入 reader）。
+    import contextlib
+    import io
+
+    def _capture_write(report, path=None, reader=None, label=None):
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = write_report(report, path=path, reader=reader, label=label)
+        return rc, buf.getvalue()
+
+    sample = {"ok": True, "version": "9.9.9", "items": [1, "汉"], "site_copy": {"present": True}}
+    p_ok = os.path.join(td, "pf-report-ok.json")
+    rc_ok, out_ok = _capture_write(sample, path=p_ok)
+    raw_ok = open(p_ok, encoding="utf-8").read()
+    bad_dir_path = os.path.join(td, "no-such-dir-493", "pf-report.json")
+    rc_bad, out_bad = _capture_write(sample, path=bad_dir_path)
+    check("write-report-roundtrip-with-newline-and-write-failure-code",
+          rc_ok == 0 and raw_ok.endswith("\n") and json.loads(raw_ok) == sample
+          and rc_bad == 2 and "写报告失败" in out_bad and "FileNotFoundError" in out_bad
+          and td not in out_bad and "no-such-dir-493" not in out_bad)
+
+    p_r = os.path.join(td, "pf-report-read-fail.json")
+
+    def boom_reader(_p):
+        raise PermissionError("denied " + td)
+
+    rc_r, out_r = _capture_write(sample, path=p_r, reader=boom_reader, label="data/page_freshness_report.json")
+    raw_r = open(p_r, encoding="utf-8").read()
+    check("write-report-reread-oserror-returns-1-and-keeps-file",
+          rc_r == 1 and raw_r.endswith("\n") and json.loads(raw_r) == sample
+          and "写后校验读取失败" in out_r and "PermissionError" in out_r
+          and "data/page_freshness_report.json" in out_r
+          and out_r.count("\n") == 1 and td not in out_r and ROOT not in out_r)
+
+    p_m = os.path.join(td, "pf-report-mismatch.json")
+    rc_m, out_m = _capture_write(
+        sample, path=p_m, reader=lambda _p: json.dumps({"ok": False}), label="data/page_freshness_report.json")
+    p_c = os.path.join(td, "pf-report-corrupt.json")
+    rc_c, out_c = _capture_write(
+        sample, path=p_c, reader=lambda _p: "{not-json", label="data/page_freshness_report.json")
+    check("write-report-mismatch-and-corrupt-reread-return-1",
+          rc_m == 1 and "写后校验不一致" in out_m and "data/page_freshness_report.json" in out_m and td not in out_m
+          and rc_c == 1 and "写后校验解析失败" in out_c and "JSONDecodeError" in out_c
+          and td not in out_c
+          and json.loads(open(p_m, encoding="utf-8").read()) == sample
+          and json.loads(open(p_c, encoding="utf-8").read()) == sample)
+
     check("selftest-output-omits-repo-root", ROOT not in rendered)
     check("selftest-output-omits-temp-abs-path",
           td not in rendered and os.path.abspath(td) not in rendered)
@@ -664,9 +755,9 @@ def main():
         return selftest()
     report = build_report()
     if "--write-report" in sys.argv:
-        with open(REPORT, "w", encoding="utf-8") as f:
-            json.dump(report, f, ensure_ascii=False, indent=2)
-            f.write("\n")
+        wrc = write_report(report)
+        if wrc:
+            return wrc
     print("page_freshness: %s %s (version %s): %d top keys, %d leaves compared, %d diffs"
           % (report["page"], "FRESH" if report["ok"] else "STALE",
              report.get("version"), report["top_keys"], report["leaf_count"], report["diff_count"]))

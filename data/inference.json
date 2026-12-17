@@ -8833,6 +8833,84 @@
       "conclusion": "路径针前缀重叠用例并入后，主审计自检共四十八条，四套用例合计为十一条、四十二条、二十八条与四十八条共一百二十九条，聚合入口应打印全过并保持哨兵未变。不得改变 counts 键或 info 条数。",
       "application": "后续修改路径卫生守卫或聚合器诊断格式后，先跑主审计只读合计自检，确认输出包含主审计四十八比四十八、四套用例一百二十九比一百二十九以及八个哨兵未变；同时据此同步 README 的目录说明、合计口径与当前版本号，避免自检数量、合计声明与页面内嵌报告相互脱节，这些断言仍只跑在临时目录与内存对象上而不打开真实页面或报告。若合计数字与 README 声明不一致，应先修文档或补齐用例，而不是绕过汇总校验。",
       "confidence": "verified"
+    },
+    {
+      "id": "write-report-must-reread-and-compare-after-writing",
+      "title": "报告写入后必须重读解析并与内存报告逐值比较才算写成功",
+      "premises": [
+        "a-sync-step-must-hash-both-files-again-after-the-write-not-before-it",
+        "a-count-rots-silently-because-nobody-rereads-a-number",
+        "a-generated-report-omitted-from-the-tree-is-invisible-to-a-listing-check"
+      ],
+      "derivation": "--write-report 的产物不是给自己看的日志，而是后续收尾循环与页面/新鲜度检查要读的磁盘报告；写入函数正常返回只能证明写调用没有抛异常，不能证明缓冲区已完整落盘、字节没有截断、编码没有损失、文件仍是合法 JSON，更不能证明落盘内容与内存中的报告对象一致。同步脚本的经验已经说明，写入之前的比对或假设只描述旧状态，必须在写入动作完成之后重新读取目标文件再比对；报告同理，且报告缺一条或旧一条会让计数与新鲜度检查读到错误分母，像没人重读的数字一样静默腐烂。因此写报告应拆出可测试的 write_report()：先按原格式写盘并关闭，再重新读取文本并 json.loads 解析，最后把解析结果与传入的 report 对象做逐值比较；只有读取、解析、比较三步全部通过才返回 0。若写后不读回，报告文件损坏或内容缺项只能在后续页面构建与新鲜度检查时以误导性的差异形式暴露，定位成本更高。写后回读把问题截在写报告这一步，也为后续页面构建提供可信输入。",
+      "conclusion": "--write-report 写入报告后必须重新读取文件并解析 JSON，再与内存中的报告对象逐值比较；只有读取、解析与比较全部通过才可返回成功 0，不能以写入调用未抛异常当成功。",
+      "application": "check_page_freshness.py 与 quality_audit.py 各自提供 write_report(report, path=None, reader=None, label=None)：默认写到各自 data/ 报告路径，默认 reader 以 UTF-8 读回文本；自检在临时目录写入含中文与嵌套结构的样本，断言成功返回 0、回读解析等于原对象，并保留 page_freshness 报告结尾换行、quality_report 无结尾换行两种格式口径。以后新增任何 --write-report 脚本也应按同一顺序写盘、关闭、重读、解析、比较。",
+      "confidence": "verified"
+    },
+    {
+      "id": "write-report-post-write-read-failure-must-return-one",
+      "title": "写后重读失败返回 1 且保留已写文件，不得报成功",
+      "premises": [
+        "post-write-reread-failure-returns-one-not-two-or-zero",
+        "post-write-reread-diagnostic-must-be-one-placeholder-line-only",
+        "an-injectable-reader-makes-permission-failures-testable-without-changing-file-modes"
+      ],
+      "derivation": "写入调用已经完成而随后的重读抛 OSError 时，磁盘上可能已经有一份完整报告，但程序无法确认它可读且内容正确，状态是「已写未验成」。若返回 0 就是把未验证当成功；若返回 2 则与写入本身失败（未写成）混用；同步脚本已把这种写后重读失败定为返回 1，并在诊断里保留稳定的目标标签。报告写后校验沿用三态：0 成功、1 已写但读不回或校验失败、2 写入失败。为了让读取失败不依赖 chmod、运行用户或 ACL，write_report() 接受可注入 reader；注入抛 PermissionError 的 reader 时，已经写出的报告文件必须保持完整，诊断按单行占位格式输出相对报告标签与异常类型名，不能把临时路径写进输出。诊断只允许占位标签与异常类型名，正是为了让注入的临时路径和真实仓库路径都不会借异常消息泄漏到日志里。保留文件而不是删除，便于操作者直接检查落盘内容是否完整并决定重试。",
+      "conclusion": "写后重读抛出读取异常时必须返回 1（已写未验成），保留已写入的完整报告文件，并以稳定相对标签加异常类型名的单行诊断报告，不得返回 0 或 2，也不得泄露临时绝对路径。",
+      "application": "check_page_freshness.py 的 write_report() 与 quality_audit.py 的 write_report() 都捕获 reader 调用的异常，打印形如「写后校验读取失败：data/page_freshness_report.json (PermissionError)」的单行诊断并返回 1。两支脚本的自检各注入一个消息里夹带临时目录绝对路径的 PermissionError，断言返回 1、已写文件仍可 json.loads 且等于原报告、诊断只出现稳定相对标签与异常类型名且不含临时路径或仓库根。",
+      "confidence": "verified"
+    },
+    {
+      "id": "write-report-mismatch-or-corrupt-reread-must-return-one",
+      "title": "写后重读内容不一致或 JSON 损坏一律返回 1",
+      "premises": [
+        "post-write-byte-equality-without-readable-verification-is-not-success",
+        "post-write-mismatch-diagnostic-must-name-destination-file-like-write-failure",
+        "a-sync-step-must-hash-both-files-again-after-the-write-not-before-it"
+      ],
+      "derivation": "写后重读成功拿到文本后还有两道门：首先 json.loads 必须成功，否则报告是坏 JSON，下游 load() 会报解析失败，等同于没写成可用报告；其次解析出的对象必须与内存中的 report 完全相等，否则可能写的是旧对象、被截断、键值被改写或编码转换丢字，即使文件在字节层面存在也不能算写入正确。两类失败都发生在写入已经落盘之后，所以退出码都应返回 1 而不是 2；但诊断必须分开，解析失败写「写后校验解析失败」，对象不相等写「写后校验不一致」，两者都带稳定的目标相对标签，并保留已写文件以便排查。若把这两个分支当成成功或只检查文件存在，报告与实际数据就会静默错位。坏 JSON 与改值对象都不是写入成功的等价物，前者会让下游 load() 直接报解析错误，后者会让计数与新鲜度检查基于错误内容继续运行。把两者分开命名可以让操作者从一行诊断判断是编码/截断问题还是报告内容与内存不一致。两者都属于已写未验成。",
+      "conclusion": "写后重读能读到文本但 JSON 解析失败时归「解析失败」并返回 1；解析成功但对象与内存报告不相等时归「内容不一致」并返回 1；两种分支都必须保留已写文件并在诊断中带稳定相对标签。",
+      "application": "check_page_freshness.py 与 quality_audit.py 的自检各注入两种 reader：一种返回改过值的 JSON 对象（如 ok 变 false），断言返回 1、诊断含「写后校验不一致」与 data/ 相对报告名；一种返回 `{not-json` 坏文本，断言返回 1、诊断含「写后校验解析失败」与 JSONDecodeError，并复核两次已写出的文件仍能被 json.loads 还原为原报告。生产默认 reader 若遇到磁盘截断或编码错误也会走这两条分支并让收尾循环停下。",
+      "confidence": "verified"
+    },
+    {
+      "id": "write-report-write-failure-returns-two-and-does-not-claim-success",
+      "title": "写入本身失败返回 2，与写后校验失败返回 1 分开",
+      "premises": [
+        "post-write-reread-failure-returns-one-not-two-or-zero",
+        "a-check-flag-can-exit-nonzero-while-the-read-only-checker-stays-zero",
+        "a-missing-deploy-directory-is-reported-as-an-error-not-created-on-the-fly"
+      ],
+      "derivation": "write_report() 的第一阶段是打开目标路径并按既有格式 json.dump（page_freshness 另写结尾换行）。若父目录不存在、没有写权限或磁盘写入抛 OSError，文件尚未写成，此时应返回 2，与「已写但重读/比对失败」的 1 以及「写入并验证成功」的 0 严格区分。不能为了消除失败而自动 mkdir 父目录，因为缺失目录说明仓库布局异常，悄悄新建只会掩盖问题；也不能沿用只读检查恒 exit 0 的口径把写入失败吞掉。与同步脚本一致，写工具在异常路径上必须用非零退出码作为门，诊断仍只报稳定相对标签与异常类型名，所以坏目录测试既能验证返回 2，也能验证输出不带临时绝对路径。缺失父目录时尤其要如此：如果写报告函数顺手 mkdir，坏路径会被伪装成可写，后续同步与提交便可能少了原本应该立刻暴露的部署异常。返回 2 与返回 1 分开，也让调用方知道重试时是否需要先修目录或权限。这是两条不同的修复路径。",
+      "conclusion": "写报告时打开或写入失败（如目录不存在、无权限）必须返回 2 表示「未写成」，不得返回 0 冒充成功或返回 1 与写后校验失败混用，也不得自动新建缺失目录。",
+      "application": "两支脚本的 write_report() 把 open/json.dump 包在捕获 OSError 的 try 中，失败打印形如「写报告失败：data/page_freshness_report.json (FileNotFoundError)」的诊断并返回 2。自检把目标指向临时目录下一个不存在的子目录，断言返回 2、诊断含「写报告失败」与 FileNotFoundError、输出不含临时路径且该子目录仍不存在；main() 在 --write-report 下收到 2 时把它透传为进程退出码。",
+      "confidence": "verified"
+    },
+    {
+      "id": "write-report-main-flows-must-propagate-verification-status",
+      "title": "两支审计脚本的 --write-report 必须把写后校验退出码透传为进程退出码",
+      "premises": [
+        "a-check-flag-can-exit-nonzero-while-the-read-only-checker-stays-zero",
+        "post-write-reread-failure-returns-one-not-two-or-zero",
+        "a-selftest-flag-runs-before-report-building-and-never-rewrites-the-report-or-counts"
+      ],
+      "derivation": "write_report() 返回 1 或 2 只有被 main() 采用才有意义：若 main() 照旧在写完文件后无条件打印摘要并返回 0，收尾循环与调用方看不到校验失败，坏报告会继续参与页面构建与新鲜度比对。check_page_freshness 原本是恒 exit 0 的软检查，quality_audit 原本按 ERRORS 是否为空返回 0/1，两者都需要在 --write-report 分支把 write_report 的非零码合并进最终退出码，同时保持普通运行（不写报告）的既有退出语义不变。quality_audit 即使写后校验失败也应打印报告 JSON 便于定位，但进程返回 1/2；--selftest 分支仍先于 build_report 与写报告返回，保证只读自检永远不会碰真实报告。否则 write_report() 的 1/2 只是函数内部状态，进程退出码仍为 0，收尾循环不会停下，坏报告会被继续当作可信输入。",
+      "conclusion": "check_page_freshness 与 quality_audit 的 main() 在 --write-report 下必须使用 write_report 的非零返回码（1 或 2）作为进程退出码；校验成功且无审计错误时保持原 0，普通只读模式仍恒 0，且 --selftest 先于报告写入分支返回。",
+      "application": "check_page_freshness.py 的 main() 在 `if \"--write-report\" in sys.argv:` 内令 `wrc = write_report(report)`，wrc 非零立即 return wrc，成功才继续打印 FRESH/STALE 摘要；quality_audit.py 先算 `rc = 0 if not ERRORS else 1`，再在 --write-report 下用 wrc 覆盖 rc，最后打印报告 JSON 并返回 rc。收尾命令因此不能把写报告失败当成通过。",
+      "confidence": "verified"
+    },
+    {
+      "id": "write-report-reread-cases-extend-selftests-to-45-and-51-total-135",
+      "title": "写后重读用例并入后新鲜度自检四十五条、主审计五十一条、四套合计一百三十五条",
+      "premises": [
+        "selftest-path-hygiene-cases-must-extend-in-place-without-changing-report",
+        "a-selftest-flag-runs-before-report-building-and-never-rewrites-the-report-or-counts",
+        "path-guard-prefix-cases-extend-quality-audit-selftest-to-48-total-129"
+      ],
+      "derivation": "第 493 轮给 check_page_freshness.py 与 quality_audit.py 各原地追加三条 write_report() 用例：写入并重读成功（含坏目录写入返回 2）、注入 reader 抛 PermissionError 的写后读取失败、注入改值 JSON 与坏 JSON 的比对失败。因此 page_freshness 自检从四十二条增到四十五条，主审计自检从四十八条增到五十一条；四套为 script_inventory 十一条、page_freshness 四十五条、sync_site 二十八条、quality_audit 五十一条，合计一百三十五条。这些用例只在自动清理的临时目录读写并通过 reader 注入故障，不读真实报告、不改 counts 键或 info 条数，自检输出仍按逐例 PASS/FAIL 加通过数/总数汇总，由聚合器累加并判定。这些计数在轮次记录中与实测对齐。",
+      "conclusion": "写后重读用例并入后，check_page_freshness 自检为四十五条、quality_audit 自检为五十一条，四套合计 11+45+28+51=135 条；聚合入口应打印 135/135、4/4 suites passed 与只读哨兵 8/8 未变。",
+      "application": "收尾前运行 `python3 scripts/quality_audit.py --selftest` 应看到 page_freshness 45/45、主审计 51/51、四套 135/135 cases passed across 4 suites、4/4 suites passed 与 readonly 8/8；README 第493轮记录、版本 0.9.221 与页面叶值（上轮 76,462 加六条定理各九个叶值）必须同步为终跑实测值，且自检不写任何真实报告、不改 counts 34 键与 info 11 条。",
+      "confidence": "verified"
     }
   ]
 }
