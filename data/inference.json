@@ -8677,6 +8677,84 @@
       "conclusion": "路径卫生守卫六条用例原地追加后，主审计自检从三十条增至三十六条，四套合计从一百一十一条增至一百一十七条，且不改报告字段、计数键与 info 条数，叶值只随新增六条定理增长。",
       "application": "实测 python3 scripts/quality_audit.py --selftest 打印 selftest 36/36 passed、selftest-cases 117/117 cases passed across 4 suites、4/4 suites passed 与 readonly 8/8 sentinels unchanged；README 的目录树、收尾命令段与第490轮记录同步改为三十六条和一百一十七条。",
       "confidence": "verified"
+    },
+    {
+      "id": "real-import-drill-must-cover-package-init-and-submodule-failures",
+      "title": "真实导入演练必须覆盖包初始化与包内子模块导入失败",
+      "premises": [
+        "aggregator-import-drill-must-cover-existing-temp-module-files",
+        "bad-module-import-exceptions-map-to-suite-error-code-2",
+        "real-bad-module-file-diagnostics-must-omit-paths-and-keep-order"
+      ],
+      "derivation": "第488轮的真实导入演练只往临时目录写了三个单文件 .py 夹具，覆盖缺 selftest 属性、顶层 RuntimeError 与不可调用 selftest；但真实脚本与依赖经常以包的形式导入，Python 导入包时先执行包目录下的 __init__.py，若包初始化成功，再执行包内子模块的相对导入。单文件夹具不会经过包目录解析与父包加载这两个阶段，因此无法证明包形态下的导入期异常仍由聚合器逐套捕获。若包 __init__.py 顶层抛错时异常穿出整条 --selftest，或包内子模块抛错时诊断缺少套名与退出码 2，单文件演练仍然全绿。故需分别构造包初始化抛错与包相对导入子模块抛错的夹具，验证两类失败都打印带套名的 ERROR 行、该套记退出码 2、后续好套件继续调用、只读哨兵复核与汇总行照常产出；只有两个阶段都通过，单文件降级结果才可外推到真实包形态。两个夹具应使用不同包名避免缓存污染，并都放在同一个临时目录下统一清理。",
+      "conclusion": "真实导入演练必须同时覆盖包 __init__.py 初始化失败与包内子模块导入失败两条阶段，两者都应由聚合器逐套降级为 ERROR 加退出码 2，而不能只验证单文件模块。",
+      "application": "在 `quality_audit.py` 的 `selftest()` 中新增 `real-package-init-exception-diagnosed` 与 `real-package-submodule-import-exception-diagnosed` 两条：在临时目录创建 `qa_pkg_raise_491/__init__.py` 顶层抛 RuntimeError，以及 `qa_pkg_sub_491/__init__.py` 相对导入 `.sub` 而 `sub.py` 顶层抛 RuntimeError；走默认 importer 并与正常假套件同跑，断言输出含带套名的 RuntimeError 消息与 `selftest-all 1/2 suites passed`、正常套件仍被调用且只读哨兵已复核。",
+      "confidence": "verified"
+    },
+    {
+      "id": "real-import-drill-must-cover-syntax-error-module",
+      "title": "真实导入演练必须覆盖语法错误模块",
+      "premises": [
+        "aggregator-import-drill-must-cover-existing-temp-module-files",
+        "bad-module-import-exceptions-map-to-suite-error-code-2",
+        "bad-module-real-import-drill-must-prove-no-bytecode-artifacts"
+      ],
+      "derivation": "已有真实夹具覆盖的是模块成功编译后执行顶层代码、取 selftest 属性或调用 selftest 三个阶段抛出的异常；语法错误发生在编译阶段，此时模块对象尚未创建，导入器在找到源码并解析时直接抛出 SyntaxError，既不会执行模块顶层代码，也走不到属性读取。若没有语法错误夹具，聚合器对编译期异常的捕获、异常摘要与退出码处理可能未被验证；同时语法错误的异常对象自带文件名属性，错误文本可能包含绝对路径，还需要在打印前经过路径卫生处理。故应在临时目录写一个非法语法 .py 文件，走默认 importer，断言该套输出 SyntaxError 诊断、记退出码 2、好套件与哨兵继续、输出不含仓库根或临时目录，并确认临时目录没有字节码缓存；若跳过编译期案例，语法错误可能整条抛出 traceback 或把临时路径带进汇总输出。此外语法错误文件本身不含任何可执行语句，可排除模块代码副作用对诊断的干扰。",
+      "conclusion": "真实导入失败演练必须补语法错误模块夹具，证明编译期 SyntaxError 同样落进逐套降级为 ERROR 加退出码 2，且诊断不泄露绝对路径并保持其余套件运行。",
+      "application": "在 `quality_audit.py` 的临时目录写入内容为 `def broken(:` 的 `qa_bad_syntax_491.py`，插入 sys.path 后以 `_lazy_selftest(\"qa_bad_syntax_491\")` 走默认 importer，断言输出含 `selftest-suite ERROR real_syntax SyntaxError: ` 与 `selftest-all 1/2 suites passed (real_syntax=2, good=0)`，正常假套件仍被调用，输出通过 `_path_leaks` 检查为空。",
+      "confidence": "verified"
+    },
+    {
+      "id": "exception-summary-must-scrub-absolute-filenames-before-diagnostic",
+      "title": "异常诊断打印前必须把绝对文件名替换为占位符",
+      "premises": [
+        "selftest-output-must-omit-real-repo-absolute-roots",
+        "selftest-output-must-omit-temp-dir-absolute-paths",
+        "real-bad-module-file-diagnostics-must-omit-paths-and-keep-order"
+      ],
+      "derivation": "聚合器的逐套诊断直接打印 `type(exc).__name__` 与 `str(exc)`，而 Python 的 SyntaxError 等异常对象带有 filename 属性，某些运行环境或自定义异常会把绝对文件路径写进错误文本；测试目录与仓库根路径一旦进入输出，就违反既有的诊断路径卫生要求。仅依赖当前解释器恰好只显示文件名并不可靠，必须在打印前主动把仓库根、传入的 base 目录以及异常自带的绝对 filename 与 filename2 替换为 `<file>` 占位符，再保留异常类型与可读消息。占位化不能丢弃诊断，也不能改变套名、类型和消息主体，否则顺序断言与失败定位会失效。测试里的路径卫生守卫检查的是最终输出文本，若从不主动清理异常消息，守卫只能在夹具恰好不含路径时通过，真正运行时返回真实绝对路径的异常就会让断言与契约一起失守。占位符只保留文件名语义，不透露它位于仓库还是临时目录。",
+      "conclusion": "逐套 ERROR 行的异常文本必须先经占位化摘要处理，替换仓库根、临时根与异常绝对文件名后才可输出，既守路径卫生又保留异常类型与消息。",
+      "application": "新增 `_exception_summary(exc, base=None)`：收集 `ROOT`、`os.path.abspath(base)` 与 `exc.filename`/`filename2` 中的绝对路径，按长度降序去重替换为 `<file>`，`_run_selftest_all()` 的 ERROR 行统一调用它；自检用带绝对路径消息的 SyntaxError 与自定义异常断言摘要不含临时目录或仓库根且仍含 `<file>`。",
+      "confidence": "verified"
+    },
+    {
+      "id": "exception-diagnostic-must-collapse-multiline-text-to-single-line",
+      "title": "异常诊断必须压成单行以保持逐套输出可解析",
+      "premises": [
+        "post-write-reread-diagnostic-must-be-one-placeholder-line-only",
+        "selftest-diagnostic-labels-must-be-relative-placeholders",
+        "selftest-path-hygiene-must-cover-recorded-cases-and-captured-diagnostics"
+      ],
+      "derivation": "聚合器与同步脚本的诊断约定都是单行占位标签：一行里同时给出套名、异常类型与消息，靠先 ERROR、后只读 PASS、最后汇总的行顺序供测试与人工判读。若异常消息来自多行字符串或把源码片段与换行带进 str(exc)，直接打印会让一条诊断跨多行，后续按行解析或按子串定位的断言容易把行序打乱，也可能让路径占位检查只覆盖第一行而漏掉后续行里的未清理片段。由于聚合器先逐套转发其标准输出，再打印一行 ERROR，若异常消息自带换行，ERROR 在日志里会分成多行，按行读取时只能看到第一行，消息后段还可伪造类似汇总的文本。因此在替换绝对路径为占位符之后，还需要把文本中的换行折叠为空格，并去掉首尾多余空白，保证整条 ERROR 诊断始终是单一物理行且不夹带路径。测试应同时覆盖无换行的 SyntaxError 摘要与含换行的自定义异常摘要，确认两种输入都变成单行，且折叠后仍保留原消息的关键文字与占位符之后。",
+      "conclusion": "异常摘要除了替换绝对路径外，还必须把换行折叠成空格，使每条逐套 ERROR 诊断固定为单行占位标签，保持行序与路径卫生都能被断言。",
+      "application": "在 `_exception_summary()` 末尾对替换后的文本执行 `\" \".join(text.splitlines())` 压成单行；自检构造 `__str__` 返回两行且第二行含临时绝对路径的自定义异常，断言摘要不含换行、以 `first line <file>` 开头且 `_path_leaks` 为空，同时用带绝对路径消息的 SyntaxError 验证单行输出。",
+      "confidence": "verified"
+    },
+    {
+      "id": "package-and-syntax-fixtures-must-restore-sys-path-and-scan-nested-pycache",
+      "title": "包与语法夹具必须恢复 sys.path 并递归检查嵌套字节码目录",
+      "premises": [
+        "bad-module-file-fixtures-must-restore-sys-path-and-sys-modules",
+        "bad-module-real-import-drill-must-prove-no-bytecode-artifacts",
+        "real-bad-module-file-diagnostics-must-omit-paths-and-keep-order"
+      ],
+      "derivation": "单文件夹具的清理检查只验证临时目录根下的 `__pycache__` 与 sys.modules 中的单模块名；换成包夹具后，Python 可能在包目录内部生成 `__pycache__`，失败的包导入还可能留下父包或子模块缓存条目。若仍只查 `td/__pycache__`，嵌套缓存就会被漏掉；若 finally 只移除部分模块名，后续同名导入可能命中残留状态。故夹具必须在 finally 移除临时 sys.path 项，并逐一弹出父包、子模块与语法错误模块名；清理后应递归遍历临时目录，确认任意层级都没有 `__pycache__`，再以一条用例记录该卫生状态。用 os.walk 遍历整棵临时目录比只看固定相对路径更可靠，未来夹具若再增加子目录也不会漏检，同时还要确保 sys.modules 中不残留本次的四个模块键。若未来夹具再嵌一层包目录，递归遍历同样能发现其内部新增的字节码缓存目录。",
+      "conclusion": "包与语法夹具的清理不能只查临时目录根，必须递归确认任意层级无 __pycache__，并在 finally 恢复 sys.path 与全部相关模块缓存。",
+      "application": "在新增夹具块中用 try/finally 保证 `sys.path.remove(td)` 并对 `qa_pkg_raise_491`、`qa_pkg_sub_491`、`qa_pkg_sub_491.sub` 与 `qa_bad_syntax_491` 逐个 `sys.modules.pop()`；清理后用 `os.walk(td)` 检查任何目录都不含 `__pycache__`，由 `real-package-and-syntax-fixtures-restore-path-and-create-no-bytecode` 用例断言。",
+      "confidence": "verified"
+    },
+    {
+      "id": "aggregator-package-syntax-drill-adds-six-cases-to-42-total-123",
+      "title": "包与语法错误演练并入后主审计自检变为四十二条、四套合计一百二十三条",
+      "premises": [
+        "hygiene-negative-cases-extend-quality-audit-selftest-to-36-total-117",
+        "sync-site-selftest-adds-four-reread-cases-to-28-total-111",
+        "bad-module-file-drill-adds-six-cases-to-30-total-107"
+      ],
+      "derivation": "第490轮结束时主审计自检为三十六条，四套分别为十一条、四十二条、二十八条与三十六条，合计一百一十七条；本轮原地追加包初始化异常、包内子模块导入异常、语法错误模块、三类混合顺序与路径卫生、异常摘要占位与单行、包与语法夹具清理六条，不删除也不替换既有用例。因此主审计自检变为四十二与四十二，四套合计为 11+42+28+42=123 条；这次改动只在 quality_audit.py 的异常摘要与自检内，不新增报告 counts 键、info 行或 errors/warnings 元素，所以页面叶值只因新增定理每条九个叶值增长五十四条，由 76,354 变为 76,408，版本推进到 0.9.219。新增用例都在既有 selftest() 末尾原地追加，不新建脚本或报告，脚本清单、目录树与报告分母保持不变，同步 README、index、backlog 与页面后按固定循环跑到质量报告不动点。六条用例的命名与既有自检记录风格保持一致，便于从输出直接定位新增分支。",
+      "conclusion": "六条新用例并入后主审计自检为四十二条，四套合计一百二十三条；报告字段与 counts 键不变，页面叶值增至 76,408，版本为 0.9.219。",
+      "application": "运行 `python3 scripts/quality_audit.py --selftest` 应输出 `selftest 42/42 passed`、`selftest-cases 123/123 cases passed across 4 suites`、`4/4 suites passed` 与 `readonly 8/8 sentinels unchanged`；同步更新 README、index 与 backlog，重建页面后确认 `data/quality_report.json` 仍为 0 error / 0 warning / 11 info 与 counts 34 键，页面新鲜度报告叶值为 76,408 且与发布副本逐字节一致。",
+      "confidence": "verified"
     }
   ]
 }

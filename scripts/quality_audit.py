@@ -71,6 +71,16 @@ finally 移除临时 sys.path 项并清理模块缓存，再断言没有生成 _
 返回空表；构造会打印临时绝对路径的假套件走完整聚合器，确认注入泄漏后守卫确实变红而非
 永不报警。主审计自检三十条→三十六条，四套合计一百一十七条，仍不加载数据、不写报告、
 不改 counts 34 键与 info 11 条，终值 0.9.218、页面叶值 76,354。
+第 491 轮：把聚合器的真实导入失败演练再补「包导入」与「语法错误」两条分支：新增
+_exception_summary(exc, base=None) 把仓库根、临时根与异常自带的绝对 filename 替换为
+<file> 占位符并把换行压成单行，逐套 ERROR 行改用它输出，避免 SyntaxError 或自定义异常
+文本泄露绝对路径；自检在临时目录再写包夹具（__init__.py 顶层抛 RuntimeError；包
+__init__.py 相对导入子模块而子模块顶层抛 RuntimeError）与语法错误 .py 夹具，走默认
+importer 验证两类失败都落进逐套 try、该套记退出码 2、其余套件与哨兵照常、诊断不含
+仓库根或临时路径且顺序不变；同一轮追加六条用例：包初始化异常、包内子模块导入异常、
+语法错误模块、三类混合顺序与路径卫生、异常摘要占位与单行、包与语法夹具清理后无
+__pycache__。主审计自检三十六条→四十二条，四套合计 11+42+28+42=123 条，仍不加载
+数据、不写报告、不改 counts 34 键与 info 11 条，终值 0.9.219、页面叶值 76,408。
 """
 import hashlib
 import importlib
@@ -143,6 +153,21 @@ def _path_leaks(text, paths):
     return leaks
 
 
+def _exception_summary(exc, base=None):
+    """异常诊断单行文本：把仓库根、base 与异常绝对文件名替换为 <file> 占位符并压成一行。"""
+    text = str(exc)
+    roots = [ROOT]
+    if base:
+        roots.append(os.path.abspath(base))
+    for attr in ("filename", "filename2"):
+        val = getattr(exc, attr, None)
+        if isinstance(val, str) and os.path.isabs(val):
+            roots.append(val)
+    for p in sorted({p for p in roots if p}, key=len, reverse=True):
+        text = text.replace(p, "<file>")
+    return " ".join(text.splitlines())
+
+
 def _lazy_selftest(module_name, importer=None):
     """惰性套件：调用时才导入模块并执行其 selftest()，导入失败留给聚合器逐套诊断。"""
     def run():
@@ -189,7 +214,7 @@ def _run_selftest_all(suite_specs=None, sentinels=None, root=None):
                 out = buf.getvalue()
                 if out:
                     sys.stdout.write(out)
-                print("quality_audit: selftest-suite ERROR %s %s: %s" % (name, type(exc).__name__, exc))
+                print("quality_audit: selftest-suite ERROR %s %s: %s" % (name, type(exc).__name__, _exception_summary(exc, base)))
                 rc = 2
             else:
                 out = buf.getvalue()
@@ -660,6 +685,131 @@ def selftest():
             and "selftest-all 1/1 suites passed (good=0)" in out_clean
         )
         record("hygiene-guard-clean-suite-output-stays-green", ok)
+
+        # 第491轮追加六条：真实包导入与语法错误降级演练，以及异常诊断的路径卫生。
+        pkg_raise = "qa_pkg_raise_491"
+        pkg_sub = "qa_pkg_sub_491"
+        bad_syntax = "qa_bad_syntax_491"
+        pkg_raise_dir = os.path.join(td, pkg_raise)
+        os.makedirs(pkg_raise_dir)
+        with open(os.path.join(pkg_raise_dir, "__init__.py"), "w", encoding="utf-8") as f:
+            f.write("raise RuntimeError('bad package import 491')\n")
+        pkg_sub_dir = os.path.join(td, pkg_sub)
+        os.makedirs(pkg_sub_dir)
+        with open(os.path.join(pkg_sub_dir, "__init__.py"), "w", encoding="utf-8") as f:
+            f.write("from .sub import VALUE\n")
+        with open(os.path.join(pkg_sub_dir, "sub.py"), "w", encoding="utf-8") as f:
+            f.write("raise RuntimeError('bad submodule import 491')\n")
+        with open(os.path.join(td, bad_syntax + ".py"), "w", encoding="utf-8") as f:
+            f.write("def broken(:\n")
+        new_mods = (pkg_raise, pkg_sub, pkg_sub + ".sub", bad_syntax)
+        for modname in new_mods:
+            sys.modules.pop(modname, None)
+        sys.path.insert(0, td)
+        try:
+            calls.clear()
+            rc, out_pkg = run([
+                ("real_pkg_raise", _lazy_selftest(pkg_raise)),
+                ("good", good),
+            ], ["a.txt"], td)
+            ok = (
+                rc == 1
+                and calls == ["good"]
+                and "selftest-suite ERROR real_pkg_raise RuntimeError: bad package import 491" in out_pkg
+                and "selftest-all 1/2 suites passed (real_pkg_raise=2, good=0)" in out_pkg
+                and "selftest-readonly PASS a.txt" in out_pkg
+                and "readonly 1/1 sentinels unchanged" in out_pkg
+            )
+            record("real-package-init-exception-diagnosed", ok)
+
+            calls.clear()
+            rc, out_sub = run([
+                ("real_pkg_sub", _lazy_selftest(pkg_sub)),
+                ("good", good),
+            ], ["a.txt"], td)
+            ok = (
+                rc == 1
+                and calls == ["good"]
+                and "selftest-suite ERROR real_pkg_sub RuntimeError: bad submodule import 491" in out_sub
+                and "selftest-all 1/2 suites passed (real_pkg_sub=2, good=0)" in out_sub
+                and "selftest-readonly PASS a.txt" in out_sub
+            )
+            record("real-package-submodule-import-exception-diagnosed", ok)
+
+            calls.clear()
+            rc, out_syn = run([
+                ("real_syntax", _lazy_selftest(bad_syntax)),
+                ("good", good),
+            ], ["a.txt"], td)
+            ok = (
+                rc == 1
+                and calls == ["good"]
+                and "selftest-suite ERROR real_syntax SyntaxError: " in out_syn
+                and "invalid syntax" in out_syn
+                and "selftest-all 1/2 suites passed (real_syntax=2, good=0)" in out_syn
+                and _path_leaks(out_syn, (td, abs_td, ROOT)) == []
+                and "selftest-readonly PASS a.txt" in out_syn
+            )
+            record("real-syntax-error-module-diagnosed", ok)
+
+            calls.clear()
+            rc, out_mix = run([
+                ("real_pkg_raise", _lazy_selftest(pkg_raise)),
+                ("real_pkg_sub", _lazy_selftest(pkg_sub)),
+                ("real_syntax", _lazy_selftest(bad_syntax)),
+                ("good", good),
+            ], ["a.txt"], td)
+            ok = (
+                rc == 1
+                and calls == ["good"]
+                and out_mix.count("selftest-suite ERROR") == 3
+                and "selftest-all 1/4 suites passed (real_pkg_raise=2, real_pkg_sub=2, real_syntax=2, good=0)" in out_mix
+                and out_mix.index("selftest-suite ERROR real_pkg_raise")
+                < out_mix.index("selftest-suite ERROR real_pkg_sub")
+                < out_mix.index("selftest-readonly PASS a.txt")
+                < out_mix.index("selftest-all 1/4 suites passed")
+                and _path_leaks(out_mix, (td, abs_td, ROOT)) == []
+                and "readonly 1/1 sentinels unchanged" in out_mix
+            )
+            record("real-package-and-syntax-diagnostics-omit-paths-and-keep-order", ok)
+        finally:
+            sys.path.remove(td)
+            for modname in new_mods:
+                sys.modules.pop(modname, None)
+        for dirpath, dirnames, _filenames in os.walk(td):
+            if "__pycache__" in dirnames:
+                pycache_found = True
+                break
+        else:
+            pycache_found = False
+        ok = (
+            td not in sys.path
+            and all(modname not in sys.modules for modname in new_mods)
+            and not pycache_found
+        )
+        record("real-package-and-syntax-fixtures-restore-path-and-create-no-bytecode", ok)
+
+        syntax_path = abs_td + "/qa_pkg_raise_491/__init__.py"
+        syntax_exc = SyntaxError(
+            "invalid syntax near " + syntax_path,
+            (syntax_path, 1, 12, "def broken(:\n", 1, 13),
+        )
+
+        class MultiLinePathError(Exception):
+            def __str__(self):
+                return "first line\n" + syntax_path
+
+        summary_exc = _exception_summary(syntax_exc, td)
+        summary_multi = _exception_summary(MultiLinePathError(), td)
+        ok = (
+            _path_leaks(summary_exc, (td, abs_td, ROOT)) == []
+            and "<file>" in summary_exc
+            and "\n" not in summary_exc
+            and _path_leaks(summary_multi, (td, abs_td, ROOT)) == []
+            and "\n" not in summary_multi
+            and summary_multi.startswith("first line <file>")
+        )
+        record("exception-summary-scrubs-absolute-filename-and-collapses-lines", ok)
 
     fails = sum(1 for _, ok in results if not ok)
     print("quality_audit: selftest %d/%d passed" % (len(results) - fails, len(results)))
