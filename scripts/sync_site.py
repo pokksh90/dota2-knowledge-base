@@ -41,6 +41,11 @@ dir_label、源页不可读含 page_label、副本不可读含 file_label、copi
 含 file_label、写后不一致含 file_label 与两侧读数；合计二十二条，全部仍在
 临时目录内完成、不碰仓库文件与真实发布副本。
 
+第486轮补输出路径卫生断言：--selftest 只打印逐例 PASS/FAIL 与相对标签，但「输出里不含
+真实仓库绝对路径或临时目录绝对路径」此前只是约定，没有用例把守。--selftest 在既有二十二条
+之后再跑两条：已记录的逐例结果行不含仓库根路径；第481轮八条诊断输出使用 <tmp>/ 占位标签，
+不含仓库根路径也不含临时目录绝对路径；合计二十四条，仍不碰仓库文件与真实发布副本。
+
 用法：python3 scripts/sync_site.py [--check | --selftest]
 """
 import contextlib
@@ -143,10 +148,13 @@ def _read_bytes(path):
 def selftest():
     """在系统临时目录里自检三态、写后不一致与读取/写入边界分支；不碰仓库文件与真实发布副本。"""
     cases = []
+    emitted = []
 
     def record(name, ok):
         cases.append((name, ok))
-        print("sync_site: selftest %s %s" % ("PASS" if ok else "FAIL", name))
+        line = "sync_site: selftest %s %s" % ("PASS" if ok else "FAIL", name)
+        emitted.append(line)
+        print(line)
 
     with tempfile.TemporaryDirectory(prefix="sync_site_selftest_") as td:
         page = os.path.join(td, "docs", "index.html")
@@ -309,6 +317,15 @@ def selftest():
         record("post-write-mismatch-label",
                rc22 == 1 and ("sync_site: 写后不一致" in out22 and file_tag in out22
                               and "src=" in out22 and "dst=" in out22))
+
+    captured_diag = "".join([out15, out16, buf17.getvalue(), buf18.getvalue(), out19, out20, out21, out22])
+    joined_out = "\n".join(emitted)
+    record("selftest-output-omits-repo-root",
+           ROOT not in joined_out and ROOT not in captured_diag)
+    record("diagnostics-use-placeholder-labels-without-temp-path",
+           "<tmp>/" in captured_diag and td not in captured_diag
+           and os.path.abspath(td) not in captured_diag
+           and ROOT not in captured_diag)
 
     passed = sum(1 for _, ok in cases if ok)
     print("sync_site: selftest %d/%d passed" % (passed, len(cases)))

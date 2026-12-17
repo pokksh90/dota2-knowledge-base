@@ -8287,6 +8287,84 @@
       "conclusion": "导入失败八条用例必须并入既有主审计 selftest()，使其十条→十八条、四套合计八十→八十八条，且不改 counts 三十四键、info 十一条与报告文件，叶子只随新增定理增长。",
       "application": "在 `quality_audit.py` 既有 `selftest()` 末尾追加八条用例并更新 docstring；README 的合计命令说明与第485轮记录同步改为四套八十八条，口径表保持四套；收尾仍只跑 `python3 scripts/quality_audit.py --selftest`，断言输出恰有八十八条 PASS 与八个哨兵 PASS，页面由后续构建循环按原顺序重生成。",
       "confidence": "verified"
+    },
+    {
+      "id": "selftest-output-must-omit-real-repo-absolute-roots",
+      "title": "自检输出不得出现真实仓库绝对路径，路径定位只用相对标签",
+      "premises": [
+        "diagnostic-labels-are-the-only-locator-when-paths-come-from-another-working-directory",
+        "a-selftest-failure-is-reported-per-case-plus-a-pass-fraction-so-one-red-case-is-not-hidden",
+        "a-selftest-runs-in-a-temp-tree-so-it-cannot-touch-the-repo-page-or-the-real-deploy-copy"
+      ],
+      "derivation": "三支脚本的 --selftest 约定只打印逐例 PASS/FAIL、汇总分数与相对标签，定位失败的是用例名与 `<tmp>/...` 这类占位标签，而不是磁盘位置。若某条用例把 `ROOT`（由 `__file__` 向上两级得到的真实仓库绝对路径）或 `README` 绝对路径拼进结果行、失败明细或异常文本，同一套自检在不同机器、不同检出目录下就会输出不同字符串：既无法在 README 与定理里写稳定断言，也会把主机用户目录结构带进共享日志。仓库根路径本身不携带任何定位信息，因为所有正式报告与口径都使用 `README.md`、`docs/index.html`、`data/...` 这些相对名；只要用例输出不含 `ROOT` 与 `README` 绝对路径，换目录检出仍能逐字节复现同一份自检日志。反过来，若测试夹具刻意构造路径字符串来验证失败分支，也应检查最终打印文本不泄露真实根目录，只用固定标签表达。",
+      "conclusion": "三支脚本的 --selftest 输出（逐例结果行、失败明细、汇总行）不得包含真实仓库根目录或 README 的绝对路径，定位信息只能用相对路径名、用例名与固定占位标签。",
+      "application": "在 `check_page_freshness.py` 与 `check_script_inventory.py` 的 selftest 末尾追加 `selftest-output-omits-repo-root` 与 `selftest-output-omits-readme-abs-path` 等断言：把已记录的逐例结果行拼成文本，断言 `ROOT not in text` 且 `README not in text`，失败时该断言自身也只打印用例名，不把绝对路径带进输出。",
+      "confidence": "verified"
+    },
+    {
+      "id": "selftest-output-must-omit-temp-dir-absolute-paths",
+      "title": "自检输出不得泄露本次临时目录的随机绝对路径",
+      "premises": [
+        "aggregator-diagnostics-must-omit-temp-absolute-paths",
+        "a-selftest-runs-in-a-temp-tree-so-it-cannot-touch-the-repo-page-or-the-real-deploy-copy",
+        "a-classifier-can-be-tested-without-touching-the-real-site-copy-by-passing-temp-dirs"
+      ],
+      "derivation": "聚合器第485轮已确立「临时目录绝对路径不进诊断输出」的口径，但三支被聚合的脚本自己的 --selftest 也用 `tempfile.TemporaryDirectory` 建临时树，随机后缀每次不同，此前没有任何断言检查它们的输出是否泄露 `td` 或 `os.path.abspath(td)`。sync_site 的失败分支通过 `page_label`、`dir_label`、`file_label` 接收参数，自检传入的是 `<tmp>/docs/index.html`、`<tmp>/dota2-kb-site/`、`<tmp>/dota2-kb-site/index.html` 三个固定占位标签，因此真实临时路径应当只存在于磁盘参数，不存在于打印文本；页面新鲜度的临时夹具与脚本清单的内存夹具也不应把 `td` 拼进结果行。若某天有人为调试直接在 `print` 里加了路径变量，自检输出就会跨运行漂移，并让聚合器 stdout 的稳定断言失效。对 `td` 与 `os.path.abspath(td)` 同时做否定断言，可覆盖相对临时路径与规范化绝对路径两种泄露写法。",
+      "conclusion": "凡在临时目录里跑的自检，其输出文本不得包含 `TemporaryDirectory` 路径或它的绝对路径；临时路径只能作为参数在进程内部使用，诊断只用固定占位标签。",
+      "application": "在 `sync_site.py` 的 selftest 中把第481轮八条捕获诊断拼起来，断言 `td not in diag` 且 `os.path.abspath(td) not in diag`；在 `check_page_freshness.py` 同样对结果行与汇总行拼出的文本做两条否定断言，使页面新鲜度四十→四十二条、同步脚本二十二→二十四条。",
+      "confidence": "verified"
+    },
+    {
+      "id": "selftest-diagnostic-labels-must-be-relative-placeholders",
+      "title": "失败诊断的定位标签必须是稳定占位符，不能随临时目录变化",
+      "premises": [
+        "diagnostic-labels-are-the-only-locator-when-paths-come-from-another-working-directory",
+        "selftest-must-capture-stdout-because-return-code-alone-cannot-detect-wrong-or-missing-labels",
+        "post-write-mismatch-diagnostic-must-name-destination-file-like-write-failure"
+      ],
+      "derivation": "sync_page 的七类失败分支（源页缺失、发布目录缺失、仓库页不可读、副本不可读、副本路径非普通文件、副本文件缺失、写入失败、写后校验失败与写后不一致）都要靠 `page_label`、`dir_label`、`file_label` 分别指明是源页、发布目录还是副本文件出了问题。第481轮已用捕获 stdout 断言八条诊断各自含对应侧别标签，但标签可能是任意字符串；若测试把临时目录真实路径直接塞进标签，断言能通过却把随机路径写进日志。把标签约定为 `<tmp>/...` 这类与磁盘无关的占位符，并额外断言捕获诊断里出现 `<tmp>/` 且不含 `ROOT` 与 `td`，才能同时保证「失败时看得出是哪一侧」与「日志跨机稳定」。占位标签把真实目录从诊断里解耦出来，换机器或换用户名时失败日志仍逐字一致，可被 README 与定理直接引用；若某条分支标签写错侧别或漏拼接，捕获文本里缺少对应占位前缀就会立即失败。这只是收紧测试夹具与输出断言，不改变 sync_page 的默认标签与任何失败返回码。",
+      "conclusion": "sync_site 自检捕获的失败诊断必须使用 `<tmp>/...` 固定占位标签，既保留 page/dir/file 三侧定位信息，又不含仓库根目录与临时目录真实绝对路径。",
+      "application": "在 `sync_site.py` 新增 `diagnostics-use-placeholder-labels-without-temp-path` 用例：合并第481轮捕获的八份诊断文本，断言 `\"<tmp>/\" in diag`、`td not in diag`、`os.path.abspath(td) not in diag` 且 `ROOT not in diag`；若未来新增诊断打印，统一复用这三个占位标签。",
+      "confidence": "verified"
+    },
+    {
+      "id": "selftest-path-hygiene-must-cover-recorded-cases-and-captured-diagnostics",
+      "title": "路径卫生断言必须同时覆盖已记录用例行与捕获的诊断输出",
+      "premises": [
+        "a-selftest-failure-is-reported-per-case-plus-a-pass-fraction-so-one-red-case-is-not-hidden",
+        "selftest-must-capture-stdout-because-return-code-alone-cannot-detect-wrong-or-missing-labels",
+        "the-runbook-selftest-reuses-the-same-flag-and-pass-fraction-convention-as-the-other-soft-check-selftests"
+      ],
+      "derivation": "三支脚本的 selftest 有两类输出入口：一类是逐例 PASS/FAIL 行（`record`/`check` 累积后打印，路径容易藏进用例名或失败明细），另一类是失败分支里 `print` 出来的诊断文本（只被少数用例用 `redirect_stdout` 捕获，若不特意收集就根本不在结果行里）。路径卫生断言若只看 `cases` 名单，就漏掉了失败诊断；若只看捕获诊断，就漏掉逐例结果行与汇总行。对 sync_site 要把 `record` 打印的每行存进 `emitted` 列表，再把第481轮八条捕获输出（含 `buf17.getvalue()`、`buf18.getvalue()`）拼成 `captured_diag`，分别断言不含 `ROOT` 与 `td`；对页面新鲜度与脚本清单没有额外捕获诊断，就把将打印的结果行与汇总行按输出格式拼出文本再检查。覆盖两类入口后，任何一处把真实路径写进 stdout 都会让新增用例变红。",
+      "conclusion": "各脚本的路径卫生断言必须检查两类输出：全部逐例结果/汇总行，以及失败分支捕获的诊断文本；只查其中一类不足以防止绝对路径泄露。",
+      "application": "在 `sync_site.py` 的 `record()` 里追加 `emitted.append(line)` 并保存第481轮各捕获输出，再对 `joined_out` 与 `captured_diag` 分别断言；`check_page_freshness.py` 与 `check_script_inventory.py` 在 selftest 末尾按相同前缀格式重建结果文本并检查；不改变任何既有用例与生产路径。",
+      "confidence": "verified"
+    },
+    {
+      "id": "selftest-path-hygiene-cases-must-extend-in-place-without-changing-report",
+      "title": "路径卫生用例原地追加到既有 selftest，不改报告字段与 counts",
+      "premises": [
+        "adding-a-selftest-flag-inside-the-existing-script-moves-the-leaf-denominator-only-by-the-new-theorems",
+        "page-freshness-selftest-extends-in-place-from-32-to-40-without-changing-counts",
+        "the-sync-site-selftest-extends-in-place-from-eight-to-fourteen-cases-without-changing-report-or-counts"
+      ],
+      "derivation": "前几轮给 selftest 加用例都遵循同一做法：只在既有 selftest() 末尾追加用例、更新 docstring，不新增命令行开关、不改报告 JSON 的字段与 counts 键、不改 info 条数；因为 `--selftest` 在构建报告前返回，报告字节与质量汇总完全不受用例数影响，只有定理层新增会把页面叶值分母抬高。本轮同样把两条路径卫生断言追加在页面新鲜度四十条之后、把两条追加在同步脚本二十二条之后、把三条追加在脚本清单八条之后，均用既有 `cases`/`results` 列表与 PASS/FAIL 打印格式，因此三支脚本分别变为四十二、二十四、十一条，四套合计（加主审计十八条）从八十八变九十五条；`quality_report.json` 的 error/warning/info 与 counts 三十四键保持不变，收尾仍只需按原顺序 build→sync→freshness→audit 跑到稳定。",
+      "conclusion": "路径卫生断言必须原地并入三支脚本既有 selftest()，只改变用例总数与 docstring，不新增 report 字段、counts 键或 info 行。",
+      "application": "修改 `check_page_freshness.py`、`sync_site.py`、`check_script_inventory.py` 的 selftest 末尾与顶部 docstring，各自保持 0/非零退出码与 `N/N passed` 格式；README 同步合计命令段为四套九十五条（十、四十二、二十四、十八），并在第486轮记录写明不改 counts 三十四键与 info 十一条。",
+      "confidence": "verified"
+    },
+    {
+      "id": "selftest-path-hygiene-adds-seven-cases-to-95-total",
+      "title": "路径卫生七条自检并入后，三支脚本增至四十二/二十四/十一条、四套合计九十五条",
+      "premises": [
+        "aggregator-import-failure-cases-extend-selftest-10-to-18-total-88",
+        "page-freshness-selftest-extends-in-place-from-32-to-40-without-changing-counts",
+        "the-runbook-selftest-reuses-the-same-flag-and-pass-fraction-convention-as-the-other-soft-check-selftests"
+      ],
+      "derivation": "第485轮结束时四套用例数是脚本清单八条、页面新鲜度四十条、发布副本同步二十二条、主审计十八条，合计八十八条，输出八十八个 PASS 加八个哨兵 PASS。本轮路径卫生断言分别追加：页面新鲜度两条（仓库根路径、临时目录路径），同步脚本两条（逐例结果行不含仓库根、捕获诊断用占位标签且不含临时路径），脚本清单三条（不含仓库根、不含 README 绝对路径、所有结果行只用无斜杠的相对用例标签），共七条新用例。于是三支分别变为四十二、二十四、十一条，四套合计八十八加七等于九十五条；`quality_audit.py --selftest` 仍以逐套汇总打印四套全部 rc=0 与 8/8 哨兵未变，普通 quality_audit 仍只产出 0 error/0 warning/11 info，页面叶值只增加六条定理对应的五十四个叶值。计数口径必须在三处同步：三支脚本的 docstring、README 的合计命令段与第486轮记录、以及本组定理的题名与结论，任意一处仍写八十八条都会让读者以为漏跑了新用例。",
+      "conclusion": "路径卫生七条用例并入后必须验收：三支脚本分别四十二、二十四、十一条，四套合计九十五条 PASS 加八个哨兵 PASS，且普通审计仍为 0 error/0 warning/11 info。",
+      "application": "改完后先逐支运行 `--selftest` 确认 42/42、24/24、11/11，再运行 `python3 scripts/quality_audit.py --selftest` 确认四套 rc 全 0、汇总 4/4 suites passed、8/8 sentinels unchanged 且输出含 95 个 PASS；收尾按 build→sync_site→check_page_freshness --write-report→quality_audit --write-report 循环收敛。",
+      "confidence": "verified"
     }
   ]
 }

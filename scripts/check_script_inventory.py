@@ -61,6 +61,11 @@ README 的目录树是手写的：文件一多，目录树里的清单就会悄�
 输出报告：--write-report 写 data/script_inventory_report.json。恒 exit 0（软检查），
 未登记 / 幽灵条目以 warn 形式在 quality_audit.py 里出现，不判 error、不改退出码。
 
+第486轮补 --selftest 输出路径卫生断言：runbook 自检只打印逐例 PASS/FAIL 与内存夹具
+标签，输出里不应出现真实仓库绝对路径或 README 绝对路径、也不应出现斜杠路径；
+追加三条用例检查已记录的逐例结果行，合计十一条，仍不读真实 README、不写报告、
+不改报告字段与 counts 键。
+
 用法：python3 scripts/check_script_inventory.py [--write-report|--selftest]
 """
 import json
@@ -638,16 +643,22 @@ def _selftest_fixture(roles, table=(), command=(), prose_before="", fence="", pr
     return "\n".join(lines) + "\n"
 
 
-def _selftest_check(case, text, actual, checks):
+def _selftest_check(case, text, actual, checks, emitted=None):
     part = _runbook_partition(text, actual=actual)
     bad = []
     for key, expected in checks.items():
         if part.get(key) != expected:
             bad.append("%s: %r != %r" % (key, part.get(key), expected))
     if bad:
-        print("check_script_inventory: selftest FAIL %s (%s)" % (case, "; ".join(bad)))
+        line = "check_script_inventory: selftest FAIL %s (%s)" % (case, "; ".join(bad))
+        if emitted is not None:
+            emitted.append(line)
+        print(line)
         return False
-    print("check_script_inventory: selftest PASS %s" % case)
+    line = "check_script_inventory: selftest PASS %s" % case
+    if emitted is not None:
+        emitted.append(line)
+    print(line)
     return True
 
 
@@ -662,6 +673,10 @@ def selftest():
     actual = list(roles.keys())
     base = [ "quality_audit.py", "check_script_inventory.py" ]
     results = []
+    emitted = []
+
+    def run_case(case, text, actual, checks):
+        return _selftest_check(case, text, actual, checks, emitted=emitted)
 
     # 1. 基线：表 + 命令块覆盖三支运行手册脚本，正文只提已在命令块里的 sync_site
     text = _selftest_fixture(
@@ -670,7 +685,7 @@ def selftest():
         command=["sync_site.py"],
         prose_before="说明：`scripts/sync_site.py` 是收尾唯一写文件的脚本。",
     )
-    results.append(_selftest_check("baseline-ok", text, actual, {
+    results.append(run_case("baseline-ok", text, actual, {
         "parse_error": None,
         "mentioned": ["quality_audit.py", "check_script_inventory.py", "sync_site.py"],
         "prose_mentioned": ["sync_site.py"],
@@ -685,7 +700,7 @@ def selftest():
         table=["quality_audit.py", "sync_site.py"],
         command=["check_script_inventory.py"],
     )
-    results.append(_selftest_check("table-entries-not-prose", text, actual, {
+    results.append(run_case("table-entries-not-prose", text, actual, {
         "prose_mentioned": [], "prose_only": [],
         "missing": [], "ghost": [], "role_mismatch": [], "ok": True,
     }))
@@ -699,7 +714,7 @@ def selftest():
         fence=fence,
         prose_after="说明：`scripts/quality_audit.py` 已在表内。",
     )
-    results.append(_selftest_check("fenced-block-skipped", text, actual, {
+    results.append(run_case("fenced-block-skipped", text, actual, {
         "prose_mentioned": ["quality_audit.py"], "prose_only": [],
         "ghost": [], "role_mismatch": [], "ok": True,
     }))
@@ -713,7 +728,7 @@ def selftest():
         fence="```\nscripts/totally_inside.py\n```",
         prose_after="再提 `scripts/check_script_inventory.py`。",
     )
-    results.append(_selftest_check("prose-before-and-after-fence", text, actual, {
+    results.append(run_case("prose-before-and-after-fence", text, actual, {
         "prose_mentioned": ["sync_site.py", "check_script_inventory.py"],
         "prose_only": [],
         "ghost": [], "ok": True,
@@ -726,7 +741,7 @@ def selftest():
         command=["sync_site.py"],
         prose_after="旧说明：`scripts/removed_tool.py`。",
     )
-    results.append(_selftest_check("prose-ghost-detected", text, actual, {
+    results.append(run_case("prose-ghost-detected", text, actual, {
         "prose_mentioned": ["removed_tool.py"],
         "prose_only": ["removed_tool.py"],
         "all_mentioned": ["quality_audit.py", "check_script_inventory.py", "sync_site.py", "removed_tool.py"],
@@ -740,7 +755,7 @@ def selftest():
         command=["sync_site.py"],
         prose_after="采集脚本 `scripts/fetch_data.py` 不参与报告生成。",
     )
-    results.append(_selftest_check("prose-role-mismatch-detected", text, actual, {
+    results.append(run_case("prose-role-mismatch-detected", text, actual, {
         "prose_mentioned": ["fetch_data.py"], "prose_only": ["fetch_data.py"],
         "ghost": [],
         "role_mismatch": [{"file": "fetch_data.py", "role": "采集"}],
@@ -754,7 +769,7 @@ def selftest():
         command=["sync_site.py"],
         prose_after="软检查 `scripts/check_script_inventory.py` 还会读目录树。",
     )
-    results.append(_selftest_check("prose-only-not-enough-for-coverage", text, actual, {
+    results.append(run_case("prose-only-not-enough-for-coverage", text, actual, {
         "mentioned": ["quality_audit.py", "sync_site.py"],
         "prose_mentioned": ["check_script_inventory.py"],
         "prose_only": ["check_script_inventory.py"],
@@ -764,11 +779,24 @@ def selftest():
 
     # 8. 缺少口径说明小节：报 parse_error 而不是空清单通过
     text = "## 目录结构\n\n```\n├── scripts/\n└── quality_audit.py        # 审计：夹具\n```\n"
-    results.append(_selftest_check("missing-runbook-section", text, actual, {
+    results.append(run_case("missing-runbook-section", text, actual, {
         "parse_error": "no-runbook-section",
         "mentioned": [], "prose_mentioned": [], "prose_only": [],
         "all_mentioned": [], "ghost": [], "role_mismatch": [], "ok": False,
     }))
+
+    emitted_text = "\n".join(emitted)
+
+    def check_plain(name, cond):
+        ok = bool(cond)
+        results.append(ok)
+        print("check_script_inventory: selftest %s %s" % ("PASS" if ok else "FAIL", name))
+
+    check_plain("selftest-output-omits-repo-root", ROOT not in emitted_text)
+    check_plain("selftest-output-omits-readme-abs-path", README not in emitted_text)
+    check_plain("selftest-output-uses-relative-case-labels",
+                all(ln.startswith("check_script_inventory: selftest ") and "/" not in ln
+                    for ln in emitted))
 
     passed = sum(1 for r in results if r)
     print("check_script_inventory: selftest %d/%d passed" % (passed, len(results)))

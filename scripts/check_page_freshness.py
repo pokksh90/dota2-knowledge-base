@@ -77,6 +77,10 @@ page_chars，只有解析成功路径才有该键。本轮追加八条用例：c
 汇总、缺页早退无 page_chars 键、非法页早退无 page_chars 键；合计四十条，仍不读真实页面、
 不写报告、不改 counts 键或 info 条数。
 
+第486轮补 --selftest 输出路径卫生断言：四十条用例只打印逐例 PASS/FAIL 与汇总，输出里
+不应出现真实仓库绝对路径或本次临时目录绝对路径；追加两条用例对既有结果行与汇总行
+拼出的文本做字符串检查，合计四十二条，仍不读真实页面、不写报告、不改 counts 键或 info 条数。
+
 输出报告：--write-report 写 data/page_freshness_report.json。恒 exit 0（软检查），
 差异以 warn 形式在 quality_audit.py 里出现，不判 error、不改退出码。
 
@@ -638,6 +642,14 @@ def selftest():
           r_early_bad["ok"] is False and "page_chars" not in r_early_bad
           and r_early_bad["diff_count"] == 1
           and r_early_bad["diffs"][0]["kind"] == "unparsable-page")
+
+    rendered = "\n".join(
+        ["check_page_freshness: selftest %s %s" % ("PASS" if ok else "FAIL", name) for name, ok in cases]
+        + ["check_page_freshness: selftest %d/%d passed" % (sum(1 for _, ok in cases if ok), len(cases))]
+    )
+    check("selftest-output-omits-repo-root", ROOT not in rendered)
+    check("selftest-output-omits-temp-abs-path",
+          td not in rendered and os.path.abspath(td) not in rendered)
 
     passed = 0
     for name, ok in cases:
