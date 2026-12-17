@@ -49,6 +49,13 @@ ERROR 后继续跑完其余、非零套件、哨兵被改写/新建/删除、前
 名单与自身 selftest 身份、诊断输出不含临时目录绝对路径、ERROR 行早于只读复核与汇总、
 两套导入失败汇总 0/2 且哨兵复核仍执行；合计八十八条（8+40+22+18），仍不加载数据、
 不写报告、不改 counts 34 键与 info 11 条。
+第 487 轮：给聚合器补「真实缺失模块」降级演练与四套用例总数汇总：自检用未注入 importer 的
+真实缺失模块名走默认 import 路径，确认 ModuleNotFoundError 落进逐套 try、其余套件与哨兵
+照常完成；聚合器逐套捕获标准输出并解析末行 `selftest N/M passed`，把四套实际用例数相加
+打印 `selftest-cases` 汇总行（无计数行的假套件省略），任一套通过数小于总数时即使该套返回 0
+也判失败返回 1；主审计自检追加六条：真实缺失模块诊断、诊断不含仓库根与临时绝对路径、
+两套计数相加、部分失败计数、计数不符强制失败、无计数行省略汇总；主审计十八条→二十四条，
+四套合计九十五条→一百零一条，仍不加载数据、不写报告、不改 counts 34 键与 info 11 条。
 """
 import hashlib
 import importlib
@@ -61,6 +68,7 @@ from pathlib import Path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = os.path.join(ROOT, "data")
+_SUITE_CASE_RE = re.compile(r"selftest (\d+)/(\d+) passed")
 
 ERRORS = []
 WARNINGS = []
@@ -136,6 +144,11 @@ def _run_selftest_all(suite_specs=None, sentinels=None, root=None):
     old_dwb = sys.dont_write_bytecode
     sys.dont_write_bytecode = True
     suites = []
+    case_passed = 0
+    case_total = 0
+    case_suites = 0
+    import contextlib
+    import io
     try:
         if suite_specs is None:
             scripts_dir = os.path.dirname(os.path.abspath(__file__))
@@ -143,11 +156,28 @@ def _run_selftest_all(suite_specs=None, sentinels=None, root=None):
                 sys.path.insert(0, scripts_dir)
             suite_specs = _default_suite_specs()
         for name, fn in suite_specs:
+            buf = io.StringIO()
+            out = ""
             try:
-                rc = fn()
+                with contextlib.redirect_stdout(buf):
+                    rc = fn()
             except Exception as exc:  # noqa: BLE001
+                out = buf.getvalue()
+                if out:
+                    sys.stdout.write(out)
                 print("quality_audit: selftest-suite ERROR %s %s: %s" % (name, type(exc).__name__, exc))
                 rc = 2
+            else:
+                out = buf.getvalue()
+                if out:
+                    sys.stdout.write(out)
+            m = None
+            for m in _SUITE_CASE_RE.finditer(out):
+                pass
+            if m is not None:
+                case_passed += int(m.group(1))
+                case_total += int(m.group(2))
+                case_suites += 1
             suites.append((name, rc))
     finally:
         sys.dont_write_bytecode = old_dwb
@@ -157,6 +187,13 @@ def _run_selftest_all(suite_specs=None, sentinels=None, root=None):
         same = before[rel] == after[rel]
         unchanged += 1 if same else 0
         print("quality_audit: selftest-readonly %s %s" % ("PASS" if same else "FAIL", rel))
+    cases_ok = True
+    if case_suites:
+        print(
+            "quality_audit: selftest-cases %d/%d cases passed across %d suites"
+            % (case_passed, case_total, case_suites)
+        )
+        cases_ok = case_passed == case_total
     suites_ok = sum(1 for _, rc in suites if rc == 0)
     print(
         "quality_audit: selftest-all %d/%d suites passed (%s); readonly %d/%d sentinels unchanged"
@@ -168,7 +205,13 @@ def _run_selftest_all(suite_specs=None, sentinels=None, root=None):
             len(rels),
         )
     )
-    passed = bool(suites) and bool(rels) and suites_ok == len(suites) and unchanged == len(rels)
+    passed = (
+        bool(suites)
+        and bool(rels)
+        and suites_ok == len(suites)
+        and unchanged == len(rels)
+        and cases_ok
+    )
     return 0 if passed else 1
 
 
@@ -390,6 +433,74 @@ def selftest():
             and "readonly 1/1 sentinels unchanged" in out
         )
         record("two-import-failures-summary-0-of-2-still-checks-sentinels", ok)
+
+        calls.clear()
+        real_missing_name = "quality_audit_missing_suite_487"
+        sys.modules.pop(real_missing_name, None)
+        rc, out = run([
+            ("real_missing", _lazy_selftest(real_missing_name)),
+            ("good", good),
+        ], ["a.txt"], td)
+        ok = (
+            rc == 1
+            and calls == ["good"]
+            and ("selftest-suite ERROR real_missing ModuleNotFoundError: No module named %r" % real_missing_name) in out
+            and "selftest-all 1/2 suites passed (real_missing=2, good=0)" in out
+        )
+        record("real-missing-module-import-diagnosed-without-injected-importer", ok)
+
+        ok = (
+            rc == 1
+            and td not in out
+            and abs_td not in out
+            and ROOT not in out
+            and "selftest-readonly PASS a.txt" in out
+        )
+        record("real-missing-module-output-omits-repo-and-temp-paths", ok)
+
+        def case_two_of_two():
+            print("quality_audit: selftest 2/2 passed")
+            return 0
+
+        def case_three_of_three():
+            print("quality_audit: selftest 3/3 passed")
+            return 0
+
+        rc, out = run([("two", case_two_of_two), ("three", case_three_of_three)], ["a.txt"], td)
+        ok = (
+            rc == 0
+            and "selftest-cases 5/5 cases passed across 2 suites" in out
+            and out.index("selftest-cases") < out.index("selftest-all")
+        )
+        record("total-case-summary-sums-passed-and-total-across-suites", ok)
+
+        def case_one_of_three():
+            print("quality_audit: selftest 1/3 passed")
+            return 1
+
+        rc, out = run([("partial", case_one_of_three), ("whole", case_two_of_two)], ["a.txt"], td)
+        ok = (
+            rc == 1
+            and "selftest-cases 3/5 cases passed across 2 suites" in out
+            and "selftest-all 1/2 suites passed (partial=1, whole=0)" in out
+        )
+        record("total-case-summary-reports-partial-failures", ok)
+
+        def case_one_of_two_but_zero_rc():
+            print("quality_audit: selftest 1/2 passed")
+            return 0
+
+        rc, out = run([("mismatch", case_one_of_two_but_zero_rc)], ["a.txt"], td)
+        ok = (
+            rc == 1
+            and "selftest-cases 1/2 cases passed across 1 suites" in out
+            and "selftest-all 1/1 suites passed (mismatch=0)" in out
+        )
+        record("total-case-summary-mismatch-fails-even-when-suite-returns-zero", ok)
+
+        rc, out = run([("silent", lambda: 0)], ["a.txt"], td)
+        ok = rc == 0 and "selftest-cases" not in out and "selftest-readonly PASS a.txt" in out
+        record("total-case-summary-omitted-when-suites-print-no-count-line", ok)
 
     fails = sum(1 for _, ok in results if not ok)
     print("quality_audit: selftest %d/%d passed" % (len(results) - fails, len(results)))

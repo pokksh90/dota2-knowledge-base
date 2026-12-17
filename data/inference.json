@@ -8365,6 +8365,84 @@
       "conclusion": "路径卫生七条用例并入后必须验收：三支脚本分别四十二、二十四、十一条，四套合计九十五条 PASS 加八个哨兵 PASS，且普通审计仍为 0 error/0 warning/11 info。",
       "application": "改完后先逐支运行 `--selftest` 确认 42/42、24/24、11/11，再运行 `python3 scripts/quality_audit.py --selftest` 确认四套 rc 全 0、汇总 4/4 suites passed、8/8 sentinels unchanged 且输出含 95 个 PASS；收尾按 build→sync_site→check_page_freshness --write-report→quality_audit --write-report 循环收敛。",
       "confidence": "verified"
+    },
+    {
+      "id": "aggregator-lazy-import-must-be-drilled-with-real-missing-module",
+      "title": "聚合器的导入降级必须用真实缺失模块演练，不能只注入假 importer",
+      "premises": [
+        "aggregator-module-import-failure-must-be-caught-per-suite-not-abort-selftest",
+        "aggregator-default-suite-specs-must-be-lazy-and-keep-four-names",
+        "aggregate-selftest-failure-path-requires-injectable-suite-specs"
+      ],
+      "derivation": "第485轮把默认套件改为惰性导入后，失败路径自检用的是注入的假 importer：它只验证包装器在调用时把异常抛进逐套 try，并没有经过 `importlib.import_module` 的真实导入机制、`sys.path` 查找与 Python 自身的异常类型。若实现里对注入 importer 走了一条捷径、或者把真实导入放在 try 之外、或者捕获的异常类型漏了 `ModuleNotFoundError`，假 importer 用例仍可能全绿。要验证真实降级，必须再构造一个文件名与模块名都不存在于磁盘和 `sys.modules` 的名字，走默认 importer 调用链：该套应打印含套名与 `ModuleNotFoundError` 的 ERROR 行并记退出码 2，排在它后面的正常套件仍被调用，最后汇总显示一套失败一套通过并返回 1，且不因缺失模块中止哨兵复核，这一步同时验证异常类型与错误消息未被二次包装。",
+      "conclusion": "聚合器自检除注入假 importer 外，必须再用一个未注入 importer 的真实不存在模块名走默认惰性导入路径，验证 ModuleNotFoundError 被逐套 try 捕获、其余套件继续运行、该套记退出码 2 且总返回码为 1。",
+      "application": "在 `quality_audit.py` 的 `selftest()` 末尾追加 `real-missing-module-import-diagnosed-without-injected-importer`：以固定不复存在的模块名构造 `_lazy_selftest()`，不传 importer，与正常假套件同跑，断言正常套件仍被调用、输出含 `selftest-suite ERROR real_missing ModuleNotFoundError: No module named ...` 与 `selftest-all 1/2 suites passed (real_missing=2, good=0)`。",
+      "confidence": "verified"
+    },
+    {
+      "id": "real-missing-module-drill-diagnostics-must-not-leak-paths",
+      "title": "真实缺失模块演练的诊断同样不得泄露仓库根与临时绝对路径",
+      "premises": [
+        "aggregator-diagnostics-must-omit-temp-absolute-paths",
+        "selftest-output-must-omit-real-repo-absolute-roots",
+        "selftest-output-must-omit-temp-dir-absolute-paths"
+      ],
+      "derivation": "第485轮已把「聚合器在临时目录中运行时，诊断只打印套名、异常类型与相对哨兵标签，不含临时目录绝对路径」写成用例；第486轮又把同一路径卫生口径扩到三支被聚合脚本。真实缺失模块演练在系统临时目录 `td` 中运行，并在含仓库根 `ROOT` 的进程里工作，若将来有人把 `sys.path`、搜索路径或模块文件位置拼进 ERROR 行，输出就会随机器与随机临时后缀漂移，既暴露绝对路径，也让聚合日志难以逐字比对。真实模块的报错消息本身只含缺失模块名，所以该用例既能确认 `ModuleNotFoundError` 诊断存在，也能断言 `td`、其绝对路径与 `ROOT` 都不出现在输出中，同时保留相对哨兵标签 `a.txt` 的 PASS 行；若诊断被直接丢弃，ERROR 行断言也会立即变红，因此路径卫生与诊断完整性必须同时成立；把两项断言放在同一条用例里，可以防止后续有人为了通过路径检查而把整行诊断改成空串。",
+      "conclusion": "真实缺失模块演练的捕获输出不得包含临时目录路径、其绝对路径或仓库根目录，只允许出现套名、异常类型、缺失模块名与相对哨兵标签。",
+      "application": "在同一轮 `selftest()` 追加 `real-missing-module-output-omits-repo-and-temp-paths`，复用真实缺失模块演练的输出断言 `td not in out and abs_td not in out and ROOT not in out`，同时仍要求 `selftest-readonly PASS a.txt` 存在，确保路径卫生不是靠丢弃诊断换来的。",
+      "confidence": "verified"
+    },
+    {
+      "id": "aggregator-total-case-summary-must-parse-actual-suite-output",
+      "title": "四套用例总数必须从各套实际输出解析累加，不能硬编码",
+      "premises": [
+        "aggregate-selftest-must-capture-stdout-to-assert-error-and-summary",
+        "a-selftest-failure-is-reported-per-case-plus-a-pass-fraction-so-one-red-case-is-not-hidden",
+        "aggregator-import-failure-cases-extend-selftest-10-to-18-total-88"
+      ],
+      "derivation": "四支自检脚本都按同一约定在结尾打印 `selftest N/M passed`，但聚合器此前只汇总套件返回码，不展示四套用例总数；若把合计数字硬编码，下一次任一支脚本加用例就会让文字与实际输出脱节。各套的用例数只在运行结束那行出现，聚合器又已经在失败路径自检里用 `redirect_stdout` 捕获过输出，因此可以逐套捕获标准输出并原样转发，再用正则取每套输出中最后一条 `selftest N/M passed`，累加出实际通过与总数并打印独立的 `selftest-cases` 汇总行。这样总数自动随各套用例变化，假套件打印 `2/2` 与 `3/3` 时可验证相加为 `5/5` 且只计套数二，不需要导入或硬编码任何套件常量；原样转发捕获文本还能保证逐例 PASS/FAIL 行、ERROR 行与只读复核行的既有顺序不被缓冲打乱，外层再重定向标准输出时测试仍能逐条断言这些行，该口径与只读自检目标一致。",
+      "conclusion": "聚合器必须捕获各套标准输出并按 `selftest N/M passed` 的末次匹配累加实际通过数与总数，输出独立 `selftest-cases` 汇总行；不得把合计数字写死在聚合器里。",
+      "application": "在 `_run_selftest_all()` 中逐套用 `io.StringIO` 与 `redirect_stdout` 捕获、原样写回外层输出，以 `_SUITE_CASE_RE` 取末次匹配累加，有计数套件时在只读复核之后、套件汇总之前打印 `quality_audit: selftest-cases %d/%d cases passed across %d suites`；自检追加 `total-case-summary-sums-passed-and-total-across-suites`，用两个打印不同计数的假套件断言汇总行为 `5/5 ... across 2 suites` 且位于 `selftest-all` 之前。",
+      "confidence": "verified"
+    },
+    {
+      "id": "aggregator-total-case-summary-must-gate-exit-code",
+      "title": "用例计数不等或部分失败必须让聚合器返回非零，即使套件返回码为零",
+      "premises": [
+        "aggregate-selftest-exits-zero-only-when-all-suites-and-sentinels-pass",
+        "aggregate-selftest-must-run-remaining-suites-after-one-suite-fails",
+        "a-selftest-failure-is-reported-per-case-plus-a-pass-fraction-so-one-red-case-is-not-hidden"
+      ],
+      "derivation": "聚合器的总退出条件原本只检查套件退出码与哨兵是否不变，但套件自身可能因为实现缺陷在打印 `1/2 passed` 后仍返回 0，或者计数解析漏掉了失败。若 `selftest-cases` 只作为展示行而不参与判定，聚合器就会在明明有红例时返回成功，形成假绿。把解析到的通过数与总数相等作为附加条件并入 `passed`，可以在套件返回码不可信时兜底；反过来，一个套件返回 1 并报 `1/3`、另一个正常报 `2/2` 时，汇总仍要准确显示 `3/5` 与 `1/2 suites passed` 并返回 1，既如实统计又不掩盖失败套件。该用例也回扣了「逐例失败必须体现在分数里、不能被单条汇总吞掉」的既有口径：计数行不是装饰，而是退出码判定的第二道闸门；两个新用例分别锁死「部分失败被如实累计」与「套件谎报零退码时聚合器仍能拦住」两条路径；缺一条都可能让假绿重新出现，因此两条断言必须同时都保留。",
+      "conclusion": "只要任何打印了计数行的套件出现通过数小于总数，聚合器就必须判失败并返回 1，即使该套件自身返回 0；部分失败时汇总行仍须报实际通过数、总数与套数。",
+      "application": "在 `_run_selftest_all()` 中令 `cases_ok = case_passed == case_total` 并并入最终 `passed` 条件；自检追加 `total-case-summary-reports-partial-failures`（假套件 `1/3` 返回 1 加 `2/2` 返回 0，断言 `selftest-cases 3/5 ... across 2 suites` 与总返回 1）和 `total-case-summary-mismatch-fails-even-when-suite-returns-zero`（假套件打印 `1/2` 却返回 0，断言汇总 `1/2` 且整体返回 1）。",
+      "confidence": "verified"
+    },
+    {
+      "id": "aggregator-total-case-summary-omitted-for-countless-suites",
+      "title": "注入的假套件不打印计数行时，聚合器不得输出空真的用例汇总",
+      "premises": [
+        "aggregate-selftest-empty-suite-list-and-all-error-cases-return-one",
+        "aggregate-selftest-must-capture-stdout-to-assert-error-and-summary",
+        "aggregate-selftest-failure-path-requires-injectable-suite-specs"
+      ],
+      "derivation": "失败路径自检大量使用不打印任何内容的假套件，只靠返回码或抛异常驱动；空套件列表用例也已被要求拒绝 `0/0` 空真。若聚合器无论有没有匹配到计数行都打印 `selftest-cases 0/0` 并据此判通过，就会把「没有任何可计数用例」伪装成计数通过，还会破坏依赖既有输出片段定位行序的断言。因此计数汇总必须只在至少一套匹配到 `selftest N/M passed` 时输出；零套件匹配时既省略该行，也不让计数条件参与判定，整体通过与否继续由非空套件、套件返回码、非空哨兵与哨兵不变性决定。这样既不把空计数当通过，也不让默认的真实四套输出失去汇总行；沉默假套件用例还能反过来证明：只有真的捕到计数行才打印，避免解析正则写错时静默输出 0/0 却无人发现；默认四套真实的汇总由生产运行人工核对，主审计自检内只验证规则本身，不递归调用真实套件，防止用例数无限自增，也避免既有输出断言因多出一行而漂移。",
+      "conclusion": "没有任何套件打印 `selftest N/M passed` 时聚合器必须省略 `selftest-cases` 行，不把空计数当作通过条件，也不破坏原有 ERROR、只读复核与套件汇总的输出顺序。",
+      "application": "在 `_run_selftest_all()` 里用 `if case_suites:` 包住汇总行打印与 `cases_ok` 赋值；自检追加 `total-case-summary-omitted-when-suites-print-no-count-line`，用无输出的沉默假套件断言返回 0、输出不含 `selftest-cases` 且仍有 `selftest-readonly PASS a.txt`，同时原有全部无输出假套件用例继续通过。",
+      "confidence": "verified"
+    },
+    {
+      "id": "aggregator-real-import-drill-and-case-summary-add-six-cases-to-24-total-101",
+      "title": "真实缺失模块演练与用例总数汇总并入后，主审计自检增至二十四条、四套合计一百零一条",
+      "premises": [
+        "aggregator-import-failure-cases-extend-selftest-10-to-18-total-88",
+        "selftest-path-hygiene-adds-seven-cases-to-95-total",
+        "adding-a-selftest-flag-inside-the-existing-script-moves-the-leaf-denominator-only-by-the-new-theorems"
+      ],
+      "derivation": "第486轮结束时四套用例数是脚本清单十一条、页面新鲜度四十二条、发布副本同步二十四条、主审计自身十八条，合计九十五条。本轮给主审计 `selftest()` 末尾原地追加六条：真实缺失模块诊断、该演练的路径卫生、两套计数相加、部分失败计数、计数不符即使套件返回 0 也失败、无计数行时省略汇总；主审计十八条增至二十四条，四套合计变为十一条加四十二条加二十四条加二十四条共一百零一条。追加仍只改 `quality_audit.py` 的 docstring、聚合器与自检，不改任何报告字段、counts 键或 info 行数；页面内联的定理层多出六条定理，每条九个叶值，叶值分母只按五十四增长。这次改动只落在自检与聚合器，不触碰 Dota 数据、规则或页面模板，因此对生产审计报告的直接影响只有定理层条数增加六条及其九个叶值，报告字段、counts 与 info 条数都必须保持不变，这也是质量审计的固定边界。",
+      "conclusion": "六条新自检并入后必须验收：主审计自检二十四条、四套合计一百零一条 PASS 加八个哨兵 PASS，普通审计仍为 0 error / 0 warning / 11 info、counts 34 键。",
+      "application": "改完后运行 `python3 scripts/quality_audit.py --selftest`，确认打印 `quality_audit: selftest 24/24 passed`、`selftest-cases 101/101 cases passed across 4 suites`、`selftest-all 4/4 suites passed` 与 `readonly 8/8 sentinels unchanged` 且返回 0；同步更新 README 的脚本描述、合计命令说明与第487轮记录，以及 `index.json` 的机制说明与版本号，再按固定循环重建页面并核对 report 稳定。",
+      "confidence": "verified"
     }
   ]
 }
