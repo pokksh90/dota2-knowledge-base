@@ -9146,6 +9146,84 @@
       "conclusion": "计数主张与加点方案审查的 --selftest 必须先于 load 与 build_report 返回，五条写后重读用例只在临时目录写入并用注入 reader，绝不读写真实数据或真实报告。",
       "application": "给这两支脚本扩展 selftest 时不要在用例里调用 main、build_report 或 load，也不要传入真实 REPORT_REL 对应的路径；所有成功写入、坏目录、权限失败、改值与坏 JSON 分支使用 tempfile 下的临时文件。改完先跑各自 --selftest 与 quality_audit.py --selftest，确认 readonly 8/8 sentinels unchanged 后再跑真实 --write-report 收尾。",
       "confidence": "verified"
+    },
+    {
+      "id": "path-guard-must-not-flag-same-prefix-sibling-directories",
+      "title": "路径守卫必须把同名前缀兄弟目录排除在外，不能把 /tmp/foo 当作 /tmp/foo-extra 的泄漏",
+      "premises": [
+        "path-hygiene-assertions-need-a-reusable-leak-check-not-inline-substring-tests",
+        "hygiene-guard-must-report-leaks-in-needle-order-without-duplicates",
+        "path-guard-prefix-needles-must-report-both-in-input-order"
+      ],
+      "derivation": "旧实现只用 p in text 做子串判断，因此路径针 /tmp/foo 会命中 /tmp/foo-extra、/tmp/foo2、/tmp/foo_bak 或 /tmp/foo.py 这些字符串同前缀的兄弟目录与文件。但按文件系统语义，它们是与 /tmp/foo 不同的目录项，不是被守卫路径的泄漏：在路径词中，针后若紧跟字母、数字、下划线、连字符、点或反斜杠，说明针只是更长名字的前缀，而不是完整路径组件；只有针后为字符串结尾、正斜杠（子路径）或空白、引号、括号、冒号等分隔符时，才说明该路径作为一个组件出现。守卫在自检里同时用于临时目录 td 与仓库根 ROOT，若临时目录旁出现 td-extra 或同名前缀的兄弟目录，朴素子串会把干净输出误判为泄漏，与路径卫生断言要求的正常输出返回空表冲突；但 /tmp/foo/sub/file.py 仍揭示了父目录 /tmp/foo，必须继续命中。由此路径针匹配必须加入右边界检查，不能退回纯子串。",
+      "conclusion": "_path_leaks 必须要求路径针右侧为词边界：针后不能是字母、数字、下划线、连字符、点或反斜杠，但允许正斜杠、常见分隔符或结尾；因此 /tmp/foo 不再命中 /tmp/foo-extra、/tmp/foo2、/tmp/foo_bak 与 /tmp/foo.py。",
+      "application": "以后扩展路径卫生守卫或新增路径针时，不要改回 p in text；为每条绝对路径针同时保留同名前缀兄弟目录的负例（例如 base 与 base-extra、base2、base_bak、base.py），并同时断言子路径仍命中。修改 _path_leaks 后先跑 quality_audit.py --selftest 与应用本轮的路径边界用例，确认绿用例不误报且真实注入路径仍变红，再跑收尾四步循环。",
+      "confidence": "verified"
+    },
+    {
+      "id": "path-guard-must-still-flag-child-paths-and-delimited-exact-paths",
+      "title": "路径守卫收紧右边界后，子路径与带分隔符的精确路径仍必须命中",
+      "premises": [
+        "path-guard-prefix-needles-must-report-both-in-input-order",
+        "path-guard-prefix-needles-short-only-text-must-not-report-long",
+        "path-guard-prefix-overlap-cases-must-run-through-aggregator-output"
+      ],
+      "derivation": "路径针 /tmp/foo 出现在 /tmp/foo/sub/file.py 时，针后字符是正斜杠，它显示的是被守卫目录本身以及其下的文件，属于真实泄漏；既有路径针互为前缀的规则也要求短针作为长针前缀时独立命中，所以右边界必须把正斜杠视为合法后继，不能一律要求针后结束。类似地，异常行里的 \"路径\"、括号包裹 (路径)、冒号后的 路径: 说明 以及空白之后的路径，后随字符都是分隔符，路径组件完整出现，仍应判定为泄漏；带引号或换行的真实诊断若被漏掉，路径卫生断言就会在真泄漏上保持绿色。因此在收紧兄弟目录误报的同时，必须保留对子路径与分隔符精确命中的正向断言，覆盖 /sub 子路径、双引号、圆括号、冒号与空白结尾，确保收紧不会变成对真实临时路径与仓库根路径的静默放过。如果这些合法边界写法不被覆盖，测试就可能只验证了兄弟目录不命中而遗漏真实路径，收紧边界反而降低检出率而非提高精度，所以正向断言与负向断言必须成对存在并一起回归。",
+      "conclusion": "右边界规则必须允许正斜杠与空白、引号、括号、冒号等分隔符及结尾：/tmp/foo/sub/file.py、\" /tmp/foo \"、( /tmp/foo )、/tmp/foo: 等写法都继续命中 /tmp/foo。",
+      "application": "调整 _path_leaks 的边界字符集或换成正则实现时，保留子路径与四种分隔符的精确命中用例，并重跑聚合输出里打印长前缀路径的假套件用例，确认临时目录与仓库根仍被检出；不要为了消除兄弟目录误报而把正斜杠列入禁用后继，否则异常栈里的目录前缀泄漏会全部漏报。每次收尾前再用聚合自检确认七套全绿与八个只读哨兵未变，把这两类用例纳入下一轮回归。",
+      "confidence": "verified"
+    },
+    {
+      "id": "path-guard-left-boundary-must-reject-embedded-suffix-paths",
+      "title": "路径守卫的左边界必须排除嵌在更长路径尾部的同名目录",
+      "premises": [
+        "path-hygiene-assertions-need-a-reusable-leak-check-not-inline-substring-tests",
+        "selftest-output-must-omit-temp-dir-absolute-paths",
+        "selftest-output-must-omit-real-repo-absolute-roots"
+      ],
+      "derivation": "如果只检查右侧边界，针 /tmp/foo 仍会在 /data/tmp/foo 或 /x/tmp/foo 中被命中：这些文本里针的左侧字符分别是 a、x 等路径名字符，说明匹配到的只是更长路径组件尾部的一段字符，它指向 /data/tmp/foo 而不是绝对路径 /tmp/foo，把它算作泄漏仍是误报。路径组件应在其起始处对齐，因此针前若是字符串开头或非路径名字符（空白、引号、括号、冒号等）才可能是独立路径；若针前是字母、数字、下划线、连字符或点，则应跳过该次出现并继续向后寻找真正的独立出现。另一方面，连续斜杠 //tmp/foo 仍包含独立路径内容，且既有假套件输出正是用双斜杠加临时目录拼接，故针前的正斜杠不能当作嵌入后缀吞掉。左右边界分工由此确定：左边界只排除路径名字符，右边界排除路径名字符与反斜杠但放行正斜杠。缺少左边界时，只要输出里出现任何以该针结尾的长路径，比如项目内的 data/tmp/foo 或相对路径 x/tmp/foo，守卫就会把守卫对象 /tmp/foo 误判为已泄漏，产生与兄弟目录同类的假阳性。",
+      "conclusion": "_path_leaks 的左边界必须拒绝路径名字符：/data/tmp/foo 与 /x/tmp/foo 不命中 /tmp/foo，而空白、引号、括号、冒号或双斜杠后的 /tmp/foo 仍命中。",
+      "application": "修改路径守卫时不要把左边界实现成只允许行首或空白，否则带引号、括号或双斜杠的诊断会漏报；也不要完全去掉左边界，否则嵌入更长路径尾部的同名字符串会误报。增补用例至少覆盖 /data 前缀与字母前缀的负例、双斜杠或引号包围的正例，并在改动后跑全量 selftest 与真实路径注入假套件，确认两侧边界同时生效。",
+      "confidence": "verified"
+    },
+    {
+      "id": "path-guard-boundary-matching-must-preserve-needle-order-and-dedupe",
+      "title": "路径边界匹配必须保持按针顺序返回、跳过被边界拒绝的出现并在后续位置继续查找",
+      "premises": [
+        "hygiene-guard-must-report-leaks-in-needle-order-without-duplicates",
+        "path-guard-prefix-needles-must-deduplicate-keeping-first-order",
+        "path-guard-must-report-multiple-sibling-needles-under-common-prefix"
+      ],
+      "derivation": "引入边界判断后，单次 find 命中并不代表该针必然泄漏：第一次出现可能因位于兄弟目录或被更长路径包裹而被边界拒绝，但同一文本后面还可能出现该路径的独立出现，例如先出现 /tmp/foo-extra，再出现 /tmp/foo/a.txt。若实现只 find 一次并因边界不合法直接判无泄漏，就会漏掉后面的真实泄漏；若命中后不继续扫描，也无法处理先误报片段后真命中的顺序。每个针仍需独立扫描，一旦某次出现同时满足左右边界即记录该针并立即停止扫描该针，然后按传入顺序处理下一个针；重复针与空串继续跳过，已记录针保持首次出现顺序去重。同一文本同时含兄弟针 /tmp/foo-extra 与真实父路径 /tmp/foo 时，两个针各自按自身边界命中，返回顺序只由传入针顺序决定，而不由文本中出现位置决定；即使父针的首次出现在兄弟路径里被右边界拒绝，扫描也必须继续到后面的真实子路径并命中，不能停在被拒绝的位置。",
+      "conclusion": "路径边界判断必须嵌入按针循环的逐次 find 过程：被边界拒绝则从下一位置继续找，任一次合法出现即记入，并继续保持按传入针顺序、跳过重复与空串的输出语义。",
+      "application": "以后优化 _path_leaks（例如缓存匹配位置或改用正则）时，保持「每针独立、合法即记、按针顺序输出去重」三条不变；构造测试同时包含兄弟路径在前、真实路径在后的文本，并交换两个针的传入顺序断言返回顺序随之变化；改动后复核 492 轮前缀重叠用例与 497 轮兄弟目录用例均通过，确认没有把原本命中的针漏掉。",
+      "confidence": "verified"
+    },
+    {
+      "id": "path-guard-sibling-directory-cases-must-run-through-aggregator-output",
+      "title": "兄弟目录边界用例必须至少一条走完整聚合输出链路，同时验证兄弟路径保持干净与真实父路径变红",
+      "premises": [
+        "path-guard-prefix-overlap-cases-must-run-through-aggregator-output",
+        "a-hygiene-guard-that-never-goes-red-is-indistinguishable-from-no-guard",
+        "injected-path-text-must-make-hygiene-guard-return-nonempty"
+      ],
+      "derivation": "只在单元层用字符串直接测试 _path_leaks，无法证明聚合器捕获的真实诊断输出也按同一规则裁决：聚合输出会拼接套件名、错误类型、换行与只读哨兵复核行，如果边界实现只覆盖人工拼出的简单字符串，可能在真实输出前缀或后缀上失效。路径边界语义必须双向验证：其一，假套件打印同名前缀兄弟目录 /needle-extra/leaf.py，聚合器应正常以套件失败退出但路径守卫对父针返回空表，且只读哨兵仍执行；其二，另一个假套件打印真实父目录子文件 /needle/real.py，聚合输出必须被同一守卫命中，证明收紧右边界没有把真实泄漏一并放过。只有一条只测不命中的绿用例会重蹈「永不报警守卫等价于没有守卫」；只有一条命中用例又无法证明兄弟目录不再误报。把两条假套件放在同一轮 selftest 里顺序运行，还能确认聚合器的逐套捕获、失败退出码计算与只读哨兵复核没有因路径边界改动而改变行为，且两条输出彼此不污染。",
+      "conclusion": "兄弟目录边界必须有一组走完整聚合输出链路的假套件用例：只打印兄弟目录的套件对父针保持空表，打印真实父路径子文件的套件对父针返回该针且 rc 仍为套件失败的 1。",
+      "application": "给路径守卫新增边界规则时，仿照本轮 sibling_only_suite 与 parent_child_suite 两个临时假套件写入主审计 selftest，断言输出汇总行、守卫结果与只读哨兵；两条用例共享同一临时目录与 run 夹具，不读真实数据、不写磁盘报告，改动后跑 quality_audit.py --selftest 确认总计数同步且八个哨兵文件未变。",
+      "confidence": "verified"
+    },
+    {
+      "id": "path-guard-boundary-cases-extend-quality-audit-selftest-to-57-total-159",
+      "title": "路径边界六条用例并入后主审计自检为五十七条、七套合计一百五十九条",
+      "premises": [
+        "path-guard-prefix-cases-extend-quality-audit-selftest-to-48-total-129",
+        "count-claims-and-skill-plan-selftests-add-five-cases-each-and-seventh-suite-total-153",
+        "selftest-path-hygiene-cases-must-extend-in-place-without-changing-report"
+      ],
+      "derivation": "上一轮默认七套自检合计为脚本清单十四、计数主张五、加点方案审查五、加点预算五、页面新鲜度四十五、发布副本同步二十八、主审计五十一，共一百五十三条。本轮在主审计 selftest 的 493 轮写报告用例之后原地追加六条路径边界用例：兄弟连字符目录不命中、多种名字续写后缀不命中、子路径与分隔符精确命中仍报、嵌在更长路径尾部不命中、兄弟针与真实针并存按针顺序只报真实命中、聚合输出区分兄弟与真实父路径。主审计自检由五十一变五十七，七套合计由一百五十三变一百五十九。新增用例都在既有临时目录 td 内运行并返回临时假套件结果，不加载 heroes、rules 或 inference 等真实数据，也不调用 build_report 或 write_report，故不改变 counts 键数、info 条数、报告字节与哨兵文件；只要有一条边界用例失败，聚合器就会因末次 selftest 计数不符而以非零码退出并阻止收尾误判为通过。",
+      "conclusion": "本轮六条路径边界用例并入后主审计自检应报 57/57 passed，七套用例汇总应报 159/159 cases passed across 7 suites，且 counts 与 info 保持不变。",
+      "application": "以后继续在主审计 selftest 末尾追加守卫用例时，同步更新本文件顶部轮次说明、README 目录树与口径说明里的主审计用例数、七套合计与总条目说明，并只改 index 的机制段与模块 note 前置段；不要改历史轮次的数字快照；改完按 build → sync_site → page_freshness → quality_audit 循环收敛到磁盘报告 md5 稳定。",
+      "confidence": "verified"
     }
   ]
 }

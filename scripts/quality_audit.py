@@ -107,6 +107,15 @@ reader 抛 PermissionError 返 1 且文件完整保留、注入改值与坏 JSON
 非零校验码覆盖普通返回码；默认套件由五套变七套（脚本清单、计数主张、加点方案审查、加点预算、
 页面新鲜度、发布副本同步、主审计自身），合计 14+5+5+5+45+28+51=153 条；默认名单自检改为七组
 并断言本脚本 selftest 仍在末位。
+第 497 轮：给路径卫生守卫 _path_leaks 补路径词边界语义：针后不能紧跟字母、数字、下划线、
+连字符或点，但允许斜杠继续命中子路径与空白/引号/括号/冒号等分隔符；针前不能是路径名字符，
+以免把嵌在更长路径尾部的同名目录误判。这样 /tmp/foo 不再命中同名前缀兄弟目录
+/tmp/foo-extra、/tmp/foo2、/tmp/foo_bak 或 /tmp/foo.py，也不命中 /prefix/tmp/foo，但继续
+命中 /tmp/foo/sub/file.py、带分隔符的 /tmp/foo 以及 492 轮既有短前缀针场景。主审计自检
+追加六条：兄弟目录连字符后缀不命中、多种名字续写后缀不命中、子路径与分隔符精确命中仍报、
+嵌在更长路径尾部不命中、兄弟针与真实路径并存时只报真实命中且保持针顺序、聚合输出里只含
+兄弟路径保持干净而含真实父路径子文件时变红；主审计自检五十一条→五十七条，七套合计
+14+5+5+5+45+28+57=159 条，仍不加载数据、不写报告、不改 counts 34 键与 info 11 条。
 """
 import hashlib
 import importlib
@@ -170,11 +179,37 @@ def _readonly_snapshot(root=None, sentinels=None):
     return snap
 
 
+def _path_name_char(ch):
+    return ch.isalnum() or ch in "_-."
+
+
 def _path_leaks(text, paths):
-    """返回 text 中出现的路径针（按传入顺序去重，跳过空值；互为前缀的针各自独立命中）；路径卫生断言的共用守卫。"""
+    """返回 text 中出现的路径针（按传入顺序去重，跳过空值；路径针互为前缀时各自独立命中）。
+
+    命中要求路径词边界：针后的字符不能是路径名字符（字母/数字/下划线/连字符/点），但允许
+    斜杠以继续命中子路径与分隔符；针前的字符不能是路径名字符，以免把嵌在更长路径
+    尾部的同名目录误判为独立路径。这样 /tmp/foo 不会命中 /tmp/foo-extra，但会命中
+    /tmp/foo/sub/file.py 与带引号、括号、空白或冒号分隔的 /tmp/foo。
+    """
     leaks = []
     for p in paths:
-        if p and p in text and p not in leaks:
+        if not p or p in leaks:
+            continue
+        start = 0
+        hit = False
+        while True:
+            i = text.find(p, start)
+            if i < 0:
+                break
+            before = text[i - 1] if i > 0 else ""
+            after = text[i + len(p)] if i + len(p) < len(text) else ""
+            left_ok = (not before) or not _path_name_char(before)
+            right_ok = (not after) or not (_path_name_char(after) or after == "\\")
+            if left_ok and right_ok:
+                hit = True
+                break
+            start = i + 1
+        if hit:
             leaks.append(p)
     return leaks
 
@@ -940,6 +975,69 @@ def selftest():
                and td not in qout_c
                and json.loads(open(q_mis, encoding="utf-8").read()) == qsample
                and json.loads(open(q_cor, encoding="utf-8").read()) == qsample)
+
+        # 第497轮追加六条：路径针的词边界语义，界定同名前缀兄弟目录与子路径、嵌入后缀。
+        base497 = "/needle-boundary-497"
+        sib497 = base497 + "-extra"
+        ok = (
+            _path_leaks("Traceback: " + sib497 + "/leaf.py", (base497,)) == []
+            and _path_leaks("at " + base497 + " end", (base497,)) == [base497]
+        )
+        record("path-guard-sibling-hyphen-directory-does-not-match-parent-needle", ok)
+
+        suffix_texts = (
+            "at " + sib497 + "2/leaf.py end",
+            "at " + base497 + "_bak/leaf.py end",
+            "at " + base497 + ".py end",
+            "at " + base497 + "copy/leaf.py end",
+        )
+        ok = all(_path_leaks(t, (base497,)) == [] for t in suffix_texts)
+        record("path-guard-sibling-name-continuations-do-not-match-parent-needle", ok)
+
+        exact_texts = (
+            "at " + base497 + "/sub/leaf.py end",
+            'error "' + base497 + '"',
+            "at (" + base497 + ")",
+            "at " + base497 + ": boom",
+        )
+        ok = all(_path_leaks(t, (base497,)) == [base497] for t in exact_texts)
+        record("path-guard-child-path-and-delimited-exact-path-still-match", ok)
+
+        ok = (
+            _path_leaks("at /data" + base497 + "/leaf.py end", (base497,)) == []
+            and _path_leaks("at x" + base497 + " end", (base497,)) == []
+        )
+        record("path-guard-embedded-suffix-path-does-not-match-needle", ok)
+
+        mixed497 = (
+            "sibling " + sib497 + "/leaf.py then real " + base497 + "/a.txt"
+        )
+        ok = (
+            _path_leaks(mixed497, (base497, sib497)) == [base497, sib497]
+            and _path_leaks(mixed497, (sib497, base497)) == [sib497, base497]
+        )
+        record("path-guard-sibling-and-real-needles-report-only-real-in-needle-order", ok)
+
+        def sibling_only_suite():
+            print("quality_audit: selftest-suite ERROR sibling RuntimeError: " + sib497 + "/leaf.py")
+            return 2
+
+        def parent_child_suite():
+            print("quality_audit: selftest-suite ERROR parent RuntimeError: " + base497 + "/real.py")
+            return 2
+
+        rc_sib, out_sib = run([("sibling", sibling_only_suite)], ["a.txt"], td)
+        rc_par, out_par = run([("parent", parent_child_suite)], ["a.txt"], td)
+        ok = (
+            rc_sib == 1
+            and rc_par == 1
+            and "selftest-all 0/1 suites passed (sibling=2)" in out_sib
+            and "selftest-all 0/1 suites passed (parent=2)" in out_par
+            and _path_leaks(out_sib, (base497,)) == []
+            and _path_leaks(out_sib, (td, abs_td, ROOT)) == []
+            and _path_leaks(out_par, (base497,)) == [base497]
+        )
+        record("path-guard-aggregated-output-distinguishes-sibling-from-parent-path", ok)
 
     fails = sum(1 for _, ok in results if not ok)
     print("quality_audit: selftest %d/%d passed" % (len(results) - fails, len(results)))
