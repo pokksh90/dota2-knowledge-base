@@ -38,6 +38,8 @@ PermissionError 均被替换并压成一行，write_report 输出仍单行且不
 兄弟目录与嵌入路径尾部边界拒绝后，扫描从下一位置继续并在后续合法子路径处命中。自检七条→八条。
 
 第 504 轮：补齐 --selftest 全量输出的路径卫生自检（用例名 selftest-output-omits-repo-root-and-temp-abs-path）：record() 同步收集逐条输出行，末尾把既有八条用例行、预期 9/9 汇总行与审计成功行（若有）合并后，交给本地 _path_leaks 对仓库根、临时目录 td 与其 abspath 三针校验为空表，并用含 td 与仓库根的注入文本证明守卫会报非空、断言逐例行均以本脚本相对前缀开头；报告相对标签保持非绝对路径，自检八条→九条。
+
+第 506 轮：把第504轮整段输出用例里的独立注入探针改为拼接实际 rendered 记录行通道（td_line / root_line 拼到 rendered 末尾再断言 [td] / [ROOT]），并追加 output-hygiene-guard-turns-red-on-injected-rendered-needle-order 用例：同一条 rendered 依次拼入临时目录与仓库根记录行时，按 (ROOT, td, abspath(td)) 针表返回 [ROOT, td]、按 (td, ROOT, abspath(td)) 返回 [td, ROOT]，原 rendered 仍为空表；自检九条→十条。
 """
 import json
 import os
@@ -267,13 +269,21 @@ def selftest():
                _path_leaks(order_501, ('/needle-order-501-a', '/needle-order-501-b',
                                        '/needle-order-501-a', '')) == ['/needle-order-501-a', '/needle-order-501-b']
                and _path_leaks(late_501, (td,)) == [td])
-        rendered = "\n".join(emitted + ['audit_skill_plans: selftest 9/9 passed', 'report -> ' + REPORT_REL])
+        rendered = "\n".join(emitted + ['audit_skill_plans: selftest 10/10 passed', 'report -> ' + REPORT_REL])
+        td_line = 'audit_skill_plans: selftest PASS fake-case at ' + os.path.join(td, 'x.json')
+        root_line = 'audit_skill_plans: selftest PASS fake-case at ' + os.path.join(ROOT, 'README.md')
         record('selftest-output-omits-repo-root-and-temp-abs-path',
                _path_leaks(rendered, (ROOT, td, os.path.abspath(td))) == []
                and not os.path.isabs(REPORT_REL)
-               and _path_leaks('probe ' + td, (ROOT, td, os.path.abspath(td))) == [td]
-               and _path_leaks('probe ' + ROOT, (ROOT, td, os.path.abspath(td))) == [ROOT]
+               and _path_leaks(rendered + '\n' + td_line, (ROOT, td, os.path.abspath(td))) == [td]
+               and _path_leaks(rendered + '\n' + root_line, (ROOT, td, os.path.abspath(td))) == [ROOT]
                and all(ln.startswith('audit_skill_plans: selftest ') for ln in emitted))
+        record('output-hygiene-guard-turns-red-on-injected-rendered-needle-order',
+               _path_leaks(rendered + '\n' + td_line + '\n' + root_line,
+                           (ROOT, td, os.path.abspath(td))) == [ROOT, td]
+               and _path_leaks(rendered + '\n' + td_line + '\n' + root_line,
+                               (td, ROOT, os.path.abspath(td))) == [td, ROOT]
+               and _path_leaks(rendered, (ROOT, td, os.path.abspath(td))) == [])
     fails = sum(1 for _, ok in results if not ok)
     print('audit_skill_plans: selftest %d/%d passed'
           % (len(results) - fails, len(results)))

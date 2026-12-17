@@ -9848,6 +9848,84 @@
       "conclusion": "第505轮完成后七套自检分布为 18/9/9/9/49/32/62、合计 188 条，版本号 0.9.233，定理层 748 条，页面叶值应为 77,165，README、index、backlog 与页面需同步一致。",
       "application": "改完后跑四支脚本 --selftest 确认 18/18、49/49、32/32、62/62，再跑 quality_audit.py --selftest 核对 selftest-cases 188/188 cases passed across 7 suites、selftest-all 7/7 suites passed 与 readonly 8/8 sentinels unchanged；随后按 docs/build.py → sync_site.py → check_page_freshness.py --write-report → quality_audit.py --write-report 循环收敛并核对版本、定理数与叶值。",
       "confidence": "verified"
+    },
+    {
+      "id": "round504-script-probes-must-append-injected-lines-to-rendered-channel",
+      "title": "第504轮三支脚本的注入探针必须拼进实际 rendered 记录行通道而非独立占位字符串",
+      "premises": [
+        "closing-script-output-hygiene-case-must-prove-guard-turns-red-on-injected-paths",
+        "output-hygiene-checks-need-in-suite-injected-probes-not-only-negative-assertions",
+        "closing-script-selftest-output-hygiene-must-cover-entire-emitted-text"
+      ],
+      "derivation": "第504轮给 audit_skill_plans、check_count_claims 与 check_leveling_budget 三支脚本各补的 selftest-output-omits-repo-root-and-temp-abs-path 用例虽然已经调用本地 _path_leaks，但正向探针传的是独立的 'probe ' + td 与 'probe ' + ROOT 字符串，并未拼进该用例前面刚构造的 rendered 整段输出通道；如果日后有人把 rendered 的拼接写错、记录行前缀改坏或只检查 emitted 而漏掉末尾汇总行，这两条独立探针仍然会返回 [td] 与 [ROOT]，整段输出断言却可能一直空表。第506轮因此把探针改到真实通道上：用各自脚本的 record 行格式分别构造含 os.path.join(td, 'x.json') 的 td_line 与含 os.path.join(ROOT, 'README.md') 的 root_line，再把二者分别拼到 rendered 末尾交给 _path_leaks 对 (ROOT, td, abspath(td)) 校验，要求临时路径用例严格返回 [td]、仓库根用例严格返回 [ROOT]，同时原 rendered 本身仍为空表且 emitted 中每行都以本脚本相对前缀开头。这样注入文本与整段输出检查共享同一条字符串通道，任何通道拼装退化都会让断言失败。",
+      "conclusion": "三支收尾脚本的输出卫生正向探针必须把临时目录与仓库根记录行拼接到实际 rendered 通道后再断言 _path_leaks 命中 [td] 与 [ROOT]，不得再用独立占位字符串替代通道。",
+      "application": "在 scripts/audit_skill_plans.py、scripts/check_count_claims.py 与 scripts/check_leveling_budget.py 的 selftest() 中保留 rendered 空表断言，把旧 'probe ' + td/ROOT 两行替换为 rendered + '\\n' + td_line 与 rendered + '\\n' + root_line，并断言返回 [td]、[ROOT]；运行三支 --selftest 确认各 10/10。",
+      "confidence": "verified"
+    },
+    {
+      "id": "rendered-channel-injected-needles-must-report-in-passed-order",
+      "title": "同一条 rendered 通道依次注入临时目录与仓库根记录行时必须按传入针表顺序返回两针",
+      "premises": [
+        "round504-script-probes-must-append-injected-lines-to-rendered-channel",
+        "hygiene-guard-must-report-leaks-in-needle-order-without-duplicates",
+        "path-guard-boundary-matching-must-preserve-needle-order-and-dedupe"
+      ],
+      "derivation": "第506轮把第504轮三支脚本的注入探针改接 rendered 通道后，单针分别命中只能证明两个针各自有效，仍不能证明同一条整段输出同时混入两类泄漏时守卫会完整报告全部命中且保持入参顺序。如果 _path_leaks 改成只返回第一个命中、把结果转成无序集合，或按文本中出现位置排序，单针断言都会照常通过；而真实自检输出一旦同时泄露临时目录与仓库根，排查方就会漏掉其中一枚针。为此在第506轮给三支脚本各追加 output-hygiene-guard-turns-red-on-injected-rendered-needle-order 用例：把 td_line 与 root_line 按临时目录在前、仓库根在后的次序拼到 rendered 末尾，先传 (ROOT, td, abspath(td)) 断言返回严格等于 [ROOT, td]（验证按入参针序而非文本出现序），再传 (td, ROOT, abspath(td)) 断言返回 [td, ROOT]，最后对未拼接的 rendered 复验空表，证明同一段文本在两种针表下都既完整又保序。",
+      "conclusion": "三支脚本的 rendered 通道注入用例必须同时拼入临时目录与仓库根记录行，并按 (ROOT, td) 与 (td, ROOT) 两种入参顺序分别断言返回对应两针且原 rendered 为空表。",
+      "application": "在三支收尾脚本新增 record 用例 output-hygiene-guard-turns-red-on-injected-rendered-needle-order，构造 rendered + '\\n' + td_line + '\\n' + root_line，断言 _path_leaks 对 (ROOT, td, abspath(td)) 返回 [ROOT, td]、对 (td, ROOT, abspath(td)) 返回 [td, ROOT]，且原 rendered 仍返回空表；跑 quality_audit.py --selftest 核对七套 192/192。",
+      "confidence": "verified"
+    },
+    {
+      "id": "main-audit-in-suite-injected-probe-must-cover-temp-dir-lines",
+      "title": "主审计的套内注入探针除仓库根外还必须覆盖临时目录记录行对照",
+      "premises": [
+        "main-audit-in-suite-injected-probe-must-cover-recorded-suite-lines",
+        "injected-path-text-must-make-hygiene-guard-return-nonempty",
+        "hygiene-guard-must-report-leaks-in-needle-order-without-duplicates"
+      ],
+      "derivation": "第505轮主审计的 output-hygiene-guard-turns-red-on-injected-repo-line-in-suite-output 只构造打印仓库根的假套件，对临时目录只在同一份 out_root 上反向断言 _path_leaks(out_root, (td, abs_td)) == []。这条反向断言只能证明仓库根输出不含临时目录，不能证明当假套件记录行里真的出现 td 子路径时，聚合器捕获的整段输出会让守卫对临时目录针返回 [td]；如果 td 针传参写错、只对仓库根特判，或临时目录在聚合转发时被路径净化逻辑吞掉，现有用例仍然全绿。第506轮因此在 quality_audit.py 的 selftest() 临时目录块末尾追加 output-hygiene-guard-turns-red-on-injected-temp-line-in-suite-output：构造 temp_leaky_suite 打印含 os.path.join(td, 'x.json') 的 PASS 风格记录行并返回 0，走完整 run() 聚合链路，断言聚合返回 0、该行原样出现在 out_temp、_path_leaks(out_temp, (td, abs_td)) 严格等于 [td] 且对 (ROOT,) 为空表，与第505轮仓库根假套件形成双针对照。",
+      "conclusion": "主审计自检必须同时具备仓库根与临时目录两枚针的假套件记录行注入用例，临时目录用例断言聚合返回 0、输出保留该行且 _path_leaks 返回 [td]、对 ROOT 为空表。",
+      "application": "在 scripts/quality_audit.py 的 selftest() 第505轮用例之后新增 record 用例 output-hygiene-guard-turns-red-on-injected-temp-line-in-suite-output，构造打印 td/x.json 并返回 0 的 temp_leaky_suite，走 run([('templeak', temp_leaky_suite)], ['a.txt'], td)，断言 rc_temp == 0、记录行在 out_temp、对 (td, abs_td) 返回 [td]、对 (ROOT,) 为空表；运行主审计 --selftest 确认 63/63。",
+      "confidence": "verified"
+    },
+    {
+      "id": "in-suite-temp-line-probe-must-assert-zero-exit-and-clean-good-suite",
+      "title": "临时目录记录行注入用例必须走返回 0 成功路径并保留干净 good 套件空表对照",
+      "premises": [
+        "main-audit-in-suite-injected-probe-must-cover-temp-dir-lines",
+        "a-hygiene-guard-that-never-goes-red-is-indistinguishable-from-no-guard",
+        "injected-path-text-must-make-hygiene-guard-return-nonempty"
+      ],
+      "derivation": "第505轮主审计给仓库根注入假套件时特意让它返回 0，因为聚合器在套件成功路径上才会照常转发记录行，若只测非零失败路径，记录行可能走另一条错误汇总分支而掩盖成功输出的路径泄漏；同一原则必须适用于第506轮新增的临时目录假套件。若 temp_leaky_suite 返回非零，聚合返回码会变成 1，用例也可能误把失败汇总行当作记录行通过；一旦以后有人在成功路径上过滤含临时路径的行，返回非零的假套件就抓不住。因此设计第506轮用例时让 temp_leaky_suite 打印记录行后返回 0，断言 rc_temp == 0 且该行原样包含在 out_temp 中，再对同一输出确认 _path_leaks 对 (td, abs_td) 严格返回 [td]、对 (ROOT,) 返回空表。同时用同一临时目录与哨兵文件跑一遍干净 good 套件，断言 rc_clean506 == 0 且 out_clean506 对 (ROOT, td, abs_td) 三针均为空表，形成成功路径上的正负双对照，证明守卫只在真实注入时变红而不误报正常输出。",
+      "conclusion": "临时目录记录行注入假套件必须返回 0 并走聚合成功路径，断言记录行保留且守卫返回 [td]，同时用干净 good 套件断言返回 0 且三针均为空表。",
+      "application": "在主审计新增用例中让 temp_leaky_suite 打印含 td/x.json 的 PASS 行并 return 0，断言 rc_temp == 0、该行在 out_temp、_path_leaks(out_temp, (td, abs_td)) == [td] 且对 (ROOT,) == []；再运行 run([('good', good)], ['a.txt'], td) 断言 rc_clean506 == 0 且 _path_leaks(out_clean506, (ROOT, td, abs_td)) == []。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round506-rendered-channel-probes-extend-seven-suites-to-192",
+      "title": "三支脚本改接 rendered 通道并各补一条保序用例、主审计补临时目录对照后七套合计一百九十二条",
+      "premises": [
+        "in-suite-output-hygiene-probes-extend-seven-suites-to-188",
+        "adding-a-selftest-flag-inside-the-existing-script-moves-the-leaf-denominator-only-by-the-new-theorems",
+        "closing-script-hygiene-probes-must-stay-inside-temp-dir-and-readonly"
+      ],
+      "derivation": "第505轮结束时七套 selftest 用例分布为 check_script_inventory 18、check_count_claims 9、audit_skill_plans 9、check_leveling_budget 9、check_page_freshness 49、sync_site 32、quality_audit 62，合计 18+9+9+9+49+32+62=188 条，定理层 748 条，版本 0.9.233，页面叶值 77,165。第506轮对 audit_skill_plans、check_count_claims 与 check_leveling_budget 三支各追加一条 output-hygiene-guard-turns-red-on-injected-rendered-needle-order 用例并把旧 9/9 汇总占位改为 10/10，三支由九条增至十条；quality_audit 追加一条临时目录记录行注入用例，由六十二条增至六十三条；其余 check_script_inventory 十八条、check_page_freshness 四十九条、sync_site 三十二条不变。新分布为 18、10、10、10、49、32、63，合计 18+10+10+10+49+32+63=192 条。新增用例只在既有 selftest 内追加内存断言与假套件，不加载数据、不写报告、不新增 counts 键或 info 条数；本轮新增六条定理，每条含 6 个标量字段与 3 个 premises 元素共 9 个叶值，六条共增加 54 个叶值，页面叶值应由 77,165 增至 77,219，版本号由 0.9.233 升到 0.9.234，定理层由 748 条增至 754 条。",
+      "conclusion": "第506轮完成后七套自检分布为 18/10/10/10/49/32/63、合计 192 条，版本号 0.9.234，定理层 754 条，页面叶值应为 77,219，README、index、backlog 与页面需同步一致。",
+      "application": "改完三支脚本与主审计后先分别跑 --selftest 确认 10/10、10/10、10/10 与 63/63，再跑 quality_audit.py --selftest 核对 selftest-cases 192/192 cases passed across 7 suites、selftest-all 7/7 suites passed 与 readonly 8/8 sentinels unchanged；随后按 docs/build.py → sync_site.py → check_page_freshness.py --write-report → quality_audit.py --write-report 循环收敛并核对版本、定理数与叶值。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round506-script-probes-bump-version-and-leaf-count-to-77219",
+      "title": "第506轮三支通道探针与主审计临时目录对照将版本升至 0.9.234、页面叶值增至 77,219",
+      "premises": [
+        "round506-rendered-channel-probes-extend-seven-suites-to-192",
+        "closing-script-output-hygiene-cases-extend-seven-suites-to-184",
+        "in-suite-output-hygiene-probes-extend-seven-suites-to-188"
+      ],
+      "derivation": "第504轮把三支脚本用例由八条增至九条并写六条定理时，定理层从 736 增到 742、页面叶值从 77,057 增到 77,111、版本为 0.9.232；第505轮四支各加一条并写六条定理时，定理层从 742 增到 748、页面叶值从 77,111 增到 77,165、版本为 0.9.233，两轮均保持每条定理 6 个标量字段加 3 个 premises 元素共 9 个叶值的增量规律，且自检新增用例本身不改变 counts 键数、info 条数或 errors/warnings 元素数。第506轮沿用同一记账：三支脚本各新增一条记录并各写一条通道注入与保序定理，主审计新增一条临时目录注入对照并写两条成功路径与临时针定理，另以一条汇总定理记录 18/10/10/10/49/32/63=192 的七套分布与一条版本叶值定理记录收尾口径，共六条定理、每条 9 个叶值、合计增加 54 个叶值。因此页面叶值必须从 77,165 变为 77,219，其中 counts 34 键、info 11 条及三个错误警告计数均保持不变，版本号与 0.9.233 相比只递增末位到 0.9.234，页内嵌载荷与发布副本应在同一收敛循环内达到同字节同 SHA256。",
+      "conclusion": "第506轮收尾应核对版本 0.9.234、定理层 754 条、页面叶值 77,219，且 counts 34 键、info 11 条与 0 error / 0 warning 保持不变，页面与发布副本同字节。",
+      "application": "收尾时按固定循环跑 docs/build.py、sync_site.py、check_page_freshness.py --write-report 与 quality_audit.py --write-report，直到磁盘 quality_report.json 的 md5 稳定、页内嵌 quality 与磁盘一致、新鲜度 ok 且 diff_count 0、site same true，并复核叶值 77,219 与版本 0.9.234。",
+      "confidence": "verified"
     }
   ]
 }

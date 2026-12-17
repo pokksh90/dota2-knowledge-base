@@ -152,6 +152,13 @@ ROOT/README.md 的假套件，断言聚合返回 1、输出含该套 ERROR 行�
 严格等于 [ROOT]，同时干净 good 套件输出对 (ROOT, td, abs_td) 仍为空表；主审计自检
 六十一条→六十二条，七套合计 18+9+9+9+49+32+62=188 条，仍不加载数据、不写报告、不改
 counts 34 键与 info 11 条。
+
+第 506 轮：假套件记录行注入仓库根用例已有，但缺临时目录注入对照：新增
+output-hygiene-guard-turns-red-on-injected-temp-line-in-suite-output，构造打印
+td/x.json 记录行并返回 0 的假套件走完整聚合输出，断言聚合返回 0、输出保留该行且
+_path_leaks(out, (td, abs_td)) 为 [td]、对 (ROOT,) 为空表，干净 good 套件输出对三针仍为
+空表；主审计自检六十二条→六十三条，七套合计 18+10+10+10+49+32+63=192 条，仍不加载
+数据、不写报告、不改 counts 34 键与 info 11 条。
 """
 import hashlib
 import importlib
@@ -1167,6 +1174,25 @@ def selftest():
             and _path_leaks(out_clean505, (ROOT, td, abs_td)) == []
         )
         record("output-hygiene-guard-turns-red-on-injected-repo-line-in-suite-output", ok)
+
+        # 第506轮追加一条：假套件记录行注入临时目录子路径，走完整聚合输出后确认输出卫生守卫会变红且干净套件仍绿。
+        temp_line = os.path.join(td, "x.json")
+
+        def temp_leaky_suite():
+            print("quality_audit: selftest PASS fake-case at " + temp_line)
+            return 0
+
+        rc_temp, out_temp = run([("templeak", temp_leaky_suite)], ["a.txt"], td)
+        rc_clean506, out_clean506 = run([("good", good)], ["a.txt"], td)
+        ok = (
+            rc_temp == 0
+            and "quality_audit: selftest PASS fake-case at " + temp_line in out_temp
+            and _path_leaks(out_temp, (td, abs_td)) == [td]
+            and _path_leaks(out_temp, (ROOT,)) == []
+            and rc_clean506 == 0
+            and _path_leaks(out_clean506, (ROOT, td, abs_td)) == []
+        )
+        record("output-hygiene-guard-turns-red-on-injected-temp-line-in-suite-output", ok)
 
     fails = sum(1 for _, ok in results if not ok)
     print("quality_audit: selftest %d/%d passed" % (len(results) - fails, len(results)))
