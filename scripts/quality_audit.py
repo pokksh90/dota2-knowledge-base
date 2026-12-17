@@ -56,6 +56,14 @@ ERROR 后继续跑完其余、非零套件、哨兵被改写/新建/删除、前
 也判失败返回 1；主审计自检追加六条：真实缺失模块诊断、诊断不含仓库根与临时绝对路径、
 两套计数相加、部分失败计数、计数不符强制失败、无计数行省略汇总；主审计十八条→二十四条，
 四套合计九十五条→一百零一条，仍不加载数据、不写报告、不改 counts 34 键与 info 11 条。
+第 488 轮：把真实导入演练从「模块名不存在」扩到临时 sys.path 里的真实坏模块文件：在自动
+清理的临时目录写三个 .py 夹具（缺 selftest 属性、导入期抛 RuntimeError、selftest 为不可
+调用整数），临时插入 sys.path 并清掉同名 sys.modules 后走默认 importer，验证缺属性
+AttributeError、导入期非 ModuleNotFoundError 异常与调用期 TypeError 都落进逐套 try、该套
+记退出码 2、其余套件与哨兵复核照常、错误行在只读行与汇总前且输出不含仓库根或临时路径；
+finally 移除临时 sys.path 项并清理模块缓存，再断言没有生成 __pycache__（字节码开关对真实
+导入生效）；主审计自检追加六条至三十条，四套合计一百零七条，仍不加载数据、不写报告、
+不改 counts 34 键与 info 11 条。
 """
 import hashlib
 import importlib
@@ -216,7 +224,7 @@ def _run_selftest_all(suite_specs=None, sentinels=None, root=None):
 
 
 def selftest():
-    """聚合器失败路径与只读护栏自检：只注入假套件与临时目录，不碰仓库与真实哨兵。"""
+    """聚合器失败路径、真实坏模块文件降级与只读护栏自检：只用假套件、临时目录与临时 sys.path 夹具，不碰仓库与真实哨兵。"""
     import contextlib
     import io
     import tempfile
@@ -501,6 +509,99 @@ def selftest():
         rc, out = run([("silent", lambda: 0)], ["a.txt"], td)
         ok = rc == 0 and "selftest-cases" not in out and "selftest-readonly PASS a.txt" in out
         record("total-case-summary-omitted-when-suites-print-no-count-line", ok)
+
+        # 第488轮追加六条：临时 sys.path 里的真实坏模块文件与非 ModuleNotFoundError 降级。
+        bad_noattr = "qa_bad_noattr_488"
+        bad_raise = "qa_bad_raise_488"
+        bad_noncall = "qa_bad_noncall_488"
+        fixtures = (
+            (bad_noattr, "PLACEHOLDER = 1\n"),
+            (bad_raise, "raise RuntimeError('bad module import 488')\n"),
+            (bad_noncall, "selftest = 42\n"),
+        )
+        for modname, body in fixtures:
+            with open(os.path.join(td, modname + ".py"), "w", encoding="utf-8") as f:
+                f.write(body)
+            sys.modules.pop(modname, None)
+        sys.path.insert(0, td)
+        try:
+            calls.clear()
+            rc, out = run([
+                ("real_noattr", _lazy_selftest(bad_noattr)),
+                ("good", good),
+            ], ["a.txt"], td)
+            ok = (
+                rc == 1
+                and calls == ["good"]
+                and "selftest-suite ERROR real_noattr AttributeError:" in out
+                and ("module %r has no attribute 'selftest'" % bad_noattr) in out
+                and "selftest-all 1/2 suites passed (real_noattr=2, good=0)" in out
+                and "selftest-readonly PASS a.txt" in out
+            )
+            record("real-module-file-missing-selftest-attribute-diagnosed", ok)
+
+            calls.clear()
+            rc, out = run([
+                ("real_raise", _lazy_selftest(bad_raise)),
+                ("good", good),
+            ], ["a.txt"], td)
+            ok = (
+                rc == 1
+                and calls == ["good"]
+                and "selftest-suite ERROR real_raise RuntimeError: bad module import 488" in out
+                and "selftest-all 1/2 suites passed (real_raise=2, good=0)" in out
+                and "selftest-readonly PASS a.txt" in out
+            )
+            record("real-module-file-import-time-exception-diagnosed", ok)
+
+            rc, out = run([("real_noncall", _lazy_selftest(bad_noncall))], ["a.txt"], td)
+            ok = (
+                rc == 1
+                and "selftest-suite ERROR real_noncall TypeError: " in out
+                and "not callable" in out
+                and "selftest-all 0/1 suites passed (real_noncall=2)" in out
+                and "selftest-readonly PASS a.txt" in out
+            )
+            record("real-module-file-noncallable-selftest-diagnosed", ok)
+
+            calls.clear()
+            rc, out_mixed = run([
+                ("real_noattr", _lazy_selftest(bad_noattr)),
+                ("real_raise", _lazy_selftest(bad_raise)),
+                ("real_noncall", _lazy_selftest(bad_noncall)),
+                ("good", good),
+            ], ["a.txt"], td)
+            ok = (
+                rc == 1
+                and calls == ["good"]
+                and out_mixed.count("selftest-suite ERROR") == 3
+                and "selftest-all 1/4 suites passed (real_noattr=2, real_raise=2, real_noncall=2, good=0)" in out_mixed
+                and "readonly 1/1 sentinels unchanged" in out_mixed
+            )
+            record("real-bad-module-files-diagnosed-while-good-suite-and-sentinel-run", ok)
+
+            rc, out_order = run([
+                ("real_noattr", _lazy_selftest(bad_noattr)),
+                ("real_raise", _lazy_selftest(bad_raise)),
+            ], ["a.txt"], td)
+            ok = (
+                rc == 1
+                and out_order.index("selftest-suite ERROR real_noattr") < out_order.index("selftest-readonly PASS a.txt")
+                and out_order.index("selftest-readonly PASS a.txt") < out_order.index("selftest-all 0/2 suites passed")
+                and td not in out_order and abs_td not in out_order and ROOT not in out_order
+                and "selftest-readonly PASS a.txt" in out_order
+            )
+            record("real-bad-module-file-diagnostics-omit-paths-and-keep-order", ok)
+        finally:
+            sys.path.remove(td)
+            for modname, _body in fixtures:
+                sys.modules.pop(modname, None)
+        ok = (
+            td not in sys.path
+            and all(modname not in sys.modules for modname, _body in fixtures)
+            and not os.path.exists(os.path.join(td, "__pycache__"))
+        )
+        record("real-bad-module-fixtures-restore-path-modules-and-create-no-bytecode", ok)
 
     fails = sum(1 for _, ok in results if not ok)
     print("quality_audit: selftest %d/%d passed" % (len(results) - fails, len(results)))

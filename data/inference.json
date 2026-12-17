@@ -8443,6 +8443,84 @@
       "conclusion": "六条新自检并入后必须验收：主审计自检二十四条、四套合计一百零一条 PASS 加八个哨兵 PASS，普通审计仍为 0 error / 0 warning / 11 info、counts 34 键。",
       "application": "改完后运行 `python3 scripts/quality_audit.py --selftest`，确认打印 `quality_audit: selftest 24/24 passed`、`selftest-cases 101/101 cases passed across 4 suites`、`selftest-all 4/4 suites passed` 与 `readonly 8/8 sentinels unchanged` 且返回 0；同步更新 README 的脚本描述、合计命令说明与第487轮记录，以及 `index.json` 的机制说明与版本号，再按固定循环重建页面并核对 report 稳定。",
       "confidence": "verified"
+    },
+    {
+      "id": "aggregator-import-drill-must-cover-existing-temp-module-files",
+      "title": "真实导入演练必须覆盖临时 sys.path 里已存在的坏模块文件",
+      "premises": [
+        "aggregator-lazy-import-must-be-drilled-with-real-missing-module",
+        "aggregator-module-import-failure-must-be-caught-per-suite-not-abort-selftest",
+        "aggregate-selftest-failure-path-requires-injectable-suite-specs"
+      ],
+      "derivation": "第487轮用磁盘和 sys.modules 都不存在的模块名走默认导入路径，只覆盖了 Python 在查找阶段抛出的 ModuleNotFoundError；但真实模块文件存在时，失败可以发生在三个不同阶段：importlib 执行模块顶层代码时抛出 RuntimeError 等任意异常、模块成功执行但没有定义 selftest 属性触发 AttributeError、或者 selftest 属性存在却不是可调用对象导致调用时抛出 TypeError。注入假 importer 只证明包装器在调用时会抛出注入的异常，不能证明默认 importer 下这些非 ModuleNotFoundError 异常也被逐套 try 捕获。要验证完整降级，必须在临时目录写出真实 .py 夹具，临时把该目录插入 sys.path，调用默认 _lazy_selftest()，并与正常套件和只读哨兵一起运行，确认该套记 ERROR 与退出码 2 后其余流程照常完成；测试结束后还要恢复 sys.path 与 sys.modules，确保不污染后续用例，并保持测试结束后的解释器状态干净。",
+      "conclusion": "不存在模块只演练了查找失败；默认导入路径的完整降级还必须用临时 sys.path 里的真实坏模块文件覆盖执行期、取属性与调用三类失败，并保持测试结束后的解释器状态干净。",
+      "application": "在 quality_audit.py 的 selftest() 中用 tempfile 临时目录写入三个模块夹具：一个只有占位变量而没有 selftest、一个在顶层 raise RuntimeError、一个把 selftest 赋成整数；通过 try/finally 临时插入与移除 sys.path，并清理同名 sys.modules 缓存，再断言各失败类型都被聚合器捕获、该套退出码为 2、正常套件与哨兵复核照常。",
+      "confidence": "verified"
+    },
+    {
+      "id": "bad-module-import-exceptions-map-to-suite-error-code-2",
+      "title": "坏模块文件的缺属性、导入异常与不可调用都记该套退出码 2 并继续",
+      "premises": [
+        "aggregator-module-import-failure-must-be-caught-per-suite-not-abort-selftest",
+        "aggregator-import-failure-diagnostic-needs-exception-type-and-ordering",
+        "aggregate-selftest-must-run-remaining-suites-after-one-suite-fails"
+      ],
+      "derivation": "聚合器把每套的导入与执行包在同一个 try 内，任一套抛出未处理异常时打印带套名与异常类型的 ERROR 行并记该套返回码 2，而不是让整条 --selftest 带着 traceback 退出。对于临时 sys.path 里的坏模块文件，缺 selftest 属性会在取属性阶段抛 AttributeError，顶层代码抛错会以 RuntimeError 等原类型冒泡，非可调用 selftest 会在调用阶段抛 TypeError；三者都应落入同一分支，输出中保留异常类型与消息，退出码为 2 而不是 1，并继续运行后面的好套件、复核全部哨兵、打印完整汇总。与「套件自己返回非零」的返回码 1 区分开，才能从汇总行直接读出失败发生在导入或调用阶段还是套件内部断言阶段；同时错误行必须排在只读复核与最终汇总之前，保证日志顺序稳定；每个坏模块只应影响自己那一套，不能因为模块对象缓存或全局路径变化让后面同一轮的其他套件看到脏状态，否则汇总里的通过数就不能反映真实降级。",
+      "conclusion": "临时坏模块文件的缺属性、导入期异常与不可调用 selftest 都必须被逐套 try 捕获为该套退出码 2，并继续跑完其余套件与哨兵复核；错误行与日志顺序保持稳定。",
+      "application": "自检分别用缺属性模块、导入期 RuntimeError 模块和 selftest 为整数的模块跑聚合器，断言输出含对应异常类型短语、该套退出码为 2、好套件仍被调用并返回 0；三者混合时断言 ERROR 行数为三、汇总为 1/4 suites passed、只读哨兵仍复核且最终返回 1；三种失败各用独立套件名单，避免互相掩盖，并在混合运行中确认好套件最后仍被调用，同时核对汇总行包含每个套件的退出码。",
+      "confidence": "verified"
+    },
+    {
+      "id": "real-bad-module-file-diagnostics-must-omit-paths-and-keep-order",
+      "title": "真实坏模块文件的诊断仍不得泄露仓库根与临时路径，且保持错误、只读、汇总的先后顺序",
+      "premises": [
+        "real-missing-module-drill-diagnostics-must-not-leak-paths",
+        "aggregator-diagnostics-must-omit-temp-absolute-paths",
+        "selftest-diagnostic-labels-must-be-relative-placeholders"
+      ],
+      "derivation": "真实坏模块文件位于系统临时目录 td 下，错误消息可能来自模块代码、importlib 或异常对象的字符串形式；如果将来有人把模块文件路径、sys.path 或 traceback 拼进 ERROR 行，输出就会随机器名与随机临时后缀漂移，既泄露绝对路径又让聚合日志无法逐字比对。现有聚合器只打印套名、异常类型与 str(exc)，夹具的异常消息使用不含路径的固定短句，因此可以在不泄露路径的前提下验证非 ModuleNotFoundError 降级。用例还应同时锁死输出顺序：逐套 ERROR 行在前，随后是只读哨兵 PASS 行，最后才是套件汇总与用例总数汇总；若异常诊断被延后到汇总之后，读日志的人会先看到成功计数再看到失败原因。路径卫生与顺序断言都应放在混合坏模块运行上，而不是只测单个无输出模块；固定短句异常消息既证明诊断来自真实模块文件，又不会把模块所在目录带进日志；该顺序断言不对内容做模糊匹配，而是按固定行前缀查下标。",
+      "conclusion": "真实坏模块文件诊断只打印套名、异常类型与不含路径的消息，不得出现仓库根或临时绝对路径，并保持错误行先于只读行再先于汇总行。",
+      "application": "在临时模块的报错文本中使用固定短语 bad module import 488，并对混合运行输出断言 td、td 绝对路径与 ROOT 都不出现，同时断言 ERROR 行下标小于 selftest-readonly PASS 行下标、后者小于 selftest-all 汇总行下标；若日后把路径写入诊断或把错误行挪到汇总之后，自检会立即变红。",
+      "confidence": "verified"
+    },
+    {
+      "id": "bad-module-real-import-drill-must-prove-no-bytecode-artifacts",
+      "title": "真实坏模块导入演练必须证明临时目录没有生成字节码缓存",
+      "premises": [
+        "in-process-selftest-imports-must-disable-bytecode-writing-to-remain-read-only",
+        "aggregate-selftest-bytecode-restore-must-be-asserted-after-raising-suite",
+        "aggregate-selftest-must-capture-stdout-to-assert-error-and-summary"
+      ],
+      "derivation": "第484轮与第485轮只用「运行期 sys.dont_write_bytecode 为真且异常后恢复原值」来证明自检只读，但布尔开关正确不代表文件系统真的没有产物：如果某段实现临时改回默认值、或者在恢复开关后才真正导入模块，Python 仍会在模块所在目录写入 __pycache__ 与 .pyc 文件。真实坏模块文件夹具第一次真正从磁盘导入 Python 模块，正好能验证字节码护栏的实际效果：在 _run_selftest_all() 的逐套 try 内 sys.dont_write_bytecode 应保持为真，成功导入缺属性模块时也不会在临时目录生成 __pycache__；导入期抛错的模块同样不应留下半成品缓存。把「临时目录不存在 __pycache__」作为文件系统层断言，与布尔开关断言两路互补，才能证明自检不会在临时目录或仓库里留下解释器缓存，也能发现恢复开关时机错误和导入阶段遗漏。",
+      "conclusion": "布尔开关断言不足以证明只读；真实坏模块文件导入后必须断言临时目录没有生成 __pycache__，从文件系统层验证字节码禁写生效。",
+      "application": "在真实坏模块文件用例执行完毕、清理 sys.path 与 sys.modules 之后，检查 os.path.exists(os.path.join(td, \"__pycache__\")) 为假；若未来重构把导入移到关闭字节码之前或恢复之后，自检会因该目录出现而失败，提醒保持只读护栏；该断言放在清理之后，不会与模块缓存操作混淆，否则只读承诺缺少文件系统证据。",
+      "confidence": "verified"
+    },
+    {
+      "id": "bad-module-file-fixtures-must-restore-sys-path-and-sys-modules",
+      "title": "临时坏模块夹具必须在 finally 中恢复 sys.path 与 sys.modules，避免污染后续用例",
+      "premises": [
+        "aggregate-selftest-sentinel-mutation-tests-need-temp-root",
+        "aggregate-selftest-must-run-remaining-suites-after-one-suite-fails",
+        "selftest-path-hygiene-cases-must-extend-in-place-without-changing-report"
+      ],
+      "derivation": "临时坏模块夹具为了走默认 importlib 查找，需要把临时目录插入 sys.path 头部，并让模块名不与真实脚本重名；导入成功后模块对象会留在 sys.modules，导入失败也可能留下部分状态。如果自检只依赖断言全部通过而不写 finally，一旦某个用例抛异常或提前 return，临时路径会永久留在解释器全局状态里，后续套件或重复运行时可能导入到残留模块，甚至把临时目录路径带进其他诊断。因此夹具必须在进入前清理同名缓存、在 finally 中无条件移除插入的 sys.path 项并再次弹出同名模块，且这些名字带固定轮次后缀以免与真实模块冲突；清理完成后还要断言路径不在 sys.path、模块不在 sys.modules、临时目录无字节码残留。清理属于测试卫生而非生产逻辑，不改变聚合器行为与报告字段，缺失 finally 时异常用例还会把临时路径泄露给后续断言；夹具名还要避开真实脚本名以免误替换。",
+      "conclusion": "临时插入 sys.path 与导入夹具模块会改变解释器全局状态，必须在 finally 中无条件恢复路径和模块缓存并断言清理完成，否则会污染后续用例。",
+      "application": "自检为坏模块夹具使用带 488 后缀的独立模块名，进入前先 sys.modules.pop，try 中运行各断言，finally 中 sys.path.remove(td) 并逐个 pop；清理后追加断言 td 不在 sys.path、三个模块名不在 sys.modules 且临时目录无 __pycache__，确保整套自检可重复运行且能发现清理分支退化。",
+      "confidence": "verified"
+    },
+    {
+      "id": "bad-module-file-drill-adds-six-cases-to-30-total-107",
+      "title": "真实坏模块文件演练并入后，主审计自检增至三十条、四套合计一百零七条",
+      "premises": [
+        "aggregator-real-import-drill-and-case-summary-add-six-cases-to-24-total-101",
+        "selftest-path-hygiene-cases-must-extend-in-place-without-changing-report",
+        "adding-a-selftest-flag-inside-the-existing-script-moves-the-leaf-denominator-only-by-the-new-theorems"
+      ],
+      "derivation": "第487轮结束时四套用例数是脚本清单十一条、页面新鲜度四十二条、发布副本同步二十四条、主审计自身二十四条，合计一百零一条。本轮只在 quality_audit.py 的 selftest() 末尾原地追加六条：缺 selftest 属性的真实坏模块文件诊断、导入期非 ModuleNotFoundError 异常诊断、不可调用 selftest 的 TypeError 诊断、三种坏模块混合时好套件与哨兵照常、诊断不含路径且保持顺序、finally 清理路径与模块缓存且不生成 __pycache__；主审计二十四条增至三十条，四套合计变为十一条加四十二条加二十四条加三十条共一百零七条。追加仍只改脚本的 docstring 与自检用例，不改任何报告字段、counts 键或 info 行数；页面内联载荷只多出六条定理，每条九个叶值，叶值分母按五十四增长，不新增任何 counts 键与 info 行，每轮用例总数均由实际输出复核。",
+      "conclusion": "真实坏模块文件演练原地追加六条自检后，主审计为三十条、四套合计一百零七条，且不改报告字段、counts 键或 info 条数，页面叶值只随六条定理增加五十四个。",
+      "application": "本轮实测 quality_audit.py --selftest 打印 selftest 30/30 passed 与 selftest-cases 107/107 cases passed across 4 suites，套件汇总为 4/4 suites passed 且八个送兵哨兵未变；README 合计说明与目录树 quality_audit.py 描述同步写三十条与一百零七条，页面重建后按新鲜度报告核对叶值 76,246 与 0 差异。",
+      "confidence": "verified"
     }
   ]
 }
