@@ -10316,6 +10316,84 @@
       "conclusion": "第511轮收尾应核对版本 0.9.239、定理层 784 条、info 十三条、counts 四十二键、closing_reports_checked=5、selftest_summary_cases=204、页面叶值 77,499，自检合计 204/204，审计 0 error / 0 warning。",
       "application": "收尾按 README 命令块刷新 script_inventory、count_claims、audit_skill_plans、check_leveling_budget、selftest_summary 五份报告，再执行 docs/build.py、sync_site.py、check_page_freshness.py --write-report 与 quality_audit.py --write-report 直到磁盘质量报告 md5 连续一致、页内嵌 quality 与磁盘相等、freshness 差异 0 且发布副本同字节；核对 counts 中 inference=784、closing_reports_checked=5、selftest_summary_cases=204 与页面叶值 77,499。",
       "confidence": "verified"
+    },
+    {
+      "id": "closing-report-semantics-must-validate-denominators-not-only-top-level-equality",
+      "title": "收尾软检查报告不能只与实时重算比对顶层键值，还必须校验关键分母字段的语义不变量",
+      "premises": [
+        "closing-reports-check-must-compare-all-top-level-keys-and-name-diffs",
+        "closing-reports-must-cover-all-five-live-recompute-reports",
+        "closing-reports-check-must-fail-closed-on-missing-corrupt-or-nonobject"
+      ],
+      "derivation": "第511轮把五份收尾软检查报告纳入主审计后，_closing_report_drift 只按顶层键并集比较磁盘 JSON 与本次实时重算对象：它能发现报告过期、被手改或漏刷新，却把报告内部的每个值当成不透明的整体。只要生成报告的函数自身出现算术或结构缺陷，或者字段语义被误接，磁盘报告与实时对象会同时错成同一形状，漂移比较仍会判为一致；反过来，仅凭键名相等也读不出分母与分项之间是否自洽。五份报告是下游教练与收尾流程读取的汇总凭证：count_claim_report 的分类计数与分源计数必须落到 claim_count，page_freshness_report 的 ok 与 diff_count、截断后的 diffs 必须自洽，script_inventory_report 的七个分区计数、注释与 runbook 清单必须与列出的条目对应，leveling_budget_report 与 skill_plan_audit 的错误数、变体数、方案数必须与数组长度和分项之和对齐。因此实时比对之后必须再校验关键分母字段的类型、算术和集合关系；二者是互补检查，前者防报告落后于实现，后者防实现和落盘一起产出不可信汇总。",
+      "conclusion": "五份收尾软检查报告在主审计中必须同时经过实时重算比对与关键分母字段语义校验；任一字段类型错误、分项之和不守恒、截断或集合关系不成立都应使报告检查失败，并单独标出语义问题。",
+      "application": "在 quality_audit.py 新增 _closing_report_semantics(label, doc)，按 label 分派五份报告的语义校验并返回问题说明列表；_closing_report_check 在读取报告后调用它，把问题以「<label> 语义校验失败（...）」并入 problems，同时在结果对象中记录 semantic 与 semantic_issues；_closing_reports_check 统计 semantic 份数。语义校验读取的是磁盘报告内容，因此必须在报告成功解析且顶层为对象之后执行，缺失或坏 JSON 仍走原有 fail-closed 诊断。",
+      "confidence": "verified"
+    },
+    {
+      "id": "count-claim-and-page-freshness-reports-must-satisfy-arithmetic-relations",
+      "title": "计数主张与页面新鲜度报告必须满足分类求和、截断长度与副本指纹一致性",
+      "premises": [
+        "closing-reports-check-must-compare-all-top-level-keys-and-name-diffs",
+        "closing-reports-must-cover-all-five-live-recompute-reports",
+        "closing-reports-check-must-warn-not-error-and-refresh-before-audit"
+      ],
+      "derivation": "count_claim_report 的 claim_count 是扫描到的全部主张数，counts 的 OK、SNAPSHOT 与 UNTAGGED 三类必须恰好覆盖这分母，claims_by_source 的 tactics、inference、index、readme、matchups、items 六源计数也应与同一分母相加相等，untagged 数组长度必须等于 UNTAGGED 计数；这些字段中任一项若出现负数、布尔值、分类之和与 claim_count 不等或分源之和不守恒，报告就无法说明到底扫了多少处主张。page_freshness_report 的 ok 由 diff_count 是否为零决定，diffs 在报告层截到前 200 处，因此长度必须等于 min(diff_count, 200)，不能多也不能少；site_copy 在 present 为真且 same 为真时必须给出站点与仓库侧的字节数和 SHA256 且两侧分别相等，extras_detail 的名字顺序须与 extras 对齐，页面通过时 version 必须是非空字符串，page_chars 若存在须为非负整数。把这些不变量写成机器判定，才能避免把自相矛盾的汇总报告当成新鲜度证明。",
+      "conclusion": "count_claim_report 的 claim_count、三分类计数、六源计数与 untagged 长度必须互相守恒；page_freshness_report 的 ok、diff_count、截断 diffs、site_copy 指纹相等关系与 extras 明细顺序必须自洽，否则判为语义问题。",
+      "application": "在 _closing_report_semantics 的 count_claim_report 分支校验非负整数类型、counts 三键求和等于 claim_count、claims_by_source 求和等于 claim_count、len(untagged) 等于 counts.UNTAGGED，并检查 actual 值为非负整数；在 page_freshness_report 分支校验 ok 等于 diff_count 是否为零、len(diffs) 等于 min(diff_count, 200)、same 为真时 site_bytes 等于 repo_bytes 且 site_sha256 等于 repo_sha256、extras_detail 的 name 序列等于 extras，以及 version 与 page_chars 的类型约束。自检用真实形状的小报告覆盖这些分支。",
+      "confidence": "verified"
+    },
+    {
+      "id": "script-inventory-report-must-satisfy-partition-set-and-annotation-arithmetic",
+      "title": "脚本清单报告必须满足六分区集合差、计数镜像与注释/runbook 算术关系",
+      "premises": [
+        "closing-reports-must-be-compared-with-live-recompute-not-only-existence",
+        "closing-reports-five-spec-check-validates-drift-and-missing-live-report",
+        "closing-reports-check-cases-extend-main-audit-to-70-and-seven-suites-to-202"
+      ],
+      "derivation": "script_inventory_report 的结构是六个双向分区加注释与 runbook 两份派生统计。每个分区里 documented 与 actual 都是字符串数组，undocumented 必须恰好等于 documented 减 actual 的差集，ghost 必须恰好等于 actual 减 documented 的差集，counts 里的 <分区>_documented、_actual、_undocumented、_ghost 四键必须分别等于对应数组长度；各分区 ok 应等价于 parse_error 为空且未登记与幽灵清单都为空。annotations 分区的 entries 必须等于 commented 加 uncommented 长度，prefixed 必须等于 entries 减去未注释、缺前缀与未知前缀长度，prefix_counts 的计数值之和必须等于 prefixed，generated 必须等于 generated_named 加 generated_missing_script 长度；各派生计数还要与 counts 对应键一致。runbook 分区的 prose_only 必须等于正文提及中不在表格/命令块提及里的项，all_mentioned 必须是 mentioned 后接未重复的 prose_mentioned，missing 必须等于 expected 中未被 mentioned 覆盖的项，ok 则与 missing、ghost、role_mismatch 及 parse_error 一致；顶层 ok 又必须是 parse_error 为空、顶层未登记与幽灵为空且七个子检查全真的合取。缺少这些等式时，任一手改计数或分区错位都会让整份清单失真。",
+      "conclusion": "script_inventory_report 的六个分区必须满足 documented/actual 差集与未登记/幽灵清单一致、四类计数逐分区镜像，annotations 与 runbook 的算术等式和 ok 公式必须成立，顶层 ok 必须等于七个子检查与两个顶层差集的合取。",
+      "application": "在 _closing_report_semantics 的 script_inventory_report 分支先校验 counts 全为非负整数，再对 scripts、data、docs、schema、top、top_dirs 六份对象调用统一的 check_part 检查集合差、ok 公式与 counts 镜像；随后校验 annotations 的 entries、commented、prefixed、prefix_counts、generated 等式及对应 counts 键，校验 runbook 的 prose_only、all_mentioned、missing、ok 与五项 counts 长度，最后核对顶层 documented/actual/undocumented/ghost 长度与 ok 合取公式。自检夹具提供一份最小合规报告并逐项注入差集、prefix 与 runbook 破坏验证会被拦下。",
+      "confidence": "verified"
+    },
+    {
+      "id": "leveling-budget-and-skill-plan-reports-must-satisfy-count-conservation",
+      "title": "加点预算与加点方案审计报告必须满足明细长度守恒与方案分项守恒",
+      "premises": [
+        "leveling-budget-and-skill-plan-audits-must-expose-pure-build-report",
+        "build-report-must-return-json-shaped-report-without-writing-or-printing",
+        "closing-reports-five-spec-check-validates-drift-and-missing-live-report"
+      ],
+      "derivation": "check_leveling_budget.build_report() 返回 checked_strict、error_count、errors、variant_count 与 variants：error_count 应等于 errors 数组长度，variant_count 应等于 variants 数组长度，每个 variant 项须是 [slug, desc, dict] 三元数组，checked_strict 须为非负整数，否则报告会出现错误计数为 1 但 errors 为空、或变体计数与明细行数不符的假汇总。audit_skill_plans.build_report() 返回 checked、strict_convention、legacy_convention、legacy_heroes、data_gaps、errors、warnings 与 counts：checked 是总方案数，必须等于 strict_convention 加 legacy_convention，legacy_convention 必须等于 legacy_heroes 数组长度，counts.plans 必须等于 checked，counts.heroes 不得小于 checked，data_gaps 每项须同时带字符串 hero 与 skill，errors 与 warnings 须为数组。两份报告的顶层值此前只做与实时对象的相等比较，一旦 build_report() 自身算错分母，磁盘与实时会同步错而漂移检查保持沉默，所以必须把守恒等式写成语义判据。",
+      "conclusion": "leveling_budget_report 的 error_count 与 variant_count 必须分别等于 errors、variants 长度且变体项形状合规；skill_plan_audit 的 checked 必须等于 strict_convention 加 legacy_convention，legacy_convention 必须等于 legacy_heroes 长度，counts.plans 必须等于 checked 且 counts.heroes 不得小于 checked。",
+      "application": "在 _closing_report_semantics 的 leveling_budget_report 分支校验三个非负整数字段、errors/variants 数组长度与三者相等关系，并逐项校验 variants 的 [字符串, 字符串, 对象] 形状；在 skill_plan_audit 分支校验 checked 等式、legacy_heroes 类型与长度、errors/warnings 数组、data_gaps 每项的 hero/skill 字符串字段，以及 counts.heroes 与 counts.plans 的存在性和大小关系。自检分别构造 error_count 与 variant_count 不符、checked 与分项之和不符的样本，断言语义问题被逐条报出。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-report-semantic-problems-must-fail-closed-and-keep-drift-distinct",
+      "title": "收尾报告的语义问题必须 fail-closed 报出，同时与漂移标志分开且诊断保持路径卫生",
+      "premises": [
+        "closing-reports-check-must-fail-closed-on-missing-corrupt-or-nonobject",
+        "closing-reports-check-must-warn-not-error-and-refresh-before-audit",
+        "closing-reports-check-must-compare-all-top-level-keys-and-name-diffs"
+      ],
+      "derivation": "加入语义校验后，每份报告可能出现两类互不重叠的异常：一类是磁盘报告与本次实时重算对象在顶层键值上漂移，另一类是磁盘报告自身字段类型或算术关系不成立。若把语义问题写进 diffs 或把 drift 置真，就会把「报告过期」和「报告结构不可信」混为一谈，排障时无法判断应先刷新 --write-report 还是修生成函数；若语义问题只打印摘要而不进入 problems 与 ok，报告仍会被当成通过。正确做法是把语义问题作为单独问题条目加入 problems 使该份 ok 为假，保留 semantic 布尔值与 semantic_issues 明细，同时让 drift 只由实时重算差异决定；当磁盘与实时同样坏时 drifted 仍为零而 semantic 计数为一。语义检查在缺少实时重算结果时也要执行，这样离线诊断仍能发现结构性错误。所有诊断继续只使用相对 label 与净化摘要，绝不把临时目录或仓库绝对路径带进 problems，级别仍按软检查惯例记 warn 不判 error。",
+      "conclusion": "语义问题必须使单份报告 ok 为假并作为独立问题条目并入 problems，同时保留 semantic 与 semantic_issues 供定位，drift 仍只表示与实时重算不一致；汇总层应统计语义问题份数，诊断保持相对标签与净化摘要、只记 warn 不判 error。",
+      "application": "让 _closing_report_check 在实时比对后调用 _closing_report_semantics 并把结果写入 semantic/semantic_issues，把问题拼成「<label> 语义校验失败（...）」；_closing_reports_check 返回 semantic 份数，main() 的 closing_reports info 同时报问题数、已查份数、漂移份数与语义问题份数并在 counts 增 closing_reports_semantic 键。自检覆盖磁盘与实时相同但语义坏时 ok=false、drift=false、semantic=true，缺实时仍报语义问题并保留「缺少实时重算结果」，以及诊断通过 _path_leaks 检查不含绝对路径。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round512-semantic-closing-report-checks-and-six-theorems-bump-version-to-0.9.240-and-leaf-count-to-77554",
+      "title": "第512轮语义校验与三条自检将版本升至 0.9.240、页面叶值增至 77,554",
+      "premises": [
+        "round511-five-closing-reports-and-six-theorems-bump-version-to-0.9.239-and-leaf-count-to-77499",
+        "build-report-cases-extend-budget-and-skill-plan-suites-to-11-and-total-to-204",
+        "closing-reports-check-must-warn-not-error-and-refresh-before-audit"
+      ],
+      "derivation": "第511轮结束时定理层为 784 条、页面叶值 77,499、主审计自检 70 条、七套自检分布 19/11/10/10/50/33/70 合计 204 条、版本 0.9.239、counts 四十二键、info 十三条。第512轮在 quality_audit.py 的 selftest() 追加三条收尾报告语义用例，主审计自检从 70 条增至 73 条，其余六支脚本未改，七套分布变为 19/11/10/10/50/33/73 合计 207 条；新增六条定理使定理层从 784 增到 790，每条定理含六个标量字段加三个 premises 元素共九个叶值，六条共增加五十四叶值；counts 新增 closing_reports_semantic 一键使计数从四十二键增到四十三键，info 仍为十三条，二者再为页面内联载荷增加一个叶值。因此页面叶值从 77,499 增到 77,554，版本升为 0.9.240，selftest-cases 应输出 207/207。",
+      "conclusion": "第512轮收尾应核对版本 0.9.240、定理层 790 条、主审计 73 条与七套合计 207 条、counts 四十三键、info 十三条、closing_reports_semantic=0 与页面叶值 77,554，审计保持 0 error / 0 warning。",
+      "application": "收尾按 README 命令块先刷新 script_inventory、count_claims、audit_skill_plans、check_leveling_budget 与 selftest_summary 五份报告，再执行 docs/build.py、sync_site.py、check_page_freshness.py --write-report、quality_audit.py --write-report，循环到 quality_report.json 连续两次 md5 相同且页内嵌 quality 与磁盘一致、新鲜度差异为零；随后核对 page_freshness_report.json 的 leaf_count 与 version 及 quality_report.json 的 counts 键数，再提交并同步 GitHub。",
+      "confidence": "verified"
     }
   ]
 }

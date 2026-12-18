@@ -200,8 +200,13 @@ audit_skill_plans.py 与 check_leveling_budget.py 各自把 main() 里的报告�
 build_report()（默认读真实 data/，可选夹具参数供自检注入），主审计 main() 在收尾直接调用两份实时重算结果，
 CLOSING_REPORT_SPECS 由三份扩到五份（追加 leveling_budget_report、skill_plan_audit），closing_reports info
 改报五份与五个顶层键，接入失败按原样记 error、缺实时结果由 _closing_report_check 记 warn 不判 error；
-两脚本的自检各追加一条 build_report 形状与无输出用例（各 10→11 条），主审计两条 510 用例改按五份校验并补
-两份新报告的缺失/坏 JSON 诊断，主审计仍 70 条，七套合计 19+11+10+10+50+33+70=204 条；counts 键数与 info 条数不变。
+第 512 轮：把五份收尾软检查报告的收尾一致性检查从仅比对顶层键值扩展出关键分母字段的语义校验：
+新增 _closing_report_semantics() 针对每份报告校验非负整数类型、集合差与分项计数对应、分类计数之和不变量、
+截断上限、站点副本 same 与字节/SHA256 一致性、注释与 runbook 算术、加点与加点方案的分母守恒；_closing_report_check
+在实时比对外追加语义问题并把 semantic 标出，_closing_reports_check 汇总 semantic 份数，main() 的 closing_reports info
+报语义问题数并在 counts 增 closing_reports_semantic 一键（counts 42→43 键、info 仍 13 条）；主审计自检补三条
+语义校验用例（五份基准通过、逐份改坏分母被拦下、类型错误与缺实时并存仍报语义且诊断无绝对路径），70→73 条，
+七套合计 19+11+10+10+50+33+73=207 条。
 """
 import hashlib
 import importlib
@@ -641,6 +646,299 @@ CLOSING_REPORT_SPECS = (
 )
 
 
+def _sem_nonneg_int(value):
+    """非负整数（排除 bool）。"""
+    return isinstance(value, int) and not isinstance(value, bool) and value >= 0
+
+
+def _closing_report_semantics(label, doc):
+    """校验五份收尾报告的关键分母字段类型与算术/集合关系，返回问题说明列表。"""
+    if not isinstance(doc, dict):
+        return []
+    issues = []
+
+    def bad(where, detail):
+        issues.append("%s %s" % (where, detail))
+
+    def need_int(obj, key, where=None):
+        name = "%s.%s" % (where, key) if where else key
+        v = obj.get(key) if isinstance(obj, dict) else None
+        if not _sem_nonneg_int(v):
+            bad(name, "须为非负整数")
+            return None
+        return v
+
+    if label == "data/count_claim_report.json":
+        claim = need_int(doc, "claim_count")
+        for k in ("skipped_quoted", "skipped_delta", "skipped_op"):
+            need_int(doc, k)
+        actual = doc.get("actual")
+        if not isinstance(actual, dict) or any(not _sem_nonneg_int(v) for v in actual.values()):
+            bad("actual", "须为字符串到非负整数的对象")
+        counts = doc.get("counts")
+        if not isinstance(counts, dict):
+            bad("counts", "须为对象")
+        else:
+            for k in ("OK", "SNAPSHOT", "UNTAGGED"):
+                need_int(counts, k, "counts")
+            vals = [counts.get(k) for k in ("OK", "SNAPSHOT", "UNTAGGED")]
+            if claim is not None and all(_sem_nonneg_int(v) for v in vals) and sum(vals) != claim:
+                bad("counts", "三分类之和须等于 claim_count")
+            if _sem_nonneg_int(counts.get("UNTAGGED")):
+                untagged = doc.get("untagged")
+                if not isinstance(untagged, list) or len(untagged) != counts["UNTAGGED"]:
+                    bad("untagged", "长度须等于 counts.UNTAGGED")
+        by_src = doc.get("claims_by_source")
+        if not isinstance(by_src, dict) or any(not _sem_nonneg_int(v) for v in by_src.values()):
+            bad("claims_by_source", "须为字符串到非负整数的对象")
+        elif claim is not None and sum(by_src.values()) != claim:
+            bad("claims_by_source", "分源之和须等于 claim_count")
+        if not isinstance(doc.get("unresolved"), list):
+            bad("unresolved", "须为数组")
+
+    elif label == "data/page_freshness_report.json":
+        okv = doc.get("ok")
+        if not isinstance(okv, bool):
+            bad("ok", "须为布尔值")
+        diff_count = need_int(doc, "diff_count")
+        need_int(doc, "top_keys")
+        need_int(doc, "leaf_count")
+        diffs = doc.get("diffs")
+        if not isinstance(diffs, list):
+            bad("diffs", "须为数组")
+        elif diff_count is not None and len(diffs) != min(diff_count, 200):
+            bad("diffs", "截断后长度须等于 min(diff_count, 200)")
+        if isinstance(okv, bool) and diff_count is not None and okv != (diff_count == 0):
+            bad("ok", "须等于 (diff_count == 0)")
+        if not isinstance(doc.get("ignored"), list):
+            bad("ignored", "须为数组")
+        version = doc.get("version")
+        if okv is True and (not isinstance(version, str) or not version.strip()):
+            bad("version", "页面通过时须为非空字符串")
+        elif version is not None and not isinstance(version, str):
+            bad("version", "须为字符串或 null")
+        pc = doc.get("page_chars")
+        if pc is not None and not _sem_nonneg_int(pc):
+            bad("page_chars", "须为非负整数")
+        sc = doc.get("site_copy")
+        if not isinstance(sc, dict):
+            bad("site_copy", "须为对象")
+        else:
+            present = sc.get("present")
+            same = sc.get("same")
+            if not isinstance(present, bool):
+                bad("site_copy.present", "须为布尔值")
+            if present is True and not isinstance(same, bool):
+                bad("site_copy.same", "须为布尔值")
+            extras = sc.get("extras")
+            details = sc.get("extras_detail")
+            if not isinstance(extras, list) or not isinstance(details, list):
+                bad("site_copy.extras", "extras 与 extras_detail 须为数组")
+            else:
+                names = [d.get("name") if isinstance(d, dict) else None for d in details]
+                if names != extras:
+                    bad("site_copy.extras_detail", "名字顺序须与 extras 一致")
+            if present is True:
+                sbytes = need_int(sc, "site_bytes", "site_copy")
+                sha = sc.get("site_sha256")
+                if not isinstance(sha, str) or not sha:
+                    bad("site_copy.site_sha256", "须为非空字符串")
+                if same is True:
+                    rbytes = need_int(sc, "repo_bytes", "site_copy")
+                    rsha = sc.get("repo_sha256")
+                    if not isinstance(rsha, str) or not rsha:
+                        bad("site_copy.repo_sha256", "须为非空字符串")
+                    if sbytes is not None and rbytes is not None and sbytes != rbytes:
+                        bad("site_copy", "same 为真时 site_bytes 须等于 repo_bytes")
+                    if isinstance(sha, str) and isinstance(rsha, str) and sha != rsha:
+                        bad("site_copy", "same 为真时 site_sha256 须等于 repo_sha256")
+
+    elif label == "data/script_inventory_report.json":
+        counts = doc.get("counts")
+        if not isinstance(counts, dict) or any(not _sem_nonneg_int(v) for v in counts.values()):
+            bad("counts", "须为字符串到非负整数的对象")
+            counts = {}
+        def check_part(name, part, prefix):
+            if not isinstance(part, dict):
+                bad(name, "须为对象")
+                return False
+            good = True
+            for k in ("documented", "actual", "undocumented", "ghost"):
+                vals = part.get(k)
+                if not isinstance(vals, list) or any(not isinstance(x, str) for x in vals):
+                    bad("%s.%s" % (name, k), "须为字符串数组")
+                    good = False
+            if not isinstance(part.get("ok"), bool):
+                bad("%s.ok" % name, "须为布尔值")
+                good = False
+            if good:
+                docset = set(part["documented"])
+                actset = set(part["actual"])
+                if docset - actset != set(part["undocumented"]):
+                    bad("%s.undocumented" % name, "须等于 documented 减 actual 的差集")
+                if actset - docset != set(part["ghost"]):
+                    bad("%s.ghost" % name, "须等于 actual 减 documented 的差集")
+                if part["ok"] != (part.get("parse_error") is None and not part["undocumented"] and not part["ghost"]):
+                    bad("%s.ok" % name, "须与 parse_error 及未登记/幽灵条目一致")
+                for suffix in ("documented", "actual", "undocumented", "ghost"):
+                    ck = "%s_%s" % (prefix, suffix) if prefix else suffix
+                    if counts.get(ck) != len(part[suffix]):
+                        bad("%s.%s" % (name, suffix), "长度须等于 counts.%s" % ck)
+            return good
+        check_part("scripts", doc, "")
+        for name in ("data", "docs", "schema", "top", "top_dirs"):
+            check_part(name, doc.get(name), name)
+        anno = doc.get("annotations")
+        if not isinstance(anno, dict):
+            bad("annotations", "须为对象")
+        else:
+            entries = need_int(anno, "entries", "annotations")
+            commented = need_int(anno, "commented", "annotations")
+            prefixed = need_int(anno, "prefixed", "annotations")
+            generated = need_int(anno, "generated", "annotations")
+            generated_named = need_int(anno, "generated_named", "annotations")
+            lists = {}
+            for k in ("uncommented", "prefix_missing", "prefix_unknown",
+                      "prefix_scope_invalid", "generated_missing_script"):
+                vals = anno.get(k)
+                lists[k] = vals if isinstance(vals, list) else None
+                if not isinstance(vals, list):
+                    bad("annotations.%s" % k, "须为数组")
+            pc = anno.get("prefix_counts")
+            if not isinstance(pc, dict) or any(not _sem_nonneg_int(v) for v in pc.values()):
+                bad("annotations.prefix_counts", "须为字符串到非负整数的对象")
+            else:
+                if prefixed is not None and sum(pc.values()) != prefixed:
+                    bad("annotations.prefix_counts", "之和须等于 prefixed")
+            if entries is not None and commented is not None and lists["uncommented"] is not None:
+                if entries != commented + len(lists["uncommented"]):
+                    bad("annotations", "entries 须等于 commented 加 uncommented 长度")
+            if (entries is not None and prefixed is not None
+                    and lists["uncommented"] is not None and lists["prefix_missing"] is not None
+                    and lists["prefix_unknown"] is not None):
+                expect_prefixed = entries - len(lists["uncommented"]) - len(lists["prefix_missing"]) - len(lists["prefix_unknown"])
+                if prefixed != expect_prefixed:
+                    bad("annotations.prefixed", "须等于 entries 减去未注释、缺前缀与未知前缀长度")
+            if generated is not None and generated_named is not None and lists["generated_missing_script"] is not None:
+                if generated != generated_named + len(lists["generated_missing_script"]):
+                    bad("annotations", "generated 须等于 generated_named 加 generated_missing_script 长度")
+            for ck, val in (
+                ("annotations_entries", entries),
+                ("annotations_uncommented", len(lists["uncommented"]) if lists["uncommented"] is not None else None),
+                ("annotations_prefixed", prefixed),
+                ("annotations_prefix_missing", len(lists["prefix_missing"]) if lists["prefix_missing"] is not None else None),
+                ("annotations_prefix_unknown", len(lists["prefix_unknown"]) if lists["prefix_unknown"] is not None else None),
+                ("annotations_prefix_scope_invalid", len(lists["prefix_scope_invalid"]) if lists["prefix_scope_invalid"] is not None else None),
+                ("annotations_generated", generated),
+                ("annotations_generated_missing_script", len(lists["generated_missing_script"]) if lists["generated_missing_script"] is not None else None),
+            ):
+                if val is not None and counts.get(ck) != val:
+                    bad("annotations", "counts.%s 与分区计数不一致" % ck)
+            if isinstance(anno.get("ok"), bool) and lists["uncommented"] is not None and lists["generated_missing_script"] is not None and lists["prefix_missing"] is not None and lists["prefix_unknown"] is not None and lists["prefix_scope_invalid"] is not None:
+                expect_ok = (anno.get("parse_error") is None and not lists["uncommented"]
+                             and not lists["generated_missing_script"] and not lists["prefix_missing"]
+                             and not lists["prefix_unknown"] and not lists["prefix_scope_invalid"])
+                if anno["ok"] != expect_ok:
+                    bad("annotations.ok", "须与异常清单及 parse_error 一致")
+            elif not isinstance(anno.get("ok"), bool):
+                bad("annotations.ok", "须为布尔值")
+        rb = doc.get("runbook")
+        if not isinstance(rb, dict):
+            bad("runbook", "须为对象")
+        else:
+            for k in ("expected", "mentioned", "prose_mentioned", "prose_only",
+                      "all_mentioned", "missing", "ghost", "role_mismatch"):
+                if not isinstance(rb.get(k), list):
+                    bad("runbook.%s" % k, "须为数组")
+            if all(isinstance(rb.get(k), list) for k in ("expected", "mentioned", "prose_mentioned", "prose_only", "all_mentioned", "missing", "ghost", "role_mismatch")):
+                m, p = rb["mentioned"], rb["prose_mentioned"]
+                if rb["prose_only"] != [n for n in p if n not in m]:
+                    bad("runbook.prose_only", "须等于正文提及中不在表格/命令块提及里的项")
+                expect_all = list(m) + [n for n in p if n not in m]
+                if rb["all_mentioned"] != expect_all:
+                    bad("runbook.all_mentioned", "须等于 mentioned 后接未重复的 prose_mentioned")
+                if rb["missing"] != [n for n in rb["expected"] if n not in m]:
+                    bad("runbook.missing", "须等于 expected 中未被 mentioned 覆盖的项")
+                if isinstance(rb.get("ok"), bool):
+                    expect_ok = (rb.get("parse_error") is None and not rb["missing"]
+                                 and not rb["ghost"] and not rb["role_mismatch"])
+                    if rb["ok"] != expect_ok:
+                        bad("runbook.ok", "须与 missing/ghost/role_mismatch 及 parse_error 一致")
+            for ck, key in (("runbook_expected", "expected"), ("runbook_mentioned", "mentioned"),
+                            ("runbook_missing", "missing"), ("runbook_ghost", "ghost"),
+                            ("runbook_role_mismatch", "role_mismatch")):
+                if isinstance(rb.get(key), list) and counts.get(ck) != len(rb[key]):
+                    bad("runbook", "counts.%s 须等于 %s 长度" % (ck, key))
+        for k in ("documented", "actual", "undocumented", "ghost"):
+            if isinstance(doc.get(k), list) and counts.get(k) != len(doc[k]):
+                bad(k, "长度须等于 counts.%s" % k)
+        if isinstance(doc.get("ok"), bool):
+            parts = [doc.get(p) for p in ("data", "docs", "schema", "top", "top_dirs", "annotations", "runbook")]
+            expect_ok = (doc.get("parse_error") is None and not doc.get("undocumented") and not doc.get("ghost")
+                         and all(isinstance(p, dict) and p.get("ok") is True for p in parts))
+            if doc["ok"] != expect_ok:
+                bad("ok", "须与 parse_error、未登记/幽灵条目及七个子检查一致")
+
+    elif label == "data/leveling_budget_report.json":
+        checked = need_int(doc, "checked_strict")
+        errs = need_int(doc, "error_count")
+        vcnt = need_int(doc, "variant_count")
+        errors = doc.get("errors")
+        variants = doc.get("variants")
+        if not isinstance(errors, list):
+            bad("errors", "须为数组")
+        elif errs is not None and errs != len(errors):
+            bad("error_count", "须等于 errors 长度")
+        if not isinstance(variants, list):
+            bad("variants", "须为数组")
+        else:
+            if vcnt is not None and vcnt != len(variants):
+                bad("variant_count", "须等于 variants 长度")
+            for idx, item in enumerate(variants):
+                if not (isinstance(item, list) and len(item) == 3 and isinstance(item[0], str)
+                        and isinstance(item[1], str) and isinstance(item[2], dict)):
+                    bad("variants[%d]" % idx, "须为 [slug, desc, dict] 三元数组")
+        if checked is None:
+            pass
+
+    elif label == "data/skill_plan_audit.json":
+        checked = need_int(doc, "checked")
+        strict = need_int(doc, "strict_convention")
+        legacy = need_int(doc, "legacy_convention")
+        if checked is not None and strict is not None and legacy is not None and checked != strict + legacy:
+            bad("checked", "须等于 strict_convention 加 legacy_convention")
+        legacy_heroes = doc.get("legacy_heroes")
+        if not isinstance(legacy_heroes, list) or any(not isinstance(x, str) for x in legacy_heroes):
+            bad("legacy_heroes", "须为字符串数组")
+        elif legacy is not None and legacy != len(legacy_heroes):
+            bad("legacy_convention", "须等于 legacy_heroes 长度")
+        if not isinstance(doc.get("errors"), list):
+            bad("errors", "须为数组")
+        if not isinstance(doc.get("warnings"), list):
+            bad("warnings", "须为数组")
+        gaps = doc.get("data_gaps")
+        if not isinstance(gaps, list) or any(
+                not (isinstance(g, dict) and isinstance(g.get("hero"), str) and isinstance(g.get("skill"), str))
+                for g in gaps):
+            bad("data_gaps", "须为含 hero 与 skill 字符串的对象数组")
+        counts = doc.get("counts")
+        if not isinstance(counts, dict) or any(not _sem_nonneg_int(v) for v in counts.values()):
+            bad("counts", "须为字符串到非负整数的对象")
+        else:
+            heroes = counts.get("heroes")
+            plans = counts.get("plans")
+            if not _sem_nonneg_int(heroes):
+                bad("counts.heroes", "须为非负整数")
+            if not _sem_nonneg_int(plans):
+                bad("counts.plans", "须为非负整数")
+            if checked is not None and _sem_nonneg_int(plans) and plans != checked:
+                bad("counts.plans", "须等于 checked")
+            if _sem_nonneg_int(heroes) and checked is not None and heroes < checked:
+                bad("counts.heroes", "不得小于 checked")
+
+    return issues
+
+
 def _closing_report_drift(doc, live):
     """比较已存软检查报告与实时重算报告：返回可定位的顶层键差异名列表。"""
     if not isinstance(doc, dict) or not isinstance(live, dict):
@@ -675,7 +973,7 @@ def _closing_report_check(label, report_path, live_report=None, loader=None):
             _exception_summary(exc, os.path.dirname(os.path.abspath(report_path))))]
         return {
             "ok": False, "problems": problems, "drift": False,
-            "diffs": [], "top_keys": None,
+            "diffs": [], "semantic": False, "semantic_issues": [], "top_keys": None,
         }
     problems = []
     if not isinstance(doc, dict):
@@ -687,11 +985,16 @@ def _closing_report_check(label, report_path, live_report=None, loader=None):
         diffs = _closing_report_drift(doc, live_report)
         if diffs:
             problems.append("%s 与实时重算不一致（%s）" % (label, "、".join(diffs)))
+    semantic_issues = _closing_report_semantics(label, doc) if isinstance(doc, dict) else []
+    if semantic_issues:
+        problems.append("%s 语义校验失败（%s）" % (label, "、".join(semantic_issues)))
     return {
         "ok": not problems,
         "problems": problems,
         "drift": bool(diffs),
         "diffs": diffs,
+        "semantic": bool(semantic_issues),
+        "semantic_issues": semantic_issues,
         "top_keys": len(doc) if isinstance(doc, dict) else None,
     }
 
@@ -701,6 +1004,7 @@ def _closing_reports_check(live_by_label, root=None, loader=None):
     base = root or D
     problems = []
     drifted = 0
+    semantic = 0
     results = {}
     lives = live_by_label or {}
     for label, fname in CLOSING_REPORT_SPECS:
@@ -711,10 +1015,13 @@ def _closing_reports_check(live_by_label, root=None, loader=None):
             problems.extend(res["problems"])
         if res["drift"]:
             drifted += 1
+        if res["semantic"]:
+            semantic += 1
     return {
         "ok": not problems,
         "checked": len(CLOSING_REPORT_SPECS),
         "drifted": drifted,
+        "semantic": semantic,
         "problems": problems,
         "results": results,
     }
@@ -1681,23 +1988,89 @@ def selftest():
                 json.dump(obj, f, ensure_ascii=False)
             return p
 
-        base_510 = {
-            "data/count_claim_report.json": {"claim_count": 204, "counts": {"OK": 129}},
-            "data/page_freshness_report.json": {"ok": True, "leaf_count": 5},
-            "data/script_inventory_report.json": {"ok": True, "counts": {"documented": 17}},
-            "data/leveling_budget_report.json": {"checked_strict": 121, "error_count": 0},
-            "data/skill_plan_audit.json": {"checked": 126, "errors": []},
-        }
+        def valid_closing_docs():
+            si_part = lambda name: {
+                "section": name, "parse_error": None, "documented": [], "actual": [],
+                "undocumented": [], "ghost": [], "ok": True,
+            }
+            si_counts = {
+                "documented": 1, "actual": 1, "undocumented": 0, "ghost": 0,
+                "data_documented": 0, "data_actual": 0, "data_undocumented": 0, "data_ghost": 0,
+                "docs_documented": 0, "docs_actual": 0, "docs_undocumented": 0, "docs_ghost": 0,
+                "schema_documented": 0, "schema_actual": 0, "schema_undocumented": 0, "schema_ghost": 0,
+                "top_documented": 0, "top_actual": 0, "top_undocumented": 0, "top_ghost": 0,
+                "top_dirs_documented": 0, "top_dirs_actual": 0, "top_dirs_undocumented": 0, "top_dirs_ghost": 0,
+                "annotations_entries": 1, "annotations_uncommented": 0, "annotations_prefixed": 1,
+                "annotations_prefix_missing": 0, "annotations_prefix_unknown": 0,
+                "annotations_prefix_scope_invalid": 0, "annotations_generated": 0,
+                "annotations_generated_missing_script": 0, "runbook_expected": 1,
+                "runbook_mentioned": 1, "runbook_missing": 0, "runbook_ghost": 0,
+                "runbook_role_mismatch": 0,
+            }
+            return {
+                "data/count_claim_report.json": {
+                    "actual": {"inferences": 1}, "claim_count": 2,
+                    "skipped_quoted": 0, "skipped_delta": 0, "skipped_op": 0,
+                    "claims_by_source": {"inference": 2},
+                    "counts": {"OK": 2, "SNAPSHOT": 0, "UNTAGGED": 0},
+                    "untagged": [], "unresolved": [], "name_claims": [],
+                },
+                "data/page_freshness_report.json": {
+                    "generated_by": "scripts/check_page_freshness.py", "page": "docs/index.html",
+                    "ok": True, "diff_count": 0, "top_keys": 2, "leaf_count": 5,
+                    "ignored": ["meta/generated_at"], "diffs": [], "version": "0.9.240",
+                    "page_chars": 100,
+                    "site_copy": {
+                        "path": "../dota2-kb-site/index.html", "dir": "../dota2-kb-site",
+                        "present": True, "extras": [], "extras_detail": [],
+                        "site_sha256": "aa", "site_bytes": 10,
+                        "repo_sha256": "aa", "repo_bytes": 10, "same": True,
+                    },
+                },
+                "data/script_inventory_report.json": {
+                    "generated_by": "scripts/check_script_inventory.py",
+                    "readme": "README.md", "section": "## 目录结构 / scripts/",
+                    "parse_error": None, "documented": ["quality_audit.py"],
+                    "actual": ["quality_audit.py"], "undocumented": [], "ghost": [],
+                    "data": si_part("data"), "docs": si_part("docs"), "schema": si_part("schema"),
+                    "top": si_part("top"), "top_dirs": si_part("top_dirs"),
+                    "annotations": {
+                        "section": "annotations", "parse_error": None, "entries": 1,
+                        "commented": 1, "uncommented": [], "prefixed": 1,
+                        "prefix_missing": [], "prefix_unknown": [], "prefix_scope_invalid": [],
+                        "prefix_counts": {"审计": 1}, "generated": 0, "generated_named": 0,
+                        "generated_missing_script": [], "ok": True,
+                    },
+                    "runbook": {
+                        "section": "runbook", "parse_error": None,
+                        "expected": ["quality_audit.py"], "mentioned": ["quality_audit.py"],
+                        "prose_mentioned": [], "prose_only": [],
+                        "all_mentioned": ["quality_audit.py"], "missing": [], "ghost": [],
+                        "role_mismatch": [], "ok": True,
+                    },
+                    "ok": True, "counts": si_counts,
+                },
+                "data/leveling_budget_report.json": {
+                    "checked_strict": 2, "error_count": 0, "errors": [],
+                    "variant_count": 1, "variants": [["dark-willow", "4档技能 1 个", {"x": 1}]],
+                },
+                "data/skill_plan_audit.json": {
+                    "checked": 2, "strict_convention": 2, "legacy_convention": 0,
+                    "legacy_heroes": [], "data_gaps": [], "errors": [], "warnings": [],
+                    "counts": {"heroes": 3, "plans": 2},
+                },
+            }
+
+        base_510 = valid_closing_docs()
         for _name, _obj in base_510.items():
             write_json_510(os.path.basename(_name), _obj)
         res_same_510 = _closing_reports_check(base_510, root=td)
-        bad_510 = {
-            "data/count_claim_report.json": {"claim_count": 204, "counts": {"OK": 129}, "extra": 1},
-            "data/page_freshness_report.json": {"ok": True, "leaf_count": 6},
-            "data/script_inventory_report.json": {"ok": True},
-            "data/leveling_budget_report.json": {"checked_strict": 121, "error_count": 1},
-            "data/skill_plan_audit.json": {"checked": 125, "errors": []},
-        }
+        bad_510 = {k: json.loads(json.dumps(v)) for k, v in base_510.items()}
+        bad_510["data/count_claim_report.json"]["extra"] = 1
+        bad_510["data/page_freshness_report.json"]["leaf_count"] = 6
+        bad_510["data/script_inventory_report.json"].pop("counts")
+        bad_510["data/leveling_budget_report.json"]["error_count"] = 1
+        bad_510["data/skill_plan_audit.json"]["checked"] = 1
         res_drift_510 = _closing_reports_check(bad_510, root=td)
         res_nolive_510 = _closing_report_check(
             "data/count_claim_report.json",
@@ -1713,9 +2086,10 @@ def selftest():
                 "data/skill_plan_audit.json",
             ]
             and res_same_510["ok"] is True and res_same_510["checked"] == 5
-            and res_same_510["drifted"] == 0 and res_same_510["problems"] == []
+            and res_same_510["drifted"] == 0 and res_same_510["semantic"] == 0
+            and res_same_510["problems"] == []
             and res_drift_510["ok"] is False and res_drift_510["checked"] == 5
-            and res_drift_510["drifted"] == 5
+            and res_drift_510["drifted"] == 5 and res_drift_510["semantic"] == 0
             and "缺少键 extra" in diffs_510["data/count_claim_report.json"]["diffs"]
             and "leaf_count" in diffs_510["data/page_freshness_report.json"]["diffs"]
             and "多出键 counts" in diffs_510["data/script_inventory_report.json"]["diffs"]
@@ -1765,6 +2139,120 @@ def selftest():
             and not os.path.exists(miss_path_510) and not os.path.exists(miss_lb_510)
         )
         record("closing-reports-consistency-missing-corrupt-and-nonobject-relative-diagnostics", ok)
+
+        # 第512轮追加三条：五份收尾报告关键分母字段语义校验、坏类型与实时一致仍校验、汇总语义份数与漂移分离。
+        def sem_copy(label):
+            return json.loads(json.dumps(base_510[label]))
+
+        base_sem_issues = {
+            label: _closing_report_semantics(label, base_510[label])
+            for label, _ in CLOSING_REPORT_SPECS
+        }
+        cc_bad = sem_copy("data/count_claim_report.json")
+        cc_bad["counts"]["OK"] = 1
+        cc_sum_issues = _closing_report_semantics("data/count_claim_report.json", cc_bad)
+        cc_bad2 = sem_copy("data/count_claim_report.json")
+        cc_bad2["claims_by_source"]["inference"] = 1
+        cc_src_issues = _closing_report_semantics("data/count_claim_report.json", cc_bad2)
+        pg_bad = sem_copy("data/page_freshness_report.json")
+        pg_bad["diff_count"] = 1
+        pg_bad["site_copy"]["repo_sha256"] = "bb"
+        pg_sem_issues = _closing_report_semantics("data/page_freshness_report.json", pg_bad)
+        si_bad = sem_copy("data/script_inventory_report.json")
+        si_bad["undocumented"] = ["b.py"]
+        si_bad["annotations"]["prefixed"] = 0
+        si_bad["runbook"]["mentioned"] = []
+        si_sem_issues = _closing_report_semantics("data/script_inventory_report.json", si_bad)
+        lv_bad = sem_copy("data/leveling_budget_report.json")
+        lv_bad["error_count"] = 1
+        lv_bad["variant_count"] = 2
+        lv_sem_issues = _closing_report_semantics("data/leveling_budget_report.json", lv_bad)
+        sp_bad = sem_copy("data/skill_plan_audit.json")
+        sp_bad["legacy_convention"] = 1
+        sp_bad["counts"]["plans"] = 1
+        sp_sem_issues = _closing_report_semantics("data/skill_plan_audit.json", sp_bad)
+        ok = (
+            all(v == [] for v in base_sem_issues.values())
+            and any("三分类之和须等于 claim_count" in x for x in cc_sum_issues)
+            and any("分源之和须等于 claim_count" in x for x in cc_src_issues)
+            and any("min(diff_count, 200)" in x for x in pg_sem_issues)
+            and any("须等于 (diff_count == 0)" in x for x in pg_sem_issues)
+            and any("same 为真时 site_sha256 须等于 repo_sha256" in x for x in pg_sem_issues)
+            and any("documented 减 actual 的差集" in x for x in si_sem_issues)
+            and any("annotations.prefixed" in x for x in si_sem_issues)
+            and any("runbook.missing" in x for x in si_sem_issues)
+            and any("error_count 须等于 errors 长度" in x for x in lv_sem_issues)
+            and any("variant_count 须等于 variants 长度" in x for x in lv_sem_issues)
+            and any("checked 须等于 strict_convention 加 legacy_convention" in x for x in sp_sem_issues)
+            and any("legacy_convention 须等于 legacy_heroes 长度" in x for x in sp_sem_issues)
+            and any("counts.plans 须等于 checked" in x for x in sp_sem_issues)
+        )
+        record("closing-reports-semantics-validates-five-report-denominator-relations", ok)
+
+        tc = sem_copy("data/count_claim_report.json")
+        tc["claim_count"] = True
+        tp = sem_copy("data/page_freshness_report.json")
+        tp["ok"] = 1
+        tl = sem_copy("data/leveling_budget_report.json")
+        tl["checked_strict"] = -1
+        ts = sem_copy("data/script_inventory_report.json")
+        ts["annotations"]["entries"] = "1"
+        tsa = sem_copy("data/skill_plan_audit.json")
+        tsa["counts"]["plans"] = True
+        tc_issues = " ".join(_closing_report_semantics("data/count_claim_report.json", tc))
+        tp_issues = " ".join(_closing_report_semantics("data/page_freshness_report.json", tp))
+        tl_issues = " ".join(_closing_report_semantics("data/leveling_budget_report.json", tl))
+        ts_issues = " ".join(_closing_report_semantics("data/script_inventory_report.json", ts))
+        tsa_issues = " ".join(_closing_report_semantics("data/skill_plan_audit.json", tsa))
+        sem_bad_lv = sem_copy("data/leveling_budget_report.json")
+        sem_bad_lv["error_count"] = 2
+        sem_bad_lv_path = write_json_510("sem_bad_lv_512.json", sem_bad_lv)
+        res_sem_live = _closing_report_check(
+            "data/leveling_budget_report.json", sem_bad_lv_path, sem_bad_lv)
+        res_sem_nolive = _closing_report_check(
+            "data/leveling_budget_report.json", sem_bad_lv_path, None)
+        diag_sem_live = " ".join(res_sem_live["problems"])
+        diag_sem_nolive = " ".join(res_sem_nolive["problems"])
+        ok = (
+            "claim_count 须为非负整数" in tc_issues
+            and "ok 须为布尔值" in tp_issues
+            and "checked_strict 须为非负整数" in tl_issues
+            and "annotations.entries 须为非负整数" in ts_issues
+            and "counts 须为字符串到非负整数的对象" in tsa_issues
+            and res_sem_live["ok"] is False and res_sem_live["drift"] is False
+            and res_sem_live["semantic"] is True
+            and "语义校验失败" in diag_sem_live
+            and "error_count 须等于 errors 长度" in diag_sem_live
+            and res_sem_nolive["ok"] is False and res_sem_nolive["semantic"] is True
+            and "缺少实时重算结果" in diag_sem_nolive
+            and "语义校验失败" in diag_sem_nolive
+            and _path_leaks(diag_sem_live + " " + diag_sem_nolive,
+                            (td, os.path.abspath(td), ROOT)) == []
+        )
+        record("closing-reports-semantics-rejects-bad-types-and-integrates-with-drift", ok)
+
+        sem_dir = os.path.join(td, "sem512-summary")
+        os.makedirs(sem_dir)
+        mixed_disk = {k: json.loads(json.dumps(v)) for k, v in base_510.items()}
+        mixed_live = {k: json.loads(json.dumps(v)) for k, v in base_510.items()}
+        for target in (mixed_disk, mixed_live):
+            target["data/count_claim_report.json"]["counts"]["OK"] = 1
+            target["data/page_freshness_report.json"]["site_copy"]["repo_sha256"] = "bb"
+        for _name, _obj in mixed_disk.items():
+            with open(os.path.join(sem_dir, os.path.basename(_name)), "w", encoding="utf-8") as f:
+                json.dump(_obj, f, ensure_ascii=False)
+        res_sem_mix = _closing_reports_check(mixed_live, root=sem_dir)
+        diag_sem_mix = " ".join(res_sem_mix["problems"])
+        ok = (
+            res_sem_mix["ok"] is False and res_sem_mix["checked"] == 5
+            and res_sem_mix["drifted"] == 0 and res_sem_mix["semantic"] == 2
+            and len(res_sem_mix["problems"]) == 2
+            and "data/count_claim_report.json 语义校验失败" in diag_sem_mix
+            and "data/page_freshness_report.json 语义校验失败" in diag_sem_mix
+            and "与实时重算不一致" not in diag_sem_mix
+            and _path_leaks(diag_sem_mix, (td, os.path.abspath(td), ROOT, sem_dir, os.path.abspath(sem_dir))) == []
+        )
+        record("closing-reports-semantics-summary-counts-and-separates-drift", ok)
 
 
     fails = sum(1 for _, ok in results if not ok)
@@ -9228,7 +9716,7 @@ def main():
         err(f"check_leveling_budget: 接入运行失败 {type(_e).__name__}: {_e}")
 
     # ---- 五份实时重算软检查报告落盘一致性软检查（第510轮三份，第511轮扩到五份）----
-    _lr_ok = _lr_checked = _lr_drifted = _lr_problems = None
+    _lr_ok = _lr_checked = _lr_drifted = _lr_problems = _lr_semantic = None
     try:
         _lr_lives = {
             "data/count_claim_report.json": _cc_report,
@@ -9241,18 +9729,19 @@ def main():
         _lr_ok = _lr_res["ok"]
         _lr_checked = _lr_res["checked"]
         _lr_drifted = _lr_res["drifted"]
+        _lr_semantic = _lr_res["semantic"]
         _lr_problems = len(_lr_res["problems"])
         if _lr_res["ok"]:
             INFO.append(
-                "closing_reports: 五份收尾软检查报告与实时重算一致"
+                "closing_reports: 五份收尾软检查报告与实时重算及关键分母语义校验一致"
                 "（count_claim_report、page_freshness_report、script_inventory_report、"
-                "leveling_budget_report、skill_plan_audit；顶层键 %s）"
+                "leveling_budget_report、skill_plan_audit；顶层键 %s；语义问题 0）"
                 % "/".join(str(_lr_res["results"][label]["top_keys"]) for label, _ in CLOSING_REPORT_SPECS)
             )
         else:
             INFO.append(
-                "closing_reports: 收尾一致性检查未通过（%d 项问题；已查 %d 份、漂移 %d 份）"
-                % (_lr_problems, _lr_checked, _lr_drifted)
+                "closing_reports: 收尾一致性检查未通过（%d 项问题；已查 %d 份、漂移 %d 份、语义问题 %d 份）"
+                % (_lr_problems, _lr_checked, _lr_drifted, _lr_semantic)
             )
             for _p in _lr_res["problems"]:
                 warn("closing_reports 异常：%s" % _p)
@@ -9312,6 +9801,7 @@ def main():
             "closing_reports_ok": _lr_ok,
             "closing_reports_checked": _lr_checked,
             "closing_reports_drifted": _lr_drifted,
+            "closing_reports_semantic": _lr_semantic,
             "closing_reports_problems": _lr_problems,
         },
     }
