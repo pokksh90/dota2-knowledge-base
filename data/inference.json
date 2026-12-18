@@ -10628,6 +10628,84 @@
       "conclusion": "第515轮收尾应核对版本 0.9.243、定理层 808 条、七套自检 216 条（19/11/12/12/50/33/79）、quality counts 四十三键、info 十三条与页面叶值 77,716，审计保持 0 error / 0 warning。",
       "application": "按固定顺序刷新五份软检查与 selftest_summary 报告，再执行页面重建、发布副本同步与两轮质量/新鲜度收敛；最后核对 inference=808、selftest_summary_cases=216、counts 键数 43、info 13、页面叶值 77,716、版本 0.9.243、新鲜度差异 0 且副本同字节，再提交并同步 GitHub。",
       "confidence": "verified"
+    },
+    {
+      "id": "closing-semantic-field-manifest-must-cover-all-top-level-and-fixed-container-keys",
+      "title": "五份收尾报告的字段清单必须覆盖全部顶层键与固定容器键，不能只覆盖分母字段",
+      "premises": [
+        "round515-write-report-failure-channel-probes-bump-version-to-0.9.243-and-leaf-count-to-77716",
+        "write-failure-output-channel-must-carry-positive-injection-probe-not-only-empty-table",
+        "closing-path-probe-coverage-must-not-change-write-report-return-codes-or-relative-labels"
+      ],
+      "derivation": "第515轮结束时的 CLOSING_SEMANTIC_FIELD_RULES 只有五十六条，只登记了 claim_count/skipped_*/claims_by_source/counts 等部分字段；实际五份报告还包含 count_claim_report 的 name_claims，page_freshness_report 的 generated_by/page/page_chars/version 与 site_copy 的 path/dir/extras/extras_detail/site_sha256/site_bytes/repo_sha256/repo_bytes/same，script_inventory_report 的 generated_by/readme/section/parse_error/documented/actual/undocumented/ghost/ok 与五个分区的 section/parse_error/documented/actual/undocumented/ghost/ok 以及 annotations/runbook 的 section/parse_error 与全部字符串列表，skill_plan_audit 的 data_gaps。这些字段若类型退化，旧字段清单不会产生语义诊断。第516轮把清单扩为一百二十四条字段规则，按五份报告逐项登记 label/点路径/类型标签，并用顶层键与固定容器键覆盖断言把「新增报告字段必须同时登记」固化为自检。",
+      "conclusion": "五份收尾报告字段清单必须覆盖全部顶层键与固定容器（site_copy、data/docs/schema/top/top_dirs、annotations、runbook）的全部键，字段规则由五十六条扩为一百二十四条。",
+      "application": "后续给任一收尾报告新增字段时，同时向 CLOSING_SEMANTIC_FIELD_RULES 登记路径与类型，并让覆盖自检在 base_510 夹具上验证顶层与固定容器无漏项。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-semantic-field-types-must-include-str-nullable-and-dict-list-kinds",
+      "title": "收尾报告字段引擎必须支持字符串、可空标量与对象数组三类新类型标签",
+      "premises": [
+        "closing-semantic-field-manifest-must-cover-all-top-level-and-fixed-container-keys",
+        "write-failure-output-channel-must-carry-positive-injection-probe-not-only-empty-table",
+        "three-report-script-channel-docs-must-record-failure-path-probes-alongside-rendered-probes"
+      ],
+      "derivation": "扩展清单时，generated_by/page/readme/section 等元数据需要 str；version、page_chars、site_copy 指纹与各分区 parse_error 在合法报告中允许缺省或为 null，需要 nullable_str/nullable_nonneg_int/nullable_bool；name_claims、extras_detail、data_gaps 是对象数组，需要 dict_list。若强行用非空类型会误伤缺页/副本缺失时的合法报告，若退化为 list 则漏掉数组项类型。第516轮在 _SEM_FIELD_MESSAGES 与 _sem_value_matches_rule 补齐 str、nullable_str、nullable_nonneg_int、nullable_bool、dict_list 五类标签并逐项校验，使十一条类型标签全部至少被一条字段规则使用。",
+      "conclusion": "字段引擎必须支持 str、nullable_str、nullable_nonneg_int、nullable_bool、dict_list 五类新类型，且新类型的消息文本与判定逻辑一一对应。",
+      "application": "对可空字段使用 nullable_* 类型而非直接跳过校验；对对象数组使用 dict_list；自检断言字段规则使用的类型集合等于 _SEM_FIELD_MESSAGES 的全部键。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-semantic-field-coverage-selftest-must-assert-top-level-and-fixed-containers",
+      "title": "字段清单覆盖自检必须同时断言顶层键、固定容器键与类型标签全集",
+      "premises": [
+        "closing-semantic-field-manifest-must-cover-all-top-level-and-fixed-container-keys",
+        "closing-semantic-field-types-must-include-str-nullable-and-dict-list-kinds",
+        "round514-helper-parity-selftests-bump-version-to-0.9.242-and-leaf-count-to-77662"
+      ],
+      "derivation": "只扩充清单而不设防回落，后续若某份报告新增字段或某个容器新增子键，语义校验会对其静默跳过。主审计 selftest 追加 closing-semantics-field-manifest-covers-top-level-fixed-containers-and-types：对 base_510 的五份合规报告逐顶层键检查存在同名规则或后代规则；对 page_freshness_report.site_copy 与 script_inventory_report 的 data/docs/schema/top/top_dirs/annotations/runbook 逐子键检查存在点路径规则；再断言字段规则总数为一百二十四、类型集合等于 _SEM_FIELD_MESSAGES 且规则 label 集合等于五份报告。",
+      "conclusion": "字段清单覆盖必须由独立 selftest 断言顶层键、七个固定容器与十一条类型标签全集，任何新增键未登记都会让自检失败。",
+      "application": "运行 quality_audit.py --selftest 时应看到该用例通过；修改报告结构时先让该用例报出未覆盖键，再补规则，避免先改断言掩盖缺口。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-semantic-required-field-rules-must-reject-deleted-keys",
+      "title": "非可空字段规则必须对删除键报错，不能只在值为错类型时才生效",
+      "premises": [
+        "closing-semantic-field-manifest-must-cover-all-top-level-and-fixed-container-keys",
+        "closing-semantic-field-types-must-include-str-nullable-and-dict-list-kinds",
+        "real-write-report-outputs-must-prove-single-line-relative-label-and-clean-channel"
+      ],
+      "derivation": "_sem_lookup_path 对缺失键返回 None；旧字段清单只在键存在但类型错误时被逐条夹具验证，没有验证删除必需键是否仍进问题列表。若某路径拼写错误或父键缺失被静默跳过，报告缺字段将漏报。第516轮在 selftest 增加 closing-semantics-required-field-rules-reject-deleted-keys：对每一条非 nullable_* 字段规则在 base_510 对应报告副本中删除该键，调用 _closing_report_semantics 并断言「路径 + 对应类型消息」出现在问题列表；共覆盖一百零九条必需字段规则，并复核五份合规基准零问题。",
+      "conclusion": "全部一百零九条非可空字段规则在删除对应键后必须产生「<路径> <类型消息>」诊断，可空规则不纳入该删除断言。",
+      "application": "新增非可空字段规则后，该用例自动覆盖；若某字段实际允许缺省，应显式登记 nullable_* 类型而不是从断言中排除。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-semantic-field-manifest-expansion-must-keep-existing-relations-and-fail-closed",
+      "title": "扩展字段清单不得削弱既有三十五条关系规则、既有诊断文本或 semantic/drift 分离",
+      "premises": [
+        "round515-write-report-failure-channel-probes-bump-version-to-0.9.243-and-leaf-count-to-77716",
+        "closing-path-probe-coverage-must-not-change-write-report-return-codes-or-relative-labels",
+        "success-line-and-failure-recovery-fixtures-must-pass-same-guard-without-leaks"
+      ],
+      "derivation": "第516轮只在 CLOSING_SEMANTIC_FIELD_RULES、_SEM_FIELD_MESSAGES 与 _sem_value_matches_rule 做增量扩展，CLOSING_SEMANTIC_RELATIONS 仍为三十五条且负面夹具矩阵保持键集合相等；原有语义诊断文本（如三分类之和、分源之和、截断长度、same 指纹一致、annotations 守恒、checked 等于两类之和）保持不变。字段问题仍经 _closing_report_semantics 返回并 fail-closed 并入 problems，_closing_report_check 仍区分 semantic 与 drift，主审计 counts 不新增键、info 不新增条数。",
+      "conclusion": "字段清单扩展必须保持三十五条关系规则与原有诊断文本不变、semantic/drift 仍分离、counts 四十三键与 info 十三条不变。",
+      "application": "每次扩展清单后逐项跑清单结构、逐条字段非法类型、逐条关系负面夹具与删除键四组用例，再验证真实五份报告 closing_reports_semantic=0 且 audit 0 error / 0 warning。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round516-field-manifest-expansion-bumps-version-to-0.9.244-and-leaf-count-to-77770",
+      "title": "第516轮字段清单扩展与两条覆盖自检将版本升至 0.9.244、定理层 814 条、页面叶值增至 77,770",
+      "premises": [
+        "closing-semantic-field-manifest-must-cover-all-top-level-and-fixed-container-keys",
+        "closing-semantic-required-field-rules-must-reject-deleted-keys",
+        "round515-write-report-failure-channel-probes-bump-version-to-0.9.243-and-leaf-count-to-77716"
+      ],
+      "derivation": "第515轮结束时定理层 808 条、页面叶值 77,716、主审计自检 79 条、七套分布 19/11/12/12/50/33/79 合计 216 条、版本 0.9.243、quality counts 四十三键、info 十三条。第516轮把 CLOSING_SEMANTIC_FIELD_RULES 从五十六条扩为一百二十四条，并给主审计 selftest 追加两条覆盖与删除键用例，主审计从 79 增至 81；其余六支保持 19/11/12/12/50/33，七套变为 19/11/12/12/50/33/81 合计 218 条。新增六条定理使定理层 808→814，每条六个标量字段加三个 premises 共九个叶值，六条增五十四叶值，页面叶值从 77,716 增到 77,770，版本升为 0.9.244，selftest-cases 应输出 218/218。",
+      "conclusion": "第516轮收尾应核对版本 0.9.244、定理层 814 条、七套自检 218 条（19/11/12/12/50/33/81）、quality counts 四十三键、info 十三条与页面叶值 77,770，审计保持 0 error / 0 warning。",
+      "application": "按固定顺序刷新五份软检查与 selftest_summary 报告，再执行页面重建、发布副本同步与两轮质量/新鲜度收敛；最后核对 inference=814、selftest_summary_cases=218、counts 键数 43、info 13、页面叶值 77,770、版本 0.9.244、新鲜度差异 0 且副本同字节，再提交并同步 GitHub。",
+      "confidence": "verified"
     }
   ]
 }

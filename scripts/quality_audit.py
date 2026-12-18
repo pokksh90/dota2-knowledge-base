@@ -215,6 +215,14 @@ write-report-failure-channels-are-probed-through-real-module-outputs，直接加
 真实触发写入失败与重读失败并检查输出单行、含相对报告路径、干净为空表，再在真实失败通道上注入临时目录/仓库根诊断行
 断言守卫命中与保序；写报告失败路径探针说明同步补进三支脚本 docstring 与 README 口径表。主审计自检 78→79 条，
 七套合计 19+11+12+12+50+33+79=216 条。
+
+第 516 轮：评估把收尾报告语义清单与 schema/knowledge-schema.json 做文档互证后维持二者边界不变（schema 只契约
+核心数据文件，收尾报告字段由本文件清单负责）；转而补齐 CLOSING_SEMANTIC_FIELD_RULES 的覆盖缺口：从五十六条扩为
+一百二十四条，覆盖五份报告全部顶层键、site_copy、data/docs/schema/top/top_dirs、annotations、runbook 的所有子键；
+_SEM_FIELD_MESSAGES 与 _sem_value_matches_rule 新增 str、nullable_str、nullable_nonneg_int、nullable_bool、dict_list
+五类类型。主审计 selftest 追加两条：closing-semantics-field-manifest-covers-top-level-fixed-containers-and-types 验证
+顶层键与固定容器键全覆盖且类型标签与规则总数吻合，closing-semantics-required-field-rules-reject-deleted-keys 对全部
+一百零九条非可空字段规则逐条删键并断言对应诊断；主审计自检 79→81 条，七套合计 19+11+12+12+50+33+81=218 条。
 """
 import hashlib
 import importlib
@@ -667,39 +675,106 @@ CLOSING_SEMANTIC_FIELD_RULES = (
     {"label": "data/count_claim_report.json", "path": "claims_by_source", "type": "str_int_map"},
     {"label": "data/count_claim_report.json", "path": "untagged", "type": "list"},
     {"label": "data/count_claim_report.json", "path": "unresolved", "type": "list"},
+    {"label": "data/count_claim_report.json", "path": "name_claims", "type": "dict_list"},
 
+    {"label": "data/page_freshness_report.json", "path": "generated_by", "type": "str"},
+    {"label": "data/page_freshness_report.json", "path": "page", "type": "str"},
     {"label": "data/page_freshness_report.json", "path": "ok", "type": "bool"},
     {"label": "data/page_freshness_report.json", "path": "diff_count", "type": "nonneg_int"},
     {"label": "data/page_freshness_report.json", "path": "top_keys", "type": "nonneg_int"},
     {"label": "data/page_freshness_report.json", "path": "leaf_count", "type": "nonneg_int"},
+    {"label": "data/page_freshness_report.json", "path": "ignored", "type": "str_list"},
     {"label": "data/page_freshness_report.json", "path": "diffs", "type": "list"},
-    {"label": "data/page_freshness_report.json", "path": "ignored", "type": "list"},
+    {"label": "data/page_freshness_report.json", "path": "version", "type": "nullable_str"},
+    {"label": "data/page_freshness_report.json", "path": "page_chars", "type": "nullable_nonneg_int"},
     {"label": "data/page_freshness_report.json", "path": "site_copy", "type": "dict"},
+    {"label": "data/page_freshness_report.json", "path": "site_copy.path", "type": "str"},
+    {"label": "data/page_freshness_report.json", "path": "site_copy.dir", "type": "str"},
     {"label": "data/page_freshness_report.json", "path": "site_copy.present", "type": "bool"},
+    {"label": "data/page_freshness_report.json", "path": "site_copy.extras", "type": "list"},
+    {"label": "data/page_freshness_report.json", "path": "site_copy.extras_detail", "type": "dict_list"},
+    {"label": "data/page_freshness_report.json", "path": "site_copy.site_sha256", "type": "nullable_str"},
+    {"label": "data/page_freshness_report.json", "path": "site_copy.site_bytes", "type": "nullable_nonneg_int"},
+    {"label": "data/page_freshness_report.json", "path": "site_copy.repo_sha256", "type": "nullable_str"},
+    {"label": "data/page_freshness_report.json", "path": "site_copy.repo_bytes", "type": "nullable_nonneg_int"},
+    {"label": "data/page_freshness_report.json", "path": "site_copy.same", "type": "nullable_bool"},
 
-    {"label": "data/script_inventory_report.json", "path": "counts", "type": "str_int_map"},
+    {"label": "data/script_inventory_report.json", "path": "generated_by", "type": "str"},
+    {"label": "data/script_inventory_report.json", "path": "readme", "type": "str"},
+    {"label": "data/script_inventory_report.json", "path": "section", "type": "str"},
+    {"label": "data/script_inventory_report.json", "path": "parse_error", "type": "nullable_str"},
+    {"label": "data/script_inventory_report.json", "path": "documented", "type": "str_list"},
+    {"label": "data/script_inventory_report.json", "path": "actual", "type": "str_list"},
+    {"label": "data/script_inventory_report.json", "path": "undocumented", "type": "str_list"},
+    {"label": "data/script_inventory_report.json", "path": "ghost", "type": "str_list"},
+    {"label": "data/script_inventory_report.json", "path": "data", "type": "dict"},
+    {"label": "data/script_inventory_report.json", "path": "docs", "type": "dict"},
+    {"label": "data/script_inventory_report.json", "path": "schema", "type": "dict"},
+    {"label": "data/script_inventory_report.json", "path": "top", "type": "dict"},
+    {"label": "data/script_inventory_report.json", "path": "top_dirs", "type": "dict"},
     {"label": "data/script_inventory_report.json", "path": "annotations", "type": "dict"},
+    {"label": "data/script_inventory_report.json", "path": "runbook", "type": "dict"},
+    {"label": "data/script_inventory_report.json", "path": "ok", "type": "bool"},
+    {"label": "data/script_inventory_report.json", "path": "counts", "type": "str_int_map"},
+    {"label": "data/script_inventory_report.json", "path": "data.section", "type": "str"},
+    {"label": "data/script_inventory_report.json", "path": "data.parse_error", "type": "nullable_str"},
+    {"label": "data/script_inventory_report.json", "path": "data.documented", "type": "str_list"},
+    {"label": "data/script_inventory_report.json", "path": "data.actual", "type": "str_list"},
+    {"label": "data/script_inventory_report.json", "path": "data.undocumented", "type": "str_list"},
+    {"label": "data/script_inventory_report.json", "path": "data.ghost", "type": "str_list"},
+    {"label": "data/script_inventory_report.json", "path": "data.ok", "type": "bool"},
+    {"label": "data/script_inventory_report.json", "path": "docs.section", "type": "str"},
+    {"label": "data/script_inventory_report.json", "path": "docs.parse_error", "type": "nullable_str"},
+    {"label": "data/script_inventory_report.json", "path": "docs.documented", "type": "str_list"},
+    {"label": "data/script_inventory_report.json", "path": "docs.actual", "type": "str_list"},
+    {"label": "data/script_inventory_report.json", "path": "docs.undocumented", "type": "str_list"},
+    {"label": "data/script_inventory_report.json", "path": "docs.ghost", "type": "str_list"},
+    {"label": "data/script_inventory_report.json", "path": "docs.ok", "type": "bool"},
+    {"label": "data/script_inventory_report.json", "path": "schema.section", "type": "str"},
+    {"label": "data/script_inventory_report.json", "path": "schema.parse_error", "type": "nullable_str"},
+    {"label": "data/script_inventory_report.json", "path": "schema.documented", "type": "str_list"},
+    {"label": "data/script_inventory_report.json", "path": "schema.actual", "type": "str_list"},
+    {"label": "data/script_inventory_report.json", "path": "schema.undocumented", "type": "str_list"},
+    {"label": "data/script_inventory_report.json", "path": "schema.ghost", "type": "str_list"},
+    {"label": "data/script_inventory_report.json", "path": "schema.ok", "type": "bool"},
+    {"label": "data/script_inventory_report.json", "path": "top.section", "type": "str"},
+    {"label": "data/script_inventory_report.json", "path": "top.parse_error", "type": "nullable_str"},
+    {"label": "data/script_inventory_report.json", "path": "top.documented", "type": "str_list"},
+    {"label": "data/script_inventory_report.json", "path": "top.actual", "type": "str_list"},
+    {"label": "data/script_inventory_report.json", "path": "top.undocumented", "type": "str_list"},
+    {"label": "data/script_inventory_report.json", "path": "top.ghost", "type": "str_list"},
+    {"label": "data/script_inventory_report.json", "path": "top.ok", "type": "bool"},
+    {"label": "data/script_inventory_report.json", "path": "top_dirs.section", "type": "str"},
+    {"label": "data/script_inventory_report.json", "path": "top_dirs.parse_error", "type": "nullable_str"},
+    {"label": "data/script_inventory_report.json", "path": "top_dirs.documented", "type": "str_list"},
+    {"label": "data/script_inventory_report.json", "path": "top_dirs.actual", "type": "str_list"},
+    {"label": "data/script_inventory_report.json", "path": "top_dirs.undocumented", "type": "str_list"},
+    {"label": "data/script_inventory_report.json", "path": "top_dirs.ghost", "type": "str_list"},
+    {"label": "data/script_inventory_report.json", "path": "top_dirs.ok", "type": "bool"},
+    {"label": "data/script_inventory_report.json", "path": "annotations.section", "type": "str"},
+    {"label": "data/script_inventory_report.json", "path": "annotations.parse_error", "type": "nullable_str"},
     {"label": "data/script_inventory_report.json", "path": "annotations.entries", "type": "nonneg_int"},
     {"label": "data/script_inventory_report.json", "path": "annotations.commented", "type": "nonneg_int"},
+    {"label": "data/script_inventory_report.json", "path": "annotations.uncommented", "type": "str_list"},
     {"label": "data/script_inventory_report.json", "path": "annotations.prefixed", "type": "nonneg_int"},
+    {"label": "data/script_inventory_report.json", "path": "annotations.prefix_missing", "type": "str_list"},
+    {"label": "data/script_inventory_report.json", "path": "annotations.prefix_unknown", "type": "str_list"},
+    {"label": "data/script_inventory_report.json", "path": "annotations.prefix_scope_invalid", "type": "str_list"},
+    {"label": "data/script_inventory_report.json", "path": "annotations.prefix_counts", "type": "str_int_map"},
     {"label": "data/script_inventory_report.json", "path": "annotations.generated", "type": "nonneg_int"},
     {"label": "data/script_inventory_report.json", "path": "annotations.generated_named", "type": "nonneg_int"},
-    {"label": "data/script_inventory_report.json", "path": "annotations.uncommented", "type": "list"},
-    {"label": "data/script_inventory_report.json", "path": "annotations.prefix_missing", "type": "list"},
-    {"label": "data/script_inventory_report.json", "path": "annotations.prefix_unknown", "type": "list"},
-    {"label": "data/script_inventory_report.json", "path": "annotations.prefix_scope_invalid", "type": "list"},
-    {"label": "data/script_inventory_report.json", "path": "annotations.generated_missing_script", "type": "list"},
-    {"label": "data/script_inventory_report.json", "path": "annotations.prefix_counts", "type": "str_int_map"},
+    {"label": "data/script_inventory_report.json", "path": "annotations.generated_missing_script", "type": "str_list"},
     {"label": "data/script_inventory_report.json", "path": "annotations.ok", "type": "bool"},
-    {"label": "data/script_inventory_report.json", "path": "runbook", "type": "dict"},
-    {"label": "data/script_inventory_report.json", "path": "runbook.expected", "type": "list"},
-    {"label": "data/script_inventory_report.json", "path": "runbook.mentioned", "type": "list"},
-    {"label": "data/script_inventory_report.json", "path": "runbook.prose_mentioned", "type": "list"},
-    {"label": "data/script_inventory_report.json", "path": "runbook.prose_only", "type": "list"},
-    {"label": "data/script_inventory_report.json", "path": "runbook.all_mentioned", "type": "list"},
-    {"label": "data/script_inventory_report.json", "path": "runbook.missing", "type": "list"},
-    {"label": "data/script_inventory_report.json", "path": "runbook.ghost", "type": "list"},
-    {"label": "data/script_inventory_report.json", "path": "runbook.role_mismatch", "type": "list"},
+    {"label": "data/script_inventory_report.json", "path": "runbook.section", "type": "str"},
+    {"label": "data/script_inventory_report.json", "path": "runbook.parse_error", "type": "nullable_str"},
+    {"label": "data/script_inventory_report.json", "path": "runbook.expected", "type": "str_list"},
+    {"label": "data/script_inventory_report.json", "path": "runbook.mentioned", "type": "str_list"},
+    {"label": "data/script_inventory_report.json", "path": "runbook.prose_mentioned", "type": "str_list"},
+    {"label": "data/script_inventory_report.json", "path": "runbook.prose_only", "type": "str_list"},
+    {"label": "data/script_inventory_report.json", "path": "runbook.all_mentioned", "type": "str_list"},
+    {"label": "data/script_inventory_report.json", "path": "runbook.missing", "type": "str_list"},
+    {"label": "data/script_inventory_report.json", "path": "runbook.ghost", "type": "str_list"},
+    {"label": "data/script_inventory_report.json", "path": "runbook.role_mismatch", "type": "str_list"},
     {"label": "data/script_inventory_report.json", "path": "runbook.ok", "type": "bool"},
 
     {"label": "data/leveling_budget_report.json", "path": "checked_strict", "type": "nonneg_int"},
@@ -712,6 +787,7 @@ CLOSING_SEMANTIC_FIELD_RULES = (
     {"label": "data/skill_plan_audit.json", "path": "strict_convention", "type": "nonneg_int"},
     {"label": "data/skill_plan_audit.json", "path": "legacy_convention", "type": "nonneg_int"},
     {"label": "data/skill_plan_audit.json", "path": "legacy_heroes", "type": "str_list"},
+    {"label": "data/skill_plan_audit.json", "path": "data_gaps", "type": "dict_list"},
     {"label": "data/skill_plan_audit.json", "path": "errors", "type": "list"},
     {"label": "data/skill_plan_audit.json", "path": "warnings", "type": "list"},
     {"label": "data/skill_plan_audit.json", "path": "counts", "type": "str_int_map"},
@@ -765,8 +841,13 @@ _SEM_FIELD_MESSAGES = {
     "bool": "须为布尔值",
     "list": "须为数组",
     "dict": "须为对象",
+    "str": "须为字符串",
+    "nullable_str": "须为字符串或 null",
+    "nullable_nonneg_int": "须为非负整数或 null",
+    "nullable_bool": "须为布尔值或 null",
     "str_int_map": "须为字符串到非负整数的对象",
     "str_list": "须为字符串数组",
+    "dict_list": "须为对象数组",
 }
 
 
@@ -794,11 +875,21 @@ def _sem_value_matches_rule(value, typ):
         return isinstance(value, list)
     if typ == "dict":
         return isinstance(value, dict)
+    if typ == "str":
+        return isinstance(value, str)
+    if typ == "nullable_str":
+        return value is None or isinstance(value, str)
+    if typ == "nullable_nonneg_int":
+        return value is None or _sem_nonneg_int(value)
+    if typ == "nullable_bool":
+        return value is None or isinstance(value, bool)
     if typ == "str_int_map":
         return isinstance(value, dict) and all(
             isinstance(k, str) and _sem_nonneg_int(v) for k, v in value.items())
     if typ == "str_list":
         return isinstance(value, list) and all(isinstance(x, str) for x in value)
+    if typ == "dict_list":
+        return isinstance(value, list) and all(isinstance(x, dict) for x in value)
     raise ValueError("unknown semantic field type: %s" % typ)
 
 
@@ -2404,8 +2495,13 @@ def selftest():
             "bool": 1,
             "list": {},
             "dict": [],
+            "str": 1,
+            "nullable_str": 1,
+            "nullable_nonneg_int": -1,
+            "nullable_bool": 1,
             "str_int_map": {"x": True},
             "str_list": [1],
+            "dict_list": ["x"],
         }
         field_mutations_ok = True
         checked_field_rules = 0
@@ -2450,6 +2546,65 @@ def selftest():
             and len(seen_labels) == len(spec_labels)
         )
         record("closing-semantics-field-manifest-rejects-bad-types-with-semantic-not-drift", ok)
+
+        # 第516轮追加两条：字段清单必须覆盖五份报告全部顶层键与固定容器键、全部声明类型；非可空规则删键仍须报错。
+        paths_by_label_516 = {}
+        for r in field_rules:
+            paths_by_label_516.setdefault(r["label"], set()).add(r["path"])
+        fixed_containers_516 = {
+            "data/page_freshness_report.json": ["site_copy"],
+            "data/script_inventory_report.json": ["data", "docs", "schema", "top", "top_dirs",
+                                                   "annotations", "runbook"],
+        }
+        cover_ok_516 = True
+        for label in spec_labels:
+            doc = base_510[label]
+            paths = paths_by_label_516.get(label, set())
+            for k in doc:
+                if k not in paths and not any(p.startswith(k + ".") for p in paths):
+                    cover_ok_516 = False
+                    print("quality_audit: selftest top-level field uncovered %s %s" % (label, k))
+            for cname in fixed_containers_516.get(label, []):
+                cobj = doc.get(cname)
+                if not isinstance(cobj, dict):
+                    cover_ok_516 = False
+                    continue
+                for k in cobj:
+                    if "%s.%s" % (cname, k) not in paths:
+                        cover_ok_516 = False
+                        print("quality_audit: selftest container field uncovered %s %s.%s" % (label, cname, k))
+        ok = (
+            cover_ok_516 and len(field_rules) == 124
+            and {r["type"] for r in field_rules} == set(_SEM_FIELD_MESSAGES)
+            and set(paths_by_label_516) == set(spec_labels)
+        )
+        record("closing-semantics-field-manifest-covers-top-level-fixed-containers-and-types", ok)
+
+        missing_rules_ok_516 = True
+        missing_rules_checked_516 = 0
+        for r in field_rules:
+            if r["type"].startswith("nullable_"):
+                continue
+            doc = sem_copy(r["label"])
+            keys = r["path"].split(".")
+            cur = doc
+            for key in keys[:-1]:
+                cur = cur[key]
+            cur.pop(keys[-1], None)
+            joined = " ".join(_closing_report_semantics(r["label"], doc))
+            expected = "%s %s" % (r["path"], _SEM_FIELD_MESSAGES[r["type"]])
+            missing_rules_checked_516 += 1
+            if expected not in joined:
+                missing_rules_ok_516 = False
+                print("quality_audit: selftest missing-field rule miss %s -> %s" % (r["path"], joined[:200]))
+                break
+        ok = (
+            missing_rules_ok_516 and missing_rules_checked_516 == sum(
+                1 for r in field_rules if not r["type"].startswith("nullable_"))
+            and missing_rules_checked_516 == 109
+            and all(_closing_report_semantics(label, base_510[label]) == [] for label in spec_labels)
+        )
+        record("closing-semantics-required-field-rules-reject-deleted-keys", ok)
 
         def mut_set(path, value):
             def mut(doc):
