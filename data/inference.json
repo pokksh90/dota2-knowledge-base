@@ -10004,6 +10004,84 @@
       "conclusion": "第507轮收尾应核对版本 0.9.235、定理层 760 条、页面叶值 77,273，counts 34 键、info 11 条与 0 error / 0 warning 保持不变，页面与发布副本同字节。",
       "application": "收尾时按 docs/build.py、sync_site.py、check_page_freshness.py --write-report 与 quality_audit.py --write-report 循环收敛，直到磁盘 quality_report.json 的 md5 稳定、页内嵌 quality 与磁盘一致、新鲜度 ok 且 diff_count 0、site same true，并复核版本 0.9.235、定理层 760 条与叶值 77,273。",
       "confidence": "verified"
+    },
+    {
+      "id": "selftest-summary-report-must-record-per-suite-and-total-counts",
+      "title": "独立收尾自检核对报告必须逐套记录用例通过与总数并汇总七套口径",
+      "premises": [
+        "round507-record-channel-probes-extend-seven-suites-to-196",
+        "round506-rendered-channel-probes-extend-seven-suites-to-192",
+        "round507-record-channel-probes-bump-version-and-leaf-count-to-77273"
+      ],
+      "derivation": "第507轮把七套自检汇总推进到 19/10/10/10/50/33/64 共 196 条，但这些数字只出现在终端 stdout 的 selftest-cases 汇总行与 README、推断层的散文里，没有落成独立机器可读的核对报告；stdout 随进程消失，README 手抄数字会过期，而仅有一行合计也看不出每套的 name、cases_passed、cases_total、has_cases 与 returncode。第487轮起聚合器已经逐套捕获输出并解析末次 selftest N/M passed，具备生成逐套明细的数据来源，因此收尾报告必须把 suites 列表与 case_passed、case_total、case_suites、suite_passed、suite_total、readonly_unchanged、readonly_total 和 ok 一并写出，才能把合计与逐套口径同时固定下来。",
+      "conclusion": "七套自检收尾核对报告必须逐套记录 name、cases_passed、cases_total、has_cases 与 returncode，并同时记录套件数、用例数与只读哨兵汇总。",
+      "application": "在 _run_selftest_all 聚合阶段维护 suite_rows，--write-selftest-report 将 generated_by、suites、suite_passed/suite_total、case_passed/case_total/case_suites、readonly_unchanged/readonly_total 与 ok 写入 data/selftest_summary_report.json；后续核对直接读取报告中的逐套字段与总计，不再从终端文本反推。",
+      "confidence": "verified"
+    },
+    {
+      "id": "selftest-summary-report-write-must-reread-parse-and-compare",
+      "title": "收尾自检汇总报告写入后必须重读解析并与内存对象逐值比较",
+      "premises": [
+        "selftest-summary-report-must-record-per-suite-and-total-counts",
+        "closing-script-write-report-success-and-failure-outputs-must-remain-path-hygienic",
+        "closing-script-path-guard-order-and-resume-cases-must-stay-readonly"
+      ],
+      "derivation": "第493至496轮为其余 --write-report 报告确立了同一写后重读口径：写完不重读就直接报成功时，缓冲区截断、目录变化或落盘对象与内存不一致都无法被发现；自检汇总报告会被后续轮次当作七套用例计数的核对依据，若只打印 selftest-report -> 而不校验磁盘内容，缺 suites 项、计数被截断或 ok 布尔写反仍会显示成功。要保证报告与聚合器内存结果一致，必须在写入后重新打开按 UTF-8 解析 JSON，并与内存 summary 逐值相等才判定成功，成功行也只打印相对标签。若写后校验读取文件时抛出 OSError 或 JSON 解析异常，也必须返回 1 而不是抛出未捕获异常，并保留已经写出的文件供排查，且不得打印成功行。另外，写后校验成功时 summary 中的 suites 列表顺序必须与逐套运行顺序一致，避免排序或去重改变逐套分母；校验失败时保留已经写出的文件并只输出相对标签诊断，不输出临时路径。",
+      "conclusion": "自检汇总报告写入后必须重新读取并按 UTF-8 解析 JSON、与内存 summary 逐值比较，完全一致才返回成功并打印相对标签，读取、解析失败或内容不一致一律返回 1。",
+      "application": "在 --write-selftest-report 写完 data/selftest_summary_report.json 后用 json.load 重读并直接与 summary 比较；解析失败或内容不一致返回 1 且不打印成功行；新增临时目录自检构造两套输出（2/2 与 1/2）断言落盘报告 suites 列表、case_passed/case_total 与 ok:false 均与内存一致。",
+      "confidence": "verified"
+    },
+    {
+      "id": "selftest-summary-report-write-failure-must-return-2-and-keep-relative-label",
+      "title": "自检汇总报告写入失败必须返回 2、保留相对标签且不泄露临时路径",
+      "premises": [
+        "selftest-summary-report-write-must-reread-parse-and-compare",
+        "main-audit-dual-line-probe-must-assert-zero-exit-and-clean-good-aggregate",
+        "closing-script-write-report-success-and-failure-outputs-must-remain-path-hygienic"
+      ],
+      "derivation": "其余收尾脚本已约定写入失败返回 2、写后读取或解析失败或内容不一致返回 1，诊断只用稳定相对标签与异常类型名，且异常消息中的绝对路径要经 _exception_summary 替换为 <file>；主审计此前主要覆盖自检聚合与只读哨兵校验，第508轮新增的报告写出分支必须沿用同一口径，否则目标目录缺失时 FileNotFoundError 会把临时目录或仓库根路径带进 stdout，也可能把报告写入失败误判为普通自检失败。写入失败时不得留下 selftest-report -> 成功行，也不得自动创建缺失目录。同时，诊断的 base 必须取目标报告所在目录而不是写死仓库根或 data 目录，这样目标位于临时目录时也能把消息中的路径替换为 <file>，保证错误信息仍可读又不泄露环境路径。相对标签固定写成 data/selftest_summary_report.json，即使 summary_path 位于临时目录也不改写标签；自检还必须断言缺失目录未被自动创建，防止重试时掩盖配置错误。",
+      "conclusion": "自检汇总报告写入失败必须返回 2，诊断单行仅含相对标签 data/selftest_summary_report.json 与净化异常摘要，不打印成功行、不创建目录且输出无绝对路径。",
+      "application": "在 summary_path 的 open 抛 OSError 时返回 2 并打印 quality_audit: 写自检汇总报告失败：<label> (<Type>: <summary>)，base 取目标路径所在目录；自检把目标设为临时目录下缺失子目录，断言返回 2、输出含 FileNotFoundError 与 <file>、不含 selftest-report ->、_path_leaks 对三针为空表且目录未创建。",
+      "confidence": "verified"
+    },
+    {
+      "id": "selftest-summary-report-must-preserve-ok-false-and-failed-suite-codes",
+      "title": "自检汇总报告必须保留失败套件退出码、通过数与 ok:false 而不因写盘粉饰",
+      "premises": [
+        "selftest-summary-report-must-record-per-suite-and-total-counts",
+        "closing-script-selftest-output-hygiene-case-must-stay-readonly-and-keep-return-codes",
+        "main-audit-dual-line-probe-must-assert-zero-exit-and-clean-good-aggregate"
+      ],
+      "derivation": "聚合器的 passed 条件同时要求 suites 非空、rels 非空、全部套件返回 0、全部哨兵未变与用例通过数等于总数；如果报告把 ok 硬编码为 true 或只记录总计而丢失逐套退出码，后续轮次看到报告文件存在或用例分母等于分子就会误把失败轮次当成通过。第503轮的多套失败聚合计数用例已经说明逐套 returncode 与 case_passed、cases_total 必须按原值保留；收尾报告因此必须如实记录失败套件的 returncode 与非零计数，并让顶层 ok 与聚合 passed 一致，自检失败时仍写出报告但返回 1。报告顶层 ok 必须由 passed 计算并序列化为 JSON 布尔值，不能写成字符串或 null；readonly_unchanged 与 readonly_total 也照实记录，只有哨兵全数未变才允许 ok 为真。同时真实轮次的全绿报告应保留 suite_passed 等于 suite_total 与 ok:true，不能反过来把所有报告都标成失败。",
+      "conclusion": "自检汇总报告必须如实保留失败套件的 returncode、cases_passed/cases_total 与顶层 ok:false，同时聚合退出码仍返回 1。",
+      "application": "自检用 counted_good_508（2/2 返回 0）与 counted_bad_508（1/2 返回 1）两套同场运行并写临时报告，断言 rc 为 1、report.ok 为 false、suite_passed=1/suite_total=2、case_passed=3/case_total=4，并在 suites 中逐项核对 name、cases_passed、cases_total、has_cases 与 returncode。",
+      "confidence": "verified"
+    },
+    {
+      "id": "selftest-summary-report-cases-extend-main-audit-to-66-and-seven-suites-to-198",
+      "title": "自检汇总报告两条用例并入后主审计六十六条、七套合计一百九十八条",
+      "premises": [
+        "round507-record-channel-probes-extend-seven-suites-to-196",
+        "round506-rendered-channel-probes-extend-seven-suites-to-192",
+        "closing-script-output-hygiene-cases-extend-seven-suites-to-184"
+      ],
+      "derivation": "第507轮结束时七套分布为 check_script_inventory 19、check_count_claims 10、audit_skill_plans 10、check_leveling_budget 10、check_page_freshness 50、sync_site 33、quality_audit 64 合计 196 条；第508轮六支脚本未改，只在主审计 selftest 的临时目录块新增 selftest-summary-report-records-suite-and-case-counts 与 selftest-summary-report-write-failure-returns-2-with-relative-label 两条，前者覆盖成功写入并回读的字段形状与失败套件退出码，后者覆盖坏目录写入返回 2 与相对标签诊断。因此主审计由六十四条增至六十六条，其余六支保持不变，聚合器 selftest-cases 应输出 198/198 cases passed across 7 suites，新增用例仍用假套件与临时路径，不加载数据、不改 counts 34 键与 info 11 条。",
+      "conclusion": "第508轮完成后七套自检分布为 19/10/10/10/50/33/66、合计 198 条，主审计 selftest-cases 应输出 198/198。",
+      "application": "改完 quality_audit.py 后先跑主审计自身 selftest 确认 66/66，再跑 quality_audit.py --selftest 核对 selftest-cases 198/198 cases passed across 7 suites、selftest-all 7/7 suites passed 与 readonly 8/8 sentinels unchanged，最后跑 --write-selftest-report 生成 data/selftest_summary_report.json 并核对其中 case_total=198。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round508-selftest-summary-report-bumps-version-and-leaf-count-to-77327",
+      "title": "第508轮自检汇总报告与两条用例将版本升至 0.9.236、页面叶值增至 77,327",
+      "premises": [
+        "selftest-summary-report-cases-extend-main-audit-to-66-and-seven-suites-to-198",
+        "round507-record-channel-probes-bump-version-and-leaf-count-to-77273",
+        "round506-script-probes-bump-version-and-leaf-count-to-77219"
+      ],
+      "derivation": "第506轮新增六条定理时定理层从 748 增到 754、页面叶值从 77,165 增到 77,219、版本 0.9.234；第507轮新增六条定理时定理层从 754 增到 760、页面叶值从 77,273、版本 0.9.235，并保持每条定理 6 个标量字段加 3 个 premises 元素共 9 个叶值增量。第508轮新增六条定理使 inference 从 760 增到 766、索引 760 至 765，每条 3 个 premises 共增加 54 个叶值；data/selftest_summary_report.json 不进入 docs/build.py 的页面载荷，也不被 check_count_claims 扫描，新增自检用例同样不改 counts 34 键与 info 11 条，因此它只增加 data/ 目录登记的生成物数量，页面叶值仍只随定理增长，从 77,273 增到 77,327，版本升至 0.9.236。",
+      "conclusion": "第508轮收尾应核对版本 0.9.236、定理层 766 条、页面叶值 77,327，counts 34 键、info 11 条与 0 error / 0 warning 保持不变，页面与发布副本同字节。",
+      "application": "收尾按 docs/build.py、sync_site.py、check_page_freshness.py --write-report 与 quality_audit.py --write-report 循环收敛，直到磁盘 quality_report.json 的 md5 连续一致、页内嵌 quality 与磁盘一致、新鲜度 ok 且 diff_count 0、site same true，再运行 quality_audit.py --write-selftest-report 写出 data/selftest_summary_report.json 并核对报告 case_total=198。",
+      "confidence": "verified"
     }
   ]
 }

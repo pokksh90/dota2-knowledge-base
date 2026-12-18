@@ -169,6 +169,15 @@ td/x.json 与 ROOT/README.md 两条 PASS 记录行并返回 0，走完整聚合�
 check_script_inventory、check_page_freshness 与 sync_site 的独立 "probe " 注入文本
 同轮改拼实际记录行通道并各补一条双针保序用例，自检 18→19、49→50、32→33，七套合计
 19+10+10+10+50+33+64=196 条，仍不加载数据、不写报告、不改 counts 34 键与 info 11 条。
+
+第 508 轮：把七套自检用例汇总写入独立收尾核对报告 data/selftest_summary_report.json：
+--write-selftest-report 在逐套运行与只读哨兵复核后写出 generated_by、逐套 name/cases_passed/
+cases_total/has_cases/returncode、suite_passed/suite_total、case_passed/case_total/case_suites、
+readonly_unchanged/readonly_total 与 ok，并写后重读解析 JSON 逐值比较；写入失败返回 2、
+写后校验失败返回 1、自检失败仍返回 1，成功时打印相对标签 selftest-report ->。
+--selftest 仍只读不写报告、不改 counts 34 键与 info 11 条。主审计自检追加两条临时目录用例：
+汇总报告记录两套（2/2 与 1/2）的套件/用例计数与 ok:false，以及坏目录写入返回 2、诊断单行含
+相对标签且输出不含临时路径；主审计自检 64→66 条，七套合计 19+10+10+10+50+33+66=198 条。
 """
 import hashlib
 import importlib
@@ -304,13 +313,14 @@ def _default_suite_specs():
     ]
 
 
-def _run_selftest_all(suite_specs=None, sentinels=None, root=None):
+def _run_selftest_all(suite_specs=None, sentinels=None, root=None, summary_path=None):
     base = ROOT if root is None else root
     rels = READONLY_SENTINELS if sentinels is None else tuple(sentinels)
     before = _readonly_snapshot(base, rels)
     old_dwb = sys.dont_write_bytecode
     sys.dont_write_bytecode = True
     suites = []
+    suite_rows = []
     case_passed = 0
     case_total = 0
     case_suites = 0
@@ -346,6 +356,13 @@ def _run_selftest_all(suite_specs=None, sentinels=None, root=None):
                 case_total += int(m.group(2))
                 case_suites += 1
             suites.append((name, rc))
+            suite_rows.append({
+                "name": name,
+                "cases_passed": int(m.group(1)) if m is not None else 0,
+                "cases_total": int(m.group(2)) if m is not None else 0,
+                "has_cases": m is not None,
+                "returncode": rc,
+            })
     finally:
         sys.dont_write_bytecode = old_dwb
     after = _readonly_snapshot(base, rels)
@@ -379,6 +396,39 @@ def _run_selftest_all(suite_specs=None, sentinels=None, root=None):
         and unchanged == len(rels)
         and cases_ok
     )
+    if summary_path is not None:
+        summary = {
+            "generated_by": "scripts/quality_audit.py --write-selftest-report",
+            "suites": suite_rows,
+            "suite_passed": suites_ok,
+            "suite_total": len(suites),
+            "case_passed": case_passed,
+            "case_total": case_total,
+            "case_suites": case_suites,
+            "readonly_unchanged": unchanged,
+            "readonly_total": len(rels),
+            "ok": passed,
+        }
+        label = "data/selftest_summary_report.json"
+        base_dir = os.path.dirname(os.path.abspath(summary_path))
+        try:
+            with open(summary_path, "w", encoding="utf-8") as f:
+                json.dump(summary, f, ensure_ascii=False, indent=2)
+        except OSError as exc:
+            print("quality_audit: 写自检汇总报告失败：%s (%s: %s)" % (
+                label, type(exc).__name__, _exception_summary(exc, base_dir)))
+            return 2
+        try:
+            with open(summary_path, encoding="utf-8") as f:
+                reread = json.load(f)
+        except Exception as exc:  # noqa: BLE001
+            print("quality_audit: 自检汇总报告写后校验失败：%s (%s: %s)" % (
+                label, type(exc).__name__, _exception_summary(exc, base_dir)))
+            return 1
+        if reread != summary:
+            print("quality_audit: 自检汇总报告写后校验不一致：%s" % label)
+            return 1
+        print("quality_audit: selftest-report -> %s" % label)
     return 0 if passed else 1
 
 
@@ -1226,6 +1276,60 @@ def selftest():
         )
         record("output-hygiene-guard-turns-red-on-injected-dual-lines-needle-order", ok)
 
+        # 第508轮追加两条：自检汇总报告落盘回读与写入失败分支。
+        def counted_good_508():
+            print("quality_audit: selftest PASS fake-a")
+            print("quality_audit: selftest 2/2 passed")
+            return 0
+
+        def counted_bad_508():
+            print("quality_audit: selftest FAIL fake-b")
+            print("quality_audit: selftest 1/2 passed")
+            return 1
+
+        summary_508 = os.path.join(td, "selftest_summary_report.json")
+        buf508 = io.StringIO()
+        with contextlib.redirect_stdout(buf508):
+            rc_sum = _run_selftest_all(
+                [("counted", counted_good_508), ("broken", counted_bad_508)],
+                ["a.txt"], td, summary_path=summary_508)
+        out_sum = buf508.getvalue()
+        rep_sum = json.load(open(summary_508, encoding="utf-8"))
+        ok = (
+            rc_sum == 1
+            and "quality_audit: selftest-report -> data/selftest_summary_report.json" in out_sum
+            and rep_sum["generated_by"] == "scripts/quality_audit.py --write-selftest-report"
+            and rep_sum["suite_passed"] == 1 and rep_sum["suite_total"] == 2
+            and rep_sum["case_passed"] == 3 and rep_sum["case_total"] == 4
+            and rep_sum["case_suites"] == 2
+            and rep_sum["readonly_unchanged"] == 1 and rep_sum["readonly_total"] == 1
+            and rep_sum["ok"] is False
+            and rep_sum["suites"] == [
+                {"name": "counted", "cases_passed": 2, "cases_total": 2,
+                 "has_cases": True, "returncode": 0},
+                {"name": "broken", "cases_passed": 1, "cases_total": 2,
+                 "has_cases": True, "returncode": 1},
+            ]
+            and _path_leaks(out_sum, (td, os.path.abspath(td), ROOT)) == []
+        )
+        record("selftest-summary-report-records-suite-and-case-counts", ok)
+
+        bad_summary_508 = os.path.join(td, "missing-dir-508", "selftest_summary_report.json")
+        buf508b = io.StringIO()
+        with contextlib.redirect_stdout(buf508b):
+            rc_sum_bad = _run_selftest_all([("counted", counted_good_508)], ["a.txt"], td,
+                                           summary_path=bad_summary_508)
+        out_sum_bad = buf508b.getvalue()
+        ok = (
+            rc_sum_bad == 2
+            and "quality_audit: 写自检汇总报告失败：data/selftest_summary_report.json (FileNotFoundError: " in out_sum_bad
+            and "<file>" in out_sum_bad
+            and "selftest-report ->" not in out_sum_bad
+            and _path_leaks(out_sum_bad, (td, os.path.abspath(td), ROOT)) == []
+            and not os.path.exists(bad_summary_508)
+        )
+        record("selftest-summary-report-write-failure-returns-2-with-relative-label", ok)
+
     fails = sum(1 for _, ok in results if not ok)
     print("quality_audit: selftest %d/%d passed" % (len(results) - fails, len(results)))
     return 0 if fails == 0 else 1
@@ -1268,6 +1372,8 @@ def write_report(report, path=None, reader=None, label=None):
 def main():
     if "--selftest" in sys.argv:
         return _run_selftest_all()
+    if "--write-selftest-report" in sys.argv:
+        return _run_selftest_all(summary_path=os.path.join(D, "selftest_summary_report.json"))
     heroes = load("heroes.json")
     rules = load("rules.json")
     inference = load("inference.json")

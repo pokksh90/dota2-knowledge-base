@@ -1,0 +1,62 @@
+{
+  "generated_by": "scripts/quality_audit.py --write-selftest-report",
+  "suites": [
+    {
+      "name": "check_script_inventory",
+      "cases_passed": 19,
+      "cases_total": 19,
+      "has_cases": true,
+      "returncode": 0
+    },
+    {
+      "name": "check_count_claims",
+      "cases_passed": 10,
+      "cases_total": 10,
+      "has_cases": true,
+      "returncode": 0
+    },
+    {
+      "name": "audit_skill_plans",
+      "cases_passed": 10,
+      "cases_total": 10,
+      "has_cases": true,
+      "returncode": 0
+    },
+    {
+      "name": "check_leveling_budget",
+      "cases_passed": 10,
+      "cases_total": 10,
+      "has_cases": true,
+      "returncode": 0
+    },
+    {
+      "name": "check_page_freshness",
+      "cases_passed": 50,
+      "cases_total": 50,
+      "has_cases": true,
+      "returncode": 0
+    },
+    {
+      "name": "sync_site",
+      "cases_passed": 33,
+      "cases_total": 33,
+      "has_cases": true,
+      "returncode": 0
+    },
+    {
+      "name": "quality_audit",
+      "cases_passed": 66,
+      "cases_total": 66,
+      "has_cases": true,
+      "returncode": 0
+    }
+  ],
+  "suite_passed": 7,
+  "suite_total": 7,
+  "case_passed": 198,
+  "case_total": 198,
+  "case_suites": 7,
+  "readonly_unchanged": 8,
+  "readonly_total": 8,
+  "ok": true
+}
