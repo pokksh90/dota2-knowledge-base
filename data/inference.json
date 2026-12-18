@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-19 22:25"
+    "last_updated": "2026-12-19 23:25"
   },
   "inferences": [
     {
@@ -11251,6 +11251,84 @@
       "derivation": "第522轮结束时定理层 850 条、页面叶值 78,094、主审计自检 93 条、七套 19/11/12/12/50/33/93 合计 230 条、关系 69 条、版本 0.9.250。第523轮把关系由六十九条扩为七十五条（顶层八键键序、errors/warnings 条目键序与非空、check 二十一项白名单、data_gaps 恰含 hero/skill 两非空键、data_gaps hero 非降序且组合不重复、counts 键序），主审计自检追加两条（真实 build_report 加富夹具零误报；合法夹具接受加八种漂移拒绝），主审计从 93 增至 95；其余六支保持 19/11/12/12/50/33，七套变为 19/11/12/12/50/33/95 合计 232 条。新增六条定理使定理层 850→856，每条九个叶值共增五十四叶值，页面叶值从 78,094 增到 78,148，版本升为 0.9.251。",
       "conclusion": "第523轮收尾应核对版本 0.9.251、定理层 856 条、关系 75 条、七套自检 232 条（19/11/12/12/50/33/95）、quality counts 四十三键、info 十三条与页面叶值 78,148，审计保持 0 error / 0 warning。",
       "application": "按固定顺序刷新五份软检查与 selftest_summary 报告，再执行页面重建、发布副本同步与两轮质量/新鲜度收敛；最后核对 inference=856、selftest_summary_cases=232、counts 键数 43、info 13、页面叶值 78,148、版本 0.9.251、新鲜度差异 0 且副本同字节，再提交并同步 GitHub。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-semantic-leveling-top-level-keys-are-fixed-five-in-order",
+      "title": "leveling_budget_report 的顶层键集与顺序须恰为 build_report() 返回的固定五键",
+      "premises": [
+        "closing-semantic-skill-plan-top-level-keys-are-fixed-eight-in-order",
+        "closing-report-semantics-must-validate-denominators-not-only-top-level-equality",
+        "closing-semantic-field-manifest-must-cover-all-top-level-and-fixed-container-keys"
+      ],
+      "derivation": "check_leveling_budget.build_report() 以字面量返回 {'checked_strict','error_count','errors','variant_count','variants'}，键序固定。CLOSING_SEMANTIC_FIELD_RULES 只逐字段查类型，漂移比较用 Python 字典相等且忽略对象键序，因此 exchanged 键序（如把 checked_strict 与 error_count 互换）不会被发现。把 tuple(doc.keys()) 与固定五键元组整体比对，可同时锁住键集、键序以及缺键/多键。",
+      "conclusion": "leveling_budget_report 顶层键序列必须恰为 checked_strict、error_count、errors、variant_count、variants。",
+      "application": "主审计在 data/leveling_budget_report.json 分支开头比较 tuple(doc) 与 _SEM_LEVELING_TOP_KEYS；自检用交换前两键的夹具断言命中「顶层键集与顺序须恰为 checked_strict/error_count/errors/variant_count/variants」，并用真实 build_report() 断言零误报。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-semantic-leveling-errors-are-nonempty-tuples-sorted-by-hero",
+      "title": "leveling_budget_report 的 errors 每项三元均非空，且 hero 序列须非降序",
+      "premises": [
+        "leveling-budget-and-skill-plan-reports-must-satisfy-count-conservation",
+        "closing-report-semantics-must-validate-denominators-not-only-top-level-equality",
+        "closing-semantic-field-manifest-must-cover-all-top-level-and-fixed-container-keys"
+      ],
+      "derivation": "build_report() 外层按 sorted(hb) 遍历英雄 slug，单个英雄内按检查顺序向 errors 追加 (slug, 阶段, 说明)，因此全部 errors 的 hero 序列必非降序。旧语义层只要求三元都是字符串且阶段属 L1/L2/L3，空字符串同样满足 isinstance(str) 却不指向任何英雄或诊断，且倒序 hero 列表仍能通过形状与计数检查。补上逐项 strip 非空与相邻 hero 比较，才锁住生成器的不变量。",
+      "conclusion": "errors 每项 [slug, 阶段, 说明] 三值均须为非空字符串，且所有条目的 hero（第一元）序列须非降序。",
+      "application": "主审计在形状检查通过后追加非空检查与 err_heroes 相邻比较；自检用空说明条目验证命中「errors[0] 的 slug/阶段/说明 须均为非空字符串」，用 clinkz 在 beastmaster 之前验证命中「errors 的 hero 须非降序」，富夹具的 beastmaster→clinkz 顺序断言接受。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-semantic-leveling-errors-share-stage-per-hero",
+      "title": "同一 hero 的 errors 阶段须全同，且多条错误时只可能全为 L3",
+      "premises": [
+        "leveling-budget-and-skill-plan-audits-must-expose-pure-build-report",
+        "closing-semantic-field-manifest-must-cover-all-top-level-and-fixed-container-keys",
+        "closing-semantic-tightening-a-rule-requires-updating-legal-fixtures-not-only-negative-ones"
+      ],
+      "derivation": "在 build_report() 的单英雄循环里：L1 等级覆盖不通过时追加一条 L1 后立即 continue；L2 段内找不到技能名时追加一条 L2 后立即 continue；L3a 越档会为每个越档技能各追加一条 L3，随后 if over: continue；只有未被上述分支截断的英雄才会继续走到 L3b，且 L3b 最多追加一条 L3。故同一 hero 的 errors 阶段序列要么单条 L1、要么单条 L2、要么一条或多条 L3，不可能 L1 与 L3 或 L1 与 L2 并存。旧语义只逐条查阶段白名单，无法发现同英雄混阶段。",
+      "conclusion": "errors 按 hero 分组后，同一 hero 的全部条目阶段必须相同；若该 hero 有多条错误，则这些阶段必须全为 L3。",
+      "application": "主审计用 stages_by_hero 收集每个 hero 的阶段列表，若去重后多于一种，或多条且存在非 L3 则报告；自检用同 hero 的 L1+L3 与 L1+L1 两种夹具均验证命中「同一 hero 的阶段须全同且多条时仅可为 L3」，富夹具中 clinkz 两条 L3 断言接受。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-semantic-leveling-variants-are-strictly-sorted-unique-slugs",
+      "title": "leveling_budget_report 的 variants 须按 slug 严格升序且不重复",
+      "premises": [
+        "leveling-budget-and-skill-plan-audits-must-expose-pure-build-report",
+        "closing-report-semantics-must-validate-denominators-not-only-top-level-equality",
+        "closing-semantic-leveling-variant-must-match-fours-and-fourteen"
+      ],
+      "derivation": "build_report() 只对通过 L1/L2 且未触发越档 continue 的英雄执行变体判断，并且仅当四档技能数不等于 3 时向 variants 追加 (slug, '4档技能 N 个', 档位表)。由于外层严格按 sorted(hb) 遍历，variant 的 slug 序列必为严格升序且同一 slug 最多出现一次。旧语义只逐项检查三元形状与四档计数，重复或倒序的 variants 仍能通过计数长度检查。",
+      "conclusion": "variants 的 slug 序列必须严格升序（相邻前项小于后项），因而不得重复。",
+      "application": "主审计比较 var_slugs 相邻项是否出现大于等于即报错；自检用 dark-willow→broodmother 倒序与 broodmother 重复两种夹具均验证命中「variants 的 slug 须为严格升序且不重复的字符串序列」，真实 build_report() 的 slug 序列断言严格升序。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-semantic-leveling-variant-fields-must-be-nonempty",
+      "title": "leveling_budget_report 的 variants 每项 slug/desc 非空且档位表键均须非空字符串",
+      "premises": [
+        "closing-semantic-leveling-variant-must-match-fours-and-fourteen",
+        "closing-semantic-field-manifest-must-cover-all-top-level-and-fixed-container-keys",
+        "closing-semantic-tightening-a-rule-requires-updating-legal-fixtures-not-only-negative-ones"
+      ],
+      "derivation": "variants 的 slug 来自真实英雄键、desc 为固定模板 '4档技能 N 个'、档位表键来自技能槽位中的技能 id，三者在生成器里都非空。旧语义只查 isinstance(str) 与 desc 正则可匹配性：空 slug 能通过字符串检查，档位表键为空串或全空白时只要值为 1~4 且总和 14 也能通过求和与计数检查；但空 slug 无法定位英雄，空技能键不是有效技能 id，属于无效条目。",
+      "conclusion": "variants 每项的 slug 与 desc 须为非空字符串，档位表每一枚键也须为非空字符串。",
+      "application": "主审计在 variants 形状检查通过后追加 item[0]/item[1] strip 非空与 tiers 键 strip 非空断言；自检构造空白档位表键的变体验证命中「variants[0] 的 slug/desc 须为非空字符串且档位表键须为非空字符串」，合法富夹具断言接受。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round524-leveling-key-order-and-sort-contracts-bump-version-to-0.9.252-and-leaf-count-to-78202",
+      "title": "第524轮补齐 leveling_budget_report 键序/非空/排序/阶段契约，版本升至 0.9.252、定理层 862 条、页面叶值增至 78,202",
+      "premises": [
+        "closing-semantic-leveling-top-level-keys-are-fixed-five-in-order",
+        "closing-semantic-leveling-errors-are-nonempty-tuples-sorted-by-hero",
+        "closing-semantic-leveling-variants-are-strictly-sorted-unique-slugs"
+      ],
+      "derivation": "第523轮结束时定理层 856 条、页面叶值 78,148、主审计自检 95 条、七套 19/11/12/12/50/33/95 合计 232 条、关系 75 条、版本 0.9.251。第524轮把关系由七十五条扩为八十一条（顶层五键键序、errors 三值非空、errors hero 非降序、同 hero 阶段全同且多条仅 L3、variants slug 严格升序且不重复、variant 字符串字段非空），主审计自检追加两条（真实 build_report 加富夹具零误报；合法夹具接受加八种漂移拒绝），主审计从 95 增至 97；其余六支保持 19/11/12/12/50/33，七套变为 19/11/12/12/50/33/97 合计 234 条。新增六条定理使定理层 856→862，每条九个叶值共增五十四叶值，页面叶值从 78,148 增到 78,202，版本升为 0.9.252。",
+      "conclusion": "第524轮收尾状态为版本 0.9.252、定理层 862 条、关系 81 条、主审计自检 97 条、七套合计 234 条、页面叶值 78,202",
+      "application": "用于后续轮次核对版本号、定理条数、关系条数、自检条数与页面叶值是否与第524轮收尾一致；任何一项偏离都说明计数或版本同步不完整。",
       "confidence": "verified"
     }
   ]

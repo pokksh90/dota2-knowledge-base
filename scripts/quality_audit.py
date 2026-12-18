@@ -294,6 +294,18 @@ data_gaps 恰含 hero/skill 两非空键、data_gaps 的 hero 非降序且组合
 含双错误双警告、跨英雄 data_gaps 的富夹具断言接受；用合法夹具接受加八种漂移（顶层键序、errors 键序、warnings
 未知检查项、空 detail、data_gaps 多键、hero 降序、组合重复、counts 键序交换）断言拒绝。主审计自检 93→95 条，
 七套合计 19+11+12+12+50+33+95=232 条。
+
+第 524 轮：审计 leveling_budget_report 报告与 check_leveling_budget.build_report() 的字段契约：旧校验只查顶层五键类型、
+error_count/variant_count 等于列表长度、errors 三元为字符串且阶段属 L1/L2/L3、variants 三元形状与「4档技能 N 个」计数，
+没有锁顶层键序、errors 空字符串、errors 的 hero 顺序、同英雄错误阶段组合、variants 的 slug 顺序与重复以及 variant 字段非空。
+build_report() 以字面量按固定五键返回；外层 for slug in sorted(hb) 使 errors 的 hero 非降序；单英雄在 L1/L2 后 continue，
+L3a 越档循环后 continue、L3b 只追加一条，故同 hero 阶段全同且多条时只能全为 L3；variants 仅对无错且 4 档数≠3 的英雄追加，
+slug 必严格升序且不重复。本轮新增 _SEM_LEVELING_TOP_KEYS，CLOSING_SEMANTIC_RELATIONS 由 75 条扩为 81 条
+（leveling-toplevel-keys-order、leveling-error-fields-nonempty、leveling-errors-sorted-by-hero、leveling-error-stage-per-hero、
+leveling-variants-sorted-unique、leveling-variant-fields-nonempty）；主审计 selftest 追加两条：用 check_leveling_budget.build_report()
+真实输出断言零误报并核对顶层键序与 variant slug 升序，另造含两条同英雄 L3 错误、跨英雄 L1/L3 错误和双变体的富夹具断言接受；
+用合法夹具接受加八种漂移（顶层键序交换、空说明、hero 降序、同英雄混阶段、同英雄双 L1、variant 逆序、slug 重复、空白档位键）
+断言拒绝。主审计自检 95→97 条，七套合计 19+11+12+12+50+33+97=234 条。
 """
 import hashlib
 import importlib
@@ -931,6 +943,12 @@ CLOSING_SEMANTIC_RELATIONS = (
     {"id": "leveling-variant-item-shape", "label": "data/leveling_budget_report.json", "description": "variants 每项为 [slug, desc, dict] 三元数组"},
     {"id": "leveling-error-item-shape", "label": "data/leveling_budget_report.json", "description": "errors 每项为 [slug, 阶段, 说明] 三字符串且阶段属 L1/L2/L3"},
     {"id": "leveling-variant-fours-match-desc", "label": "data/leveling_budget_report.json", "description": "variant 描述里的 4 档个数须等于档位表内值为 4 的技能数、档位表之和为 14 且每值 1~4"},
+    {"id": "leveling-toplevel-keys-order", "label": "data/leveling_budget_report.json", "description": "顶层键集与顺序须恰为 checked_strict/error_count/errors/variant_count/variants"},
+    {"id": "leveling-error-fields-nonempty", "label": "data/leveling_budget_report.json", "description": "errors 每项的 slug/阶段/说明 须均为非空字符串"},
+    {"id": "leveling-errors-sorted-by-hero", "label": "data/leveling_budget_report.json", "description": "errors 的 hero 须非降序"},
+    {"id": "leveling-error-stage-per-hero", "label": "data/leveling_budget_report.json", "description": "同一 hero 的 errors 阶段须全同且多条时仅可为 L3"},
+    {"id": "leveling-variants-sorted-unique", "label": "data/leveling_budget_report.json", "description": "variants 的 slug 须为严格升序且不重复的字符串序列"},
+    {"id": "leveling-variant-fields-nonempty", "label": "data/leveling_budget_report.json", "description": "variants 每项的 slug/desc 须为非空字符串且档位表键须为非空字符串"},
 
     {"id": "skill-checked-sums-conventions", "label": "data/skill_plan_audit.json", "description": "checked 等于 strict_convention 加 legacy_convention"},
     {"id": "skill-legacy-count-length", "label": "data/skill_plan_audit.json", "description": "legacy_convention 等于 legacy_heroes 长度"},
@@ -996,6 +1014,12 @@ _SEM_SKILL_CHECK_NAMES = (
     "talents.pick.missing", "talents.swap.short", "talents.text_zh", "talents.why.short",
     "then.budget-math", "then.no-budget-math", "then.no-lv18",
 )
+
+# check_leveling_budget.build_report() 同样按固定键序构造：顶层五键、errors 每项 [slug, 阶段, 说明]
+# （外层 for slug in sorted(hb) 使 errors 的 hero 非降序；同一 hero 在 L1/L2 后即 continue，L3 越档循环后
+# 也 continue，L3b 仅一条，故同一 hero 的错误阶段必全同，多条时只能全为 L3）、variants 每项
+# [slug, "4档技能 N 个", {技能: 档位}]（仅对无错且 4 档数≠3 的 hero 追加，故 variant slug 严格升序且不重复）。
+_SEM_LEVELING_TOP_KEYS = ("checked_strict", "error_count", "errors", "variant_count", "variants")
 
 # check_page_freshness.compare() 只产出七种 diff：value/type/missing-in-page/extra-in-page/length
 # 由逐叶比对发出（四键恒为 path/kind/page/fresh），missing-page/unparsable-page 由 build_report()
@@ -1491,6 +1515,8 @@ def _closing_report_semantics(label, doc):
                 bad("ok", "须与 parse_error、未登记/幽灵条目及七个子检查一致")
 
     elif label == "data/leveling_budget_report.json":
+        if tuple(doc) != _SEM_LEVELING_TOP_KEYS:
+            bad("top-level", "顶层键集与顺序须恰为 checked_strict/error_count/errors/variant_count/variants")
         errs = doc.get("error_count") if _sem_nonneg_int(doc.get("error_count")) else None
         vcnt = doc.get("variant_count") if _sem_nonneg_int(doc.get("variant_count")) else None
         errors = doc.get("errors")
@@ -1503,6 +1529,21 @@ def _closing_report_semantics(label, doc):
                         and all(isinstance(x, str) for x in item)
                         and item[1] in ("L1", "L2", "L3")):
                     bad("errors[%d]" % idx, "须为 [slug, 阶段, 说明] 三字符串且阶段属 L1/L2/L3")
+                    continue
+                if not (item[0].strip() and item[2].strip()):
+                    bad("errors[%d]" % idx, "的 slug/阶段/说明 须均为非空字符串")
+            err_heroes = [it[0] for it in errors
+                          if isinstance(it, list) and len(it) == 3 and isinstance(it[0], str)]
+            if len(err_heroes) == len(errors) and any(
+                    err_heroes[i] > err_heroes[i + 1] for i in range(len(err_heroes) - 1)):
+                bad("errors", "的 hero 须非降序")
+            stages_by_hero = {}
+            for it in errors:
+                if isinstance(it, list) and len(it) == 3 and isinstance(it[0], str) and isinstance(it[1], str):
+                    stages_by_hero.setdefault(it[0], []).append(it[1])
+            for hero, stages in stages_by_hero.items():
+                if len(set(stages)) > 1 or (len(stages) > 1 and any(st != "L3" for st in stages)):
+                    bad("errors", "中同一 hero 的阶段须全同且多条时仅可为 L3（%s）" % hero)
         if isinstance(variants, list):
             if vcnt is not None and vcnt != len(variants):
                 bad("variant_count", "须等于 variants 长度")
@@ -1511,6 +1552,9 @@ def _closing_report_semantics(label, doc):
                         and isinstance(item[1], str) and isinstance(item[2], dict)):
                     bad("variants[%d]" % idx, "须为 [slug, desc, dict] 三元数组")
                     continue
+                if not (item[0].strip() and item[1].strip()
+                        and all(isinstance(k, str) and k.strip() for k in item[2])):
+                    bad("variants[%d]" % idx, "的 slug/desc 须为非空字符串且档位表键须为非空字符串")
                 tiers = item[2]
                 noted = re.fullmatch(r"4档技能 (\d+) 个", item[1])
                 if noted is None:
@@ -1521,6 +1565,10 @@ def _closing_report_semantics(label, doc):
                         and int(noted.group(1)) == sum(1 for v in tiers.values() if v == 4)):
                     bad("variants[%d]" % idx,
                         "描述里的 4 档个数须等于档位表内值为 4 的技能数、档位表之和为 14 且每值 1~4")
+            var_slugs = [it[0] for it in variants if isinstance(it, list) and len(it) == 3 and isinstance(it[0], str)]
+            if len(var_slugs) == len(variants) and any(
+                    var_slugs[i] >= var_slugs[i + 1] for i in range(len(var_slugs) - 1)):
+                bad("variants", "的 slug 须为严格升序且不重复的字符串序列")
 
     elif label == "data/skill_plan_audit.json":
         if tuple(doc) != _SEM_SKILL_TOP_KEYS:
@@ -3113,6 +3161,12 @@ def selftest():
         def mut_skill_counts_swap_523(doc):
             doc["counts"] = {"plans": doc["counts"]["plans"], "heroes": doc["counts"]["heroes"]}
 
+        def mut_leveling_top_swap_524(doc):
+            items = list(doc.items())
+            items[0], items[1] = items[1], items[0]
+            doc.clear()
+            doc.update(items)
+
         relation_matrix = {
             "count-claims-counts-sum": ("data/count_claim_report.json", mut_set("counts.OK", 1), "三分类之和须等于 claim_count"),
             "count-untagged-length": ("data/count_claim_report.json", mut_many(mut_set("counts.UNTAGGED", 1), mut_set("untagged", [])), "长度须等于 counts.UNTAGGED"),
@@ -3176,6 +3230,12 @@ def selftest():
             "leveling-variant-item-shape": ("data/leveling_budget_report.json", mut_set("variants", [["x"]]), "variants[0] 须为 [slug, desc, dict] 三元数组"),
             "leveling-error-item-shape": ("data/leveling_budget_report.json", mut_set("errors", [["hero", "L9", "x"]]), "errors[0] 须为 [slug, 阶段, 说明] 三字符串且阶段属 L1/L2/L3"),
             "leveling-variant-fours-match-desc": ("data/leveling_budget_report.json", mut_set("variants", [["dark-willow", "4档技能 2 个", {"a": 4, "b": 3, "c": 3, "d": 2, "e": 2}]]), "描述里的 4 档个数须等于档位表内值为 4 的技能数、档位表之和为 14 且每值 1~4"),
+            "leveling-toplevel-keys-order": ("data/leveling_budget_report.json", mut_leveling_top_swap_524, "顶层键集与顺序须恰为 checked_strict/error_count/errors/variant_count/variants"),
+            "leveling-error-fields-nonempty": ("data/leveling_budget_report.json", mut_many(mut_set("error_count", 1), mut_set("errors", [["", "L1", "x"]])), "errors[0] 的 slug/阶段/说明 须均为非空字符串"),
+            "leveling-errors-sorted-by-hero": ("data/leveling_budget_report.json", mut_many(mut_set("error_count", 2), mut_set("errors", [["b", "L1", "x"], ["a", "L1", "y"]])), "errors 的 hero 须非降序"),
+            "leveling-error-stage-per-hero": ("data/leveling_budget_report.json", mut_many(mut_set("error_count", 2), mut_set("errors", [["a", "L1", "x"], ["a", "L3", "y"]])), "同一 hero 的阶段须全同且多条时仅可为 L3"),
+            "leveling-variants-sorted-unique": ("data/leveling_budget_report.json", mut_set("variants", [["b", "4档技能 1 个", {"a": 4, "b": 3, "c": 3, "d": 2, "e": 2}], ["a", "4档技能 1 个", {"a": 4, "b": 3, "c": 3, "d": 2, "e": 2}]]), "variants 的 slug 须为严格升序且不重复的字符串序列"),
+            "leveling-variant-fields-nonempty": ("data/leveling_budget_report.json", mut_set("variants", [["", "4档技能 1 个", {"": 4, "b": 3, "c": 3, "d": 2, "e": 2}]]), "variants[0] 的 slug/desc 须为非空字符串且档位表键须为非空字符串"),
             "skill-checked-sums-conventions": ("data/skill_plan_audit.json", mut_set("strict_convention", 1), "checked 须等于 strict_convention 加 legacy_convention"),
             "skill-legacy-count-length": ("data/skill_plan_audit.json", mut_set("legacy_convention", 1), "legacy_convention 须等于 legacy_heroes 长度"),
             "skill-counts-plans": ("data/skill_plan_audit.json", mut_set("counts.plans", 1), "counts.plans 须等于 checked"),
@@ -3877,6 +3937,92 @@ def selftest():
                 spa_reject_ok_523 = False
                 print("quality_audit: selftest round523 miss %s -> %s" % (expect_523, joined_523[:200]))
         record("closing-semantics-rejects-skill-plan-contract-drift", spa_reject_ok_523)
+
+        # 第524轮追加两条：leveling_budget_report 与 check_leveling_budget.build_report() 的键序/非空/排序/阶段契约
+        # （顶层五键键序、errors 三元均非空且 hero 非降序、同一 hero 阶段全同且多条仅可为 L3、variants slug 严格升序
+        # 且不重复、variant 字符串字段非空）；一条用真实 build_report() 加富夹具验证不误报，一条验证八种漂移被拒。
+        lvl_ok_524 = True
+        mod_524 = None
+        try:
+            sys.dont_write_bytecode = True
+            spec_524 = _ilu517.spec_from_file_location(
+                "qa_selftest_clb_524",
+                os.path.join(os.path.dirname(os.path.abspath(__file__)), "check_leveling_budget.py"))
+            mod_524 = _ilu517.module_from_spec(spec_524)
+            spec_524.loader.exec_module(mod_524)
+        except Exception as exc_524:  # noqa: BLE001
+            mod_524 = None
+            lvl_ok_524 = False
+            print("quality_audit: selftest round524 leveling module load failed (%s)" % type(exc_524).__name__)
+
+        def _rich_lvl_524():
+            doc_524 = sem_copy("data/leveling_budget_report.json")
+            doc_524.update({
+                "checked_strict": 3, "error_count": 3,
+                "errors": [["beastmaster", "L1", "等级覆盖 [9]"],
+                           ["clinkz", "L3", "越档 x"], ["clinkz", "L3", "越档 y"]],
+                "variant_count": 2,
+                "variants": [
+                    ["broodmother", "4档技能 1 个", {"a": 4, "b": 3, "c": 3, "d": 2, "e": 2}],
+                    ["dark-willow", "4档技能 2 个", {"a": 4, "b": 4, "c": 3, "d": 2, "e": 1}],
+                ],
+            })
+            return doc_524
+
+        if lvl_ok_524 and mod_524 is not None:
+            built_524 = mod_524.build_report()
+            issues_built_524 = _closing_report_semantics("data/leveling_budget_report.json", built_524)
+            issues_rich_524 = _closing_report_semantics("data/leveling_budget_report.json", _rich_lvl_524())
+            vslugs_524 = [it[0] for it in built_524["variants"]]
+            lvl_ok_524 = (not issues_built_524 and not issues_rich_524
+                          and tuple(built_524) == _SEM_LEVELING_TOP_KEYS
+                          and all(vslugs_524[i] < vslugs_524[i + 1] for i in range(len(vslugs_524) - 1)))
+            if not lvl_ok_524:
+                print("quality_audit: selftest round524 leveling contract miss %s"
+                      % (" | ".join(issues_built_524 + issues_rich_524)[:300] or "real leveling mismatch"))
+        record("closing-semantics-accepts-real-and-rich-leveling-fixtures", lvl_ok_524)
+
+        lvl_reject_ok_524 = True
+        rich_base_issues_524 = _closing_report_semantics(
+            "data/leveling_budget_report.json", _rich_lvl_524())
+        if rich_base_issues_524:
+            lvl_reject_ok_524 = False
+            print("quality_audit: selftest round524 legal rich leveling rejected %s"
+                  % " | ".join(rich_base_issues_524)[:300])
+
+        def _lvl_drift_524(mut):
+            doc_524 = _rich_lvl_524()
+            mut(doc_524)
+            return " ".join(_closing_report_semantics("data/leveling_budget_report.json", doc_524))
+
+        def _swap_lvl_top_524(d):
+            items = list(d.items())
+            items[0], items[1] = items[1], items[0]
+            d.clear()
+            d.update(items)
+
+        for mut_524, expect_524 in (
+            (_swap_lvl_top_524, "顶层键集与顺序须恰为 checked_strict/error_count/errors/variant_count/variants"),
+            (lambda d: d.update({"error_count": 1, "errors": [["beastmaster", "L1", " "]]}),
+             "errors[0] 的 slug/阶段/说明 须均为非空字符串"),
+            (lambda d: d.update({"error_count": 2, "errors": [["clinkz", "L1", "x"], ["beastmaster", "L1", "y"]]}),
+             "errors 的 hero 须非降序"),
+            (lambda d: d.update({"error_count": 2, "errors": [["beastmaster", "L1", "x"], ["beastmaster", "L3", "y"]]}),
+             "同一 hero 的阶段须全同且多条时仅可为 L3"),
+            (lambda d: d.update({"error_count": 2, "errors": [["beastmaster", "L1", "x"], ["beastmaster", "L1", "y"]]}),
+             "同一 hero 的阶段须全同且多条时仅可为 L3"),
+            (lambda d: d.update({"variants": [["dark-willow", "4档技能 2 个", {"a": 4, "b": 4, "c": 3, "d": 2, "e": 1}], ["broodmother", "4档技能 1 个", {"a": 4, "b": 3, "c": 3, "d": 2, "e": 2}]]}),
+             "variants 的 slug 须为严格升序且不重复的字符串序列"),
+            (lambda d: d.update({"variants": [["broodmother", "4档技能 1 个", {"a": 4, "b": 3, "c": 3, "d": 2, "e": 2}], ["broodmother", "4档技能 1 个", {"a": 4, "b": 3, "c": 3, "d": 2, "e": 2}]]}),
+             "variants 的 slug 须为严格升序且不重复的字符串序列"),
+            (lambda d: d.update({"variants": [["broodmother", "4档技能 1 个", {"a": 4, "b": 3, "c": 3, "d": 2, " ": 1}], ["dark-willow", "4档技能 2 个", {"a": 4, "b": 4, "c": 3, "d": 2, "e": 1}]]}),
+             "variants[0] 的 slug/desc 须为非空字符串且档位表键须为非空字符串"),
+        ):
+            joined_524 = _lvl_drift_524(mut_524)
+            if expect_524 not in joined_524:
+                lvl_reject_ok_524 = False
+                print("quality_audit: selftest round524 miss %s -> %s" % (expect_524, joined_524[:200]))
+        record("closing-semantics-rejects-leveling-contract-drift", lvl_reject_ok_524)
 
         # 第514轮追加两条：评估共享模块抽离风险后不改结构，改为七支脚本本地路径守卫与异常摘要的差分一致性测试，
         # 以及成功行/失败恢复路径的绝对路径排查夹具。
