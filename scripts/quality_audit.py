@@ -618,6 +618,93 @@ def _selftest_summary_report_check(report_path=None, live_summary=None, loader=N
     }
 
 
+
+CLOSING_REPORT_SPECS = (
+    ("data/count_claim_report.json", "count_claim_report.json"),
+    ("data/page_freshness_report.json", "page_freshness_report.json"),
+    ("data/script_inventory_report.json", "script_inventory_report.json"),
+)
+
+
+def _closing_report_drift(doc, live):
+    """比较已存软检查报告与实时重算报告：返回可定位的顶层键差异名列表。"""
+    if not isinstance(doc, dict) or not isinstance(live, dict):
+        return ["对象类型"]
+    diffs = []
+    seen = set()
+    for key in list(live.keys()) + [k for k in doc.keys() if k not in live]:
+        if key in seen:
+            continue
+        seen.add(key)
+        if key not in doc:
+            diffs.append("缺少键 %s" % key)
+        elif key not in live:
+            diffs.append("多出键 %s" % key)
+        elif doc.get(key) != live.get(key):
+            diffs.append(str(key))
+    return diffs
+
+
+def _closing_report_check(label, report_path, live_report=None, loader=None):
+    """读取单份软检查报告并与实时重算结果比对，诊断只用相对标签与净化摘要。"""
+    doc = None
+    try:
+        if loader is None:
+            with open(report_path, encoding="utf-8") as f:
+                doc = json.load(f)
+        else:
+            doc = json.loads(loader(report_path))
+    except Exception as exc:  # noqa: BLE001
+        problems = ["%s 读取/解析失败 (%s: %s)" % (
+            label, type(exc).__name__,
+            _exception_summary(exc, os.path.dirname(os.path.abspath(report_path))))]
+        return {
+            "ok": False, "problems": problems, "drift": False,
+            "diffs": [], "top_keys": None,
+        }
+    problems = []
+    if not isinstance(doc, dict):
+        problems.append("%s 顶层不是 JSON 对象" % label)
+    diffs = []
+    if live_report is None:
+        problems.append("%s 缺少实时重算结果" % label)
+    elif isinstance(doc, dict):
+        diffs = _closing_report_drift(doc, live_report)
+        if diffs:
+            problems.append("%s 与实时重算不一致（%s）" % (label, "、".join(diffs)))
+    return {
+        "ok": not problems,
+        "problems": problems,
+        "drift": bool(diffs),
+        "diffs": diffs,
+        "top_keys": len(doc) if isinstance(doc, dict) else None,
+    }
+
+
+def _closing_reports_check(live_by_label, root=None, loader=None):
+    """逐份检查三份实时重算软检查报告：返回汇总 ok、已查份数、漂移份数与全部问题。"""
+    base = root or D
+    problems = []
+    drifted = 0
+    results = {}
+    lives = live_by_label or {}
+    for label, fname in CLOSING_REPORT_SPECS:
+        path = os.path.join(base, fname)
+        res = _closing_report_check(label, path, lives.get(label), loader=loader)
+        results[label] = res
+        if not res["ok"]:
+            problems.extend(res["problems"])
+        if res["drift"]:
+            drifted += 1
+    return {
+        "ok": not problems,
+        "checked": len(CLOSING_REPORT_SPECS),
+        "drifted": drifted,
+        "problems": problems,
+        "results": results,
+    }
+
+
 def selftest():
     """聚合器失败路径、真实坏模块文件降级与只读护栏自检：只用假套件、临时目录与临时 sys.path 夹具，不碰仓库与真实哨兵。"""
     import contextlib
@@ -1571,6 +1658,72 @@ def selftest():
             and not os.path.exists(missing_509)
         )
         record("selftest-summary-consistency-missing-and-corrupt-report-use-relative-diagnostics", ok)
+
+        # 第510轮追加两条：三份实时重算软检查报告落盘一致性。
+        def write_json_510(name, obj):
+            p = os.path.join(td, name)
+            with open(p, "w", encoding="utf-8") as f:
+                json.dump(obj, f, ensure_ascii=False)
+            return p
+
+        base_510 = {
+            "data/count_claim_report.json": {"claim_count": 204, "counts": {"OK": 129}},
+            "data/page_freshness_report.json": {"ok": True, "leaf_count": 5},
+            "data/script_inventory_report.json": {"ok": True, "counts": {"documented": 17}},
+        }
+        for _name, _obj in base_510.items():
+            write_json_510(os.path.basename(_name), _obj)
+        res_same_510 = _closing_reports_check(base_510, root=td)
+        bad_510 = {
+            "data/count_claim_report.json": {"claim_count": 204, "counts": {"OK": 129}, "extra": 1},
+            "data/page_freshness_report.json": {"ok": True, "leaf_count": 6},
+            "data/script_inventory_report.json": {"ok": True},
+        }
+        res_drift_510 = _closing_reports_check(bad_510, root=td)
+        res_nolive_510 = _closing_report_check(
+            "data/count_claim_report.json",
+            os.path.join(td, "count_claim_report.json"), None)
+        diffs_510 = res_drift_510["results"]
+        diag_510 = " ".join(res_drift_510["problems"])
+        ok = (
+            res_same_510["ok"] is True and res_same_510["checked"] == 3
+            and res_same_510["drifted"] == 0 and res_same_510["problems"] == []
+            and res_drift_510["ok"] is False and res_drift_510["checked"] == 3
+            and res_drift_510["drifted"] == 3
+            and "缺少键 extra" in diffs_510["data/count_claim_report.json"]["diffs"]
+            and "leaf_count" in diffs_510["data/page_freshness_report.json"]["diffs"]
+            and "多出键 counts" in diffs_510["data/script_inventory_report.json"]["diffs"]
+            and "与实时重算不一致" in diag_510
+            and res_nolive_510["ok"] is False
+            and "缺少实时重算结果" in " ".join(res_nolive_510["problems"])
+            and _path_leaks(diag_510, (td, os.path.abspath(td), ROOT)) == []
+        )
+        record("closing-reports-consistency-validates-drift-and-key-mismatch", ok)
+
+        miss_path_510 = os.path.join(td, "missing-dir-510", "page_freshness_report.json")
+        res_miss_510 = _closing_report_check(
+            "data/page_freshness_report.json", miss_path_510, {"ok": True})
+        bad_json_path_510 = os.path.join(td, "bad_json_510.json")
+        with open(bad_json_path_510, "w", encoding="utf-8") as f:
+            f.write("{")
+        res_badjson_510 = _closing_report_check(
+            "data/count_claim_report.json", bad_json_path_510, {"a": 1})
+        not_obj_path_510 = write_json_510("not_obj_510.json", [1, 2])
+        res_notobj_510 = _closing_report_check(
+            "data/script_inventory_report.json", not_obj_path_510, {"a": 1})
+        diag_510b = " ".join(
+            res_miss_510["problems"] + res_badjson_510["problems"] + res_notobj_510["problems"])
+        ok = (
+            res_miss_510["ok"] is False and res_miss_510["top_keys"] is None
+            and "data/page_freshness_report.json 读取/解析失败 (FileNotFoundError: " in diag_510b
+            and res_badjson_510["ok"] is False and res_badjson_510["drift"] is False
+            and "data/count_claim_report.json 读取/解析失败 (JSONDecodeError: " in diag_510b
+            and res_notobj_510["ok"] is False and "顶层不是 JSON 对象" in diag_510b
+            and _path_leaks(diag_510b, (td, os.path.abspath(td), ROOT)) == []
+            and not os.path.exists(miss_path_510)
+        )
+        record("closing-reports-consistency-missing-corrupt-and-nonobject-relative-diagnostics", ok)
+
 
     fails = sum(1 for _, ok in results if not ok)
     print("quality_audit: selftest %d/%d passed" % (len(results) - fails, len(results)))
@@ -8676,6 +8829,7 @@ def main():
     # 软检查自己恒 exit 0、不打进本报告时等于没人看：这里直接 import 同一份实现取报告。
     # 通过时汇总为一条 info（一条会过的检查也要占一行，info_count 会从 1 变 2）；
     # 有 UNTAGGED（与现行不符且无时刻标记）或 UNRESOLVED（推不出清单名）则逐条 warn，不猜也不判 error。
+    _cc_report = None
     _cc_claims = _cc_untagged = _cc_unresolved = None
     try:
         _scripts_dir = os.path.dirname(os.path.abspath(__file__))
@@ -8724,6 +8878,7 @@ def main():
     # 第 459 轮：同一份检查还看仓库外的发布副本（../dota2-kb-site/index.html）——
     # 它不归 git 管、靠每轮手工 cp，落后了只能在汇总行里报；副本落后逐条 warn，不存在记
     # 「未见」（不当作通过，也不判 error：换个 clone 就没有这个同级目录）。
+    _pf_report = None
     _pf_diffs = _pf_leaves = _pf_site_same = _pf_site_extras = None
     _pf_site_extras_shadow = _pf_site_extras_shadow_differs = None
     try:
@@ -8802,6 +8957,7 @@ def main():
     # 这里直接 import 同一份实现取报告：通过时按子树各报一条 info 并报分母（登记数、实际数），
     # 未登记 / 幽灵条目逐条 warn、不判 error、不改退出码；第 464 轮起再报一条注释 info
     # （文件行数、未注释数、生成物条数与缺脚本名数），异常逐条 warn。
+    _si_report = None
     _si_undoc = _si_ghost = None
     _si_part_undoc = {"data": None, "docs": None, "schema": None, "top": None, "top_dirs": None}
     _si_part_ghost = {"data": None, "docs": None, "schema": None, "top": None, "top_dirs": None}
@@ -9012,6 +9168,38 @@ def main():
         _ss_problems = 1
         err(f"selftest_summary: 接入运行失败 {type(_e).__name__}: {_e}")
 
+    # ---- 三份实时重算软检查报告落盘一致性软检查（第510轮）----
+    _lr_ok = _lr_checked = _lr_drifted = _lr_problems = None
+    try:
+        _lr_lives = {
+            "data/count_claim_report.json": _cc_report,
+            "data/page_freshness_report.json": _pf_report,
+            "data/script_inventory_report.json": _si_report,
+        }
+        _lr_res = _closing_reports_check(_lr_lives)
+        _lr_ok = _lr_res["ok"]
+        _lr_checked = _lr_res["checked"]
+        _lr_drifted = _lr_res["drifted"]
+        _lr_problems = len(_lr_res["problems"])
+        if _lr_res["ok"]:
+            INFO.append(
+                "closing_reports: 三份收尾软检查报告与实时重算一致"
+                "（count_claim_report、page_freshness_report、script_inventory_report；顶层键 %s）"
+                % "/".join(str(_lr_res["results"][label]["top_keys"]) for label, _ in CLOSING_REPORT_SPECS)
+            )
+        else:
+            INFO.append(
+                "closing_reports: 收尾一致性检查未通过（%d 项问题；已查 %d 份、漂移 %d 份）"
+                % (_lr_problems, _lr_checked, _lr_drifted)
+            )
+            for _p in _lr_res["problems"]:
+                warn("closing_reports 异常：%s" % _p)
+    except Exception as _e:  # noqa: BLE001
+        _lr_ok = False
+        _lr_problems = 1
+        err(f"closing_reports: 接入运行失败 {type(_e).__name__}: {_e}")
+
+
     report = {
         "generated_by": "scripts/quality_audit.py",
         "error_count": len(ERRORS),
@@ -9059,6 +9247,10 @@ def main():
             "selftest_summary_suites": _ss_suites,
             "selftest_summary_cases": _ss_cases,
             "selftest_summary_problems": _ss_problems,
+            "closing_reports_ok": _lr_ok,
+            "closing_reports_checked": _lr_checked,
+            "closing_reports_drifted": _lr_drifted,
+            "closing_reports_problems": _lr_problems,
         },
     }
     rc = 0 if not ERRORS else 1

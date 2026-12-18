@@ -10160,6 +10160,84 @@
       "conclusion": "第509轮收尾应核对版本 0.9.237、定理层 772 条、info 十二条、counts 三十八键、页面叶值 77,386，审计 0 error / 0 warning，汇总报告 case_total=200 且 ok=true。",
       "application": "收尾按 docs/build.py、sync_site.py、check_page_freshness.py --write-report、quality_audit.py --write-report 循环收敛到磁盘 quality_report.json 的 md5 连续一致、页内嵌 quality 与磁盘相等、新鲜度差异为 0、发布副本同字节；先刷新 --write-selftest-report 使报告匹配代码，再核对 selftest_summary_ok 为真、counts 三十八键与 info 十二条。",
       "confidence": "verified"
+    },
+    {
+      "id": "closing-reports-must-be-compared-with-live-recompute-not-only-existence",
+      "title": "三份实时重算软检查报告必须与本次实时结果比对而不能只检查文件存在",
+      "premises": [
+        "selftest-summary-must-be-checked-by-main-audit-not-only-regenerated",
+        "a-soft-check-outside-the-auditor-is-invisible",
+        "a-build-artifact-goes-stale-the-moment-its-source-changes"
+      ],
+      "derivation": "count_claim_report.json、page_freshness_report.json 与 script_inventory_report.json 分别由 check_count_claims、check_page_freshness、check_script_inventory 的 --write-report 写出，而主审计 main() 已经在收尾阶段 import 同一份实现并取得三份实时报告对象。这些报告是数据、README 或页面状态在某一刻的快照：源文件一改，磁盘上的旧报告仍带旧的 claim_count、leaf_count 或 documented 清单，但文件存在且内部 ok 为 true，单看文件是否存在、能不能解析、ok 是否为真都发现不了陈旧。第509轮已经确认，独立报告只有被主审计收尾时读取并与实时聚合比较才会成为真正的契约，否则只是无人看的附庸生成物；因此三份软检查报告也必须像自检汇总报告一样，由主审计把磁盘对象与本次实时重算对象逐值比较。",
+      "conclusion": "主审计 --write-report 必须把 data/count_claim_report.json、data/page_freshness_report.json、data/script_inventory_report.json 三份磁盘报告与本次实时重算结果比对，报告过期或字段漂移时逐条 warn，不能只检查文件存在或 ok 为真。",
+      "application": "在 quality_audit.py 中保留三份软检查实时报告对象，新增 _closing_reports_check 逐个读取磁盘报告并与 live 对象比较；main() 末尾追加一条 closing_reports 常驻 info 与 closing_reports_ok/checked/drifted/problems 四个 counts 键，任一份漂移就按相对标签输出差异键名并 warn，不判 error，收尾时先按顺序刷新三份 --write-report 报告再跑主审计。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-reports-check-must-compare-all-top-level-keys-and-name-diffs",
+      "title": "软检查报告漂移比较必须覆盖全部顶层键并把缺键、多键与值差异分名报出",
+      "premises": [
+        "selftest-summary-check-must-compare-live-aggregate-by-suite-and-case-total",
+        "selftest-summary-check-must-validate-structure-arithmetic-and-ok-formula",
+        "a-hand-written-summary-of-a-generated-file-goes-stale-silently"
+      ],
+      "derivation": "三份软检查报告的结构各不相同：count_claim_report 含 actual、claim_count、claims_by_source、counts、untagged 与 unresolved，page_freshness_report 含 ok、diff_count、top_keys、leaf_count、site_copy 与 page_chars，script_inventory_report 含四个子树分区、顶层文件与目录分区、annotations、runbook 与 counts。只比较某个 ok 字段或某个总数，会漏掉同一总数下的其他字段变化；只把两份文本做整文件 diff，又难以读出到底哪个顶层键漂移。第509轮对自检汇总报告采用逐字段、逐套件命名差异的做法，已经证明可定位的差异名才方便操作者修复。因此通用比较应按磁盘键与实时键的并集逐键判断，把缺失键、多出键和值不等三类分别命名，再用顿号拼接进问题文本。",
+      "conclusion": "三份报告的漂移比较必须覆盖全部顶层键，把磁盘缺少的键、磁盘多出的键与值不相等的键分别命名并写入 warn，不能只比 ok 或只比整文件文本。",
+      "application": "新增 _closing_report_drift(doc, live) 按 live 键序列加磁盘多出键遍历并集，返回「缺少键 X」「多出键 Y」或键名本身；_closing_report_check 将差异拼成「与实时重算不一致（...）」问题。自检用三份小报告分别制造缺键 extra、值差 leaf_count 与多键 counts，断言三份都计入 drifted 且差异名精确定位。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-reports-check-must-fail-closed-on-missing-corrupt-or-nonobject",
+      "title": "软检查报告缺失、坏 JSON 或非对象必须 fail-closed 并保持相对标签与净化摘要",
+      "premises": [
+        "selftest-summary-check-must-fail-closed-on-missing-or-corrupt-report-with-relative-label",
+        "closing-script-exception-summary-cases-extend-seven-suites-to-171",
+        "main-audit-write-report-diagnostics-must-append-sanitized-exception-summary"
+      ],
+      "derivation": "三份软检查报告都是可被清理、未提交或写盘中断的生成物；如果读取异常被吞掉返回通过，或者把半截 JSON 当空字典继续比较，陈旧报告会被误判为一致。另一种边界是报告解析成功但顶层是数组或字符串，此时直接访问键会抛异常或产生无意义的差异。第509轮已确定生成物读取失败诊断只能出现固定相对标签、异常类型名与经 _exception_summary 净化的摘要，不能泄露临时目录或仓库绝对路径，也不能自动创建缺失目录。实时报告对象缺失时同样不能默认通过，必须明确记为缺少实时重算结果，保持 fail-closed。检查器应在任何访问顶层键之前先判断类型，异常与缺实时结果各自形成问题而非中止整轮审计，这样即使其中一份报告坏掉，其余两份的报告检查与主审计其余软检查仍能继续运行并给出完整诊断，操作者也能从相对标签一眼看出是哪一份报告需要重新生成。三路异常用例还必须确认缺失目录不会被自动创建，且诊断串中绝不出现临时目录或仓库根的绝对路径。",
+      "conclusion": "报告读取/解析失败、顶层不是 JSON 对象或缺少实时重算结果都必须返回 ok:false 并保留相对标签与净化摘要，不泄露绝对路径、不建目录、不把坏报告当作通过。",
+      "application": "_closing_report_check 捕获读取与解析异常，用传入 label 加 FileNotFoundError/JSONDecodeError 与 _exception_summary(exc, 目标目录) 构造问题；顶层非 dict 记「顶层不是 JSON 对象」，live_report 为 None 记「缺少实时重算结果」。自检在临时目录构造缺失子目录、半截 JSON 与数组 JSON 三路输入，断言 ok 为 false、诊断带相对标签与异常类型且 _path_leaks 为空表。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-reports-check-must-warn-not-error-and-refresh-before-audit",
+      "title": "软检查报告漂移只记 warn 且必须在主审计之前刷新三份报告并跑到收敛",
+      "premises": [
+        "a-soft-check-raises-warnings-not-errors",
+        "an-inventory-check-must-be-run-before-the-page-is-rebuilt-or-its-new-file-reads-as-stale",
+        "a-soft-check-needs-a-stated-exit-code-and-trigger-to-be-trusted"
+      ],
+      "derivation": "主审计的收尾一致性检查用于发现报告与实时重算之间的漂移，而不是替代生成动作：一旦把漂移升为 error，收尾过程中某一轮尚未刷新报告就会让整轮审计直接失败，操作者反而看不到其他信息。第458轮页面新鲜度检查之所以固定 warn，是因为收尾循环会从 build 开头重复到磁盘报告 md5 稳定；本检查同理，只需在 info 汇总中报已查与漂移份数、逐条 warn 提示先运行对应 --write-report。但 warn 不是不处理：正确顺序是 source 改完后先跑 check_script_inventory --write-report、check_count_claims --write-report，再 build 与 sync_site、check_page_freshness --write-report，最后 quality_audit --write-report，并重复循环到报告稳定。",
+      "conclusion": "三份报告与实时重算不一致时只记 warn 不判 error；收尾必须先刷新三份 --write-report 报告、再重建页并同步副本、再跑主审计循环收敛，避免把顺序错误误读成报告缺陷。",
+      "application": "main() 在三份实时检查之后追加 closing_reports 常驻 info 与 counts 四项，失败时逐条 warn 不改退出码；README 收尾命令块写明 check_script_inventory、check_count_claims 与 check_page_freshness 的 --write-report 都要在最终 quality_audit --write-report 之前执行，并用连续两轮 md5 与页内嵌一致性确认收敛。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-reports-check-cases-extend-main-audit-to-70-and-seven-suites-to-202",
+      "title": "三份软检查报告一致性两条自检并入后主审计七十条、七套合计二百零二条",
+      "premises": [
+        "selftest-summary-check-cases-extend-main-audit-to-68-and-seven-suites-to-200",
+        "round509-selftest-summary-consistency-bumps-version-and-leaf-count-to-77386",
+        "selftest-summary-report-must-record-per-suite-and-total-counts"
+      ],
+      "derivation": "第509轮结束时七套自检分布为 check_script_inventory 十九、check_count_claims 十、audit_skill_plans 十、check_leveling_budget 十、check_page_freshness 五十、sync_site 三十三、quality_audit 六十八，合计两百条。第510轮不改其余六支脚本，只在 quality_audit.py 的 selftest() 追加两条用例：一条在临时目录写三份小报告验证三份对齐时通过、缺键/多键/值差时 drifted 为三且差异名可定位、live 缺失时失败；另一条验证缺失目录、半截 JSON 与数组顶层三路输入 fail-closed 且诊断只带相对标签。两条用例都只写临时目录中的小文件并调用纯检查函数，不读真实报告。主审计自检从六十八条增至七十条，其余六套保持原数，重新汇总七套得到 19+10+10+10+50+33+70=202 条。",
+      "conclusion": "第510轮完成后七套自检分布为 19/10/10/10/50/33/70，合计 202 条，主审计 selftest-cases 应输出 202/202。",
+      "application": "改完 quality_audit.py 后先跑主审计自身 selftest 确认 70/70，再跑 quality_audit.py --selftest 核对 selftest-cases 202/202 cases passed across 7 suites、selftest-all 7/7 suites passed 与 readonly 8/8 sentinels unchanged，随后刷新 --write-selftest-report 让汇总报告 case_total=202，避免主审计报 selftest_summary 漂移。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round510-closing-reports-consistency-bumps-version-and-leaf-count-to-77445",
+      "title": "第510轮三份报告一致性检查与六条定理将版本升至 0.9.238、页面叶值增至 77,445",
+      "premises": [
+        "closing-reports-check-cases-extend-main-audit-to-70-and-seven-suites-to-202",
+        "round509-selftest-summary-consistency-bumps-version-and-leaf-count-to-77386",
+        "selftest-summary-check-must-compare-live-aggregate-by-suite-and-case-total"
+      ],
+      "derivation": "第509轮新增六条定理使定理层从 766 增到 772、页面叶值从 77,327 增到 77,386、版本升到 0.9.237，并确定自检汇总报告不进入页面内联载荷但三份软检查报告本来就各自独立于页面载荷。第510轮再新增六条定理，定理层从 772 增到 778，每条定理有六个标量字段加三个 premises 元素共九个叶值，六条共增加五十四个叶值；主审计新增一条 closing_reports 常驻 info 增加一个列表叶值，counts 新增 closing_reports_ok、checked、drifted、problems 四个键增加四个叶值。三项相加得到页面叶值从 77,386 增到 77,445，info 从十二条增到十三条，counts 从三十八键增到四十二键。版本锚点、目录树定理条数与页面内联版本必须同步改写，旧轮次记录里的叶值保持历史快照不回改，收尾另行核对实际叶值是否为 77,445。",
+      "conclusion": "第510轮收尾应核对版本 0.9.238、定理层 778 条、info 十三条、counts 四十二键、页面叶值 77,445，自检合计 202/202，审计 0 error / 0 warning。",
+      "application": "收尾按 README 命令块先写 script_inventory、count_claims 报告与 selftest_summary 报告，再按 docs/build.py、sync_site.py、check_page_freshness.py --write-report、quality_audit.py --write-report 循环收敛到磁盘 quality_report.json md5 连续一致、页内嵌 quality 与磁盘相等、新鲜度差异为零、发布副本同字节；核对 closing_reports_ok 为 true、drifted 与 problems 为零。",
+      "confidence": "verified"
     }
   ]
 }
