@@ -10940,6 +10940,84 @@
       "conclusion": "第519轮收尾应核对版本 0.9.247、定理层 832 条、关系 53 条、七套自检 224 条（19/11/12/12/50/33/87）、quality counts 四十三键、info 十三条与页面叶值 77,932，审计保持 0 error / 0 warning。",
       "application": "按固定顺序刷新五份软检查与 selftest_summary 报告，再执行页面重建、发布副本同步与两轮质量/新鲜度收敛；最后核对 inference=832、selftest_summary_cases=224、counts 键数 43、info 13、页面叶值 77,932、版本 0.9.247、新鲜度差异 0 且副本同字节，再提交并同步 GitHub。",
       "confidence": "verified"
+    },
+    {
+      "id": "closing-semantic-page-diff-entries-are-four-key-records",
+      "title": "页面新鲜度报告的每条差异恒为 path/kind/page/fresh 四键记录，键集与顺序可直接断言",
+      "premises": [
+        "closing-semantic-count-claim-unresolved-entries-are-four-tuples-with-whitelisted-source",
+        "negative-relation-fixture-matrix-must-map-every-relation-id-to-one-witness",
+        "closing-semantic-page-failure-and-absent-branches-must-zero-summary-and-omit-fingerprints"
+      ],
+      "derivation": "check_page_freshness.compare() 的全部四处 append 都以同一字典字面量构造条目：类型不符写 kind=type、缺键写 missing-in-page、多键写 extra-in-page、长度不符写 kind=length、标量不等写 kind=value；build_report() 的两个失败分支各自 append 一条 missing-page/unparsable-page。既然构造点唯一且字面量固定，报告里每条差异的键集就只能是 path/kind/page/fresh，顺序也由字面量决定。第五一八轮已确立「每条关系须有一个能单独触发它的差异夹具」的方法，本条沿用同一清单式断言。",
+      "conclusion": "diffs 的任一元素都恰含 path、kind、page、fresh 四键且按此顺序；键集偏离即为报告结构被改动，不是数据差异。",
+      "application": "主审计对每条差异做 tuple(item)==(path,kind,page,fresh) 断言；写或改 diff 生产者时不得增删字段，诊断信息只能塞进 page/fresh 的文本里。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-semantic-page-diff-kinds-cover-seven-leaf-failure-modes",
+      "title": "差异 kind 恰为七种，与逐叶比对的六种失配加两个根分支一一对应",
+      "premises": [
+        "closing-semantic-page-diff-entries-are-four-key-records",
+        "closing-semantic-page-failure-and-absent-branches-must-zero-summary-and-omit-fingerprints",
+        "negative-field-fixture-matrix-must-mutate-every-field-rule-and-route-to-semantic-not-drift"
+      ],
+      "derivation": "compare() 能产生的失配只有六类：类型不同（type）、页面缺键（missing-in-page）、页面多键（extra-in-page）、列表长度不同（length）、标量值不同（value），以及字典/列表递归本身不产出条目；build_report() 在不进入 compare 的两种情况下各写一条根条目：页面文件缺失（missing-page）与载荷解析失败（unparsable-page）。六加二之外没有第七个 append 点，故 kind 的取值集合封闭。",
+      "conclusion": "kind 只能取 value/type/missing-in-page/extra-in-page/length/missing-page/unparsable-page 七值；出现其它值即说明生产者被改动或报告被手写。",
+      "application": "主审计把七值写成常量 _SEM_PAGE_DIFF_KINDS 并逐条断言；新增失配类别时必须同时改生产者、常量与关系清单，不能只加字符串。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-semantic-page-diff-null-side-marks-which-payload-lacks-the-leaf",
+      "title": "差异条目的空值侧按 kind 固定，标记哪一侧缺少该叶，且文本侧必为非空字符串",
+      "premises": [
+        "closing-semantic-page-diff-kinds-cover-seven-leaf-failure-modes",
+        "closing-semantic-page-diff-entries-are-four-key-records",
+        "disable-taxonomy"
+      ],
+      "derivation": "missing-in-page 表示新载荷有而页面没有，缺的一侧是页面，故 page=None 而 fresh 写 excerpt(b[k])；extra-in-page 相反，fresh=None 而 page 写 excerpt(a[k])；两者的文本侧都经 excerpt() 产出非空字符串。value 与 type 两侧都有值：value 两侧是 repr 文本，type 两侧是类型名，文字必非空。length 两侧是列表元素个数，必为非负整数。missing-page/unparsable-page 是根分支，path 恒为空串、fresh 恒为 None，page 分别取 None 与异常摘要文本。空值不是随手写的，而是「哪一侧缺叶」的编码。",
+      "conclusion": "按 kind 读空值即可判定缺侧：missing-in-page 的 page 为 null、extra-in-page 的 fresh 为 null、失败根条目的 path 为空串且 fresh 为 null，其余文本侧皆非空字符串。",
+      "application": "主审计按 kind 分支断言空值侧与文本类型；跨轮对比差异时应先看空值侧再读文本侧，避免把「页面缺键」误读成「页面值为空」。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-semantic-page-diff-types-split-text-from-counts",
+      "title": "value/type 两端必为非空字符串，length 两端必为非负整数，二者不可互换",
+      "premises": [
+        "closing-semantic-page-diff-null-side-marks-which-payload-lacks-the-leaf",
+        "closing-semantic-page-diff-kinds-cover-seven-leaf-failure-modes",
+        "item-potency-scales-on-hit"
+      ],
+      "derivation": "value 分支把两侧值交给 excerpt()，返回字符串；type 分支写 type(a).__name__ 与 type(b).__name__，也是字符串；length 分支写 len(a) 与 len(b)，是整数。因此 value/type 的 page 与 fresh 一定是字符串，length 的两端一定是非负整数，且这四类条目的 path 来自递归路径拼接、必非空（根路径只在失败分支出现）。若把 length 的对齐成文本或把 value 写成计数，读报告的人就无法区分「值不同」与「长度不同」。",
+      "conclusion": "value/type 的 page/fresh 为非空字符串，length 的 page/fresh 为非负整数，四类条目的 path 非空；类型弄反即视为报告结构损坏。",
+      "application": "主审计按 kind 分别断言字符串侧与整数侧，并把「path 非空」作为共同前置；改 compare() 时不得把 len() 结果转成字符串，也不得把 excerpt() 改成返回原始对象。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-semantic-page-diff-failure-branch-emits-single-root-entry",
+      "title": "缺页与解析失败分支只发一条根条目，diff_count 恒为 1 且不进逐叶比对",
+      "premises": [
+        "closing-semantic-page-diff-null-side-marks-which-payload-lacks-the-leaf",
+        "closing-semantic-page-failure-and-absent-branches-must-zero-summary-and-omit-fingerprints",
+        "round519-count-key-contracts-bump-version-to-0.9.247-and-leaf-count-to-77932"
+      ],
+      "derivation": "build_report() 在页面文件不存在时把 diffs 置为单条 missing-page 并把 diff_count 置 1 后直接 return；read_page_payload 抛异常时同理置单条 unparsable-page 并 return。两条路径都不调用 compare()，因此不会有第二种条目混入，top_keys/leaf_count 也不可能被累加。既然只有一条根条目，截断规则 min(diff_count,200) 与「diff_count 为 1」必须同时成立。",
+      "conclusion": "一旦 diffs 出现 missing-page 或 unparsable-page，就必有 diff_count==1 且 diffs 长度为 1、path 为空串；多条目或更大计数说明失败分支被改写。",
+      "application": "主审计统计失败类条目出现次数，并要求此时 diff_count 与 diffs 长度都为 1；排查线上新鲜度告警时先看是不是缺页/解析失败，而不是把根条目当成普通差异。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round520-page-diff-contracts-bump-version-to-0.9.248-and-leaf-count-to-77986",
+      "title": "第520轮补齐页面差异条目形状契约，版本升至 0.9.248、定理层 838 条、页面叶值增至 77,986",
+      "premises": [
+        "closing-semantic-page-diff-kinds-cover-seven-leaf-failure-modes",
+        "closing-semantic-page-diff-types-split-text-from-counts",
+        "closing-semantic-page-diff-failure-branch-emits-single-root-entry"
+      ],
+      "derivation": "第519轮结束时定理层 832 条、页面叶值 77,932、主审计自检 87 条、七套分布 19/11/12/12/50/33/87 合计 224 条、关系 53 条、版本 0.9.247。第520轮把关系由五十三条扩为五十八条（差异四键顺序、七种 kind、按 kind 的空值配对、文本与计数分野、失败分支单根条目），主审计自检追加两条（真实 build_report 与含七种 kind 的夹具零误报、合法报告接受加七种条目漂移拒绝），主审计从 87 增至 89；其余六支保持 19/11/12/12/50/33，七套变为 19/11/12/12/50/33/89 合计 226 条。新增六条定理使定理层 832→838，每条九个叶值共增五十四叶值，页面叶值从 77,932 增到 77,986，版本升为 0.9.248。",
+      "conclusion": "第520轮收尾应核对版本 0.9.248、定理层 838 条、关系 58 条、七套自检 226 条（19/11/12/12/50/33/89）、quality counts 四十三键、info 十三条与页面叶值 77,986，审计保持 0 error / 0 warning。",
+      "application": "按固定顺序刷新五份软检查与 selftest_summary 报告，再执行页面重建、发布副本同步与两轮质量/新鲜度收敛；最后核对 inference=838、selftest_summary_cases=226、counts 键数 43、info 13、页面叶值 77,986、版本 0.9.248、新鲜度差异 0 且副本同字节，再提交并同步 GitHub。",
+      "confidence": "verified"
     }
   ]
 }

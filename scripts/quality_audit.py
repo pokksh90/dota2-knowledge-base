@@ -250,6 +250,16 @@ errors/warnings 恰好三键对象七条关系；主审计 selftest 追加两条
 零误报且与磁盘报告一致；用合法报告断言接受，用多源键、多状态键、伪 actual 键、缺固定键、三元 unresolved、
 越界源名、name_claims 无后缀七种漂移断言拒绝。同时把自检共用的合法夹具（actual 九固定键、六源、三分类）
 按新契约整体重建；主审计自检 85→87 条，七套合计 19+11+12+12+50+33+87=224 条。
+第 520 轮：把页面新鲜度报告的 diffs 条目形状补进语义校验：CLOSING_SEMANTIC_RELATIONS 由 53 条扩为 58 条，
+新增每条差异恰含 path/kind/page/fresh 四键且按此顺序、kind 属 value/type/missing-in-page/extra-in-page/
+length/missing-page/unparsable-page 七种、空值侧按 kind 固定（missing-in-page 的 page 为 null、
+extra-in-page 的 fresh 为 null、失败根条目 path 为空串且 fresh 为 null，其余文本侧非空）、value/type 两端为
+非空字符串而 length 两端为非负整数且四类 path 非空、出现 missing-page/unparsable-page 时 diff_count 必为 1
+且 diffs 仅一条五条关系；主审计 selftest 追加两条：用 check_page_freshness.build_report() 真实输出加含五种
+逐叶 kind 与两种失败根条目的完整夹具断言形状零误报（只查形状、不比对磁盘报告，避免页面刷新周期里的陈旧误判）；用合法报告断言接受，用多一个键、未知 kind、
+missing-in-page 的 page 非空、extra-in-page 的 fresh 非空、length 两端写成字符串、value 的 path 为空、
+失败根条目 path 非空七种漂移断言拒绝。同时确认关系矩阵里用字符串占位 diffs 只能命中条数类断言、不能代表
+条目形状合法；主审计自检 87→89 条，七套合计 19+11+12+12+50+33+89=226 条。
 """
 import hashlib
 import importlib
@@ -848,6 +858,11 @@ CLOSING_SEMANTIC_RELATIONS = (
     {"id": "page-site-absent-no-fingerprints", "label": "data/page_freshness_report.json", "description": "site_copy.present 为假时不得带非空 site/repo 指纹与 same 标志"},
     {"id": "page-failure-branch-summary", "label": "data/page_freshness_report.json", "description": "missing-page/unparsable-page 分支 top_keys 与 leaf_count 须为 0、version 与 page_chars 须为空或缺失"},
     {"id": "page-site-fingerprint-hex64", "label": "data/page_freshness_report.json", "description": "present 为真时 site/repo 的 sha256 须为 64 位小写十六进制"},
+    {"id": "page-diffs-entry-key-order", "label": "data/page_freshness_report.json", "description": "每条 diff 须恰含 path/kind/page/fresh 四键且按此顺序"},
+    {"id": "page-diffs-kind-enum", "label": "data/page_freshness_report.json", "description": "diff 的 kind 须属 value/type/missing-in-page/extra-in-page/length/missing-page/unparsable-page 七种"},
+    {"id": "page-diffs-null-pairing", "label": "data/page_freshness_report.json", "description": "missing-in-page 的 page 须为 null、extra-in-page 的 fresh 须为 null、missing-page/unparsable-page 的 path 须为空串且 fresh 为 null"},
+    {"id": "page-diffs-value-and-length-types", "label": "data/page_freshness_report.json", "description": "value/type 的 page 与 fresh 须为非空字符串、length 的两端须为非负整数，且 path 均非空"},
+    {"id": "page-diffs-failure-single-root", "label": "data/page_freshness_report.json", "description": "出现 missing-page/unparsable-page 时 diff_count 须为 1 且 diffs 仅一条"},
 
     {"id": "inventory-part-diff-sets", "label": "data/script_inventory_report.json", "description": "六个分区的 documented/actual 差集等于 undocumented/ghost"},
     {"id": "inventory-part-ok-formula", "label": "data/script_inventory_report.json", "description": "五个子分区的 ok 须与各自 parse_error 及未登记/幽灵条目一致（顶层 ok 由总公式覆盖）"},
@@ -889,6 +904,14 @@ _SEM_COUNT_STATUSES = ("OK", "SNAPSHOT", "UNTAGGED")
 _SEM_COUNT_ACTUAL_FIXED = ("objectives", "timings", "inferences", "rules", "matchups", "items",
                            "builds", "hero_builds", "data_gaps")
 _SEM_COUNT_ACTUAL_SUFFIXES = (".checks", ".principles", ".branches", ".combos")
+
+# check_page_freshness.compare() 只产出七种 diff：value/type/missing-in-page/extra-in-page/length
+# 由逐叶比对发出（四键恒为 path/kind/page/fresh），missing-page/unparsable-page 由 build_report()
+# 在缺页/解析失败时各发一条根条目（path 恒为空串、diff_count 恒为 1），故这些形状都可直接断言。
+_SEM_PAGE_DIFF_KEYS = ("path", "kind", "page", "fresh")
+_SEM_PAGE_DIFF_KINDS = ("value", "type", "missing-in-page", "extra-in-page", "length",
+                        "missing-page", "unparsable-page")
+_SEM_PAGE_DIFF_FAILURE_KINDS = ("missing-page", "unparsable-page")
 
 _SEM_FIELD_MESSAGES = {
     "nonneg_int": "须为非负整数",
@@ -1069,6 +1092,46 @@ def _closing_report_semantics(label, doc):
             if (doc.get("top_keys") != 0 or doc.get("leaf_count") != 0
                     or doc.get("version") is not None or doc.get("page_chars") is not None):
                 bad("diffs", "missing-page/unparsable-page 分支 top_keys/leaf_count 须为 0、version 与 page_chars 须为空或缺失")
+        _dfx = doc.get("diffs")
+        if isinstance(_dfx, list):
+            failure_seen = 0
+            for idx, item in enumerate(_dfx):
+                if not isinstance(item, dict):
+                    bad("diffs[%d]" % idx, "须为含 path/kind/page/fresh 四键的对象")
+                    continue
+                if tuple(item) != _SEM_PAGE_DIFF_KEYS:
+                    bad("diffs[%d]" % idx, "键集与顺序须为 path/kind/page/fresh")
+                kind = item.get("kind")
+                path = item.get("path")
+                pg = item.get("page")
+                fr = item.get("fresh")
+                if kind not in _SEM_PAGE_DIFF_KINDS:
+                    bad("diffs[%d].kind" % idx,
+                        "须属 value/type/missing-in-page/extra-in-page/length/missing-page/unparsable-page")
+                    continue
+                if kind in _SEM_PAGE_DIFF_FAILURE_KINDS:
+                    failure_seen += 1
+                    page_ok = pg is None if kind == "missing-page" else (isinstance(pg, str) and bool(pg))
+                    if path != "" or fr is not None or not page_ok:
+                        bad("diffs[%d]" % idx,
+                            "missing-page/unparsable-page 条目 path 须为空串、fresh 须为 null 且 page 分别为 null/非空字符串")
+                    continue
+                if not (isinstance(path, str) and path):
+                    bad("diffs[%d].path" % idx, "须为非空字符串")
+                if kind == "missing-in-page":
+                    if pg is not None or not (isinstance(fr, str) and fr):
+                        bad("diffs[%d]" % idx, "missing-in-page 条目 page 须为 null 且 fresh 为非空字符串")
+                elif kind == "extra-in-page":
+                    if fr is not None or not (isinstance(pg, str) and pg):
+                        bad("diffs[%d]" % idx, "extra-in-page 条目 fresh 须为 null 且 page 为非空字符串")
+                elif kind == "length":
+                    if not (_sem_nonneg_int(pg) and _sem_nonneg_int(fr)):
+                        bad("diffs[%d]" % idx, "length 条目 page 与 fresh 须为非负整数")
+                else:
+                    if not (isinstance(pg, str) and pg and isinstance(fr, str) and fr):
+                        bad("diffs[%d]" % idx, "value/type 条目 page 与 fresh 须为非空字符串")
+            if failure_seen and (diff_count != 1 or len(_dfx) != 1):
+                bad("diffs", "出现 missing-page/unparsable-page 时 diff_count 须为 1 且 diffs 仅一条")
         sc = doc.get("site_copy")
         if isinstance(sc, dict):
             present = sc.get("present")
@@ -2869,6 +2932,11 @@ def selftest():
             "page-site-absent-no-fingerprints": ("data/page_freshness_report.json", mut_set("site_copy.present", False), "present 为假时不得带非空指纹或 same 标志"),
             "page-failure-branch-summary": ("data/page_freshness_report.json", mut_many(mut_set("diffs", [{"path": "", "kind": "missing-page", "page": None, "fresh": None}]), mut_set("diff_count", 1), mut_set("ok", False), mut_set("leaf_count", 1)), "missing-page/unparsable-page 分支 top_keys/leaf_count 须为 0、version 与 page_chars 须为空或缺失"),
             "page-site-fingerprint-hex64": ("data/page_freshness_report.json", mut_set("site_copy.site_sha256", "A" * 64), "site_copy.site_sha256 须为 64 位小写十六进制"),
+            "page-diffs-entry-key-order": ("data/page_freshness_report.json", mut_many(mut_set("ok", False), mut_set("diff_count", 1), mut_set("diffs", [{"path": "a", "kind": "value", "page": "x", "fresh": "y", "extra": 1}])), "键集与顺序须为 path/kind/page/fresh"),
+            "page-diffs-kind-enum": ("data/page_freshness_report.json", mut_many(mut_set("ok", False), mut_set("diff_count", 1), mut_set("diffs", [{"path": "a", "kind": "bogus", "page": "x", "fresh": "y"}])), "须属 value/type/missing-in-page/extra-in-page/length/missing-page/unparsable-page"),
+            "page-diffs-null-pairing": ("data/page_freshness_report.json", mut_many(mut_set("ok", False), mut_set("diff_count", 1), mut_set("diffs", [{"path": "a", "kind": "missing-in-page", "page": "x", "fresh": "y"}])), "missing-in-page 条目 page 须为 null 且 fresh 为非空字符串"),
+            "page-diffs-value-and-length-types": ("data/page_freshness_report.json", mut_many(mut_set("ok", False), mut_set("diff_count", 1), mut_set("diffs", [{"path": "a", "kind": "length", "page": "x", "fresh": 2}])), "length 条目 page 与 fresh 须为非负整数"),
+            "page-diffs-failure-single-root": ("data/page_freshness_report.json", mut_many(mut_set("ok", False), mut_set("diff_count", 2), mut_set("top_keys", 0), mut_set("leaf_count", 0), mut_set("version", None), mut_set("page_chars", None), mut_set("diffs", [{"path": "", "kind": "missing-page", "page": None, "fresh": None}])), "出现 missing-page/unparsable-page 时 diff_count 须为 1 且 diffs 仅一条"),
             "inventory-part-diff-sets": ("data/script_inventory_report.json", mut_set("undocumented", ["b.py"]), "scripts.undocumented 须等于 documented 减 actual 的差集"),
             "inventory-part-ok-formula": ("data/script_inventory_report.json", mut_set("data.ok", False), "data.ok 须与 parse_error 及未登记/幽灵条目一致"),
             "inventory-part-count-mirrors": ("data/script_inventory_report.json", mut_set("counts.documented", 0), "scripts.documented 长度须等于 counts.documented"),
@@ -3230,6 +3298,87 @@ def selftest():
                 cc_reject_ok_519 = False
                 print("quality_audit: selftest round519 miss %s -> %s" % (expect_519, joined_519[:200]))
         record("closing-semantics-rejects-count-claim-key-set-and-entry-drift", cc_reject_ok_519)
+
+        # 第520轮追加两条：page_freshness_report 的 diffs 条目形状（四键顺序、七种 kind、按 kind 的空值配对、
+        # value/type 与 length 的类型分野、失败分支只发一条根条目）纳入语义校验；一条用真实 build_report()
+        # 与含七种 kind 的夹具验证不误报，一条验证合法报告被接受、七种条目漂移被拒绝。
+        pf_ok_520 = True
+        if page_mod_517 is None:
+            pf_ok_520 = False
+        else:
+            # 只断言真实输出的「形状」零误报，不比对磁盘报告是否逐键相同：页面在刷新周期里可能短暂陈旧，
+            # 那时 build_report() 会如实多报几条 value 差异，把它们当成语义问题会误判（与新鲜度解耦）。
+            real_520 = page_mod_517.build_report()
+            issues_real_520 = _closing_report_semantics("data/page_freshness_report.json", real_520)
+            rich_520 = sem_copy("data/page_freshness_report.json")
+            rich_520.update({
+                "ok": False, "diff_count": 5, "version": "0.9.248",
+                "diffs": [
+                    {"path": "meta/version", "kind": "value", "page": "0.9.247", "fresh": "0.9.248"},
+                    {"path": "inferences", "kind": "type", "page": "list", "fresh": "dict"},
+                    {"path": "rules/x", "kind": "missing-in-page", "page": None, "fresh": "{}"},
+                    {"path": "rules/y", "kind": "extra-in-page", "page": "[1]", "fresh": None},
+                    {"path": "items", "kind": "length", "page": 112, "fresh": 111},
+                ],
+            })
+            fail_520 = sem_copy("data/page_freshness_report.json")
+            fail_520.update({
+                "ok": False, "diff_count": 1, "top_keys": 0, "leaf_count": 0,
+                "version": None, "page_chars": None,
+                "diffs": [{"path": "", "kind": "unparsable-page", "page": "ValueError: x", "fresh": None}],
+            })
+            miss_520 = sem_copy("data/page_freshness_report.json")
+            miss_520.update({
+                "ok": False, "diff_count": 1, "top_keys": 0, "leaf_count": 0,
+                "version": None, "page_chars": None,
+                "diffs": [{"path": "", "kind": "missing-page", "page": None, "fresh": None}],
+            })
+            issues_rich_520 = _closing_report_semantics("data/page_freshness_report.json", rich_520)
+            issues_fail_520 = _closing_report_semantics("data/page_freshness_report.json", fail_520)
+            issues_miss_520 = _closing_report_semantics("data/page_freshness_report.json", miss_520)
+            pf_ok_520 = (not issues_real_520
+                         and not issues_rich_520 and not issues_fail_520 and not issues_miss_520)
+            if not pf_ok_520:
+                print("quality_audit: selftest round520 page diff contract miss %s"
+                      % (" | ".join(issues_real_520 + issues_rich_520 + issues_fail_520
+                                    + issues_miss_520)[:300] or "real report rejected"))
+        record("closing-semantics-accepts-real-page-freshness-diff-contracts", pf_ok_520)
+
+        pf_reject_ok_520 = True
+        pf_base_issues_520 = _closing_report_semantics(
+            "data/page_freshness_report.json", sem_copy("data/page_freshness_report.json"))
+        if pf_base_issues_520:
+            pf_reject_ok_520 = False
+            print("quality_audit: selftest round520 legal base rejected %s"
+                  % " | ".join(pf_base_issues_520)[:300])
+
+        def _pf_drift_520(diff_entry, expect_kind):
+            doc_520 = sem_copy("data/page_freshness_report.json")
+            doc_520.update({"ok": False, "diff_count": 1, "diffs": [diff_entry],
+                            "version": expect_kind if expect_kind != "missing-page" else None})
+            return " ".join(_closing_report_semantics("data/page_freshness_report.json", doc_520))
+
+        for entry_520, expect_520 in (
+            ({"path": "a", "kind": "value", "page": "x", "fresh": "y", "extra": 1},
+             "键集与顺序须为 path/kind/page/fresh"),
+            ({"path": "a", "kind": "bogus", "page": "x", "fresh": "y"},
+             "须属 value/type/missing-in-page/extra-in-page/length/missing-page/unparsable-page"),
+            ({"path": "a", "kind": "missing-in-page", "page": "x", "fresh": "y"},
+             "missing-in-page 条目 page 须为 null 且 fresh 为非空字符串"),
+            ({"path": "a", "kind": "extra-in-page", "page": "x", "fresh": "y"},
+             "extra-in-page 条目 fresh 须为 null 且 page 为非空字符串"),
+            ({"path": "a", "kind": "length", "page": "x", "fresh": 2},
+             "length 条目 page 与 fresh 须为非负整数"),
+            ({"path": "", "kind": "value", "page": "x", "fresh": "y"},
+             "diffs[0].path 须为非空字符串"),
+            ({"path": "a", "kind": "missing-page", "page": None, "fresh": None},
+             "missing-page/unparsable-page 条目 path 须为空串"),
+        ):
+            joined_520 = _pf_drift_520(entry_520, entry_520["kind"])
+            if expect_520 not in joined_520:
+                pf_reject_ok_520 = False
+                print("quality_audit: selftest round520 miss %s -> %s" % (expect_520, joined_520[:200]))
+        record("closing-semantics-rejects-page-freshness-diff-entry-drift", pf_reject_ok_520)
 
         # 第514轮追加两条：评估共享模块抽离风险后不改结构，改为七支脚本本地路径守卫与异常摘要的差分一致性测试，
         # 以及成功行/失败恢复路径的绝对路径排查夹具。

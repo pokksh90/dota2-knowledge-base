@@ -11,7 +11,7 @@
     "decisions.checks": 30,
     "objectives": 28,
     "timings": 23,
-    "inferences": 832,
+    "inferences": 838,
     "rules": 65,
     "matchups": 555,
     "items": 112,
@@ -21,7 +21,7 @@
   },
   "claim_count": 204,
   "skipped_quoted": 106,
-  "skipped_delta": 103,
+  "skipped_delta": 104,
   "skipped_op": 40,
   "claims_by_source": {
     "tactics": 46,
