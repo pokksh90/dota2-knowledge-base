@@ -335,6 +335,22 @@ inventory-runbook-expected-sorted-unique、inventory-runbook-role-mismatch-outsi
 主审计 selftest 追加两条：用 check_script_inventory.build_report() 真实输出断言零误报并核对全层键序及无树块分支
 annotations 键序，另造含异常前缀/幽灵 runbook/非手册职责 role_mismatch 的富夹具断言接受；用合法夹具接受加七种
 漂移断言拒绝。主审计自检 99→101 条，七套合计 19+11+12+12+50+33+101=238 条。
+
+第 527 轮：补 script_inventory_report 的 annotations 异常清单与 runbook 诊断清单跨字段语义。
+_annotations() 的 uncommented/prefix_missing/prefix_unknown.file 分属互斥分支且单条文件只记一次，
+prefix_scope_invalid 的 file 也唯一且必来自「合法前缀但越作用域」的文件、其前缀计入 prefix_counts；
+prefix_unknown 的前缀必不在职责词表与 prefix_counts 中；prefix_scope_invalid 的前缀必属十五词词表
+且不在该 scope 对应 SCOPE_ROLES 允许集合内（scope 为 null 时按空集）、scope 为 null 或五作用域之一；
+prefix_counts 每个值必为正整数。runbook.mentioned 与 prose_mentioned 由去重追加生成、必无重复；
+role_mismatch 由遍历 all_mentioned 中属于 actual 且职责不符的项生成，故 file 唯一、必属 actual 与
+all_mentioned、顺序须与 all_mentioned 一致，且非空 role 必属十五职责前缀词表（并与上一轮「不属运行
+手册三类」合取）。本轮新增 _SEM_INVENTORY_SCOPE_ROLES，CLOSING_SEMANTIC_RELATIONS 由 95 条扩为 103 条
+（inventory-annotations-excluded-files-unique-disjoint、inventory-annotations-prefix-unknown-outside-role-words、
+inventory-annotations-scope-invalid-files-and-prefix-counts、inventory-annotations-scope-invalid-prefix-scope-mismatch、
+inventory-annotations-prefix-counts-positive、inventory-runbook-mentioned-unique、
+inventory-runbook-role-mismatch-files-in-actual-and-mentioned、inventory-runbook-role-mismatch-role-in-prefix-words）；
+主审计 selftest 追加两条：用 check_script_inventory.build_report() 与含四类注释异常的富夹具验证零误报，
+再用九种清单关系漂移验证拒绝。主审计自检 101→103 条，七套合计 19+11+12+12+50+33+103=240 条。
 """
 import hashlib
 import importlib
@@ -981,6 +997,14 @@ CLOSING_SEMANTIC_RELATIONS = (
     {"id": "inventory-toplevel-identity-constants", "label": "data/script_inventory_report.json", "description": "generated_by/readme/section 须为固定报告身份常量"},
     {"id": "inventory-runbook-expected-sorted-unique", "label": "data/script_inventory_report.json", "description": "runbook.expected 须按字典序严格升序且不重复"},
     {"id": "inventory-runbook-role-mismatch-outside-runbook-roles", "label": "data/script_inventory_report.json", "description": "runbook.role_mismatch 每项 role 须为 null 或不属于审计/软检查/收尾同步三类运行手册职责"},
+    {"id": "inventory-annotations-excluded-files-unique-disjoint", "label": "data/script_inventory_report.json", "description": "annotations 的 uncommented/prefix_missing/prefix_unknown.file 须各自不重复且两两不交"},
+    {"id": "inventory-annotations-prefix-unknown-outside-role-words", "label": "data/script_inventory_report.json", "description": "annotations.prefix_unknown 每项 prefix 须不在职责前缀词表且不在 prefix_counts 中"},
+    {"id": "inventory-annotations-scope-invalid-files-and-prefix-counts", "label": "data/script_inventory_report.json", "description": "annotations.prefix_scope_invalid 的 file 须不重复、不属前三类异常文件，且其前缀须在 prefix_counts 中计数足够"},
+    {"id": "inventory-annotations-scope-invalid-prefix-scope-mismatch", "label": "data/script_inventory_report.json", "description": "annotations.prefix_scope_invalid 每项 prefix 须属职责词表且不属该 scope 允许集合，scope 须为 null 或五作用域之一"},
+    {"id": "inventory-annotations-prefix-counts-positive", "label": "data/script_inventory_report.json", "description": "annotations.prefix_counts 每项计数须为正整数"},
+    {"id": "inventory-runbook-mentioned-unique", "label": "data/script_inventory_report.json", "description": "runbook.mentioned 与 prose_mentioned 须为不重复的字符串序列"},
+    {"id": "inventory-runbook-role-mismatch-files-in-actual-and-mentioned", "label": "data/script_inventory_report.json", "description": "runbook.role_mismatch 每项 file 须唯一、属顶层 actual 与 all_mentioned，且顺序与 all_mentioned 一致"},
+    {"id": "inventory-runbook-role-mismatch-role-in-prefix-words", "label": "data/script_inventory_report.json", "description": "runbook.role_mismatch 每项非空 role 须属十五职责前缀词表"},
 
     {"id": "leveling-error-count-length", "label": "data/leveling_budget_report.json", "description": "error_count 等于 errors 长度"},
     {"id": "leveling-variant-count-length", "label": "data/leveling_budget_report.json", "description": "variant_count 等于 variants 长度"},
@@ -1076,6 +1100,15 @@ _SEM_INVENTORY_RUNBOOK_KEYS = (
     "all_mentioned", "missing", "ghost", "role_mismatch", "ok",
 )
 _SEM_INVENTORY_RUNBOOK_ROLES = ("审计", "软检查", "收尾同步")
+# _annotations() 按 TOP_DIR_RE/TOP_ENTRY_RE 把文件行归入五个作用域，SCOPE_ROLES 声明各作用域允许的职责前缀；
+# prefix_scope_invalid 即「前缀在十五词词表内但不属该作用域允许集合」，scope 为 null 时允许集合按空集处理。
+_SEM_INVENTORY_SCOPE_ROLES = {
+    "top": ("说明", "索引", "进度"),
+    "docs": ("配置", "说明", "生成物", "构建", "模板"),
+    "schema": ("契约",),
+    "data": ("数据", "生成物"),
+    "scripts": ("构建", "维护", "采集", "发布", "软检查", "审计", "收尾同步"),
+}
 
 # audit_skill_plans.build_report() 的返回字典按固定键序构造：顶层八键、errors/warnings 条目
 # {"hero","check","detail"}、data_gaps 条目 {"hero","skill"}（外层 for slug in sorted(hb) 保证 hero 非降序，
@@ -1587,6 +1620,65 @@ def _closing_report_semantics(label, doc):
                              and not lists["prefix_unknown"] and not lists["prefix_scope_invalid"])
                 if anno["ok"] != expect_ok:
                     bad("annotations.ok", "须与异常清单及 parse_error 一致")
+            # 第527轮：四类注释异常清单的互斥/去重/词表/作用域与 prefix_counts 覆盖语义。
+            _unc = lists["uncommented"]
+            _pm = lists["prefix_missing"]
+            _pu_files = None
+            if isinstance(lists["prefix_unknown"], list) and all(
+                    isinstance(it, dict) and isinstance(it.get("file"), str) for it in lists["prefix_unknown"]):
+                _pu_files = [it["file"] for it in lists["prefix_unknown"]]
+            if _unc is not None and _pm is not None and _pu_files is not None:
+                _ex_ok = True
+                for _seq in (_unc, _pm, _pu_files):
+                    if len(_seq) != len(set(_seq)):
+                        _ex_ok = False
+                if (set(_unc) & set(_pm)) or (set(_unc) & set(_pu_files)) or (set(_pm) & set(_pu_files)):
+                    _ex_ok = False
+                if not _ex_ok:
+                    bad("annotations", "uncommented/prefix_missing/prefix_unknown 的 file 须各自不重复且两两不交")
+            if isinstance(lists["prefix_unknown"], list):
+                for idx, item in enumerate(lists["prefix_unknown"]):
+                    if isinstance(item, dict) and isinstance(item.get("prefix"), str):
+                        _up = item["prefix"]
+                        if _up in _SEM_INVENTORY_ROLE_PREFIXES or (isinstance(pc, dict) and _up in pc):
+                            bad("annotations.prefix_unknown[%d].prefix" % idx,
+                                "须不在职责前缀词表且不在 prefix_counts 中")
+            _psi_items = lists["prefix_scope_invalid"]
+            if isinstance(_psi_items, list) and all(
+                    isinstance(it, dict) and isinstance(it.get("file"), str)
+                    and isinstance(it.get("prefix"), str)
+                    and (it.get("scope") is None or isinstance(it.get("scope"), str))
+                    for it in _psi_items):
+                _psi_files = [it["file"] for it in _psi_items]
+                _excluded = set(_unc or []) | set(_pm or []) | set(_pu_files or [])
+                if len(_psi_files) != len(set(_psi_files)) or (set(_psi_files) & _excluded):
+                    bad("annotations.prefix_scope_invalid",
+                        "file 须不重复且不得与未注释/缺前缀/未知前缀文件相交")
+                _need = {}
+                for it in _psi_items:
+                    _need[it["prefix"]] = _need.get(it["prefix"], 0) + 1
+                _pc_ok = isinstance(pc, dict) and all(
+                    _sem_nonneg_int(pc.get(k)) and pc.get(k) >= v for k, v in _need.items())
+                if not _pc_ok:
+                    _miss = [k for k, v in _need.items() if not isinstance(pc, dict)
+                             or not _sem_nonneg_int(pc.get(k)) or pc.get(k) < v]
+                    bad("annotations.prefix_scope_invalid",
+                        "前缀须在 prefix_counts 中且计数不少于出现次数（不足：%s）" % "/".join(_miss))
+                for idx, it in enumerate(_psi_items):
+                    _sp = it["prefix"]
+                    _sc = it.get("scope")
+                    if _sp not in _SEM_INVENTORY_ROLE_PREFIXES:
+                        bad("annotations.prefix_scope_invalid[%d].prefix" % idx,
+                            "prefix 须属职责前缀词表且不属 scope 允许集合")
+                    elif _sc is not None and _sc not in _SEM_INVENTORY_SCOPE_ROLES:
+                        bad("annotations.prefix_scope_invalid[%d].scope" % idx,
+                            "scope 须为 null 或 top/docs/schema/data/scripts 之一")
+                    elif _sp in _SEM_INVENTORY_SCOPE_ROLES.get(_sc, ()):
+                        bad("annotations.prefix_scope_invalid[%d]" % idx,
+                            "prefix 须不属 scope 允许集合（%s 允许 %s）"
+                            % (_sc, "/".join(_SEM_INVENTORY_SCOPE_ROLES.get(_sc, ())) or "空"))
+            if isinstance(pc, dict) and any(_sem_nonneg_int(v) and v <= 0 for v in pc.values()):
+                bad("annotations.prefix_counts", "每项计数须为正整数")
         rb = doc.get("runbook")
         if isinstance(rb, dict):
             if tuple(rb) != _SEM_INVENTORY_RUNBOOK_KEYS:
@@ -1633,6 +1725,27 @@ def _closing_report_semantics(label, doc):
                         if isinstance(rm_role, str) and rm_role in _SEM_INVENTORY_RUNBOOK_ROLES:
                             bad("runbook.role_mismatch[%d]" % idx,
                                 "role 须为 null 或不属于运行手册三类职责（审计/软检查/收尾同步）")
+                        if isinstance(rm_role, str) and rm_role not in _SEM_INVENTORY_ROLE_PREFIXES:
+                            bad("runbook.role_mismatch[%d].role" % idx,
+                                "role 须为 null 或十五职责前缀词表之一")
+            if all(isinstance(rb.get(k), list) for k in ("mentioned", "prose_mentioned")):
+                for _k in ("mentioned", "prose_mentioned"):
+                    _seq = rb[_k]
+                    if all(isinstance(x, str) for x in _seq) and len(_seq) != len(set(_seq)):
+                        bad("runbook.%s" % _k, "须为不重复的字符串序列")
+            _rm = rb.get("role_mismatch")
+            if isinstance(_rm, list) and all(isinstance(it, dict) and isinstance(it.get("file"), str) for it in _rm):
+                _rm_files = [it["file"] for it in _rm]
+                _act = doc.get("actual") if isinstance(doc.get("actual"), list) else None
+                _allm = rb.get("all_mentioned") if isinstance(rb.get("all_mentioned"), list) else None
+                if (_act is not None and _allm is not None
+                        and (len(_rm_files) != len(set(_rm_files))
+                             or any(n not in _act or n not in _allm for n in _rm_files))):
+                    bad("runbook.role_mismatch",
+                        "每项 file 须不重复、属顶层 actual 且出现在 all_mentioned 中")
+                elif _allm is not None and _rm_files != [n for n in _allm if n in _rm_files]:
+                    bad("runbook.role_mismatch",
+                        "file 顺序须与 all_mentioned 中的出现顺序一致")
         for k in ("documented", "actual", "undocumented", "ghost"):
             if isinstance(doc.get(k), list) and counts.get(k) != len(doc[k]):
                 bad(k, "长度须等于 counts.%s" % k)
@@ -3353,6 +3466,33 @@ def selftest():
             doc["counts"]["runbook_role_mismatch"] = 1
             doc["ok"] = False
 
+        def mut_inventory_anno_dup_527(doc):
+            doc["annotations"]["uncommented"] = ["x.py", "x.py"]
+
+        def mut_inventory_anno_unknown_prefix_527(doc):
+            doc["annotations"]["prefix_unknown"] = [{"file": "x.py", "prefix": "审计"}]
+
+        def mut_inventory_anno_scope_coverage_527(doc):
+            doc["annotations"]["prefix_scope_invalid"] = [
+                {"file": "x.py", "prefix": "数据", "scope": "schema"}]
+
+        def mut_inventory_anno_scope_allowed_527(doc):
+            doc["annotations"]["prefix_counts"] = {"审计": 1, "契约": 1}
+            doc["annotations"]["prefix_scope_invalid"] = [
+                {"file": "x.py", "prefix": "契约", "scope": "schema"}]
+
+        def mut_inventory_anno_prefix_zero_527(doc):
+            doc["annotations"]["prefix_counts"] = {"审计": 0}
+
+        def mut_inventory_rb_dup_mentioned_527(doc):
+            doc["runbook"]["mentioned"] = ["quality_audit.py", "quality_audit.py"]
+
+        def mut_inventory_rb_rm_outside_actual_527(doc):
+            doc["runbook"]["role_mismatch"] = [{"file": "legacy.py", "role": "说明"}]
+
+        def mut_inventory_rb_rm_bad_word_527(doc):
+            doc["runbook"]["role_mismatch"] = [{"file": "quality_audit.py", "role": "乱写"}]
+
         relation_matrix = {
             "count-claims-counts-sum": ("data/count_claim_report.json", mut_set("counts.OK", 1), "三分类之和须等于 claim_count"),
             "count-untagged-length": ("data/count_claim_report.json", mut_many(mut_set("counts.UNTAGGED", 1), mut_set("untagged", [])), "长度须等于 counts.UNTAGGED"),
@@ -3425,6 +3565,14 @@ def selftest():
             "inventory-toplevel-identity-constants": ("data/script_inventory_report.json", mut_set("readme", "OTHER.md"), "generated_by/readme/section 须为固定报告身份常量"),
             "inventory-runbook-expected-sorted-unique": ("data/script_inventory_report.json", mut_set("runbook.expected", ["z.py", "a.py"]), "runbook.expected 须按字典序严格升序且不重复"),
             "inventory-runbook-role-mismatch-outside-runbook-roles": ("data/script_inventory_report.json", mut_inventory_rm_role_526, "role 须为 null 或不属于运行手册三类职责（审计/软检查/收尾同步）"),
+            "inventory-annotations-excluded-files-unique-disjoint": ("data/script_inventory_report.json", mut_inventory_anno_dup_527, "uncommented/prefix_missing/prefix_unknown 的 file 须各自不重复且两两不交"),
+            "inventory-annotations-prefix-unknown-outside-role-words": ("data/script_inventory_report.json", mut_inventory_anno_unknown_prefix_527, "须不在职责前缀词表且不在 prefix_counts 中"),
+            "inventory-annotations-scope-invalid-files-and-prefix-counts": ("data/script_inventory_report.json", mut_inventory_anno_scope_coverage_527, "前缀须在 prefix_counts 中且计数不少于出现次数"),
+            "inventory-annotations-scope-invalid-prefix-scope-mismatch": ("data/script_inventory_report.json", mut_inventory_anno_scope_allowed_527, "prefix 须不属 scope 允许集合"),
+            "inventory-annotations-prefix-counts-positive": ("data/script_inventory_report.json", mut_inventory_anno_prefix_zero_527, "每项计数须为正整数"),
+            "inventory-runbook-mentioned-unique": ("data/script_inventory_report.json", mut_inventory_rb_dup_mentioned_527, "runbook.mentioned 须为不重复的字符串序列"),
+            "inventory-runbook-role-mismatch-files-in-actual-and-mentioned": ("data/script_inventory_report.json", mut_inventory_rb_rm_outside_actual_527, "每项 file 须不重复、属顶层 actual 且出现在 all_mentioned 中"),
+            "inventory-runbook-role-mismatch-role-in-prefix-words": ("data/script_inventory_report.json", mut_inventory_rb_rm_bad_word_527, "role 须为 null 或十五职责前缀词表之一"),
             "leveling-error-count-length": ("data/leveling_budget_report.json", mut_set("error_count", 1), "error_count 须等于 errors 长度"),
             "leveling-variant-count-length": ("data/leveling_budget_report.json", mut_set("variant_count", 2), "variant_count 须等于 variants 长度"),
             "leveling-variant-item-shape": ("data/leveling_budget_report.json", mut_set("variants", [["x"]]), "variants[0] 须为 [slug, desc, dict] 三元数组"),
@@ -3973,7 +4121,7 @@ def selftest():
                 "prefix_missing": [],
                 "prefix_unknown": [{"file": "docs/build.py", "prefix": "乱写"}],
                 "prefix_scope_invalid": [{"file": "schema/x.py", "prefix": "数据", "scope": "schema"}],
-                "prefix_counts": {"审计": 1, "说明": 1},
+                "prefix_counts": {"审计": 1, "数据": 1},
                 "generated": 0, "generated_named": 0, "generated_missing_script": [],
                 "ok": False,
             })
@@ -4448,6 +4596,112 @@ def selftest():
                     print("quality_audit: selftest round526 miss %s -> %s"
                           % (expect_526, joined_526[:200]))
         record("closing-semantics-rejects-inventory-key-order-drift", inv_ko_reject_ok_526)
+
+        # 第527轮追加两条：script_inventory_report 的 annotations 异常清单与 runbook 诊断清单跨字段语义
+        # （四类异常文件去重互斥、prefix_unknown 前缀出词表与 prefix_counts、scope_invalid 前缀在
+        # prefix_counts 中覆盖且不在该 scope 允许集合、scope 为 null 或五作用域、prefix_counts 正整数、
+        # mentioned/prose_mentioned 去重、role_mismatch file 属 actual∩all_mentioned 且保序、role 属十五词表）。
+        inv_ar_ok_527 = mod_522 is not None
+        if not inv_ar_ok_527:
+            print("quality_audit: selftest round527 inventory module unavailable")
+
+        def _rich_inv_527():
+            doc_527 = _rich_inv_526()
+            doc_527["annotations"].update({
+                "entries": 6, "commented": 5,
+                "uncommented": ["docs/x.py"], "prefixed": 3,
+                "prefix_missing": ["scripts/y.py"],
+                "prefix_unknown": [{"file": "docs/build.py", "prefix": "乱写"}],
+                "prefix_scope_invalid": [
+                    {"file": "schema/x.py", "prefix": "数据", "scope": "schema"},
+                    {"file": "scripts/z.py", "prefix": "生成物", "scope": "scripts"},
+                ],
+                "prefix_counts": {"审计": 1, "数据": 1, "生成物": 1},
+                "generated": 1, "generated_named": 1,
+                "generated_missing_script": [], "ok": False,
+            })
+            doc_527["runbook"].update({
+                "expected": ["audit_skill_plans.py", "quality_audit.py"],
+                "mentioned": ["quality_audit.py", "legacy.py"],
+                "prose_mentioned": ["legacy.py", "quality_audit.py"],
+                "prose_only": [],
+                "all_mentioned": ["quality_audit.py", "legacy.py"],
+                "missing": ["audit_skill_plans.py"],
+                "ghost": ["legacy.py"],
+                "role_mismatch": [{"file": "quality_audit.py", "role": "说明"}],
+                "ok": False,
+            })
+            doc_527["counts"].update({
+                "annotations_entries": 6, "annotations_uncommented": 1,
+                "annotations_prefixed": 3, "annotations_prefix_missing": 1,
+                "annotations_prefix_unknown": 1, "annotations_prefix_scope_invalid": 2,
+                "annotations_generated": 1, "annotations_generated_missing_script": 0,
+                "runbook_expected": 2, "runbook_mentioned": 2,
+                "runbook_missing": 1, "runbook_ghost": 1, "runbook_role_mismatch": 1,
+            })
+            return doc_527
+
+        if inv_ar_ok_527:
+            built_527 = mod_522.build_report()
+            issues_built_527 = _closing_report_semantics("data/script_inventory_report.json", built_527)
+            issues_rich_527 = _closing_report_semantics("data/script_inventory_report.json", _rich_inv_527())
+            inv_ar_ok_527 = (
+                not issues_built_527 and not issues_rich_527
+                and built_527["annotations"]["prefix_unknown"] == []
+                and built_527["runbook"]["role_mismatch"] == []
+            )
+            if not inv_ar_ok_527:
+                print("quality_audit: selftest round527 inventory diagnostics miss %s"
+                      % (" | ".join(issues_built_527 + issues_rich_527)[:300] or "real inventory mismatch"))
+        record("closing-semantics-accepts-real-and-rich-inventory-annotation-runbook-fixtures", inv_ar_ok_527)
+
+        inv_ar_reject_ok_527 = True
+        if mod_522 is None:
+            inv_ar_reject_ok_527 = False
+        else:
+            rich_base_issues_527 = _closing_report_semantics(
+                "data/script_inventory_report.json", _rich_inv_527())
+            if rich_base_issues_527:
+                inv_ar_reject_ok_527 = False
+                print("quality_audit: selftest round527 legal rich rejected %s"
+                      % " | ".join(rich_base_issues_527)[:300])
+
+            def _inv_drift_527(mut):
+                doc_527 = _rich_inv_527()
+                mut(doc_527)
+                return " ".join(_closing_report_semantics("data/script_inventory_report.json", doc_527))
+
+            def _swap_scope_527(d):
+                d["annotations"]["prefix_scope_invalid"][0]["prefix"] = "契约"
+                d["annotations"]["prefix_counts"] = {"审计": 1, "契约": 1, "生成物": 1}
+
+            for mut_527, expect_527 in (
+                (lambda d: d["annotations"].__setitem__("uncommented", ["docs/x.py", "docs/x.py"]),
+                 "uncommented/prefix_missing/prefix_unknown 的 file 须各自不重复且两两不交"),
+                (lambda d: d["annotations"].__setitem__("prefix_missing", ["docs/x.py"]),
+                 "uncommented/prefix_missing/prefix_unknown 的 file 须各自不重复且两两不交"),
+                (lambda d: d["annotations"].__setitem__("prefix_unknown", [{"file": "docs/build.py", "prefix": "审计"}]),
+                 "须不在职责前缀词表且不在 prefix_counts 中"),
+                (lambda d: d["annotations"].__setitem__("prefix_scope_invalid", [
+                    {"file": "docs/x.py", "prefix": "数据", "scope": "schema"},
+                    {"file": "schema/x.py", "prefix": "数据", "scope": "schema"}]),
+                 "file 须不重复且不得与未注释/缺前缀/未知前缀文件相交"),
+                (lambda d: d["annotations"].__setitem__("prefix_counts", {"审计": 1, "数据": 0, "生成物": 1}),
+                 "每项计数须为正整数"),
+                (_swap_scope_527, "prefix 须不属 scope 允许集合"),
+                (lambda d: d["runbook"].__setitem__("mentioned", ["quality_audit.py", "quality_audit.py"]),
+                 "runbook.mentioned 须为不重复的字符串序列"),
+                (lambda d: d["runbook"].__setitem__("role_mismatch", [{"file": "legacy.py", "role": "说明"}]),
+                 "每项 file 须不重复、属顶层 actual 且出现在 all_mentioned 中"),
+                (lambda d: d["runbook"].__setitem__("role_mismatch", [{"file": "quality_audit.py", "role": "乱写"}]),
+                 "role 须为 null 或十五职责前缀词表之一"),
+            ):
+                joined_527 = _inv_drift_527(mut_527)
+                if expect_527 not in joined_527:
+                    inv_ar_reject_ok_527 = False
+                    print("quality_audit: selftest round527 miss %s -> %s"
+                          % (expect_527, joined_527[:240]))
+        record("closing-semantics-rejects-inventory-annotation-runbook-drift", inv_ar_reject_ok_527)
 
         # 第514轮追加两条：评估共享模块抽离风险后不改结构，改为七支脚本本地路径守卫与异常摘要的差分一致性测试，
         # 以及成功行/失败恢复路径的绝对路径排查夹具。

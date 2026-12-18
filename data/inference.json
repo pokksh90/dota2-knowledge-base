@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-20 01:25"
+    "last_updated": "2026-12-20 02:25"
   },
   "inferences": [
     {
@@ -11537,6 +11537,123 @@
       "derivation": "第525轮结束时定理层 870 条、页面叶值 78,274、主审计自检 99 条、七套 19/11/12/12/50/33/99 合计 236 条、关系 88 条、版本 0.9.253。第526轮把关系由八十八条扩为九十五条（顶层十七键、五个子树分区七键、annotations 十四键、runbook 十一键、身份常量、expected 严格升序去重、role_mismatch 非手册职责），主审计自检追加两条（真实 build_report 加富夹具零误报；合法夹具接受加七种漂移拒绝），主审计从 99 增至 101；其余六支保持 19/11/12/12/50/33，七套变为 19/11/12/12/50/33/101 合计 238 条。新增八条定理使定理层 870→878，每条九个叶值共增七十二叶值，页面叶值从 78,274 增到 78,346，版本升为 0.9.254。",
       "conclusion": "第526轮收尾状态为版本 0.9.254、定理层 878 条、关系 95 条、主审计自检 101 条、七套合计 238 条、页面叶值 78,346",
       "application": "用于后续轮次核对版本号、定理条数、关系条数、自检条数与页面叶值是否与第526轮收尾一致；任何一项偏离都说明计数或版本同步不完整。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-semantic-inventory-annotation-excluded-lists-are-unique-disjoint",
+      "title": "script_inventory_report 的 uncommented、prefix_missing 与 prefix_unknown.file 须各自不重复且两两不交",
+      "premises": [
+        "closing-semantic-inventory-prefix-unknown-items-are-file-prefix-objects",
+        "closing-semantic-script-inventory-must-not-recheck-top-level-ok-with-subpart-formula",
+        "script-inventory-report-must-satisfy-partition-set-and-annotation-arithmetic"
+      ],
+      "derivation": "_annotations() 逐行扫描目录树文件行，每行按「无注释→uncommented」「有注释但无冒号前缀→prefix_missing」「冒号前缀不在词表→prefix_unknown」三个互斥分支之一 continue，三者不会同时收录同一个文件；同一行只处理一次，故三张清单内部也无重复。旧语义只校验三者长度进入 prefixed 守恒，不校验去重与互斥，重复条目或同一文件跨两张清单仍可能通过。",
+      "conclusion": "annotations.uncommented、annotations.prefix_missing 与 annotations.prefix_unknown 每项 file 必须各自不重复且三张清单两两不交。",
+      "application": "主审计在 annotations 分支把 prefix_unknown 展开为 file 列表后统一检查 len(set) 与两两交集；关系 inventory-annotations-excluded-files-unique-disjoint 配重复 uncommented 夹具。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-semantic-inventory-prefix-unknown-prefixes-are-outside-role-words",
+      "title": "script_inventory_report 的 prefix_unknown 每项 prefix 须不在职责前缀词表且不在 prefix_counts 中",
+      "premises": [
+        "closing-semantic-inventory-prefix-unknown-items-are-file-prefix-objects",
+        "closing-semantic-script-inventory-must-not-recheck-top-level-ok-with-subpart-formula",
+        "script-inventory-report-must-satisfy-partition-set-and-annotation-arithmetic"
+      ],
+      "derivation": "_annotations() 仅当 PREFIX_RE 匹配出的前缀 m.group(1) 不在 ROLE_PREFIXES 时才把它追加到 prefix_unknown 并 continue，因此该前缀既不属十五职责前缀词表、也不会执行 prefix_counts[prefix] += 1。旧语义只校验条目恰含 file/prefix 两键与 prefix_counts 键本身属词表，未禁止把合法职责词或已统计前缀写成未知前缀，存在跨字段矛盾仍可通过。",
+      "conclusion": "annotations.prefix_unknown 每项 prefix 必须同时不在 _SEM_INVENTORY_ROLE_PREFIXES 十五词词表内、也不在 annotations.prefix_counts 的键集中。",
+      "application": "主审计在 prefix_unknown 条目形状校验后追加词表与 prefix_counts 双重排除检查；关系 inventory-annotations-prefix-unknown-outside-role-words 配 prefix 写审计的负向夹具。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-semantic-inventory-scope-invalid-files-are-prefixed-and-counted",
+      "title": "script_inventory_report 的 prefix_scope_invalid file 须唯一不交且其前缀在 prefix_counts 中计数足够",
+      "premises": [
+        "closing-semantic-inventory-prefix-scope-invalid-items-allow-null-scope",
+        "closing-semantic-inventory-annotations-keys-are-fixed-fourteen-in-order",
+        "script-inventory-report-must-satisfy-partition-set-and-annotation-arithmetic"
+      ],
+      "derivation": "_annotations() 对前缀在词表内的行先执行 prefix_counts[prefix] += 1 并计入 prefixed，再仅因该前缀不在当前 scope 的 SCOPE_ROLES 允许集合而额外追加一条 prefix_scope_invalid；这类行不会进入 uncommented/prefix_missing/prefix_unknown，且每个文件行只追加一次。故 prefix_scope_invalid 的 file 必不重复、与前三类异常文件不交，且每条记录的前缀至少对应 prefix_counts 中一次计数。",
+      "conclusion": "annotations.prefix_scope_invalid 的 file 必须唯一且不与 uncommented/prefix_missing/prefix_unknown 的 file 相交；每项 prefix 必须出现在 prefix_counts 且计数不少于它在 prefix_scope_invalid 中出现的次数。",
+      "application": "主审计在 prefix_scope_invalid 上检查 file 去重与三清单交集，并按前缀统计所需次数与 prefix_counts 对比；关系 inventory-annotations-scope-invalid-files-and-prefix-counts 配前缀数据未进 prefix_counts 的负向夹具。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-semantic-inventory-scope-invalid-prefix-is-outside-scope-allowlist",
+      "title": "script_inventory_report 的 prefix_scope_invalid 每项 prefix 须属职责词表且不属该 scope 允许集合，scope 为 null 或五作用域之一",
+      "premises": [
+        "closing-semantic-inventory-prefix-scope-invalid-items-allow-null-scope",
+        "closing-semantic-inventory-annotations-keys-are-fixed-fourteen-in-order",
+        "script-inventory-report-must-satisfy-partition-set-and-annotation-arithmetic"
+      ],
+      "derivation": "_annotations() 仅在 m.group(1) in ROLE_PREFIXES 且 prefix not in SCOPE_ROLES.get(scope, ()) 时追加 prefix_scope_invalid；scope 来自 TOP_DIR_RE 匹配的目录名或 TOP_ENTRY_RE 的 top，故合法值为 top/docs/schema/data/scripts；若某文件行出现在任何目录节点之前 scope 为 None，SCOPE_ROLES.get(None, ()) 为空元组，任一合法前缀都与之不符。旧语义只校验 file/prefix 为字符串、scope 为字符串或 null，允许 prefix 写契约却标 schema 或 scope 写任意未知词而通过。",
+      "conclusion": "annotations.prefix_scope_invalid 每项的 prefix 必须属十五职责前缀词表且不属 _SEM_INVENTORY_SCOPE_ROLES[scope] 的允许集合（scope 为 null 时按空集），scope 必须为 null 或 top/docs/schema/data/scripts 之一。",
+      "application": "主审计新增 _SEM_INVENTORY_SCOPE_ROLES 与生成器 SCOPE_ROLES 对齐，并逐条校验前缀不在允许集合；关系 inventory-annotations-scope-invalid-prefix-scope-mismatch 配 schema 作用域写契约的负向夹具。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-semantic-inventory-prefix-counts-values-are-positive",
+      "title": "script_inventory_report 的 prefix_counts 每项计数须为正整数",
+      "premises": [
+        "closing-semantic-inventory-annotations-keys-are-fixed-fourteen-in-order",
+        "script-inventory-report-must-satisfy-partition-set-and-annotation-arithmetic",
+        "closing-semantic-script-inventory-must-not-recheck-top-level-ok-with-subpart-formula"
+      ],
+      "derivation": "_annotations() 的 prefix_counts 只在命中合法前缀时用 prefix_counts.get(prefix, 0) + 1 写入，键首次出现时值即为 1，之后只增不减；返回前按键排序，永远不会生成值为 0 的条目。旧字段规则允许非负整数且守恒只校验总和等于 prefixed，因此把某项写成 0 并虚增另一项仍可满足总和与键序。",
+      "conclusion": "annotations.prefix_counts 的每个值必须为正整数（>=1）。",
+      "application": "主审计在 prefix_counts 类型、键序、白名单与总和检查之外追加逐值 <=0 检查；关系 inventory-annotations-prefix-counts-positive 配 {\"审计\":0} 负向夹具。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-semantic-inventory-runbook-mentioned-lists-are-unique",
+      "title": "script_inventory_report 的 runbook.mentioned 与 prose_mentioned 须为不重复的字符串序列",
+      "premises": [
+        "closing-semantic-inventory-runbook-keys-are-fixed-eleven-in-order",
+        "script-inventory-report-must-satisfy-partition-set-and-annotation-arithmetic",
+        "closing-semantic-inventory-role-mismatch-items-are-file-role-objects"
+      ],
+      "derivation": "_runbook_mentions() 与 _runbook_prose_mentions() 都维护局部 names 列表，只有在 name not in names 时才 append，因此 mentioned 与 prose_mentioned 均无重复且保留首次出现顺序。旧语义仅通过 prose_only/all_mentioned 的集合式公式间接约束，若 mentioned 自身重复且 prose 相应缺失，all_mentioned 计算仍可能通过而不报错。",
+      "conclusion": "runbook.mentioned 与 runbook.prose_mentioned 都必须是无重复字符串序列。",
+      "application": "主审计在 runbook 列表一致性检查区追加两列表 len(seq)==len(set(seq)) 校验；关系 inventory-runbook-mentioned-unique 配 mentioned 重复 quality_audit.py 的负向夹具。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-semantic-inventory-role-mismatch-files-are-actual-mentioned-in-order",
+      "title": "script_inventory_report 的 runbook.role_mismatch 每项 file 须唯一、属顶层 actual 与 all_mentioned 且顺序与 all_mentioned 一致",
+      "premises": [
+        "closing-semantic-inventory-role-mismatch-items-are-file-role-objects",
+        "closing-semantic-inventory-runbook-ghost-is-computed-against-top-level-actual",
+        "closing-semantic-inventory-runbook-keys-are-fixed-eleven-in-order"
+      ],
+      "derivation": "_runbook_partition() 用列表推导按 all_mentioned 顺序遍历 n，只有 n in actual 且 roles.get(n) not in RUNBOOK_ROLES 才追加 {file:n, role:roles.get(n)}；all_mentioned 本身无重复，因此 role_mismatch 的 file 必唯一、属于 actual 与 all_mentioned 的交集、并保持 all_mentioned 中的相对顺序。旧语义只校验条目两键形状与 role 取值，不核对 file 是否真属 actual/all_mentioned 或顺序被调换。",
+      "conclusion": "runbook.role_mismatch 每项 file 必须唯一、同时出现在顶层 actual 与 runbook.all_mentioned 中，且 role_mismatch 的 file 序列须等于 all_mentioned 中属于该集合的子序列顺序。",
+      "application": "主审计在 role_mismatch 形状检查后比对 file 唯一性、actual/all_mentioned 成员与相对顺序；关系 inventory-runbook-role-mismatch-files-in-actual-and-mentioned 配 legacy.py 仅正文幽灵的负向夹具。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-semantic-inventory-role-mismatch-nonnull-roles-are-role-prefix-words",
+      "title": "script_inventory_report 的 runbook.role_mismatch 每项非空 role 须属十五职责前缀词表",
+      "premises": [
+        "closing-semantic-inventory-role-mismatch-items-are-file-role-objects",
+        "closing-semantic-inventory-role-mismatch-roles-are-outside-runbook-roles",
+        "closing-semantic-inventory-runbook-keys-are-fixed-eleven-in-order"
+      ],
+      "derivation": "role_mismatch 条目的 role 来自 _annotated_script_roles() 的 roles.get(n)；该函数只在 PREFIX_RE 匹配且前缀属于 ROLE_PREFIXES 时写入 roles[token]，缺失时返回 None。因此非空 role 必为十五职责前缀词表之一；上一轮只排除了审计/软检查/收尾同步三类运行手册职责，仍允许任意非词表字符串（如乱写）通过。",
+      "conclusion": "runbook.role_mismatch 每项 role 必须为 null 或属于十五职责前缀词表，并与「不属审计/软检查/收尾同步三类」共同成立。",
+      "application": "主审计在 role_mismatch 白名单排除检查后追加 role not in _SEM_INVENTORY_ROLE_PREFIXES 拒绝；关系 inventory-runbook-role-mismatch-role-in-prefix-words 配 role 写乱写的负向夹具。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round527-inventory-annotation-runbook-crossfield-bump-version-to-0.9.255-and-leaf-count-to-78418",
+      "title": "第527轮补齐 script_inventory_report 注释异常与 runbook 诊断跨字段语义，版本升至 0.9.255、定理层 887 条、页面叶值增至 78,427",
+      "premises": [
+        "closing-semantic-inventory-annotation-excluded-lists-are-unique-disjoint",
+        "closing-semantic-inventory-role-mismatch-nonnull-roles-are-role-prefix-words",
+        "round526-inventory-key-order-contracts-bump-version-to-0.9.254-and-leaf-count-to-78346"
+      ],
+      "derivation": "第526轮结束时定理层 878 条、页面叶值 78,346、主审计自检 101 条、七套 19/11/12/12/50/33/101 合计 238 条、关系 95 条、版本 0.9.254。第527轮把关系由九十五条扩为一百零三条（注释异常清单去重互斥、未知前缀出词表与计数、越作用域文件与前缀计数覆盖、前缀作用域不匹配、prefix_counts 正整数、runbook 提及列表去重、role_mismatch 文件属 actual∩all_mentioned 且保序、role 属十五词表），主审计自检追加两条（真实 build_report 加富夹具零误报；合法夹具接受加九种漂移拒绝），主审计从 101 增至 103；其余六支保持 19/11/12/12/50/33，七套变为 19/11/12/12/50/33/103 合计 240 条。新增九条定理（八条语义定理加一条轮次收尾定理）使定理层 878→887，每条九个叶值共增八十一个叶值，页面叶值从 78,346 增到 78,427，版本升为 0.9.255。",
+      "conclusion": "第527轮收尾状态为版本 0.9.255、定理层 887 条、关系 103 条、主审计自检 103 条、七套合计 240 条、页面叶值 78,427",
+      "application": "用于后续轮次核对版本号、定理条数、关系条数、自检条数与页面叶值是否与第527轮收尾一致；任何一项偏离都说明计数或版本同步不完整。",
       "confidence": "verified"
     }
   ]
