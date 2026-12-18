@@ -242,6 +242,14 @@ errors/warnings 恰好三键对象七条关系；主审计 selftest 追加两条
 用大写指纹、缺键 untagged、错枚举 name_claims、描述与档位表不一致、legacy 乱序、detail 非字符串六种漂移
 断言拒绝。同时把自检里的合法样例（site/repo 指纹与 variant 档位表）改成真合法；主审计自检 83→85 条，
 七套合计 19+11+12+12+50+33+85=222 条。
+第 519 轮：把计数主张报告的键集与条目形状补进语义校验：CLOSING_SEMANTIC_RELATIONS 由 48 条扩为 53 条，
+新增 claims_by_source 键集与顺序恰为六源（tactics/inference/index/readme/matchups/items）、counts 键集与
+顺序恰为 OK/SNAPSHOT/UNTAGGED、actual 键须为九个固定键或「板块.<checks|principles|branches|combos>」且
+九固定键齐全、unresolved 每项为 [源名, 路径, 原文, 整数] 四元且源名属六源白名单、name_claims 每项 path
+以 .name 结尾五条关系；主审计 selftest 追加两条：用 check_count_claims.build_report() 真实输出断言键契约
+零误报且与磁盘报告一致；用合法报告断言接受，用多源键、多状态键、伪 actual 键、缺固定键、三元 unresolved、
+越界源名、name_claims 无后缀七种漂移断言拒绝。同时把自检共用的合法夹具（actual 九固定键、六源、三分类）
+按新契约整体重建；主审计自检 85→87 条，七套合计 19+11+12+12+50+33+87=224 条。
 """
 import hashlib
 import importlib
@@ -819,6 +827,11 @@ CLOSING_SEMANTIC_RELATIONS = (
     {"id": "count-claims-source-sum", "label": "data/count_claim_report.json", "description": "claims_by_source 分源之和等于 claim_count"},
     {"id": "count-untagged-item-shape", "label": "data/count_claim_report.json", "description": "untagged 每项含九键、status 为 UNTAGGED 且 n/actual 为非负整数"},
     {"id": "count-name-claims-shape", "label": "data/count_claim_report.json", "description": "name_claims 每项含六键且 status 属三分类"},
+    {"id": "count-claims-source-keys-order", "label": "data/count_claim_report.json", "description": "claims_by_source 键集与顺序须恰为固定六源"},
+    {"id": "count-counts-keys-order", "label": "data/count_claim_report.json", "description": "counts 键集与顺序须恰为 OK/SNAPSHOT/UNTAGGED"},
+    {"id": "count-actual-key-shape", "label": "data/count_claim_report.json", "description": "actual 键须为九个固定键或「板块.判定类后缀」且九键齐全"},
+    {"id": "count-unresolved-item-shape", "label": "data/count_claim_report.json", "description": "unresolved 每项为 [源名, 路径, 原文, 整数] 四元且源名属六源白名单"},
+    {"id": "count-name-claims-path-suffix", "label": "data/count_claim_report.json", "description": "name_claims 每项 path 须以 .name 结尾"},
 
     {"id": "page-diffs-truncation", "label": "data/page_freshness_report.json", "description": "diffs 长度等于 min(diff_count, 200)"},
     {"id": "page-ok-matches-diff-count", "label": "data/page_freshness_report.json", "description": "ok 等于 (diff_count == 0)"},
@@ -868,6 +881,15 @@ CLOSING_SEMANTIC_RELATIONS = (
     {"id": "skill-error-warning-item-shape", "label": "data/skill_plan_audit.json", "description": "errors 与 warnings 每项含 hero/check/detail 三字符串"},
 )
 
+# check_count_claims.build_report() 里的固定契约：claims_by_source 以 OrderedDict 六源初始化、counts 以
+# OrderedDict 三分类初始化、actual 由「板块.判定类」四后缀加九个固定键拼出、unresolved 追加四元组、
+# name_claims 只在 path 以 .name 结尾时追加，故这些键集与顺序都可直接断言。
+_SEM_COUNT_SOURCES = ("tactics", "inference", "index", "readme", "matchups", "items")
+_SEM_COUNT_STATUSES = ("OK", "SNAPSHOT", "UNTAGGED")
+_SEM_COUNT_ACTUAL_FIXED = ("objectives", "timings", "inferences", "rules", "matchups", "items",
+                           "builds", "hero_builds", "data_gaps")
+_SEM_COUNT_ACTUAL_SUFFIXES = (".checks", ".principles", ".branches", ".combos")
+
 _SEM_FIELD_MESSAGES = {
     "nonneg_int": "须为非负整数",
     "bool": "须为布尔值",
@@ -891,6 +913,16 @@ def _sem_nonneg_int(value):
 def _sem_hex64(value):
     """64 位小写十六进制 SHA256 字符串（与 hashlib.hexdigest() 口径一致）。"""
     return isinstance(value, str) and re.fullmatch(r"[0-9a-f]{64}", value) is not None
+
+
+def _sem_count_actual_key_ok(key):
+    """count_claim_report.actual 的键：九个固定键之一，或「<板块>.<判定类后缀>」（板块层不得再带点）。"""
+    if key in _SEM_COUNT_ACTUAL_FIXED:
+        return True
+    if not isinstance(key, str):
+        return False
+    head, sep, tail = key.rpartition(".")
+    return bool(head) and bool(sep) and ("." + tail) in _SEM_COUNT_ACTUAL_SUFFIXES and "." not in head
 
 
 def _sem_lookup_path(doc, path):
@@ -955,8 +987,17 @@ def _closing_report_semantics(label, doc):
 
     if label == "data/count_claim_report.json":
         claim = doc.get("claim_count") if _sem_nonneg_int(doc.get("claim_count")) else None
+        actual = doc.get("actual")
+        if isinstance(actual, dict):
+            if any(not _sem_count_actual_key_ok(k) or not _sem_nonneg_int(v) for k, v in actual.items()):
+                bad("actual", "键须为九个固定键或「板块.<checks|principles|branches|combos>」且值为非负整数")
+            elif any(k not in actual for k in _SEM_COUNT_ACTUAL_FIXED):
+                bad("actual", "须包含全部九个固定键（缺 %s）"
+                    % "/".join(k for k in _SEM_COUNT_ACTUAL_FIXED if k not in actual))
         counts = doc.get("counts")
         if isinstance(counts, dict):
+            if tuple(counts) != _SEM_COUNT_STATUSES:
+                bad("counts", "键集与顺序须为 OK/SNAPSHOT/UNTAGGED")
             vals = [counts.get(k) for k in ("OK", "SNAPSHOT", "UNTAGGED")]
             if claim is not None and all(_sem_nonneg_int(v) for v in vals) and sum(vals) != claim:
                 bad("counts", "三分类之和须等于 claim_count")
@@ -965,9 +1006,12 @@ def _closing_report_semantics(label, doc):
                 if not isinstance(untagged, list) or len(untagged) != counts["UNTAGGED"]:
                     bad("untagged", "长度须等于 counts.UNTAGGED")
         by_src = doc.get("claims_by_source")
-        if isinstance(by_src, dict) and all(isinstance(k, str) and _sem_nonneg_int(v) for k, v in by_src.items()):
-            if claim is not None and sum(by_src.values()) != claim:
-                bad("claims_by_source", "分源之和须等于 claim_count")
+        if isinstance(by_src, dict):
+            if tuple(by_src) != _SEM_COUNT_SOURCES:
+                bad("claims_by_source", "键集与顺序须为 tactics/inference/index/readme/matchups/items")
+            elif all(isinstance(k, str) and _sem_nonneg_int(v) for k, v in by_src.items()):
+                if claim is not None and sum(by_src.values()) != claim:
+                    bad("claims_by_source", "分源之和须等于 claim_count")
         claim_keys = ("file", "path", "claim", "n", "scope", "owner", "actual", "status", "context")
         untagged = doc.get("untagged")
         if isinstance(untagged, list):
@@ -986,6 +1030,22 @@ def _closing_report_semantics(label, doc):
                         and _sem_nonneg_int(item.get("n")) and _sem_nonneg_int(item.get("actual"))
                         and item.get("status") in ("OK", "SNAPSHOT", "UNTAGGED")):
                     bad("name_claims[%d]" % idx, "须含六键且 status 属三分类")
+        if isinstance(name_claims, list):
+            for idx, item in enumerate(name_claims):
+                if isinstance(item, dict) and isinstance(item.get("path"), str) \
+                        and not item["path"].endswith(".name"):
+                    bad("name_claims[%d]" % idx, "path 须以 .name 结尾")
+        unresolved = doc.get("unresolved")
+        if isinstance(unresolved, list):
+            for idx, item in enumerate(unresolved):
+                shape_ok = (isinstance(item, list) and len(item) == 4
+                            and isinstance(item[0], str) and item[0] in _SEM_COUNT_SOURCES
+                            and isinstance(item[1], str) and item[1].strip()
+                            and isinstance(item[2], str) and item[2].strip()
+                            and _sem_nonneg_int(item[3]))
+                if not shape_ok:
+                    bad("unresolved[%d]" % idx,
+                        "须为 [源名, 路径, 原文, 整数] 四元且源名属六源白名单")
 
     elif label == "data/page_freshness_report.json":
         okv = doc.get("ok")
@@ -2352,9 +2412,13 @@ def selftest():
             }
             return {
                 "data/count_claim_report.json": {
-                    "actual": {"inferences": 1}, "claim_count": 2,
+                    "actual": {"inferences": 2, "objectives": 1, "timings": 1, "rules": 1,
+                               "matchups": 1, "items": 1, "builds": 1, "hero_builds": 1,
+                               "data_gaps": 1},
+                    "claim_count": 2,
                     "skipped_quoted": 0, "skipped_delta": 0, "skipped_op": 0,
-                    "claims_by_source": {"inference": 2},
+                    "claims_by_source": {"tactics": 0, "inference": 2, "index": 0, "readme": 0,
+                                         "matchups": 0, "items": 0},
                     "counts": {"OK": 2, "SNAPSHOT": 0, "UNTAGGED": 0},
                     "untagged": [], "unresolved": [], "name_claims": [],
                 },
@@ -2785,6 +2849,11 @@ def selftest():
             "count-claims-source-sum": ("data/count_claim_report.json", mut_set("claims_by_source.inference", 1), "分源之和须等于 claim_count"),
             "count-untagged-item-shape": ("data/count_claim_report.json", mut_set("untagged", [{"file": "x"}]), "untagged[0] 须含九键、status 为 UNTAGGED 且 n/actual 为非负整数"),
             "count-name-claims-shape": ("data/count_claim_report.json", mut_set("name_claims", [{"path": "x"}]), "name_claims[0] 须含六键且 status 属三分类"),
+            "count-claims-source-keys-order": ("data/count_claim_report.json", mut_set("claims_by_source", {"tactics": 1, "inference": 1, "index": 1, "readme": 1, "matchups": 1, "items": 1, "scripts": 0}), "claims_by_source 键集与顺序须为 tactics/inference/index/readme/matchups/items"),
+            "count-counts-keys-order": ("data/count_claim_report.json", mut_set("counts", {"OK": 1, "SNAPSHOT": 1, "UNTAGGED": 1, "INFO": 0}), "counts 键集与顺序须为 OK/SNAPSHOT/UNTAGGED"),
+            "count-actual-key-shape": ("data/count_claim_report.json", mut_set("actual", {"bogus": 1}), "actual 键须为九个固定键"),
+            "count-unresolved-item-shape": ("data/count_claim_report.json", mut_set("unresolved", [["scripts", "data/x.json", "1 条", 1]]), "unresolved[0] 须为 [源名, 路径, 原文, 整数] 四元且源名属六源白名单"),
+            "count-name-claims-path-suffix": ("data/count_claim_report.json", mut_set("name_claims", [{"path": "data/inference.json", "claim": "826 条", "n": 826, "owner": "inferences", "actual": 826, "status": "OK"}]), "name_claims[0] path 须以 .name 结尾"),
             "page-diffs-truncation": ("data/page_freshness_report.json", mut_many(mut_set("diff_count", 1), mut_set("diffs", [])), "截断后长度须等于 min(diff_count, 200)"),
             "page-ok-matches-diff-count": ("data/page_freshness_report.json", mut_many(mut_set("diff_count", 1), mut_set("diffs", ["x"]), mut_set("ok", True)), "ok 须等于 (diff_count == 0)"),
             "page-version-nullable-string": ("data/page_freshness_report.json", mut_many(mut_set("ok", False), mut_set("diff_count", 1), mut_set("diffs", ["x"]), mut_set("version", 1)), "version 须为字符串或 null"),
@@ -3079,6 +3148,88 @@ def selftest():
         if accept_518:
             print("quality_audit: selftest round518 branch semantics miss %s" % " / ".join(accept_518)[:400])
         record("closing-semantics-accepts-legal-and-rejects-drifted-non-default-branches", branch_ok_518)
+
+        # 第519轮追加两条：count_claim_report 的键集契约（分源六源顺序、状态三分类顺序、actual 键形状、
+        # unresolved 四元组、name_claims 的 .name 后缀）纳入语义校验；一条用真实 build_report() 验证不误报，
+        # 一条验证合法报告被接受、七种键集/条目漂移被拒绝。
+        _kb_root_519 = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        cc_key_ok_519 = True
+        try:
+            sys.dont_write_bytecode = True
+            spec_519 = _ilu517.spec_from_file_location(
+                "qa_selftest_count_519", os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                                      "check_count_claims.py"))
+            mod_519 = _ilu517.module_from_spec(spec_519)
+            spec_519.loader.exec_module(mod_519)
+        except Exception as exc_519:  # noqa: BLE001
+            mod_519 = None
+            cc_key_ok_519 = False
+            print("quality_audit: selftest round519 module load failed (%s)" % type(exc_519).__name__)
+        if cc_key_ok_519:
+            built_519, _claims_519 = mod_519.build_report()
+            with open(os.path.join(_kb_root_519, "data", "count_claim_report.json"), encoding="utf-8") as f_519:
+                disk_519 = json.load(f_519)
+            issues_519 = _closing_report_semantics("data/count_claim_report.json", built_519)
+            cc_key_ok_519 = (
+                not issues_519 and built_519 == disk_519
+                and tuple(built_519["claims_by_source"]) == _SEM_COUNT_SOURCES
+                and tuple(built_519["counts"]) == _SEM_COUNT_STATUSES
+                and all(k in built_519["actual"] for k in _SEM_COUNT_ACTUAL_FIXED)
+                and all(n["path"].endswith(".name") for n in built_519["name_claims"])
+            )
+            if not cc_key_ok_519:
+                print("quality_audit: selftest round519 count key contract miss %s"
+                      % (" | ".join(issues_519)[:300] or "drift"))
+        record("closing-semantics-accepts-real-count-claim-report-key-contracts", cc_key_ok_519)
+
+        cc_reject_ok_519 = True
+        cc_base_issues_519 = _closing_report_semantics(
+            "data/count_claim_report.json", sem_copy("data/count_claim_report.json"))
+        if cc_base_issues_519:
+            cc_reject_ok_519 = False
+            print("quality_audit: selftest round519 legal base rejected %s" % " | ".join(cc_base_issues_519)[:300])
+
+        def _drift_519(mut):
+            doc_519 = sem_copy("data/count_claim_report.json")
+            mut(doc_519)
+            return " ".join(_closing_report_semantics("data/count_claim_report.json", doc_519))
+
+        def _add_source(d):
+            d["claims_by_source"]["scripts"] = 0
+
+        def _add_status(d):
+            d["counts"]["INFO"] = 0
+
+        def _bogus_actual(d):
+            d["actual"]["scripts"] = 0
+
+        def _drop_actual(d):
+            d["actual"].pop("rules", None)
+
+        def _short_unresolved(d):
+            d["unresolved"] = [["readme", "README.md", "1 条"]]
+
+        def _bad_source(d):
+            d["unresolved"] = [["scripts", "data/x.json", "1 条", 1]]
+
+        def _no_suffix(d):
+            d["name_claims"] = [{"path": "data/inference.json", "claim": "2 条", "n": 2,
+                                 "owner": "inferences", "actual": 2, "status": "OK"}]
+
+        for mutate_519, expect_519 in (
+            (_add_source, "claims_by_source 键集与顺序须为 tactics/inference/index/readme/matchups/items"),
+            (_add_status, "counts 键集与顺序须为 OK/SNAPSHOT/UNTAGGED"),
+            (_bogus_actual, "actual 键须为九个固定键"),
+            (_drop_actual, "须包含全部九个固定键"),
+            (_short_unresolved, "unresolved[0] 须为 [源名, 路径, 原文, 整数] 四元且源名属六源白名单"),
+            (_bad_source, "unresolved[0] 须为 [源名, 路径, 原文, 整数] 四元且源名属六源白名单"),
+            (_no_suffix, "name_claims[0] path 须以 .name 结尾"),
+        ):
+            joined_519 = _drift_519(mutate_519)
+            if expect_519 not in joined_519:
+                cc_reject_ok_519 = False
+                print("quality_audit: selftest round519 miss %s -> %s" % (expect_519, joined_519[:200]))
+        record("closing-semantics-rejects-count-claim-key-set-and-entry-drift", cc_reject_ok_519)
 
         # 第514轮追加两条：评估共享模块抽离风险后不改结构，改为七支脚本本地路径守卫与异常摘要的差分一致性测试，
         # 以及成功行/失败恢复路径的绝对路径排查夹具。

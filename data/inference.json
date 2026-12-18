@@ -10862,6 +10862,84 @@
       "conclusion": "第518轮收尾应核对版本 0.9.246、定理层 826 条、七套自检 222 条（19/11/12/12/50/33/85）、quality counts 四十三键、info 十三条与页面叶值 77,878，审计保持 0 error / 0 warning。",
       "application": "按固定顺序刷新五份软检查与 selftest_summary 报告，再执行页面重建、发布副本同步与两轮质量/新鲜度收敛；最后核对 inference=826、selftest_summary_cases=222、counts 键数 43、info 13、页面叶值 77,878、版本 0.9.246、新鲜度差异 0 且副本同字节，再提交并同步 GitHub。",
       "confidence": "verified"
+    },
+    {
+      "id": "closing-semantic-count-claim-source-and-status-key-orders-are-contracts",
+      "title": "计数主张报告的分源键与状态分类键是有固定顺序的契约，不是任意字典",
+      "premises": [
+        "closing-report-semantics-must-validate-denominators-not-only-top-level-equality",
+        "closing-semantic-field-manifest-expansion-must-keep-existing-relations-and-fail-closed",
+        "closing-semantic-untagged-and-name-claims-must-carry-claim-keys"
+      ],
+      "derivation": "check_count_claims.build_report() 里 by_source 以 OrderedDict 固定六源（tactics、inference、index、readme、matchups、items）初始化、counts 以 OrderedDict 固定三分类（OK、SNAPSHOT、UNTAGGED）初始化，两者只做取值累加，不新增键；而收尾语义校验此前只对 claims_by_source 检查「值均为非负整数且分源之和等于 claim_count」、对 counts 只取三个已知键做求和，因此多塞一个假源名或假状态键（值为零）时求和关系仍然成立、检查全绿。键集与插入顺序既由构造函数固定，就应作为契约显式断言：多键、少键、换序都说明报告被外部改写。",
+      "conclusion": "收尾语义校验须断言 claims_by_source 的键集与顺序恰为六源、counts 的键集与顺序恰为 OK/SNAPSHOT/UNTAGGED，再谈求和。",
+      "application": "若有人把扫描源改成新的文件名分组、或给 counts 增加第四类状态，语义校验会立刻报键集与顺序不符，迫使改动同时更新关系清单与合法夹具，而不是让新键静默通过。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-semantic-count-claim-unresolved-entries-are-four-tuples-with-whitelisted-source",
+      "title": "未解析主张条目必须是「源名、路径、原文、整数」四元组且源名落在六源白名单内",
+      "premises": [
+        "closing-semantic-count-claim-source-and-status-key-orders-are-contracts",
+        "closing-report-semantics-must-validate-denominators-not-only-top-level-equality",
+        "closing-semantic-field-types-must-include-str-nullable-and-dict-list-kinds"
+      ],
+      "derivation": "build_report() 在推不出归属时执行 unresolved.append((name, path, text, n)) 后由报告层转成列表，name 来自 collect_sources 的六源标签，path 与 text 均为非空字符串，n 为解析出的整数；报告里 unresolved 只被字段规则约束成「数组」，条目内部结构完全未校验。于是三元组、字典条目、源名写成任意字符串都能通过，而这类条目正是软检查真正失败时的诊断信息，形状错了会让下游读不出「哪份文件哪句话多少个」。",
+      "conclusion": "收尾语义校验须逐条断言 unresolved 为四元列表、源名属六源白名单、路径与原文为非空字符串、计数为非负整数。",
+      "application": "当某份文档出现归属不明的新表述时，报告会多出 unresolved 条目；若其形状漂移，语义校验直接定位到 unresolved[i]，避免诊断链条在收尾阶段断掉。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-semantic-count-claim-actual-keys-follow-block-suffix-shape-plus-nine-fixed",
+      "title": "实际计数表的键只能是九固定键或「板块加四类判定后缀」的形状",
+      "premises": [
+        "closing-semantic-count-claim-source-and-status-key-orders-are-contracts",
+        "closing-report-semantics-must-validate-denominators-not-only-top-level-equality",
+        "closing-semantic-field-manifest-expansion-must-keep-existing-relations-and-fail-closed"
+      ],
+      "derivation": "actual_counts() 先用「板块加 checks/principles/branches/combos 后缀」遍历战术数据，再依次追加 objectives、timings、inferences、rules、matchups、items、builds、hero_builds、data_gaps 九个固定键，因此键形状可完全枚举：要么命中九固定键，要么形如「板块.四类后缀之一」，且九固定键必齐全。此前 actual 只被当作字符串到非负整数的映射，删掉某个固定键或写入脚本文名这类伪键都不会被发现，而所有 owner 归属校验都依赖这张表，键缺失会让主张被判成未解析或错判状态。",
+      "conclusion": "收尾语义校验须断言 actual 的每个键符合九固定键或板块判定类后缀的形状，且九个固定键全部存在。",
+      "application": "新增战术板块的判定类会自动带来合法新键；若有人误把脚本名或路径写进 actual，或漏掉 build/hero_build 这类固定键，语义校验会在收尾阶段报出具体缺键，而不是留到主张归属环节再猜。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-semantic-count-claim-name-claims-path-must-end-with-name-suffix",
+      "title": "name 类主张的路径必须以点加 name 结尾，这是它被归入 name_claims 的唯一判据",
+      "premises": [
+        "closing-semantic-count-claim-unresolved-entries-are-four-tuples-with-whitelisted-source",
+        "closing-semantic-untagged-and-name-claims-must-carry-claim-keys",
+        "closing-report-semantics-must-validate-denominators-not-only-top-level-equality"
+      ],
+      "derivation": "build_report() 里 is_name = path.endswith('.name')，只有名称字段才走 NAME_STAMP 的时刻判定并追加到 name_claims；因此 name_claims 里的每个路径必然以 .name 结尾。此前校验只查六键齐全与状态枚举，把一个普通路径塞进 name_claims 也能通过，等于让「名称主张」与「正文主张」的时刻口径混用，而两者用的是不同的时间戳正则。",
+      "conclusion": "收尾语义校验须断言 name_claims 每项路径以 .name 结尾，否则该项不可能是名称主张。",
+      "application": "若脚本改写导致名称字段被并回正文扫描，name_claims 会混入非名称路径，语义校验报 path 后缀不符，提示时刻判定口径已被破坏。",
+      "confidence": "verified"
+    },
+    {
+      "id": "tightening-key-set-rules-requires-rebuilding-fixed-legal-fixtures-with-full-key-sets",
+      "title": "收紧键集类规则时，必须把固定的合法夹具整体重建为完整键集，只改负面夹具不够",
+      "premises": [
+        "closing-semantic-tightening-a-rule-requires-updating-legal-fixtures-not-only-negative-ones",
+        "closing-semantic-count-claim-actual-keys-follow-block-suffix-shape-plus-nine-fixed",
+        "closing-semantic-count-claim-source-and-status-key-orders-are-contracts"
+      ],
+      "derivation": "本轮把分源键、状态键、actual 形状收成契约后，自检里共用的合法夹具仍写着单键映射（actual 只有一项、分源只有一源），于是正例当场被判非法，连带取 name_claims 首项的负面夹具直接下标越界；这与上一轮「只补负面夹具不足以证明规则可用」是同一类缺陷的另一半：合法夹具若停留在旧形状，收紧后的规则会立刻把所有依赖它的正例打成失败。合法夹具必须按新契约整体重建（九固定键、六源、三分类、非空名称路径），负面夹具才谈得上逐条验证。",
+      "conclusion": "收紧键集或形状规则的同一轮里，必须同步重建固定合法夹具到完整键集，并给取首项的负面夹具补上自备数据。",
+      "application": "后续再给任一报告加键集契约时，先查 valid_closing_docs() 对应条目是否已满足新契约，再补 relation_matrix 的负面夹具，避免正例集体失败掩盖真实回归。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round519-count-key-contracts-bump-version-to-0.9.247-and-leaf-count-to-77932",
+      "title": "第519轮补齐计数主张报告的键集契约，版本升至 0.9.247、定理层 832 条、页面叶值增至 77,932",
+      "premises": [
+        "closing-semantic-count-claim-source-and-status-key-orders-are-contracts",
+        "closing-semantic-count-claim-actual-keys-follow-block-suffix-shape-plus-nine-fixed",
+        "tightening-key-set-rules-requires-rebuilding-fixed-legal-fixtures-with-full-key-sets"
+      ],
+      "derivation": "第518轮结束时定理层 826 条、页面叶值 77,878、主审计自检 85 条、七套分布 19/11/12/12/50/33/85 合计 222 条、关系 48 条、版本 0.9.246。第519轮把关系由四十八条扩为五十三条（分源六键顺序、状态三键顺序、actual 键形状、unresolved 四元、name_claims 后缀），主审计自检追加两条（真实 build_report 键契约零误报、合法报告接受加七种漂移拒绝），主审计从 85 增至 87；其余六支保持 19/11/12/12/50/33，七套变为 19/11/12/12/50/33/87 合计 224 条。新增六条定理使定理层 826→832，每条九个叶值共增五十四叶值，页面叶值从 77,878 增到 77,932，版本升为 0.9.247。",
+      "conclusion": "第519轮收尾应核对版本 0.9.247、定理层 832 条、关系 53 条、七套自检 224 条（19/11/12/12/50/33/87）、quality counts 四十三键、info 十三条与页面叶值 77,932，审计保持 0 error / 0 warning。",
+      "application": "按固定顺序刷新五份软检查与 selftest_summary 报告，再执行页面重建、发布副本同步与两轮质量/新鲜度收敛；最后核对 inference=832、selftest_summary_cases=224、counts 键数 43、info 13、页面叶值 77,932、版本 0.9.247、新鲜度差异 0 且副本同字节，再提交并同步 GitHub。",
+      "confidence": "verified"
     }
   ]
 }
