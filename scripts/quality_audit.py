@@ -223,6 +223,15 @@ _SEM_FIELD_MESSAGES 与 _sem_value_matches_rule 新增 str、nullable_str、null
 五类类型。主审计 selftest 追加两条：closing-semantics-field-manifest-covers-top-level-fixed-containers-and-types 验证
 顶层键与固定容器键全覆盖且类型标签与规则总数吻合，closing-semantics-required-field-rules-reject-deleted-keys 对全部
 一百零九条非可空字段规则逐条删键并断言对应诊断；主审计自检 79→81 条，七套合计 19+11+12+12+50+33+81=218 条。
+
+第 517 轮：补齐收尾报告条件分支语义覆盖：CLOSING_SEMANTIC_RELATIONS 由 35 条扩为 41 条，新增
+extras_detail 逐项固定键/字段类型与 kind 枚举、extras/extras_detail 名字严格升序且不重复、
+docs-shadow 分支路径/字节/SHA256 与 same_as_docs 指纹一致、orphan 分支四字段全 null、
+site_copy.present 为假时不带非空指纹/same、missing-page/unparsable-page 分支汇总清零六条关系；
+主审计 selftest 追加两条：用 check_page_freshness.build_report() 真实构造同字节、副本缺失（有/无额外文件）、
+副本落后、仓库页缺失、不可解析页六种条件分支报告并断言语义零问题；构造 script_inventory 顶层与七个子分区
+parse_error 非空、annotations/runbook parse_error 非空且 ok 为假的条件分支并断言语义零问题；主审计自检
+81→83 条，七套合计 19+11+12+12+50+33+83=220 条。
 """
 import hashlib
 import importlib
@@ -807,9 +816,15 @@ CLOSING_SEMANTIC_RELATIONS = (
     {"id": "page-site-same-flag", "label": "data/page_freshness_report.json", "description": "site_copy 存在时 same 须为布尔值"},
     {"id": "page-site-present-fields", "label": "data/page_freshness_report.json", "description": "site_copy 存在时 site_bytes/site_sha256 与 same 为真时的 repo 指纹须有效"},
     {"id": "page-site-same-fingerprints", "label": "data/page_freshness_report.json", "description": "same 为真时 site 与 repo 的 bytes/sha256 必须相等"},
+    {"id": "page-extras-detail-sorted-unique", "label": "data/page_freshness_report.json", "description": "extras 与 extras_detail 名字须为严格升序且不重复的字符串序列"},
+    {"id": "page-extras-detail-item-shape", "label": "data/page_freshness_report.json", "description": "extras_detail 每项须含固定八键且字段类型与 kind 枚举合法"},
+    {"id": "page-extras-detail-shadow-branch", "label": "data/page_freshness_report.json", "description": "docs-shadow 项 docs_path 须为 docs/<name>、docs_bytes/docs_sha256 有效且 same_as_docs 与指纹一致"},
+    {"id": "page-extras-detail-orphan-branch", "label": "data/page_freshness_report.json", "description": "orphan 项 docs_path/docs_bytes/docs_sha256/same_as_docs 须全为 null"},
+    {"id": "page-site-absent-no-fingerprints", "label": "data/page_freshness_report.json", "description": "site_copy.present 为假时不得带非空 site/repo 指纹与 same 标志"},
+    {"id": "page-failure-branch-summary", "label": "data/page_freshness_report.json", "description": "missing-page/unparsable-page 分支 top_keys 与 leaf_count 须为 0、version 与 page_chars 须为空或缺失"},
 
     {"id": "inventory-part-diff-sets", "label": "data/script_inventory_report.json", "description": "六个分区的 documented/actual 差集等于 undocumented/ghost"},
-    {"id": "inventory-part-ok-formula", "label": "data/script_inventory_report.json", "description": "六个分区的 ok 须与 parse_error 及未登记/幽灵条目一致"},
+    {"id": "inventory-part-ok-formula", "label": "data/script_inventory_report.json", "description": "五个子分区的 ok 须与各自 parse_error 及未登记/幽灵条目一致（顶层 ok 由总公式覆盖）"},
     {"id": "inventory-part-count-mirrors", "label": "data/script_inventory_report.json", "description": "六个分区四类列表长度镜像到 counts"},
     {"id": "inventory-annotations-entry-conservation", "label": "data/script_inventory_report.json", "description": "annotations.entries 等于 commented 加 uncommented 长度"},
     {"id": "inventory-annotations-prefixed-conservation", "label": "data/script_inventory_report.json", "description": "annotations.prefixed 等于 entries 减去未注释、缺前缀与未知前缀长度"},
@@ -854,6 +869,11 @@ _SEM_FIELD_MESSAGES = {
 def _sem_nonneg_int(value):
     """非负整数（排除 bool）。"""
     return isinstance(value, int) and not isinstance(value, bool) and value >= 0
+
+
+def _sem_hex64(value):
+    """64 位小写十六进制 SHA256 字符串（与 hashlib.hexdigest() 口径一致）。"""
+    return isinstance(value, str) and re.fullmatch(r"[0-9a-f]{64}", value) is not None
 
 
 def _sem_lookup_path(doc, path):
@@ -948,6 +968,12 @@ def _closing_report_semantics(label, doc):
         pc = doc.get("page_chars")
         if pc is not None and not _sem_nonneg_int(pc):
             bad("page_chars", "须为非负整数")
+        _diffs = doc.get("diffs")
+        if isinstance(_diffs, list) and _diffs and isinstance(_diffs[0], dict) and _diffs[0].get("kind") in (
+                "missing-page", "unparsable-page"):
+            if (doc.get("top_keys") != 0 or doc.get("leaf_count") != 0
+                    or doc.get("version") is not None or doc.get("page_chars") is not None):
+                bad("diffs", "missing-page/unparsable-page 分支 top_keys/leaf_count 须为 0、version 与 page_chars 须为空或缺失")
         sc = doc.get("site_copy")
         if isinstance(sc, dict):
             present = sc.get("present")
@@ -959,9 +985,57 @@ def _closing_report_semantics(label, doc):
             if not isinstance(extras, list) or not isinstance(details, list):
                 bad("site_copy.extras", "extras 与 extras_detail 须为数组")
             else:
+                if (any(not isinstance(x, str) for x in extras)
+                        or any(extras[i] >= extras[i + 1] for i in range(len(extras) - 1))):
+                    bad("site_copy.extras", "须为严格升序且不重复的字符串数组")
+                fixed_keys = ("name", "bytes", "sha256", "kind", "docs_path",
+                              "docs_bytes", "docs_sha256", "same_as_docs")
+                dnames = []
+                for idx, item in enumerate(details):
+                    if not isinstance(item, dict):
+                        dnames.append(None)
+                        continue
+                    name = item.get("name")
+                    dnames.append(name if isinstance(name, str) else None)
+                    shape_ok = (
+                        all(k in item for k in fixed_keys)
+                        and isinstance(name, str) and bool(name)
+                        and _sem_nonneg_int(item.get("bytes"))
+                        and _sem_hex64(item.get("sha256"))
+                        and item.get("kind") in ("docs-shadow", "orphan")
+                        and (item.get("docs_path") is None or (isinstance(item.get("docs_path"), str) and bool(item.get("docs_path"))))
+                        and (item.get("docs_bytes") is None or _sem_nonneg_int(item.get("docs_bytes")))
+                        and (item.get("docs_sha256") is None or _sem_hex64(item.get("docs_sha256")))
+                        and (item.get("same_as_docs") is None or isinstance(item.get("same_as_docs"), bool))
+                    )
+                    if not shape_ok:
+                        bad("site_copy.extras_detail[%d]" % idx, "须含固定八键且字段类型与 kind 枚举合法")
+                    kind = item.get("kind")
+                    if kind == "docs-shadow":
+                        expect_path = ("docs/" + name) if isinstance(name, str) else None
+                        if not (item.get("docs_path") == expect_path
+                                and _sem_nonneg_int(item.get("docs_bytes"))
+                                and _sem_hex64(item.get("docs_sha256"))
+                                and isinstance(item.get("same_as_docs"), bool)
+                                and item.get("same_as_docs") == (item.get("sha256") == item.get("docs_sha256"))):
+                            bad("site_copy.extras_detail[%d]" % idx,
+                                "docs-shadow 分支 docs_path/docs_bytes/docs_sha256/same_as_docs 须与指纹一致")
+                    elif kind == "orphan":
+                        if not all(k in item for k in ("docs_path", "docs_bytes", "docs_sha256", "same_as_docs")) or any(
+                                item.get(k) is not None for k in ("docs_path", "docs_bytes", "docs_sha256", "same_as_docs")):
+                            bad("site_copy.extras_detail[%d]" % idx,
+                                "orphan 分支 docs_path/docs_bytes/docs_sha256/same_as_docs 须全为 null")
+                if (any(x is None for x in dnames)
+                        or any(dnames[i] >= dnames[i + 1] for i in range(len(dnames) - 1))):
+                    bad("site_copy.extras_detail", "名字须为严格升序且不重复的字符串序列")
                 names = [d.get("name") if isinstance(d, dict) else None for d in details]
                 if names != extras:
                     bad("site_copy.extras_detail", "名字顺序须与 extras 一致")
+            if present is False:
+                leaked = [k for k in ("site_sha256", "site_bytes", "repo_sha256", "repo_bytes", "same")
+                          if sc.get(k) is not None]
+                if leaked:
+                    bad("site_copy", "present 为假时不得带非空指纹或 same 标志")
             if present is True:
                 sbytes = sc.get("site_bytes")
                 if not _sem_nonneg_int(sbytes):
@@ -986,7 +1060,7 @@ def _closing_report_semantics(label, doc):
         if not (isinstance(counts, dict) and all(
                 isinstance(k, str) and _sem_nonneg_int(v) for k, v in counts.items())):
             counts = {}
-        def check_part(name, part, prefix):
+        def check_part(name, part, prefix, check_ok=True):
             if not isinstance(part, dict):
                 bad(name, "须为对象")
                 return False
@@ -1006,14 +1080,14 @@ def _closing_report_semantics(label, doc):
                     bad("%s.undocumented" % name, "须等于 documented 减 actual 的差集")
                 if actset - docset != set(part["ghost"]):
                     bad("%s.ghost" % name, "须等于 actual 减 documented 的差集")
-                if part["ok"] != (part.get("parse_error") is None and not part["undocumented"] and not part["ghost"]):
+                if check_ok and part["ok"] != (part.get("parse_error") is None and not part["undocumented"] and not part["ghost"]):
                     bad("%s.ok" % name, "须与 parse_error 及未登记/幽灵条目一致")
                 for suffix in ("documented", "actual", "undocumented", "ghost"):
                     ck = "%s_%s" % (prefix, suffix) if prefix else suffix
                     if counts.get(ck) != len(part[suffix]):
                         bad("%s.%s" % (name, suffix), "长度须等于 counts.%s" % ck)
             return good
-        check_part("scripts", doc, "")
+        check_part("scripts", doc, "", check_ok=False)
         for name in ("data", "docs", "schema", "top", "top_dirs"):
             check_part(name, doc.get(name), name)
         anno = doc.get("annotations")
@@ -2621,6 +2695,24 @@ def selftest():
                     fn(doc)
             return mut
 
+        def _mk_extra_517(name, sha, kind, docs_path=None, docs_bytes=None,
+                          docs_sha256=None, same_as_docs=None, size=2):
+            return {"name": name, "bytes": size, "sha256": sha, "kind": kind,
+                    "docs_path": docs_path, "docs_bytes": docs_bytes,
+                    "docs_sha256": docs_sha256, "same_as_docs": same_as_docs}
+
+        def mut_extras_517(items):
+            def mut(doc):
+                doc["site_copy"]["extras"] = [it["name"] for it in items]
+                doc["site_copy"]["extras_detail"] = json.loads(json.dumps(items))
+            return mut
+
+        orphan_a_517 = _mk_extra_517("a.bin", "a" * 64, "orphan", size=3)
+        orphan_b_517 = _mk_extra_517("b.bin", "b" * 64, "orphan", size=4)
+        shadow_ok_517 = _mk_extra_517("build.py", "a" * 64, "docs-shadow",
+                                      docs_path="docs/build.py", docs_bytes=2,
+                                      docs_sha256="a" * 64, same_as_docs=True)
+
         relation_matrix = {
             "count-claims-counts-sum": ("data/count_claim_report.json", mut_set("counts.OK", 1), "三分类之和须等于 claim_count"),
             "count-untagged-length": ("data/count_claim_report.json", mut_many(mut_set("counts.UNTAGGED", 1), mut_set("untagged", [])), "长度须等于 counts.UNTAGGED"),
@@ -2633,8 +2725,14 @@ def selftest():
             "page-site-same-flag": ("data/page_freshness_report.json", mut_set("site_copy.same", None), "site_copy.same 须为布尔值"),
             "page-site-present-fields": ("data/page_freshness_report.json", mut_set("site_copy.site_bytes", -1), "site_copy.site_bytes 须为非负整数"),
             "page-site-same-fingerprints": ("data/page_freshness_report.json", mut_set("site_copy.repo_sha256", "bb"), "same 为真时 site_sha256 须等于 repo_sha256"),
+            "page-extras-detail-sorted-unique": ("data/page_freshness_report.json", mut_extras_517([orphan_b_517, orphan_a_517]), "严格升序且不重复"),
+            "page-extras-detail-item-shape": ("data/page_freshness_report.json", mut_extras_517([_mk_extra_517("a.bin", "a" * 64, "weird", size=3)]), "固定八键且字段类型与 kind 枚举合法"),
+            "page-extras-detail-shadow-branch": ("data/page_freshness_report.json", mut_extras_517([dict(shadow_ok_517, same_as_docs=False)]), "docs-shadow 分支 docs_path/docs_bytes/docs_sha256/same_as_docs 须与指纹一致"),
+            "page-extras-detail-orphan-branch": ("data/page_freshness_report.json", mut_extras_517([dict(orphan_a_517, docs_path="docs/a.bin")]), "orphan 分支 docs_path/docs_bytes/docs_sha256/same_as_docs 须全为 null"),
+            "page-site-absent-no-fingerprints": ("data/page_freshness_report.json", mut_set("site_copy.present", False), "present 为假时不得带非空指纹或 same 标志"),
+            "page-failure-branch-summary": ("data/page_freshness_report.json", mut_many(mut_set("diffs", [{"path": "", "kind": "missing-page", "page": None, "fresh": None}]), mut_set("diff_count", 1), mut_set("ok", False), mut_set("leaf_count", 1)), "missing-page/unparsable-page 分支 top_keys/leaf_count 须为 0、version 与 page_chars 须为空或缺失"),
             "inventory-part-diff-sets": ("data/script_inventory_report.json", mut_set("undocumented", ["b.py"]), "scripts.undocumented 须等于 documented 减 actual 的差集"),
-            "inventory-part-ok-formula": ("data/script_inventory_report.json", mut_set("ok", False), "scripts.ok 须与 parse_error 及未登记/幽灵条目一致"),
+            "inventory-part-ok-formula": ("data/script_inventory_report.json", mut_set("data.ok", False), "data.ok 须与 parse_error 及未登记/幽灵条目一致"),
             "inventory-part-count-mirrors": ("data/script_inventory_report.json", mut_set("counts.documented", 0), "scripts.documented 长度须等于 counts.documented"),
             "inventory-annotations-entry-conservation": ("data/script_inventory_report.json", mut_set("annotations.entries", 2), "annotations entries 须等于 commented 加 uncommented 长度"),
             "inventory-annotations-prefixed-conservation": ("data/script_inventory_report.json", mut_set("annotations.prefix_missing", ["x.py"]), "annotations.prefixed 须等于 entries 减去未注释、缺前缀与未知前缀长度"),
@@ -2676,6 +2774,136 @@ def selftest():
                 print("quality_audit: selftest relation miss %s -> %s" % (r["id"], joined[:200]))
         ok = matrix_ok and len(relation_matrix) == len(relations) and len(relations) >= 30
         record("closing-semantics-relation-negative-fixture-matrix-covers-all-rules", ok)
+
+        # 第517轮追加两条：用真实 build_report() 输出覆盖页面报告与脚本清单报告的条件分支，
+        # 断言字段规则与关系规则对非默认分支同样零误报。
+        import importlib.util as _ilu517
+        _dwb517 = sys.dont_write_bytecode
+        try:
+            sys.dont_write_bytecode = True
+            _spec517 = _ilu517.spec_from_file_location(
+                "qa_selftest_page_517",
+                os.path.join(os.path.dirname(os.path.abspath(__file__)), "check_page_freshness.py"))
+            page_mod_517 = _ilu517.module_from_spec(_spec517)
+            _spec517.loader.exec_module(page_mod_517)
+        except Exception:
+            page_mod_517 = None
+        finally:
+            sys.dont_write_bytecode = _dwb517
+        real_page_ok_517 = page_mod_517 is not None
+        if real_page_ok_517:
+            br517 = os.path.join(td, "page-branches-517")
+            br_docs = os.path.join(br517, "docs")
+            br_site = os.path.join(br517, "site")
+            br_stale = os.path.join(br517, "stale")
+            for d in (br_docs, br_site, br_stale):
+                os.makedirs(d)
+            payload_517 = {"a": 1, "meta": {"version": "9.9.9", "generated_at": "x"}}
+            page_text_517 = "const DATA = " + json.dumps(payload_517) + ";"
+            page_file_517 = os.path.join(br517, "repo-index.html")
+            with open(page_file_517, "w", encoding="utf-8") as f:
+                f.write(page_text_517)
+            with open(os.path.join(br_docs, "same.txt"), "w", encoding="utf-8") as f:
+                f.write("same")
+            with open(os.path.join(br_docs, "diff.txt"), "w", encoding="utf-8") as f:
+                f.write("old")
+            with open(os.path.join(br_site, "index.html"), "w", encoding="utf-8") as f:
+                f.write(page_text_517)
+            with open(os.path.join(br_site, "same.txt"), "w", encoding="utf-8") as f:
+                f.write("same")
+            with open(os.path.join(br_site, "diff.txt"), "w", encoding="utf-8") as f:
+                f.write("new")
+            with open(os.path.join(br_site, "orphan.bin"), "wb") as f:
+                f.write(b"oz")
+            with open(os.path.join(br_stale, "index.html"), "w", encoding="utf-8") as f:
+                f.write(page_text_517 + " ")
+            missing_copy_517 = os.path.join(br517, "no-such-site", "index.html")
+            missing_dir_517 = os.path.join(br517, "no-such-dir")
+            missing_repo_517 = os.path.join(br517, "no-such-repo.html")
+            bad_page_517 = os.path.join(br517, "bad.html")
+            with open(bad_page_517, "w", encoding="utf-8") as f:
+                f.write("not a data page")
+            bad_copy_517 = os.path.join(br_stale, "bad-copy.html")
+            with open(bad_copy_517, "w", encoding="utf-8") as f:
+                f.write("not a data page")
+
+            def _br(page_path=None, site_copy=None, site_dir=None, docs_dir=None):
+                return page_mod_517.build_report(
+                    page_path=page_path, site_copy=site_copy, site_dir=site_dir,
+                    docs_dir=docs_dir, payload=payload_517)
+
+            r_same_517 = _br(page_file_517, os.path.join(br_site, "index.html"), br_site, br_docs)
+            r_absent_extras_517 = _br(page_file_517, missing_copy_517, br_site, br_docs)
+            r_absent_dir_517 = _br(page_file_517, missing_copy_517, missing_dir_517, br_docs)
+            r_stale_517 = _br(page_file_517, os.path.join(br_stale, "index.html"), br_stale, br_docs)
+            r_missing_repo_517 = _br(missing_repo_517, os.path.join(br_site, "index.html"), br_site, br_docs)
+            r_bad_page_517 = _br(bad_page_517, bad_copy_517, br_stale, br_docs)
+            branch_reports_517 = [r_same_517, r_absent_extras_517, r_absent_dir_517,
+                                  r_stale_517, r_missing_repo_517, r_bad_page_517]
+            for r in branch_reports_517:
+                issues = _closing_report_semantics("data/page_freshness_report.json", r)
+                if issues:
+                    real_page_ok_517 = False
+                    print("quality_audit: selftest page branch semantics miss %s" % " | ".join(issues)[:300])
+                    break
+            if real_page_ok_517:
+                sc_same = r_same_517["site_copy"]
+                sc_abs = r_absent_extras_517["site_copy"]
+                sc_dir = r_absent_dir_517["site_copy"]
+                real_page_ok_517 = (
+                    r_same_517["ok"] is True and sc_same["present"] is True and sc_same["same"] is True
+                    and sc_same["extras"] == ["diff.txt", "orphan.bin", "same.txt"]
+                    and [d["kind"] for d in sc_same["extras_detail"]] == ["docs-shadow", "orphan", "docs-shadow"]
+                    and [d["same_as_docs"] for d in sc_same["extras_detail"]] == [False, None, True]
+                    and r_absent_extras_517["ok"] is True and sc_abs["present"] is False
+                    and sc_abs["extras"] == ["diff.txt", "orphan.bin", "same.txt"]
+                    and all(k not in sc_abs for k in ("site_bytes", "site_sha256", "repo_bytes", "repo_sha256", "same"))
+                    and r_absent_dir_517["ok"] is True and sc_dir["present"] is False
+                    and sc_dir["extras"] == [] and sc_dir["extras_detail"] == []
+                    and r_stale_517["site_copy"]["present"] is True and r_stale_517["site_copy"]["same"] is False
+                    and r_missing_repo_517["ok"] is False and r_missing_repo_517["diff_count"] == 1
+                    and r_missing_repo_517["diffs"][0]["kind"] == "missing-page"
+                    and r_missing_repo_517["top_keys"] == 0 and r_missing_repo_517["leaf_count"] == 0
+                    and r_missing_repo_517["version"] is None and r_missing_repo_517.get("page_chars") is None
+                    and r_missing_repo_517["site_copy"]["present"] is True and r_missing_repo_517["site_copy"]["same"] is False
+                    and r_bad_page_517["ok"] is False and r_bad_page_517["diff_count"] == 1
+                    and r_bad_page_517["diffs"][0]["kind"] == "unparsable-page"
+                    and r_bad_page_517["top_keys"] == 0 and r_bad_page_517["leaf_count"] == 0
+                    and r_bad_page_517["version"] is None and r_bad_page_517.get("page_chars") is None
+                    and r_bad_page_517["site_copy"]["present"] is True and r_bad_page_517["site_copy"]["same"] is True
+                )
+        record("closing-semantics-accepts-real-page-build-report-conditional-branches", real_page_ok_517)
+
+        inv_parse_ok_517 = True
+        si_sub_517 = sem_copy("data/script_inventory_report.json")
+        si_sub_517["ok"] = False
+        for name in ("data", "docs", "schema", "top", "top_dirs"):
+            part = si_sub_517[name]
+            part["parse_error"] = "missing-section-517"
+            part["ok"] = False
+        si_sub_517["annotations"]["parse_error"] = "missing-annotations-517"
+        si_sub_517["annotations"]["ok"] = False
+        si_sub_517["runbook"]["parse_error"] = "missing-runbook-517"
+        si_sub_517["runbook"]["ok"] = False
+        issues_sub_517 = _closing_report_semantics("data/script_inventory_report.json", si_sub_517)
+        si_top_517 = sem_copy("data/script_inventory_report.json")
+        si_top_517["parse_error"] = "no-scripts-section-517"
+        si_top_517["ok"] = False
+        issues_top_517 = _closing_report_semantics("data/script_inventory_report.json", si_top_517)
+        si_ok_bad_517 = sem_copy("data/script_inventory_report.json")
+        si_ok_bad_517["ok"] = False
+        issues_bad_517 = _closing_report_semantics("data/script_inventory_report.json", si_ok_bad_517)
+        if issues_sub_517 or issues_top_517:
+            inv_parse_ok_517 = False
+            print("quality_audit: selftest inventory branch semantics miss %s" % " | ".join((issues_sub_517 + issues_top_517))[:300])
+        inv_parse_ok_517 = (
+            inv_parse_ok_517
+            and isinstance(si_sub_517["data"]["parse_error"], str)
+            and si_sub_517["data"]["ok"] is False and si_sub_517["runbook"]["ok"] is False
+            and issues_bad_517 != []
+            and any("ok 须与 parse_error" in x for x in issues_bad_517)
+        )
+        record("closing-semantics-accepts-inventory-parse-error-branches-with-nullable-strings", inv_parse_ok_517)
 
         # 第514轮追加两条：评估共享模块抽离风险后不改结构，改为七支脚本本地路径守卫与异常摘要的差分一致性测试，
         # 以及成功行/失败恢复路径的绝对路径排查夹具。

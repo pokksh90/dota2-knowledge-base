@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-19"
+    "last_updated": "2026-12-19 16:25"
   },
   "inferences": [
     {
@@ -10705,6 +10705,84 @@
       "derivation": "第515轮结束时定理层 808 条、页面叶值 77,716、主审计自检 79 条、七套分布 19/11/12/12/50/33/79 合计 216 条、版本 0.9.243、quality counts 四十三键、info 十三条。第516轮把 CLOSING_SEMANTIC_FIELD_RULES 从五十六条扩为一百二十四条，并给主审计 selftest 追加两条覆盖与删除键用例，主审计从 79 增至 81；其余六支保持 19/11/12/12/50/33，七套变为 19/11/12/12/50/33/81 合计 218 条。新增六条定理使定理层 808→814，每条六个标量字段加三个 premises 共九个叶值，六条增五十四叶值，页面叶值从 77,716 增到 77,770，版本升为 0.9.244，selftest-cases 应输出 218/218。",
       "conclusion": "第516轮收尾应核对版本 0.9.244、定理层 814 条、七套自检 218 条（19/11/12/12/50/33/81）、quality counts 四十三键、info 十三条与页面叶值 77,770，审计保持 0 error / 0 warning。",
       "application": "按固定顺序刷新五份软检查与 selftest_summary 报告，再执行页面重建、发布副本同步与两轮质量/新鲜度收敛；最后核对 inference=814、selftest_summary_cases=218、counts 键数 43、info 13、页面叶值 77,770、版本 0.9.244、新鲜度差异 0 且副本同字节，再提交并同步 GitHub。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-semantic-extras-detail-must-validate-eight-fixed-keys-and-kind-enum",
+      "title": "收尾校验必须逐项校验 extras_detail 的固定八键、SHA256 形状、可空字段类型与 kind 枚举",
+      "premises": [
+        "closing-semantic-field-manifest-must-cover-all-top-level-and-fixed-container-keys",
+        "closing-semantic-field-types-must-include-str-nullable-and-dict-list-kinds",
+        "extras-detail-classification-passes-through-unchanged-on-parsed-page-and-absent-copy"
+      ],
+      "derivation": "第516轮只把 site_copy.extras_detail 声明为 dict_list，未约束数组元素内部字段。check_page_freshness.classify_extra 对每个额外文件稳定输出 name、bytes、sha256、kind、docs_path、docs_bytes、docs_sha256、same_as_docs 八个键；其中 kind 只取 docs-shadow 或 orphan，sha256 与 docs_sha256 为 hashlib 六十四位小写十六进制摘要，docs_path/docs_bytes/docs_sha256/same_as_docs 在 orphan 分支全为 null。若元素缺键、类型错或 kind 越界，dict_list 只检查到对象层，无法发现报告写坏。因此在关系校验中加入固定八键存在性、name/bytes/sha256 类型与 SHA256 形状、kind 枚举及四个可空字段类型检查，缺失键或非法类型逐项报 semantic 问题。",
+      "conclusion": "extras_detail 的元素必须逐项按固定八键、SHA256 形状、可空字段类型与 docs-shadow/orphan 枚举校验，不能只依赖 dict_list 的外层类型检查。",
+      "application": "修改 check_page_freshness 的额外文件分类字段或新增 kind 时，同步更新关系校验与负面夹具；回归时对每个额外文件项断言固定键集合、类型与枚举，并用缺键和非法 kind 夹具确认语义校验失败。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-semantic-extras-detail-must-enforce-sorted-unique-and-branch-fingerprints",
+      "title": "extras 与 extras_detail 须严格升序不重复，docs-shadow 的路径与 same_as_docs 须可由指纹复算，orphan 四字段须全 null",
+      "premises": [
+        "extras-are-listed-before-checking-whether-index-html-exists",
+        "extras-detail-classification-passes-through-unchanged-on-parsed-page-and-absent-copy",
+        "classifying-extras-does-not-turn-them-into-warnings-so-the-counts-keys-carry-the-signal"
+      ],
+      "derivation": "site_copy_report 用 sorted(os.listdir(site_dir)) 生成 extras，再按同一顺序逐项 classify_extra 生成 extras_detail；因此两者名字必然严格升序且不重复。classify_extra 在 docs/ 存在同名文件时把 kind 记为 docs-shadow、docs_path 记为 docs/<name>、docs_sha256 与 same_as_docs 记录是否与站点副本逐字节相同；不存在同名时记 orphan 且四个 docs/same 字段保持 null。只检查 extras_detail 名字顺序等于 extras 不能防止两份列表同时被写坏为未排序或重复，也不能防止 docs-shadow 的 same_as_docs 与实际摘要矛盾或 orphan 泄漏 docs 字段。因此校验必须分别断言严格升序去重、docs-shadow 的路径/字节/摘要与 same_as_docs 指纹一致性、orphan 四字段全 null。",
+      "conclusion": "extras 与 extras_detail 必须同时满足严格升序去重；docs-shadow 项的 docs_path/docs_bytes/docs_sha256/same_as_docs 必须与指纹复算一致，orphan 项四个 docs/same 字段必须全为 null。",
+      "application": "对模拟站点目录同时放入同名同字节、同名异字节与无同名三类额外文件，逐项验证 kind 与 same_as_docs，再分别构造未排序列表、错误 same_as_docs 与非空 orphan docs 字段三类负面夹具证明关系命中。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-semantic-script-inventory-must-not-recheck-top-level-ok-with-subpart-formula",
+      "title": "脚本清单报告顶层 ok 已含七个子检查，语义校验不得再用分区简式重复判顶层 ok",
+      "premises": [
+        "closing-report-semantics-must-validate-denominators-not-only-top-level-equality",
+        "closing-reports-must-be-compared-with-live-recompute-not-only-existence",
+        "closing-semantic-required-field-rules-must-reject-deleted-keys"
+      ],
+      "derivation": "check_script_inventory.build_report 的顶层 ok 定义为 scripts 分区 parse_error 为空、未登记与幽灵为空且 data/docs/schema/top/top_dirs/annotations/runbook 七个子检查全部为真。第516轮前的语义校验一方面把顶层对象当作 scripts 分区套用简化公式 ok=(parse_error is None and not undocumented and not ghost)，另一方面又在顶层公式中合入七个子检查；当任一子分区 parse_error 非空、顶层 parse_error 为空而顶层 ok 为假时，两份公式互相矛盾，会把真实条件分支误判为语义错误。修正方式是对顶层对象只保留集合差与 counts 镜像检查（check_ok=False），顶层 ok 的唯一判定交给合入七个子检查的总公式，五个子分区仍各自套用简化公式。",
+      "conclusion": "script_inventory_report 顶层 ok 只能由包含七个子检查的总公式判定，scripts 分区不得再用简化公式检查同一个 ok 键；五个子分区保留各自简化公式。",
+      "application": "构造仅一个子分区 parse_error 非空且 ok 为假、顶层 parse_error 为空且 ok 为假的条件分支报告，断言语义零问题；再单独翻转顶层 ok 或子分区 ok，断言只有对应公式报错。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-semantic-page-failure-and-absent-branches-must-zero-summary-and-omit-fingerprints",
+      "title": "页面缺失/不可解析分支须清零汇总且无版本页长，副本缺失分支不得携带非空指纹或 same",
+      "premises": [
+        "closing-semantic-field-manifest-must-cover-all-top-level-and-fixed-container-keys",
+        "closing-semantic-field-types-must-include-str-nullable-and-dict-list-kinds",
+        "page-freshness-selftest-extends-in-place-from-32-to-40-without-changing-counts"
+      ],
+      "derivation": "check_page_freshness.build_report 在页面不存在或解析失败时提前返回：diffs 仅有一条 missing-page 或 unparsable-page，diff_count=1、ok=False、top_keys=0、leaf_count=0、version=None，且不写 page_chars 键。site_copy_report 在副本不存在时只返回 path、dir、present=False、extras 与 extras_detail，附带 site_sha256、site_bytes、repo_sha256、repo_bytes、same 五个键全部缺席。第516轮字段规则把这些字段声明为可空，允许缺失或 null；但关系层若只检查 present=true 分支，就无法发现缺失/不可解析页仍带非零分母或副本缺失却残留指纹的伪造报告。因此补两条条件关系：失败分支必须汇总清零且 version/page_chars 为空或缺失；present 为假时五个指纹/same 键均不得为非空值。",
+      "conclusion": "missing-page/unparsable-page 分支必须 top_keys=0、leaf_count=0、version 与 page_chars 为空或缺失；site_copy.present=false 时不得携带非空 site/repo 指纹或 same。",
+      "application": "用 build_report() 在临时目录真实构造仓库页缺失、页面不可解析与副本缺失（有额外文件和无目录两种）报告，断言语义零问题；再分别注入非零 leaf_count 与 present=false 却保留 same 的负面夹具确认关系命中。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-semantic-selftest-must-probe-real-build-report-conditional-branches",
+      "title": "收尾语义自检须直接调用真实 build_report() 覆盖同字节、副本缺失/落后、缺页、坏页与 parse_error 分支",
+      "premises": [
+        "closing-semantic-field-coverage-selftest-must-assert-top-level-and-fixed-containers",
+        "semantic-manifest-selftest-must-check-labels-paths-types-uniqueness-and-valid-docs",
+        "closing-semantic-required-field-rules-must-reject-deleted-keys"
+      ],
+      "derivation": "静态基准报告只覆盖各报告的正常分支，无法证明新增字段规则与条件关系在缺页、副本缺失、仓库页缺失、不可解析页及 parse_error 非空等分支不误报。主审计自检已持有 check_page_freshness.build_report() 的可注入参数，可在临时目录构造同字节副本、带额外文件的缺失副本、空目录缺失副本、落后副本、仓库页缺失与不可解析页六种真实输出，再构造 script_inventory 子分区 parse_error、顶层 parse_error 与顶层 ok 单独为假三组分支，逐一断言 _closing_report_semantics 返回空表（或按预期命中总公式）。这种真实模块输出夹具与第513至516轮的静态负面夹具互补，能捕获公式重复或可空字段边界不一致。",
+      "conclusion": "新增收尾语义规则必须同时有逐条负面夹具和真实 build_report() 条件分支输出零误报夹具；脚本清单分支还须覆盖子分区 parse_error 与顶层 ok 不一致的冲突场景。",
+      "application": "每次调整 CLOSING_SEMANTIC_RELATIONS 或字段类型规则后，运行主审计 selftest，确认真实页面分支与脚本清单 parse_error 分支两条用例通过且总用例数与七套汇总同步更新。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round517-conditional-branch-semantics-bumps-version-to-0.9.245-and-leaf-count-to-77824",
+      "title": "第517轮条件分支语义关系与两条真实分支自检将版本升至 0.9.245、定理层 820 条、页面叶值增至 77,824",
+      "premises": [
+        "closing-semantic-extras-detail-must-validate-eight-fixed-keys-and-kind-enum",
+        "closing-semantic-extras-detail-must-enforce-sorted-unique-and-branch-fingerprints",
+        "closing-semantic-script-inventory-must-not-recheck-top-level-ok-with-subpart-formula"
+      ],
+      "derivation": "第516轮结束时定理层 814 条、页面叶值 77,770、主审计自检 81 条、七套分布 19/11/12/12/50/33/81 合计 218 条、版本 0.9.244。第517轮把 CLOSING_SEMANTIC_RELATIONS 由三十五条扩为四十一条并修正脚本清单顶层 ok 重复判定，主审计 selftest 追加两条真实条件分支用例，主审计从 81 增至 83；其余六支保持 19/11/12/12/50/33，七套变为 19/11/12/12/50/33/83 合计 220 条。新增六条定理使定理层 814→820，每条九个叶值共增五十四叶值，页面叶值从 77,770 增到 77,824，版本升为 0.9.245，selftest-cases 应输出 220/220。",
+      "conclusion": "第517轮收尾应核对版本 0.9.245、定理层 820 条、七套自检 220 条（19/11/12/12/50/33/83）、quality counts 四十三键、info 十三条与页面叶值 77,824，审计保持 0 error / 0 warning。",
+      "application": "按固定顺序刷新五份软检查与 selftest_summary 报告，再执行页面重建、发布副本同步与两轮质量/新鲜度收敛；最后核对 inference=820、selftest_summary_cases=220、counts 键数 43、info 13、页面叶值 77,824、版本 0.9.245、新鲜度差异 0 且副本同字节，再提交并同步 GitHub。",
       "confidence": "verified"
     }
   ]
