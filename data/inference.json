@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-20 03:25"
+    "last_updated": "2026-12-20 04:25"
   },
   "inferences": [
     {
@@ -11771,6 +11771,123 @@
       "derivation": "第527轮结束时定理层 887 条、页面叶值 78,427、主审计自检 103 条、七套 19/11/12/12/50/33/103 合计 240 条、CLOSING_SEMANTIC_RELATIONS 103 条、counts 43 键、info 13 条、版本 0.9.255。第528轮把 schema 六类定义与实际字段并集对齐并新增 _schema_contract_issues() 只读检查、schema_contract 汇总 info 与 counts 两键（schema_contract_definitions=6、schema_contract_problems=0），主审计自检追加一条（真实 schema/data 零误报加五种漂移拒绝）使主审计 103→104、七套合计 241、counts 43→45、info 13→14；新增九条定理（八条契约定理加一条轮次收尾定理）使定理层 887→896，每条九个叶值共增 81，另新增 info 一条与 counts 两键共增 3 个叶值，页面叶值从 78,427 增至 78,511，版本升为 0.9.256。",
       "conclusion": "第528轮收尾状态为版本 0.9.256、定理层 896 条、关系 103 条、主审计自检 104 条、七套合计 241 条、counts 45 键、info 14 条、页面叶值 78,511",
       "application": "用于后续轮次核对版本号、定理条数、自检条数、counts/info 键数与页面叶值是否与第528轮收尾一致；任何一项偏离都说明计数、schema 或版本同步不完整。",
+      "confidence": "verified"
+    },
+    {
+      "id": "schema-hero-base-stats-declares-25-live-fields-with-nullable-turn-rate",
+      "title": "hero.base_stats 定义须覆盖 127 条英雄实际 25 键并允许 turn_rate 为 null",
+      "premises": [
+        "schema-contract-declared-properties-must-match-live-field-union",
+        "schema-contract-required-fields-must-be-present-in-all-live-entries",
+        "hero-progression"
+      ],
+      "derivation": "heroes.heroes 127 条全部带 base_stats，且 127 条键集完全一致，共 25 键：id、primary_attr、attack_type、base_health、base_health_regen、base_mana、base_mana_regen、base_armor、base_mr、base_attack_min、base_attack_max、base_str、base_agi、base_int、str_gain、agi_gain、int_gain、attack_range、attack_rate、base_attack_time、move_speed、turn_rate、day_vision、night_vision、legs。旧 schema 只声明 11 项且无 required，缺 14 项；turn_rate 在 82 条中为 null、45 条为数值。第529轮补齐 14 项属性并把 25 键全列为 required，turn_rate 类型写为 number|null。",
+      "conclusion": "hero.base_stats 的 schema 属性集须为实际 25 键全集、25 键全为 required，且 turn_rate 须允许 null。",
+      "application": "以后核对英雄基础属性快照时，缺任一键或新增未声明键会被嵌套契约报出；82 条 turn_rate=null 不视为缺字段。",
+      "confidence": "verified"
+    },
+    {
+      "id": "schema-item-counter-targets-declares-five-live-fields-and-enums",
+      "title": "item.counter_targets 须覆盖全部实际反制记录的五键与枚举",
+      "premises": [
+        "schema-item-counter-targets-required-basis-in-eight-classes",
+        "schema-contract-declared-properties-must-match-live-field-union",
+        "item-slots"
+      ],
+      "derivation": "items.items 112 条中 8 条带 counter_targets，共 10 条反制记录（monkey-king-bar 2、spirit-vessel 2，pipe-of-insight/ghost-scepter/orchid-malevolence/rod-of-atos/heavens-halberd/diffusal-blade 各 1）；每条恰好 5 键 hero_id/relation/reason/basis/source。required 为前四项；relation 全为 counter，basis 分布 physical 4、control 2、sustain 2、damage-type 1、resource 1，source 全为 stable 且属 definitions.source 枚举。第529轮嵌套契约按这 5 键并集与 enum 核对，10 条零问题。",
+      "conclusion": "item.counter_targets 的 schema 五键须与 10 条实际记录并集一致，relation 限 counter、basis 属八类枚举、source 属六类来源枚举。",
+      "application": "新增或修改装备反制条目时，多写、少写或写错枚举都会被 schema_contract 的嵌套检查定位到 item.counter_targets。",
+      "confidence": "verified"
+    },
+    {
+      "id": "schema-hero-build-source-and-review-declare-live-metadata-fields",
+      "title": "hero_build.source 六键与 review 三键须显式声明并全量 required",
+      "premises": [
+        "schema-contract-required-fields-must-be-present-in-all-live-entries",
+        "schema-contract-declared-properties-must-match-live-field-union",
+        "schema-contract-read-only-covers-six-core-data-files"
+      ],
+      "derivation": "hero_builds.heroes 127 套全部带 source 与 review。source 的键集恒为 type/provider/endpoint/fetched_at/patch/note 六键，note 均为公开聚合说明；review 的键集恒为 status/reviewed_at/note 三键，status 全部为 logic-reviewed。旧 schema 的 source 只写 5 个 required 而无 properties，review 只声明 status。第529轮给 source 补齐六属性并把 note 一并列为 required，给 review 补齐 reviewed_at/note 并把三键列为 required。",
+      "conclusion": "hero_build.source 须声明六键且六键 required，hero_build.review 须声明 status/reviewed_at/note 三键且三键 required，review.status 保持 logic-reviewed/generated 枚举。",
+      "application": "出装方案的来源与复核元信息不再允许隐式字段；新增构建若缺少 patch/note 或复核日期，嵌套契约会报告缺少 required 字段。",
+      "confidence": "verified"
+    },
+    {
+      "id": "schema-hero-build-skill-plan-declares-seven-live-fields",
+      "title": "hero_build.skill_plan 须以七键 required 覆盖 126 套实际方案",
+      "premises": [
+        "schema-tactic-timing-and-hero-build-carry-optional-premises-and-skill-plan",
+        "schema-contract-required-fields-must-be-present-in-all-live-entries",
+        "hero-progression"
+      ],
+      "derivation": "hero_builds 127 套中 126 套带 skill_plan，唯一缺失为 invoker；126 套的键集完全一致，恰为 status/confidence/caveat/order/then/talents/pending 七键。status 全为 sample，confidence 全为 reasoned；order 与 talents 为数组，caveat/then 为字符串，pending 为字符串数组。第529轮按这七键核对 126 个实际嵌套对象，required 全命中、无未声明、无幽灵。",
+      "conclusion": "hero_build.skill_plan 的七键结构与 required 七键须与 126 套实际方案一致，invoker 缺该可选对象不视为错误。",
+      "application": "技能加点样张被 coach 消费前先过同一套七键契约；向方案增删字段或漏掉 caveat/pending 会触发 schema_contract 报错。",
+      "confidence": "verified"
+    },
+    {
+      "id": "schema-hero-build-skill-plan-order-declares-three-fields-and-level-range",
+      "title": "skill_plan.order 1008 条须为三键且 level 落在 1~8",
+      "premises": [
+        "schema-tactic-timing-and-hero-build-carry-optional-premises-and-skill-plan",
+        "experience-level",
+        "schema-contract-declared-properties-must-match-live-field-union"
+      ],
+      "derivation": "126 套 skill_plan 共 1008 条 order（每套 8 条），每条恰为 level/skill/why 三键，无一条缺键或多键；level 分布为 1 至 8 各 126 条，skill 与 why 均为非空字符串。schema 的 order.items 已声明 level/skill/why 三键 required，level 为 integer 且 minimum 1、maximum 8。第529轮嵌套契约对 1008 条 order 核对三键并集、required 与 1~8 范围，零问题。",
+      "conclusion": "skill_plan.order 每条须含 level/skill/why 三键且 level 限定 1~8，1008 条实际加点全部满足。",
+      "application": "修改加点顺序时若漏 why 或写入 9 级，会被 order 嵌套检查直接报出；技能是否属于对应英雄仍由 audit_skill_plans 另行核对。",
+      "confidence": "verified"
+    },
+    {
+      "id": "schema-hero-build-skill-plan-talents-declare-six-fields-and-tiers",
+      "title": "skill_plan.talents 504 条须为六键、四档天赋与三档置信度",
+      "premises": [
+        "schema-tactic-timing-and-hero-build-carry-optional-premises-and-skill-plan",
+        "talent-system",
+        "schema-contract-required-fields-must-be-present-in-all-live-entries"
+      ],
+      "derivation": "126 套 skill_plan 共 504 条 talents（每套 4 条），每条键集完全一致，恰为 level/pick/text_zh/why/swap_when/confidence 六键；level 全为 10/15/20/25 四档且每档 126 条，confidence 全部为 reasoned。旧 schema 的 talents.items 只写 type=object，未声明任何属性。第529轮补齐六属性与六键 required，level enum 写 10/15/20/25，confidence enum 写 verified/reasoned/assumption；504 条嵌套核对零问题。",
+      "conclusion": "skill_plan.talents 每条须含六键且均为 required，level 限 10/15/20/25 四档，confidence 限 verified/reasoned/assumption 三档。",
+      "application": "天赋推荐条目的文字、换选条件与置信度受同一契约保护；若增加未声明字段或写错档位/置信度，嵌套检查会报告非法值。",
+      "confidence": "verified"
+    },
+    {
+      "id": "schema-contract-deep-checks-cover-seven-nested-object-groups",
+      "title": "schema 只读契约下沉为七组嵌套对象检查并保留顶层六类检查",
+      "premises": [
+        "schema-contract-read-only-covers-six-core-data-files",
+        "schema-contract-required-fields-must-be-present-in-all-live-entries",
+        "schema-contract-declared-properties-must-match-live-field-union"
+      ],
+      "derivation": "quality_audit.py 新增 _schema_walk_node() 按固定路径取子节点，新增 _schema_object_contract_issues() 对一组嵌套对象统一检查 required 全命中、实际字段并集无未声明、schema 声明属性无幽灵，并校验 enum 与 minimum/maximum（enum 支持从 #/definitions/source 解析）。_schema_contract_issues() 在原有六类顶层检查后，依次调用该函数核对七组嵌套对象：hero.base_stats、item.counter_targets、hero_build.source、hero_build.review、hero_build.skill_plan、hero_build.skill_plan.order、hero_build.skill_plan.talents；真实 schema 与当前六类数据返回问题 0。",
+      "conclusion": "schema_contract 的只读核验范围包括六类顶层与七组嵌套对象，任一组出现 required 缺失、字段并集漂移或枚举/范围出错都会进入审计 error 计数。",
+      "application": "每次主审计 run 自动检查 schema 深层字段；schema 新增 nested properties 时无需第三方校验库即可发现幽灵或未声明字段。",
+      "confidence": "verified"
+    },
+    {
+      "id": "schema-contract-deep-selftest-rejects-seven-nested-drifts",
+      "title": "主审计新增七种嵌套漂移自检，自检 104→105 条、七套合计 242 条",
+      "premises": [
+        "schema-contract-deep-checks-cover-seven-nested-object-groups",
+        "schema-contract-declared-properties-must-match-live-field-union",
+        "schema-contract-read-only-covers-six-core-data-files"
+      ],
+      "derivation": "主审计 selftest 追加 schema-contract-deep-checks-reject-seven-nested-drifts：以真实 schema 和六类真实数据为基线断言 _schema_contract_issues() 零误报，再逐一注入七种嵌套漂移——从 schema 删 base_stats.base_str 属性、给 base_stats 加幽灵 ghost_stat、删一条 hero_build.source.note、给 review 加 extra_review、删 skill_plan.confidence、把 order[0].level 改为 9、把 talents[0].confidence 改为 guess——七种均被对应嵌套检查命中。该用例使主审计自检由 104 条增至 105 条，七套用例为 19/11/12/12/50/33/105 合计 242 条。",
+      "conclusion": "嵌套契约检查具备真实数据零误报与七种漂移全拒绝的双向自检，主审计自检 105 条、七套合计 242 条。",
+      "application": "后续修改 schema 或嵌套数据后，用 quality_audit.py --selftest 可一次验证嵌套检查没有退化为只查顶层；七套拒绝用例同时给出可读错误前缀供定位。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round529-schema-deep-contract-bump-version-to-0.9.257-and-leaf-count-to-78592",
+      "title": "第529轮下沉 schema 嵌套契约，版本升至 0.9.257、定理层 905 条、页面叶值增至 78,592",
+      "premises": [
+        "round528-schema-readonly-contract-bump-version-to-0.9.256-and-leaf-count-to-78511",
+        "schema-contract-deep-checks-cover-seven-nested-object-groups",
+        "schema-contract-deep-selftest-rejects-seven-nested-drifts"
+      ],
+      "derivation": "第528轮收尾为版本 0.9.256、定理 896 条、主审计自检 104 条、七套 19/11/12/12/50/33/104 合计 241 条、counts 45 键、info 14 条、页面叶值 78,511。第529轮补齐 schema 七组嵌套对象字段并把 quality_audit 的只读契约下沉到嵌套层，新增 1 条嵌套漂移自检使主审计 104→105、七套合计 242；新增九条 verified 定理（八条嵌套契约定理加一条轮次收尾定理）使定理层 896→905，每条九个叶值共增 81，counts 45 键与 info 14 条不变，页面叶值由 78,511 增至 78,592，版本升为 0.9.257。",
+      "conclusion": "第529轮收尾状态为版本 0.9.257、定理层 905 条、关系 103 条、主审计自检 105 条、七套合计 242 条、counts 45 键、info 14 条、页面叶值 78,592",
+      "application": "用于后续轮次核对版本号、定理条数、自检条数、counts/info 键数与页面叶值是否与第529轮收尾一致；任何一项偏离都说明嵌套 schema 契约或计数同步不完整。",
       "confidence": "verified"
     }
   ]

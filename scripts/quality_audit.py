@@ -364,6 +364,15 @@ info 与 counts 两键（schema_contract_definitions=6、schema_contract_problem
 schema-contract-accepts-real-schema-and-rejects-five-drifts（真 schema/data 零误报；删 required、加幽灵属性、
 加未声明字段、改坏 basis、删 counter_targets basis 五种漂移逐一命中）。主审计自检 103→104 条，七套合计
 19+11+12+12+50+33+104=241 条，counts 43→45 键、info 13→14 条。
+
+第 529 轮：把 schema 只读契约从六类顶层字段并集下沉到嵌套对象（hero.base_stats 25 键含可空
+turn_rate、item.counter_targets 5 键、hero_build.source 6 键、review 3 键、skill_plan 7 键、
+order 3 键、talents 6 键）：schema 补齐 base_stats 缺失的 14 个属性与 required、source/review
+属性和 required、talents 六字段/required/level 四档/confidence 枚举；quality_audit 新增
+_schema_walk_node()、_schema_object_contract_issues() 并用其核对七组嵌套对象的 required
+命中、实际字段并集无未声明、声明属性无幽灵，及枚举/最小最大范围；主审计 selftest 追加
+schema-contract-deep-checks-reject-seven-nested-drifts（真实 schema/data 零误报，七种嵌套漂移
+逐一命中）使主审计自检 104→105 条、七套合计 19+11+12+12+50+33+105=242 条。
 """
 import hashlib
 import importlib
@@ -2003,8 +2012,85 @@ _SCHEMA_CONTRACT_SPECS = (
 )
 
 
+def _schema_walk_node(schema, path):
+    """按固定键路径取 schema 子节点；任一层不是对象则返回 None。"""
+    node = schema
+    for key in path:
+        if not isinstance(node, dict):
+            return None
+        node = node.get(key)
+    return node
+
+
+def _schema_object_contract_issues(label, objects, node, schema_root):
+    """只读核对一组嵌套对象的 required 命中、字段并集无漂移，以及 enum/minimum/maximum。"""
+    issues = []
+    if not isinstance(node, dict):
+        return ["%s: 缺少定义对象" % label]
+    props = node.get("properties")
+    if not isinstance(props, dict) or not props:
+        return ["%s: properties 须为非空对象" % label]
+    req = node.get("required")
+    if req is not None and not isinstance(req, list):
+        issues.append("%s: required 须为数组" % label)
+        req = []
+    req = req or []
+    if not objects:
+        issues.append("%s: 实际嵌套对象为空" % label)
+        return issues
+    seen = set()
+    missing_req = {}
+    bad_rows = 0
+    for obj in objects:
+        if not isinstance(obj, dict):
+            bad_rows += 1
+            continue
+        for f in req:
+            if f not in obj:
+                missing_req[f] = missing_req.get(f, 0) + 1
+        seen.update(obj.keys())
+    if bad_rows:
+        issues.append("%s: 有 %d 个实际嵌套对象不是对象" % (label, bad_rows))
+    if missing_req:
+        issues.append("%s: 实际对象缺少 required 字段 %s" % (
+            label, ", ".join("%s(%d个)" % (k, v) for k, v in sorted(missing_req.items()))))
+    unknown = sorted(seen - set(props))
+    phantom = sorted(set(props) - seen)
+    if unknown:
+        issues.append("%s: 实际对象出现 schema 未声明字段 %s" % (label, unknown))
+    if phantom:
+        issues.append("%s: schema 声明字段在实际对象中不存在 %s" % (label, phantom))
+
+    for field, spec in props.items():
+        if not isinstance(spec, dict):
+            continue
+        enum = spec.get("enum")
+        if enum is None:
+            ref = spec.get("$ref")
+            if isinstance(ref, str) and ref.startswith("#/definitions/"):
+                dname = ref.split("/")[-1]
+                enum = ((schema_root.get("definitions") or {}).get(dname) or {}).get("enum")
+        vals = [o[field] for o in objects if isinstance(o, dict) and field in o]
+        if enum is not None:
+            bad_vals = sorted({str(v) for v in vals if v not in enum})
+            if bad_vals:
+                issues.append("%s: %s 非法 %s" % (label, field, bad_vals))
+        minv = spec.get("minimum")
+        maxv = spec.get("maximum")
+        if minv is not None or maxv is not None:
+            out_of_range = set()
+            for v in vals:
+                if isinstance(v, bool) or not isinstance(v, (int, float)):
+                    continue
+                if (minv is not None and v < minv) or (maxv is not None and v > maxv):
+                    out_of_range.add(str(v))
+            if out_of_range:
+                issues.append("%s: %s 超出范围 %s" % (label, field, sorted(out_of_range)))
+    return issues
+
+
 def _schema_contract_issues(schema, datasets):
-    """只读核对 schema 与核心数据字段并集：required 全命中、声明属性无幽灵、实际字段无未声明。"""
+    """只读核对 schema 与核心数据字段并集：顶层与嵌套对象的 required、字段并集、枚举和范围。"""
     issues = []
     if not isinstance(schema, dict):
         return ["顶层不是对象"]
@@ -2078,6 +2164,59 @@ def _schema_contract_issues(schema, datasets):
                         ct_bad.append("%s:缺%s/basis=%s" % (row.get("id"), miss, ct.get("basis")))
             if ct_bad:
                 issues.append("item: counter_targets 契约不符 %s" % ct_bad[:8])
+
+    def _rows(name):
+        rows = datasets.get(name)
+        if not isinstance(rows, list):
+            return []
+        return [r for r in rows if isinstance(r, dict)]
+
+    hero_rows = _rows("hero")
+    base_objs = [r["base_stats"] for r in hero_rows if "base_stats" in r]
+    if any("base_stats" not in r for r in hero_rows):
+        issues.append("hero.base_stats: %d 条英雄缺少 base_stats" % sum("base_stats" not in r for r in hero_rows))
+    issues.extend(_schema_object_contract_issues(
+        "hero.base_stats", base_objs,
+        _schema_walk_node(schema, ("hero", "properties", "base_stats")), schema))
+
+    item_rows = _rows("item")
+    ct_objs = [ct for r in item_rows for ct in (r.get("counter_targets") or [])]
+    issues.extend(_schema_object_contract_issues(
+        "item.counter_targets", ct_objs,
+        _schema_walk_node(schema, ("item", "properties", "counter_targets", "items")), schema))
+
+    build_rows = _rows("hero_build")
+    issues.extend(_schema_object_contract_issues(
+        "hero_build.source", [r["source"] for r in build_rows if "source" in r],
+        _schema_walk_node(schema, ("hero_build", "properties", "source")), schema))
+    issues.extend(_schema_object_contract_issues(
+        "hero_build.review", [r["review"] for r in build_rows if "review" in r],
+        _schema_walk_node(schema, ("hero_build", "properties", "review")), schema))
+    sp_objs = [r["skill_plan"] for r in build_rows if "skill_plan" in r]
+    issues.extend(_schema_object_contract_issues(
+        "hero_build.skill_plan", sp_objs,
+        _schema_walk_node(schema, ("hero_build", "properties", "skill_plan")), schema))
+    order_objs = []
+    talent_objs = []
+    for sp in sp_objs:
+        if not isinstance(sp, dict):
+            continue
+        order = sp.get("order")
+        if isinstance(order, list):
+            order_objs.extend(order)
+        elif order is not None:
+            issues.append("hero_build.skill_plan.order: 实际值不是数组")
+        talents = sp.get("talents")
+        if isinstance(talents, list):
+            talent_objs.extend(talents)
+        elif talents is not None:
+            issues.append("hero_build.skill_plan.talents: 实际值不是数组")
+    issues.extend(_schema_object_contract_issues(
+        "hero_build.skill_plan.order", order_objs,
+        _schema_walk_node(schema, ("hero_build", "properties", "skill_plan", "properties", "order", "items")), schema))
+    issues.extend(_schema_object_contract_issues(
+        "hero_build.skill_plan.talents", talent_objs,
+        _schema_walk_node(schema, ("hero_build", "properties", "skill_plan", "properties", "talents", "items")), schema))
     return issues
 
 
@@ -4856,6 +4995,46 @@ def selftest():
             print("quality_audit: selftest round528 error %s: %s" % (type(_e).__name__, _e))
         record("schema-contract-accepts-real-schema-and-rejects-five-drifts", schema_contract_ok_528)
 
+        schema_contract_deep_ok_529 = False
+        try:
+            _base_529 = _schema_contract_issues(_sc_528, _ds_528)
+
+            def _mut_529(mut):
+                _sc = json.loads(json.dumps(_sc_528))
+                _ds = json.loads(json.dumps(_ds_528))
+                mut(_sc, _ds)
+                return " ".join(_schema_contract_issues(_sc, _ds))
+
+            _sp_idx_529 = next(i for i, b in enumerate(_ds_528["hero_build"]) if b.get("skill_plan"))
+            _cases_529 = (
+                (lambda sc, ds: sc["hero"]["properties"]["base_stats"]["properties"].pop("base_str"),
+                 "hero.base_stats: 实际对象出现 schema 未声明字段 ['base_str']"),
+                (lambda sc, ds: sc["hero"]["properties"]["base_stats"]["properties"].__setitem__("ghost_stat", {"type": "number"}),
+                 "hero.base_stats: schema 声明字段在实际对象中不存在 ['ghost_stat']"),
+                (lambda sc, ds: ds["hero_build"][0]["source"].pop("note", None),
+                 "hero_build.source: 实际对象缺少 required 字段 note(1个)"),
+                (lambda sc, ds: ds["hero_build"][0]["review"].__setitem__("extra_review", 1),
+                 "hero_build.review: 实际对象出现 schema 未声明字段 ['extra_review']"),
+                (lambda sc, ds: ds["hero_build"][_sp_idx_529]["skill_plan"].pop("confidence", None),
+                 "hero_build.skill_plan: 实际对象缺少 required 字段 confidence(1个)"),
+                (lambda sc, ds: ds["hero_build"][_sp_idx_529]["skill_plan"]["order"][0].__setitem__("level", 9),
+                 "hero_build.skill_plan.order: level 超出范围 ['9']"),
+                (lambda sc, ds: ds["hero_build"][_sp_idx_529]["skill_plan"]["talents"][0].__setitem__("confidence", "guess"),
+                 "hero_build.skill_plan.talents: confidence 非法 ['guess']"),
+            )
+            _ok_529 = not _base_529
+            if _base_529:
+                print("quality_audit: selftest round529 real schema rejected %s" % (" | ".join(_base_529)[:240]))
+            for _mut, _expect in _cases_529:
+                _joined = _mut_529(_mut)
+                if _expect not in _joined:
+                    _ok_529 = False
+                    print("quality_audit: selftest round529 miss %s -> %s" % (_expect, _joined[:240]))
+            schema_contract_deep_ok_529 = _ok_529
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round529 error %s: %s" % (type(_e).__name__, _e))
+        record("schema-contract-deep-checks-reject-seven-nested-drifts", schema_contract_deep_ok_529)
+
         # 第514轮追加两条：评估共享模块抽离风险后不改结构，改为七支脚本本地路径守卫与异常摘要的差分一致性测试，
         # 以及成功行/失败恢复路径的绝对路径排查夹具。
         import importlib.util
@@ -5119,7 +5298,7 @@ def main():
     _schema_problem_count = len(_schema_issues) + (1 if _schema_load_failed else 0)
     INFO.append(
         "schema_contract: schema/knowledge-schema.json 六类核心定义与当前数据字段只读核对"
-        "（required 全命中、声明属性无幽灵、实际字段无未声明、basis/counter_targets 枚举；问题 %d）"
+        "（顶层与嵌套对象 required 全命中、声明属性无幽灵、实际字段无未声明、枚举与范围；问题 %d）"
         % _schema_problem_count
     )
 

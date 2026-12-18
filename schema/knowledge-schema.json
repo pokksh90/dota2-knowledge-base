@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Dota2 知识库字段契约 Schema",
-  "description": "各核心数据文件的字段契约。核心约定：id 稳定索引；source 标记数据可信度（official/stable/pending）；coach_note 为供 LLM 直接消费的自然语言要点。当前覆盖 hero/item/matchup/tactic_timing/patch_stats_hero/hero_build 六类，各定义 properties 与 data/ 现有条目字段并集一致（允许扩展键由契约显式声明）；quality_audit 只读核验 required 命中、声明属性无幽灵、实际字段无未声明。",
+  "description": "各核心数据文件的字段契约。核心约定：id 稳定索引；source 标记数据可信度（official/stable/pending）；coach_note 为供 LLM 直接消费的自然语言要点。当前覆盖 hero/item/matchup/tactic_timing/patch_stats_hero/hero_build 六类，各定义 properties 与 data/ 现有条目字段并集一致（允许扩展键由契约显式声明）；quality_audit 只读核验顶层与嵌套对象（hero.base_stats、item.counter_targets、hero_build.source/review/skill_plan 及其 order/talents）的 required 命中、声明属性无幽灵、实际字段无未声明与枚举/范围。",
   "definitions": {
     "source": {
       "type": "string",
@@ -128,8 +128,82 @@
           },
           "night_vision": {
             "type": "number"
+          },
+          "id": {
+            "type": "integer",
+            "description": "Dota 2 数字英雄 id，与 hero_base.json 一致"
+          },
+          "base_health_regen": {
+            "type": "number"
+          },
+          "base_mana_regen": {
+            "type": "number"
+          },
+          "base_mr": {
+            "type": "number"
+          },
+          "base_str": {
+            "type": "number"
+          },
+          "base_agi": {
+            "type": "number"
+          },
+          "base_int": {
+            "type": "number"
+          },
+          "str_gain": {
+            "type": "number"
+          },
+          "agi_gain": {
+            "type": "number"
+          },
+          "int_gain": {
+            "type": "number"
+          },
+          "attack_rate": {
+            "type": "number"
+          },
+          "base_attack_time": {
+            "type": "number"
+          },
+          "turn_rate": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "转身速率；未取得时显式为 null"
+          },
+          "legs": {
+            "type": "integer"
           }
-        }
+        },
+        "required": [
+          "agi_gain",
+          "attack_range",
+          "attack_rate",
+          "attack_type",
+          "base_agi",
+          "base_armor",
+          "base_attack_max",
+          "base_attack_min",
+          "base_attack_time",
+          "base_health",
+          "base_health_regen",
+          "base_int",
+          "base_mana",
+          "base_mana_regen",
+          "base_mr",
+          "base_str",
+          "day_vision",
+          "id",
+          "int_gain",
+          "legs",
+          "move_speed",
+          "night_vision",
+          "primary_attr",
+          "str_gain",
+          "turn_rate"
+        ]
       }
     }
   },
@@ -467,13 +541,37 @@
           "provider",
           "endpoint",
           "fetched_at",
-          "patch"
-        ]
+          "patch",
+          "note"
+        ],
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "endpoint": {
+            "type": "string"
+          },
+          "fetched_at": {
+            "type": "string"
+          },
+          "patch": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "description": "公开聚合来源元信息，含抓取时间、补丁口径与读取说明"
       },
       "review": {
         "type": "object",
         "required": [
-          "status"
+          "status",
+          "reviewed_at",
+          "note"
         ],
         "properties": {
           "status": {
@@ -482,8 +580,15 @@
               "logic-reviewed",
               "generated"
             ]
+          },
+          "reviewed_at": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
           }
-        }
+        },
+        "description": "逻辑复核记录：状态、复核日期与轮次说明"
       },
       "skill_plan": {
         "type": "object",
@@ -542,7 +647,46 @@
           "talents": {
             "type": "array",
             "items": {
-              "type": "object"
+              "type": "object",
+              "required": [
+                "level",
+                "pick",
+                "text_zh",
+                "why",
+                "swap_when",
+                "confidence"
+              ],
+              "properties": {
+                "level": {
+                  "type": "integer",
+                  "enum": [
+                    10,
+                    15,
+                    20,
+                    25
+                  ]
+                },
+                "pick": {
+                  "type": "string"
+                },
+                "text_zh": {
+                  "type": "string"
+                },
+                "why": {
+                  "type": "string"
+                },
+                "swap_when": {
+                  "type": "string"
+                },
+                "confidence": {
+                  "type": "string",
+                  "enum": [
+                    "verified",
+                    "reasoned",
+                    "assumption"
+                  ]
+                }
+              }
             }
           },
           "pending": {
