@@ -10472,6 +10472,84 @@
       "conclusion": "第513轮收尾应核对版本 0.9.241、定理层 796 条、主审计 76 条与七套合计 210 条、quality counts 四十三键、info 十三条、closing_reports_semantic=0 与页面叶值 77,608，审计保持 0 error / 0 warning。",
       "application": "收尾按标准顺序刷新五份软检查与 selftest_summary 报告，再执行 docs/build.py、sync_site.py、check_page_freshness.py --write-report、quality_audit.py --write-report 并循环到 quality_report.json 连续两次 md5 相同、页内嵌 quality 与磁盘一致、新鲜度差异为零且发布副本同字节；最后核对 page_freshness_report.json 的 leaf_count=77608、version=0.9.241 与 quality_report.json 的 counts 键数、info 条数、selftest_summary_cases=210，再提交同步 GitHub。",
       "confidence": "verified"
+    },
+    {
+      "id": "shared-helper-extraction-must-pass-import-isolation-and-inventory-budget",
+      "title": "路径守卫与异常摘要抽共享模块前必须先通过导入隔离、字节码副作用与脚本清单预算评估",
+      "premises": [
+        "aggregator-default-suite-specs-must-be-lazy-and-keep-four-names",
+        "round513-schema-manifest-and-selftest-matrix-bump-version-to-0.9.241-and-leaf-count-to-77608",
+        "closing-reports-check-must-warn-not-error-and-refresh-before-audit"
+      ],
+      "derivation": "七支脚本当前都以独立入口运行，quality_audit 的默认套件通过按模块名惰性导入另外六支脚本，聚合自检临时关闭字节码写入并用执行前后 SHA256 复核八个哨兵文件；check_leveling_budget 还会从同目录导入 audit_skill_plans 的 cap_of。若在 scripts/ 下新增共享模块，目录内脚本数会从十七支增为十八支，必须同步 README 目录树、口径表与脚本清单报告的分区计数，且新增导入可能改变 sys.path 或 sys.modules 状态，使只读哨兵与无字节码断言更易受间接导入影响。评估确认抽离收益主要是减少重复，但当前重复函数已被各脚本自检与差分测试覆盖，破坏独立运行与惰性导入隔离的风险高于收益，因此本轮不抽共享模块，保留本地副本。此外新增模块还会改变脚本清单的 files 排序与 README 行数统计，所有以十七支为快照的自检断言都要重写，维护成本远高于两份纯函数的重复。",
+      "conclusion": "路径守卫与异常摘要不应仅为消除重复而抽离为 scripts/ 下的新模块；在未满足独立运行、导入隔离、零字节码副作用与清单同步前提时，保留七支脚本本地副本并用差分一致性自检防止漂移更稳妥。",
+      "application": "后续如要重构共享模块，先列出新增脚本对脚本清单十七条、README 树与口径表、check_leveling_budget 同目录导入链、惰性自检 sys.modules 与八个只读哨兵的影响并补对应测试；本轮则在 backlog 记录评估结论为不抽离，只新增跨脚本一致性用例，避免无谓改动目录结构。",
+      "confidence": "verified"
+    },
+    {
+      "id": "duplicated-path-hygiene-helpers-must-be-differentially-tested-across-all-seven-scripts",
+      "title": "保留本地副本时七支脚本的路径守卫与异常摘要必须用同一夹具语料做差分一致性测试",
+      "premises": [
+        "shared-helper-extraction-must-pass-import-isolation-and-inventory-budget",
+        "closing-script-exception-summary-cases-must-cover-multiline-and-embedded-subpaths",
+        "closing-script-path-guard-selftests-must-cover-resume-after-rejected-hit"
+      ],
+      "derivation": "既然选择保留七支脚本各自的 _path_leaks 与 _exception_summary 副本，任何一支脚本单独修补路径边界或最小化异常摘要时，其余脚本可能继续保留旧行为，造成同一诊断在不同收尾环节被清洗成不同结果。第514轮在 quality_audit.py 的自检里按唯一模块名从磁盘加载六支兄弟脚本并连同自身组成七支模块集合，逐一调用两函数并在同一夹具语料上比较输出；夹具包含相对成功行、仓库根与临时目录绝对路径、兄弟目录前缀、嵌在更长路径尾部、引号分隔、重复针顺序、PermissionError.filename、RuntimeError 多行消息以及自定义 filename/filename2。只有七支模块全部可调用且每项输出与期望及首支参考快照完全相同才通过，实测七支一致。测试同时记录首支模块的守卫结果与摘要输出快照，后续六支必须逐值等于参考快照而非只与期望表比较，从而连带发现期望表本身被误改的漂移。",
+      "conclusion": "七支脚本的本地路径守卫与异常摘要在统一夹具语料上必须输出完全一致，且任一脚本函数缺失、类型不符、输出含换行或残留绝对路径都应让差分自检失败。",
+      "application": "本轮新增自检 path-hygiene-helpers-parity-across-seven-scripts-on-fixture-corpus：加载脚本时临时置 sys.dont_write_bytecode 为真、临时补齐 scripts 目录到 sys.path 并在 finally 恢复，再用固定语料比对七支模块的 _path_leaks 与 _exception_summary 输出快照，防止后续改动只修一支而漏掉其余六支。",
+      "confidence": "verified"
+    },
+    {
+      "id": "path-guard-fixture-corpus-must-pin-needle-order-boundaries-and-dedupe",
+      "title": "路径守卫夹具语料必须固定针序输出、词边界不误报与分隔符精确命中",
+      "premises": [
+        "closing-script-path-guard-selftests-must-cover-needle-order-and-dedupe",
+        "closing-script-path-guard-selftests-must-cover-resume-after-rejected-hit",
+        "hygiene-guard-must-report-leaks-in-needle-order-without-duplicates"
+      ],
+      "derivation": "_path_leaks 的语义是按传入路径针顺序输出去重命中，而不是按文本出现顺序；针后遇路径名字符或反斜杠不命中，针前遇路径名字符不命中，但斜杠、引号、空白与冒号分隔仍命中。第514轮差分语料把这套约定固定为八个案例：纯相对成功行返回空表、含脚本数量数字的相对行返回空表、仓库根子路径命中根针、临时目录下文件命中临时针、同一文本同时出现两针时按传入针序返回、同名前缀兄弟目录不命中、嵌在更长路径尾部不命中、引号包裹的精确路径命中。七支模块对这八个案例的返回值必须与期望列表逐项相等，而不是仅检查非空或子串存在。若未来把夹具改成只比较集合或忽略重复项，针序与去重语义就会悄然失效，因此语料本身也要作为契约常驻自检。这些案例都来自实际收尾输出形态：成功行多是相对报告路径，失败恢复行会混入临时目录与异常文本，而兄弟目录和嵌入尾部测试用于防止路径针采用朴素子串匹配时产生误报。语料同时钉住两针文本中的出现顺序与传入针序不一致时的返回顺序，确保守卫输出稳定可复现。",
+      "conclusion": "跨脚本路径卫生测试必须断言完整返回值列表与传入针序一致，并同时覆盖兄弟前缀与嵌入尾部的不命中以及引号分隔的精确命中，才能证明各脚本共享同一词边界口径。",
+      "application": "新增或修改路径守卫自检时，把针序、边界误报与精确命中案例保持在统一夹具语料中，先对七支模块分别断言期望列表再比较参考快照；不要用固定单针或只断言结果非空替代列表级比较，以免掩盖针序错误或兄弟目录误报。若某支脚本的路径守卫改写后只返回集合或布尔值，差分自检会因列表不相等立即失败并指出具体分支；修复时应同步更新七支脚本，而不是放宽夹具。",
+      "confidence": "verified"
+    },
+    {
+      "id": "success-line-and-failure-recovery-fixtures-must-pass-same-guard-without-leaks",
+      "title": "七支脚本的成功行与失败恢复路径夹具必须经同一守卫验证无绝对路径残留且能反证原始注入会变红",
+      "premises": [
+        "closing-script-write-report-success-and-failure-outputs-must-remain-path-hygienic",
+        "closing-script-output-hygiene-case-must-prove-guard-turns-red-on-injected-paths",
+        "closing-script-exception-summary-must-scrub-roots-and-collapse-lines"
+      ],
+      "derivation": "仅检查异常对象本身或只跑注入探针，不能证明正常成功输出与真实失败恢复输出在拼接异常摘要后仍保持相对路径。第514轮为七支脚本各准备一条相对成功行，并把 PermissionError 带临时绝对文件名、OSError 带仓库根 filename 与临时 filename2 且消息含换行两类异常交给各脚本的 _exception_summary 摘成单行，再拼成成功行、写入失败行与重读失败行的组合文本；要求组合文本经该脚本 _path_leaks 对仓库根与临时目录两针返回空表，同时把原始绝对路径追加回成功行或失败行时必须分别命中对应针。两条断言一正一反，既确认正常恢复通道清洗有效，又证明守卫本身没有退化成永远返回空表。夹具还要求失败行清洗后不得含换行，且组合文本对两针均返回空表，确保目录名、文件名与 filename2 三处绝对路径来源都被摘要函数覆盖。此外，成功行夹具使用七支脚本各自的相对报告标签，例如 script_inventory report、claims report、skill_plan_audit report、leveling report、page_freshness report、sync_site synced 与 selftest-report，确保每支脚本都有一条代表其正常输出的基线，不是只拿同一句通用文本敷衍通过。",
+      "conclusion": "成功行与失败恢复路径的路径卫生用例必须同时验证清洗后的组合文本零泄漏，以及人为注入原始绝对路径时守卫按针命中，才能避免空表断言恒真或异常摘要漏清洗。",
+      "application": "本轮新增自检 success-line-and-failure-recovery-fixtures-stay-relative-and-guard-is-symmetric，逐支覆盖七份相对成功行、PermissionError 写入失败摘要与多行 OSError 重读失败摘要，并追加仓库根或临时目录原始路径作为反向探针；后续新增脚本输出行时按同一正反成对模式补夹具。",
+      "confidence": "verified"
+    },
+    {
+      "id": "quality-audit-cross-script-helper-parity-must-stay-readonly-and-restore-import-state",
+      "title": "主审计跨脚本差分自检必须临时关闭字节码写入并恢复 sys.path 与导入开关",
+      "premises": [
+        "duplicated-path-hygiene-helpers-must-be-differentially-tested-across-all-seven-scripts",
+        "aggregator-lazy-suite-must-preserve-selftest-return-codes-and-import-once",
+        "aggregator-lazy-import-must-be-drilled-with-real-missing-module"
+      ],
+      "derivation": "跨脚本差分自检需要从磁盘加载六支兄弟脚本，其中 check_leveling_budget 顶层还会从同目录导入 audit_skill_plans 的 cap_of。如果直接改动 sys.dont_write_bytecode 或 sys.path 后不恢复，后续主流程或其他套件可能在不经意间生成 __pycache__，或改变模块解析路径。第514轮实现把加载过程放进 try/finally：保存旧的 sys.dont_write_bytecode 与 sys.path 列表，加载前临时禁止字节码写入并在缺少时把 scripts 目录插入 sys.path，六支模块用唯一 qa_parity_514_ 前缀按文件路径创建且不写入 sys.modules，finally 无条件恢复原开关与路径列表。自检过程不读写仓库数据文件，仍通过 --selftest 的八只读哨兵核对。一旦加载异常，load_ok 置假并让两条新增用例都失败，而不是用 try/except 吞掉继续跑，保证导入回归可见。",
+      "conclusion": "主审计中的跨脚本差分加载必须限制在 try/finally 内临时关闭字节码写入并恢复 sys.path 与 sys.dont_write_bytecode，且不得把临时模块名残留进 sys.modules 或触碰哨兵文件。",
+      "application": "后续扩展差分模块集合时沿用同一加载封装：先保存导入开关与路径快照，按 spec_from_file_location 与唯一前缀执行兄弟脚本，finally 恢复现场，并在收尾以 --selftest 的只读哨兵与无新增字节码检查验证未污染仓库。同时确认运行前后仓库内 docs/ 与 scripts/ 没有新增受 git 跟踪的字节码文件，八只读哨兵全部保持 PASS；若后续需要缓存模块，应只在进程内保留显式引用而不是依赖 sys.modules 副作用。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round514-helper-parity-selftests-bump-version-to-0.9.242-and-leaf-count-to-77662",
+      "title": "第514轮七支脚本路径卫生差分与成功失败夹具自检将版本升至 0.9.242、定理层 802 条、页面叶值增至 77,662",
+      "premises": [
+        "round513-schema-manifest-and-selftest-matrix-bump-version-to-0.9.241-and-leaf-count-to-77608",
+        "duplicated-path-hygiene-helpers-must-be-differentially-tested-across-all-seven-scripts",
+        "closing-script-write-report-success-and-failure-outputs-must-remain-path-hygienic"
+      ],
+      "derivation": "第513轮结束时定理层 796 条、页面叶值 77,608、主审计自检 76 条、七套分布 19/11/10/10/50/33/76 合计 210 条、版本 0.9.241、quality counts 四十三键、info 十三条。第514轮在明确不抽共享模块后，仅向 quality_audit.py 的 selftest 追加两条用例：七支脚本路径守卫与异常摘要差分一致性、成功行与失败恢复路径相对化及守卫反向命中；主审计自检从 76 条增至 78 条，其余六支脚本未改，七套分布变为 19/11/10/10/50/33/78 合计 212 条。新增六条定理使定理层从 796 增至 802，每条定理六个标量字段加三个 premises 元素共九个叶值，六条共增五十四叶值；本轮不新增 quality counts 键也不新增 info 条数，counts 仍四十三键、info 仍十三条，因此页面叶值从 77,608 增到 77,662，版本升为 0.9.242，selftest-cases 应输出 212/212。",
+      "conclusion": "第514轮收尾应核对版本 0.9.242、定理层 802 条、主审计 78 条与七套合计 212 条、quality counts 四十三键、info 十三条、closing_reports_semantic=0 与页面叶值 77,662，审计保持 0 error / 0 warning。",
+      "application": "收尾按标准顺序刷新五份软检查与 selftest_summary 报告，再执行 docs/build.py、sync_site.py、check_page_freshness.py --write-report、quality_audit.py --write-report 并循环到 quality_report.json 连续两次 md5 相同、页内嵌 quality 与磁盘一致、新鲜度差异为零且发布副本同字节；最后核对 leaf_count=77662、version=0.9.242 与 selftest_summary_cases=212，再提交同步 GitHub。",
+      "confidence": "verified"
     }
   ]
 }

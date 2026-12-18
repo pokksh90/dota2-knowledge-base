@@ -2514,6 +2514,120 @@ def selftest():
         ok = matrix_ok and len(relation_matrix) == len(relations) and len(relations) >= 30
         record("closing-semantics-relation-negative-fixture-matrix-covers-all-rules", ok)
 
+        # 第514轮追加两条：评估共享模块抽离风险后不改结构，改为七支脚本本地路径守卫与异常摘要的差分一致性测试，
+        # 以及成功行/失败恢复路径的绝对路径排查夹具。
+        import importlib.util
+        suite_names_514 = [
+            "check_script_inventory", "check_count_claims", "audit_skill_plans",
+            "check_leveling_budget", "check_page_freshness", "sync_site", "quality_audit",
+        ]
+        scripts_dir_514 = os.path.dirname(os.path.abspath(__file__))
+        old_dwb_514 = sys.dont_write_bytecode
+        old_path_514 = list(sys.path)
+        modules_514 = {}
+        load_ok_514 = True
+        try:
+            sys.dont_write_bytecode = True
+            if scripts_dir_514 not in sys.path:
+                sys.path.insert(0, scripts_dir_514)
+            for name in suite_names_514:
+                if name == "quality_audit":
+                    modules_514[name] = sys.modules[__name__]
+                else:
+                    fpath = os.path.join(scripts_dir_514, name + ".py")
+                    spec = importlib.util.spec_from_file_location("qa_parity_514_" + name, fpath)
+                    if spec is None or spec.loader is None:
+                        load_ok_514 = False
+                        break
+                    mod = importlib.util.module_from_spec(spec)
+                    spec.loader.exec_module(mod)
+                    modules_514[name] = mod
+        except Exception:
+            load_ok_514 = False
+        finally:
+            sys.dont_write_bytecode = old_dwb_514
+            sys.path[:] = old_path_514
+        root_abs_514 = os.path.abspath(ROOT)
+        td_abs_514 = os.path.abspath(td)
+        needles_514 = [root_abs_514, td_abs_514]
+        guard_cases_514 = [
+            ("report -> data/count_claim_report.json", []),
+            ("script_inventory: README 目录树 scripts/ 已登记 17 支 / 实际 17 支", []),
+            ("ok " + os.path.join(root_abs_514, "data", "x.json"), [root_abs_514]),
+            ("fail " + os.path.join(td_abs_514, "data", "y.json") + " (PermissionError)", [td_abs_514]),
+            ("order " + td_abs_514 + "/a " + root_abs_514 + "/b " + td_abs_514 + "/c", [root_abs_514, td_abs_514]),
+            ("sibling " + root_abs_514 + "-extra/x.py", []),
+            ("embedded x" + root_abs_514 + "/x.py", []),
+            ("quote '" + root_abs_514 + "'", [root_abs_514]),
+        ]
+        parity_ok_514 = load_ok_514 and len(modules_514) == len(suite_names_514)
+        reference_514 = None
+        if load_ok_514:
+            for name in suite_names_514:
+                mod = modules_514[name]
+                if not (callable(getattr(mod, "_path_leaks", None))
+                        and callable(getattr(mod, "_exception_summary", None))):
+                    parity_ok_514 = False
+                    break
+                guard_results = [mod._path_leaks(text, needles_514) for text, _ in guard_cases_514]
+                if any(got != exp for got, (_, exp) in zip(guard_results, guard_cases_514)):
+                    parity_ok_514 = False
+                    break
+                e1 = PermissionError(13, "Permission denied", os.path.join(td_abs_514, "data", "x.json"))
+                e2 = RuntimeError("line1 %s\nline2 %s" % (root_abs_514, td_abs_514))
+                e3 = RuntimeError("恢复失败 %s 与 %s\n下一行" % (root_abs_514, os.path.join(td_abs_514, "z.json")))
+                e3.filename = os.path.join(root_abs_514, "a.py")
+                e3.filename2 = os.path.join(td_abs_514, "b.py")
+                summaries = [mod._exception_summary(e, base=td) for e in (e1, e2, e3)]
+                if any("\n" in summary or mod._path_leaks(summary, needles_514) != [] for summary in summaries):
+                    parity_ok_514 = False
+                    break
+                snapshot = (guard_results, summaries)
+                if reference_514 is None:
+                    reference_514 = snapshot
+                elif snapshot != reference_514:
+                    parity_ok_514 = False
+                    break
+        record("path-hygiene-helpers-parity-across-seven-scripts-on-fixture-corpus", parity_ok_514)
+
+        success_lines_514 = {
+            "check_script_inventory": "script_inventory report -> data/script_inventory_report.json",
+            "check_count_claims": "claims 204: report -> data/count_claim_report.json",
+            "audit_skill_plans": "report -> data/skill_plan_audit.json",
+            "check_leveling_budget": "report -> data/leveling_budget_report.json",
+            "check_page_freshness": "report -> data/page_freshness_report.json",
+            "sync_site": "synced bytes=26 sha256=76cc",
+            "quality_audit": "selftest-report -> data/selftest_summary_report.json",
+        }
+        fixtures_ok_514 = load_ok_514 and set(success_lines_514) == set(suite_names_514)
+        if fixtures_ok_514:
+            for name in suite_names_514:
+                mod = modules_514[name]
+                success_line = success_lines_514[name]
+                if mod._path_leaks(success_line, needles_514) != []:
+                    fixtures_ok_514 = False
+                    break
+                raw_success_hit = mod._path_leaks(success_line + " " + root_abs_514 + "/x", needles_514)
+                if raw_success_hit != [root_abs_514]:
+                    fixtures_ok_514 = False
+                    break
+                e_write = PermissionError(13, "Permission denied", os.path.join(td_abs_514, "data", "report.json"))
+                e_read = OSError(5, "Input/output error\nsecond line", root_abs_514)
+                e_read.filename2 = os.path.join(td_abs_514, "other.json")
+                write_line = "写入失败：data/report.json (%s: %s)" % (
+                    type(e_write).__name__, mod._exception_summary(e_write, base=td))
+                read_line = "重读失败 (%s: %s)" % (
+                    type(e_read).__name__, mod._exception_summary(e_read, base=td))
+                combined = success_line + "\n" + write_line + "\n" + read_line
+                if mod._path_leaks(combined, needles_514) != []:
+                    fixtures_ok_514 = False
+                    break
+                raw_failure = write_line + " " + td_abs_514 + "/data/report.json"
+                if mod._path_leaks(raw_failure, needles_514) != [td_abs_514]:
+                    fixtures_ok_514 = False
+                    break
+        record("success-line-and-failure-recovery-fixtures-stay-relative-and-guard-is-symmetric", fixtures_ok_514)
+
 
     fails = sum(1 for _, ok in results if not ok)
     print("quality_audit: selftest %d/%d passed" % (len(results) - fails, len(results)))
