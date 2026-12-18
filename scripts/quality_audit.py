@@ -385,6 +385,22 @@ quality_audit 新增 _schema_public_counts_issues() 校验两分支结构、每�
 _schema_contract_issues()；主审计 selftest 追加 schema-contract-public-counts-map-rejects-eight-drifts
 （真实 schema/data 零误报；删分支、缺键、夹带幽灵键、负值、小数、布尔、非装备键、同英雄混用
 八种漂移逐一命中）使主审计自检 105→106 条、七套合计 19+11+12+12+50+33+106=243 条。
+
+第 531 轮：给主审计自身报告补只读契约。新增 _QUALITY_REPORT_TOP_KEYS（顶层八键键序）、
+_QUALITY_COUNTS_KEYS（counts 45→47 键键序，追加 quality_report_contract_problems 与
+quality_report_contract_count_keys）与 _quality_report_contract_issues()：核对顶层键集与
+顺序、generated_by、errors/warnings/infos 均为非空字符串且 infos 不重复、三个计数等于
+对应列表长度；核对 counts 键集与顺序、44 个算术字段为非负整数且非 bool、三个布尔标志
+（page copy same 允许 null），以及 count_claims 分类和不超过总数、page_freshness diffs
+不超 leaves 且 extras/shadow/shadow_differs 包含关系、selftest 七套与 ok→problems 守恒、
+closing 五份与 ok→drifted/semantic/problems 全零、schema 定义数随问题数 6/0、自校核
+problems 为 0 且键数等于常量 47。主审计在写出报告前自校核，通过时追加常驻 info
+quality_report_contract 并保持 0 error/0 warning；异常则把问题追加进 ERRORS 并回写
+error_count 与 contract_problems。主审计 selftest 追加
+quality-report-contract-rejects-eight-drifts（夹具零误报；顶层键序、error_count 与列表不符、
+info_count 与列表不符、删 counts 键、bool 冒充整数、extras/shadow 越界、closing ok 与
+problems 冲突、contract_problems 非零八种漂移逐一命中）使主审计自检 106→107 条、七套
+合计 19+11+12+12+50+33+107=244 条，counts 45→47 键、info 14→15 条。
 """
 import hashlib
 import importlib
@@ -2010,6 +2026,41 @@ def _closing_reports_check(live_by_label, root=None, loader=None):
     }
 
 
+_QUALITY_REPORT_TOP_KEYS = (
+    "generated_by", "error_count", "warning_count", "info_count",
+    "errors", "warnings", "infos", "counts",
+)
+_QUALITY_COUNTS_KEYS = (
+    "heroes", "rules", "inference",
+    "count_claims", "count_claims_untagged", "count_claims_unresolved",
+    "page_freshness_diffs", "page_freshness_leaves", "page_freshness_site_copy_same",
+    "page_freshness_site_extras", "page_freshness_site_extras_shadow",
+    "page_freshness_site_extras_shadow_differs",
+    "script_inventory_undocumented", "script_inventory_ghost",
+    "data_inventory_undocumented", "data_inventory_ghost",
+    "docs_inventory_undocumented", "docs_inventory_ghost",
+    "schema_inventory_undocumented", "schema_inventory_ghost",
+    "top_inventory_undocumented", "top_inventory_ghost",
+    "top_dirs_inventory_undocumented", "top_dirs_inventory_ghost",
+    "annotations_uncommented", "annotations_prefixed", "annotations_prefix_invalid",
+    "annotations_prefix_scope_invalid", "annotations_generated_missing_script",
+    "runbook_missing", "runbook_ghost", "runbook_role_mismatch",
+    "runbook_prose_mentioned", "runbook_prose_only",
+    "selftest_summary_ok", "selftest_summary_suites", "selftest_summary_cases",
+    "selftest_summary_problems",
+    "closing_reports_ok", "closing_reports_checked", "closing_reports_drifted",
+    "closing_reports_semantic", "closing_reports_problems",
+    "schema_contract_definitions", "schema_contract_problems",
+    "quality_report_contract_problems", "quality_report_contract_count_keys",
+)
+_QUALITY_COUNTS_BOOL_KEYS = (
+    "page_freshness_site_copy_same", "selftest_summary_ok", "closing_reports_ok",
+)
+_QUALITY_COUNTS_INT_KEYS = tuple(
+    k for k in _QUALITY_COUNTS_KEYS if k not in _QUALITY_COUNTS_BOOL_KEYS
+)
+
+
 _SCHEMA_TOP_KEYS = (
     "$schema", "title", "description", "definitions", "hero", "item",
     "matchup", "tactic_timing", "patch_stats_hero", "hero_build",
@@ -2347,6 +2398,107 @@ def _schema_contract_issues(schema, datasets):
     issues.extend(_schema_public_counts_issues(
         "hero_build.public_counts", build_rows,
         _schema_walk_node(schema, ("hero_build", "properties", "public_counts")), item_ids))
+    return issues
+
+
+def _quality_report_contract_issues(report):
+    """只读核对主审计自身报告的顶层键序、counts 键序、类型/范围与分项守恒。"""
+    issues = []
+    if not isinstance(report, dict):
+        return ["顶层不是对象"]
+    if list(report.keys()) != list(_QUALITY_REPORT_TOP_KEYS):
+        issues.append(
+            "顶层键集与顺序须恰为 %s" % "/".join(_QUALITY_REPORT_TOP_KEYS))
+    if report.get("generated_by") != "scripts/quality_audit.py":
+        issues.append("generated_by 须为 scripts/quality_audit.py")
+
+    for list_key, count_key, label in (
+        ("errors", "error_count", "error_count 须等于 errors 长度"),
+        ("warnings", "warning_count", "warning_count 须等于 warnings 长度"),
+        ("infos", "info_count", "info_count 须等于 infos 长度"),
+    ):
+        items = report.get(list_key)
+        if not isinstance(items, list):
+            issues.append("%s 须为数组" % list_key)
+            continue
+        if any(not isinstance(x, str) or not x.strip() for x in items):
+            issues.append("%s 条目须为非空字符串" % list_key)
+        if list_key == "infos" and len(items) != len(set(items)):
+            issues.append("infos 条目不得重复")
+        count = report.get(count_key)
+        if not _is_int_not_bool(count) or count != len(items):
+            issues.append(label)
+
+    counts = report.get("counts")
+    if not isinstance(counts, dict):
+        issues.append("counts 须为对象")
+        return issues
+    if list(counts.keys()) != list(_QUALITY_COUNTS_KEYS):
+        issues.append(
+            "counts 键集与顺序须恰为 %d 键（heroes…quality_report_contract_count_keys）"
+            % len(_QUALITY_COUNTS_KEYS))
+    bad_ints = [
+        k for k in _QUALITY_COUNTS_INT_KEYS
+        if not _is_int_not_bool(counts.get(k)) or counts.get(k) < 0
+    ]
+    if bad_ints:
+        issues.append("counts 算术字段须为非负整数（非 bool）：%s" % bad_ints)
+    for k in _QUALITY_COUNTS_BOOL_KEYS:
+        v = counts.get(k)
+        if k == "page_freshness_site_copy_same":
+            if v is not None and not isinstance(v, bool):
+                issues.append("counts.%s 须为布尔或 null" % k)
+        elif not isinstance(v, bool):
+            issues.append("counts.%s 须为布尔" % k)
+
+    def _int_ok(k):
+        return _is_int_not_bool(counts.get(k)) and counts.get(k) >= 0
+
+    if all(_int_ok(k) for k in ("count_claims", "count_claims_untagged", "count_claims_unresolved")):
+        if counts["count_claims_untagged"] + counts["count_claims_unresolved"] > counts["count_claims"]:
+            issues.append("count_claims：untagged 与 unresolved 之和不得超过 claim_count")
+    if all(_int_ok(k) for k in ("page_freshness_diffs", "page_freshness_leaves")):
+        if counts["page_freshness_diffs"] > counts["page_freshness_leaves"]:
+            issues.append("page_freshness：diffs 不得超过 leaves")
+    if all(_int_ok(k) for k in (
+            "page_freshness_site_extras", "page_freshness_site_extras_shadow",
+            "page_freshness_site_extras_shadow_differs")):
+        ex = counts["page_freshness_site_extras"]
+        sh = counts["page_freshness_site_extras_shadow"]
+        df = counts["page_freshness_site_extras_shadow_differs"]
+        if not (sh <= ex and df <= sh):
+            issues.append("page_freshness：extras/shadow/shadow_differs 关系不成立")
+    if all(_int_ok(k) for k in (
+            "selftest_summary_suites", "selftest_summary_cases", "selftest_summary_problems")):
+        if counts["selftest_summary_suites"] != 7:
+            issues.append("selftest_summary_suites 须等于 7")
+        if counts["selftest_summary_cases"] < counts["selftest_summary_suites"]:
+            issues.append("selftest_summary_cases 须不小于 suites")
+        if isinstance(counts.get("selftest_summary_ok"), bool) and counts["selftest_summary_ok"]:
+            if counts["selftest_summary_problems"] != 0:
+                issues.append("selftest_summary：ok=true 但 problems 非零")
+    if all(_int_ok(k) for k in (
+            "closing_reports_checked", "closing_reports_drifted",
+            "closing_reports_semantic", "closing_reports_problems")):
+        ch = counts["closing_reports_checked"]
+        dr = counts["closing_reports_drifted"]
+        se = counts["closing_reports_semantic"]
+        pr = counts["closing_reports_problems"]
+        if ch != len(CLOSING_REPORT_SPECS):
+            issues.append("closing_reports_checked 须等于 %d" % len(CLOSING_REPORT_SPECS))
+        if dr > ch or se > ch:
+            issues.append("closing_reports：drifted/semantic 不得超过 checked")
+        if isinstance(counts.get("closing_reports_ok"), bool) and counts["closing_reports_ok"]:
+            if dr or se or pr:
+                issues.append("closing_reports：ok=true 但 drifted/semantic/problems 非零")
+    if all(_int_ok(k) for k in ("schema_contract_definitions", "schema_contract_problems")):
+        want = len(_SCHEMA_CONTRACT_SPECS) if counts["schema_contract_problems"] == 0 else 0
+        if counts["schema_contract_definitions"] != want:
+            issues.append("schema_contract_definitions 须为 %d（问题为 0 时）或 0" % len(_SCHEMA_CONTRACT_SPECS))
+    if counts.get("quality_report_contract_problems") != 0:
+        issues.append("quality_report_contract_problems 须为 0")
+    if counts.get("quality_report_contract_count_keys") != len(_QUALITY_COUNTS_KEYS):
+        issues.append("quality_report_contract_count_keys 须等于 %d" % len(_QUALITY_COUNTS_KEYS))
     return issues
 
 
@@ -5230,6 +5382,86 @@ def selftest():
         except Exception as _e:  # noqa: BLE001
             print("quality_audit: selftest round530 error %s: %s" % (type(_e).__name__, _e))
         record("schema-contract-public-counts-map-rejects-eight-drifts", schema_contract_map_ok_530)
+
+        quality_report_contract_ok_531 = False
+        try:
+            _qr_base_531 = {
+                "generated_by": "scripts/quality_audit.py",
+                "error_count": 0, "warning_count": 0, "info_count": 1,
+                "errors": [], "warnings": [],
+                "infos": ["quality_report_contract: 自校核 problem 0"],
+                "counts": {
+                    "heroes": 127, "rules": 65, "inference": 914,
+                    "count_claims": 209, "count_claims_untagged": 0, "count_claims_unresolved": 0,
+                    "page_freshness_diffs": 0, "page_freshness_leaves": 78673,
+                    "page_freshness_site_copy_same": True,
+                    "page_freshness_site_extras": 2, "page_freshness_site_extras_shadow": 2,
+                    "page_freshness_site_extras_shadow_differs": 2,
+                    "script_inventory_undocumented": 0, "script_inventory_ghost": 0,
+                    "data_inventory_undocumented": 0, "data_inventory_ghost": 0,
+                    "docs_inventory_undocumented": 0, "docs_inventory_ghost": 0,
+                    "schema_inventory_undocumented": 0, "schema_inventory_ghost": 0,
+                    "top_inventory_undocumented": 0, "top_inventory_ghost": 0,
+                    "top_dirs_inventory_undocumented": 0, "top_dirs_inventory_ghost": 0,
+                    "annotations_uncommented": 0, "annotations_prefixed": 47,
+                    "annotations_prefix_invalid": 0, "annotations_prefix_scope_invalid": 0,
+                    "annotations_generated_missing_script": 0,
+                    "runbook_missing": 0, "runbook_ghost": 0,
+                    "runbook_role_mismatch": 0, "runbook_prose_mentioned": 4, "runbook_prose_only": 0,
+                    "selftest_summary_ok": True, "selftest_summary_suites": 7,
+                    "selftest_summary_cases": 244, "selftest_summary_problems": 0,
+                    "closing_reports_ok": True, "closing_reports_checked": 5,
+                    "closing_reports_drifted": 0, "closing_reports_semantic": 0,
+                    "closing_reports_problems": 0,
+                    "schema_contract_definitions": 6, "schema_contract_problems": 0,
+                    "quality_report_contract_problems": 0,
+                    "quality_report_contract_count_keys": len(_QUALITY_COUNTS_KEYS),
+                },
+            }
+            _qr_base_issues_531 = _quality_report_contract_issues(_qr_base_531)
+
+            def _qr_mut_531(mut):
+                _d = json.loads(json.dumps(_qr_base_531))
+                mut(_d)
+                return " ".join(_quality_report_contract_issues(_d))
+
+            def _qr_move_top_531(d):
+                v = d.pop("generated_by")
+                d["generated_by"] = v
+
+            def _qr_mut_counts_531(d, fn):
+                fn(d["counts"])
+
+            _cases_531 = (
+                (_qr_move_top_531, "顶层键集与顺序须恰为"),
+                (lambda d: d.__setitem__("error_count", 1), "error_count 须等于 errors 长度"),
+                (lambda d: d.__setitem__("info_count", 2), "info_count 须等于 infos 长度"),
+                (lambda d: _qr_mut_counts_531(d, lambda c: c.pop("quality_report_contract_count_keys")),
+                 "counts 键集与顺序须恰为"),
+                (lambda d: _qr_mut_counts_531(d, lambda c: c.__setitem__("heroes", True)),
+                 "counts 算术字段须为非负整数（非 bool）"),
+                (lambda d: _qr_mut_counts_531(
+                    d, lambda c: c.__setitem__("page_freshness_site_extras_shadow",
+                                                c["page_freshness_site_extras"] + 1)),
+                 "extras/shadow/shadow_differs 关系不成立"),
+                (lambda d: _qr_mut_counts_531(d, lambda c: c.__setitem__("closing_reports_problems", 1)),
+                 "closing_reports：ok=true 但 drifted/semantic/problems 非零"),
+                (lambda d: _qr_mut_counts_531(d, lambda c: c.__setitem__("quality_report_contract_problems", 1)),
+                 "quality_report_contract_problems 须为 0"),
+            )
+            _ok_531 = not _qr_base_issues_531
+            if _qr_base_issues_531:
+                print("quality_audit: selftest round531 base report rejected %s"
+                      % (" | ".join(_qr_base_issues_531)[:240]))
+            for _mut, _expect in _cases_531:
+                _joined = _qr_mut_531(_mut)
+                if _expect not in _joined:
+                    _ok_531 = False
+                    print("quality_audit: selftest round531 miss %s -> %s" % (_expect, _joined[:240]))
+            quality_report_contract_ok_531 = _ok_531
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round531 error %s: %s" % (type(_e).__name__, _e))
+        record("quality-report-contract-rejects-eight-drifts", quality_report_contract_ok_531)
 
         # 第514轮追加两条：评估共享模块抽离风险后不改结构，改为七支脚本本地路径守卫与异常摘要的差分一致性测试，
         # 以及成功行/失败恢复路径的绝对路径排查夹具。
@@ -12939,6 +13171,12 @@ def main():
         err(f"closing_reports: 接入运行失败 {type(_e).__name__}: {_e}")
 
 
+    INFO.append(
+        "quality_report_contract: 自校核本报告顶层 %d 键、counts %d 键与 info %d 条"
+        "（列表计数守恒、非负整数非 bool、分项关系与收尾标志；问题 0）"
+        % (len(_QUALITY_REPORT_TOP_KEYS), len(_QUALITY_COUNTS_KEYS), len(INFO) + 1)
+    )
+
     report = {
         "generated_by": "scripts/quality_audit.py",
         "error_count": len(ERRORS),
@@ -12993,8 +13231,20 @@ def main():
             "closing_reports_problems": _lr_problems,
             "schema_contract_definitions": len(_SCHEMA_CONTRACT_SPECS) if _schema_problem_count == 0 else 0,
             "schema_contract_problems": _schema_problem_count,
+            "quality_report_contract_problems": 0,
+            "quality_report_contract_count_keys": len(_QUALITY_COUNTS_KEYS),
         },
     }
+    _qr_issues_531 = _quality_report_contract_issues(report)
+    if _qr_issues_531:
+        for _qri in _qr_issues_531:
+            ERRORS.append("quality_report_contract: %s" % _qri)
+        report["errors"] = ERRORS
+        report["error_count"] = len(ERRORS)
+        report["counts"]["quality_report_contract_problems"] = len(_qr_issues_531)
+        if isinstance(report.get("infos"), list) and report["infos"]:
+            report["infos"][-1] = report["infos"][-1].replace(
+                "问题 0", "问题 %d" % len(_qr_issues_531))
     rc = 0 if not ERRORS else 1
     if "--write-report" in sys.argv:
         wrc = write_report(report)

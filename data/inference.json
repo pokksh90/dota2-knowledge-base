@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-20 05:25"
+    "last_updated": "2026-12-20 06:25"
   },
   "inferences": [
     {
@@ -12005,6 +12005,115 @@
       "derivation": "第529轮收尾为版本 0.9.257、定理 905 条、主审计自检 105 条、七套 19/11/12/12/50/33/105 合计 242 条、counts 45 键、info 14 条、页面叶值 78,592。第530轮给 schema 的 hero_build.public_counts 补 additionalProperties.anyOf 两分支并新增 _schema_public_counts_issues() 与八漂移自检，主审计自检 105→106、七套合计 243；新增九条 verified 定理使定理层 905→914，每条九个叶值共增 81，counts 45 键与 info 14 条不变，页面叶值由 78,592 增至 78,673，版本升为 0.9.258。",
       "conclusion": "第530轮收尾状态为版本 0.9.258、定理层 914 条、关系 103 条、主审计自检 106 条、七套合计 243 条、counts 45 键、info 14 条、页面叶值 78,673",
       "application": "用于后续轮次核对版本号、定理条数、自检条数、counts/info 键数与页面叶值是否与第530轮收尾一致；任何一项偏离都说明 public_counts 映射契约或计数同步不完整。",
+      "confidence": "verified"
+    },
+    {
+      "id": "quality-report-contract-fixes-eight-top-keys-and-47-count-keys",
+      "title": "主审计报告顶层固定 8 键且 counts 固定 47 键，键集与键序都纳入契约",
+      "premises": [
+        "schema-contract-read-only-covers-six-core-data-files",
+        "round530-schema-public-counts-map-bump-version-to-0.9.258-and-leaf-count-to-78673"
+      ],
+      "derivation": "主审计报告由 generated_by、error_count、warning_count、info_count、errors、warnings、infos、counts 共 8 个顶层键按固定顺序组成；counts 在原有 45 键末尾追加 quality_report_contract_problems 与 quality_report_contract_count_keys 后共 47 键。只比较集合会放过重排、只查存在会放过增删，因此 _quality_report_contract_issues() 同时检查顶层键列表与 counts 键列表是否等于常量元组。",
+      "conclusion": "主审计报告的形状契约是「顶层 8 键有序、counts 47 键有序」；缺键、多键或换序都判为问题。",
+      "application": "修改主审计报告字段或新增 counts 键时必须同步更新 _QUALITY_REPORT_TOP_KEYS / _QUALITY_COUNTS_KEYS；消费者可按固定键序逐项读取，无需做键名猜测。",
+      "confidence": "verified"
+    },
+    {
+      "id": "quality-report-contract-counts-arithmetic-fields-are-nonnegative-ints-not-bools",
+      "title": "counts 中 44 个算术字段须为非负整数且排除 bool，3 个布尔标志单独校验",
+      "premises": [
+        "quality-report-contract-fixes-eight-top-keys-and-47-count-keys",
+        "schema-public-counts-values-are-nonnegative-integers-under-50057-total"
+      ],
+      "derivation": "47 个 counts 键中，page_freshness_site_copy_same、selftest_summary_ok、closing_reports_ok 三键是布尔标志（前者允许 null 表示副本未见），其余 44 键是计数或定义数。Python 中 bool 是 int 子类，若不显式排除 True/False 会把布尔当 1/0 通过；因此用 _is_int_not_bool() 判定，并要求数值不小于 0，负值与布尔均报同一条问题。",
+      "conclusion": "counts 的 44 个算术字段只接受非负整数（非 bool）；3 个布尔标志按布尔/null 单独校验。",
+      "application": "新增 counts 键时必须先归入算术字段或布尔标志；报告出现 True 冒充 1、负计数或字符串数字时，主审计自校核会拒绝该报告。",
+      "confidence": "verified"
+    },
+    {
+      "id": "quality-report-contract-lists-match-counts-and-infos-are-unique-nonempty",
+      "title": "error/warning/info 三个计数必须等于对应列表长度，infos 还须非空且不重复",
+      "premises": [
+        "quality-report-contract-fixes-eight-top-keys-and-47-count-keys"
+      ],
+      "derivation": "报告同时保存 errors/warnings/infos 列表与 error_count/warning_count/info_count 标量，二者是同一事实的两份拷贝；只写其一就会出现页面显示 0 error 而列表非空或反之。契约逐列表验证元素为非空字符串，三个计数必须等于 len(对应列表)；infos 作为常驻信息行还检查不重复，避免同一检查重复占行让 info_count 虚增。",
+      "conclusion": "三个列表计数与列表长度一一相等；infos 每行须为非空字符串且整表不重复。",
+      "application": "新增 info 时必须同步让 info_count 由 len(INFO) 自动得出；排查报告不一致时先看列表长度与标量是否相等，再看是否有重复 info。",
+      "confidence": "verified"
+    },
+    {
+      "id": "quality-report-contract-count-claims-classes-sum-within-total",
+      "title": "count_claims 的 UNTAGGED 与 UNRESOLVED 分类之和不得超过主张总数",
+      "premises": [
+        "quality-report-contract-lists-match-counts-and-infos-are-unique-nonempty"
+      ],
+      "derivation": "count_claims 报告把主张分为 OK、SNAPSHOT、UNTAGGED、UNRESOLVED 等类别；主审计只把主张总数与 UNTAGGED、UNRESOLVED 两个异常分类搬进 counts。若两个异常分类之和大于主张总数，说明分类统计口径互相污染或总数抄错；在不引入全部分类的前提下，可判定下界守恒：untagged + unresolved ≤ count_claims。",
+      "conclusion": "counts 中的 count_claims_untagged 与 count_claims_unresolved 之和必须不超过 count_claims。",
+      "application": "引用主张健康度时可用该守恒快速识别分母错误；若未来新增异常分类，应同步扩展该守恒式或引入全分类求和校验。",
+      "confidence": "verified"
+    },
+    {
+      "id": "quality-report-contract-page-freshness-extras-and-diff-conservation",
+      "title": "页面新鲜度计数满足 diffs≤leaves、shadow≤extras、shadow_differs≤shadow 三条包含关系",
+      "premises": [
+        "quality-report-contract-counts-arithmetic-fields-are-nonnegative-ints-not-bools"
+      ],
+      "derivation": "page_freshness 中 diffs 是差异数、leaves 是参与比对的叶值数，差异只能来自叶值，故 diffs ≤ leaves；extras 是发布副本目录额外文件数，shadow 是其中与 docs/ 同名的 docs-shadow 数，shadow_differs 是 shadow 中字节不同数，三者是逐层子集，故 shadow ≤ extras 且 shadow_differs ≤ shadow。三项都是非负整数时，违反任一不等式即计数失真。",
+      "conclusion": "page_freshness 的四个计数必须同时满足 diffs≤leaves、shadow≤extras、shadow_differs≤shadow。",
+      "application": "页面新鲜度或发布副本异常时先用包含关系判断汇总计数是否可信；若 extras 增加而 shadow 不变，应检查 classify_extra() 分类是否漏算。",
+      "confidence": "verified"
+    },
+    {
+      "id": "quality-report-contract-selftest-and-closing-ok-flags-imply-zero-problems",
+      "title": "selftest 与 closing 的 ok=true 必须蕴含 problems=0、closing 五份齐全且 selftest 七套固定",
+      "premises": [
+        "quality-report-contract-lists-match-counts-and-infos-are-unique-nonempty"
+      ],
+      "derivation": "selftest_summary_ok 为真表示七套自检汇总通过，此时 problems 必须为 0，且套件数固定 7、用例数不小于套件数；closing_reports_ok 为真表示五份收尾报告检查通过，此时 drifted、semantic、problems 必须全为 0，且 checked 必须等于 CLOSING_REPORT_SPECS 长度 5，drifted/semantic 均不得超过 checked。ok 标志与明细计数来自不同代码路径，必须交叉约束以防标量写死为 true 而明细仍有问题。",
+      "conclusion": "ok=true 与零问题明细、固定分母共同构成通过判据；任一明细非零或分母不符即判契约问题。",
+      "application": "收尾软检查失败时不能只手改 ok 标志；必须修正对应明细并重跑脚本重算，消费者看到 ok=true 时可确信分母与问题数已守恒。",
+      "confidence": "verified"
+    },
+    {
+      "id": "quality-report-contract-schema-definitions-track-problem-count",
+      "title": "schema_contract_definitions 在问题为 0 时须等于六类定义数，有问题时必须为 0",
+      "premises": [
+        "quality-report-contract-fixes-eight-top-keys-and-47-count-keys",
+        "schema-contract-read-only-covers-six-core-data-files"
+      ],
+      "derivation": "主审计构造报告时按 _schema_problem_count == 0 决定 schema_contract_definitions 取 len(_SCHEMA_CONTRACT_SPECS)=6 还是 0。因此该字段与 schema_contract_problems 存在确定关系：问题为 0 时定义数必须为 6，问题非零时定义数必须为 0；其他组合意味着报告拼装分支或常量被改动而未同步。",
+      "conclusion": "schema_contract_definitions 只能取「问题 0 对应 6」或「问题非零对应 0」两种状态。",
+      "application": "评估 schema 契约覆盖时先看 problems 是否为 0，再看 definitions 是否等于 6；若 definitions 停在旧值需检查问题计数与报告分支。",
+      "confidence": "verified"
+    },
+    {
+      "id": "quality-report-contract-selftest-rejects-eight-report-drifts",
+      "title": "主审计报告契约自检用明报夹具零误报，并逐一拒绝八种报告漂移",
+      "premises": [
+        "quality-report-contract-fixes-eight-top-keys-and-47-count-keys",
+        "quality-report-contract-counts-arithmetic-fields-are-nonnegative-ints-not-bools",
+        "quality-report-contract-lists-match-counts-and-infos-are-unique-nonempty",
+        "quality-report-contract-page-freshness-extras-and-diff-conservation",
+        "quality-report-contract-selftest-and-closing-ok-flags-imply-zero-problems",
+        "quality-report-contract-schema-definitions-track-problem-count"
+      ],
+      "derivation": "自检构造含顶层 8 键、counts 47 键的最小候选报告，先断言 _quality_report_contract_issues() 返回空表；再逐次深拷贝并注入八种漂移：移动顶层 generated_by 键序、error_count 加 1、info_count 改为 2、删除 counts 末键、heroes 改 True、shadow 改为 extras+1、closing_reports_problems 改为 1 且 ok 保持 true、quality_report_contract_problems 改为 1。每种漂移都断言返回串包含对应问题短语，八种全命中才记 PASS。",
+      "conclusion": "quality-report-contract-rejects-eight-drifts 用例覆盖键序、列表计数、键集、bool 类型、包含关系、ok 蕴含与自校核状态八类漂移，主审计自检 106→107、七套合计 244。",
+      "application": "改动报告契约或 counts 键表后先跑 quality_audit.py --selftest；该用例失败即说明新报告形状或 helper 判定与契约不一致。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round531-quality-report-contract-bump-version-to-0.9.259-and-leaf-count-to-78749",
+      "title": "第531轮补主审计报告契约，版本升至 0.9.259、定理层 923 条、页面叶值增至 78,749",
+      "premises": [
+        "quality-report-contract-fixes-eight-top-keys-and-47-count-keys",
+        "quality-report-contract-selftest-rejects-eight-report-drifts",
+        "round530-schema-public-counts-map-bump-version-to-0.9.258-and-leaf-count-to-78673"
+      ],
+      "derivation": "第530轮收尾为版本 0.9.258、定理 914 条、主审计自检 106 条、七套合计 243 条、counts 45 键、info 14 条、页面叶值 78,673。第531轮给主审计报告加顶层/计数契约与八漂移自检，主审计自检 106→107、七套合计 244；新增九条 verified 定理使定理层 914→923，九条定理连同 premises 共 73 个叶值；counts 加两键、info 加一行共 3 个叶值，页面叶值由 78,673 增至 78,749，版本升为 0.9.259。",
+      "conclusion": "第531轮收尾状态为版本 0.9.259、定理层 923 条、主审计自检 107 条、七套合计 244 条、counts 47 键、info 15 条、页面叶值 78,749",
+      "application": "用于后续轮次核对版本号、定理条数、自检条数、counts/info 键数与页面叶值是否与第531轮收尾一致；任何一项偏离都说明报告契约或计数同步不完整。",
       "confidence": "verified"
     }
   ]
