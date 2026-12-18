@@ -306,6 +306,21 @@ leveling-variants-sorted-unique、leveling-variant-fields-nonempty）；主审�
 真实输出断言零误报并核对顶层键序与 variant slug 升序，另造含两条同英雄 L3 错误、跨英雄 L1/L3 错误和双变体的富夹具断言接受；
 用合法夹具接受加八种漂移（顶层键序交换、空说明、hero 降序、同英雄混阶段、同英雄双 L1、variant 逆序、slug 重复、空白档位键）
 断言拒绝。主审计自检 95→97 条，七套合计 19+11+12+12+50+33+97=234 条。
+
+第 525 轮：审计 count_claim_report 与 page_freshness_report 的顶层/容器键序契约。计数报告顶层十键按字面量顺序构造，
+actual 先按 BLOCKS 遍历各板块的 checks/principles/branches/combos 键再追加九个固定键，untagged 条目九键与
+name_claims 条目六键都由固定字面量构造；页面报告顶层先按固定十键构造，解析成功后才在末尾追加 page_chars；
+site_copy 先放 path/dir/present/extras，再填 extras_detail，仅在副本存在时按序追加四个指纹键与 same；
+extras_detail 每项按 classify_extra 的固定八键构造。由于收尾漂移比较用 dict 相等（忽略键序），这些键序漂移
+只能由语义层拦截。本轮新增 _SEM_COUNT_TOP_KEYS、_SEM_COUNT_ACTUAL_KEYS、_SEM_COUNT_CLAIM_KEYS、
+_SEM_COUNT_NAME_CLAIM_KEYS、_SEM_PAGE_TOP_BASE_KEYS、_SEM_PAGE_SITE_BASE_KEYS、_SEM_PAGE_SITE_FULL_KEYS、
+_SEM_PAGE_EXTRA_KEYS，CLOSING_SEMANTIC_RELATIONS 由 81 条扩为 88 条（count-toplevel-keys-order、
+count-actual-keys-order、count-untagged-entry-key-order、count-name-claims-entry-key-order、
+page-toplevel-keys-order、page-site-copy-keys-order、page-extras-detail-entry-key-order）；主审计 selftest
+追加两条：用 check_count_claims.build_report() 与 check_page_freshness.build_report() 真实输出断言零误报并核对
+顶层/容器键序，另造含 block keys、untagged 与 name_claims 条目、site_copy 两个指纹项与 extras_detail 双分类
+的富夹具断言接受；用合法夹具接受加七种键序漂移断言拒绝。主审计自检 97→99 条，七套合计
+19+11+12+12+50+33+99=236 条。
 """
 import hashlib
 import importlib
@@ -893,6 +908,14 @@ CLOSING_SEMANTIC_RELATIONS = (
     {"id": "count-name-claims-actual-matches-owner", "label": "data/count_claim_report.json", "description": "name_claims 每项 actual 须等于 actual[owner]，仅自指判定类清单带「判定类」时允许少 1"},
     {"id": "count-name-claims-status-matches-n", "label": "data/count_claim_report.json", "description": "name_claims 每项 status 为 OK 当且仅当 n 等于 actual"},
     {"id": "count-name-claims-n-appears-in-claim", "label": "data/count_claim_report.json", "description": "name_claims 每项 claim 原文须出现等于 n 的整数"},
+    {"id": "count-toplevel-keys-order", "label": "data/count_claim_report.json", "description": "顶层键集与顺序须恰为 report 字面量固定十键"},
+    {"id": "count-actual-keys-order", "label": "data/count_claim_report.json", "description": "actual 键集与顺序须恰为九项板块键后接九个固定键"},
+    {"id": "count-untagged-entry-key-order", "label": "data/count_claim_report.json", "description": "untagged 每项须恰含 file/path/claim/n/scope/owner/actual/status/context 九键且按此顺序"},
+    {"id": "count-name-claims-entry-key-order", "label": "data/count_claim_report.json", "description": "name_claims 每项须恰含 path/claim/n/owner/actual/status 六键且按此顺序"},
+
+    {"id": "page-toplevel-keys-order", "label": "data/page_freshness_report.json", "description": "顶层键集与顺序须恰为固定十键（解析成功时末尾可接 page_chars）"},
+    {"id": "page-site-copy-keys-order", "label": "data/page_freshness_report.json", "description": "site_copy 存在时 present 为假须为前五键顺序、为真须为固定十键顺序（仓库页缺失时允许八键省 repo 指纹）"},
+    {"id": "page-extras-detail-entry-key-order", "label": "data/page_freshness_report.json", "description": "extras_detail 每项须恰含固定八键且按 classify_extra 顺序"},
 
     {"id": "page-diffs-truncation", "label": "data/page_freshness_report.json", "description": "diffs 长度等于 min(diff_count, 200)"},
     {"id": "page-ok-matches-diff-count", "label": "data/page_freshness_report.json", "description": "ok 等于 (diff_count == 0)"},
@@ -973,6 +996,20 @@ _SEM_COUNT_STATUSES = ("OK", "SNAPSHOT", "UNTAGGED")
 _SEM_COUNT_ACTUAL_FIXED = ("objectives", "timings", "inferences", "rules", "matchups", "items",
                            "builds", "hero_builds", "data_gaps")
 _SEM_COUNT_ACTUAL_SUFFIXES = (".checks", ".principles", ".branches", ".combos")
+# check_count_claims.build_report() 顶层十键按 report = {...} 字面量顺序；actual 由 actual_counts() 先遍历
+# BLOCKS 的每个板块、把该板块字典里命名属四个判定类后缀的列表长度依次写入（现为九项），再按固定顺序追加
+# 九个固定键；untagged 条目取自 claims 的九键字面量，name_claims 条目取自六键字面量。
+_SEM_COUNT_TOP_KEYS = ("actual", "claim_count", "skipped_quoted", "skipped_delta", "skipped_op",
+                       "claims_by_source", "counts", "untagged", "unresolved", "name_claims")
+_SEM_COUNT_ACTUAL_KEYS = (
+    "laning.checks", "teamfight.principles", "teamfight.checks",
+    "support_vision.principles", "support_vision.checks",
+    "draft.principles", "draft.combos", "decisions.branches", "decisions.checks",
+    "objectives", "timings", "inferences", "rules", "matchups", "items",
+    "builds", "hero_builds", "data_gaps",
+)
+_SEM_COUNT_CLAIM_KEYS = ("file", "path", "claim", "n", "scope", "owner", "actual", "status", "context")
+_SEM_COUNT_NAME_CLAIM_KEYS = ("path", "claim", "n", "owner", "actual", "status")
 # name_claims 条目来自 tactics 名称字段：.<板块>.<字段>[i].name 或 .objectives[i].name；
 # owner 取自 actual 映射；actual 写 a[owner]，仅自指判定类清单（SELF_INDEX 两项）在带「判定类」时少 1。
 _SEM_NAME_CLAIM_PATH_RE = re.compile(r"^\.[a-z_]+(?:\.[a-z_]+)?\[\d+\]\.name$")
@@ -1024,6 +1061,18 @@ _SEM_LEVELING_TOP_KEYS = ("checked_strict", "error_count", "errors", "variant_co
 # check_page_freshness.compare() 只产出七种 diff：value/type/missing-in-page/extra-in-page/length
 # 由逐叶比对发出（四键恒为 path/kind/page/fresh），missing-page/unparsable-page 由 build_report()
 # 在缺页/解析失败时各发一条根条目（path 恒为空串、diff_count 恒为 1），故这些形状都可直接断言。
+# check_page_freshness.build_report() 先按字面量构造十个顶层键，仅在页面可解析时于末尾追加 page_chars；
+# site_copy_report() 先放 path/dir/present/extras，再填 extras_detail，present 为假时提前返回（五键），
+# 为真时按固定顺序追加 site_sha256/site_bytes/repo_sha256/repo_bytes/same（十键）；仓库页缺失时跳过
+# repo_sha256/repo_bytes 直接追加 same（八键）；classify_extra() 每项固定八键。
+_SEM_PAGE_TOP_BASE_KEYS = ("generated_by", "page", "ok", "diff_count", "top_keys", "leaf_count",
+                           "ignored", "diffs", "version", "site_copy")
+_SEM_PAGE_SITE_BASE_KEYS = ("path", "dir", "present", "extras", "extras_detail")
+_SEM_PAGE_SITE_FULL_KEYS = _SEM_PAGE_SITE_BASE_KEYS + (
+    "site_sha256", "site_bytes", "repo_sha256", "repo_bytes", "same")
+_SEM_PAGE_SITE_NO_REPO_KEYS = _SEM_PAGE_SITE_BASE_KEYS + ("site_sha256", "site_bytes", "same")
+_SEM_PAGE_EXTRA_KEYS = ("name", "bytes", "sha256", "kind", "docs_path",
+                        "docs_bytes", "docs_sha256", "same_as_docs")
 _SEM_PAGE_DIFF_KEYS = ("path", "kind", "page", "fresh")
 _SEM_PAGE_DIFF_KINDS = ("value", "type", "missing-in-page", "extra-in-page", "length",
                         "missing-page", "unparsable-page")
@@ -1125,6 +1174,8 @@ def _closing_report_semantics(label, doc):
         issues.append("%s %s" % (where, detail))
 
     if label == "data/count_claim_report.json":
+        if tuple(doc) != _SEM_COUNT_TOP_KEYS:
+            bad("top-level", "顶层键集与顺序须恰为 actual/claim_count/skipped_quoted/skipped_delta/skipped_op/claims_by_source/counts/untagged/unresolved/name_claims")
         claim = doc.get("claim_count") if _sem_nonneg_int(doc.get("claim_count")) else None
         actual = doc.get("actual")
         if isinstance(actual, dict):
@@ -1133,6 +1184,8 @@ def _closing_report_semantics(label, doc):
             elif any(k not in actual for k in _SEM_COUNT_ACTUAL_FIXED):
                 bad("actual", "须包含全部九个固定键（缺 %s）"
                     % "/".join(k for k in _SEM_COUNT_ACTUAL_FIXED if k not in actual))
+            elif tuple(actual) != _SEM_COUNT_ACTUAL_KEYS:
+                bad("actual", "键集与顺序须恰为九项板块键（laning.checks/teamfight.principles/teamfight.checks/support_vision.principles/support_vision.checks/draft.principles/draft.combos/decisions.branches/decisions.checks）后接九个固定键")
         counts = doc.get("counts")
         if isinstance(counts, dict):
             if tuple(counts) != _SEM_COUNT_STATUSES:
@@ -1151,7 +1204,7 @@ def _closing_report_semantics(label, doc):
             elif all(isinstance(k, str) and _sem_nonneg_int(v) for k, v in by_src.items()):
                 if claim is not None and sum(by_src.values()) != claim:
                     bad("claims_by_source", "分源之和须等于 claim_count")
-        claim_keys = ("file", "path", "claim", "n", "scope", "owner", "actual", "status", "context")
+        claim_keys = _SEM_COUNT_CLAIM_KEYS
         untagged = doc.get("untagged")
         if isinstance(untagged, list):
             for idx, item in enumerate(untagged):
@@ -1160,15 +1213,19 @@ def _closing_report_semantics(label, doc):
                         and _sem_nonneg_int(item.get("n")) and _sem_nonneg_int(item.get("actual"))
                         and item.get("status") == "UNTAGGED"):
                     bad("untagged[%d]" % idx, "须含九键、status 为 UNTAGGED 且 n/actual 为非负整数")
+                if isinstance(item, dict) and tuple(item) != claim_keys:
+                    bad("untagged[%d]" % idx, "键集与顺序须恰为 file/path/claim/n/scope/owner/actual/status/context")
         name_claims = doc.get("name_claims")
         if isinstance(name_claims, list):
-            name_keys = ("path", "claim", "n", "owner", "actual", "status")
+            name_keys = _SEM_COUNT_NAME_CLAIM_KEYS
             for idx, item in enumerate(name_claims):
                 if not (isinstance(item, dict) and all(k in item for k in name_keys)
                         and all(isinstance(item.get(k), str) for k in ("path", "claim", "owner"))
                         and _sem_nonneg_int(item.get("n")) and _sem_nonneg_int(item.get("actual"))
                         and item.get("status") in ("OK", "SNAPSHOT", "UNTAGGED")):
                     bad("name_claims[%d]" % idx, "须含六键且 status 属三分类")
+                if isinstance(item, dict) and tuple(item) != name_keys:
+                    bad("name_claims[%d]" % idx, "键集与顺序须恰为 path/claim/n/owner/actual/status")
         if isinstance(name_claims, list):
             for idx, item in enumerate(name_claims):
                 if isinstance(item, dict) and isinstance(item.get("path"), str) \
@@ -1218,6 +1275,8 @@ def _closing_report_semantics(label, doc):
                         "须为 [源名, 路径, 原文, 整数] 四元且源名属六源白名单")
 
     elif label == "data/page_freshness_report.json":
+        if tuple(doc) not in (_SEM_PAGE_TOP_BASE_KEYS, _SEM_PAGE_TOP_BASE_KEYS + ("page_chars",)):
+            bad("top-level", "顶层键集与顺序须恰为 generated_by/page/ok/diff_count/top_keys/leaf_count/ignored/diffs/version/site_copy（解析成功时末尾可接 page_chars）")
         okv = doc.get("ok")
         diff_count = doc.get("diff_count") if _sem_nonneg_int(doc.get("diff_count")) else None
         diffs = doc.get("diffs")
@@ -1283,6 +1342,10 @@ def _closing_report_semantics(label, doc):
         if isinstance(sc, dict):
             present = sc.get("present")
             same = sc.get("same")
+            if present is False and tuple(sc) != _SEM_PAGE_SITE_BASE_KEYS:
+                bad("site_copy", "present 为假时键集与顺序须恰为 path/dir/present/extras/extras_detail")
+            elif present is True and tuple(sc) not in (_SEM_PAGE_SITE_FULL_KEYS, _SEM_PAGE_SITE_NO_REPO_KEYS):
+                bad("site_copy", "present 为真时键集与顺序须恰为 path/dir/present/extras/extras_detail/site_sha256/site_bytes/repo_sha256/repo_bytes/same（仓库页缺失时为前五键加 site_sha256/site_bytes/same）")
             if present is True and not isinstance(same, bool):
                 bad("site_copy.same", "须为布尔值")
             extras = sc.get("extras")
@@ -1302,6 +1365,9 @@ def _closing_report_semantics(label, doc):
                         continue
                     name = item.get("name")
                     dnames.append(name if isinstance(name, str) else None)
+                    if tuple(item) != _SEM_PAGE_EXTRA_KEYS:
+                        bad("site_copy.extras_detail[%d]" % idx,
+                            "键集与顺序须恰为 name/bytes/sha256/kind/docs_path/docs_bytes/docs_sha256/same_as_docs")
                     shape_ok = (
                         all(k in item for k in fixed_keys)
                         and isinstance(name, str) and bool(name)
@@ -2716,8 +2782,11 @@ def selftest():
             }
             return {
                 "data/count_claim_report.json": {
-                    "actual": {"inferences": 2, "objectives": 1, "timings": 1, "rules": 1,
-                               "matchups": 1, "items": 1, "builds": 1, "hero_builds": 1,
+                    "actual": {"laning.checks": 1, "teamfight.principles": 1, "teamfight.checks": 1,
+                               "support_vision.principles": 1, "support_vision.checks": 1,
+                               "draft.principles": 1, "draft.combos": 1, "decisions.branches": 1,
+                               "decisions.checks": 1, "objectives": 1, "timings": 1, "inferences": 2,
+                               "rules": 1, "matchups": 1, "items": 1, "builds": 1, "hero_builds": 1,
                                "data_gaps": 1},
                     "claim_count": 2,
                     "skipped_quoted": 0, "skipped_delta": 0, "skipped_op": 0,
@@ -2730,13 +2799,13 @@ def selftest():
                     "generated_by": "scripts/check_page_freshness.py", "page": "docs/index.html",
                     "ok": True, "diff_count": 0, "top_keys": 2, "leaf_count": 5,
                     "ignored": ["meta/generated_at"], "diffs": [], "version": "0.9.240",
-                    "page_chars": 100,
                     "site_copy": {
                         "path": "../dota2-kb-site/index.html", "dir": "../dota2-kb-site",
                         "present": True, "extras": [], "extras_detail": [],
                         "site_sha256": "a" * 64, "site_bytes": 10,
                         "repo_sha256": "a" * 64, "repo_bytes": 10, "same": True,
                     },
+                    "page_chars": 100,
                 },
                 "data/script_inventory_report.json": {
                     "generated_by": "scripts/check_script_inventory.py",
@@ -3167,6 +3236,39 @@ def selftest():
             doc.clear()
             doc.update(items)
 
+        def _swap_first_two_items_525(doc):
+            items = list(doc.items())
+            items[0], items[1] = items[1], items[0]
+            doc.clear()
+            doc.update(items)
+
+        def mut_count_untagged_swap_525(doc):
+            doc["untagged"] = [{
+                "file": "data/inference.json", "path": ".inferences[0]", "claim": "1 条", "n": 1,
+                "scope": "", "owner": "inferences", "actual": 1, "status": "UNTAGGED", "context": "x",
+            }]
+            ordered = list(doc["untagged"][0].items())
+            ordered[0], ordered[1] = ordered[1], ordered[0]
+            doc["untagged"][0] = dict(ordered)
+            doc["counts"]["UNTAGGED"] = 1
+            doc["counts"]["OK"] = max(0, doc["counts"]["OK"] - 1)
+
+        def mut_count_name_claims_swap_525(doc):
+            doc["name_claims"] = [{
+                "claim": "1 条", "path": ".inferences[0].name", "n": 1,
+                "owner": "inferences", "actual": 1, "status": "OK",
+            }]
+
+        def mut_page_site_copy_swap_525(doc):
+            items = list(doc["site_copy"].items())
+            items[-1], items[-2] = items[-2], items[-1]
+            doc["site_copy"] = dict(items)
+
+        def mut_page_extra_swap_525(doc):
+            swapped = dict(reversed(list(orphan_a_517.items())))
+            doc["site_copy"]["extras"] = ["a.bin"]
+            doc["site_copy"]["extras_detail"] = [swapped]
+
         relation_matrix = {
             "count-claims-counts-sum": ("data/count_claim_report.json", mut_set("counts.OK", 1), "三分类之和须等于 claim_count"),
             "count-untagged-length": ("data/count_claim_report.json", mut_many(mut_set("counts.UNTAGGED", 1), mut_set("untagged", [])), "长度须等于 counts.UNTAGGED"),
@@ -3183,6 +3285,10 @@ def selftest():
             "count-name-claims-actual-matches-owner": ("data/count_claim_report.json", mut_set("name_claims", [{"path": ".teamfight.checks[13].name", "claim": "1 条定理", "n": 1, "owner": "inferences", "actual": 1, "status": "OK"}]), "name_claims[0].actual 须等于 actual[owner]"),
             "count-name-claims-status-matches-n": ("data/count_claim_report.json", mut_set("name_claims", [{"path": ".teamfight.checks[13].name", "claim": "3 条定理", "n": 3, "owner": "inferences", "actual": 2, "status": "OK"}]), "name_claims[0].status OK 当且仅当 n 等于 actual"),
             "count-name-claims-n-appears-in-claim": ("data/count_claim_report.json", mut_set("name_claims", [{"path": ".teamfight.checks[13].name", "claim": "若干条定理", "n": 2, "owner": "inferences", "actual": 2, "status": "OK"}]), "name_claims[0].n claim 原文须出现等于 n 的整数"),
+            "count-toplevel-keys-order": ("data/count_claim_report.json", _swap_first_two_items_525, "顶层键集与顺序须恰为 actual/claim_count/skipped_quoted/skipped_delta/skipped_op/claims_by_source/counts/untagged/unresolved/name_claims"),
+            "count-actual-keys-order": ("data/count_claim_report.json", mut_set("actual", dict(reversed(list(sem_copy("data/count_claim_report.json")["actual"].items())))), "键集与顺序须恰为九项板块键"),
+            "count-untagged-entry-key-order": ("data/count_claim_report.json", mut_count_untagged_swap_525, "untagged[0] 键集与顺序须恰为 file/path/claim/n/scope/owner/actual/status/context"),
+            "count-name-claims-entry-key-order": ("data/count_claim_report.json", mut_count_name_claims_swap_525, "name_claims[0] 键集与顺序须恰为 path/claim/n/owner/actual/status"),
             "page-diffs-truncation": ("data/page_freshness_report.json", mut_many(mut_set("diff_count", 1), mut_set("diffs", [])), "截断后长度须等于 min(diff_count, 200)"),
             "page-ok-matches-diff-count": ("data/page_freshness_report.json", mut_many(mut_set("diff_count", 1), mut_set("diffs", ["x"]), mut_set("ok", True)), "ok 须等于 (diff_count == 0)"),
             "page-version-nullable-string": ("data/page_freshness_report.json", mut_many(mut_set("ok", False), mut_set("diff_count", 1), mut_set("diffs", ["x"]), mut_set("version", 1)), "version 须为字符串或 null"),
@@ -3203,6 +3309,9 @@ def selftest():
             "page-diffs-null-pairing": ("data/page_freshness_report.json", mut_many(mut_set("ok", False), mut_set("diff_count", 1), mut_set("diffs", [{"path": "a", "kind": "missing-in-page", "page": "x", "fresh": "y"}])), "missing-in-page 条目 page 须为 null 且 fresh 为非空字符串"),
             "page-diffs-value-and-length-types": ("data/page_freshness_report.json", mut_many(mut_set("ok", False), mut_set("diff_count", 1), mut_set("diffs", [{"path": "a", "kind": "length", "page": "x", "fresh": 2}])), "length 条目 page 与 fresh 须为非负整数"),
             "page-diffs-failure-single-root": ("data/page_freshness_report.json", mut_many(mut_set("ok", False), mut_set("diff_count", 2), mut_set("top_keys", 0), mut_set("leaf_count", 0), mut_set("version", None), mut_set("page_chars", None), mut_set("diffs", [{"path": "", "kind": "missing-page", "page": None, "fresh": None}])), "出现 missing-page/unparsable-page 时 diff_count 须为 1 且 diffs 仅一条"),
+            "page-toplevel-keys-order": ("data/page_freshness_report.json", _swap_first_two_items_525, "顶层键集与顺序须恰为 generated_by/page/ok/diff_count/top_keys/leaf_count/ignored/diffs/version/site_copy"),
+            "page-site-copy-keys-order": ("data/page_freshness_report.json", mut_page_site_copy_swap_525, "present 为真时键集与顺序须恰为 path/dir/present/extras/extras_detail/site_sha256/site_bytes/repo_sha256/repo_bytes/same"),
+            "page-extras-detail-entry-key-order": ("data/page_freshness_report.json", mut_page_extra_swap_525, "键集与顺序须恰为 name/bytes/sha256/kind/docs_path/docs_bytes/docs_sha256/same_as_docs"),
             "inventory-part-diff-sets": ("data/script_inventory_report.json", mut_set("undocumented", ["b.py"]), "scripts.undocumented 须等于 documented 减 actual 的差集"),
             "inventory-part-ok-formula": ("data/script_inventory_report.json", mut_set("data.ok", False), "data.ok 须与 parse_error 及未登记/幽灵条目一致"),
             "inventory-part-count-mirrors": ("data/script_inventory_report.json", mut_set("counts.documented", 0), "scripts.documented 长度须等于 counts.documented"),
@@ -4023,6 +4132,137 @@ def selftest():
                 lvl_reject_ok_524 = False
                 print("quality_audit: selftest round524 miss %s -> %s" % (expect_524, joined_524[:200]))
         record("closing-semantics-rejects-leveling-contract-drift", lvl_reject_ok_524)
+
+        # 第525轮追加两条：count_claim_report 与 page_freshness_report 的顶层/容器键序契约
+        # （计数顶层十键、actual 九板块键后接九固定键、untagged 九键、name_claims 六键；页面顶层十键可接 page_chars、
+        # site_copy 按 present 分五/十键且仓库缺失八键、extras_detail 固定八键）；一条用两支真实 build_report()
+        # 加含条目与双分类 extras 的富夹具验证不误报，一条验证合法夹具接受加七种键序漂移被拒。
+        cc_pg_ok_525 = True
+        if mod_519 is None or page_mod_517 is None:
+            cc_pg_ok_525 = False
+            print("quality_audit: selftest round525 module unavailable")
+        else:
+            built_cc_525, _claims_525 = mod_519.build_report()
+            built_pf_525 = page_mod_517.build_report()
+            issues_built_cc_525 = _closing_report_semantics("data/count_claim_report.json", built_cc_525)
+            issues_built_pf_525 = _closing_report_semantics("data/page_freshness_report.json", built_pf_525)
+            rich_cc_525 = sem_copy("data/count_claim_report.json")
+            rich_cc_525["untagged"] = [{
+                "file": "data/inference.json", "path": ".inferences[0]", "claim": "1 条", "n": 1,
+                "scope": "", "owner": "inferences", "actual": 1, "status": "UNTAGGED", "context": "x",
+            }]
+            rich_cc_525["counts"]["UNTAGGED"] = 1
+            rich_cc_525["counts"]["OK"] = 1
+            rich_cc_525["name_claims"] = [{
+                "path": ".inferences[0].name", "claim": "2 条定理", "n": 2,
+                "owner": "inferences", "actual": 2, "status": "OK",
+            }]
+            rich_pf_525 = sem_copy("data/page_freshness_report.json")
+            rich_pf_525["site_copy"]["extras"] = ["b.bin", "build.py"]
+            rich_pf_525["site_copy"]["extras_detail"] = [orphan_b_517, shadow_ok_517]
+            issues_rich_cc_525 = _closing_report_semantics("data/count_claim_report.json", rich_cc_525)
+            issues_rich_pf_525 = _closing_report_semantics("data/page_freshness_report.json", rich_pf_525)
+            cc_pg_ok_525 = (
+                not issues_built_cc_525 and not issues_built_pf_525
+                and not issues_rich_cc_525 and not issues_rich_pf_525
+                and tuple(built_cc_525) == _SEM_COUNT_TOP_KEYS
+                and tuple(built_cc_525["actual"]) == _SEM_COUNT_ACTUAL_KEYS
+                and tuple(built_pf_525) == _SEM_PAGE_TOP_BASE_KEYS + ("page_chars",)
+                and tuple(built_pf_525["site_copy"]) == _SEM_PAGE_SITE_FULL_KEYS
+                and all(tuple(it) == _SEM_PAGE_EXTRA_KEYS
+                        for it in built_pf_525["site_copy"]["extras_detail"])
+            )
+            if not cc_pg_ok_525:
+                print("quality_audit: selftest round525 key order contract miss %s"
+                      % (" | ".join(issues_built_cc_525 + issues_built_pf_525
+                                    + issues_rich_cc_525 + issues_rich_pf_525)[:300] or "real key order mismatch"))
+        record("closing-semantics-accepts-real-and-rich-count-and-page-key-order-fixtures", cc_pg_ok_525)
+
+        cc_pg_reject_ok_525 = True
+        if mod_519 is None or page_mod_517 is None:
+            cc_pg_reject_ok_525 = False
+        else:
+            # 复用上面的富夹具；重造一次以免被前一条的断言污染。
+            rich_cc_base_525 = sem_copy("data/count_claim_report.json")
+            rich_cc_base_525["untagged"] = [{
+                "file": "data/inference.json", "path": ".inferences[0]", "claim": "1 条", "n": 1,
+                "scope": "", "owner": "inferences", "actual": 1, "status": "UNTAGGED", "context": "x",
+            }]
+            rich_cc_base_525["counts"]["UNTAGGED"] = 1
+            rich_cc_base_525["counts"]["OK"] = 1
+            rich_cc_base_525["name_claims"] = [{
+                "path": ".inferences[0].name", "claim": "2 条定理", "n": 2,
+                "owner": "inferences", "actual": 2, "status": "OK",
+            }]
+            rich_pf_base_525 = sem_copy("data/page_freshness_report.json")
+            rich_pf_base_525["site_copy"]["extras"] = ["b.bin", "build.py"]
+            rich_pf_base_525["site_copy"]["extras_detail"] = [orphan_b_517, shadow_ok_517]
+            for label_525, base_525 in (
+                ("data/count_claim_report.json", rich_cc_base_525),
+                ("data/page_freshness_report.json", rich_pf_base_525),
+            ):
+                base_issues_525 = _closing_report_semantics(label_525, base_525)
+                if base_issues_525:
+                    cc_pg_reject_ok_525 = False
+                    print("quality_audit: selftest round525 legal rich rejected %s -> %s"
+                          % (label_525, " | ".join(base_issues_525)[:200]))
+
+            def _swap_top_525(d):
+                items = list(d.items())
+                items[0], items[1] = items[1], items[0]
+                d.clear()
+                d.update(items)
+
+            def _swap_actual_525(d):
+                items = list(d["actual"].items())
+                items[0], items[1] = items[1], items[0]
+                d["actual"] = dict(items)
+
+            def _swap_untagged_525(d):
+                items = list(d["untagged"][0].items())
+                items[0], items[1] = items[1], items[0]
+                d["untagged"][0] = dict(items)
+
+            def _swap_name_claims_525(d):
+                items = list(d["name_claims"][0].items())
+                items[0], items[1] = items[1], items[0]
+                d["name_claims"][0] = dict(items)
+
+            def _swap_site_copy_525(d):
+                items = list(d["site_copy"].items())
+                items[-1], items[-2] = items[-2], items[-1]
+                d["site_copy"] = dict(items)
+
+            def _swap_extra_item_525(d):
+                d["site_copy"]["extras_detail"][0] = dict(reversed(list(d["site_copy"]["extras_detail"][0].items())))
+
+            for label_525, mut_525, expect_525 in (
+                ("data/count_claim_report.json", _swap_top_525,
+                 "顶层键集与顺序须恰为 actual/claim_count/skipped_quoted/skipped_delta/skipped_op/claims_by_source/counts/untagged/unresolved/name_claims"),
+                ("data/count_claim_report.json", _swap_actual_525,
+                 "键集与顺序须恰为九项板块键"),
+                ("data/count_claim_report.json", _swap_untagged_525,
+                 "untagged[0] 键集与顺序须恰为 file/path/claim/n/scope/owner/actual/status/context"),
+                ("data/count_claim_report.json", _swap_name_claims_525,
+                 "name_claims[0] 键集与顺序须恰为 path/claim/n/owner/actual/status"),
+                ("data/page_freshness_report.json", _swap_top_525,
+                 "顶层键集与顺序须恰为 generated_by/page/ok/diff_count/top_keys/leaf_count/ignored/diffs/version/site_copy"),
+                ("data/page_freshness_report.json", _swap_site_copy_525,
+                 "present 为真时键集与顺序须恰为 path/dir/present/extras/extras_detail/site_sha256/site_bytes/repo_sha256/repo_bytes/same"),
+                ("data/page_freshness_report.json", _swap_extra_item_525,
+                 "键集与顺序须恰为 name/bytes/sha256/kind/docs_path/docs_bytes/docs_sha256/same_as_docs"),
+            ):
+                doc_525 = sem_copy(label_525)
+                if label_525 == "data/count_claim_report.json":
+                    doc_525 = json.loads(json.dumps(rich_cc_base_525))
+                else:
+                    doc_525 = json.loads(json.dumps(rich_pf_base_525))
+                mut_525(doc_525)
+                joined_525 = " ".join(_closing_report_semantics(label_525, doc_525))
+                if expect_525 not in joined_525:
+                    cc_pg_reject_ok_525 = False
+                    print("quality_audit: selftest round525 miss %s -> %s" % (expect_525, joined_525[:200]))
+        record("closing-semantics-rejects-count-and-page-key-order-drift", cc_pg_reject_ok_525)
 
         # 第514轮追加两条：评估共享模块抽离风险后不改结构，改为七支脚本本地路径守卫与异常摘要的差分一致性测试，
         # 以及成功行/失败恢复路径的绝对路径排查夹具。
