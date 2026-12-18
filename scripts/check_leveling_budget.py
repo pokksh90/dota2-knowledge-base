@@ -43,6 +43,13 @@ PermissionError 均被替换并压成一行，write_report 输出仍单行且不
 第 504 轮：补齐 --selftest 全量输出的路径卫生自检（用例名 selftest-output-omits-repo-root-and-temp-abs-path）：record() 同步收集逐条输出行，末尾把既有八条用例行、预期 9/9 汇总行与审计成功行（若有）合并后，交给本地 _path_leaks 对仓库根、临时目录 td 与其 abspath 三针校验为空表，并用含 td 与仓库根的注入文本证明守卫会报非空、断言逐例行均以本脚本相对前缀开头；报告相对标签保持非绝对路径，自检八条→九条。
 
 第 506 轮：把第504轮整段输出用例里的独立注入探针改为拼接实际 rendered 记录行通道（td_line / root_line 拼到 rendered 末尾再断言 [td] / [ROOT]），并追加 output-hygiene-guard-turns-red-on-injected-rendered-needle-order 用例：同一条 rendered 依次拼入临时目录与仓库根记录行时，按 (ROOT, td, abspath(td)) 针表返回 [ROOT, td]、按 (td, ROOT, abspath(td)) 返回 [td, ROOT]，原 rendered 仍为空表；自检九条→十条。
+
+第 511 轮：把 main() 里的加点预算计算抽成只算不写盘、不打印的 build_report(hb=None, ab=None, hbase=None)：
+三个可选参数供自检注入已解析夹具（分别对应 hero_builds.heroes、ability_base.abilities 与 hero_base.heroes），
+默认 None 仍读取真实 data/*.json；返回值与 data/leveling_budget_report.json 同形，errors/variants 直接按 JSON 的
+数组形状返回（main 打印错误行时再转回 tuple 保持原输出）；main() 改为调用 build_report() 后打印摘要、错误与变体，
+--write-report 仍走 write_report()；selftest() 追加 build-report-shapes-report-without-printing-or-writing 用例，
+用缺等级覆盖的 strict then 夹具断言 checked_strict/error_count/errors 形状且调用无标准输出，自检十条→十一条。
 """
 import json
 import os
@@ -154,6 +161,104 @@ def _path_leaks(text, paths):
     return out
 
 
+def build_report(hb=None, ab=None, hbase=None):
+    """算出加点预算报告（dict），不写盘、不打印；供 main 与 quality_audit 共用。
+
+    hb/ab/hbase 为已解析夹具（分别对应 hero_builds.heroes、ability_base.abilities 与
+    hero_base.heroes）；默认 None 仍读取真实 data/*.json。errors/variants 按 JSON 数组形状返回。
+    """
+    if hb is None:
+        hb = load('hero_builds.json')['heroes']
+    if ab is None:
+        ab = load('ability_base.json')['abilities']
+    if hbase is None:
+        hbase = load('hero_base.json')['heroes']
+
+    errors, variants = [], []
+    checked = 0
+    for slug in sorted(hb):
+        plan = hb[slug].get('skill_plan')
+        if not plan or MARK not in plan['then']:
+            continue
+        checked += 1
+        slots = hbase[slug]['abilities']
+        names = {}
+        for s in slots:
+            n = (ab.get(s) or {}).get('name_zh')
+            if n:
+                names[s] = norm(n)
+        order_cnt = {}
+        for o in plan['order']:
+            order_cnt[o['skill']] = order_cnt.get(o['skill'], 0) + 1
+
+        then = plan['then']
+        prefix = then[:then.index(MARK)]
+
+        # L1：只认严格递增的等级标记（正文里回溯「X 级拿到」的小数字不计）
+        cover, segs, last = [], [], 8
+        for lo, hi, txt in segments(prefix):
+            if lo > 14:
+                break
+            if lo < 9 or lo <= last:
+                continue
+            segs.append((lo, hi, txt))
+            cover.extend(range(lo, hi + 1))
+            last = hi
+        if cover != list(range(9, 15)):
+            errors.append((slug, 'L1', '等级覆盖 %s' % cover))
+            continue
+
+        # L2：段内最早出现的技能名
+        inc, ok = {}, True
+        for lo, hi, txt in segs:
+            body = norm(txt)
+            hit, best = None, 10 ** 6
+            for s, n in names.items():
+                p = body.find(n) if n else -1
+                if p != -1 and p < best:
+                    best, hit = p, s
+            if hit is None:
+                errors.append((slug, 'L2', '段内找不到技能名：%s' % txt[:36]))
+                ok = False
+                break
+            inc[hit] = inc.get(hit, 0) + (hi - lo + 1)
+        if not ok:
+            continue
+
+        total = {s: order_cnt.get(s, 0) + inc.get(s, 0) for s in set(names) | set(order_cnt)}
+
+        # L3a：越档（基础最多 4 档、3 档技能最多 3 档）
+        over = [(s, total[s], cap_of(ab.get(s) or {})) for s in total
+                if total[s] > 4 or (total[s] > 3 and cap_of(ab.get(s) or {}) == 3)]
+        for s, got, cap in over:
+            errors.append((slug, 'L3', '越档 %s：order %d + then %d = %d，cap %d'
+                            % (s, order_cnt.get(s, 0), inc.get(s, 0), got, cap)))
+        if over:
+            continue
+        if sum(inc.values()) != 6 or sum(total.values()) != 14:
+            errors.append((slug, 'L3', '加点合计 inc %d / total %d' % (sum(inc.values()), sum(total.values()))))
+            continue
+
+        # L3b：18 级第三档必须给那条 2 档技能
+        tail = then[then.index(MARK) + len(MARK):]
+        if '第三点给' in tail:
+            frag = norm(tail.split('第三点给', 1)[1].split('（')[0])
+        else:
+            frag = norm(tail.split('18 级', 1)[-1].split('（')[0])
+        cands = [(frag.find(names[s]), s) for s in names if names.get(s) and frag.find(names[s]) != -1]
+        hit = min(cands)[1] if cands else None
+        n2 = [s for s, v in total.items() if v == 2]
+        if n2 and hit and hit not in n2:
+            errors.append((slug, 'L3', '18 级第三档给了 %s，但 2 档技能是 %s' % (hit, n2)))
+        if len([s for s, v in total.items() if v == 4]) != 3:
+            variants.append((slug, '4档技能 %d 个' % len([s for s, v in total.items() if v == 4]),
+                             {s: total[s] for s in total if total[s]}))
+
+    return {'checked_strict': checked, 'error_count': len(errors),
+            'errors': [list(e) for e in errors], 'variant_count': len(variants),
+            'variants': [[a, b, c] for a, b, c in variants]}
+
+
 def selftest():
     """临时目录内验证 write_report() 的 0/1/2 返回码与诊断口径，不读真实数据、不写真实报告。"""
     import contextlib
@@ -259,7 +364,16 @@ def selftest():
                _path_leaks(order_501, ('/needle-order-501-a', '/needle-order-501-b',
                                        '/needle-order-501-a', '')) == ['/needle-order-501-a', '/needle-order-501-b']
                and _path_leaks(late_501, (td,)) == [td])
-        rendered = "\n".join(emitted + ['check_leveling_budget: selftest 10/10 passed'])
+        hb_fix = {'h_fixture': {'skill_plan': {'then': MARK + ' 18 级', 'order': []}}}
+        buf_br = io.StringIO()
+        with contextlib.redirect_stdout(buf_br):
+            rep_br = build_report(hb=hb_fix, ab={}, hbase={'h_fixture': {'abilities': []}})
+        record('build-report-shapes-report-without-printing-or-writing',
+               buf_br.getvalue() == ''
+               and rep_br == {'checked_strict': 1, 'error_count': 1,
+                              'errors': [['h_fixture', 'L1', '等级覆盖 []']],
+                              'variant_count': 0, 'variants': []})
+        rendered = "\n".join(emitted + ['check_leveling_budget: selftest 11/11 passed'])
         td_line = 'check_leveling_budget: selftest PASS fake-case at ' + os.path.join(td, 'x.json')
         root_line = 'check_leveling_budget: selftest PASS fake-case at ' + os.path.join(ROOT, 'README.md')
         record('selftest-output-omits-repo-root-and-temp-abs-path',
@@ -282,104 +396,19 @@ def selftest():
 def main():
     if '--selftest' in sys.argv:
         return selftest()
-    hb = load('hero_builds.json')['heroes']
-    ab = load('ability_base.json')['abilities']
-    hbase = load('hero_base.json')['heroes']
-
-    errors, variants = [], []
-    checked = 0
-    for slug in sorted(hb):
-        plan = hb[slug].get('skill_plan')
-        if not plan or MARK not in plan['then']:
-            continue
-        checked += 1
-        slots = hbase[slug]['abilities']
-        names = {}
-        for s in slots:
-            n = (ab.get(s) or {}).get('name_zh')
-            if n:
-                names[s] = norm(n)
-        order_cnt = {}
-        for o in plan['order']:
-            order_cnt[o['skill']] = order_cnt.get(o['skill'], 0) + 1
-
-        then = plan['then']
-        prefix = then[:then.index(MARK)]
-
-        # L1：只认严格递增的等级标记（正文里回溯「X 级拿到」的小数字不计）
-        cover, segs, last = [], [], 8
-        for lo, hi, txt in segments(prefix):
-            if lo > 14:
-                break
-            if lo < 9 or lo <= last:
-                continue
-            segs.append((lo, hi, txt))
-            cover.extend(range(lo, hi + 1))
-            last = hi
-        if cover != list(range(9, 15)):
-            errors.append((slug, 'L1', '等级覆盖 %s' % cover))
-            continue
-
-        # L2：段内最早出现的技能名
-        inc, ok = {}, True
-        for lo, hi, txt in segs:
-            body = norm(txt)
-            hit, best = None, 10 ** 6
-            for s, n in names.items():
-                p = body.find(n) if n else -1
-                if p != -1 and p < best:
-                    best, hit = p, s
-            if hit is None:
-                errors.append((slug, 'L2', '段内找不到技能名：%s' % txt[:36]))
-                ok = False
-                break
-            inc[hit] = inc.get(hit, 0) + (hi - lo + 1)
-        if not ok:
-            continue
-
-        total = {s: order_cnt.get(s, 0) + inc.get(s, 0) for s in set(names) | set(order_cnt)}
-
-        # L3a：越档（基础最多 4 档、3 档技能最多 3 档）
-        over = [(s, total[s], cap_of(ab.get(s) or {})) for s in total
-                if total[s] > 4 or (total[s] > 3 and cap_of(ab.get(s) or {}) == 3)]
-        for s, got, cap in over:
-            errors.append((slug, 'L3', '越档 %s：order %d + then %d = %d，cap %d'
-                            % (s, order_cnt.get(s, 0), inc.get(s, 0), got, cap)))
-        if over:
-            continue
-        if sum(inc.values()) != 6 or sum(total.values()) != 14:
-            errors.append((slug, 'L3', '加点合计 inc %d / total %d' % (sum(inc.values()), sum(total.values()))))
-            continue
-
-        # L3b：18 级第三档必须给那条 2 档技能
-        tail = then[then.index(MARK) + len(MARK):]
-        if '第三点给' in tail:
-            frag = norm(tail.split('第三点给', 1)[1].split('（')[0])
-        else:
-            frag = norm(tail.split('18 级', 1)[-1].split('（')[0])
-        cands = [(frag.find(names[s]), s) for s in names if names.get(s) and frag.find(names[s]) != -1]
-        hit = min(cands)[1] if cands else None
-        n2 = [s for s, v in total.items() if v == 2]
-        if n2 and hit and hit not in n2:
-            errors.append((slug, 'L3', '18 级第三档给了 %s，但 2 档技能是 %s' % (hit, n2)))
-        if len([s for s, v in total.items() if v == 4]) != 3:
-            variants.append((slug, '4档技能 %d 个' % len([s for s, v in total.items() if v == 4]),
-                             {s: total[s] for s in total if total[s]}))
-
-    report = {'checked_strict': checked, 'error_count': len(errors), 'errors': errors,
-              'variant_count': len(variants), 'variants': variants}
+    report = build_report()
     wrc = 0
     if '--write-report' in sys.argv:
         wrc = write_report(report)
-    for e in errors:
-        print('E', e)
-    for v in variants:
+    for e in report['errors']:
+        print('E', tuple(e))
+    for v in report['variants']:
         print('V', v[0], v[1])
-    print('checked %d strict, errors %d, variants %d' % (checked, len(errors), len(variants)))
-    rc = 1 if errors else 0
+    print('checked %d strict, errors %d, variants %d'
+          % (report['checked_strict'], report['error_count'], report['variant_count']))
+    rc = 1 if report['errors'] else 0
     return wrc if wrc else rc
 
 
 if __name__ == '__main__':
     sys.exit(main())
-

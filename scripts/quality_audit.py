@@ -189,6 +189,19 @@ selftest_summary 常驻 info，逐条问题升 warn 不判 error，counts 新增
 四键（34→38 键，info 11→12 条）。主审计 selftest() 追加两条临时目录与纯内存用例：内部一致与实时相等
 通过、篡改汇总或逐套计数报差异；缺失与坏 JSON 报告返回相对诊断且不泄露临时目录或仓库根。主审计自检
 66→68 条，七套合计 19+10+10+10+50+33+68=200 条；--selftest 仍只读，不改报告与八件哨兵。
+
+第 510 轮：把三份实时重算软检查报告（count_claim_report / page_freshness_report / script_inventory_report）
+落盘一致性纳入收尾检查：CLOSING_REPORT_SPECS 与 _closing_report_drift/_closing_report_check/_closing_reports_check
+按顶层键并集比对缺键/多键/值差，缺失/坏 JSON/非对象/缺实时结果 fail-closed，追加 closing_reports 常驻 info
+与四个 counts 键（counts 38→42 键、info 12→13 条），主审计自检 68→70 条、七套合计 202 条。
+
+第 511 轮：把 data/leveling_budget_report.json 与 data/skill_plan_audit.json 也纳入主审计收尾一致性软检查：
+audit_skill_plans.py 与 check_leveling_budget.py 各自把 main() 里的报告计算抽成只算不写盘、不打印的
+build_report()（默认读真实 data/，可选夹具参数供自检注入），主审计 main() 在收尾直接调用两份实时重算结果，
+CLOSING_REPORT_SPECS 由三份扩到五份（追加 leveling_budget_report、skill_plan_audit），closing_reports info
+改报五份与五个顶层键，接入失败按原样记 error、缺实时结果由 _closing_report_check 记 warn 不判 error；
+两脚本的自检各追加一条 build_report 形状与无输出用例（各 10→11 条），主审计两条 510 用例改按五份校验并补
+两份新报告的缺失/坏 JSON 诊断，主审计仍 70 条，七套合计 19+11+10+10+50+33+70=204 条；counts 键数与 info 条数不变。
 """
 import hashlib
 import importlib
@@ -623,6 +636,8 @@ CLOSING_REPORT_SPECS = (
     ("data/count_claim_report.json", "count_claim_report.json"),
     ("data/page_freshness_report.json", "page_freshness_report.json"),
     ("data/script_inventory_report.json", "script_inventory_report.json"),
+    ("data/leveling_budget_report.json", "leveling_budget_report.json"),
+    ("data/skill_plan_audit.json", "skill_plan_audit.json"),
 )
 
 
@@ -682,7 +697,7 @@ def _closing_report_check(label, report_path, live_report=None, loader=None):
 
 
 def _closing_reports_check(live_by_label, root=None, loader=None):
-    """逐份检查三份实时重算软检查报告：返回汇总 ok、已查份数、漂移份数与全部问题。"""
+    """逐份检查五份实时重算软检查报告：返回汇总 ok、已查份数、漂移份数与全部问题。"""
     base = root or D
     problems = []
     drifted = 0
@@ -1659,7 +1674,7 @@ def selftest():
         )
         record("selftest-summary-consistency-missing-and-corrupt-report-use-relative-diagnostics", ok)
 
-        # 第510轮追加两条：三份实时重算软检查报告落盘一致性。
+        # 第510轮追加两条：三份实时重算软检查报告落盘一致性；第511轮扩到五份（补加点预算与加点方案审计报告）。
         def write_json_510(name, obj):
             p = os.path.join(td, name)
             with open(p, "w", encoding="utf-8") as f:
@@ -1670,6 +1685,8 @@ def selftest():
             "data/count_claim_report.json": {"claim_count": 204, "counts": {"OK": 129}},
             "data/page_freshness_report.json": {"ok": True, "leaf_count": 5},
             "data/script_inventory_report.json": {"ok": True, "counts": {"documented": 17}},
+            "data/leveling_budget_report.json": {"checked_strict": 121, "error_count": 0},
+            "data/skill_plan_audit.json": {"checked": 126, "errors": []},
         }
         for _name, _obj in base_510.items():
             write_json_510(os.path.basename(_name), _obj)
@@ -1678,6 +1695,8 @@ def selftest():
             "data/count_claim_report.json": {"claim_count": 204, "counts": {"OK": 129}, "extra": 1},
             "data/page_freshness_report.json": {"ok": True, "leaf_count": 6},
             "data/script_inventory_report.json": {"ok": True},
+            "data/leveling_budget_report.json": {"checked_strict": 121, "error_count": 1},
+            "data/skill_plan_audit.json": {"checked": 125, "errors": []},
         }
         res_drift_510 = _closing_reports_check(bad_510, root=td)
         res_nolive_510 = _closing_report_check(
@@ -1686,13 +1705,22 @@ def selftest():
         diffs_510 = res_drift_510["results"]
         diag_510 = " ".join(res_drift_510["problems"])
         ok = (
-            res_same_510["ok"] is True and res_same_510["checked"] == 3
+            [label for label, _ in CLOSING_REPORT_SPECS] == [
+                "data/count_claim_report.json",
+                "data/page_freshness_report.json",
+                "data/script_inventory_report.json",
+                "data/leveling_budget_report.json",
+                "data/skill_plan_audit.json",
+            ]
+            and res_same_510["ok"] is True and res_same_510["checked"] == 5
             and res_same_510["drifted"] == 0 and res_same_510["problems"] == []
-            and res_drift_510["ok"] is False and res_drift_510["checked"] == 3
-            and res_drift_510["drifted"] == 3
+            and res_drift_510["ok"] is False and res_drift_510["checked"] == 5
+            and res_drift_510["drifted"] == 5
             and "缺少键 extra" in diffs_510["data/count_claim_report.json"]["diffs"]
             and "leaf_count" in diffs_510["data/page_freshness_report.json"]["diffs"]
             and "多出键 counts" in diffs_510["data/script_inventory_report.json"]["diffs"]
+            and "error_count" in diffs_510["data/leveling_budget_report.json"]["diffs"]
+            and "checked" in diffs_510["data/skill_plan_audit.json"]["diffs"]
             and "与实时重算不一致" in diag_510
             and res_nolive_510["ok"] is False
             and "缺少实时重算结果" in " ".join(res_nolive_510["problems"])
@@ -1711,16 +1739,30 @@ def selftest():
         not_obj_path_510 = write_json_510("not_obj_510.json", [1, 2])
         res_notobj_510 = _closing_report_check(
             "data/script_inventory_report.json", not_obj_path_510, {"a": 1})
+        miss_lb_510 = os.path.join(td, "missing-dir-510", "leveling_budget_report.json")
+        res_miss_lb_510 = _closing_report_check(
+            "data/leveling_budget_report.json", miss_lb_510, {"checked_strict": 121})
+        badjson_spa_510 = os.path.join(td, "bad_json_spa_510.json")
+        with open(badjson_spa_510, "w", encoding="utf-8") as f:
+            f.write("{")
+        res_badjson_spa_510 = _closing_report_check(
+            "data/skill_plan_audit.json", badjson_spa_510, {"checked": 126})
         diag_510b = " ".join(
-            res_miss_510["problems"] + res_badjson_510["problems"] + res_notobj_510["problems"])
+            res_miss_510["problems"] + res_badjson_510["problems"]
+            + res_notobj_510["problems"] + res_miss_lb_510["problems"]
+            + res_badjson_spa_510["problems"])
         ok = (
             res_miss_510["ok"] is False and res_miss_510["top_keys"] is None
             and "data/page_freshness_report.json 读取/解析失败 (FileNotFoundError: " in diag_510b
             and res_badjson_510["ok"] is False and res_badjson_510["drift"] is False
             and "data/count_claim_report.json 读取/解析失败 (JSONDecodeError: " in diag_510b
             and res_notobj_510["ok"] is False and "顶层不是 JSON 对象" in diag_510b
+            and res_miss_lb_510["ok"] is False and res_miss_lb_510["top_keys"] is None
+            and "data/leveling_budget_report.json 读取/解析失败 (FileNotFoundError: " in diag_510b
+            and res_badjson_spa_510["ok"] is False
+            and "data/skill_plan_audit.json 读取/解析失败 (JSONDecodeError: " in diag_510b
             and _path_leaks(diag_510b, (td, os.path.abspath(td), ROOT)) == []
-            and not os.path.exists(miss_path_510)
+            and not os.path.exists(miss_path_510) and not os.path.exists(miss_lb_510)
         )
         record("closing-reports-consistency-missing-corrupt-and-nonobject-relative-diagnostics", ok)
 
@@ -9168,13 +9210,32 @@ def main():
         _ss_problems = 1
         err(f"selftest_summary: 接入运行失败 {type(_e).__name__}: {_e}")
 
-    # ---- 三份实时重算软检查报告落盘一致性软检查（第510轮）----
+    # ---- 加点方案审计与加点预算报告实时重算（第511轮接入收尾一致性）----
+    _spa_report = None
+    _clb_report = None
+    try:
+        _scripts_dir_live = os.path.dirname(os.path.abspath(__file__))
+        if _scripts_dir_live not in sys.path:
+            sys.path.insert(0, _scripts_dir_live)
+        import audit_skill_plans as _asp_live
+        _spa_report = _asp_live.build_report()
+    except Exception as _e:  # noqa: BLE001
+        err(f"audit_skill_plans: 接入运行失败 {type(_e).__name__}: {_e}")
+    try:
+        import check_leveling_budget as _clb_live
+        _clb_report = _clb_live.build_report()
+    except Exception as _e:  # noqa: BLE001
+        err(f"check_leveling_budget: 接入运行失败 {type(_e).__name__}: {_e}")
+
+    # ---- 五份实时重算软检查报告落盘一致性软检查（第510轮三份，第511轮扩到五份）----
     _lr_ok = _lr_checked = _lr_drifted = _lr_problems = None
     try:
         _lr_lives = {
             "data/count_claim_report.json": _cc_report,
             "data/page_freshness_report.json": _pf_report,
             "data/script_inventory_report.json": _si_report,
+            "data/leveling_budget_report.json": _clb_report,
+            "data/skill_plan_audit.json": _spa_report,
         }
         _lr_res = _closing_reports_check(_lr_lives)
         _lr_ok = _lr_res["ok"]
@@ -9183,8 +9244,9 @@ def main():
         _lr_problems = len(_lr_res["problems"])
         if _lr_res["ok"]:
             INFO.append(
-                "closing_reports: 三份收尾软检查报告与实时重算一致"
-                "（count_claim_report、page_freshness_report、script_inventory_report；顶层键 %s）"
+                "closing_reports: 五份收尾软检查报告与实时重算一致"
+                "（count_claim_report、page_freshness_report、script_inventory_report、"
+                "leveling_budget_report、skill_plan_audit；顶层键 %s）"
                 % "/".join(str(_lr_res["results"][label]["top_keys"]) for label, _ in CLOSING_REPORT_SPECS)
             )
         else:

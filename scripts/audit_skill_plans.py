@@ -40,6 +40,11 @@ PermissionError 均被替换并压成一行，write_report 输出仍单行且不
 第 504 轮：补齐 --selftest 全量输出的路径卫生自检（用例名 selftest-output-omits-repo-root-and-temp-abs-path）：record() 同步收集逐条输出行，末尾把既有八条用例行、预期 9/9 汇总行与审计成功行（若有）合并后，交给本地 _path_leaks 对仓库根、临时目录 td 与其 abspath 三针校验为空表，并用含 td 与仓库根的注入文本证明守卫会报非空、断言逐例行均以本脚本相对前缀开头；报告相对标签保持非绝对路径，自检八条→九条。
 
 第 506 轮：把第504轮整段输出用例里的独立注入探针改为拼接实际 rendered 记录行通道（td_line / root_line 拼到 rendered 末尾再断言 [td] / [ROOT]），并追加 output-hygiene-guard-turns-red-on-injected-rendered-needle-order 用例：同一条 rendered 依次拼入临时目录与仓库根记录行时，按 (ROOT, td, abspath(td)) 针表返回 [ROOT, td]、按 (td, ROOT, abspath(td)) 返回 [td, ROOT]，原 rendered 仍为空表；自检九条→十条。
+
+第 511 轮：把 main() 里的 skill_plan 审计计算抽成只算不写盘、不打印的 build_report(hb=None, ab=None, ta=None, hbase=None)：
+四个可选参数供自检注入已解析夹具（默认 None 仍读取真实 hero_builds/ability_base/talents/hero_base），返回与 data/skill_plan_audit.json 同形的 dict；
+main() 改为调用 build_report() 后按报告字段打印摘要、前 40 条错误与前 20 条警告，--write-report 仍走 write_report()；
+selftest() 追加 build-report-shapes-report-without-printing-or-writing 用例，传入缺键 skill_plan 夹具断言返回报告形状、计数与 errors 明细且调用无标准输出，自检十条→十一条。
 """
 import json
 import os
@@ -162,6 +167,119 @@ def _path_leaks(text, paths):
     return out
 
 
+def build_report(hb=None, ab=None, ta=None, hbase=None):
+    """算出 skill_plan 审计报告（dict），不写盘、不打印；供 main 与 quality_audit 共用。
+
+    hb/ab/ta/hbase 为已解析夹具（分别对应 hero_builds 文档、ability_base.abilities、
+    talents.heroes 与 hero_base.heroes）；默认 None 仍读取真实 data/*.json。
+    """
+    if hb is None:
+        hb = load('hero_builds.json')
+    if ab is None:
+        ab = load('ability_base.json')['abilities']
+    if ta is None:
+        ta = load('talents.json')['heroes']
+    if hbase is None:
+        hbase = load('hero_base.json')['heroes']
+
+    errors, warns, legacy, gaps = [], [], [], []
+    strict_n = 0
+    for slug in sorted(hb['heroes']):
+        plan = hb['heroes'][slug].get('skill_plan')
+        if not plan:
+            continue
+        if list(plan.keys()) != KEYS:
+            errors.append((slug, 'keys', str(list(plan.keys()))))
+            continue
+        if plan['confidence'] not in CONF:
+            errors.append((slug, 'confidence', str(plan['confidence'])))
+        if len(plan['caveat']) > 900:
+            errors.append((slug, 'caveat', str(len(plan['caveat']))))
+
+        order = plan['order']
+        if len(order) != 8:
+            errors.append((slug, 'order.len', str(len(order))))
+        levels = [o['level'] for o in order]
+        if levels != list(range(1, 9)):
+            errors.append((slug, 'order.levels', str(levels)))
+
+        slots = set(hbase.get(slug, {}).get('abilities') or [])
+        seen, cnt = [], {}
+        for o in order:
+            sk = o['skill']
+            cnt[sk] = cnt.get(sk, 0) + 1
+            if sk not in ab:
+                errors.append((slug, 'order.skill.missing', sk))
+                continue
+            if slots and sk not in slots:
+                errors.append((slug, 'order.skill.not-in-slots', sk))
+            if sk not in seen:
+                seen.append(sk)
+        for sk, n in cnt.items():
+            cap = cap_of(ab[sk]) if sk in ab else 0
+            if cap == 0:
+                # 无成长数组（单值/Hidden）：档位无法从数据源核实，只登记为数据缺口，不判越级
+                gaps.append((slug, sk))
+            elif n > cap:
+                errors.append((slug, 'order.over-level', '%s %d>%d' % (sk, n, cap)))
+
+        th = plan['then']
+        is_strict = MARK in th
+        if is_strict:
+            strict_n += 1
+            # C2 点数预算算术：「三基础 a 点 + 终极技 b 点 = c」必须自洽且落到 14（8 点 order + then 6 点）
+            m = BUDGET.search(th)
+            if m:
+                a, b, c = (int(x) for x in m.groups())
+                if a + b != c or c != 14:
+                    errors.append((slug, 'then.budget-math', '%d+%d=%d' % (a, b, c)))
+            else:
+                errors.append((slug, 'then.no-budget-math', ''))
+            if '18 级' not in th:
+                errors.append((slug, 'then.no-lv18', ''))
+            if not (4 <= len(plan['pending']) <= 6):
+                errors.append((slug, 'pending.len', str(len(plan['pending']))))
+            for o in order:
+                if len(o['why']) < 40:
+                    warns.append((slug, 'order.why.short', '%s %d' % (o['skill'], len(o['why']))))
+        else:
+            legacy.append(slug)
+
+        tl = plan['talents']
+        if len(tl) != 4:
+            errors.append((slug, 'talents.len', str(len(tl))))
+        if [t['level'] for t in tl] != TIERS:
+            errors.append((slug, 'talents.levels', str([t['level'] for t in tl])))
+        src = {lv['level']: lv['options'] for lv in ta.get(slug, {}).get('levels', [])}
+        for t in tl:
+            o = {x['name']: x for x in src.get(t['level'], [])}.get(t['pick'])
+            if o is None:
+                errors.append((slug, 'talents.pick.missing', '%d %s' % (t['level'], t['pick'])))
+                continue
+            if t['text_zh'] != o.get('text_zh'):
+                errors.append((slug, 'talents.text_zh', '%d %s' % (t['level'], t['pick'])))
+            if t.get('confidence') not in CONF:
+                errors.append((slug, 'talents.confidence', str(t.get('confidence'))))
+            if is_strict and len(t['why']) < 40:
+                warns.append((slug, 'talents.why.short', '%d %d' % (t['level'], len(t['why']))))
+            if is_strict and len(t['swap_when']) < 20:
+                warns.append((slug, 'talents.swap.short', '%d %d' % (t['level'], len(t['swap_when']))))
+
+        if any((not isinstance(x, str)) or not x.strip() for x in plan['pending']):
+            errors.append((slug, 'pending.empty', ''))
+
+    return {
+        'checked': strict_n + len(legacy),
+        'strict_convention': strict_n,
+        'legacy_convention': len(legacy),
+        'legacy_heroes': legacy,
+        'data_gaps': [{'hero': a, 'skill': b} for a, b in gaps],
+        'errors': [{'hero': a, 'check': b, 'detail': c} for a, b, c in errors],
+        'warnings': [{'hero': a, 'check': b, 'detail': c} for a, b, c in warns],
+        'counts': {'heroes': len(hb['heroes']), 'plans': strict_n + len(legacy)},
+    }
+
+
 def selftest():
     """临时目录内验证 write_report() 的 0/1/2 返回码与诊断口径，不读真实数据、不写真实报告。"""
     import contextlib
@@ -269,7 +387,19 @@ def selftest():
                _path_leaks(order_501, ('/needle-order-501-a', '/needle-order-501-b',
                                        '/needle-order-501-a', '')) == ['/needle-order-501-a', '/needle-order-501-b']
                and _path_leaks(late_501, (td,)) == [td])
-        rendered = "\n".join(emitted + ['audit_skill_plans: selftest 10/10 passed', 'report -> ' + REPORT_REL])
+        hb_fix = {'heroes': {'h_fixture': {'skill_plan': {'status': 'ok'}}}}
+        buf_br = io.StringIO()
+        with contextlib.redirect_stdout(buf_br):
+            rep_br = build_report(hb=hb_fix, ab={}, ta={}, hbase={})
+        record('build-report-shapes-report-without-printing-or-writing',
+               buf_br.getvalue() == ''
+               and rep_br == {
+                   'checked': 0, 'strict_convention': 0, 'legacy_convention': 0,
+                   'legacy_heroes': [], 'data_gaps': [],
+                   'errors': [{'hero': 'h_fixture', 'check': 'keys', 'detail': "['status']"}],
+                   'warnings': [], 'counts': {'heroes': 1, 'plans': 0},
+               })
+        rendered = "\n".join(emitted + ['audit_skill_plans: selftest 11/11 passed', 'report -> ' + REPORT_REL])
         td_line = 'audit_skill_plans: selftest PASS fake-case at ' + os.path.join(td, 'x.json')
         root_line = 'audit_skill_plans: selftest PASS fake-case at ' + os.path.join(ROOT, 'README.md')
         record('selftest-output-omits-repo-root-and-temp-abs-path',
@@ -293,122 +423,22 @@ def selftest():
 def main():
     if '--selftest' in sys.argv:
         return selftest()
-    hb = load('hero_builds.json')
-    ab = load('ability_base.json')['abilities']
-    ta = load('talents.json')['heroes']
-    hbase = load('hero_base.json')['heroes']
-
-    errors, warns, legacy, gaps = [], [], [], []
-    strict_n = 0
-    for slug in sorted(hb['heroes']):
-        plan = hb['heroes'][slug].get('skill_plan')
-        if not plan:
-            continue
-        if list(plan.keys()) != KEYS:
-            errors.append((slug, 'keys', str(list(plan.keys()))))
-            continue
-        if plan['confidence'] not in CONF:
-            errors.append((slug, 'confidence', str(plan['confidence'])))
-        if len(plan['caveat']) > 900:
-            errors.append((slug, 'caveat', str(len(plan['caveat']))))
-
-        order = plan['order']
-        if len(order) != 8:
-            errors.append((slug, 'order.len', str(len(order))))
-        levels = [o['level'] for o in order]
-        if levels != list(range(1, 9)):
-            errors.append((slug, 'order.levels', str(levels)))
-
-        slots = set(hbase.get(slug, {}).get('abilities') or [])
-        seen, cnt = [], {}
-        for o in order:
-            sk = o['skill']
-            cnt[sk] = cnt.get(sk, 0) + 1
-            if sk not in ab:
-                errors.append((slug, 'order.skill.missing', sk))
-                continue
-            if slots and sk not in slots:
-                errors.append((slug, 'order.skill.not-in-slots', sk))
-            if sk not in seen:
-                seen.append(sk)
-        for sk, n in cnt.items():
-            cap = cap_of(ab[sk]) if sk in ab else 0
-            if cap == 0:
-                # 无成长数组（单值/Hidden）：档位无法从数据源核实，只登记为数据缺口，不判越级
-                gaps.append((slug, sk))
-            elif n > cap:
-                errors.append((slug, 'order.over-level', '%s %d>%d' % (sk, n, cap)))
-
-        th = plan['then']
-        is_strict = MARK in th
-        if is_strict:
-            strict_n += 1
-            # C2 点数预算算术：「三基础 a 点 + 终极技 b 点 = c」必须自洽且落到 14（8 点 order + then 6 点）
-            m = BUDGET.search(th)
-            if m:
-                a, b, c = (int(x) for x in m.groups())
-                if a + b != c or c != 14:
-                    errors.append((slug, 'then.budget-math', '%d+%d=%d' % (a, b, c)))
-            else:
-                errors.append((slug, 'then.no-budget-math', ''))
-            if '18 级' not in th:
-                errors.append((slug, 'then.no-lv18', ''))
-            if not (4 <= len(plan['pending']) <= 6):
-                errors.append((slug, 'pending.len', str(len(plan['pending']))))
-            for o in order:
-                if len(o['why']) < 40:
-                    warns.append((slug, 'order.why.short', '%s %d' % (o['skill'], len(o['why']))))
-        else:
-            legacy.append(slug)
-
-        tl = plan['talents']
-        if len(tl) != 4:
-            errors.append((slug, 'talents.len', str(len(tl))))
-        if [t['level'] for t in tl] != TIERS:
-            errors.append((slug, 'talents.levels', str([t['level'] for t in tl])))
-        src = {lv['level']: lv['options'] for lv in ta.get(slug, {}).get('levels', [])}
-        for t in tl:
-            o = {x['name']: x for x in src.get(t['level'], [])}.get(t['pick'])
-            if o is None:
-                errors.append((slug, 'talents.pick.missing', '%d %s' % (t['level'], t['pick'])))
-                continue
-            if t['text_zh'] != o.get('text_zh'):
-                errors.append((slug, 'talents.text_zh', '%d %s' % (t['level'], t['pick'])))
-            if t.get('confidence') not in CONF:
-                errors.append((slug, 'talents.confidence', str(t.get('confidence'))))
-            if is_strict and len(t['why']) < 40:
-                warns.append((slug, 'talents.why.short', '%d %d' % (t['level'], len(t['why']))))
-            if is_strict and len(t['swap_when']) < 20:
-                warns.append((slug, 'talents.swap.short', '%d %d' % (t['level'], len(t['swap_when']))))
-
-        if any((not isinstance(x, str)) or not x.strip() for x in plan['pending']):
-            errors.append((slug, 'pending.empty', ''))
-
-    report = {
-        'checked': strict_n + len(legacy),
-        'strict_convention': strict_n,
-        'legacy_convention': len(legacy),
-        'legacy_heroes': legacy,
-        'data_gaps': [{'hero': a, 'skill': b} for a, b in gaps],
-        'errors': [{'hero': a, 'check': b, 'detail': c} for a, b, c in errors],
-        'warnings': [{'hero': a, 'check': b, 'detail': c} for a, b, c in warns],
-        'counts': {'heroes': len(hb['heroes']), 'plans': strict_n + len(legacy)},
-    }
+    report = build_report()
     print('checked %d plans (strict %d / legacy %d): %d errors, %d warnings, %d data gaps'
-          % (report['checked'], strict_n, len(legacy), len(errors), len(warns), len(gaps)))
-    for a, b, c in errors[:40]:
-        print('  ERR', a, b, c)
-    for a, b, c in warns[:20]:
-        print('  WARN', a, b, c)
+          % (report['checked'], report['strict_convention'], report['legacy_convention'],
+             len(report['errors']), len(report['warnings']), len(report['data_gaps'])))
+    for e in report['errors'][:40]:
+        print('  ERR', e['hero'], e['check'], e['detail'])
+    for w in report['warnings'][:20]:
+        print('  WARN', w['hero'], w['check'], w['detail'])
 
     wrc = 0
     if '--write-report' in sys.argv:
         wrc = write_report(report)
         if wrc == 0:
             print('report ->', REPORT_REL)
-    return wrc if wrc else (1 if errors else 0)
+    return wrc if wrc else (1 if report['errors'] else 0)
 
 
 if __name__ == '__main__':
     sys.exit(main())
-

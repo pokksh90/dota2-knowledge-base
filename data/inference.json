@@ -10238,6 +10238,84 @@
       "conclusion": "第510轮收尾应核对版本 0.9.238、定理层 778 条、info 十三条、counts 四十二键、页面叶值 77,445，自检合计 202/202，审计 0 error / 0 warning。",
       "application": "收尾按 README 命令块先写 script_inventory、count_claims 报告与 selftest_summary 报告，再按 docs/build.py、sync_site.py、check_page_freshness.py --write-report、quality_audit.py --write-report 循环收敛到磁盘 quality_report.json md5 连续一致、页内嵌 quality 与磁盘相等、新鲜度差异为零、发布副本同字节；核对 closing_reports_ok 为 true、drifted 与 problems 为零。",
       "confidence": "verified"
+    },
+    {
+      "id": "leveling-budget-and-skill-plan-audits-must-expose-pure-build-report",
+      "title": "加点预算与加点方案审计脚本必须把报告计算抽成只算不写盘的 build_report()",
+      "premises": [
+        "closing-reports-must-be-compared-with-live-recompute-not-only-existence",
+        "a-soft-check-outside-the-auditor-is-invisible",
+        "selftest-summary-report-must-record-per-suite-and-total-counts"
+      ],
+      "derivation": "主审计在收尾一致性检查中必须拿到其他脚本的实时重算对象，才能与磁盘报告比对；此前 count_claim_report、page_freshness_report 与 script_inventory_report 都已各自暴露只算不写盘的 build_report()，所以主审计能直接 import 调用而不用解析 stdout 或先写盘。check_leveling_budget.py 与 audit_skill_plans.py 原来把全部计算、打印、报告组装与 --write-report 写在 main() 里，其他模块若想拿实时结果只能重复实现规则或先跑子进程再读文件；重复实现会形成双份口径漂移，先写盘又会把检查动作与写盘副作用绑死。把计算搬进纯函数 build_report() 后，main() 只负责打印和按需写盘，主审计可以在内存里取到与磁盘同形的实时 dict，且 --selftest 仍先返回、不读数据也不写报告。默认参数 None 继续读真实 data/ 下的 JSON，可选夹具参数只供自检注入，保证生产路径不变。",
+      "conclusion": "两支审计脚本必须把报告计算抽成只算不写盘、不打印的 build_report()，默认读取真实 data/ 并返回与磁盘报告同形的 dict，供 main() 与主审计共用同一份实现。",
+      "application": "在 audit_skill_plans.py 与 check_leveling_budget.py 各新增 build_report(...)，main() 调用后只负责打印摘要与可选的 write_report()；quality_audit.py 收尾直接 import 两份模块调用 build_report()，不再复制规则或靠临时文件取值。两脚本自检各注入夹具确认 build_report() 返回报告形状且不产生标准输出，第511轮起主审计把这两份实时结果加入 closing_reports 比对。",
+      "confidence": "verified"
+    },
+    {
+      "id": "build-report-must-return-json-shaped-report-without-writing-or-printing",
+      "title": "build_report() 必须返回与落盘 JSON 同形的对象且不写盘不打印",
+      "premises": [
+        "closing-reports-check-must-compare-all-top-level-keys-and-name-diffs",
+        "closing-reports-check-must-fail-closed-on-missing-corrupt-or-nonobject",
+        "main-audit-write-report-diagnostics-must-append-sanitized-exception-summary"
+      ],
+      "derivation": "主审计的 _closing_report_drift 按 Python 对象的顶层键逐键比较磁盘 JSON 与实时对象，若实时对象里保留 tuple 而磁盘读回的是 list，即使内容相同也会被判定为值差。check_leveling_budget 原先把 errors 与 variants 构造成 tuple 列表，json.dump 写盘后读回变成数组；如果 build_report() 直接把 tuple 交给主审计，closing_reports 会在 variants 第二项上持续报警。因此 build_report() 的返回值必须按 JSON 形状规范化：errors 为 [slug, code, msg] 数组、variants 为 [slug, desc, dict] 数组，与 json.load 结果完全相等；同时 build_report() 只做计算，不写文件、不打印 stdout，避免主审计运行期间污染输出或改磁盘。main() 打印错误行时再把数组转回 tuple 以保持原终端输出，--write-report 仍走既有 write_report() 的回读校验。自检通过给 audit_skill_plans 的缺键 plan 与 check_leveling_budget 的缺等级覆盖夹具调用 build_report()，断言返回报告的字段、计数与错误明细都在内存中且捕获 stdout 为空。",
+      "conclusion": "build_report() 的返回值必须与 data/ 下报告 JSON 的磁盘读回形状逐值相等，不保留 tuple、不写盘、不打印，否则主审计收尾比较会把类型差误报成漂移。",
+      "application": "check_leveling_budget.py 的 build_report() 把 errors 与 variants 转成 JSON 数组形状后返回，main() 打印错误行再用 tuple(e) 还原展示；audit_skill_plans.py 返回的报告保持既有 dict/list 形状。主审计调用两份 build_report() 后直接放入 _lr_lives，自检断言 build_report() 无标准输出且输出对象与落盘报告一致，防止后续改动引入类型漂移。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-reports-must-cover-all-five-live-recompute-reports",
+      "title": "收尾一致性检查必须覆盖全部五份实时重算软检查报告",
+      "premises": [
+        "closing-reports-must-be-compared-with-live-recompute-not-only-existence",
+        "a-build-artifact-goes-stale-the-moment-its-source-changes",
+        "closing-reports-check-must-warn-not-error-and-refresh-before-audit"
+      ],
+      "derivation": "第510轮 CLOSING_REPORT_SPECS 只覆盖 count_claim_report、page_freshness_report 与 script_inventory_report 三份，leveling_budget_report 与 skill_plan_audit 虽然同样由 --write-report 落盘，却不在主审计收尾比对范围；任何一份磁盘报告过期、字段被手改或漏刷新时，主审计只会在其他三份上发现漂移，对这两份仍显示通过。两份报告同样依赖 hero_builds、ability_base、talents、hero_base 等源数据，源数据一改报告就会陈旧，因此按「生成物必须与实时重算一致」同一规则应纳入同一张 CLOSING_REPORT_SPECS 表。第511轮把两份规格追加到表尾并保持既有顺序不变，main() 实时调用两份 build_report() 放入 _lr_lives，_closing_reports_check 自然把 checked 从 3 变 5；五份报告各自的顶层键数 10/11/17/5/8 都进入通过时的 info，任何一份漂移都会计入 drifted 并逐条 warn，仍不判 error。",
+      "conclusion": "main() 的收尾比对必须把 leveling_budget_report.json 与 skill_plan_audit.json 与原有三份并列纳入 CLOSING_REPORT_SPECS，使 closing_reports_checked 恒为 5。",
+      "application": "CLOSING_REPORT_SPECS 追加 data/leveling_budget_report.json 与 data/skill_plan_audit.json 两项；主审计实时重算后放入 _lr_lives，通过时 info 报五份名称与五个顶层键 10/11/17/5/8；自检把 base_510 与 bad_510 扩成五份，断言 checked=5、drifted 分别为 0 与 5，并核对新增两键的差异名。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-reports-five-spec-check-validates-drift-and-missing-live-report",
+      "title": "五份收尾报告检查必须逐份校验漂移并把缺失或坏报告判为问题",
+      "premises": [
+        "closing-reports-check-must-compare-all-top-level-keys-and-name-diffs",
+        "closing-reports-check-must-fail-closed-on-missing-corrupt-or-nonobject",
+        "closing-reports-check-must-warn-not-error-and-refresh-before-audit"
+      ],
+      "derivation": "把两份新报告加入 CLOSING_REPORT_SPECS 后，_closing_reports_check 仍逐份调用 _closing_report_check，按顶层键并集调用 _closing_report_drift 比较磁盘 JSON 与实时 dict。因此 leveling_budget_report 的 error_count 被改为 1 时差异名是 error_count，skill_plan_audit 的 checked 从 126 改 125 时差异名是 checked；若磁盘缺文件、含半截 JSON 或顶层为数组，则分别走 FileNotFoundError、JSONDecodeError 与「顶层不是 JSON 对象」的 fail-closed 分支，若主审计未拿到 build_report() 实时对象则记「缺少实时重算结果」。这些诊断都必须带固定相对标签（data/leveling_budget_report.json 与 data/skill_plan_audit.json）并经 _exception_summary 净化，不泄露临时目录或仓库根；任何问题只逐条 warn、不升 error，使收尾循环能继续跑到报告刷新后再判定。自检为两份新报告补缺失与坏 JSON 三路断言，并确认缺失目录没有被创建。",
+      "conclusion": "五份报告检查必须对每份都执行顶层键并集漂移比对，且在缺失、坏 JSON、非对象或实时结果为空时 fail-closed，诊断只含相对标签与净化摘要并保持 warn 不判 error。",
+      "application": "主审计把 audit_skill_plans.build_report() 与 check_leveling_budget.build_report() 的返回值放进 _lr_lives，失败时对应值为 None 由 _closing_report_check 报缺少实时重算结果，接入异常另记 error；自检在原有 count_claim、page_freshness、script_inventory 三类缺失/坏 JSON/非对象断言之外，再断言 leveling_budget_report 缺失与 skill_plan_audit 坏 JSON 的相对标签诊断且输出对路径针为空表。",
+      "confidence": "verified"
+    },
+    {
+      "id": "build-report-cases-extend-budget-and-skill-plan-suites-to-11-and-total-to-204",
+      "title": "两脚本 build_report 自检并入后加点预算与加点方案各十一条、七套合计二百零四条",
+      "premises": [
+        "closing-reports-check-cases-extend-main-audit-to-70-and-seven-suites-to-202",
+        "selftest-summary-report-must-record-per-suite-and-total-counts",
+        "round510-closing-reports-consistency-bumps-version-and-leaf-count-to-77445"
+      ],
+      "derivation": "第510轮结束时七套自检分布为 check_script_inventory 十九、check_count_claims 十、audit_skill_plans 十、check_leveling_budget 十、check_page_freshness 五十、sync_site 三十三、quality_audit 七十，合计二百零二条。第511轮给 audit_skill_plans.py 与 check_leveling_budget.py 各追加一条 build_report 形状用例：分别用缺键 skill_plan 与缺等级覆盖的 strict then 夹具验证返回报告的字段、计数与错误明细，并断言调用无标准输出；两套分别从十条增至十一条，主审计原有两条收尾报告用例改为按五份报告校验而不增条数。因此新分布为 19/11/10/10/50/33/70，合计 204 条，selftest_summary_report.json 的逐套与合计计数随之更新，主审计 selftest_summary 比对必须看到 case_total=204 且 ok=true。",
+      "conclusion": "第511轮完成后七套自检分布为 19/11/10/10/50/33/70，合计 204 条，主审计 selftest-cases 应输出 204/204 cases passed across 7 suites。",
+      "application": "改完两支脚本与主审计后先分别运行 --selftest 确认两套 11/11、主审计 70/70，再运行 quality_audit.py --write-selftest-report 刷新报告并核对 case_total=204、suite_passed=7 与 ok=true，最后在主审计 --write-report 中确认 selftest_summary_cases=204 且 problems=0。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round511-five-closing-reports-and-six-theorems-bump-version-to-0.9.239-and-leaf-count-to-77499",
+      "title": "第511轮五份报告一致性与六条定理将版本升至 0.9.239、页面叶值增至 77,499",
+      "premises": [
+        "round510-closing-reports-consistency-bumps-version-and-leaf-count-to-77445",
+        "closing-reports-check-cases-extend-main-audit-to-70-and-seven-suites-to-202",
+        "closing-reports-check-must-warn-not-error-and-refresh-before-audit"
+      ],
+      "derivation": "第510轮新增六条定理使定理层从 772 增到 778、页面叶值从 77,386 增到 77,445、版本升到 0.9.238。第511轮再新增六条定理，定理层从 778 增到 784，每条定理有六个标量字段加三个 premises 元素共九个叶值，六条共增加五十四个叶值，页面叶值由 77,445 增到 77,499；closing_reports 常驻 info 条数仍为十三条，其文字改成五份报告与五个顶层键 10/11/17/5/8，counts 键数仍为四十二键，仅 closing_reports_checked 的值从 3 变 5、selftest_summary_cases 从 202 变 204，因此这一变化不新增 info 或 counts 键叶值。版本号升至 0.9.239，收尾必须按新顺序刷新五份报告与 selftest_summary，再重建页面与同步副本并跑到质量报告 md5 稳定。",
+      "conclusion": "第511轮收尾应核对版本 0.9.239、定理层 784 条、info 十三条、counts 四十二键、closing_reports_checked=5、selftest_summary_cases=204、页面叶值 77,499，自检合计 204/204，审计 0 error / 0 warning。",
+      "application": "收尾按 README 命令块刷新 script_inventory、count_claims、audit_skill_plans、check_leveling_budget、selftest_summary 五份报告，再执行 docs/build.py、sync_site.py、check_page_freshness.py --write-report 与 quality_audit.py --write-report 直到磁盘质量报告 md5 连续一致、页内嵌 quality 与磁盘相等、freshness 差异 0 且发布副本同字节；核对 counts 中 inference=784、closing_reports_checked=5、selftest_summary_cases=204 与页面叶值 77,499。",
+      "confidence": "verified"
     }
   ]
 }
