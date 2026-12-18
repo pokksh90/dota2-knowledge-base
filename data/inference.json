@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-20 04:25"
+    "last_updated": "2026-12-20 05:25"
   },
   "inferences": [
     {
@@ -11888,6 +11888,123 @@
       "derivation": "第528轮收尾为版本 0.9.256、定理 896 条、主审计自检 104 条、七套 19/11/12/12/50/33/104 合计 241 条、counts 45 键、info 14 条、页面叶值 78,511。第529轮补齐 schema 七组嵌套对象字段并把 quality_audit 的只读契约下沉到嵌套层，新增 1 条嵌套漂移自检使主审计 104→105、七套合计 242；新增九条 verified 定理（八条嵌套契约定理加一条轮次收尾定理）使定理层 896→905，每条九个叶值共增 81，counts 45 键与 info 14 条不变，页面叶值由 78,511 增至 78,592，版本升为 0.9.257。",
       "conclusion": "第529轮收尾状态为版本 0.9.257、定理层 905 条、关系 103 条、主审计自检 105 条、七套合计 242 条、counts 45 键、info 14 条、页面叶值 78,592",
       "application": "用于后续轮次核对版本号、定理条数、自检条数、counts/info 键数与页面叶值是否与第529轮收尾一致；任何一项偏离都说明嵌套 schema 契约或计数同步不完整。",
+      "confidence": "verified"
+    },
+    {
+      "id": "schema-public-counts-declares-dual-four-key-branches",
+      "title": "hero_build.public_counts 以两套四键分支声明历史与短名计数：短名 97 位英雄 1051 条、长名 30 位英雄 314 条",
+      "premises": [
+        "schema-contract-read-only-covers-six-core-data-files",
+        "schema-contract-declared-properties-must-match-live-field-union",
+        "schema-contract-deep-checks-cover-seven-nested-object-groups"
+      ],
+      "derivation": "实测 data/hero_builds.json 的 127 位英雄全部带 public_counts，共 1365 条公开样本计数记录（映射键均为装备 slug）。按计数对象键集分类，1051 条（97 位英雄）使用短名 start/early/mid/late，314 条（30 位英雄）使用长名 start_game_items/early_game_items/mid_game_items/late_game_items；两套键名逐阶段语义一一对应。schema 原先只写 type=object 与一句 description，既不声明四键，也不声明两套命名。",
+      "conclusion": "schema/knowledge-schema.json 的 hero_build.public_counts 以 additionalProperties 对象内的 anyOf 两分支声明四阶段计数：短名分支与长名分支各四键，历史并存且不合并。",
+      "application": "LLM 教练读取 public_counts 时必须兼容两套键名并映射到 start/early/mid/late；新增出装计数沿用任一已声明分支，若出现第三种键名须同步修改 schema 与审计契约。",
+      "confidence": "verified"
+    },
+    {
+      "id": "schema-public-counts-values-are-nonnegative-integers-under-50057-total",
+      "title": "public_counts 四阶段值均为 0~154 的非负整数，总计 50,057 次且含 3,299 个显式 0",
+      "premises": [
+        "schema-public-counts-declares-dual-four-key-branches",
+        "schema-contract-required-fields-must-be-present-in-all-live-entries",
+        "economy-sources"
+      ],
+      "derivation": "逐条统计 1365 条计数对象的 5460 个数值：全部为 Python int（无 float、无 bool），最小值 0、最大值 154、总和 50057，其中零值 3299 处。分阶段短名合计 start=50、early=9135、mid=16475、late=14527（合计 40187）；长名合计 start_game_items=5、early_game_items=2014、mid_game_items=4421、late_game_items=3430（合计 9870）。schema 两分支的四个属性均声明 type=integer、minimum=0。",
+      "conclusion": "public_counts 是公开样本中各阶段出现次数的非负整数计数，不是百分比或胜率；每个选中装备都必须显式给出四个阶段值，零样本写成 0。",
+      "application": "消费端可直接求和或比较阶段分布，不得把 0 当作缺失字段，也不得将计数值除以 100 当胜率；按阶段推导出装倾向时应先确认该英雄使用哪套键名。",
+      "confidence": "verified"
+    },
+    {
+      "id": "schema-public-counts-map-keys-must-resolve-to-items-dataset",
+      "title": "public_counts 的 1365 个映射键全部能在 items.json 找到，契约要求装备 slug 可解析",
+      "premises": [
+        "schema-public-counts-declares-dual-four-key-branches",
+        "schema-contract-deep-checks-cover-seven-nested-object-groups",
+        "schema-item-fields-cover-cost-status-patch-metadata"
+      ],
+      "derivation": "把 127 位英雄 public_counts 的顶层键去重并与 data/items.json 的 112 条装备 id 比对：1365 个键次全部命中 items.id（0 个未知键），且没有任何键指向唯一 removed 装备 eternal-shroud；每件计数对象的父键都是标准装备 slug。schema 的 public_counts additionalProperties 无法单独约束映射键，需由主审计结合 items 数据集核对。",
+      "conclusion": "public_counts 的映射键必须属于 data/items.json 的装备 id；未知 slug 或已移除装备若被写成样本计数，会进入 schema 契约审计问题列表。",
+      "application": "新增英雄出装计数只能引用 items.json 已有 id（新增装备须先入装备库），审核脚本可据本定理把「装备 id 不存在」与「计数值非法」分开定位。",
+      "confidence": "verified"
+    },
+    {
+      "id": "schema-public-counts-entry-must-match-exactly-one-branch-and-hero-must-not-mix",
+      "title": "public_counts 每条计数对象须恰属一套四键形状，127 位英雄无一混用两套键名",
+      "premises": [
+        "schema-public-counts-declares-dual-four-key-branches",
+        "schema-contract-declared-properties-must-match-live-field-union",
+        "schema-contract-required-fields-must-be-present-in-all-live-entries"
+      ],
+      "derivation": "两套分支键集完全不相交（短名 start/early/mid/late 与长名 *_game_items）。核对 127 位英雄：97 位英雄的全部计数对象只用短名，30 位英雄的全部计数对象只用长名，0 位英雄在同一 public_counts 内混用两套键名。schema 两支均设 additionalProperties=false，缺一阶段键或夹带额外键的计数对象不能精确匹配任一支。",
+      "conclusion": "public_counts 的契约是每条记录精确匹配两分支之一，不是把两套键合并成并集；同一英雄内混用短名与长名、缺键或夹带幽灵键均属契约漂移。",
+      "application": "校验与消费都按「逐条精确键集」处理：不要用宽松的字段并集去接受 3 键或 5 键对象，也不要在同一英雄的映射内按两套键名各取一部分拼接。",
+      "confidence": "verified"
+    },
+    {
+      "id": "schema-public-counts-helper-validates-two-branch-schema-shape",
+      "title": "_schema_public_counts_issues 先核验 schema 两分支形状：四键相等、additionalProperties=false、integer/minimum=0",
+      "premises": [
+        "schema-public-counts-declares-dual-four-key-branches",
+        "schema-contract-deep-checks-cover-seven-nested-object-groups"
+      ],
+      "derivation": "quality_audit.py 新增 _schema_public_counts_issues()：先要求 hero_build.properties.public_counts 是对象且 additionalProperties 是对象，其 anyOf 恰为两分支数组；每个分支要求 required 为四个唯一字符串、required 集合与 properties 键集完全一致、additionalProperties 必须为 false、每个属性为 type=integer 且 minimum=0；两分支键集不得相同。任一项不满足直接产生带 hero_build.public_counts 前缀的问题。",
+      "conclusion": "public_counts 的审计不是只查数据值，还先验证 schema 自身是否完整声明两套四键分支及 integer/minimum=0 约束。",
+      "application": "未来编辑 schema 时若删分支、改键名、放宽 additionalProperties 或把最小值改离 0，主审计在数据扫描前就会报错，防止 schema 漂移后静默通过。",
+      "confidence": "verified"
+    },
+    {
+      "id": "schema-public-counts-helper-checks-live-values-shapes-items-and-mixing",
+      "title": "_schema_public_counts_issues 再扫描真实数据：键形状、非负整数、装备库归属与同英雄混用四类检查",
+      "premises": [
+        "schema-public-counts-helper-validates-two-branch-schema-shape",
+        "schema-public-counts-entry-must-match-exactly-one-branch-and-hero-must-not-mix",
+        "schema-public-counts-map-keys-must-resolve-to-items-dataset",
+        "schema-public-counts-values-are-nonnegative-integers-under-50057-total"
+      ],
+      "derivation": "在 schema 形状通过后，_schema_public_counts_issues() 遍历 hero_build 的 public_counts 映射：非对象或空映射计问题；逐条统计 entries、maps，累计不符合任一四键形状的 unmatched_shapes、非 int/bool 的 non_int、低于分支 minimum 的 below_min、不在 item_ids 的 unknown_items，以及同一 hero 命中两个分支索引的 mixed_heroes；全部聚合成可读问题字符串。真实数据在四项检查上均为 0。",
+      "conclusion": "public_counts 真实数据审计把四类风险分别计数：计数对象键集不匹配分支、计数类型/下界非法、映射键不在装备库、同英雄混用键名。",
+      "application": "新增或批量改写出装计数后，看主审计 schema_contract 问题前缀即可判断是键名混用（mixed_heroes）、缺键/多键（unmatched_shapes）、非法计数还是未知装备 id；无需人工逐条比对 1365 条记录。",
+      "confidence": "verified"
+    },
+    {
+      "id": "schema-public-counts-selftest-rejects-eight-map-drifts",
+      "title": "主审计新增 public_counts 八种漂移自检，自检 105→106 条、七套合计 243 条",
+      "premises": [
+        "schema-public-counts-helper-validates-two-branch-schema-shape",
+        "schema-public-counts-helper-checks-live-values-shapes-items-and-mixing",
+        "schema-contract-deep-selftest-rejects-seven-nested-drifts"
+      ],
+      "derivation": "主审计 selftest 追加 schema-contract-public-counts-map-rejects-eight-drifts：以真实 schema 和六类真实数据为基线断言 _schema_contract_issues() 对 public_counts 零误报，再逐一注入八种漂移——从 schema 删掉 anyOf 第二分支、给计数对象删掉 start 键、给计数对象加 ghost 键、把 start 改为 -1、改为 1.5、改为布尔 True、把映射键改成 ghost-item、把同一英雄另一条计数改成另一套长键名。八种均被对应问题前缀命中（分支数、四键形状、下界、非负整数、装备库、混用键名）。该用例使主审计自检由 105 条增至 106 条，七套用例为 19/11/12/12/50/33/106 合计 243 条。",
+      "conclusion": "public_counts 契约具备真实数据零误报与八种漂移全拒绝的双向自检，主审计自检 106 条、七套合计 243 条。",
+      "application": "每次跑 quality_audit.py --selftest 都会同时验证 public_counts 的 schema 分支、数据形状、数值类型与映射键检查未退化；失败时可按八种期望错误前缀定位缺口。",
+      "confidence": "verified"
+    },
+    {
+      "id": "schema-public-counts-selection-covers-10-to-13-items-per-hero-not-full-catalog",
+      "title": "每位英雄 public_counts 只列 10~13 件候选装备（65/31/29/2 分布），是选定样本集而非全装备目录",
+      "premises": [
+        "schema-public-counts-declares-dual-four-key-branches",
+        "schema-public-counts-values-are-nonnegative-integers-under-50057-total",
+        "economy-sources"
+      ],
+      "derivation": "统计 127 位英雄的 public_counts 映射大小：10 件 65 位、11 件 31 位、12 件 29 位、13 件 2 位，合计 1365 条，平均 10.75 件/英雄；对照 items.json 共 112 件装备，任一英雄的映射远小于全装备数。schema description 明确其口径是「所选装备在公开样本各阶段的出现次数」，且 0 值表示该所选装备在某阶段出现 0 次，而非未选入映射的其他装备也为 0。",
+      "conclusion": "public_counts 是每位英雄约 10~13 件选定装备的阶段计数子集；未出现在映射中的装备缺少样本覆盖记录，不能解读为确认出现 0 次。",
+      "application": "LLM 教练引用 public_counts 时应说「公开样本中该英雄所选装备 list 内」，不要据此推断未入表装备无人出；比较两位英雄出装偏好需先限定各自映射覆盖的装备集合。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round530-schema-public-counts-map-bump-version-to-0.9.258-and-leaf-count-to-78673",
+      "title": "第530轮补齐 public_counts 映射契约，版本升至 0.9.258、定理层 914 条、页面叶值增至 78,673",
+      "premises": [
+        "round529-schema-deep-contract-bump-version-to-0.9.257-and-leaf-count-to-78592",
+        "schema-public-counts-helper-checks-live-values-shapes-items-and-mixing",
+        "schema-public-counts-selftest-rejects-eight-map-drifts"
+      ],
+      "derivation": "第529轮收尾为版本 0.9.257、定理 905 条、主审计自检 105 条、七套 19/11/12/12/50/33/105 合计 242 条、counts 45 键、info 14 条、页面叶值 78,592。第530轮给 schema 的 hero_build.public_counts 补 additionalProperties.anyOf 两分支并新增 _schema_public_counts_issues() 与八漂移自检，主审计自检 105→106、七套合计 243；新增九条 verified 定理使定理层 905→914，每条九个叶值共增 81，counts 45 键与 info 14 条不变，页面叶值由 78,592 增至 78,673，版本升为 0.9.258。",
+      "conclusion": "第530轮收尾状态为版本 0.9.258、定理层 914 条、关系 103 条、主审计自检 106 条、七套合计 243 条、counts 45 键、info 14 条、页面叶值 78,673",
+      "application": "用于后续轮次核对版本号、定理条数、自检条数、counts/info 键数与页面叶值是否与第530轮收尾一致；任何一项偏离都说明 public_counts 映射契约或计数同步不完整。",
       "confidence": "verified"
     }
   ]

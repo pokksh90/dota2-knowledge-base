@@ -373,6 +373,18 @@ _schema_walk_node()、_schema_object_contract_issues() 并用其核对七组嵌�
 命中、实际字段并集无未声明、声明属性无幽灵，及枚举/最小最大范围；主审计 selftest 追加
 schema-contract-deep-checks-reject-seven-nested-drifts（真实 schema/data 零误报，七种嵌套漂移
 逐一命中）使主审计自检 104→105 条、七套合计 19+11+12+12+50+33+105=242 条。
+
+第 530 轮：把 schema 只读契约再下沉到动态映射 hero_build.public_counts。实测 127 套出装共
+1365 条装备计数，历史两套键名并存且语义一一对应：短名 start/early/mid/late（97 位英雄、
+1051 条）与长名 start_game_items/early_game_items/mid_game_items/late_game_items（30 位英雄、
+314 条），没有英雄混用，四阶段值均为 0~154 的非负整数（总计 50057，含零 3299 处），
+1365 个映射键全部能在 items.json 找到。schema 给 public_counts 增补 additionalProperties
+与 anyOf 两分支（每支四个 integer/minimum=0 属性、required 四键、additionalProperties=false）；
+quality_audit 新增 _schema_public_counts_issues() 校验两分支结构、每条计数对象恰属一套
+四键形状、值类型与下界、映射键属于装备库、同英雄不混用两套键名，并接入
+_schema_contract_issues()；主审计 selftest 追加 schema-contract-public-counts-map-rejects-eight-drifts
+（真实 schema/data 零误报；删分支、缺键、夹带幽灵键、负值、小数、布尔、非装备键、同英雄混用
+八种漂移逐一命中）使主审计自检 105→106 条、七套合计 19+11+12+12+50+33+106=243 条。
 """
 import hashlib
 import importlib
@@ -2089,6 +2101,120 @@ def _schema_object_contract_issues(label, objects, node, schema_root):
     return issues
 
 
+def _schema_public_counts_issues(label, builds, node, item_ids):
+    """只读核对 hero_build.public_counts 映射：两套四键分支、非负整数与映射键属装备库。"""
+    issues = []
+    if not isinstance(node, dict):
+        return ["%s: 缺少定义对象" % label]
+    ap = node.get("additionalProperties")
+    if not isinstance(ap, dict):
+        return ["%s: additionalProperties 须为定义对象" % label]
+    branches = ap.get("anyOf")
+    if not isinstance(branches, list) or len(branches) != 2:
+        return ["%s: anyOf 须为两分支数组" % label]
+    branch_specs = []
+    for idx, branch in enumerate(branches):
+        if not isinstance(branch, dict):
+            issues.append("%s: anyOf[%d] 不是对象" % (label, idx))
+            continue
+        req = branch.get("required")
+        props = branch.get("properties")
+        if (not isinstance(req, list) or len(req) != 4
+                or not all(isinstance(k, str) for k in req) or len(set(req)) != 4):
+            issues.append("%s: anyOf[%d] required 须为四个唯一字符串" % (label, idx))
+            continue
+        if not isinstance(props, dict) or set(props) != set(req):
+            issues.append("%s: anyOf[%d] required 与 properties 键集不一致" % (label, idx))
+            continue
+        if branch.get("additionalProperties") is not False:
+            issues.append("%s: anyOf[%d] 须设 additionalProperties=false" % (label, idx))
+        bad_prop = []
+        for k in req:
+            spec = props.get(k)
+            if (not isinstance(spec, dict) or spec.get("type") != "integer"
+                    or spec.get("minimum") != 0):
+                bad_prop.append(k)
+        if bad_prop:
+            issues.append("%s: anyOf[%d] 计数属性须为 integer 且 minimum=0 %s"
+                          % (label, idx, sorted(bad_prop)))
+        branch_specs.append((set(req), props))
+    if len(branch_specs) != 2:
+        return issues
+    if branch_specs[0][0] == branch_specs[1][0]:
+        issues.append("%s: anyOf 两分支键集不得相同" % label)
+
+    entries = 0
+    maps = 0
+    empty_maps = 0
+    bad_rows = 0
+    unmatched = 0
+    unmatched_shapes = set()
+    non_int = 0
+    below_min = 0
+    unknown_items = set()
+    mixed_heroes = 0
+    for build in builds:
+        if not isinstance(build, dict) or "public_counts" not in build:
+            continue
+        pc = build.get("public_counts")
+        if not isinstance(pc, dict):
+            bad_rows += 1
+            continue
+        maps += 1
+        if not pc:
+            empty_maps += 1
+            continue
+        hero_id = build.get("hero_id") or build.get("id") or "?"
+        shapes = set()
+        for item_id, stats in pc.items():
+            entries += 1
+            if item_ids is not None and item_id not in item_ids:
+                unknown_items.add(str(item_id))
+            if not isinstance(stats, dict):
+                bad_rows += 1
+                continue
+            keys = set(stats)
+            matched = None
+            for idx, (req_set, props) in enumerate(branch_specs):
+                if keys == req_set:
+                    matched = (idx, req_set, props)
+                    break
+            if matched is None:
+                unmatched += 1
+                unmatched_shapes.add(tuple(sorted(keys)))
+                continue
+            idx, req_set, props = matched
+            shapes.add(idx)
+            for k, v in stats.items():
+                spec = props.get(k) or {}
+                if isinstance(v, bool) or not isinstance(v, int):
+                    non_int += 1
+                    continue
+                minv = spec.get("minimum")
+                if isinstance(minv, (int, float)) and v < minv:
+                    below_min += 1
+        if len(shapes) > 1:
+            mixed_heroes += 1
+    if bad_rows:
+        issues.append("%s: 有 %d 个映射或计数对象不是对象" % (label, bad_rows))
+    if maps == 0 or entries == 0:
+        issues.append("%s: 实际嵌套映射为空" % label)
+    if empty_maps:
+        issues.append("%s: 有 %d 位英雄的映射为空对象" % (label, empty_maps))
+    if unmatched:
+        issues.append("%s: %d 条计数对象不符合任一声明的四键形状 %s" % (
+            label, unmatched, sorted(unmatched_shapes)[:6]))
+    if non_int:
+        issues.append("%s: 计数须为非负整数，非法 %d 处" % (label, non_int))
+    if below_min:
+        issues.append("%s: 计数低于最小值 %d 处" % (label, below_min))
+    if unknown_items:
+        issues.append("%s: 映射键不在装备库 %s" % (label, sorted(unknown_items)[:8]))
+    if mixed_heroes:
+        issues.append("%s: %d 位英雄混用两套键名" % (label, mixed_heroes))
+    return issues
+
+
 def _schema_contract_issues(schema, datasets):
     """只读核对 schema 与核心数据字段并集：顶层与嵌套对象的 required、字段并集、枚举和范围。"""
     issues = []
@@ -2217,6 +2343,10 @@ def _schema_contract_issues(schema, datasets):
     issues.extend(_schema_object_contract_issues(
         "hero_build.skill_plan.talents", talent_objs,
         _schema_walk_node(schema, ("hero_build", "properties", "skill_plan", "properties", "talents", "items")), schema))
+    item_ids = {r.get("id") for r in item_rows if r.get("id")}
+    issues.extend(_schema_public_counts_issues(
+        "hero_build.public_counts", build_rows,
+        _schema_walk_node(schema, ("hero_build", "properties", "public_counts")), item_ids))
     return issues
 
 
@@ -5035,6 +5165,72 @@ def selftest():
             print("quality_audit: selftest round529 error %s: %s" % (type(_e).__name__, _e))
         record("schema-contract-deep-checks-reject-seven-nested-drifts", schema_contract_deep_ok_529)
 
+        schema_contract_map_ok_530 = False
+        try:
+            _base_530 = _schema_contract_issues(_sc_528, _ds_528)
+
+            def _mut_530(mut):
+                _sc = json.loads(json.dumps(_sc_528))
+                _ds = json.loads(json.dumps(_ds_528))
+                mut(_sc, _ds)
+                return " ".join(_schema_contract_issues(_sc, _ds))
+
+            _short_keys_530 = {"start", "early", "mid", "late"}
+            _pc_hero_idx_530 = next(
+                i for i, b in enumerate(_ds_528["hero_build"])
+                if any(set(v) == _short_keys_530 for v in (b.get("public_counts") or {}).values()))
+            _pc_short_key_530 = next(
+                k for k, v in _ds_528["hero_build"][_pc_hero_idx_530]["public_counts"].items()
+                if set(v) == _short_keys_530)
+            _pc_other_key_530 = next(
+                k for k, v in _ds_528["hero_build"][_pc_hero_idx_530]["public_counts"].items()
+                if set(v) == _short_keys_530 and k != _pc_short_key_530)
+
+            def _pc_stats_530(ds):
+                return ds["hero_build"][_pc_hero_idx_530]["public_counts"][_pc_short_key_530]
+
+            def _mix_pc_530(sc, ds):
+                pc = ds["hero_build"][_pc_hero_idx_530]["public_counts"]
+                src = pc[_pc_other_key_530]
+                pc[_pc_other_key_530] = {
+                    "start_game_items": src["start"], "early_game_items": src["early"],
+                    "mid_game_items": src["mid"], "late_game_items": src["late"],
+                }
+
+            def _unknown_pc_530(sc, ds):
+                pc = ds["hero_build"][_pc_hero_idx_530]["public_counts"]
+                pc["ghost-item"] = pc.pop(_pc_short_key_530)
+
+            _cases_530 = (
+                (lambda sc, ds: sc["hero_build"]["properties"]["public_counts"]["additionalProperties"].__setitem__(
+                    "anyOf", sc["hero_build"]["properties"]["public_counts"]["additionalProperties"]["anyOf"][:1]),
+                 "anyOf 须为两分支数组"),
+                (lambda sc, ds: _pc_stats_530(ds).pop("start", None),
+                 "不符合任一声明的四键形状"),
+                (lambda sc, ds: _pc_stats_530(ds).__setitem__("ghost", 1),
+                 "不符合任一声明的四键形状"),
+                (lambda sc, ds: _pc_stats_530(ds).__setitem__("start", -1),
+                 "计数低于最小值"),
+                (lambda sc, ds: _pc_stats_530(ds).__setitem__("start", 1.5),
+                 "计数须为非负整数"),
+                (lambda sc, ds: _pc_stats_530(ds).__setitem__("start", True),
+                 "计数须为非负整数"),
+                (_unknown_pc_530, "映射键不在装备库"),
+                (_mix_pc_530, "混用两套键名"),
+            )
+            _ok_530 = not _base_530
+            if _base_530:
+                print("quality_audit: selftest round530 real schema rejected %s" % (" | ".join(_base_530)[:240]))
+            for _mut, _expect in _cases_530:
+                _joined = _mut_530(_mut)
+                if _expect not in _joined:
+                    _ok_530 = False
+                    print("quality_audit: selftest round530 miss %s -> %s" % (_expect, _joined[:240]))
+            schema_contract_map_ok_530 = _ok_530
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round530 error %s: %s" % (type(_e).__name__, _e))
+        record("schema-contract-public-counts-map-rejects-eight-drifts", schema_contract_map_ok_530)
+
         # 第514轮追加两条：评估共享模块抽离风险后不改结构，改为七支脚本本地路径守卫与异常摘要的差分一致性测试，
         # 以及成功行/失败恢复路径的绝对路径排查夹具。
         import importlib.util
@@ -5298,7 +5494,7 @@ def main():
     _schema_problem_count = len(_schema_issues) + (1 if _schema_load_failed else 0)
     INFO.append(
         "schema_contract: schema/knowledge-schema.json 六类核心定义与当前数据字段只读核对"
-        "（顶层与嵌套对象 required 全命中、声明属性无幽灵、实际字段无未声明、枚举与范围；问题 %d）"
+        "（顶层、嵌套对象与 public_counts 映射 required 全命中、声明属性无幽灵、实际字段无未声明、枚举/范围与映射键属装备库；问题 %d）"
         % _schema_problem_count
     )
 

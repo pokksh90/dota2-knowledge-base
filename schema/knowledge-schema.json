@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Dota2 知识库字段契约 Schema",
-  "description": "各核心数据文件的字段契约。核心约定：id 稳定索引；source 标记数据可信度（official/stable/pending）；coach_note 为供 LLM 直接消费的自然语言要点。当前覆盖 hero/item/matchup/tactic_timing/patch_stats_hero/hero_build 六类，各定义 properties 与 data/ 现有条目字段并集一致（允许扩展键由契约显式声明）；quality_audit 只读核验顶层与嵌套对象（hero.base_stats、item.counter_targets、hero_build.source/review/skill_plan 及其 order/talents）的 required 命中、声明属性无幽灵、实际字段无未声明与枚举/范围。",
+  "description": "各核心数据文件的字段契约。核心约定：id 稳定索引；source 标记数据可信度（official/stable/pending）；coach_note 为供 LLM 直接消费的自然语言要点。当前覆盖 hero/item/matchup/tactic_timing/patch_stats_hero/hero_build 六类，各定义 properties 与 data/ 现有条目字段并集一致（允许扩展键由契约显式声明）；quality_audit 只读核验顶层、嵌套对象（hero.base_stats、item.counter_targets、hero_build.source/review/skill_plan 及其 order/talents）与映射（hero_build.public_counts）的 required 命中、声明属性无幽灵、实际字段无未声明与枚举/范围/映射键属装备库。",
   "definitions": {
     "source": {
       "type": "string",
@@ -532,7 +532,68 @@
       },
       "public_counts": {
         "type": "object",
-        "description": "所选装备在公开样本 early/mid/late 的出现次数，不是胜率"
+        "description": "所选装备在公开样本各阶段(start/early/mid/late)的出现次数映射（装备 slug → 四阶段非负整数计数，不是胜率）。历史两套键名并存且语义一一对应：短名 start/early/mid/late（97 位英雄、1051 条）与长名 start_game_items/early_game_items/mid_game_items/late_game_items（30 位英雄、314 条）；每个计数对象必须恰属其中一套四键，不得混用两套或夹带额外字段，映射键须能在 data/items.json 找到。",
+        "additionalProperties": {
+          "type": "object",
+          "anyOf": [
+            {
+              "type": "object",
+              "required": [
+                "start",
+                "early",
+                "mid",
+                "late"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "start": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "early": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "mid": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "late": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "start_game_items",
+                "early_game_items",
+                "mid_game_items",
+                "late_game_items"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "start_game_items": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "early_game_items": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "mid_game_items": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "late_game_items": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          ]
+        }
       },
       "source": {
         "type": "object",
