@@ -260,6 +260,14 @@ extra-in-page 的 fresh 为 null、失败根条目 path 为空串且 fresh 为 n
 missing-in-page 的 page 非空、extra-in-page 的 fresh 非空、length 两端写成字符串、value 的 path 为空、
 失败根条目 path 非空七种漂移断言拒绝。同时确认关系矩阵里用字符串占位 diffs 只能命中条数类断言、不能代表
 条目形状合法；主审计自检 87→89 条，七套合计 19+11+12+12+50+33+89=226 条。
+第 521 轮：把计数主张报告 name_claims 的跨字段契约补进语义校验：CLOSING_SEMANTIC_RELATIONS 由 58 条扩为 63 条，
+新增 path 形如「.<板块>.<字段>[<序号>].name」或「.<字段>[<序号>].name」、owner 须为 actual 映射里已有的清单名、
+actual 须等于 actual[owner] 且只有自指判定类清单（teamfight.checks / support_vision.checks）带「判定类」时
+允许少 1、status 为 OK 当且仅当 n 等于 actual、claim 原文里须出现等于 n 的整数五条关系；主审计 selftest
+追加两条：用 check_count_claims.build_report() 真实输出断言零误报并另造含自指判定类条目、快照条目与固定清单
+条目的夹具断言接受；用合法报告接受加八种跨字段漂移（owner 不在 actual、actual 差 2、非自指清单挪用少 1、
+自指清单缺「判定类」仍少 1、status 与 n/actual 比较不符两种、claim 无对应整数、path 序号缺方括号）断言拒绝。
+主审计自检 89→91 条，七套合计 19+11+12+12+50+33+91=228 条。
 """
 import hashlib
 import importlib
@@ -842,6 +850,11 @@ CLOSING_SEMANTIC_RELATIONS = (
     {"id": "count-actual-key-shape", "label": "data/count_claim_report.json", "description": "actual 键须为九个固定键或「板块.判定类后缀」且九键齐全"},
     {"id": "count-unresolved-item-shape", "label": "data/count_claim_report.json", "description": "unresolved 每项为 [源名, 路径, 原文, 整数] 四元且源名属六源白名单"},
     {"id": "count-name-claims-path-suffix", "label": "data/count_claim_report.json", "description": "name_claims 每项 path 须以 .name 结尾"},
+    {"id": "count-name-claims-path-shape", "label": "data/count_claim_report.json", "description": "name_claims 每项 path 须形如 .<板块>.<字段>[<序号>].name 或 .<字段>[<序号>].name"},
+    {"id": "count-name-claims-owner-in-actual", "label": "data/count_claim_report.json", "description": "name_claims 每项 owner 须为 actual 映射里已有的清单名"},
+    {"id": "count-name-claims-actual-matches-owner", "label": "data/count_claim_report.json", "description": "name_claims 每项 actual 须等于 actual[owner]，仅自指判定类清单带「判定类」时允许少 1"},
+    {"id": "count-name-claims-status-matches-n", "label": "data/count_claim_report.json", "description": "name_claims 每项 status 为 OK 当且仅当 n 等于 actual"},
+    {"id": "count-name-claims-n-appears-in-claim", "label": "data/count_claim_report.json", "description": "name_claims 每项 claim 原文须出现等于 n 的整数"},
 
     {"id": "page-diffs-truncation", "label": "data/page_freshness_report.json", "description": "diffs 长度等于 min(diff_count, 200)"},
     {"id": "page-ok-matches-diff-count", "label": "data/page_freshness_report.json", "description": "ok 等于 (diff_count == 0)"},
@@ -904,6 +917,10 @@ _SEM_COUNT_STATUSES = ("OK", "SNAPSHOT", "UNTAGGED")
 _SEM_COUNT_ACTUAL_FIXED = ("objectives", "timings", "inferences", "rules", "matchups", "items",
                            "builds", "hero_builds", "data_gaps")
 _SEM_COUNT_ACTUAL_SUFFIXES = (".checks", ".principles", ".branches", ".combos")
+# name_claims 条目来自 tactics 名称字段：.<板块>.<字段>[i].name 或 .objectives[i].name；
+# owner 取自 actual 映射；actual 写 a[owner]，仅自指判定类清单（SELF_INDEX 两项）在带「判定类」时少 1。
+_SEM_NAME_CLAIM_PATH_RE = re.compile(r"^\.[a-z_]+(?:\.[a-z_]+)?\[\d+\]\.name$")
+_SEM_NAME_CLAIM_SELF_INDEX = ("teamfight.checks", "support_vision.checks")
 
 # check_page_freshness.compare() 只产出七种 diff：value/type/missing-in-page/extra-in-page/length
 # 由逐叶比对发出（四键恒为 path/kind/page/fresh），missing-page/unparsable-page 由 build_report()
@@ -1058,6 +1075,37 @@ def _closing_report_semantics(label, doc):
                 if isinstance(item, dict) and isinstance(item.get("path"), str) \
                         and not item["path"].endswith(".name"):
                     bad("name_claims[%d]" % idx, "path 须以 .name 结尾")
+        if isinstance(name_claims, list):
+            for idx, item in enumerate(name_claims):
+                if not isinstance(item, dict):
+                    continue
+                ncl_path = item.get("path")
+                ncl_claim = item.get("claim")
+                ncl_owner = item.get("owner")
+                ncl_n = item.get("n")
+                ncl_actual = item.get("actual")
+                ncl_status = item.get("status")
+                if isinstance(ncl_path, str) and not _SEM_NAME_CLAIM_PATH_RE.match(ncl_path):
+                    bad("name_claims[%d].path" % idx,
+                        "须形如 .<板块>.<字段>[<序号>].name 或 .<字段>[<序号>].name")
+                if isinstance(ncl_owner, str) and isinstance(actual, dict) \
+                        and ncl_owner not in actual:
+                    bad("name_claims[%d].owner" % idx, "须为 actual 映射里已有的清单名")
+                if isinstance(ncl_owner, str) and isinstance(actual, dict) \
+                        and ncl_owner in actual and _sem_nonneg_int(ncl_actual) \
+                        and _sem_nonneg_int(actual.get(ncl_owner)):
+                    gap = actual[ncl_owner] - ncl_actual
+                    self_index_ok = (gap == 1 and ncl_owner in _SEM_NAME_CLAIM_SELF_INDEX
+                                     and isinstance(ncl_claim, str) and "判定类" in ncl_claim)
+                    if gap != 0 and not self_index_ok:
+                        bad("name_claims[%d].actual" % idx,
+                            "须等于 actual[owner]，仅自指判定类清单带「判定类」时允许少 1")
+                if _sem_nonneg_int(ncl_n) and _sem_nonneg_int(ncl_actual) \
+                        and isinstance(ncl_status, str) and (ncl_status == "OK") != (ncl_n == ncl_actual):
+                    bad("name_claims[%d].status" % idx, "OK 当且仅当 n 等于 actual")
+                if _sem_nonneg_int(ncl_n) and isinstance(ncl_claim, str) \
+                        and ncl_n not in [int(tok) for tok in re.findall(r"\d+", ncl_claim)]:
+                    bad("name_claims[%d].n" % idx, "claim 原文须出现等于 n 的整数")
         unresolved = doc.get("unresolved")
         if isinstance(unresolved, list):
             for idx, item in enumerate(unresolved):
@@ -2917,6 +2965,11 @@ def selftest():
             "count-actual-key-shape": ("data/count_claim_report.json", mut_set("actual", {"bogus": 1}), "actual 键须为九个固定键"),
             "count-unresolved-item-shape": ("data/count_claim_report.json", mut_set("unresolved", [["scripts", "data/x.json", "1 条", 1]]), "unresolved[0] 须为 [源名, 路径, 原文, 整数] 四元且源名属六源白名单"),
             "count-name-claims-path-suffix": ("data/count_claim_report.json", mut_set("name_claims", [{"path": "data/inference.json", "claim": "826 条", "n": 826, "owner": "inferences", "actual": 826, "status": "OK"}]), "name_claims[0] path 须以 .name 结尾"),
+            "count-name-claims-path-shape": ("data/count_claim_report.json", mut_set("name_claims", [{"path": ".teamfight.checks13.name", "claim": "2 条定理", "n": 2, "owner": "inferences", "actual": 2, "status": "OK"}]), "name_claims[0].path 须形如"),
+            "count-name-claims-owner-in-actual": ("data/count_claim_report.json", mut_set("name_claims", [{"path": ".objectives[0].name", "claim": "5 条 principles", "n": 5, "owner": "ghost.checks", "actual": 5, "status": "OK"}]), "name_claims[0].owner 须为 actual 映射里已有的清单名"),
+            "count-name-claims-actual-matches-owner": ("data/count_claim_report.json", mut_set("name_claims", [{"path": ".teamfight.checks[13].name", "claim": "1 条定理", "n": 1, "owner": "inferences", "actual": 1, "status": "OK"}]), "name_claims[0].actual 须等于 actual[owner]"),
+            "count-name-claims-status-matches-n": ("data/count_claim_report.json", mut_set("name_claims", [{"path": ".teamfight.checks[13].name", "claim": "3 条定理", "n": 3, "owner": "inferences", "actual": 2, "status": "OK"}]), "name_claims[0].status OK 当且仅当 n 等于 actual"),
+            "count-name-claims-n-appears-in-claim": ("data/count_claim_report.json", mut_set("name_claims", [{"path": ".teamfight.checks[13].name", "claim": "若干条定理", "n": 2, "owner": "inferences", "actual": 2, "status": "OK"}]), "name_claims[0].n claim 原文须出现等于 n 的整数"),
             "page-diffs-truncation": ("data/page_freshness_report.json", mut_many(mut_set("diff_count", 1), mut_set("diffs", [])), "截断后长度须等于 min(diff_count, 200)"),
             "page-ok-matches-diff-count": ("data/page_freshness_report.json", mut_many(mut_set("diff_count", 1), mut_set("diffs", ["x"]), mut_set("ok", True)), "ok 须等于 (diff_count == 0)"),
             "page-version-nullable-string": ("data/page_freshness_report.json", mut_many(mut_set("ok", False), mut_set("diff_count", 1), mut_set("diffs", ["x"]), mut_set("version", 1)), "version 须为字符串或 null"),
@@ -3155,8 +3208,8 @@ def selftest():
         cc_518["counts"]["UNTAGGED"] = 1
         cc_518["counts"]["OK"] = max(0, cc_518["counts"]["OK"] - 1)
         cc_518["name_claims"] = [{
-            "path": "data/inference.json.name", "claim": "820 条", "n": 820,
-            "owner": "inference", "actual": 820, "status": "SNAPSHOT",
+            "path": ".objectives[2].name", "claim": "当时 820 条定理", "n": 820,
+            "owner": "inferences", "actual": 2, "status": "SNAPSHOT",
         }]
         pf_518 = sem_copy("data/page_freshness_report.json")
         pf_518["site_copy"]["site_sha256"] = "c" * 64
@@ -3379,6 +3432,89 @@ def selftest():
                 pf_reject_ok_520 = False
                 print("quality_audit: selftest round520 miss %s -> %s" % (expect_520, joined_520[:200]))
         record("closing-semantics-rejects-page-freshness-diff-entry-drift", pf_reject_ok_520)
+
+        # 第521轮追加两条：count_claim_report 的 name_claims 跨字段契约（path 形状、owner 属于 actual 映射、
+        # actual 对齐 actual[owner] 且仅自指判定类清单带「判定类」可少 1、status 与 n/actual 比较一致、
+        # claim 原文出现等于 n 的整数）纳入语义校验；一条用真实 build_report() 加含自指判定类/快照/固定清单
+        # 条目的夹具验证不误报，一条验证合法夹具被接受、八种跨字段漂移被拒绝。
+        cc_nc_ok_521 = True
+        if mod_519 is None:
+            cc_nc_ok_521 = False
+            print("quality_audit: selftest round521 count module unavailable")
+        else:
+            built_521, _claims_521 = mod_519.build_report()
+            issues_built_521 = _closing_report_semantics("data/count_claim_report.json", built_521)
+            rich_521 = sem_copy("data/count_claim_report.json")
+            rich_521["actual"].update({
+                "teamfight.checks": 14, "teamfight.principles": 5, "support_vision.checks": 16,
+            })
+            rich_521["name_claims"] = [
+                {"path": ".teamfight.checks[13].name", "claim": "5 条 principles", "n": 5,
+                 "owner": "teamfight.principles", "actual": 5, "status": "OK"},
+                {"path": ".teamfight.checks[13].name", "claim": "13 条判定类 checks", "n": 13,
+                 "owner": "teamfight.checks", "actual": 13, "status": "OK"},
+                {"path": ".objectives[2].name", "claim": "当时 830 条定理", "n": 830,
+                 "owner": "inferences", "actual": 2, "status": "SNAPSHOT"},
+                {"path": ".objectives[0].name", "claim": "1 条数据缺口", "n": 1,
+                 "owner": "data_gaps", "actual": 1, "status": "OK"},
+            ]
+            issues_rich_521 = _closing_report_semantics("data/count_claim_report.json", rich_521)
+            cc_nc_ok_521 = (not issues_built_521 and not issues_rich_521
+                            and len(built_521["name_claims"]) > 0
+                            and all(nc["owner"] in built_521["actual"] for nc in built_521["name_claims"]))
+            if not cc_nc_ok_521:
+                print("quality_audit: selftest round521 name claims contract miss %s"
+                      % (" | ".join(issues_built_521 + issues_rich_521)[:300] or "real name_claims rejected"))
+        record("closing-semantics-accepts-real-and-rich-name-claims-cross-field-fixtures", cc_nc_ok_521)
+
+        cc_nc_reject_ok_521 = True
+        rich_base_issues_521 = _closing_report_semantics(
+            "data/count_claim_report.json", sem_copy("data/count_claim_report.json"))
+        if rich_base_issues_521:
+            cc_nc_reject_ok_521 = False
+            print("quality_audit: selftest round521 legal base rejected %s"
+                  % " | ".join(rich_base_issues_521)[:300])
+
+        def _nc_drift_521(entry, actual_patch=None):
+            doc_521 = sem_copy("data/count_claim_report.json")
+            doc_521["actual"].update({"teamfight.checks": 14, "teamfight.principles": 5,
+                                      "support_vision.checks": 16})
+            if actual_patch:
+                doc_521["actual"].update(actual_patch)
+            doc_521["name_claims"] = [entry]
+            return " ".join(_closing_report_semantics("data/count_claim_report.json", doc_521))
+
+        for entry_521, patch_521, expect_521 in (
+            ({"path": ".objectives[0].name", "claim": "5 条 principles", "n": 5,
+              "owner": "ghost.checks", "actual": 5, "status": "OK"},
+             None, "name_claims[0].owner 须为 actual 映射里已有的清单名"),
+            ({"path": ".teamfight.checks[13].name", "claim": "5 条 principles", "n": 5,
+              "owner": "teamfight.principles", "actual": 3, "status": "OK"},
+             None, "name_claims[0].actual 须等于 actual[owner]"),
+            ({"path": ".teamfight.checks[13].name", "claim": "4 条 principles", "n": 4,
+              "owner": "teamfight.principles", "actual": 4, "status": "OK"},
+             None, "name_claims[0].actual 须等于 actual[owner]"),
+            ({"path": ".teamfight.checks[13].name", "claim": "13 条 checks", "n": 13,
+              "owner": "teamfight.checks", "actual": 13, "status": "OK"},
+             None, "name_claims[0].actual 须等于 actual[owner]"),
+            ({"path": ".teamfight.checks[13].name", "claim": "6 条 principles", "n": 6,
+              "owner": "teamfight.principles", "actual": 5, "status": "OK"},
+             None, "name_claims[0].status OK 当且仅当 n 等于 actual"),
+            ({"path": ".teamfight.checks[13].name", "claim": "5 条 principles", "n": 5,
+              "owner": "teamfight.principles", "actual": 5, "status": "SNAPSHOT"},
+             None, "name_claims[0].status OK 当且仅当 n 等于 actual"),
+            ({"path": ".teamfight.checks[13].name", "claim": "若干条 principles", "n": 5,
+              "owner": "teamfight.principles", "actual": 5, "status": "OK"},
+             None, "name_claims[0].n claim 原文须出现等于 n 的整数"),
+            ({"path": ".teamfight.checks13.name", "claim": "5 条 principles", "n": 5,
+              "owner": "teamfight.principles", "actual": 5, "status": "OK"},
+             None, "name_claims[0].path 须形如"),
+        ):
+            joined_521 = _nc_drift_521(entry_521, patch_521)
+            if expect_521 not in joined_521:
+                cc_nc_reject_ok_521 = False
+                print("quality_audit: selftest round521 miss %s -> %s" % (expect_521, joined_521[:200]))
+        record("closing-semantics-rejects-name-claims-cross-field-drift", cc_nc_reject_ok_521)
 
         # 第514轮追加两条：评估共享模块抽离风险后不改结构，改为七支脚本本地路径守卫与异常摘要的差分一致性测试，
         # 以及成功行/失败恢复路径的绝对路径排查夹具。

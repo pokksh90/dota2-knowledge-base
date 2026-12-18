@@ -11018,6 +11018,84 @@
       "conclusion": "第520轮收尾应核对版本 0.9.248、定理层 838 条、关系 58 条、七套自检 226 条（19/11/12/12/50/33/89）、quality counts 四十三键、info 十三条与页面叶值 77,986，审计保持 0 error / 0 warning。",
       "application": "按固定顺序刷新五份软检查与 selftest_summary 报告，再执行页面重建、发布副本同步与两轮质量/新鲜度收敛；最后核对 inference=838、selftest_summary_cases=226、counts 键数 43、info 13、页面叶值 77,986、版本 0.9.248、新鲜度差异 0 且副本同字节，再提交并同步 GitHub。",
       "confidence": "verified"
+    },
+    {
+      "id": "closing-semantic-name-claim-path-points-at-a-tactics-array-name-field",
+      "title": "name 类主张的路径必须形如 .<板块>.<字段>[<序号>].name 或 .<字段>[<序号>].name",
+      "premises": [
+        "closing-semantic-count-claim-name-claims-path-must-end-with-name-suffix",
+        "closing-semantic-untagged-and-name-claims-must-carry-claim-keys",
+        "closing-semantic-tightening-a-rule-requires-updating-legal-fixtures-not-only-negative-ones"
+      ],
+      "derivation": "check_count_claims.walk() 遍历 tactics 时以「.键名」拼层级、以「[i]」拼下标，因此名称字段的路径只可能有两种形状：带板块的四段式 .teamfight.checks[13].name，与 objectives 直挂的三段式 .objectives[0].name；字段名恒为小写字母加下划线，序号恒为十进制非负整数。只查 .name 后缀不够：'.teamfight.checks13.name' 或 '.x..name' 也能通过后缀检查，却不对应任何可遍历的字段位置。",
+      "conclusion": "name_claims 每项 path 须匹配 ^\\.[a-z_]+(?:\\.[a-z_]+)?\\[\\d+\\]\\.name$：以点开头、至多一层板块前缀、末段为带方括号下标的字段、尾部 .name。",
+      "application": "主审计在后缀关系之后追加形状断言；若 tactics 新增带大写或连字符的字段名，须同步检查 walk() 产出路径是否仍落在该正则内，再决定放宽语义规则。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-semantic-name-claim-owner-must-key-the-actual-map",
+      "title": "name 类主张的 owner 必定是 actual 映射里已有的清单键",
+      "premises": [
+        "closing-semantic-count-claim-actual-keys-follow-block-suffix-shape-plus-nine-fixed",
+        "closing-semantic-untagged-and-name-claims-must-carry-claim-keys",
+        "closing-report-semantics-must-validate-denominators-not-only-top-level-equality"
+      ],
+      "derivation": "build_report() 在追加主张前先执行 act = a[owner]，再据此写 actual；owner_of() 的每条返回路径都先确认候选键在 a 里（path_block + '.' + kind in a，或固定键与 draft.combos 本就在 actual_counts 写好），因此能进入 claims 与 name_claims 的主张，其 owner 必然可在 actual 里索引到。报告若出现 actual 中没有的 owner，只能是 actual 计数块被删改，或条目被手工拼装。",
+      "conclusion": "name_claims 每项 owner 须是同一份报告 actual 映射中的键；否则视为报告结构损坏。",
+      "application": "主审计直接以 actual 作字典断言 owner 存在，不内置清单名白名单；新增板块或固定计数时 actual 会自动带出新键，这条关系无需改动。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-semantic-name-claim-actual-may-drop-one-only-for-scoped-self-index-checks",
+      "title": "name 类主张的 actual 等于 actual[owner]，只有自指判定类清单带「判定类」时允许少 1",
+      "premises": [
+        "a-count-inside-the-entry-it-counts-is-off-by-one-forever",
+        "closing-semantic-count-claim-actual-keys-follow-block-suffix-shape-plus-nine-fixed",
+        "closing-semantic-untagged-and-name-claims-must-carry-claim-keys"
+      ],
+      "derivation": "生成器写 act = a[owner]，仅当 scoped 且 kind=='checks' 时再减去 SELF_INDEX.get(owner, 0)；SELF_INDEX 只登记 teamfight.checks 与 support_vision.checks 两项为 1，scoped 来自正则捕获的「判定类」二字。因此实际值与 actual[owner] 的差只可能是 0，或在 owner 属这两个自指清单且 claim 含「判定类」时为 1；出现差 2 或其它清单少 1，说明该条目的 actual 不是按生成器口径算出来的。",
+      "conclusion": "actual[owner] - item.actual 必须为 0，或为 1 且同时满足 owner 属 teamfight.checks/support_vision.checks 与 claim 原文含「判定类」。",
+      "application": "自检夹具须同时覆盖「自指判定类合法少 1 被接受」「非自指清单少 1 被拒」「自指清单但 claim 无判定类仍被拒」；若未来新增自指清单，须同步 SELF_INDEX 与 _SEM_NAME_CLAIM_SELF_INDEX 两处。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-semantic-name-claim-status-is-ok-iff-n-matches-actual",
+      "title": "name 类主张的 status 为 OK 当且仅当 n 等于 actual，其余枚举值一律对应不相等",
+      "premises": [
+        "closing-semantic-untagged-and-name-claims-must-carry-claim-keys",
+        "count-claim-and-page-freshness-reports-must-satisfy-arithmetic-relations",
+        "closing-report-semantics-must-validate-denominators-not-only-top-level-equality"
+      ],
+      "derivation": "生成器写 status = 'OK' if n == act else ('SNAPSHOT' if tagged else 'UNTAGGED')：等号成立时只能落 OK，不成立时只能落 SNAPSHOT 或 UNTAGGED，两者互斥。把 OK 标成 SNAPSHOT 或把不相等标成 OK，说明 n、actual 与 status 三者至少有一个被单独改过；只查枚举合法性抓不到这种口径破裂。",
+      "conclusion": "(status == 'OK') 与 (n == actual) 必须同真同假：n 与 actual 相等却标 SNAPSHOT、不等却标 OK 都判非法。",
+      "application": "主审计用布尔等价的异或判断，不枚举 SNAPSHOT/UNTAGGED 的触发条件（它依赖 NAME_STAMP 的上下文文本，报告里不保存），只保证 OK 的充要性。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-semantic-name-claim-n-must-appear-as-integer-in-claim-text",
+      "title": "name 类主张的 n 必须作为一个整数出现在 claim 原文里",
+      "premises": [
+        "a-count-claim-has-two-word-orders",
+        "closing-semantic-untagged-and-name-claims-must-carry-claim-keys",
+        "closing-semantic-tightening-a-rule-requires-updating-legal-fixtures-not-only-negative-ones"
+      ],
+      "derivation": "claim 字段存的是正则匹配到的整段文本（如「5 条 principles」「principles 14 条」），n 是同一匹配里捕获的数字，两者由同一次 match 产生，因此把 claim 里的十进制数字逐个转成整数，必有一个等于 n。若把 n 单独改写，或把 claim 换成不含该数字的摘要，这条等值关系立即破裂。",
+      "conclusion": "从 claim 文本抽取全部连续数字并转整数后，n 必须属于该集合。",
+      "application": "主审计用 \\d+ 全量抽取后比整数值，不做子串匹配（避免 1 命中 14）；夹具里「若干条定理」配 n=2、「3 条定理」配 n=5 都落在拒绝分支。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round521-name-claim-cross-field-contracts-bump-version-to-0.9.249-and-leaf-count-to-78040",
+      "title": "第521轮补齐 name_claims 跨字段契约，版本升至 0.9.249、定理层 844 条、页面叶值增至 78,040",
+      "premises": [
+        "closing-semantic-name-claim-path-points-at-a-tactics-array-name-field",
+        "closing-semantic-name-claim-actual-may-drop-one-only-for-scoped-self-index-checks",
+        "closing-semantic-name-claim-status-is-ok-iff-n-matches-actual"
+      ],
+      "derivation": "第520轮结束时定理层 838 条、页面叶值 77,986、主审计自检 89 条、七套 19/11/12/12/50/33/89 合计 226 条、关系 58 条、版本 0.9.248。第521轮把关系由五十八条扩为六十三条（path 形状、owner 属 actual、actual 与 actual[owner] 的差 0 或 1、status 与 n/actual 的充要关系、claim 原文出现等于 n 的整数），主审计自检追加两条（真实 build_report 与含自指判定类、快照、固定清单条目的夹具零误报；合法夹具接受加八种跨字段漂移拒绝），主审计从 89 增至 91；其余六支保持 19/11/12/12/50/33，七套变为 19/11/12/12/50/33/91 合计 228 条。新增六条定理使定理层 838→844，每条九个叶值共增五十四叶值，页面叶值从 77,986 增到 78,040，版本升为 0.9.249。",
+      "conclusion": "第521轮收尾应核对版本 0.9.249、定理层 844 条、关系 63 条、七套自检 228 条（19/11/12/12/50/33/91）、quality counts 四十三键、info 十三条与页面叶值 78,040，审计保持 0 error / 0 warning。",
+      "application": "按固定顺序刷新五份软检查与 selftest_summary 报告，再执行页面重建、发布副本同步与两轮质量/新鲜度收敛；最后核对 inference=844、selftest_summary_cases=228、counts 键数 43、info 13、页面叶值 78,040、版本 0.9.249、新鲜度差异 0 且副本同字节，再提交并同步 GitHub。",
+      "confidence": "verified"
     }
   ]
 }
