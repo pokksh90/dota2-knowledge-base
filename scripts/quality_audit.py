@@ -207,6 +207,14 @@ CLOSING_REPORT_SPECS 由三份扩到五份（追加 leveling_budget_report、ski
 报语义问题数并在 counts 增 closing_reports_semantic 一键（counts 42→43 键、info 仍 13 条）；主审计自检补三条
 语义校验用例（五份基准通过、逐份改坏分母被拦下、类型错误与缺实时并存仍报语义且诊断无绝对路径），70→73 条，
 七套合计 19+11+10+10+50+33+73=207 条。
+
+第 515 轮：三支写报告脚本（audit_skill_plans / check_count_claims / check_leveling_budget）的写报告失败与重读失败输出
+此前只对捕获文本做空表断言；三支各补一条 write-report-failure-channel-turns-red-on-injected-report-line 用例，把真实失败
+输出拼成通道后再注入含 REPORT_REL 与绝对路径的同格式诊断行，验证单针与双针保序命中；主审计追加一条
+write-report-failure-channels-are-probed-through-real-module-outputs，直接加载六支带 write_report() 的脚本在临时目录
+真实触发写入失败与重读失败并检查输出单行、含相对报告路径、干净为空表，再在真实失败通道上注入临时目录/仓库根诊断行
+断言守卫命中与保序；写报告失败路径探针说明同步补进三支脚本 docstring 与 README 口径表。主审计自检 78→79 条，
+七套合计 19+11+12+12+50+33+79=216 条。
 """
 import hashlib
 import importlib
@@ -2627,6 +2635,75 @@ def selftest():
                     fixtures_ok_514 = False
                     break
         record("success-line-and-failure-recovery-fixtures-stay-relative-and-guard-is-symmetric", fixtures_ok_514)
+
+        # 第515轮追加一条：直接调用六支带 write_report() 的脚本在临时目录真实触发写入失败与重读失败，
+        # 验证真实失败输出通道单行含相对报告路径且零泄漏，再沿同通道注入绝对路径诊断行证明守卫会变红。
+        import contextlib
+        import io
+        writers_515 = [
+            "check_script_inventory", "check_count_claims", "audit_skill_plans",
+            "check_leveling_budget", "check_page_freshness", "quality_audit",
+        ]
+        failure_channel_ok_515 = load_ok_514
+        channel_lines_515 = []
+        if failure_channel_ok_515:
+            for name in writers_515:
+                mod = modules_514.get(name)
+                if mod is None or not callable(getattr(mod, "write_report", None)):
+                    failure_channel_ok_515 = False
+                    break
+                rel = getattr(mod, "REPORT_REL", "data/quality_report.json")
+                if not isinstance(rel, str) or not rel or os.path.isabs(rel):
+                    failure_channel_ok_515 = False
+                    break
+                bad_path_515 = os.path.join(td, "missing-515-" + name, "report.json")
+                buf_bad_515 = io.StringIO()
+                try:
+                    with contextlib.redirect_stdout(buf_bad_515):
+                        rc_bad_515 = mod.write_report({"ok": True, "n": 1}, path=bad_path_515, label=rel)
+                except Exception:
+                    rc_bad_515 = None
+                out_bad_515 = buf_bad_515.getvalue()
+                if (rc_bad_515 != 2 or out_bad_515.count("\n") != 1 or rel not in out_bad_515
+                        or "写报告失败" not in out_bad_515):
+                    failure_channel_ok_515 = False
+                    break
+                channel_lines_515.append(out_bad_515)
+                reread_path_515 = os.path.join(td, "reread-515-" + name + ".json")
+
+                def boom_515(_p):
+                    raise PermissionError("first line\ndenied " + os.path.join(td, "x-515.json"))
+
+                buf_read_515 = io.StringIO()
+                try:
+                    with contextlib.redirect_stdout(buf_read_515):
+                        rc_read_515 = mod.write_report({"ok": True, "n": 1}, path=reread_path_515,
+                                                       reader=boom_515, label=rel)
+                except Exception:
+                    rc_read_515 = None
+                out_read_515 = buf_read_515.getvalue()
+                if (rc_read_515 != 1 or out_read_515.count("\n") != 1 or rel not in out_read_515
+                        or "写后校验读取失败" not in out_read_515):
+                    failure_channel_ok_515 = False
+                    break
+                channel_lines_515.append(out_read_515)
+        if failure_channel_ok_515:
+            channel_515 = "\n".join(channel_lines_515)
+            if _path_leaks(channel_515, (root_abs_514, td_abs_514)) != []:
+                failure_channel_ok_515 = False
+            else:
+                inj_td_515 = ("quality_audit: 写后校验读取失败：data/quality_report.json "
+                              "(PermissionError: denied %s)" % os.path.join(td_abs_514, "x-515.json"))
+                inj_root_515 = ("quality_audit: 写报告失败：data/quality_report.json "
+                                "(PermissionError: denied %s)" % os.path.join(root_abs_514, "README.md"))
+                both_515 = channel_515 + "\n" + inj_td_515 + "\n" + inj_root_515
+                failure_channel_ok_515 = (
+                    _path_leaks(channel_515 + "\n" + inj_td_515, (root_abs_514, td_abs_514)) == [td_abs_514]
+                    and _path_leaks(channel_515 + "\n" + inj_root_515, (root_abs_514, td_abs_514)) == [root_abs_514]
+                    and _path_leaks(both_515, (root_abs_514, td_abs_514)) == [root_abs_514, td_abs_514]
+                    and _path_leaks(both_515, (td_abs_514, root_abs_514)) == [td_abs_514, root_abs_514]
+                )
+        record("write-report-failure-channels-are-probed-through-real-module-outputs", failure_channel_ok_515)
 
 
     fails = sum(1 for _, ok in results if not ok)

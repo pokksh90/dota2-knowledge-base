@@ -10,22 +10,22 @@
     },
     {
       "name": "check_count_claims",
-      "cases_passed": 10,
-      "cases_total": 10,
+      "cases_passed": 11,
+      "cases_total": 11,
       "has_cases": true,
       "returncode": 0
     },
     {
       "name": "audit_skill_plans",
-      "cases_passed": 11,
-      "cases_total": 11,
+      "cases_passed": 12,
+      "cases_total": 12,
       "has_cases": true,
       "returncode": 0
     },
     {
       "name": "check_leveling_budget",
-      "cases_passed": 11,
-      "cases_total": 11,
+      "cases_passed": 12,
+      "cases_total": 12,
       "has_cases": true,
       "returncode": 0
     },
@@ -45,16 +45,16 @@
     },
     {
       "name": "quality_audit",
-      "cases_passed": 78,
-      "cases_total": 78,
+      "cases_passed": 79,
+      "cases_total": 79,
       "has_cases": true,
       "returncode": 0
     }
   ],
   "suite_passed": 7,
   "suite_total": 7,
-  "case_passed": 212,
-  "case_total": 212,
+  "case_passed": 216,
+  "case_total": 216,
   "case_suites": 7,
   "readonly_unchanged": 8,
   "readonly_total": 8,

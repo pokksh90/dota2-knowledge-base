@@ -10550,6 +10550,84 @@
       "conclusion": "第514轮收尾应核对版本 0.9.242、定理层 802 条、主审计 78 条与七套合计 212 条、quality counts 四十三键、info 十三条、closing_reports_semantic=0 与页面叶值 77,662，审计保持 0 error / 0 warning。",
       "application": "收尾按标准顺序刷新五份软检查与 selftest_summary 报告，再执行 docs/build.py、sync_site.py、check_page_freshness.py --write-report、quality_audit.py --write-report 并循环到 quality_report.json 连续两次 md5 相同、页内嵌 quality 与磁盘一致、新鲜度差异为零且发布副本同字节；最后核对 leaf_count=77662、version=0.9.242 与 selftest_summary_cases=212，再提交同步 GitHub。",
       "confidence": "verified"
+    },
+    {
+      "id": "write-failure-output-channel-must-carry-positive-injection-probe-not-only-empty-table",
+      "title": "写报告失败与重读失败输出不能只做空表断言，必须在同一真实失败通道上拼接同格式绝对路径诊断行证明守卫会命中",
+      "premises": [
+        "shared-helper-extraction-must-pass-import-isolation-and-inventory-budget",
+        "duplicated-path-hygiene-helpers-must-be-differentially-tested-across-all-seven-scripts",
+        "success-line-and-failure-recovery-fixtures-must-pass-same-guard-without-leaks"
+      ],
+      "derivation": "第514轮证明了七支脚本的 _path_leaks 与 _exception_summary 在统一夹具上输出一致，且成功行与失败恢复夹具组合零泄漏；但三支写报告脚本（audit_skill_plans、check_count_claims、check_leveling_budget）的自检对 write_report() 的写入失败、重读读取失败、改值不一致、坏 JSON 解析失败与多行异常读取失败输出仍只检查 _path_leaks(out, needles)==[]。空表断言只有在守卫确实会对该通道内容变红时才有区分力：若 out2/out3/out4/out5/out_x 的拼接漏掉某一路、前缀写错或针表退化，空表仍会通过。第515轮把五路真实捕获输出合并为 fail_channel，先确认干净通道对 (ROOT, td, abspath(td)) 三针为空表，再按同一诊断前缀构造含 REPORT_REL 且把临时目录与仓库根嵌入绝对路径的注入行，分别拼到 fail_channel 末尾，断言单针恰好返回 [td] 或 [ROOT]，双针同时拼入时按传入针序返回 [ROOT, td] 或 [td, ROOT]。这样空表断言与正向注入绑定在同一真实输出通道与同一针表上，通道拼接或守卫退化都不能再静默通过。",
+      "conclusion": "写报告失败输出的路径卫生自检必须把干净通道空表断言与同通道同格式注入行的单针、双针保序命中绑在同一条用例里；只断言空表不算覆盖。",
+      "application": "新增或修改收尾脚本的 write_report() 自检时，先合并写入失败、重读失败、改值不一致、坏 JSON 与多行异常的真实捕获输出，再按脚本真实诊断前缀拼接含相对报告标签与临时目录/仓库根的注入行，按正反两种针表断言返回顺序；不要另起独立 probe 字符串替代通道文本。",
+      "confidence": "verified"
+    },
+    {
+      "id": "real-write-report-outputs-must-prove-single-line-relative-label-and-clean-channel",
+      "title": "六支带 write_report 的脚本必须在临时目录真实触发写入失败与重读失败，证明输出单行、含相对报告标签且干净通道零泄漏",
+      "premises": [
+        "shared-helper-extraction-must-pass-import-isolation-and-inventory-budget",
+        "duplicated-path-hygiene-helpers-must-be-differentially-tested-across-all-seven-scripts",
+        "success-line-and-failure-recovery-fixtures-must-pass-same-guard-without-leaks"
+      ],
+      "derivation": "第514轮的成功行与失败恢复夹具使用的是在自检内合成的摘要行，并未真正调用六支带 write_report() 的脚本去触发写盘失败与重读异常；而各脚本本地的 write_report() 在标签、状态码与异常摘要路径替换上仍各有实现副本。若某支脚本的默认标签变成绝对路径、把两行诊断合并错或把异常绝对 filename 漏掉，合成夹具未必能发现。第515轮主审计加载六支带 write_report() 的模块，对每支在临时目录内以缺失子目录为路径调用 write_report()，断言返回 2、标准输出恰有一个换行且包含相对 REPORT_REL 与「写报告失败」；再以会抛多行 PermissionError 的注入 reader 调用 write_report()，断言返回 1、输出单行且包含 REPORT_REL 与「写后校验读取失败」；最后把 12 行真实输出拼成通道断言对仓库根与临时目录两针为空表，并在该真实通道末尾拼入同格式诊断注入行验证单针与双针保序命中。真实调用覆盖了标签、返回码、摘要与通道前缀四段连线，补上了合成夹具与脚本副本之间的空档。",
+      "conclusion": "收尾路径卫生核对必须直接调用六支带 write_report() 的脚本真实触发写入失败与重读失败，核验 2/1 返回码、单行含相对标签且通道零泄漏，再在真实通道上做注入反证。",
+      "application": "在主审计自检中复用按文件路径加载的六支模块，逐支构造临时缺失目录写失败与多行 PermissionError 重读失败，捕获 stdout 后校验返回码、单行、相对 REPORT_REL 与 _path_leaks 空表，再拼接同格式绝对路径诊断行断言 [td]/[ROOT] 与双针顺序；全部在 TemporaryDirectory 内完成，不写真实报告。",
+      "confidence": "verified"
+    },
+    {
+      "id": "report-path-probes-must-cover-all-six-write-report-scripts-and-keep-needle-order",
+      "title": "写报告失败通道探针必须覆盖全部六支带 write_report 的脚本，并在真通道双针注入时保持传入针序",
+      "premises": [
+        "real-write-report-outputs-must-prove-single-line-relative-label-and-clean-channel",
+        "closing-script-write-report-success-and-failure-outputs-must-remain-path-hygienic",
+        "duplicated-path-hygiene-helpers-must-be-differentially-tested-across-all-seven-scripts"
+      ],
+      "derivation": "七支收尾脚本里，sync_site.py 只做页面复制与诊断，不在报告写出链路上；其余六支 check_script_inventory、check_count_claims、audit_skill_plans、check_leveling_budget、check_page_freshness 与 quality_audit 都带 write_report() 并各自输出写报告失败或写后校验失败诊断。第515轮先给其中最易被忽略的三支报告脚本补上本地失败通道探针，再由主审计用真实调用覆盖全部六支，避免只补三支后另外三支仍停留在空表断言。双针保序的必要性在于 _path_leaks 按传入针表顺序输出而非文本出现顺序：若真实通道与注入行同时包含仓库根与临时目录，针表 (ROOT, td) 必须返回 [ROOT, td]，针表 (td, ROOT) 必须返回 [td, ROOT]；若实现只返回命中集合或固定排序，顺序反例就会暴露。该覆盖同时受第514轮差分一致性约束：六支本地守卫必须与主审计同口径，否则主审计的注入结果不能代表兄弟脚本。",
+      "conclusion": "写报告失败通道探针须覆盖全部六支带 write_report 的脚本；双针注入必须验证针表正反顺序分别返回对应顺序的两针。",
+      "application": "维护收尾脚本清单时，先枚举带 write_report() 的脚本集合而非只抓最近改动者；每支至少验证写失败与重读失败各一条真实输出通道，主审计再以真实调用统一覆盖六支并断言双针顺序；若新增第七支带 write_report 的脚本，应同步扩展 writers 名单和差分夹具集合。",
+      "confidence": "verified"
+    },
+    {
+      "id": "three-report-script-channel-docs-must-record-failure-path-probes-alongside-rendered-probes",
+      "title": "三支报告脚本文档必须同时记录 rendered 记录行探针与写报告失败通道探针，并注明 selftest 新总数",
+      "premises": [
+        "write-failure-output-channel-must-carry-positive-injection-probe-not-only-empty-table",
+        "closing-script-write-report-success-and-failure-outputs-must-remain-path-hygienic",
+        "success-line-and-failure-recovery-fixtures-must-pass-same-guard-without-leaks"
+      ],
+      "derivation": "第506轮把 audit_skill_plans、check_count_claims 与 check_leveling_budget 的整段自检输出注入探针改接 rendered 记录行通道后，三支脚本的 docstring 只记录了整段输出通道，README 口径表也只写到第504轮整段输出路径卫生与注入探针，没有说明写报告失败输出通道同样有注入探针，也没有记录第515轮新增后的自检条数。文档缺记会让后续维护者误以为三支脚本只有 selftest 输出一条正向探针，从而在改动 write_report() 诊断格式时删掉或不再维护失败通道断言。第515轮在三支脚本各新增 write-report-failure-channel-turns-red-on-injected-report-line 用例，并在各 docstring 补第515轮说明，明确把 out2/out3/out4/out5/out_x 合并为真实失败通道，按同前缀拼接含 REPORT_REL 与临时目录/仓库根的注入行，验证 [td]/[ROOT] 与双针保序，同时把自检总数更新为 12、11、12。README 目录树与口径表同步补记第515轮失败通道探针说明与七套新分布。",
+      "conclusion": "三支报告脚本的文档须同时说明 rendered 记录行探针与写报告失败通道探针覆盖哪些输出、如何注入及最新自检总数，避免后续维护只保留其中一条。",
+      "application": "修改这三支脚本自检时，同步更新脚本顶部轮次说明、README 目录树描述、口径表对应行与收尾自检分布数字；在口径表中明确「第515轮把写报告失败/重读失败输出合并为真实通道并补正向注入探针」，不要只写整段 selftest 输出。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-path-probe-coverage-must-not-change-write-report-return-codes-or-relative-labels",
+      "title": "补充写报告失败通道探针只能加自检与文档，不得改变 write_report 的 0/1/2 返回码、单行形状或相对报告标签",
+      "premises": [
+        "three-report-script-channel-docs-must-record-failure-path-probes-alongside-rendered-probes",
+        "closing-script-write-report-success-and-failure-outputs-must-remain-path-hygienic",
+        "round514-helper-parity-selftests-bump-version-to-0.9.242-and-leaf-count-to-77662"
+      ],
+      "derivation": "第515轮的改动集中在三支脚本的 selftest 与 docstring，以及主审计的一条新自检：audit_skill_plans 与 check_leveling_budget 的 write_report() 仍返回写入失败 2、写后读取/解析失败或内容不一致 1、成功 0；check_count_claims 仍保持相同 0/1/2 语义；三者诊断前缀、相对 REPORT_REL 与 _exception_summary 占位压行口径均未改。主审计的真实调用用例把 2 与 1 作为断言前置条件，一旦有人为方便注入而放宽返回码或把标签改成绝对路径，新自检会立即失败。同时本轮只增加自检条数与文档，不新增 quality counts 键、不新增 info 条数、不改页面模板与数据字段。按第514轮既有口径，收尾版本号、定理层条数与页面叶值只随六条新定理与版本号变化：主审计 78→79、七套合计 216，定理 802→808，页面叶值 77,662→77,716，版本 0.9.243。",
+      "conclusion": "写报告失败通道探针属于自检与文档层增量，必须保持 write_report 的 0/1/2 返回码、单行诊断与相对报告标签不变，且 counts 与 info 条数不增。",
+      "application": "改完探针后分别单跑三支脚本 --selftest 与主审计 --selftest，确认 12/12、11/11、12/12 与 216/216；再跑真实 write_report 的两个失败分支核对 2/1 返回码与相对标签；收尾只刷新五份软检查、selftest_summary、页面与副本，不扩 counts 键或 info 条数。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round515-write-report-failure-channel-probes-bump-version-to-0.9.243-and-leaf-count-to-77716",
+      "title": "第515轮写报告失败通道探针与六支真实输出覆盖将版本升至 0.9.243、定理层 808 条、页面叶值增至 77,716",
+      "premises": [
+        "round514-helper-parity-selftests-bump-version-to-0.9.242-and-leaf-count-to-77662",
+        "write-failure-output-channel-must-carry-positive-injection-probe-not-only-empty-table",
+        "real-write-report-outputs-must-prove-single-line-relative-label-and-clean-channel"
+      ],
+      "derivation": "第514轮结束时定理层 802 条、页面叶值 77,662、主审计自检 78 条、七套分布 19/11/10/10/50/33/78 合计 212 条、版本 0.9.242、quality counts 四十三键、info 十三条。第515轮给 audit_skill_plans、check_count_claims、check_leveling_budget 各追加一条失败通道注入探针用例，三支自检分别从 11、10、11 增至 12、11、12；主审计追加一条真实调用六支 write_report() 的失败通道用例，从 78 增至 79。其余四支（check_script_inventory 19、check_page_freshness 50、sync_site 33）不变，七套分布变为 19/11/12/12/50/33/79 合计 216 条。新增六条定理使定理层 802→808，每条六个标量字段加三个 premises 共九个叶值，六条增五十四叶值；本轮不新增 quality counts 键也不新增 info 条数，因此页面叶值从 77,662 增到 77,716，版本升为 0.9.243，selftest-cases 应输出 216/216。",
+      "conclusion": "第515轮收尾应核对版本 0.9.243、定理层 808 条、七套自检 216 条（19/11/12/12/50/33/79）、quality counts 四十三键、info 十三条与页面叶值 77,716，审计保持 0 error / 0 warning。",
+      "application": "按固定顺序刷新五份软检查与 selftest_summary 报告，再执行页面重建、发布副本同步与两轮质量/新鲜度收敛；最后核对 inference=808、selftest_summary_cases=216、counts 键数 43、info 13、页面叶值 77,716、版本 0.9.243、新鲜度差异 0 且副本同字节，再提交并同步 GitHub。",
+      "confidence": "verified"
     }
   ]
 }

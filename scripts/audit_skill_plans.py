@@ -45,6 +45,10 @@ PermissionError 均被替换并压成一行，write_report 输出仍单行且不
 四个可选参数供自检注入已解析夹具（默认 None 仍读取真实 hero_builds/ability_base/talents/hero_base），返回与 data/skill_plan_audit.json 同形的 dict；
 main() 改为调用 build_report() 后按报告字段打印摘要、前 40 条错误与前 20 条警告，--write-report 仍走 write_report()；
 selftest() 追加 build-report-shapes-report-without-printing-or-writing 用例，传入缺键 skill_plan 夹具断言返回报告形状、计数与 errors 明细且调用无标准输出，自检十条→十一条。
+
+第 515 轮：三类写报告失败与实际 write_report() 输出此前只做空表断言，补一条 write-report-failure-channel-turns-red-on-injected-report-line 用例：
+把 out2/out3/out4/out5/out_x 合并成真实失败诊断通道，先断言干净通道对三针为空表，再按同前缀拼接含 REPORT_REL 与临时目录/仓库根的失败诊断注入行，
+断言单针命中 [td]/[ROOT] 且双针按传入针序返回 [ROOT, td] 或 [td, ROOT]；自检十一条→十二条。
 """
 import json
 import os
@@ -399,7 +403,7 @@ def selftest():
                    'errors': [{'hero': 'h_fixture', 'check': 'keys', 'detail': "['status']"}],
                    'warnings': [], 'counts': {'heroes': 1, 'plans': 0},
                })
-        rendered = "\n".join(emitted + ['audit_skill_plans: selftest 11/11 passed', 'report -> ' + REPORT_REL])
+        rendered = "\n".join(emitted + ['audit_skill_plans: selftest 12/12 passed', 'report -> ' + REPORT_REL])
         td_line = 'audit_skill_plans: selftest PASS fake-case at ' + os.path.join(td, 'x.json')
         root_line = 'audit_skill_plans: selftest PASS fake-case at ' + os.path.join(ROOT, 'README.md')
         record('selftest-output-omits-repo-root-and-temp-abs-path',
@@ -414,6 +418,21 @@ def selftest():
                and _path_leaks(rendered + '\n' + td_line + '\n' + root_line,
                                (td, ROOT, os.path.abspath(td))) == [td, ROOT]
                and _path_leaks(rendered, (ROOT, td, os.path.abspath(td))) == [])
+        # 第515轮：三类写报告失败输出只做空表断言，补一条沿真实失败诊断通道拼接注入行的正向探针。
+        fail_channel = '\n'.join([out2, out3, out4, out5, out_x])
+        injected_report_line = ('audit_skill_plans: 写后校验读取失败：%s (PermissionError: denied %s)'
+                                % (REPORT_REL, os.path.join(td, 'x.json')))
+        injected_root_line = ('audit_skill_plans: 写后校验不一致：%s (at %s)'
+                              % (REPORT_REL, os.path.join(ROOT, 'README.md')))
+        injected_both = fail_channel + '\n' + injected_report_line + '\n' + injected_root_line
+        record('write-report-failure-channel-turns-red-on-injected-report-line',
+               _path_leaks(fail_channel, (ROOT, td, os.path.abspath(td))) == []
+               and _path_leaks(fail_channel + '\n' + injected_report_line,
+                               (ROOT, td, os.path.abspath(td))) == [td]
+               and _path_leaks(fail_channel + '\n' + injected_root_line,
+                               (ROOT, td, os.path.abspath(td))) == [ROOT]
+               and _path_leaks(injected_both, (ROOT, td, os.path.abspath(td))) == [ROOT, td]
+               and _path_leaks(injected_both, (td, ROOT, os.path.abspath(td))) == [td, ROOT])
     fails = sum(1 for _, ok in results if not ok)
     print('audit_skill_plans: selftest %d/%d passed'
           % (len(results) - fails, len(results)))

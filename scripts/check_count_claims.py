@@ -79,6 +79,10 @@ PermissionError 均被替换并压成一行，write_report 输出仍单行且不
 第 504 轮：补齐 --selftest 全量输出的路径卫生自检（用例名 selftest-output-omits-repo-root-and-temp-abs-path）：record() 同步收集逐条输出行，末尾把既有八条用例行、预期 9/9 汇总行与审计成功行（若有）合并后，交给本地 _path_leaks 对仓库根、临时目录 td 与其 abspath 三针校验为空表，并用含 td 与仓库根的注入文本证明守卫会报非空、断言逐例行均以本脚本相对前缀开头；报告相对标签保持非绝对路径，自检八条→九条。
 
 第 506 轮：把第504轮整段输出用例里的独立注入探针改为拼接实际 rendered 记录行通道（td_line / root_line 拼到 rendered 末尾再断言 [td] / [ROOT]），并追加 output-hygiene-guard-turns-red-on-injected-rendered-needle-order 用例：同一条 rendered 依次拼入临时目录与仓库根记录行时，按 (ROOT, td, abspath(td)) 针表返回 [ROOT, td]、按 (td, ROOT, abspath(td)) 返回 [td, ROOT]，原 rendered 仍为空表；自检九条→十条。
+
+第 515 轮：三类写报告失败与实际 write_report() 输出此前只做空表断言，补一条 write-report-failure-channel-turns-red-on-injected-report-line 用例：
+把 out2/out3/out4/out5/out_x 合并成真实失败诊断通道，先断言干净通道对三针为空表，再按同前缀拼接含 REPORT_REL 与临时目录/仓库根的失败诊断注入行，
+断言单针命中 [td]/[ROOT] 且双针按传入针序返回 [ROOT, td] 或 [td, ROOT]；自检十条→十一条。
 """
 import json
 import os
@@ -556,7 +560,7 @@ def selftest():
                _path_leaks(order_501, ('/needle-order-501-a', '/needle-order-501-b',
                                        '/needle-order-501-a', '')) == ['/needle-order-501-a', '/needle-order-501-b']
                and _path_leaks(late_501, (td,)) == [td])
-        rendered = "\n".join(emitted + ['check_count_claims: selftest 10/10 passed'])
+        rendered = "\n".join(emitted + ['check_count_claims: selftest 11/11 passed'])
         td_line = 'check_count_claims: selftest PASS fake-case at ' + os.path.join(td, 'x.json')
         root_line = 'check_count_claims: selftest PASS fake-case at ' + os.path.join(ROOT, 'README.md')
         record('selftest-output-omits-repo-root-and-temp-abs-path',
@@ -570,6 +574,21 @@ def selftest():
                and _path_leaks(rendered + '\n' + td_line + '\n' + root_line,
                                (td, ROOT, os.path.abspath(td))) == [td, ROOT]
                and _path_leaks(rendered, (ROOT, td, os.path.abspath(td))) == [])
+        # 第515轮：三类写报告失败输出只做空表断言，补一条沿真实失败诊断通道拼接注入行的正向探针。
+        fail_channel = '\n'.join([out2, out3, out4, out5, out_x])
+        injected_report_line = ('check_count_claims: 写后校验读取失败：%s (PermissionError: denied %s)'
+                                % (REPORT_REL, os.path.join(td, 'x.json')))
+        injected_root_line = ('check_count_claims: 写后校验不一致：%s (at %s)'
+                              % (REPORT_REL, os.path.join(ROOT, 'README.md')))
+        injected_both = fail_channel + '\n' + injected_report_line + '\n' + injected_root_line
+        record('write-report-failure-channel-turns-red-on-injected-report-line',
+               _path_leaks(fail_channel, (ROOT, td, os.path.abspath(td))) == []
+               and _path_leaks(fail_channel + '\n' + injected_report_line,
+                               (ROOT, td, os.path.abspath(td))) == [td]
+               and _path_leaks(fail_channel + '\n' + injected_root_line,
+                               (ROOT, td, os.path.abspath(td))) == [ROOT]
+               and _path_leaks(injected_both, (ROOT, td, os.path.abspath(td))) == [ROOT, td]
+               and _path_leaks(injected_both, (td, ROOT, os.path.abspath(td))) == [td, ROOT])
     fails = sum(1 for _, ok in results if not ok)
     print('check_count_claims: selftest %d/%d passed'
           % (len(results) - fails, len(results)))
