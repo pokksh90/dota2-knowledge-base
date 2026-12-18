@@ -177,7 +177,18 @@ readonly_unchanged/readonly_total 与 ok，并写后重读解析 JSON 逐值比�
 写后校验失败返回 1、自检失败仍返回 1，成功时打印相对标签 selftest-report ->。
 --selftest 仍只读不写报告、不改 counts 34 键与 info 11 条。主审计自检追加两条临时目录用例：
 汇总报告记录两套（2/2 与 1/2）的套件/用例计数与 ok:false，以及坏目录写入返回 2、诊断单行含
-相对标签且输出不含临时路径；主审计自检 64→66 条，七套合计 19+10+10+10+50+33+66=198 条。
+五套合计 19+10+10+10+50+33+66=198 条。
+
+第 509 轮：把第 508 轮写出的独立收尾核对报告 data/selftest_summary_report.json 纳入主审计收尾一致性软检查：
+新增 _selftest_summary_problems() 校验逐套 name/cases_passed/cases_total/has_cases/returncode、唯一性、
+套件/用例/只读哨兵汇总与 ok 公式；_selftest_summary_drift() 逐字段与逐套比对已存报告与实时汇总；
+_selftest_summary_report_check() 读取报告（读取/解析失败用相对标签与净化摘要，不泄露临时路径）并执行
+内部一致性与实时比对，报告 ok 不为 true 或存在差异时列为问题；main() 在主审计本体末尾以临时目录调用
+_run_selftest_all(summary_path=...) 捕获标准输出取得实时汇总，与磁盘报告核对后固定追加一条
+selftest_summary 常驻 info，逐条问题升 warn 不判 error，counts 新增 selftest_summary_ok/suites/cases/problems
+四键（34→38 键，info 11→12 条）。主审计 selftest() 追加两条临时目录与纯内存用例：内部一致与实时相等
+通过、篡改汇总或逐套计数报差异；缺失与坏 JSON 报告返回相对诊断且不泄露临时目录或仓库根。主审计自检
+66→68 条，七套合计 19+10+10+10+50+33+68=200 条；--selftest 仍只读，不改报告与八件哨兵。
 """
 import hashlib
 import importlib
@@ -430,6 +441,181 @@ def _run_selftest_all(suite_specs=None, sentinels=None, root=None, summary_path=
             return 1
         print("quality_audit: selftest-report -> %s" % label)
     return 0 if passed else 1
+
+
+SELFTEST_SUMMARY_LABEL = "data/selftest_summary_report.json"
+SELFTEST_SUMMARY_GENERATED_BY = "scripts/quality_audit.py --write-selftest-report"
+
+
+def _is_int_not_bool(v):
+    return isinstance(v, int) and not isinstance(v, bool)
+
+
+def _selftest_summary_problems(doc):
+    """返回自检汇总报告自身结构与算术一致性问题（只用相对标签，不含绝对路径）。"""
+    if not isinstance(doc, dict):
+        return ["顶层不是 JSON 对象"]
+    required = (
+        "generated_by", "suites", "suite_passed", "suite_total",
+        "case_passed", "case_total", "case_suites",
+        "readonly_unchanged", "readonly_total", "ok",
+    )
+    missing = [k for k in required if k not in doc]
+    if missing:
+        return ["缺少字段 " + "、".join(missing)]
+    problems = []
+    if doc.get("generated_by") != SELFTEST_SUMMARY_GENERATED_BY:
+        problems.append("generated_by 不符")
+    suites = doc.get("suites")
+    if not isinstance(suites, list):
+        problems.append("suites 不是数组")
+        suites = []
+    names = set()
+    suite_passed = 0
+    case_passed = 0
+    case_total = 0
+    case_suites = 0
+    for idx, row in enumerate(suites):
+        if not isinstance(row, dict):
+            problems.append("suites[%d] 不是对象" % idx)
+            continue
+        row_keys = ("name", "cases_passed", "cases_total", "has_cases", "returncode")
+        if any(k not in row for k in row_keys):
+            problems.append("suites[%d] 缺少字段" % idx)
+            continue
+        name = row["name"]
+        cp, ct = row["cases_passed"], row["cases_total"]
+        hc, rc = row["has_cases"], row["returncode"]
+        if not isinstance(name, str) or not name:
+            problems.append("suites[%d] name 非法" % idx)
+        elif name in names:
+            problems.append("suites[%d] name 重复：%s" % (idx, name))
+        else:
+            names.add(name)
+        if not (_is_int_not_bool(cp) and _is_int_not_bool(ct) and 0 <= cp <= ct):
+            problems.append("suites[%d] cases 计数非法" % idx)
+        if not isinstance(hc, bool):
+            problems.append("suites[%d] has_cases 非布尔" % idx)
+        if not _is_int_not_bool(rc):
+            problems.append("suites[%d] returncode 非整数" % idx)
+        if _is_int_not_bool(rc) and rc == 0:
+            suite_passed += 1
+        if _is_int_not_bool(cp):
+            case_passed += cp
+        if _is_int_not_bool(ct):
+            case_total += ct
+        if hc is True:
+            case_suites += 1
+    for key, expected in (
+        ("suite_passed", suite_passed),
+        ("suite_total", len(suites)),
+        ("case_passed", case_passed),
+        ("case_total", case_total),
+        ("case_suites", case_suites),
+    ):
+        if not _is_int_not_bool(doc.get(key)) or doc.get(key) != expected:
+            problems.append("%s 与逐套汇总不一致" % key)
+    ru, rt = doc.get("readonly_unchanged"), doc.get("readonly_total")
+    if not (_is_int_not_bool(ru) and _is_int_not_bool(rt) and 0 <= ru <= rt):
+        problems.append("只读哨兵计数非法")
+    ok = doc.get("ok")
+    if not isinstance(ok, bool):
+        problems.append("ok 非布尔")
+    else:
+        expect_ok = (
+            bool(suites)
+            and _is_int_not_bool(rt) and rt > 0
+            and suite_passed == len(suites)
+            and _is_int_not_bool(ru) and _is_int_not_bool(rt) and ru == rt
+            and case_passed == case_total
+        )
+        if ok != expect_ok:
+            problems.append("ok 与套件、用例、只读计数不一致")
+    return problems
+
+
+def _selftest_summary_drift(doc, live):
+    """比较已存报告与实时汇总：返回差异字段名列表（空表表示逐值相等）。"""
+    if not isinstance(doc, dict) or not isinstance(live, dict):
+        return ["对象类型"]
+    diffs = []
+    for key in (
+        "generated_by", "suite_passed", "suite_total", "case_passed",
+        "case_total", "case_suites", "readonly_unchanged",
+        "readonly_total", "ok",
+    ):
+        if doc.get(key) != live.get(key):
+            diffs.append(key)
+    ds, ls = doc.get("suites"), live.get("suites")
+    if ds != ls:
+        dmap = {}
+        if isinstance(ds, list):
+            for row in ds:
+                if isinstance(row, dict) and isinstance(row.get("name"), str):
+                    dmap[row["name"]] = row
+        lmap = {}
+        if isinstance(ls, list):
+            for row in ls:
+                if isinstance(row, dict) and isinstance(row.get("name"), str):
+                    lmap[row["name"]] = row
+        names = list(lmap.keys()) + [n for n in dmap if n not in lmap]
+        found = False
+        for n in names:
+            drow, lrow = dmap.get(n), lmap.get(n)
+            if drow == lrow:
+                continue
+            found = True
+            if drow is None:
+                diffs.append("suites[%s] 多出" % n)
+            elif lrow is None:
+                diffs.append("suites[%s] 缺失" % n)
+            else:
+                for f in ("cases_passed", "cases_total", "has_cases", "returncode"):
+                    if drow.get(f) != lrow.get(f):
+                        diffs.append("suites[%s].%s" % (n, f))
+                if all(drow.get(f) == lrow.get(f) for f in
+                       ("cases_passed", "cases_total", "has_cases", "returncode")) and drow != lrow:
+                    diffs.append("suites[%s] 其他字段" % n)
+        if not found:
+            diffs.append("suites")
+    return diffs
+
+
+def _selftest_summary_report_check(report_path=None, live_summary=None, loader=None):
+    """读取自检汇总报告：校验内部一致性与实时比对，诊断只用相对标签与净化摘要。"""
+    path = report_path or os.path.join(D, "selftest_summary_report.json")
+    label = SELFTEST_SUMMARY_LABEL
+    doc = None
+    try:
+        if loader is None:
+            with open(path, encoding="utf-8") as f:
+                doc = json.load(f)
+        else:
+            doc = json.loads(loader(path))
+    except Exception as exc:  # noqa: BLE001
+        problems = ["%s 读取/解析失败 (%s: %s)" % (
+            label, type(exc).__name__,
+            _exception_summary(exc, os.path.dirname(os.path.abspath(path))))]
+        return {
+            "ok": False, "suite_total": None, "case_total": None,
+            "problems": problems, "drift": False, "diffs": [],
+        }
+    problems = _selftest_summary_problems(doc)
+    diffs = []
+    if live_summary is not None:
+        diffs = _selftest_summary_drift(doc, live_summary)
+        if diffs:
+            problems.append("%s 与实时聚合输出不一致（%s）" % (label, "、".join(diffs)))
+    if isinstance(doc, dict) and doc.get("ok") is not True:
+        problems.append("%s 的 ok 不为 true" % label)
+    return {
+        "ok": not problems,
+        "suite_total": doc.get("suite_total") if isinstance(doc, dict) else None,
+        "case_total": doc.get("case_total") if isinstance(doc, dict) else None,
+        "problems": problems,
+        "drift": bool(diffs),
+        "diffs": diffs,
+    }
 
 
 def selftest():
@@ -1329,6 +1515,62 @@ def selftest():
             and not os.path.exists(bad_summary_508)
         )
         record("selftest-summary-report-write-failure-returns-2-with-relative-label", ok)
+
+        def good_summary_509():
+            return {
+                "generated_by": SELFTEST_SUMMARY_GENERATED_BY,
+                "suites": [
+                    {"name": "alpha", "cases_passed": 2, "cases_total": 2,
+                     "has_cases": True, "returncode": 0},
+                    {"name": "beta", "cases_passed": 3, "cases_total": 3,
+                     "has_cases": True, "returncode": 0},
+                ],
+                "suite_passed": 2, "suite_total": 2,
+                "case_passed": 5, "case_total": 5, "case_suites": 2,
+                "readonly_unchanged": 2, "readonly_total": 2, "ok": True,
+            }
+
+        good_doc_509 = good_summary_509()
+        bad_internal_509 = good_summary_509()
+        bad_internal_509["suites"][1]["cases_passed"] = 2
+        live_drift_509 = good_summary_509()
+        live_drift_509["case_total"] = 6
+        live_drift_509["suites"][1]["cases_total"] = 4
+        path_good_509 = os.path.join(td, "selftest_summary_report.json")
+        with open(path_good_509, "w", encoding="utf-8") as f:
+            json.dump(good_doc_509, f, ensure_ascii=False)
+        res_ok_509 = _selftest_summary_report_check(path_good_509, live_summary=good_doc_509)
+        res_bad_509 = _selftest_summary_report_check(path_good_509, live_summary=live_drift_509)
+        ok = (
+            _selftest_summary_problems(good_doc_509) == []
+            and any("case_passed" in x for x in _selftest_summary_problems(bad_internal_509))
+            and res_ok_509["ok"] is True and res_ok_509["drift"] is False
+            and res_ok_509["suite_total"] == 2 and res_ok_509["case_total"] == 5
+            and res_ok_509["problems"] == []
+            and res_bad_509["ok"] is False and res_bad_509["drift"] is True
+            and "case_total" in res_bad_509["diffs"]
+            and "suites[beta].cases_total" in res_bad_509["diffs"]
+            and any("与实时聚合输出不一致" in x for x in res_bad_509["problems"])
+        )
+        record("selftest-summary-consistency-validates-internal-and-live-counts", ok)
+
+        missing_509 = os.path.join(td, "missing-dir-509", "selftest_summary_report.json")
+        res_missing_509 = _selftest_summary_report_check(missing_509, live_summary=good_doc_509)
+        bad_json_509 = os.path.join(td, "bad_json_509.json")
+        with open(bad_json_509, "w", encoding="utf-8") as f:
+            f.write("{")
+        res_badjson_509 = _selftest_summary_report_check(bad_json_509, live_summary=good_doc_509)
+        diag_509 = " ".join(res_missing_509["problems"] + res_badjson_509["problems"])
+        ok = (
+            res_missing_509["ok"] is False and res_missing_509["drift"] is False
+            and res_missing_509["suite_total"] is None and res_missing_509["case_total"] is None
+            and "data/selftest_summary_report.json 读取/解析失败 (FileNotFoundError: " in diag_509
+            and res_badjson_509["ok"] is False
+            and "data/selftest_summary_report.json 读取/解析失败 (JSONDecodeError: " in diag_509
+            and _path_leaks(diag_509, (td, os.path.abspath(td), ROOT)) == []
+            and not os.path.exists(missing_509)
+        )
+        record("selftest-summary-consistency-missing-and-corrupt-report-use-relative-diagnostics", ok)
 
     fails = sum(1 for _, ok in results if not ok)
     print("quality_audit: selftest %d/%d passed" % (len(results) - fails, len(results)))
@@ -8728,6 +8970,48 @@ def main():
     except Exception as _e:  # noqa: BLE001
         err(f"check_script_inventory: 接入运行失败 {type(_e).__name__}: {_e}")
 
+    # ---- 自检汇总报告收尾一致性软检查（第509轮）----
+    _ss_ok = None
+    _ss_suites = None
+    _ss_cases = None
+    _ss_problems = None
+    try:
+        import contextlib as _ss_ctx
+        import io as _ss_io
+        import tempfile as _ss_tempfile
+
+        with _ss_tempfile.TemporaryDirectory() as _ss_td:
+            _ss_tmp = os.path.join(_ss_td, "selftest_summary_report.json")
+            _ss_buf = _ss_io.StringIO()
+            with _ss_ctx.redirect_stdout(_ss_buf):
+                _run_selftest_all(summary_path=_ss_tmp)
+            try:
+                with open(_ss_tmp, encoding="utf-8") as _ss_f:
+                    _ss_live = json.load(_ss_f)
+            except Exception:  # noqa: BLE001
+                _ss_live = None
+        _ss_res = _selftest_summary_report_check(live_summary=_ss_live)
+        _ss_ok = _ss_res["ok"]
+        _ss_suites = _ss_res["suite_total"]
+        _ss_cases = _ss_res["case_total"]
+        _ss_problems = len(_ss_res["problems"])
+        if _ss_res["ok"]:
+            INFO.append(
+                "selftest_summary: %s 与实时七套聚合一致（套件 %s、用例 %s、ok=true）"
+                % (SELFTEST_SUMMARY_LABEL, _ss_suites, _ss_cases)
+            )
+        else:
+            INFO.append(
+                "selftest_summary: %s 一致性检查未通过（%d 项问题；套件 %s、用例 %s）"
+                % (SELFTEST_SUMMARY_LABEL, _ss_problems, _ss_suites, _ss_cases)
+            )
+            for _p in _ss_res["problems"]:
+                warn("selftest_summary 异常：%s" % _p)
+    except Exception as _e:  # noqa: BLE001
+        _ss_ok = False
+        _ss_problems = 1
+        err(f"selftest_summary: 接入运行失败 {type(_e).__name__}: {_e}")
+
     report = {
         "generated_by": "scripts/quality_audit.py",
         "error_count": len(ERRORS),
@@ -8771,6 +9055,10 @@ def main():
             "runbook_role_mismatch": _si_runbook_role_mismatch,
             "runbook_prose_mentioned": _si_runbook_prose,
             "runbook_prose_only": _si_runbook_prose_only,
+            "selftest_summary_ok": _ss_ok,
+            "selftest_summary_suites": _ss_suites,
+            "selftest_summary_cases": _ss_cases,
+            "selftest_summary_problems": _ss_problems,
         },
     }
     rc = 0 if not ERRORS else 1

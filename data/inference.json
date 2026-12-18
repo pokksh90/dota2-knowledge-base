@@ -10082,6 +10082,84 @@
       "conclusion": "第508轮收尾应核对版本 0.9.236、定理层 766 条、页面叶值 77,327，counts 34 键、info 11 条与 0 error / 0 warning 保持不变，页面与发布副本同字节。",
       "application": "收尾按 docs/build.py、sync_site.py、check_page_freshness.py --write-report 与 quality_audit.py --write-report 循环收敛，直到磁盘 quality_report.json 的 md5 连续一致、页内嵌 quality 与磁盘一致、新鲜度 ok 且 diff_count 0、site same true，再运行 quality_audit.py --write-selftest-report 写出 data/selftest_summary_report.json 并核对报告 case_total=198。",
       "confidence": "verified"
+    },
+    {
+      "id": "selftest-summary-must-be-checked-by-main-audit-not-only-regenerated",
+      "title": "独立自检汇总报告必须由主审计收尾一致性检查消费而不只靠手动重写",
+      "premises": [
+        "selftest-summary-report-must-record-per-suite-and-total-counts",
+        "selftest-summary-report-write-must-reread-parse-and-compare",
+        "selftest-summary-report-cases-extend-main-audit-to-66-and-seven-suites-to-198"
+      ],
+      "derivation": "第508轮已经让 quality_audit.py --write-selftest-report 把七套自检的逐套计数与总计写入 data/selftest_summary_report.json，并在写后重读解析逐值比较，但主审计的普通收尾 --write-report 从未读取这份报告。只要某轮改了自检用例却忘记重新运行 --write-selftest-report，磁盘上的报告仍会保留旧的套件用例数与 ok:true，页面与三项审计照常全绿，旧报告就会变成没人核对的第二份真相。报告的唯一写入者是手动命令，因此必须让主审计在收尾报告里消费它：读取该文件、校验结构与算术、再把已存内容与实时聚合结果逐字段逐套件比对，发现旧计数或坏报告就升为 warn。这样报告过期不再是沉默缺口，而会在每轮收尾的 0 warning 门槛处暴露；同时主审计不负责自动重写报告，仍保持只读软检查定位，写报告继续由 --write-selftest-report 单独承担。",
+      "conclusion": "主审计 --write-report 必须读取并核对 data/selftest_summary_report.json，报告缺失、损坏、ok 非真或与实时聚合不一致时逐条 warn，不能只靠手动重新生成。",
+      "application": "在 quality_audit.py 的 main() 末尾调用报告检查函数并向 INFO 追加一条 selftest_summary 常驻汇总，有问题逐条 warn 不判 error；收尾时先运行 --write-selftest-report 刷新报告，再跑 quality_audit.py --write-report 确认 selftest_summary_ok 为 true 且 warning_count 为 0。",
+      "confidence": "verified"
+    },
+    {
+      "id": "selftest-summary-check-must-validate-structure-arithmetic-and-ok-formula",
+      "title": "自检汇总报告检查必须先校验逐套字段、汇总算术与 ok 推导公式",
+      "premises": [
+        "selftest-summary-report-must-preserve-ok-false-and-failed-suite-codes",
+        "selftest-summary-report-must-record-per-suite-and-total-counts",
+        "selftest-summary-report-write-failure-must-return-2-and-keep-relative-label"
+      ],
+      "derivation": "只把磁盘报告与实时结果做顶层字典比较，如果两边恰好都缺失同一字段或同样把汇总写错，比较仍会相等；而且报告不是 JSON 对象、suites 不是数组、套件名重复、cases_passed 超过 cases_total、returncode 不是整数或 ok 写成字符串时，直接索引比较可能抛异常或得出无意义结果。汇总报告的结构契约在第508轮已经固定：每套必须有 name、cases_passed、cases_total、has_cases 与 returncode，顶层必须有 generated_by、suite_passed、suite_total、case_passed、case_total、case_suites、readonly_unchanged、readonly_total 与 ok。检查器因此先做纯函数式内部校验：名称非空且不重复，计数为非负整数且通过数不超过总数，has_cases 为布尔，returncode 为整数，汇总值等于逐套相加，只读哨兵满足零到总数范围，ok 必须等于套件非空、只读总数大于零、全部套件返回零、哨兵全部未变与用例通过数等于总数的合取。校验只列出问题清单而不抛异常，坏形状报告会稳定变成 warn。",
+      "conclusion": "汇总报告检查必须先验证字段类型、套件名唯一性、逐套计数范围、汇总算术与 ok 公式，形状错误的报告必须记为问题并继续运行而不崩溃。",
+      "application": "新增 _selftest_summary_problems(doc) 纯函数检查报告内部一致性，逐一核对字段类型、名称唯一性、逐套计数范围、套件与用例汇总以及只读哨兵与 ok 公式；主审计自检用一份两套全绿合法报告确认问题表为空，再篡改第二套 cases_passed 断言 case_passed 与逐套汇总不一致被报出，且全过程只在临时目录与内存字典中进行。",
+      "confidence": "verified"
+    },
+    {
+      "id": "selftest-summary-check-must-compare-live-aggregate-by-suite-and-case-total",
+      "title": "汇总报告必须与实时聚合逐字段逐套件比较而非只比文件是否存在",
+      "premises": [
+        "selftest-summary-report-must-preserve-ok-false-and-failed-suite-codes",
+        "round508-selftest-summary-report-bumps-version-and-leaf-count-to-77327",
+        "main-audit-dual-line-probe-must-use-same-fake-suite-aggregated-output"
+      ],
+      "derivation": "报告是否过期只有把磁盘值与当前七套自检实际跑出的结果比较才能判断；只看文件存在或 ok 为 true，无法区分上一轮的一百九十八条报告与本轮两百条代码。主审计已有 _run_selftest_all(summary_path=...) 能在临时目录写出同一份结构、同一套汇总字段，而且只运行只读自检不碰仓库与哨兵，因此收尾检查可以用临时目录运行它并读回 live summary，再让已存报告与 live 逐字段比较。顶层要比较 generated_by、suite_passed、suite_total、case_passed、case_total、case_suites、readonly_unchanged、readonly_total 与 ok；suites 列表必须按套件名逐项比较 cases_passed、cases_total、has_cases 与 returncode，并把差异命名为 case_total 或 suites[quality_audit].cases_total 一类可定位字段，而不是只报一句不一致。实时自检运行输出必须重定向捕获，不能混入主审计 JSON stdout；即使实时运行得到失败套件，也要用其汇总与磁盘报告比对并让差异与报告 ok:false 一起暴露。",
+      "conclusion": "收尾检查必须用临时目录运行 _run_selftest_all 取得实时汇总，逐顶层字段与逐套件计数比较，并把差异字段名写进 warn 便于定位，同时捕获自检 stdout 不污染主审计输出。",
+      "application": "主审计 main() 在临时目录调用 _run_selftest_all(summary_path=临时路径) 并 redirect_stdout，加载临时汇总传入 _selftest_summary_report_check(live_summary=...)，自检用例篡改实时 case_total 与 beta 套件 cases_total 断言 drift 为真并列出两处差异名。",
+      "confidence": "verified"
+    },
+    {
+      "id": "selftest-summary-check-must-fail-closed-on-missing-or-corrupt-report-with-relative-label",
+      "title": "汇总报告缺失或坏 JSON 必须判失败并用相对标签与净化摘要诊断",
+      "premises": [
+        "selftest-summary-report-write-failure-must-return-2-and-keep-relative-label",
+        "selftest-summary-report-write-must-reread-parse-and-compare",
+        "main-audit-dual-line-probe-must-assert-zero-exit-and-clean-good-aggregate"
+      ],
+      "derivation": "独立收尾核对报告是生成物，可能因未提交、清理误删、写盘截断或手工编辑而缺失或留下半截 JSON。检查器如果捕获异常后返回通过或把 doc 当空字典继续，就会把坏报告当成零问题；如果直接把 OSError 或 JSONDecodeError 的原始字符串写入问题清单，消息里的临时或仓库绝对路径又会破坏报告与日志的路径卫生约定。第491轮与第499轮已确定异常诊断统一用 _exception_summary 把仓库根、基准目录与异常绝对 filename 换成 <file> 并压成单行。因此报告读取失败必须走 fail-closed：返回 ok 为 false、suite_total 与 case_total 为 None、drift 为 false 的问题结果，问题文本以稳定相对标签 data/selftest_summary_report.json 开头并附异常类型名与净化摘要，不猜字段、不把缺失当空表；缺失路径不自动创建目录，坏 JSON 不改写原文件。",
+      "conclusion": "缺失或无法解析的汇总报告必须返回 ok:false 与空计数结果，诊断只带固定相对标签、异常类型名与净化摘要，不得泄露临时或仓库绝对路径，也不得自动补写报告。",
+      "application": "自检用例在临时目录分别传缺失子目录路径与只写半截 JSON 的路径调用报告检查，断言两者 ok 为 false、计数为 None，文本含 data/selftest_summary_report.json 与 FileNotFoundError 或 JSONDecodeError 及 <file>，整段诊断经 _path_leaks 对临时目录、其绝对路径与仓库根为空表且不创建缺失目录。",
+      "confidence": "verified"
+    },
+    {
+      "id": "selftest-summary-check-cases-extend-main-audit-to-68-and-seven-suites-to-200",
+      "title": "汇总报告一致性两条自检并入后主审计六十八条、七套合计两百条",
+      "premises": [
+        "selftest-summary-report-cases-extend-main-audit-to-66-and-seven-suites-to-198",
+        "round508-selftest-summary-report-bumps-version-and-leaf-count-to-77327",
+        "selftest-summary-report-must-record-per-suite-and-total-counts"
+      ],
+      "derivation": "第508轮结束时七套自检分布为 check_script_inventory 十九、check_count_claims 十、audit_skill_plans 十、check_leveling_budget 十、check_page_freshness 五十、sync_site 三十三、quality_audit 六十六，合计一百九十八条。第509轮不改动其余六支脚本，只在 quality_audit.py 的 selftest() 临时目录块追加两条用例：一条验证内部合法报告空问题、篡改后逐套汇总不一致，以及已存合法报告与实时相等通过、实时汇总被篡改后 drift 为真并精确列出 case_total 与 suites[beta].cases_total；另一条验证缺失路径与半截 JSON 的失败诊断只含相对标签与净化摘要且不产生路径泄漏。两条用例都只写临时文件或纯内存字典，不加载数据、不改真实报告与八个只读哨兵。因此主审计由六十六条增至六十八条，七套合计应从一百九十八条增至两百条，聚合器 selftest-cases 应输出 200/200 cases passed across 7 suites。",
+      "conclusion": "第509轮完成后七套自检分布为 19/10/10/10/50/33/68、合计 200 条，主审计 selftest-cases 应输出 200/200。",
+      "application": "改完 quality_audit.py 后先跑主审计自身 selftest 确认 68/68，再跑 quality_audit.py --selftest 核对 selftest-cases 200/200 cases passed across 7 suites、selftest-all 7/7 suites passed 与 readonly 8/8 sentinels unchanged，最后跑 --write-selftest-report 生成报告并核对 case_total=200、ok=true。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round509-selftest-summary-consistency-bumps-version-and-leaf-count-to-77386",
+      "title": "第509轮汇总报告一致性检查与六条定理将版本升至 0.9.237、页面叶值增至 77,386",
+      "premises": [
+        "selftest-summary-check-cases-extend-main-audit-to-68-and-seven-suites-to-200",
+        "round508-selftest-summary-report-bumps-version-and-leaf-count-to-77327",
+        "selftest-summary-report-must-preserve-ok-false-and-failed-suite-codes"
+      ],
+      "derivation": "第508轮新增六条定理使定理层从 760 增到 766、页面叶值从 77,273 增到 77,327、版本升到 0.9.236，并确定 data/selftest_summary_report.json 不进入 docs/build.py 页面载荷也不被 check_count_claims 扫描。第509轮再新增六条定理，定理层从 766 增到 772，每条定理六个标量字段加三个 premises 元素共增加九个叶值，六条增加五十四个叶值；同时主审计收尾报告固定新增一条 selftest_summary 常驻 info 与四个 counts 键 selftest_summary_ok、selftest_summary_suites、selftest_summary_cases、selftest_summary_problems，使 info 从十一条增到十二条、counts 从三十四键增到三十八键，页面内联的 quality 载荷因此再增加一个 info 叶值与四个计数键叶值共五个叶值。两项合计使页面叶值从 77,327 增到 77,386，版本升至 0.9.237；报告自身已更新为逐套十九条、十条、十条、十条、五十条、三十三条、六十八条且合计两百条、ok:true。",
+      "conclusion": "第509轮收尾应核对版本 0.9.237、定理层 772 条、info 十二条、counts 三十八键、页面叶值 77,386，审计 0 error / 0 warning，汇总报告 case_total=200 且 ok=true。",
+      "application": "收尾按 docs/build.py、sync_site.py、check_page_freshness.py --write-report、quality_audit.py --write-report 循环收敛到磁盘 quality_report.json 的 md5 连续一致、页内嵌 quality 与磁盘相等、新鲜度差异为 0、发布副本同字节；先刷新 --write-selftest-report 使报告匹配代码，再核对 selftest_summary_ok 为真、counts 三十八键与 info 十二条。",
+      "confidence": "verified"
     }
   ]
 }
