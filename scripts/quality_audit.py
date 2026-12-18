@@ -321,6 +321,20 @@ page-toplevel-keys-order、page-site-copy-keys-order、page-extras-detail-entry-
 顶层/容器键序，另造含 block keys、untagged 与 name_claims 条目、site_copy 两个指纹项与 extras_detail 双分类
 的富夹具断言接受；用合法夹具接受加七种键序漂移断言拒绝。主审计自检 97→99 条，七套合计
 19+11+12+12+50+33+99=236 条。
+
+第 526 轮：审计 script_inventory_report 的顶层/分区/子报告键序与 runbook 契约。check_script_inventory.build_report()
+顶层按字面量固定十七键，五个子树分区（data/docs/schema/top/top_dirs）均由 _partition/_top_partition/_top_dirs_partition
+按 section/parse_error/documented/actual/undocumented/ghost/ok 七键构造；_annotations() 正常与 no-tree-block 提前返回
+都是固定十四键；_runbook_partition() 固定十一键；generated_by/readme/section 是固定报告身份常量；runbook.expected
+由 sorted(actual 中职责属运行手册三类的脚本) 生成故严格升序去重；runbook.role_mismatch 只收录实际脚本中职责不在
+审计/软检查/收尾同步三类内的项，故非空 role 必不属该三类。本轮新增 _SEM_INVENTORY_TOP_KEYS、
+_SEM_INVENTORY_PART_KEYS、_SEM_INVENTORY_ANNO_KEYS、_SEM_INVENTORY_RUNBOOK_KEYS、_SEM_INVENTORY_RUNBOOK_ROLES，
+CLOSING_SEMANTIC_RELATIONS 由 88 条扩为 95 条（inventory-toplevel-keys-order、inventory-partition-keys-order、
+inventory-annotations-keys-order、inventory-runbook-keys-order、inventory-toplevel-identity-constants、
+inventory-runbook-expected-sorted-unique、inventory-runbook-role-mismatch-outside-runbook-roles）；
+主审计 selftest 追加两条：用 check_script_inventory.build_report() 真实输出断言零误报并核对全层键序及无树块分支
+annotations 键序，另造含异常前缀/幽灵 runbook/非手册职责 role_mismatch 的富夹具断言接受；用合法夹具接受加七种
+漂移断言拒绝。主审计自检 99→101 条，七套合计 19+11+12+12+50+33+101=238 条。
 """
 import hashlib
 import importlib
@@ -960,6 +974,13 @@ CLOSING_SEMANTIC_RELATIONS = (
     {"id": "inventory-toplevel-count-mirrors", "label": "data/script_inventory_report.json", "description": "顶层 documented/actual/undocumented/ghost 长度镜像到 counts"},
     {"id": "inventory-toplevel-ok-formula", "label": "data/script_inventory_report.json", "description": "顶层 ok 等于 parse_error 为空、未登记/幽灵为空且七个子检查全真"},
     {"id": "inventory-counts-keys-order", "label": "data/script_inventory_report.json", "description": "counts 键集与顺序须恰为固定 37 键"},
+    {"id": "inventory-toplevel-keys-order", "label": "data/script_inventory_report.json", "description": "顶层键集与顺序须恰为 build_report 字面量固定十七键"},
+    {"id": "inventory-partition-keys-order", "label": "data/script_inventory_report.json", "description": "五个子树分区键集与顺序须恰为 section/parse_error/documented/actual/undocumented/ghost/ok 七键"},
+    {"id": "inventory-annotations-keys-order", "label": "data/script_inventory_report.json", "description": "annotations 顶层键集与顺序须恰为固定十四键（正常与 no-tree-block 分支同键序）"},
+    {"id": "inventory-runbook-keys-order", "label": "data/script_inventory_report.json", "description": "runbook 顶层键集与顺序须恰为固定十一键"},
+    {"id": "inventory-toplevel-identity-constants", "label": "data/script_inventory_report.json", "description": "generated_by/readme/section 须为固定报告身份常量"},
+    {"id": "inventory-runbook-expected-sorted-unique", "label": "data/script_inventory_report.json", "description": "runbook.expected 须按字典序严格升序且不重复"},
+    {"id": "inventory-runbook-role-mismatch-outside-runbook-roles", "label": "data/script_inventory_report.json", "description": "runbook.role_mismatch 每项 role 须为 null 或不属于审计/软检查/收尾同步三类运行手册职责"},
 
     {"id": "leveling-error-count-length", "label": "data/leveling_budget_report.json", "description": "error_count 等于 errors 长度"},
     {"id": "leveling-variant-count-length", "label": "data/leveling_budget_report.json", "description": "variant_count 等于 variants 长度"},
@@ -1034,6 +1055,27 @@ _SEM_INVENTORY_COUNT_KEYS = (
     "runbook_expected", "runbook_mentioned", "runbook_missing", "runbook_ghost",
     "runbook_role_mismatch",
 )
+# check_script_inventory.build_report() 顶层按 report = {...} 字面量固定 17 键；_partition/_top_partition/
+# _top_dirs_partition 返回的五个子树分区及顶层 partitions 均固定七键；_annotations() 正常与 no-tree-block
+# 提前返回都是固定十四键；_runbook_partition() 固定十一键。键序漂移在漂移比对里被 dict 相等忽略，需语义层拦。
+_SEM_INVENTORY_TOP_KEYS = (
+    "generated_by", "readme", "section", "parse_error", "documented", "actual",
+    "undocumented", "ghost", "data", "docs", "schema", "top", "top_dirs",
+    "annotations", "runbook", "ok", "counts",
+)
+_SEM_INVENTORY_PART_KEYS = (
+    "section", "parse_error", "documented", "actual", "undocumented", "ghost", "ok",
+)
+_SEM_INVENTORY_ANNO_KEYS = (
+    "section", "parse_error", "entries", "commented", "uncommented", "prefixed",
+    "prefix_missing", "prefix_unknown", "prefix_scope_invalid", "prefix_counts",
+    "generated", "generated_named", "generated_missing_script", "ok",
+)
+_SEM_INVENTORY_RUNBOOK_KEYS = (
+    "section", "parse_error", "expected", "mentioned", "prose_mentioned", "prose_only",
+    "all_mentioned", "missing", "ghost", "role_mismatch", "ok",
+)
+_SEM_INVENTORY_RUNBOOK_ROLES = ("审计", "软检查", "收尾同步")
 
 # audit_skill_plans.build_report() 的返回字典按固定键序构造：顶层八键、errors/warnings 条目
 # {"hero","check","detail"}、data_gaps 条目 {"hero","skill"}（外层 for slug in sorted(hb) 保证 hero 非降序，
@@ -1431,6 +1473,12 @@ def _closing_report_semantics(label, doc):
                         bad("site_copy", "same 为真时 site_sha256 须等于 repo_sha256")
 
     elif label == "data/script_inventory_report.json":
+        if tuple(doc) != _SEM_INVENTORY_TOP_KEYS:
+            bad("top-level", "顶层键集与顺序须恰为固定十七键 generated_by/readme/section/parse_error/documented/actual/undocumented/ghost/data/docs/schema/top/top_dirs/annotations/runbook/ok/counts")
+        if (doc.get("generated_by") != "scripts/check_script_inventory.py"
+                or doc.get("readme") != "README.md"
+                or doc.get("section") != "## 目录结构 / scripts/"):
+            bad("top-level", "generated_by/readme/section 须为固定报告身份常量")
         counts = doc.get("counts")
         if not (isinstance(counts, dict) and all(
                 isinstance(k, str) and _sem_nonneg_int(v) for k, v in counts.items())):
@@ -1442,6 +1490,8 @@ def _closing_report_semantics(label, doc):
             if not isinstance(part, dict):
                 bad(name, "须为对象")
                 return False
+            if name != "scripts" and tuple(part) != _SEM_INVENTORY_PART_KEYS:
+                bad(name, "键集与顺序须恰为 section/parse_error/documented/actual/undocumented/ghost/ok")
             good = True
             for k in ("documented", "actual", "undocumented", "ghost"):
                 vals = part.get(k)
@@ -1470,6 +1520,8 @@ def _closing_report_semantics(label, doc):
             check_part(name, doc.get(name), name)
         anno = doc.get("annotations")
         if isinstance(anno, dict):
+            if tuple(anno) != _SEM_INVENTORY_ANNO_KEYS:
+                bad("annotations", "键集与顺序须恰为 section/parse_error/entries/commented/uncommented/prefixed/prefix_missing/prefix_unknown/prefix_scope_invalid/prefix_counts/generated/generated_named/generated_missing_script/ok")
             entries = anno.get("entries") if _sem_nonneg_int(anno.get("entries")) else None
             commented = anno.get("commented") if _sem_nonneg_int(anno.get("commented")) else None
             prefixed = anno.get("prefixed") if _sem_nonneg_int(anno.get("prefixed")) else None
@@ -1537,6 +1589,12 @@ def _closing_report_semantics(label, doc):
                     bad("annotations.ok", "须与异常清单及 parse_error 一致")
         rb = doc.get("runbook")
         if isinstance(rb, dict):
+            if tuple(rb) != _SEM_INVENTORY_RUNBOOK_KEYS:
+                bad("runbook", "键集与顺序须恰为 section/parse_error/expected/mentioned/prose_mentioned/prose_only/all_mentioned/missing/ghost/role_mismatch/ok")
+            exp_sorted = rb.get("expected")
+            if isinstance(exp_sorted, list) and all(isinstance(x, str) for x in exp_sorted):
+                if any(exp_sorted[idx] >= exp_sorted[idx + 1] for idx in range(len(exp_sorted) - 1)):
+                    bad("runbook.expected", "须按字典序严格升序且不重复")
             rkeys = ("expected", "mentioned", "prose_mentioned", "prose_only",
                      "all_mentioned", "missing", "ghost", "role_mismatch")
             if all(isinstance(rb.get(k), list) for k in rkeys):
@@ -1570,6 +1628,11 @@ def _closing_report_semantics(label, doc):
                             and (item.get("role") is None or isinstance(item.get("role"), str))):
                         bad("runbook.role_mismatch[%d]" % idx,
                             "须恰含 file/role 两键且 file 为字符串、role 为字符串或 null")
+                    else:
+                        rm_role = item.get("role")
+                        if isinstance(rm_role, str) and rm_role in _SEM_INVENTORY_RUNBOOK_ROLES:
+                            bad("runbook.role_mismatch[%d]" % idx,
+                                "role 须为 null 或不属于运行手册三类职责（审计/软检查/收尾同步）")
         for k in ("documented", "actual", "undocumented", "ghost"):
             if isinstance(doc.get(k), list) and counts.get(k) != len(doc[k]):
                 bad(k, "长度须等于 counts.%s" % k)
@@ -3269,6 +3332,27 @@ def selftest():
             doc["site_copy"]["extras"] = ["a.bin"]
             doc["site_copy"]["extras_detail"] = [swapped]
 
+        def _swap_dict_first_two_526(d):
+            items = list(d.items())
+            items[0], items[1] = items[1], items[0]
+            d.clear()
+            d.update(items)
+
+        def mut_inventory_part_swap_526(doc):
+            _swap_dict_first_two_526(doc["data"])
+
+        def mut_inventory_anno_swap_526(doc):
+            _swap_dict_first_two_526(doc["annotations"])
+
+        def mut_inventory_runbook_swap_526(doc):
+            _swap_dict_first_two_526(doc["runbook"])
+
+        def mut_inventory_rm_role_526(doc):
+            doc["runbook"]["role_mismatch"] = [{"file": "quality_audit.py", "role": "审计"}]
+            doc["runbook"]["ok"] = False
+            doc["counts"]["runbook_role_mismatch"] = 1
+            doc["ok"] = False
+
         relation_matrix = {
             "count-claims-counts-sum": ("data/count_claim_report.json", mut_set("counts.OK", 1), "三分类之和须等于 claim_count"),
             "count-untagged-length": ("data/count_claim_report.json", mut_many(mut_set("counts.UNTAGGED", 1), mut_set("untagged", [])), "长度须等于 counts.UNTAGGED"),
@@ -3334,6 +3418,13 @@ def selftest():
             "inventory-toplevel-count-mirrors": ("data/script_inventory_report.json", mut_set("counts.documented", 0), "长度须等于 counts.documented"),
             "inventory-toplevel-ok-formula": ("data/script_inventory_report.json", mut_set("ok", False), "ok 须与 parse_error、未登记/幽灵条目及七个子检查一致"),
             "inventory-counts-keys-order": ("data/script_inventory_report.json", mut_counts_swap_522, "counts 键集与顺序须恰为固定 37 键"),
+            "inventory-toplevel-keys-order": ("data/script_inventory_report.json", _swap_first_two_items_525, "顶层键集与顺序须恰为固定十七键"),
+            "inventory-partition-keys-order": ("data/script_inventory_report.json", mut_inventory_part_swap_526, "data 键集与顺序须恰为 section/parse_error/documented/actual/undocumented/ghost/ok"),
+            "inventory-annotations-keys-order": ("data/script_inventory_report.json", mut_inventory_anno_swap_526, "annotations 键集与顺序须恰为 section/parse_error/entries/commented/uncommented/prefixed/prefix_missing/prefix_unknown/prefix_scope_invalid/prefix_counts/generated/generated_named/generated_missing_script/ok"),
+            "inventory-runbook-keys-order": ("data/script_inventory_report.json", mut_inventory_runbook_swap_526, "runbook 键集与顺序须恰为 section/parse_error/expected/mentioned/prose_mentioned/prose_only/all_mentioned/missing/ghost/role_mismatch/ok"),
+            "inventory-toplevel-identity-constants": ("data/script_inventory_report.json", mut_set("readme", "OTHER.md"), "generated_by/readme/section 须为固定报告身份常量"),
+            "inventory-runbook-expected-sorted-unique": ("data/script_inventory_report.json", mut_set("runbook.expected", ["z.py", "a.py"]), "runbook.expected 须按字典序严格升序且不重复"),
+            "inventory-runbook-role-mismatch-outside-runbook-roles": ("data/script_inventory_report.json", mut_inventory_rm_role_526, "role 须为 null 或不属于运行手册三类职责（审计/软检查/收尾同步）"),
             "leveling-error-count-length": ("data/leveling_budget_report.json", mut_set("error_count", 1), "error_count 须等于 errors 长度"),
             "leveling-variant-count-length": ("data/leveling_budget_report.json", mut_set("variant_count", 2), "variant_count 须等于 variants 长度"),
             "leveling-variant-item-shape": ("data/leveling_budget_report.json", mut_set("variants", [["x"]]), "variants[0] 须为 [slug, desc, dict] 三元数组"),
@@ -4263,6 +4354,100 @@ def selftest():
                     cc_pg_reject_ok_525 = False
                     print("quality_audit: selftest round525 miss %s -> %s" % (expect_525, joined_525[:200]))
         record("closing-semantics-rejects-count-and-page-key-order-drift", cc_pg_reject_ok_525)
+
+        # 第526轮追加两条：script_inventory_report 的顶层/五个分区/annotations/runbook 键序与 runbook.expected 排序、
+        # role_mismatch 职责白名单契约；一条用真实 build_report() 加含非手册职责 role_mismatch 的富夹具验证不误报，
+        # 一条验证合法夹具接受加七种契约漂移被拒。
+        inv_ko_ok_526 = mod_522 is not None
+        if not inv_ko_ok_526:
+            print("quality_audit: selftest round526 inventory module unavailable")
+
+        def _rich_inv_526():
+            doc_526 = _rich_inv_522()
+            doc_526["runbook"]["role_mismatch"] = [{"file": "quality_audit.py", "role": "说明"}]
+            return doc_526
+
+        if inv_ko_ok_526:
+            built_526 = mod_522.build_report()
+            early_anno_526 = mod_522._annotations("")
+            issues_built_526 = _closing_report_semantics("data/script_inventory_report.json", built_526)
+            issues_rich_526 = _closing_report_semantics("data/script_inventory_report.json", _rich_inv_526())
+            inv_ko_ok_526 = (
+                not issues_built_526 and not issues_rich_526
+                and tuple(built_526) == _SEM_INVENTORY_TOP_KEYS
+                and all(tuple(built_526[p]) == _SEM_INVENTORY_PART_KEYS
+                        for p in ("data", "docs", "schema", "top", "top_dirs"))
+                and tuple(built_526["annotations"]) == _SEM_INVENTORY_ANNO_KEYS
+                and tuple(early_anno_526) == _SEM_INVENTORY_ANNO_KEYS
+                and tuple(built_526["runbook"]) == _SEM_INVENTORY_RUNBOOK_KEYS
+                and all(it.get("role") not in _SEM_INVENTORY_RUNBOOK_ROLES
+                        for it in built_526["runbook"]["role_mismatch"])
+            )
+            if not inv_ko_ok_526:
+                print("quality_audit: selftest round526 inventory key order miss %s"
+                      % (" | ".join(issues_built_526 + issues_rich_526)[:300] or "real inventory mismatch"))
+        record("closing-semantics-accepts-real-and-rich-inventory-key-order-fixtures", inv_ko_ok_526)
+
+        inv_ko_reject_ok_526 = True
+        if mod_522 is None:
+            inv_ko_reject_ok_526 = False
+        else:
+            rich_base_issues_526 = _closing_report_semantics(
+                "data/script_inventory_report.json", _rich_inv_526())
+            if rich_base_issues_526:
+                inv_ko_reject_ok_526 = False
+                print("quality_audit: selftest round526 legal rich rejected %s"
+                      % " | ".join(rich_base_issues_526)[:200])
+
+            def _inv_drift_526(mut):
+                doc_526 = _rich_inv_526()
+                mut(doc_526)
+                return " ".join(_closing_report_semantics("data/script_inventory_report.json", doc_526))
+
+            def _swap_top_526(d):
+                items = list(d.items())
+                items[0], items[1] = items[1], items[0]
+                d.clear()
+                d.update(items)
+
+            def _swap_part_526(d):
+                items = list(d["data"].items())
+                items[0], items[1] = items[1], items[0]
+                d["data"] = dict(items)
+
+            def _swap_anno_526(d):
+                items = list(d["annotations"].items())
+                items[0], items[1] = items[1], items[0]
+                d["annotations"] = dict(items)
+
+            def _swap_rb_526(d):
+                items = list(d["runbook"].items())
+                items[0], items[1] = items[1], items[0]
+                d["runbook"] = dict(items)
+
+            for mut_526, expect_526 in (
+                (_swap_top_526,
+                 "顶层键集与顺序须恰为固定十七键"),
+                (_swap_part_526,
+                 "data 键集与顺序须恰为 section/parse_error/documented/actual/undocumented/ghost/ok"),
+                (_swap_anno_526,
+                 "annotations 键集与顺序须恰为 section/parse_error/entries/commented/uncommented/prefixed/prefix_missing/prefix_unknown/prefix_scope_invalid/prefix_counts/generated/generated_named/generated_missing_script/ok"),
+                (_swap_rb_526,
+                 "runbook 键集与顺序须恰为 section/parse_error/expected/mentioned/prose_mentioned/prose_only/all_mentioned/missing/ghost/role_mismatch/ok"),
+                (lambda d: d.__setitem__("readme", "OTHER.md"),
+                 "generated_by/readme/section 须为固定报告身份常量"),
+                (lambda d: d["runbook"].__setitem__("expected", ["z.py", "a.py"]),
+                 "runbook.expected 须按字典序严格升序且不重复"),
+                (lambda d: d["runbook"].__setitem__(
+                    "role_mismatch", [{"file": "quality_audit.py", "role": "审计"}]),
+                 "role 须为 null 或不属于运行手册三类职责（审计/软检查/收尾同步）"),
+            ):
+                joined_526 = _inv_drift_526(mut_526)
+                if expect_526 not in joined_526:
+                    inv_ko_reject_ok_526 = False
+                    print("quality_audit: selftest round526 miss %s -> %s"
+                          % (expect_526, joined_526[:200]))
+        record("closing-semantics-rejects-inventory-key-order-drift", inv_ko_reject_ok_526)
 
         # 第514轮追加两条：评估共享模块抽离风险后不改结构，改为七支脚本本地路径守卫与异常摘要的差分一致性测试，
         # 以及成功行/失败恢复路径的绝对路径排查夹具。

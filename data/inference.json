@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-20 00:25"
+    "last_updated": "2026-12-20 01:25"
   },
   "inferences": [
     {
@@ -11433,6 +11433,110 @@
       "derivation": "第524轮结束时定理层 862 条、页面叶值 78,202、主审计自检 97 条、七套 19/11/12/12/50/33/97 合计 234 条、关系 81 条、版本 0.9.252。第525轮把关系由八十一条扩为八十八条（计数顶层十键、actual 九板块键加九固定键、untagged 九键、name_claims 六键、页面顶层十键可接 page_chars、site_copy 五/八/十键、extras_detail 八键），主审计自检追加两条（真实 build_report 加富夹具零误报；合法夹具接受加七种键序漂移拒绝），主审计从 97 增至 99；其余六支保持 19/11/12/12/50/33，七套变为 19/11/12/12/50/33/99 合计 236 条。新增八条定理使定理层 862→870，每条九个叶值共增七十二叶值，页面叶值从 78,202 增到 78,274，版本升为 0.9.253。",
       "conclusion": "第525轮收尾状态为版本 0.9.253、定理层 870 条、关系 88 条、主审计自检 99 条、七套合计 236 条、页面叶值 78,274",
       "application": "用于后续轮次核对版本号、定理条数、关系条数、自检条数与页面叶值是否与第525轮收尾一致；任何一项偏离都说明计数或版本同步不完整。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-semantic-inventory-top-level-keys-are-fixed-seventeen-in-order",
+      "title": "script_inventory_report 顶层键须按 build_report 字面量固定十七键顺序排列",
+      "premises": [
+        "closing-semantic-inventory-counts-keys-are-fixed-37-in-order",
+        "closing-semantic-script-inventory-must-not-recheck-top-level-ok-with-subpart-formula",
+        "script-inventory-report-must-satisfy-partition-set-and-annotation-arithmetic"
+      ],
+      "derivation": "check_script_inventory.build_report() 用单个 report 字面量返回结果，键及其插入顺序固定为 generated_by、readme、section、parse_error、documented、actual、undocumented、ghost、data、docs、schema、top、top_dirs、annotations、runbook、ok、counts。旧语义锁了 counts 的 37 键顺序与各分区关系，却没有锁顶层键序；由于收尾报告漂移比较用 Python 字典相等（忽略对象键序），顶层顺序漂移无法被发现。",
+      "conclusion": "script_inventory_report 顶层键集与顺序必须恰为上述固定十七键，任何增删或换序都属语义问题。",
+      "application": "主审计在 inventory 分支开头用 _SEM_INVENTORY_TOP_KEYS 比对 tuple(doc)，关系 inventory-toplevel-keys-order 配顶层首两键交换的负向夹具；本轮自检用 check_script_inventory.build_report() 真实输出断言零误报并核对顶层键序。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-semantic-inventory-partition-keys-are-fixed-seven-in-order",
+      "title": "script_inventory_report 的五个子树分区键须按七键固定顺序排列",
+      "premises": [
+        "script-inventory-report-must-satisfy-partition-set-and-annotation-arithmetic",
+        "closing-semantic-script-inventory-must-not-recheck-top-level-ok-with-subpart-formula",
+        "closing-semantic-inventory-counts-keys-are-fixed-37-in-order"
+      ],
+      "derivation": "check_script_inventory.py 的 _partition()、_top_partition() 与 _top_dirs_partition() 均以同一七键字面量返回对象：section、parse_error、documented、actual、undocumented、ghost、ok。旧语义逐键校验字段类型、差集与 ok 公式，却不校验这七个键的集合完整性与插入顺序，换序或额外键不会进入语义诊断。",
+      "conclusion": "data、docs、schema、top、top_dirs 五个子树分区的键集与顺序均须恰为 section/parse_error/documented/actual/undocumented/ghost/ok。",
+      "application": "主审计的 check_part 在确认分区为对象且非顶层 scripts 入口后，用 _SEM_INVENTORY_PART_KEYS 比对 tuple(part)；关系 inventory-partition-keys-order 配 data 分区首两键交换夹具；本轮自检断言真实 build_report() 的五个分区键序全部匹配。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-semantic-inventory-annotations-keys-are-fixed-fourteen-in-order",
+      "title": "script_inventory_report 的 annotations 顶层键在正常与无树块分支均须为固定十四键顺序",
+      "premises": [
+        "closing-semantic-inventory-prefix-unknown-items-are-file-prefix-objects",
+        "closing-semantic-inventory-prefix-scope-invalid-items-allow-null-scope",
+        "script-inventory-report-must-satisfy-partition-set-and-annotation-arithmetic"
+      ],
+      "derivation": "check_script_inventory._annotations() 的正常返回与 block 为 None 时的提前返回都按 section、parse_error、entries、commented、uncommented、prefixed、prefix_missing、prefix_unknown、prefix_scope_invalid、prefix_counts、generated、generated_named、generated_missing_script、ok 十四键构造字典，两分支键序一致。旧语义检查了各列表条目形状、前缀白名单与守恒关系，但没有锁 annotations 顶层键序与完整键集。",
+      "conclusion": "annotations 顶层键集与顺序须恰为上述固定十四键，正常分支与 no-tree-block 提前返回分支都不得增删或换序。",
+      "application": "主审计在 annotations 为对象时用 _SEM_INVENTORY_ANNO_KEYS 比对 tuple(anno)，关系 inventory-annotations-keys-order 配首两键交换夹具；本轮自检同时核对真实报告的 annotations 键序与 _annotations(\"\") 提前返回键序。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-semantic-inventory-runbook-keys-are-fixed-eleven-in-order",
+      "title": "script_inventory_report 的 runbook 顶层键须按 _runbook_partition 固定十一键顺序排列",
+      "premises": [
+        "closing-semantic-inventory-role-mismatch-items-are-file-role-objects",
+        "closing-semantic-inventory-runbook-ghost-is-computed-against-top-level-actual",
+        "script-inventory-report-must-satisfy-partition-set-and-annotation-arithmetic"
+      ],
+      "derivation": "check_script_inventory._runbook_partition() 以单个返回字典字面量固定键序：section、parse_error、expected、mentioned、prose_mentioned、prose_only、all_mentioned、missing、ghost、role_mismatch、ok。旧语义覆盖了 prose_only/all_mentioned/missing/ghost/ok 等跨字段关系与 role_mismatch 条目形状，但没有锁 runbook 顶层键集与顺序。",
+      "conclusion": "runbook 顶层键集与顺序须恰为上述固定十一键，任何增删或换序都属语义问题。",
+      "application": "主审计在 runbook 为对象时用 _SEM_INVENTORY_RUNBOOK_KEYS 比对 tuple(rb)，关系 inventory-runbook-keys-order 配首两键交换夹具；本轮自检校验真实报告 runbook 键序并验证换序漂移被拒。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-semantic-inventory-identity-constants-are-fixed-report-values",
+      "title": "script_inventory_report 的 generated_by、readme 与 section 须为固定报告身份常量",
+      "premises": [
+        "closing-semantic-inventory-top-level-keys-are-fixed-seventeen-in-order",
+        "closing-semantic-script-inventory-must-not-recheck-top-level-ok-with-subpart-formula",
+        "closing-semantic-inventory-counts-keys-are-fixed-37-in-order"
+      ],
+      "derivation": "check_script_inventory.build_report() 的返回字面量把 generated_by 固定为 scripts/check_script_inventory.py、readme 固定为 README.md、section 固定为 ## 目录结构 / scripts/。旧字段规则只要求三者是字符串，不要求等于这三个生成器常量，因此改名、换读其它 README 或改 section 锚点标签时语义层不会报错。",
+      "conclusion": "script_inventory_report 的 generated_by/readme/section 必须分别等于 scripts/check_script_inventory.py、README.md、## 目录结构 / scripts/。",
+      "application": "主审计在 inventory 分支开头校验这三个身份常量，关系 inventory-toplevel-identity-constants 配把 readme 改为 OTHER.md 的负向夹具；本轮自检确认真实报告与富夹具均命中固定常量。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-semantic-inventory-runbook-expected-is-strictly-sorted-unique",
+      "title": "script_inventory_report 的 runbook.expected 须按字典序严格升序且不重复",
+      "premises": [
+        "closing-semantic-inventory-role-mismatch-items-are-file-role-objects",
+        "closing-semantic-inventory-runbook-ghost-is-computed-against-top-level-actual",
+        "closing-semantic-script-inventory-must-not-recheck-top-level-ok-with-subpart-formula"
+      ],
+      "derivation": "_runbook_partition() 通过 expected = sorted(n for n in actual if roles.get(n) in RUNBOOK_ROLES) 生成 expected；actual 来自按文件名 sorted(os.listdir(...)) 的 _actual_files() 且无重复，因此 expected 必为严格升序且不重复的字符串列表。旧语义只校验 expected 与 mentioned 的覆盖关系及 counts 镜像，不校验其排序，手工重排或追加重复项不会被语义层拦住。",
+      "conclusion": "runbook.expected 必须按字典序严格升序排列且不得含重复项。",
+      "application": "主审计在 runbook 分支校验 expected 相邻元素不得出现 >=，关系 inventory-runbook-expected-sorted-unique 配 [z.py,a.py] 逆序夹具；本轮自检以真实报告与富夹具验证接受及拒绝。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-semantic-inventory-role-mismatch-roles-are-outside-runbook-roles",
+      "title": "script_inventory_report 的 runbook.role_mismatch 每项 role 须为 null 或不属于运行手册三类职责",
+      "premises": [
+        "closing-semantic-inventory-role-mismatch-items-are-file-role-objects",
+        "closing-semantic-inventory-runbook-keys-are-fixed-eleven-in-order",
+        "closing-semantic-inventory-runbook-ghost-is-computed-against-top-level-actual"
+      ],
+      "derivation": "_runbook_partition() 只在 n 属于 actual 且 roles.get(n) 不在 RUNBOOK_ROLES（审计、软检查、收尾同步）时把 {file,role} 追加到 role_mismatch；缺合法职责前缀的脚本 roles.get(n) 为 None，其余进入 role_mismatch 的 non-null role 必为职责词表中三类之外的其它前缀。旧语义只校验 file/role 两键与类型，允许 role 仍写成审计/软检查/收尾同步而语义通过。",
+      "conclusion": "runbook.role_mismatch 每项的 role 必须为 null 或不属于审计/软检查/收尾同步三类运行手册职责。",
+      "application": "主审计在 role_mismatch 条目形状校验后追加白名单排除检查，关系 inventory-runbook-role-mismatch-outside-runbook-roles 配 role 为审计的负向夹具；本轮自检以 role 为说明的富夹具验证合法 null/非手册角色接受与手册角色拒绝。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round526-inventory-key-order-contracts-bump-version-to-0.9.254-and-leaf-count-to-78346",
+      "title": "第526轮补齐 script_inventory_report 顶层/分区/子报告键序与 runbook 契约，版本升至 0.9.254、定理层 878 条、页面叶值增至 78,346",
+      "premises": [
+        "closing-semantic-inventory-top-level-keys-are-fixed-seventeen-in-order",
+        "closing-semantic-inventory-role-mismatch-roles-are-outside-runbook-roles",
+        "round525-count-and-page-key-order-contracts-bump-version-to-0.9.253-and-leaf-count-to-78274"
+      ],
+      "derivation": "第525轮结束时定理层 870 条、页面叶值 78,274、主审计自检 99 条、七套 19/11/12/12/50/33/99 合计 236 条、关系 88 条、版本 0.9.253。第526轮把关系由八十八条扩为九十五条（顶层十七键、五个子树分区七键、annotations 十四键、runbook 十一键、身份常量、expected 严格升序去重、role_mismatch 非手册职责），主审计自检追加两条（真实 build_report 加富夹具零误报；合法夹具接受加七种漂移拒绝），主审计从 99 增至 101；其余六支保持 19/11/12/12/50/33，七套变为 19/11/12/12/50/33/101 合计 238 条。新增八条定理使定理层 870→878，每条九个叶值共增七十二叶值，页面叶值从 78,274 增到 78,346，版本升为 0.9.254。",
+      "conclusion": "第526轮收尾状态为版本 0.9.254、定理层 878 条、关系 95 条、主审计自检 101 条、七套合计 238 条、页面叶值 78,346",
+      "application": "用于后续轮次核对版本号、定理条数、关系条数、自检条数与页面叶值是否与第526轮收尾一致；任何一项偏离都说明计数或版本同步不完整。",
       "confidence": "verified"
     }
   ]
