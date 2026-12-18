@@ -282,6 +282,18 @@ runbook.role_mismatch 每项恰含 file/role 两键且 file 为字符串、role 
 用合法夹具接受加七种漂移（三清单条目缺键/错类型、prefix_counts 键序倒置与未知前缀、runbook.ghost 不按
 actual 计算、counts 键序交换）断言拒绝，并断言旧 str_list 写法（prefix_unknown 为字符串数组）已改为报
 「须为对象数组」。主审计自检 91→93 条，七套合计 19+11+12+12+50+33+93=230 条。
+
+第 523 轮：审计 skill_plan_audit 报告与 audit_skill_plans.build_report() 的字段契约：errors/warnings 条目此前只用
+set(item) 判三键存在，既不管键序也不管空串与 check 取值；data_gaps 条目此前只判 hero/skill 为字符串，允许夹带
+多余键且不查 hero 顺序与组合重复；counts 此前只查值为非负整数，键序互换或多键均发现不了；报告顶层八键也无键序
+契约。由于收尾漂移比较用 dict 相等（忽略对象键序），键序漂移只能靠语义层拦住。本轮新增 _SEM_SKILL_TOP_KEYS、
+_SEM_SKILL_MESSAGE_KEYS、_SEM_SKILL_GAP_KEYS、_SEM_SKILL_COUNT_KEYS 与 21 项 _SEM_SKILL_CHECK_NAMES 白名单，
+CLOSING_SEMANTIC_RELATIONS 由 69 条扩为 75 条（顶层八键键序、errors/warnings 条目键序与非空、check 白名单、
+data_gaps 恰含 hero/skill 两非空键、data_gaps 的 hero 非降序且组合不重复、counts 键序 heroes/plans）；
+主审计 selftest 追加两条：用 audit_skill_plans.build_report() 真实输出断言零误报并核对顶层与 counts 键序，另造
+含双错误双警告、跨英雄 data_gaps 的富夹具断言接受；用合法夹具接受加八种漂移（顶层键序、errors 键序、warnings
+未知检查项、空 detail、data_gaps 多键、hero 降序、组合重复、counts 键序交换）断言拒绝。主审计自检 93→95 条，
+七套合计 19+11+12+12+50+33+95=232 条。
 """
 import hashlib
 import importlib
@@ -927,6 +939,12 @@ CLOSING_SEMANTIC_RELATIONS = (
     {"id": "skill-data-gaps-shape", "label": "data/skill_plan_audit.json", "description": "data_gaps 每项含 hero 与 skill 字符串"},
     {"id": "skill-legacy-heroes-sorted-unique", "label": "data/skill_plan_audit.json", "description": "legacy_heroes 须为严格升序且不重复的字符串序列"},
     {"id": "skill-error-warning-item-shape", "label": "data/skill_plan_audit.json", "description": "errors 与 warnings 每项含 hero/check/detail 三字符串"},
+    {"id": "skill-toplevel-keys-order", "label": "data/skill_plan_audit.json", "description": "顶层键集与顺序须恰为 build_report 返回的固定八键"},
+    {"id": "skill-error-warning-entry-order", "label": "data/skill_plan_audit.json", "description": "errors/warnings 每项须恰含 hero/check/detail 三键且按此顺序、三者非空"},
+    {"id": "skill-error-warning-check-whitelist", "label": "data/skill_plan_audit.json", "description": "errors/warnings 每项 check 须属生成器 21 个已知检查项白名单"},
+    {"id": "skill-data-gaps-entry-exact-keys", "label": "data/skill_plan_audit.json", "description": "data_gaps 每项须恰含 hero/skill 两非空字符串键且按此顺序"},
+    {"id": "skill-data-gaps-sorted-unique", "label": "data/skill_plan_audit.json", "description": "data_gaps 的 hero 须非降序且 hero/skill 组合不得重复"},
+    {"id": "skill-counts-keys-order", "label": "data/skill_plan_audit.json", "description": "counts 键集与顺序须恰为 heroes/plans"},
 )
 
 # check_count_claims.build_report() 里的固定契约：claims_by_source 以 OrderedDict 六源初始化、counts 以
@@ -960,6 +978,23 @@ _SEM_INVENTORY_COUNT_KEYS = (
     "annotations_generated_missing_script",
     "runbook_expected", "runbook_mentioned", "runbook_missing", "runbook_ghost",
     "runbook_role_mismatch",
+)
+
+# audit_skill_plans.build_report() 的返回字典按固定键序构造：顶层八键、errors/warnings 条目
+# {"hero","check","detail"}、data_gaps 条目 {"hero","skill"}（外层 for slug in sorted(hb) 保证 hero 非降序，
+# 每对 hero/skill 只追加一次）、counts {"heroes","plans"}；check 只可能是下列 21 个检查项名之一，
+# 故这些键序/非空/白名单/排序契约都可直接断言。
+_SEM_SKILL_TOP_KEYS = ("checked", "strict_convention", "legacy_convention", "legacy_heroes",
+                       "data_gaps", "errors", "warnings", "counts")
+_SEM_SKILL_MESSAGE_KEYS = ("hero", "check", "detail")
+_SEM_SKILL_GAP_KEYS = ("hero", "skill")
+_SEM_SKILL_COUNT_KEYS = ("heroes", "plans")
+_SEM_SKILL_CHECK_NAMES = (
+    "caveat", "confidence", "keys", "order.len", "order.levels", "order.over-level",
+    "order.skill.missing", "order.skill.not-in-slots", "order.why.short", "pending.empty",
+    "pending.len", "talents.confidence", "talents.len", "talents.levels",
+    "talents.pick.missing", "talents.swap.short", "talents.text_zh", "talents.why.short",
+    "then.budget-math", "then.no-budget-math", "then.no-lv18",
 )
 
 # check_page_freshness.compare() 只产出七种 diff：value/type/missing-in-page/extra-in-page/length
@@ -1488,6 +1523,8 @@ def _closing_report_semantics(label, doc):
                         "描述里的 4 档个数须等于档位表内值为 4 的技能数、档位表之和为 14 且每值 1~4")
 
     elif label == "data/skill_plan_audit.json":
+        if tuple(doc) != _SEM_SKILL_TOP_KEYS:
+            bad("top-level", "顶层键集与顺序须恰为 checked/strict_convention/legacy_convention/legacy_heroes/data_gaps/errors/warnings/counts")
         checked = doc.get("checked") if _sem_nonneg_int(doc.get("checked")) else None
         strict = doc.get("strict_convention") if _sem_nonneg_int(doc.get("strict_convention")) else None
         legacy = doc.get("legacy_convention") if _sem_nonneg_int(doc.get("legacy_convention")) else None
@@ -1506,11 +1543,42 @@ def _closing_report_semantics(label, doc):
                     if not (isinstance(item, dict) and set(item) == {"hero", "check", "detail"}
                             and all(isinstance(item.get(k), str) for k in ("hero", "check", "detail"))):
                         bad("%s[%d]" % (key, idx), "须含 hero/check/detail 三字符串")
+                    if not isinstance(item, dict):
+                        continue
+                    if list(item.keys()) != list(_SEM_SKILL_MESSAGE_KEYS):
+                        bad("%s[%d]" % (key, idx), "键集与顺序须恰为 hero/check/detail")
+                    if all(k in item for k in _SEM_SKILL_MESSAGE_KEYS) and all(
+                            isinstance(item.get(k), str) for k in _SEM_SKILL_MESSAGE_KEYS) and any(
+                            not item.get(k).strip() for k in _SEM_SKILL_MESSAGE_KEYS):
+                        bad("%s[%d]" % (key, idx), "hero/check/detail 须均为非空字符串")
+                    chk = item.get("check")
+                    if isinstance(chk, str) and chk not in _SEM_SKILL_CHECK_NAMES:
+                        bad("%s[%d].check" % (key, idx),
+                            "须属生成器检查项白名单（未知检查项：%s）" % chk)
         gaps = doc.get("data_gaps")
         if not isinstance(gaps, list) or any(
                 not (isinstance(g, dict) and isinstance(g.get("hero"), str) and isinstance(g.get("skill"), str))
                 for g in gaps):
             bad("data_gaps", "须为含 hero 与 skill 字符串的对象数组")
+        if isinstance(gaps, list):
+            for idx, g in enumerate(gaps):
+                if not (isinstance(g, dict) and list(g.keys()) == list(_SEM_SKILL_GAP_KEYS)
+                        and all(isinstance(g.get(k), str) and g.get(k).strip() for k in _SEM_SKILL_GAP_KEYS)):
+                    bad("data_gaps[%d]" % idx, "须恰含 hero/skill 两字符串键且按此顺序")
+            gap_heroes = [g.get("hero") for g in gaps
+                          if isinstance(g, dict) and isinstance(g.get("hero"), str)]
+            if any(gap_heroes[i] > gap_heroes[i + 1] for i in range(len(gap_heroes) - 1)):
+                bad("data_gaps", "hero 须非降序")
+            seen_gaps = set()
+            dup_gap = False
+            for g in gaps:
+                if isinstance(g, dict) and isinstance(g.get("hero"), str) and isinstance(g.get("skill"), str):
+                    pair = (g["hero"], g["skill"])
+                    if pair in seen_gaps:
+                        dup_gap = True
+                    seen_gaps.add(pair)
+            if dup_gap:
+                bad("data_gaps", "hero/skill 组合不得重复")
         counts = doc.get("counts")
         if isinstance(counts, dict) and all(isinstance(k, str) and _sem_nonneg_int(v) for k, v in counts.items()):
             heroes = counts.get("heroes")
@@ -1523,6 +1591,9 @@ def _closing_report_semantics(label, doc):
                 bad("counts.plans", "须等于 checked")
             if _sem_nonneg_int(heroes) and checked is not None and heroes < checked:
                 bad("counts.heroes", "不得小于 checked")
+        raw_counts = doc.get("counts")
+        if isinstance(raw_counts, dict) and tuple(raw_counts) != _SEM_SKILL_COUNT_KEYS:
+            bad("counts", "键集与顺序须恰为 heroes/plans")
 
     return issues
 
@@ -3033,6 +3104,15 @@ def selftest():
             items[0], items[1] = items[1], items[0]
             doc["counts"] = dict(items)
 
+        def mut_skill_top_swap_523(doc):
+            items = list(doc.items())
+            items[0], items[1] = items[1], items[0]
+            doc.clear()
+            doc.update(items)
+
+        def mut_skill_counts_swap_523(doc):
+            doc["counts"] = {"plans": doc["counts"]["plans"], "heroes": doc["counts"]["heroes"]}
+
         relation_matrix = {
             "count-claims-counts-sum": ("data/count_claim_report.json", mut_set("counts.OK", 1), "三分类之和须等于 claim_count"),
             "count-untagged-length": ("data/count_claim_report.json", mut_many(mut_set("counts.UNTAGGED", 1), mut_set("untagged", [])), "长度须等于 counts.UNTAGGED"),
@@ -3103,6 +3183,12 @@ def selftest():
             "skill-data-gaps-shape": ("data/skill_plan_audit.json", mut_set("data_gaps", [{"hero": 1, "skill": "x"}]), "data_gaps 须为含 hero 与 skill 字符串的对象数组"),
             "skill-legacy-heroes-sorted-unique": ("data/skill_plan_audit.json", mut_set("legacy_heroes", ["clinkz", "beastmaster", "broodmother", "dragon-knight", "lone-druid"]), "legacy_heroes 须为严格升序且不重复的字符串序列"),
             "skill-error-warning-item-shape": ("data/skill_plan_audit.json", mut_set("errors", [{"hero": "a", "check": "b"}]), "errors[0] 须含 hero/check/detail 三字符串"),
+            "skill-toplevel-keys-order": ("data/skill_plan_audit.json", mut_skill_top_swap_523, "顶层键集与顺序须恰为 checked/strict_convention/legacy_convention/legacy_heroes/data_gaps/errors/warnings/counts"),
+            "skill-error-warning-entry-order": ("data/skill_plan_audit.json", mut_set("errors", [{"check": "keys", "hero": "a", "detail": "x"}]), "errors[0] 键集与顺序须恰为 hero/check/detail"),
+            "skill-error-warning-check-whitelist": ("data/skill_plan_audit.json", mut_set("warnings", [{"hero": "a", "check": "bogus", "detail": "x"}]), "warnings[0].check 须属生成器检查项白名单（未知检查项：bogus）"),
+            "skill-data-gaps-entry-exact-keys": ("data/skill_plan_audit.json", mut_set("data_gaps", [{"hero": "a", "skill": "x", "extra": 1}]), "data_gaps[0] 须恰含 hero/skill 两字符串键且按此顺序"),
+            "skill-data-gaps-sorted-unique": ("data/skill_plan_audit.json", mut_set("data_gaps", [{"hero": "b", "skill": "x"}, {"hero": "a", "skill": "y"}]), "data_gaps hero 须非降序"),
+            "skill-counts-keys-order": ("data/skill_plan_audit.json", mut_skill_counts_swap_523, "counts 键集与顺序须恰为 heroes/plans"),
         }
         matrix_ok = (set(relation_matrix) == set(rel_ids) and len(relations) == len(rel_ids))
         for r in relations:
@@ -3702,6 +3788,95 @@ def selftest():
                 inv_reject_ok_522 = False
                 print("quality_audit: selftest round522 miss %s -> %s" % (expect_522, joined_522[:200]))
         record("closing-semantics-rejects-inventory-diagnostic-drift", inv_reject_ok_522)
+
+        # 第523轮追加两条：skill_plan_audit 报告与 audit_skill_plans.build_report() 的键序/非空/白名单契约
+        # （顶层八键键序、errors/warnings 条目 hero→check→detail 键序且均非空、check 属 21 项白名单、
+        # data_gaps 恰含 hero/skill 两非空键、hero 非降序且组合不重复、counts 键序 heroes→plans）；
+        # 一条用真实 build_report() 加富夹具验证不误报，一条验证合法夹具被接受、八种契约漂移被拒绝。
+        spa_ok_523 = True
+        mod_523 = None
+        try:
+            sys.dont_write_bytecode = True
+            spec_523 = _ilu517.spec_from_file_location(
+                "qa_selftest_spa_523",
+                os.path.join(os.path.dirname(os.path.abspath(__file__)), "audit_skill_plans.py"))
+            mod_523 = _ilu517.module_from_spec(spec_523)
+            spec_523.loader.exec_module(mod_523)
+        except Exception as exc_523:  # noqa: BLE001
+            mod_523 = None
+            spa_ok_523 = False
+            print("quality_audit: selftest round523 skill plan module load failed (%s)" % type(exc_523).__name__)
+
+        def _rich_spa_523():
+            doc_523 = sem_copy("data/skill_plan_audit.json")
+            doc_523.update({
+                "checked": 5, "strict_convention": 3, "legacy_convention": 2,
+                "legacy_heroes": ["broodmother", "clinkz"],
+                "data_gaps": [
+                    {"hero": "beastmaster", "skill": "beastmaster_inner_beast"},
+                    {"hero": "beastmaster", "skill": "beastmaster_axes"},
+                    {"hero": "dragon-knight", "skill": "dragon_knight_dragon_blood"},
+                ],
+                "errors": [{"hero": "beastmaster", "check": "keys", "detail": "bad"}],
+                "warnings": [{"hero": "broodmother", "check": "order.why.short", "detail": "short"}],
+                "counts": {"heroes": 7, "plans": 5},
+            })
+            return doc_523
+
+        if spa_ok_523 and mod_523 is not None:
+            built_523 = mod_523.build_report()
+            issues_built_523 = _closing_report_semantics("data/skill_plan_audit.json", built_523)
+            issues_rich_523 = _closing_report_semantics("data/skill_plan_audit.json", _rich_spa_523())
+            spa_ok_523 = (not issues_built_523 and not issues_rich_523
+                          and tuple(built_523) == _SEM_SKILL_TOP_KEYS
+                          and tuple(built_523["counts"]) == _SEM_SKILL_COUNT_KEYS
+                          and all(list(g) == ["hero", "skill"] for g in built_523["data_gaps"]))
+            if not spa_ok_523:
+                print("quality_audit: selftest round523 skill plan contract miss %s"
+                      % (" | ".join(issues_built_523 + issues_rich_523)[:300] or "real skill plan mismatch"))
+        record("closing-semantics-accepts-real-and-rich-skill-plan-fixtures", spa_ok_523)
+
+        spa_reject_ok_523 = True
+        rich_base_issues_523 = _closing_report_semantics(
+            "data/skill_plan_audit.json", _rich_spa_523())
+        if rich_base_issues_523:
+            spa_reject_ok_523 = False
+            print("quality_audit: selftest round523 legal rich skill plan rejected %s"
+                  % " | ".join(rich_base_issues_523)[:300])
+
+        def _spa_drift_523(mut):
+            doc_523 = _rich_spa_523()
+            mut(doc_523)
+            return " ".join(_closing_report_semantics("data/skill_plan_audit.json", doc_523))
+
+        def _swap_top_523(d):
+            items = list(d.items())
+            items[0], items[1] = items[1], items[0]
+            d.clear()
+            d.update(items)
+
+        for mut_523, expect_523 in (
+            (_swap_top_523, "顶层键集与顺序须恰为 checked/strict_convention/legacy_convention/legacy_heroes/data_gaps/errors/warnings/counts"),
+            (lambda d: d.__setitem__("errors", [{"check": "keys", "hero": "beastmaster", "detail": "bad"}]),
+             "errors[0] 键集与顺序须恰为 hero/check/detail"),
+            (lambda d: d.__setitem__("warnings", [{"hero": "broodmother", "check": "bogus", "detail": "short"}]),
+             "warnings[0].check 须属生成器检查项白名单（未知检查项：bogus）"),
+            (lambda d: d.__setitem__("errors", [{"hero": "beastmaster", "check": "keys", "detail": ""}]),
+             "errors[0] hero/check/detail 须均为非空字符串"),
+            (lambda d: d["data_gaps"][0].__setitem__("extra", 1),
+             "data_gaps[0] 须恰含 hero/skill 两字符串键且按此顺序"),
+            (lambda d: d.__setitem__("data_gaps", [{"hero": "dragon-knight", "skill": "x"}, {"hero": "beastmaster", "skill": "y"}]),
+             "data_gaps hero 须非降序"),
+            (lambda d: d.__setitem__("data_gaps", [{"hero": "beastmaster", "skill": "x"}, {"hero": "beastmaster", "skill": "x"}]),
+             "data_gaps hero/skill 组合不得重复"),
+            (lambda d: d.__setitem__("counts", {"plans": 5, "heroes": 7}),
+             "counts 键集与顺序须恰为 heroes/plans"),
+        ):
+            joined_523 = _spa_drift_523(mut_523)
+            if expect_523 not in joined_523:
+                spa_reject_ok_523 = False
+                print("quality_audit: selftest round523 miss %s -> %s" % (expect_523, joined_523[:200]))
+        record("closing-semantics-rejects-skill-plan-contract-drift", spa_reject_ok_523)
 
         # 第514轮追加两条：评估共享模块抽离风险后不改结构，改为七支脚本本地路径守卫与异常摘要的差分一致性测试，
         # 以及成功行/失败恢复路径的绝对路径排查夹具。

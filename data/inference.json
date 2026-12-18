@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-19 16:25"
+    "last_updated": "2026-12-19 22:25"
   },
   "inferences": [
     {
@@ -11173,6 +11173,84 @@
       "derivation": "第521轮结束时定理层 844 条、页面叶值 78,040、主审计自检 91 条、七套 19/11/12/12/50/33/91 合计 228 条、关系 63 条、版本 0.9.249。第522轮把三处字段类型 str_list 改回 dict_list，关系由六十三条扩为六十九条（prefix_unknown 条目形状、prefix_scope_invalid 条目形状含可空 scope、role_mismatch 条目形状含可空 role、prefix_counts 键序与白名单、runbook.ghost 对 actual、counts 37 键键序），主审计自检追加两条（真实 check_script_inventory.build_report() 加富夹具零误报；合法夹具接受加七种关系漂移与旧 str_list 写法被拒验证），主审计从 91 增至 93；其余六支保持 19/11/12/12/50/33，七套变为 19/11/12/12/50/33/93 合计 230 条。新增六条定理使定理层 844→850，每条九个叶值共增五十四叶值，页面叶值从 78,040 增到 78,094，版本升为 0.9.250。",
       "conclusion": "第522轮收尾应核对版本 0.9.250、定理层 850 条、关系 69 条、七套自检 230 条（19/11/12/12/50/33/93）、quality counts 四十三键、info 十三条与页面叶值 78,094，审计保持 0 error / 0 warning。",
       "application": "按固定顺序刷新五份软检查与 selftest_summary 报告，再执行页面重建、发布副本同步与两轮质量/新鲜度收敛；最后核对 inference=850、selftest_summary_cases=230、counts 键数 43、info 13、页面叶值 78,094、版本 0.9.250、新鲜度差异 0 且副本同字节，再提交并同步 GitHub。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-semantic-skill-plan-top-level-keys-are-fixed-eight-in-order",
+      "title": "skill_plan_audit 报告的顶层键集与顺序须恰为 build_report() 返回的固定八键",
+      "premises": [
+        "closing-semantic-field-manifest-must-cover-all-top-level-and-fixed-container-keys",
+        "closing-semantic-count-claim-source-and-status-key-orders-are-contracts",
+        "closing-report-semantics-must-validate-denominators-not-only-top-level-equality"
+      ],
+      "derivation": "audit_skill_plans.build_report() 以一次性字面量返回报告，键顺序固定为 checked、strict_convention、legacy_convention、legacy_heroes、data_gaps、errors、warnings、counts。主审计的漂移比较用 Python 字典相等，而字典相等只比值不看键序，所以把 checked 与 strict_convention 互换（两者值相同）或重排任意顶层键都不会被漂移检查发现；CLOSING_SEMANTIC_FIELD_RULES 也只逐字段查类型不查键序。把 tuple(doc.keys()) 与固定八键常量整体比对，才能同时锁住键集、键序与缺失/多键。",
+      "conclusion": "skill_plan_audit 报告的顶层键序列必须恰好等于 checked/strict_convention/legacy_convention/legacy_heroes/data_gaps/errors/warnings/counts 八键。",
+      "application": "主审计在 skill_plan 分支入口比较 tuple(doc) 与 _SEM_SKILL_TOP_KEYS；自检用交换前两键的变异夹具验证拒绝，同时断言真实 build_report() 的顶层键序与常量一致。新增/删除/重排顶层字段时须同步常量与夹具。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-semantic-skill-plan-messages-are-hero-check-detail-objects-with-known-checks",
+      "title": "skill_plan_audit 的 errors/warnings 条目须按 hero→check→detail 键序且均为非空字符串，check 须在生成器已知检查项白名单内",
+      "premises": [
+        "closing-semantic-field-manifest-must-cover-all-top-level-and-fixed-container-keys",
+        "closing-report-semantics-must-validate-denominators-not-only-top-level-equality",
+        "closing-semantic-tightening-a-rule-requires-updating-legal-fixtures-not-only-negative-ones"
+      ],
+      "derivation": "build_report() 把内部 (slug, check, detail) 三元组统一转换成 {'hero': a, 'check': b, 'detail': c}，键序固定为 hero、check、detail；check 只取自审计源码里硬编码的二十一个检查项名（keys、confidence、caveat、order.len、order.levels、order.over-level、order.skill.missing、order.skill.not-in-slots、order.why.short、pending.empty、pending.len、talents.confidence、talents.len、talents.levels、talents.pick.missing、talents.swap.short、talents.text_zh、talents.why.short、then.budget-math、then.no-budget-math、then.no-lv18），路径拼接出的 slug 与 detail 也非空。旧校验只用 set(item) 判存在三键与值是字符串，键序颠倒、空串或未知 check 名都能通过，因此须补键序、非空与白名单三层。",
+      "conclusion": "errors 与 warnings 每项键序必须为 hero→check→detail，三值均为非空字符串，且 check 属于二十一项白名单。",
+      "application": "主审计逐项断言 list(item.keys()) 等于三键常量、三值 strip 后非空、check 属于 _SEM_SKILL_CHECK_NAMES；自检富夹具用合法 keys 与 order.why.short 验证接受，用键序颠倒、空 detail、未知检查项 bogus 分别验证拒绝。若 audit_skill_plans 新增检查项，必须同步白名单，否则语义校验会报警。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-semantic-skill-plan-data-gaps-are-exact-hero-skill-objects",
+      "title": "skill_plan_audit 的 data_gaps 每项须恰含按 hero→skill 顺序的两枚非空字符串键",
+      "premises": [
+        "closing-semantic-field-manifest-must-cover-all-top-level-and-fixed-container-keys",
+        "leveling-budget-and-skill-plan-reports-must-satisfy-count-conservation",
+        "closing-semantic-tightening-a-rule-requires-updating-legal-fixtures-not-only-negative-ones"
+      ],
+      "derivation": "build_report() 把无成长数组的数据缺口收集成 (slug, skill) 二元组，最后统一转换成 {'hero': a, 'skill': b} 对象数组，两个值来自英雄 slug 与技能 id 均非空且键序固定。此前语义层只检查每项 hero 与 skill 是字符串且整个字段为对象数组，允许对象夹带第三个键，也允许空 hero/skill 字符串通过；空字符串同样满足 isinstance(str)，但无法对应任何真实英雄或技能，属于无效缺口条目。",
+      "conclusion": "data_gaps 每项对象必须恰含 hero、skill 两个键并按 hero→skill 顺序排列，两值均为非空字符串。",
+      "application": "主审计逐项比较 list(g.keys()) 与 _SEM_SKILL_GAP_KEYS 并检查两值 strip 非空；自检富夹具含同英雄两条与跨英雄一条带额外键的条目验证接受/拒绝（额外键由本规则拒绝），真实 build_report() 的三条缺口经同规则零误报。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-semantic-skill-plan-data-gaps-hero-order-and-pair-uniqueness",
+      "title": "skill_plan_audit 的 data_gaps 按 hero 非降序排列且 hero/skill 组合不得重复",
+      "premises": [
+        "leveling-budget-and-skill-plan-reports-must-satisfy-count-conservation",
+        "closing-report-semantics-must-validate-denominators-not-only-top-level-equality",
+        "closing-semantic-tightening-a-rule-requires-updating-legal-fixtures-not-only-negative-ones"
+      ],
+      "derivation": "build_report() 外层按 sorted(hb) 遍历英雄 slug，因此缺口记录的 hero 序列必然随字典序遍历而非降序；内层先统计单个英雄每个技能在加点计划里出现的次数，再按出现顺序遍历该字典，每个技能只判断一次并最多追加一条 (slug, sk)，所以同一 hero/skill 组合不会重复。内层顺序取决于 order 中技能首次出现的顺序而非字典序，故不能要求同英雄内 skill 升序，只能要求 hero 非降序与组合唯一。",
+      "conclusion": "data_gaps 的 hero 序列必须非降序，且 (hero, skill) 组合不得重复；同英雄内 skill 顺序不受字典序约束。",
+      "application": "主审计检查相邻 hero 是否出现前项大于后项，并用集合检查 (hero, skill) 重复；自检用 dragon-knight 在 beastmaster 之前验证 hero 降序被拒，用两条 beastmaster 同技能验证组合重复被拒，富夹具用同英雄不同技能验证合法。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-semantic-skill-plan-counts-keys-are-heroes-and-plans-in-order",
+      "title": "skill_plan_audit 的 counts 键集与顺序须恰为 heroes→plans",
+      "premises": [
+        "closing-semantic-field-manifest-must-cover-all-top-level-and-fixed-container-keys",
+        "closing-semantic-count-claim-source-and-status-key-orders-are-contracts",
+        "closing-report-semantics-must-validate-denominators-not-only-top-level-equality"
+      ],
+      "derivation": "build_report() 返回的 counts 固定为 {'heroes': len(hb['heroes']), 'plans': strict_n + len(legacy)}，键序 heroes、plans 与字段值一起确定。旧语义校验把 counts 当字符串到非负整数的映射，并单独检查 plans 等于 checked、heroes 不小于 checked：键序互换后按名取值仍正确，值关系也照旧成立；多一个值为零的无关键同样能通过字段类型与值检查。漂移比较的字典相等又忽略键序，因此必须单独断言 counts 的键序列。",
+      "conclusion": "tuple(counts.keys()) 必须恰好等于 ('heroes', 'plans')。",
+      "application": "主审计在 skill_plan 分支配对字段规则 map 之后比较 tuple(raw_counts) 与 _SEM_SKILL_COUNT_KEYS；负例矩阵用交换 heroes/plans 键序的夹具验证命中「counts 键集与顺序须恰为 heroes/plans」，真实 build_report() 与合法夹具均通过。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round523-skill-plan-key-order-and-whitelist-contracts-bump-version-to-0.9.251-and-leaf-count-to-78148",
+      "title": "第523轮补齐 skill_plan_audit 报告键序/非空/白名单契约，版本升至 0.9.251、定理层 856 条、页面叶值增至 78,148",
+      "premises": [
+        "closing-semantic-skill-plan-top-level-keys-are-fixed-eight-in-order",
+        "closing-semantic-skill-plan-messages-are-hero-check-detail-objects-with-known-checks",
+        "closing-semantic-skill-plan-data-gaps-hero-order-and-pair-uniqueness"
+      ],
+      "derivation": "第522轮结束时定理层 850 条、页面叶值 78,094、主审计自检 93 条、七套 19/11/12/12/50/33/93 合计 230 条、关系 69 条、版本 0.9.250。第523轮把关系由六十九条扩为七十五条（顶层八键键序、errors/warnings 条目键序与非空、check 二十一项白名单、data_gaps 恰含 hero/skill 两非空键、data_gaps hero 非降序且组合不重复、counts 键序），主审计自检追加两条（真实 build_report 加富夹具零误报；合法夹具接受加八种漂移拒绝），主审计从 93 增至 95；其余六支保持 19/11/12/12/50/33，七套变为 19/11/12/12/50/33/95 合计 232 条。新增六条定理使定理层 850→856，每条九个叶值共增五十四叶值，页面叶值从 78,094 增到 78,148，版本升为 0.9.251。",
+      "conclusion": "第523轮收尾应核对版本 0.9.251、定理层 856 条、关系 75 条、七套自检 232 条（19/11/12/12/50/33/95）、quality counts 四十三键、info 十三条与页面叶值 78,148，审计保持 0 error / 0 warning。",
+      "application": "按固定顺序刷新五份软检查与 selftest_summary 报告，再执行页面重建、发布副本同步与两轮质量/新鲜度收敛；最后核对 inference=856、selftest_summary_cases=232、counts 键数 43、info 13、页面叶值 78,148、版本 0.9.251、新鲜度差异 0 且副本同字节，再提交并同步 GitHub。",
       "confidence": "verified"
     }
   ]
