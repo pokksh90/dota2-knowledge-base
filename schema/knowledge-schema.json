@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Dota2 知识库字段契约 Schema",
-  "description": "各数据文件的字段契约。核心约定：id 稳定索引；source 标记数据可信度（official/stable/pending）；coach_note 为供 LLM 直接消费的自然语言要点。",
+  "description": "各核心数据文件的字段契约。核心约定：id 稳定索引；source 标记数据可信度（official/stable/pending）；coach_note 为供 LLM 直接消费的自然语言要点。当前覆盖 hero/item/matchup/tactic_timing/patch_stats_hero/hero_build 六类，各定义 properties 与 data/ 现有条目字段并集一致（允许扩展键由契约显式声明）；quality_audit 只读核验 required 命中、声明属性无幽灵、实际字段无未声明。",
   "definitions": {
     "source": {
       "type": "string",
@@ -215,6 +215,50 @@
             }
           }
         }
+      },
+      "cost": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "装备总价（公开数据源；待核时见 cost_source/cost_note）"
+      },
+      "cost_source": {
+        "type": "string",
+        "description": "价格来源与核对口径"
+      },
+      "cost_note": {
+        "type": "string",
+        "description": "价格冲突或特殊口径说明"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "active",
+          "removed"
+        ],
+        "description": "当前是否可购买；removed 仅保留历史说明"
+      },
+      "patch_added": {
+        "type": "string",
+        "description": "加入当前物品池的补丁"
+      },
+      "patch_note": {
+        "type": "string",
+        "description": "补丁相关说明"
+      },
+      "patch_removed": {
+        "type": "string",
+        "description": "移出物品池的补丁"
+      },
+      "replaced_by_hint": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "removed 条目的替代装备 id 提示"
+      },
+      "verified_note": {
+        "type": "string",
+        "description": "逐项核对记录与未决口径"
       }
     }
   },
@@ -223,7 +267,8 @@
     "required": [
       "hero_id",
       "relation",
-      "target_id"
+      "target_id",
+      "basis"
     ],
     "properties": {
       "hero_id": {
@@ -244,8 +289,19 @@
         "type": "string",
         "description": "克制/配合的机制原因，供 LLM 解释"
       },
-      "source": {
-        "$ref": "#/definitions/source"
+      "basis": {
+        "type": "string",
+        "enum": [
+          "control",
+          "mobility",
+          "aoe",
+          "physical",
+          "sustain",
+          "damage-type",
+          "vision",
+          "resource"
+        ],
+        "description": "机制依据类别，与 data/matchups.json meta.basis_legend 八类一致"
       }
     }
   },
@@ -268,8 +324,12 @@
         "type": "string",
         "description": "供 LLM 消费的该阶段要点"
       },
-      "source": {
-        "$ref": "#/definitions/source"
+      "premises": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "可选：该时点结论引用的 rules/inference id"
       }
     }
   },
@@ -337,6 +397,10 @@
         "type": "integer",
         "minimum": 1,
         "description": "按胜率降序排名"
+      },
+      "delta_vs_50": {
+        "type": "number",
+        "description": "相对 50% 胜率的差值（百分点），公开统计派生值"
       }
     }
   },
@@ -418,6 +482,74 @@
               "logic-reviewed",
               "generated"
             ]
+          }
+        }
+      },
+      "skill_plan": {
+        "type": "object",
+        "description": "可选：技能加点与天赋默认方案样张",
+        "required": [
+          "status",
+          "confidence",
+          "caveat",
+          "order",
+          "then",
+          "talents",
+          "pending"
+        ],
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "verified",
+              "reasoned",
+              "assumption"
+            ]
+          },
+          "caveat": {
+            "type": "string"
+          },
+          "order": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "level",
+                "skill",
+                "why"
+              ],
+              "properties": {
+                "level": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 8
+                },
+                "skill": {
+                  "type": "string"
+                },
+                "why": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "then": {
+            "type": "string"
+          },
+          "talents": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "pending": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       }

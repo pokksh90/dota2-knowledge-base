@@ -351,6 +351,19 @@ inventory-annotations-prefix-counts-positive、inventory-runbook-mentioned-uniqu
 inventory-runbook-role-mismatch-files-in-actual-and-mentioned、inventory-runbook-role-mismatch-role-in-prefix-words）；
 主审计 selftest 追加两条：用 check_script_inventory.build_report() 与含四类注释异常的富夹具验证零误报，
 再用九种清单关系漂移验证拒绝。主审计自检 101→103 条，七套合计 19+11+12+12+50+33+103=240 条。
+
+第 528 轮：复核 schema/knowledge-schema.json 与核心数据字段的只读契约漂移并补齐描述：
+item.properties 从 9 项补到 18 项（与 items[] 实际字段并集一致，含 cost/cost_source/cost_note/status/
+patch_added/patch_note/patch_removed/replaced_by_hint/verified_note），matchup 删除不存在的 source 属性并
+把 basis 八类设为 required，tactic_timing 删幽灵 source 并补 premises，patch_stats_hero 补 delta_vs_50，hero_build 补
+skill_plan 七键结构；schema 顶层 description 写明六类核心定义与 quality_audit 只读核验方式。主审计新增
+_schema_contract_issues() 与顶层固定键 _SCHEMA_TOP_KEYS、_SCHEMA_CONTRACT_SPECS：逐个定义核验 required
+字段在实际条目全部命中、实际字段并集无未声明键、schema 属性无幽灵字段，matchup.basis 须在八类 enum 内，
+item.counter_targets 条目须含 required 四键且 basis 属八类 enum；接入主审计后新增 schema_contract 汇总
+info 与 counts 两键（schema_contract_definitions=6、schema_contract_problems=0）。主审计 selftest 追加
+schema-contract-accepts-real-schema-and-rejects-five-drifts（真 schema/data 零误报；删 required、加幽灵属性、
+加未声明字段、改坏 basis、删 counter_targets basis 五种漂移逐一命中）。主审计自检 103→104 条，七套合计
+19+11+12+12+50+33+104=241 条，counts 43→45 键、info 13→14 条。
 """
 import hashlib
 import importlib
@@ -1974,6 +1987,98 @@ def _closing_reports_check(live_by_label, root=None, loader=None):
         "problems": problems,
         "results": results,
     }
+
+
+_SCHEMA_TOP_KEYS = (
+    "$schema", "title", "description", "definitions", "hero", "item",
+    "matchup", "tactic_timing", "patch_stats_hero", "hero_build",
+)
+_SCHEMA_CONTRACT_SPECS = (
+    ("hero", "heroes"),
+    ("item", "items"),
+    ("matchup", "matchups"),
+    ("tactic_timing", "timings"),
+    ("patch_stats_hero", "heroes"),
+    ("hero_build", "heroes"),
+)
+
+
+def _schema_contract_issues(schema, datasets):
+    """只读核对 schema 与核心数据字段并集：required 全命中、声明属性无幽灵、实际字段无未声明。"""
+    issues = []
+    if not isinstance(schema, dict):
+        return ["顶层不是对象"]
+    missing_top = [k for k in _SCHEMA_TOP_KEYS if k not in schema]
+    extra_top = [k for k in schema if k not in _SCHEMA_TOP_KEYS]
+    if missing_top:
+        issues.append("顶层缺少定义键 %s" % missing_top)
+    if extra_top:
+        issues.append("顶层出现未登记定义键 %s" % extra_top)
+    for name, _ in _SCHEMA_CONTRACT_SPECS:
+        node = schema.get(name)
+        if not isinstance(node, dict):
+            issues.append("%s: 缺少定义对象" % name)
+            continue
+        req = node.get("required")
+        props = node.get("properties")
+        if not isinstance(req, list) or not req:
+            issues.append("%s: required 须为非空数组" % name)
+            req = []
+        if not isinstance(props, dict) or not props:
+            issues.append("%s: properties 须为非空对象" % name)
+            props = {}
+        rows = datasets.get(name)
+        if not isinstance(rows, list) or not rows:
+            issues.append("%s: 实际数据集为空或不是数组" % name)
+            continue
+        missing_req = {}
+        seen = set()
+        bad_rows = 0
+        for row in rows:
+            if not isinstance(row, dict):
+                bad_rows += 1
+                continue
+            for f in req:
+                if f not in row:
+                    missing_req[f] = missing_req.get(f, 0) + 1
+            seen.update(row.keys())
+        if bad_rows:
+            issues.append("%s: 有 %d 条实际条目不是对象" % (name, bad_rows))
+        if missing_req:
+            issues.append("%s: 实际条目缺少 required 字段 %s" % (
+                name, ", ".join("%s(%d条)" % (k, v) for k, v in sorted(missing_req.items()))))
+        unknown = sorted(seen - set(props))
+        phantom = sorted(set(props) - seen)
+        if unknown:
+            issues.append("%s: 实际条目出现 schema 未声明字段 %s" % (name, unknown))
+        if phantom:
+            issues.append("%s: schema 声明字段在实际条目中不存在 %s" % (name, phantom))
+        if name == "matchup":
+            basis_enum = ((props.get("basis") or {}).get("enum") or [])
+            bad_basis = sorted({
+                str(r.get("basis")) for r in rows
+                if isinstance(r, dict) and r.get("basis") not in basis_enum
+            })
+            if bad_basis:
+                issues.append("matchup: basis 非法 %s" % bad_basis)
+        if name == "item":
+            ct_node = ((props.get("counter_targets") or {}).get("items") or {})
+            ct_req = ct_node.get("required") or []
+            ct_enum = (((ct_node.get("properties") or {}).get("basis") or {}).get("enum") or [])
+            ct_bad = []
+            for row in rows:
+                if not isinstance(row, dict):
+                    continue
+                for ct in (row.get("counter_targets") or []):
+                    if not isinstance(ct, dict):
+                        ct_bad.append("%s:item 非对象" % row.get("id"))
+                        continue
+                    miss = [f for f in ct_req if f not in ct]
+                    if miss or ct.get("basis") not in ct_enum:
+                        ct_bad.append("%s:缺%s/basis=%s" % (row.get("id"), miss, ct.get("basis")))
+            if ct_bad:
+                issues.append("item: counter_targets 契约不符 %s" % ct_bad[:8])
+    return issues
 
 
 def selftest():
@@ -4703,6 +4808,54 @@ def selftest():
                           % (expect_527, joined_527[:240]))
         record("closing-semantics-rejects-inventory-annotation-runbook-drift", inv_ar_reject_ok_527)
 
+        schema_contract_ok_528 = False
+        try:
+            with open(os.path.join(ROOT, "schema", "knowledge-schema.json"), encoding="utf-8") as _f:
+                _sc_528 = json.load(_f)
+
+            def _rows_528(fname, key):
+                with open(os.path.join(ROOT, "data", fname), encoding="utf-8") as _f:
+                    _d = json.load(_f)
+                _v = _d[key]
+                return list(_v.values()) if isinstance(_v, dict) else _v
+
+            _ds_528 = {
+                "hero": _rows_528("heroes.json", "heroes"),
+                "item": _rows_528("items.json", "items"),
+                "matchup": _rows_528("matchups.json", "matchups"),
+                "tactic_timing": _rows_528("tactics.json", "timings"),
+                "patch_stats_hero": _rows_528("patch_stats.json", "heroes"),
+                "hero_build": _rows_528("hero_builds.json", "heroes"),
+            }
+            _base_528 = _schema_contract_issues(_sc_528, _ds_528)
+
+            def _mut_528(mut):
+                _sc = json.loads(json.dumps(_sc_528))
+                _ds = json.loads(json.dumps(_ds_528))
+                mut(_sc, _ds)
+                return " ".join(_schema_contract_issues(_sc, _ds))
+
+            _ct_idx_528 = next(i for i, it in enumerate(_ds_528["item"]) if it.get("counter_targets"))
+            _cases_528 = (
+                (lambda sc, ds: ds["hero"][0].pop("position", None), "缺少 required 字段"),
+                (lambda sc, ds: sc["matchup"]["properties"].__setitem__("source", {"type": "string"}), "声明字段在实际条目中不存在"),
+                (lambda sc, ds: ds["matchup"][0].__setitem__("unexpected_field", 1), "出现 schema 未声明字段"),
+                (lambda sc, ds: ds["matchup"][0].__setitem__("basis", "not-a-basis"), "basis 非法"),
+                (lambda sc, ds: ds["item"][_ct_idx_528]["counter_targets"][0].pop("basis", None), "counter_targets 契约不符"),
+            )
+            _ok_528 = not _base_528
+            if _base_528:
+                print("quality_audit: selftest round528 real schema rejected %s" % (" | ".join(_base_528)[:240]))
+            for _mut, _expect in _cases_528:
+                _joined = _mut_528(_mut)
+                if _expect not in _joined:
+                    _ok_528 = False
+                    print("quality_audit: selftest round528 miss %s -> %s" % (_expect, _joined[:240]))
+            schema_contract_ok_528 = _ok_528
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round528 error %s: %s" % (type(_e).__name__, _e))
+        record("schema-contract-accepts-real-schema-and-rejects-five-drifts", schema_contract_ok_528)
+
         # 第514轮追加两条：评估共享模块抽离风险后不改结构，改为七支脚本本地路径守卫与异常摘要的差分一致性测试，
         # 以及成功行/失败恢复路径的绝对路径排查夹具。
         import importlib.util
@@ -4941,6 +5094,34 @@ def main():
     neutral = load("neutral_items.json")
     patch_stats = load("patch_stats.json")
     hero_builds = load("hero_builds.json")
+
+    # ---- 第528轮：schema 与核心数据字段只读契约 ----
+    _schema_issues = []
+    _schema_load_failed = False
+    try:
+        with open(os.path.join(ROOT, "schema", "knowledge-schema.json"), encoding="utf-8") as _sf:
+            _schema_doc = json.load(_sf)
+        _schema_datasets = {
+            "hero": (heroes or {}).get("heroes") or [],
+            "item": (items or {}).get("items") or [],
+            "matchup": (matchups or {}).get("matchups") or [],
+            "tactic_timing": (tactics or {}).get("timings") or [],
+            "patch_stats_hero": (patch_stats or {}).get("heroes") or [],
+            "hero_build": list(((hero_builds or {}).get("heroes") or {}).values()),
+        }
+        _schema_issues = _schema_contract_issues(_schema_doc, _schema_datasets)
+    except Exception as _e:  # noqa: BLE001
+        _schema_load_failed = True
+        err(f"knowledge-schema.json: 读取/解析失败 {type(_e).__name__}: {_e}")
+    if _schema_issues:
+        for _si in _schema_issues:
+            err("knowledge-schema.json: %s" % _si)
+    _schema_problem_count = len(_schema_issues) + (1 if _schema_load_failed else 0)
+    INFO.append(
+        "schema_contract: schema/knowledge-schema.json 六类核心定义与当前数据字段只读核对"
+        "（required 全命中、声明属性无幽灵、实际字段无未声明、basis/counter_targets 枚举；问题 %d）"
+        % _schema_problem_count
+    )
 
     # ---- 基础结构 ----
     hero_ids = set()
@@ -12435,6 +12616,8 @@ def main():
             "closing_reports_drifted": _lr_drifted,
             "closing_reports_semantic": _lr_semantic,
             "closing_reports_problems": _lr_problems,
+            "schema_contract_definitions": len(_SCHEMA_CONTRACT_SPECS) if _schema_problem_count == 0 else 0,
+            "schema_contract_problems": _schema_problem_count,
         },
     }
     rc = 0 if not ERRORS else 1
