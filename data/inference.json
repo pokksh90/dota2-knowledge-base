@@ -10784,6 +10784,84 @@
       "conclusion": "第517轮收尾应核对版本 0.9.245、定理层 820 条、七套自检 220 条（19/11/12/12/50/33/83）、quality counts 四十三键、info 十三条与页面叶值 77,824，审计保持 0 error / 0 warning。",
       "application": "按固定顺序刷新五份软检查与 selftest_summary 报告，再执行页面重建、发布副本同步与两轮质量/新鲜度收敛；最后核对 inference=820、selftest_summary_cases=220、counts 键数 43、info 13、页面叶值 77,824、版本 0.9.245、新鲜度差异 0 且副本同字节，再提交并同步 GitHub。",
       "confidence": "verified"
+    },
+    {
+      "id": "closing-semantic-leveling-variant-must-match-fours-and-fourteen",
+      "title": "加点预算的变体条目必须让描述里的 4 档个数、档位表内值为 4 的技能数与总和 14 三者互证",
+      "premises": [
+        "closing-report-semantics-must-validate-denominators-not-only-top-level-equality",
+        "closing-semantic-field-types-must-include-str-nullable-and-dict-list-kinds",
+        "closing-semantic-script-inventory-must-not-recheck-top-level-ok-with-subpart-formula"
+      ],
+      "derivation": "check_leveling_budget.build_report() 里 variants.append((slug, '4档技能 %d 个' % 值为 4 的技能数, {非零档位})) 只在 L1 覆盖 9~14、L2 段内命中技能名、L3 无越档且 inc 合计 6 / total 合计 14 之后才执行，越档检查本身保证每值不超过 4，因此任何真实 variant 的档位表必然满足：每值 1~4、总和 14、描述里的数字等于值为 4 的键数。若语义校验只验三元形状而不验这层一致性，描述与档位表可以各自漂移而检查全绿。",
+      "conclusion": "收尾语义校验须对每个 variant 追加「描述匹配 4档技能 N 个」、档位表每值 1~4、总和 14、N 等于值为 4 的技能数四条互证。",
+      "application": "改加点预算脚本或重写报告后，若某英雄的 4 档技能数变化导致描述数字未同步，语义校验会直接报 variants[i] 描述与档位表不一致，而不是等到页面展示时才被读出来。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-semantic-untagged-and-name-claims-must-carry-claim-keys",
+      "title": "计数主张报告的 untagged 与 name_claims 必须携带固定主张键与合法状态枚举",
+      "premises": [
+        "closing-report-semantics-must-validate-denominators-not-only-top-level-equality",
+        "closing-semantic-selftest-must-probe-real-build-report-conditional-branches",
+        "closing-semantic-field-manifest-must-cover-all-top-level-and-fixed-container-keys"
+      ],
+      "derivation": "check_count_claims.build_report() 把 claims 里 status=='UNTAGGED' 的整条主张放进 untagged，主张字典固定九键 file/path/claim/n/scope/owner/actual/status/context，其中 n 与 actual 是计数、status 必为 UNTAGGED；name_claims 只收路径以 .name 结尾的子集，固定六键 path/claim/n/owner/actual/status，status 取 OK/SNAPSHOT/UNTAGGED 三值之一。原先语义层只校验长度等于 counts.UNTAGGED 与 dict_list 类型，键缺失、状态写错、n 与 actual 变字符串都能漏过。",
+      "conclusion": "untagged 每项须含九键且 status 恒为 UNTAGGED、n/actual 为非负整数；name_claims 每项须含六键且 status 属三分类。",
+      "application": "新增计数来源或改动主张状态判定后，若某条主张缺 owner 或状态写成新枚举值，收尾语义会定位到 untagged[i]/name_claims[i] 而不是让页面带着残缺条目上线。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-semantic-sha256-fingerprints-must-be-lowercase-hex64",
+      "title": "页面新鲜度报告的 site/repo 指纹须按 hashlib 口径校验为 64 位小写十六进制",
+      "premises": [
+        "closing-semantic-extras-detail-must-validate-eight-fixed-keys-and-kind-enum",
+        "closing-reports-must-be-compared-with-live-recompute-not-only-existence",
+        "closing-semantic-page-failure-and-absent-branches-must-zero-summary-and-omit-fingerprints"
+      ],
+      "derivation": "check_page_freshness 的 site/repo 指纹来自 hashlib.sha256(...).hexdigest()，恒为 64 位小写十六进制；而 extras_detail 的 sha256 早已按 re.fullmatch('[0-9a-f]{64}') 校验，同域字段却只要求「非空字符串」，于是大写、截断或任意占位串都能通过，same 为真时的相等比较也会在两个同样的伪指纹上成立。把顶层 site/repo 指纹改用同一口径后，指纹字段的类型约束在同域内一致。",
+      "conclusion": "present 为真时 site_sha256 与 repo_sha256 须满足 64 位小写十六进制，与 extras_detail 的 sha256/docs_sha256 共用同一判定函数。",
+      "application": "重建页面与同步副本后核对指纹时，若脚本改写大小写或截断摘要，收尾语义直接报「须为 64 位小写十六进制」，而不是仅凭非空字符串判为有效。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-semantic-skill-audit-legacy-heroes-and-issue-items-must-be-ordered-and-shaped",
+      "title": "选人加点审计的 legacy_heroes 须严格升序，errors/warnings 须为固定三键对象",
+      "premises": [
+        "closing-report-semantics-must-validate-denominators-not-only-top-level-equality",
+        "closing-semantic-required-field-rules-must-reject-deleted-keys",
+        "closing-semantic-field-manifest-must-cover-all-top-level-and-fixed-container-keys"
+      ],
+      "derivation": "audit_skill_plans.build_report() 以 sorted(hb['heroes']) 遍历，legacy 列表按遍历顺序追加，因此天然严格升序且不重复；errors/warnings 由 (slug, check, detail) 三元组转成 {'hero','check','detail'} 三键对象。语义层原先只验长度与 list 类型，顺序错乱、键多键少、detail 变数字都逃得过。",
+      "conclusion": "legacy_heroes 须为严格升序且不重复的字符串序列；errors 与 warnings 每项须为恰好含 hero/check/detail 三字符串的对象。",
+      "application": "新增审计检查项或改遍历顺序后，若列表未按 slug 排序或错误项多写了键，收尾语义会指出具体索引位，便于定位到生成端而非仅看报告长度。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-semantic-tightening-a-rule-requires-updating-legal-fixtures-not-only-negative-ones",
+      "title": "收紧语义规则必须同步改写自检里的合法样例，否则负面矩阵通过而正例集体崩",
+      "premises": [
+        "closing-semantic-selftest-must-probe-real-build-report-conditional-branches",
+        "semantic-manifest-selftest-must-check-labels-paths-types-uniqueness-and-valid-docs",
+        "closing-semantic-field-manifest-expansion-must-keep-existing-relations-and-fail-closed"
+      ],
+      "derivation": "第518轮给 site/repo 指纹加 hex64 约束、给 variant 加 4 档与总和 14 互证后，自检里 valid_closing_docs() 造的合法样例仍写着 site_sha256='aa'、repo_sha256='aa' 与 ['dark-willow','4档技能 1 个',{'x':1}]，四处旧用例当场 FAIL；负面夹具矩阵依旧全绿。可见「只补负面夹具」不足以证明规则可用，合法样例必须同步改成真合法，否则校验器无法同时满足「拒绝漂移」与「接受真实输出」。",
+      "conclusion": "每次收紧语义规则须同时做三件事：补负面夹具、把合法样例改成真合法、用真实 build_report 输出跑一遍零问题，三者齐备才算规则落地。",
+      "application": "后续再给收尾报告加约束时，先跑 compute 出真实报告，再看自检里的合法样例是否需要改；发现 FAIL 优先判定是样例过期还是规则过严，避免把规则回退当成修样例。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round518-non-default-branch-semantics-bumps-version-to-0.9.246-and-leaf-count-to-77878",
+      "title": "第518轮补齐另两份软检查的非默认分支语义与真实输出自检，版本升至 0.9.246、定理层 826 条、页面叶值增至 77,878",
+      "premises": [
+        "closing-semantic-leveling-variant-must-match-fours-and-fourteen",
+        "closing-semantic-untagged-and-name-claims-must-carry-claim-keys",
+        "closing-semantic-skill-audit-legacy-heroes-and-issue-items-must-be-ordered-and-shaped"
+      ],
+      "derivation": "第517轮结束时定理层 820 条、页面叶值 77,824、主审计自检 83 条、七套分布 19/11/12/12/50/33/83 合计 220 条、版本 0.9.245。第518轮把 CLOSING_SEMANTIC_RELATIONS 由四十一条扩为四十八条（新增 untagged/name_claims 形状、site/repo 指纹 hex64、加点错误项形状、变体 4 档互证、legacy 排序、审计错误项形状），主审计 selftest 追加两条（真实 build_report 形状零误报、合法非默认分支接受加漂移拒绝），主审计从 83 增至 85；其余六支保持 19/11/12/12/50/33，七套变为 19/11/12/12/50/33/85 合计 222 条。新增六条定理使定理层 820→826，每条九个叶值共增五十四叶值，页面叶值从 77,824 增到 77,878，版本升为 0.9.246。",
+      "conclusion": "第518轮收尾应核对版本 0.9.246、定理层 826 条、七套自检 222 条（19/11/12/12/50/33/85）、quality counts 四十三键、info 十三条与页面叶值 77,878，审计保持 0 error / 0 warning。",
+      "application": "按固定顺序刷新五份软检查与 selftest_summary 报告，再执行页面重建、发布副本同步与两轮质量/新鲜度收敛；最后核对 inference=826、selftest_summary_cases=222、counts 键数 43、info 13、页面叶值 77,878、版本 0.9.246、新鲜度差异 0 且副本同字节，再提交并同步 GitHub。",
+      "confidence": "verified"
     }
   ]
 }

@@ -232,6 +232,16 @@ site_copy.present 为假时不带非空指纹/same、missing-page/unparsable-pag
 副本落后、仓库页缺失、不可解析页六种条件分支报告并断言语义零问题；构造 script_inventory 顶层与七个子分区
 parse_error 非空、annotations/runbook parse_error 非空且 ok 为假的条件分支并断言语义零问题；主审计自检
 81→83 条，七套合计 19+11+12+12+50+33+83=220 条。
+
+第 518 轮：把另外两份软检查的非默认分支补进语义校验：CLOSING_SEMANTIC_RELATIONS 由 41 条扩为 48 条，新增
+count_claim 的 untagged 九键与 status 恒为 UNTAGGED、name_claims 六键与 status 三分类、page 的 site/repo
+指纹 64 位小写十六进制、leveling 的 errors 三元字符串与阶段属 L1/L2/L3、variant 描述里的 4 档个数等于
+档位表内值为 4 的技能数且档位表之和为 14 每值 1~4、skill_plan 的 legacy_heroes 严格升序不重复、
+errors/warnings 恰好三键对象七条关系；主审计 selftest 追加两条：用 check_leveling_budget.build_report()
+与 audit_skill_plans.build_report() 真实输出断言语义零问题且与磁盘报告一致；用合法非默认分支夹具断言接受，
+用大写指纹、缺键 untagged、错枚举 name_claims、描述与档位表不一致、legacy 乱序、detail 非字符串六种漂移
+断言拒绝。同时把自检里的合法样例（site/repo 指纹与 variant 档位表）改成真合法；主审计自检 83→85 条，
+七套合计 19+11+12+12+50+33+85=222 条。
 """
 import hashlib
 import importlib
@@ -807,6 +817,8 @@ CLOSING_SEMANTIC_RELATIONS = (
     {"id": "count-claims-counts-sum", "label": "data/count_claim_report.json", "description": "counts 三分类之和等于 claim_count"},
     {"id": "count-untagged-length", "label": "data/count_claim_report.json", "description": "untagged 长度等于 counts.UNTAGGED"},
     {"id": "count-claims-source-sum", "label": "data/count_claim_report.json", "description": "claims_by_source 分源之和等于 claim_count"},
+    {"id": "count-untagged-item-shape", "label": "data/count_claim_report.json", "description": "untagged 每项含九键、status 为 UNTAGGED 且 n/actual 为非负整数"},
+    {"id": "count-name-claims-shape", "label": "data/count_claim_report.json", "description": "name_claims 每项含六键且 status 属三分类"},
 
     {"id": "page-diffs-truncation", "label": "data/page_freshness_report.json", "description": "diffs 长度等于 min(diff_count, 200)"},
     {"id": "page-ok-matches-diff-count", "label": "data/page_freshness_report.json", "description": "ok 等于 (diff_count == 0)"},
@@ -822,6 +834,7 @@ CLOSING_SEMANTIC_RELATIONS = (
     {"id": "page-extras-detail-orphan-branch", "label": "data/page_freshness_report.json", "description": "orphan 项 docs_path/docs_bytes/docs_sha256/same_as_docs 须全为 null"},
     {"id": "page-site-absent-no-fingerprints", "label": "data/page_freshness_report.json", "description": "site_copy.present 为假时不得带非空 site/repo 指纹与 same 标志"},
     {"id": "page-failure-branch-summary", "label": "data/page_freshness_report.json", "description": "missing-page/unparsable-page 分支 top_keys 与 leaf_count 须为 0、version 与 page_chars 须为空或缺失"},
+    {"id": "page-site-fingerprint-hex64", "label": "data/page_freshness_report.json", "description": "present 为真时 site/repo 的 sha256 须为 64 位小写十六进制"},
 
     {"id": "inventory-part-diff-sets", "label": "data/script_inventory_report.json", "description": "六个分区的 documented/actual 差集等于 undocumented/ghost"},
     {"id": "inventory-part-ok-formula", "label": "data/script_inventory_report.json", "description": "五个子分区的 ok 须与各自 parse_error 及未登记/幽灵条目一致（顶层 ok 由总公式覆盖）"},
@@ -843,12 +856,16 @@ CLOSING_SEMANTIC_RELATIONS = (
     {"id": "leveling-error-count-length", "label": "data/leveling_budget_report.json", "description": "error_count 等于 errors 长度"},
     {"id": "leveling-variant-count-length", "label": "data/leveling_budget_report.json", "description": "variant_count 等于 variants 长度"},
     {"id": "leveling-variant-item-shape", "label": "data/leveling_budget_report.json", "description": "variants 每项为 [slug, desc, dict] 三元数组"},
+    {"id": "leveling-error-item-shape", "label": "data/leveling_budget_report.json", "description": "errors 每项为 [slug, 阶段, 说明] 三字符串且阶段属 L1/L2/L3"},
+    {"id": "leveling-variant-fours-match-desc", "label": "data/leveling_budget_report.json", "description": "variant 描述里的 4 档个数须等于档位表内值为 4 的技能数、档位表之和为 14 且每值 1~4"},
 
     {"id": "skill-checked-sums-conventions", "label": "data/skill_plan_audit.json", "description": "checked 等于 strict_convention 加 legacy_convention"},
     {"id": "skill-legacy-count-length", "label": "data/skill_plan_audit.json", "description": "legacy_convention 等于 legacy_heroes 长度"},
     {"id": "skill-counts-plans", "label": "data/skill_plan_audit.json", "description": "counts.plans 等于 checked"},
     {"id": "skill-counts-heroes-min", "label": "data/skill_plan_audit.json", "description": "counts.heroes 不小于 checked"},
     {"id": "skill-data-gaps-shape", "label": "data/skill_plan_audit.json", "description": "data_gaps 每项含 hero 与 skill 字符串"},
+    {"id": "skill-legacy-heroes-sorted-unique", "label": "data/skill_plan_audit.json", "description": "legacy_heroes 须为严格升序且不重复的字符串序列"},
+    {"id": "skill-error-warning-item-shape", "label": "data/skill_plan_audit.json", "description": "errors 与 warnings 每项含 hero/check/detail 三字符串"},
 )
 
 _SEM_FIELD_MESSAGES = {
@@ -951,6 +968,24 @@ def _closing_report_semantics(label, doc):
         if isinstance(by_src, dict) and all(isinstance(k, str) and _sem_nonneg_int(v) for k, v in by_src.items()):
             if claim is not None and sum(by_src.values()) != claim:
                 bad("claims_by_source", "分源之和须等于 claim_count")
+        claim_keys = ("file", "path", "claim", "n", "scope", "owner", "actual", "status", "context")
+        untagged = doc.get("untagged")
+        if isinstance(untagged, list):
+            for idx, item in enumerate(untagged):
+                if not (isinstance(item, dict) and all(k in item for k in claim_keys)
+                        and all(isinstance(item.get(k), str) for k in ("file", "path", "claim", "scope", "owner", "context"))
+                        and _sem_nonneg_int(item.get("n")) and _sem_nonneg_int(item.get("actual"))
+                        and item.get("status") == "UNTAGGED"):
+                    bad("untagged[%d]" % idx, "须含九键、status 为 UNTAGGED 且 n/actual 为非负整数")
+        name_claims = doc.get("name_claims")
+        if isinstance(name_claims, list):
+            name_keys = ("path", "claim", "n", "owner", "actual", "status")
+            for idx, item in enumerate(name_claims):
+                if not (isinstance(item, dict) and all(k in item for k in name_keys)
+                        and all(isinstance(item.get(k), str) for k in ("path", "claim", "owner"))
+                        and _sem_nonneg_int(item.get("n")) and _sem_nonneg_int(item.get("actual"))
+                        and item.get("status") in ("OK", "SNAPSHOT", "UNTAGGED")):
+                    bad("name_claims[%d]" % idx, "须含六键且 status 属三分类")
 
     elif label == "data/page_freshness_report.json":
         okv = doc.get("ok")
@@ -1043,6 +1078,8 @@ def _closing_report_semantics(label, doc):
                 sha = sc.get("site_sha256")
                 if not isinstance(sha, str) or not sha:
                     bad("site_copy.site_sha256", "须为非空字符串")
+                elif not _sem_hex64(sha):
+                    bad("site_copy.site_sha256", "须为 64 位小写十六进制")
                 if same is True:
                     rbytes = sc.get("repo_bytes")
                     if not _sem_nonneg_int(rbytes):
@@ -1050,6 +1087,8 @@ def _closing_report_semantics(label, doc):
                     rsha = sc.get("repo_sha256")
                     if not isinstance(rsha, str) or not rsha:
                         bad("site_copy.repo_sha256", "须为非空字符串")
+                    elif not _sem_hex64(rsha):
+                        bad("site_copy.repo_sha256", "须为 64 位小写十六进制")
                     if _sem_nonneg_int(sbytes) and _sem_nonneg_int(rbytes) and sbytes != rbytes:
                         bad("site_copy", "same 为真时 site_bytes 须等于 repo_bytes")
                     if isinstance(sha, str) and isinstance(rsha, str) and sha != rsha:
@@ -1178,6 +1217,12 @@ def _closing_report_semantics(label, doc):
         variants = doc.get("variants")
         if isinstance(errors, list) and errs is not None and errs != len(errors):
             bad("error_count", "须等于 errors 长度")
+        if isinstance(errors, list):
+            for idx, item in enumerate(errors):
+                if not (isinstance(item, list) and len(item) == 3
+                        and all(isinstance(x, str) for x in item)
+                        and item[1] in ("L1", "L2", "L3")):
+                    bad("errors[%d]" % idx, "须为 [slug, 阶段, 说明] 三字符串且阶段属 L1/L2/L3")
         if isinstance(variants, list):
             if vcnt is not None and vcnt != len(variants):
                 bad("variant_count", "须等于 variants 长度")
@@ -1185,6 +1230,17 @@ def _closing_report_semantics(label, doc):
                 if not (isinstance(item, list) and len(item) == 3 and isinstance(item[0], str)
                         and isinstance(item[1], str) and isinstance(item[2], dict)):
                     bad("variants[%d]" % idx, "须为 [slug, desc, dict] 三元数组")
+                    continue
+                tiers = item[2]
+                noted = re.fullmatch(r"4档技能 (\d+) 个", item[1])
+                if noted is None:
+                    bad("variants[%d]" % idx, "描述须为「4档技能 N 个」")
+                    continue
+                if not (all(isinstance(k, str) and _sem_nonneg_int(v) and 1 <= v <= 4 for k, v in tiers.items())
+                        and sum(tiers.values()) == 14
+                        and int(noted.group(1)) == sum(1 for v in tiers.values() if v == 4)):
+                    bad("variants[%d]" % idx,
+                        "描述里的 4 档个数须等于档位表内值为 4 的技能数、档位表之和为 14 且每值 1~4")
 
     elif label == "data/skill_plan_audit.json":
         checked = doc.get("checked") if _sem_nonneg_int(doc.get("checked")) else None
@@ -1196,6 +1252,15 @@ def _closing_report_semantics(label, doc):
         if isinstance(legacy_heroes, list) and all(isinstance(x, str) for x in legacy_heroes):
             if legacy is not None and legacy != len(legacy_heroes):
                 bad("legacy_convention", "须等于 legacy_heroes 长度")
+            if any(legacy_heroes[i] >= legacy_heroes[i + 1] for i in range(len(legacy_heroes) - 1)):
+                bad("legacy_heroes", "须为严格升序且不重复的字符串序列")
+        for key in ("errors", "warnings"):
+            items = doc.get(key)
+            if isinstance(items, list):
+                for idx, item in enumerate(items):
+                    if not (isinstance(item, dict) and set(item) == {"hero", "check", "detail"}
+                            and all(isinstance(item.get(k), str) for k in ("hero", "check", "detail"))):
+                        bad("%s[%d]" % (key, idx), "须含 hero/check/detail 三字符串")
         gaps = doc.get("data_gaps")
         if not isinstance(gaps, list) or any(
                 not (isinstance(g, dict) and isinstance(g.get("hero"), str) and isinstance(g.get("skill"), str))
@@ -2301,8 +2366,8 @@ def selftest():
                     "site_copy": {
                         "path": "../dota2-kb-site/index.html", "dir": "../dota2-kb-site",
                         "present": True, "extras": [], "extras_detail": [],
-                        "site_sha256": "aa", "site_bytes": 10,
-                        "repo_sha256": "aa", "repo_bytes": 10, "same": True,
+                        "site_sha256": "a" * 64, "site_bytes": 10,
+                        "repo_sha256": "a" * 64, "repo_bytes": 10, "same": True,
                     },
                 },
                 "data/script_inventory_report.json": {
@@ -2330,7 +2395,8 @@ def selftest():
                 },
                 "data/leveling_budget_report.json": {
                     "checked_strict": 2, "error_count": 0, "errors": [],
-                    "variant_count": 1, "variants": [["dark-willow", "4档技能 1 个", {"x": 1}]],
+                    "variant_count": 1,
+                    "variants": [["dark-willow", "4档技能 2 个", {"a": 4, "b": 4, "c": 3, "d": 2, "e": 1}]],
                 },
                 "data/skill_plan_audit.json": {
                     "checked": 2, "strict_convention": 2, "legacy_convention": 0,
@@ -2717,6 +2783,8 @@ def selftest():
             "count-claims-counts-sum": ("data/count_claim_report.json", mut_set("counts.OK", 1), "三分类之和须等于 claim_count"),
             "count-untagged-length": ("data/count_claim_report.json", mut_many(mut_set("counts.UNTAGGED", 1), mut_set("untagged", [])), "长度须等于 counts.UNTAGGED"),
             "count-claims-source-sum": ("data/count_claim_report.json", mut_set("claims_by_source.inference", 1), "分源之和须等于 claim_count"),
+            "count-untagged-item-shape": ("data/count_claim_report.json", mut_set("untagged", [{"file": "x"}]), "untagged[0] 须含九键、status 为 UNTAGGED 且 n/actual 为非负整数"),
+            "count-name-claims-shape": ("data/count_claim_report.json", mut_set("name_claims", [{"path": "x"}]), "name_claims[0] 须含六键且 status 属三分类"),
             "page-diffs-truncation": ("data/page_freshness_report.json", mut_many(mut_set("diff_count", 1), mut_set("diffs", [])), "截断后长度须等于 min(diff_count, 200)"),
             "page-ok-matches-diff-count": ("data/page_freshness_report.json", mut_many(mut_set("diff_count", 1), mut_set("diffs", ["x"]), mut_set("ok", True)), "ok 须等于 (diff_count == 0)"),
             "page-version-nullable-string": ("data/page_freshness_report.json", mut_many(mut_set("ok", False), mut_set("diff_count", 1), mut_set("diffs", ["x"]), mut_set("version", 1)), "version 须为字符串或 null"),
@@ -2731,6 +2799,7 @@ def selftest():
             "page-extras-detail-orphan-branch": ("data/page_freshness_report.json", mut_extras_517([dict(orphan_a_517, docs_path="docs/a.bin")]), "orphan 分支 docs_path/docs_bytes/docs_sha256/same_as_docs 须全为 null"),
             "page-site-absent-no-fingerprints": ("data/page_freshness_report.json", mut_set("site_copy.present", False), "present 为假时不得带非空指纹或 same 标志"),
             "page-failure-branch-summary": ("data/page_freshness_report.json", mut_many(mut_set("diffs", [{"path": "", "kind": "missing-page", "page": None, "fresh": None}]), mut_set("diff_count", 1), mut_set("ok", False), mut_set("leaf_count", 1)), "missing-page/unparsable-page 分支 top_keys/leaf_count 须为 0、version 与 page_chars 须为空或缺失"),
+            "page-site-fingerprint-hex64": ("data/page_freshness_report.json", mut_set("site_copy.site_sha256", "A" * 64), "site_copy.site_sha256 须为 64 位小写十六进制"),
             "inventory-part-diff-sets": ("data/script_inventory_report.json", mut_set("undocumented", ["b.py"]), "scripts.undocumented 须等于 documented 减 actual 的差集"),
             "inventory-part-ok-formula": ("data/script_inventory_report.json", mut_set("data.ok", False), "data.ok 须与 parse_error 及未登记/幽灵条目一致"),
             "inventory-part-count-mirrors": ("data/script_inventory_report.json", mut_set("counts.documented", 0), "scripts.documented 长度须等于 counts.documented"),
@@ -2750,11 +2819,15 @@ def selftest():
             "leveling-error-count-length": ("data/leveling_budget_report.json", mut_set("error_count", 1), "error_count 须等于 errors 长度"),
             "leveling-variant-count-length": ("data/leveling_budget_report.json", mut_set("variant_count", 2), "variant_count 须等于 variants 长度"),
             "leveling-variant-item-shape": ("data/leveling_budget_report.json", mut_set("variants", [["x"]]), "variants[0] 须为 [slug, desc, dict] 三元数组"),
+            "leveling-error-item-shape": ("data/leveling_budget_report.json", mut_set("errors", [["hero", "L9", "x"]]), "errors[0] 须为 [slug, 阶段, 说明] 三字符串且阶段属 L1/L2/L3"),
+            "leveling-variant-fours-match-desc": ("data/leveling_budget_report.json", mut_set("variants", [["dark-willow", "4档技能 2 个", {"a": 4, "b": 3, "c": 3, "d": 2, "e": 2}]]), "描述里的 4 档个数须等于档位表内值为 4 的技能数、档位表之和为 14 且每值 1~4"),
             "skill-checked-sums-conventions": ("data/skill_plan_audit.json", mut_set("strict_convention", 1), "checked 须等于 strict_convention 加 legacy_convention"),
             "skill-legacy-count-length": ("data/skill_plan_audit.json", mut_set("legacy_convention", 1), "legacy_convention 须等于 legacy_heroes 长度"),
             "skill-counts-plans": ("data/skill_plan_audit.json", mut_set("counts.plans", 1), "counts.plans 须等于 checked"),
             "skill-counts-heroes-min": ("data/skill_plan_audit.json", mut_set("counts.heroes", 1), "counts.heroes 不得小于 checked"),
             "skill-data-gaps-shape": ("data/skill_plan_audit.json", mut_set("data_gaps", [{"hero": 1, "skill": "x"}]), "data_gaps 须为含 hero 与 skill 字符串的对象数组"),
+            "skill-legacy-heroes-sorted-unique": ("data/skill_plan_audit.json", mut_set("legacy_heroes", ["clinkz", "beastmaster", "broodmother", "dragon-knight", "lone-druid"]), "legacy_heroes 须为严格升序且不重复的字符串序列"),
+            "skill-error-warning-item-shape": ("data/skill_plan_audit.json", mut_set("errors", [{"hero": "a", "check": "b"}]), "errors[0] 须含 hero/check/detail 三字符串"),
         }
         matrix_ok = (set(relation_matrix) == set(rel_ids) and len(relations) == len(rel_ids))
         for r in relations:
@@ -2904,6 +2977,108 @@ def selftest():
             and any("ok 须与 parse_error" in x for x in issues_bad_517)
         )
         record("closing-semantics-accepts-inventory-parse-error-branches-with-nullable-strings", inv_parse_ok_517)
+
+        # 第518轮追加两条：把 count/page/leveling/skill 四份报告的非默认分支纳入语义校验，
+        # 一条用真实 build_report() 输出验证形状规则不误报，一条验证合法非默认分支被接受、非法漂移被拒绝。
+        real_shape_ok_518 = True
+        mods_518 = {}
+        try:
+            sys.dont_write_bytecode = True
+            for name_518 in ("check_leveling_budget", "audit_skill_plans"):
+                spec_518 = _ilu517.spec_from_file_location(
+                    "qa_selftest_shape_518_" + name_518,
+                    os.path.join(os.path.dirname(os.path.abspath(__file__)), name_518 + ".py"))
+                mod_518 = _ilu517.module_from_spec(spec_518)
+                spec_518.loader.exec_module(mod_518)
+                mods_518[name_518] = mod_518
+        except Exception as exc_518:  # noqa: BLE001
+            real_shape_ok_518 = False
+            print("quality_audit: selftest round518 module load failed (%s)" % type(exc_518).__name__)
+        if real_shape_ok_518:
+            for name_518, label_518 in (
+                ("check_leveling_budget", "data/leveling_budget_report.json"),
+                ("audit_skill_plans", "data/skill_plan_audit.json"),
+            ):
+                built_518 = mods_518[name_518].build_report()
+                with open(os.path.join(ROOT, label_518), encoding="utf-8") as f_518:
+                    disk_518 = json.load(f_518)
+                issues_518 = _closing_report_semantics(label_518, built_518)
+                if built_518 != disk_518 or issues_518:
+                    real_shape_ok_518 = False
+                    print("quality_audit: selftest round518 real report shape miss %s -> %s"
+                          % (label_518, " | ".join(issues_518)[:300] or "drift"))
+        record("closing-semantics-accepts-real-leveling-and-skill-plan-report-shapes", real_shape_ok_518)
+
+        branch_ok_518 = True
+        cc_518 = sem_copy("data/count_claim_report.json")
+        cc_518["untagged"] = [{
+            "file": "data/inference.json", "path": "inference", "claim": "820 条", "n": 820,
+            "scope": "", "owner": "inference", "actual": 820, "status": "UNTAGGED", "context": "x",
+        }]
+        cc_518["counts"]["UNTAGGED"] = 1
+        cc_518["counts"]["OK"] = max(0, cc_518["counts"]["OK"] - 1)
+        cc_518["name_claims"] = [{
+            "path": "data/inference.json.name", "claim": "820 条", "n": 820,
+            "owner": "inference", "actual": 820, "status": "SNAPSHOT",
+        }]
+        pf_518 = sem_copy("data/page_freshness_report.json")
+        pf_518["site_copy"]["site_sha256"] = "c" * 64
+        pf_518["site_copy"]["repo_sha256"] = "c" * 64
+        lv_518 = sem_copy("data/leveling_budget_report.json")
+        lv_518["variants"] = [["dark-willow", "4档技能 2 个", {"a": 4, "b": 4, "c": 3, "d": 2, "e": 1}]]
+        lv_518["variant_count"] = 1
+        lv_518["errors"] = [["dark-willow", "L3", "加点合计 inc 6 / total 14"]]
+        lv_518["error_count"] = 1
+        spa_518 = sem_copy("data/skill_plan_audit.json")
+        spa_518["legacy_heroes"] = ["beastmaster", "broodmother"]
+        spa_518["legacy_convention"] = 2
+        spa_518["strict_convention"] = 1
+        spa_518["checked"] = 3
+        spa_518["counts"]["plans"] = 3
+        spa_518["errors"] = [{"hero": "beastmaster", "check": "keys", "detail": "x"}]
+        spa_518["warnings"] = [{"hero": "broodmother", "check": "order.why.short", "detail": "y"}]
+        accept_518 = []
+        for label_518, doc_518 in (
+            ("data/count_claim_report.json", cc_518),
+            ("data/page_freshness_report.json", pf_518),
+            ("data/leveling_budget_report.json", lv_518),
+            ("data/skill_plan_audit.json", spa_518),
+        ):
+            issues_518 = _closing_report_semantics(label_518, doc_518)
+            if issues_518:
+                branch_ok_518 = False
+                accept_518.append("%s: %s" % (label_518, " | ".join(issues_518)))
+        reject_518 = []
+        cc_bad_518 = sem_copy("data/count_claim_report.json")
+        cc_bad_518["untagged"] = [{"file": "x"}]
+        reject_518.append(("data/count_claim_report.json", cc_bad_518, "untagged[0] 须含九键"))
+        cc_bad2_518 = sem_copy("data/count_claim_report.json")
+        cc_bad2_518["name_claims"] = [{"path": "x", "claim": "y", "n": 1, "owner": "z", "actual": 1, "status": "WEIRD"}]
+        reject_518.append(("data/count_claim_report.json", cc_bad2_518, "name_claims[0] 须含六键"))
+        pf_bad_518 = sem_copy("data/page_freshness_report.json")
+        pf_bad_518["site_copy"]["site_sha256"] = "C" * 64
+        reject_518.append(("data/page_freshness_report.json", pf_bad_518, "须为 64 位小写十六进制"))
+        lv_bad_518 = sem_copy("data/leveling_budget_report.json")
+        lv_bad_518["variants"] = [["dark-willow", "4档技能 3 个", {"a": 4, "b": 4, "c": 6}]] 
+        reject_518.append(("data/leveling_budget_report.json", lv_bad_518, "描述里的 4 档个数"))
+        lv_bad2_518 = sem_copy("data/leveling_budget_report.json")
+        lv_bad2_518["errors"] = [["dark-willow", "L2"]]
+        reject_518.append(("data/leveling_budget_report.json", lv_bad2_518, "errors[0] 须为 [slug, 阶段, 说明] 三字符串"))
+        spa_bad_518 = sem_copy("data/skill_plan_audit.json")
+        spa_bad_518["legacy_heroes"] = ["broodmother", "beastmaster"]
+        spa_bad_518["legacy_convention"] = 2
+        reject_518.append(("data/skill_plan_audit.json", spa_bad_518, "legacy_heroes 须为严格升序"))
+        spa_bad2_518 = sem_copy("data/skill_plan_audit.json")
+        spa_bad2_518["warnings"] = [{"hero": "a", "check": "b", "detail": 3}]
+        reject_518.append(("data/skill_plan_audit.json", spa_bad2_518, "warnings[0] 须含 hero/check/detail 三字符串"))
+        for label_518, doc_518, expect_518 in reject_518:
+            joined_518 = " ".join(_closing_report_semantics(label_518, doc_518))
+            if expect_518 not in joined_518:
+                branch_ok_518 = False
+                accept_518.append("miss %s -> %s" % (expect_518, joined_518[:160]))
+        if accept_518:
+            print("quality_audit: selftest round518 branch semantics miss %s" % " / ".join(accept_518)[:400])
+        record("closing-semantics-accepts-legal-and-rejects-drifted-non-default-branches", branch_ok_518)
 
         # 第514轮追加两条：评估共享模块抽离风险后不改结构，改为七支脚本本地路径守卫与异常摘要的差分一致性测试，
         # 以及成功行/失败恢复路径的绝对路径排查夹具。
