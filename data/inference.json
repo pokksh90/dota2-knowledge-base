@@ -10394,6 +10394,84 @@
       "conclusion": "第512轮收尾应核对版本 0.9.240、定理层 790 条、主审计 73 条与七套合计 207 条、counts 四十三键、info 十三条、closing_reports_semantic=0 与页面叶值 77,554，审计保持 0 error / 0 warning。",
       "application": "收尾按 README 命令块先刷新 script_inventory、count_claims、audit_skill_plans、check_leveling_budget 与 selftest_summary 五份报告，再执行 docs/build.py、sync_site.py、check_page_freshness.py --write-report、quality_audit.py --write-report，循环到 quality_report.json 连续两次 md5 相同且页内嵌 quality 与磁盘一致、新鲜度差异为零；随后核对 page_freshness_report.json 的 leaf_count 与 version 及 quality_report.json 的 counts 键数，再提交并同步 GitHub。",
       "confidence": "verified"
+    },
+    {
+      "id": "semantic-report-rules-must-be-single-enumerable-manifest-not-ad-hoc-branches",
+      "title": "五份收尾报告的语义校验规则必须整理为单一可枚举清单，而不是散落在分支里的隐式条件",
+      "premises": [
+        "closing-report-semantics-must-validate-denominators-not-only-top-level-equality",
+        "count-claim-and-page-freshness-reports-must-satisfy-arithmetic-relations",
+        "script-inventory-report-must-satisfy-partition-set-and-annotation-arithmetic"
+      ],
+      "derivation": "第512轮把五份收尾报告的语义校验集中进 _closing_report_semantics，但字段类型判断与算术、集合、ok 公式判断都写成按 label 展开的命令式分支：新增一个字段时读者无法从入口一眼看出全部被检字段，删除或改写某条判断也没有清单可供计数，自检只能抽样覆盖少数代表字段，漏测的规则会悄悄失效。字段类型规则本质上是「文件、点路径、类型标签」三元组的有限集合，算术与集合规则则是「规则编号、所属文件、说明」的有限集合，它们都可以被枚举成模块级常量。把字段规则变成 CLOSING_SEMANTIC_FIELD_RULES，由通用函数按路径读取、按类型标签校验；把关系规则登记为 CLOSING_SEMANTIC_RELATIONS，为每条关系赋予稳定编号并与对应分支一一对应。这样校验器执行的是清单本身，自检也能逐条遍历清单构造夹具，清单、实现与测试三者共享同一组标识，新增或删除规则都会在计数与覆盖检查中显式暴露，而不是藏在长分支的某个条件句里。",
+      "conclusion": "五份收尾报告的全部字段类型与算术/集合关系必须登记为单一可枚举清单：字段规则按文件、点路径与类型标签列出，关系规则按唯一编号与文件列出；校验函数必须执行字段清单，自检必须能够逐条枚举并覆盖两份清单。",
+      "application": "在 quality_audit.py 中定义 CLOSING_SEMANTIC_FIELD_RULES（56 条字段规则）与 CLOSING_SEMANTIC_RELATIONS（35 条关系规则），由 _sem_lookup_path、_sem_value_matches_rule、_sem_field_issues 通用执行字段规则，_closing_report_semantics 先调用字段校验再进入按 label 的关系分支；新增报告字段或关系时先登记清单并补对应分支与夹具，自检按清单逐条核对标签、路径、类型与说明非空。",
+      "confidence": "verified"
+    },
+    {
+      "id": "semantic-field-rules-must-skip-children-when-container-invalid-to-avoid-cascade-noise",
+      "title": "字段规则遇到非对象父级时必须跳过子路径，并严格区分布尔与非负整数、对象与字符串数组",
+      "premises": [
+        "script-inventory-report-must-satisfy-partition-set-and-annotation-arithmetic",
+        "leveling-budget-and-skill-plan-reports-must-satisfy-count-conservation",
+        "closing-report-semantic-problems-must-fail-closed-and-keep-drift-distinct"
+      ],
+      "derivation": "收尾报告包含多层嵌套字段：count_claim_report 的 counts 下有三分类，script_inventory_report 的 annotations 与 runbook 下各有十个以上派生字段，skill_plan_audit 的 counts 下有 plans 与 heroes。若父级字段类型错误（例如 counts 被写成数组或 annotations 被写成字符串），通用字段校验仍然机械读取 counts.OK 或 annotations.entries 会把父级问题复制成十余条子字段错误，既掩盖根因又让 problems 噪音化；因此点路径读取必须在中途遇到非对象时返回跳过标志，只保留父容器自身的类型诊断。类型判定还须遵守 JSON 语义：Python 中 bool 是 int 的子类，True 与 False 不能通过非负整数校验；映射类型必须确认键为字符串且值均为非负整数；字符串数组必须逐项确认元素为字符串，不能只检查外层是列表。只有同时满足父级短路与严格类型，字段清单的最小诊断和 fail-closed 语义才同时成立。",
+      "conclusion": "字段规则引擎在读取点路径时遇到任一非对象父级必须跳过其后代规则，仅报告父容器类型错误；非负整数必须排除布尔值，字符串到非负整数映射与字符串数组必须逐项校验元素类型。",
+      "application": "_sem_lookup_path 在每一段检查 cur 是否为 dict，不是则返回 (False, None)，_sem_field_issues 遇 False 直接 continue；_sem_value_matches_rule 用 _sem_nonneg_int 排除 bool，对 str_int_map 检查键为 str 且值为非负整数，对 str_list 检查每项为 str。新增嵌套字段时先确认父容器规则已在清单中，再登记子字段规则；自检构造 counts=True、annotations=[] 等坏容器样本确认只报父级而非级联刷屏。",
+      "confidence": "verified"
+    },
+    {
+      "id": "negative-field-fixture-matrix-must-mutate-every-field-rule-and-route-to-semantic-not-drift",
+      "title": "每条字段规则都必须有独立负面夹具，并通过收尾检查证明走语义失败而不是漂移失败",
+      "premises": [
+        "closing-report-semantic-problems-must-fail-closed-and-keep-drift-distinct",
+        "closing-reports-check-must-fail-closed-on-missing-corrupt-or-nonobject",
+        "closing-report-semantics-must-validate-denominators-not-only-top-level-equality"
+      ],
+      "derivation": "只验证一份合规小报告返回空问题列表，只能证明规则对该样本不误报，不能证明规则在坏类型上真的会触发：路径写错、类型标签漏接、条件被提前 return 都可能让规则永远沉默。为每条字段规则构造一个最小负面夹具，只需把合规夹具中该点路径的值替换为该类型标签对应的非法值（非负整数替换为布尔 True、布尔替换为整数 1、列表替换为对象、对象替换为列表、字符串到整数映射替换成含布尔值的映射、字符串数组替换为含整数的数组），再断言诊断文本同时包含点路径与约定类型说明，就能逐条证明规则可达。进一步把包括实时重算在内的磁盘与实时对象都设成同一份坏文档送进 _closing_report_check，由于两侧完全相等，drift 必须为假、semantic 必须为真、ok 必须为假且 problems 含语义校验失败，从而证明字段错误不会被错误归类成报告过期，且五份报告各至少有一条端到端证据。该矩阵按清单顺序执行，任一条失败即终止并打印漏测路径，不存在抽样放行。",
+      "conclusion": "自检必须按 CLOSING_SEMANTIC_FIELD_RULES 逐条构造非法类型夹具，断言每条规则输出含点路径与类型说明的诊断；并对每份报告至少验证一次坏字段在磁盘与实时同坏时 semantic=true、drift=false、ok=false。",
+      "application": "在 quality_audit.py 的 selftest() 中新增 closing-semantics-field-manifest-rejects-bad-types-with-semantic-not-drift：用 bad_field_values 映射六种类型标签的非法值，遍历 56 条字段规则篡改 valid_closing_docs() 副本并断言期望诊断，已检查条数须等于清单长度；再按 label 去重，把坏文档既写入临时文件又作为 live_report 传入 _closing_report_check，核对 semantic、drift、ok、诊断文本与 _path_leaks 路径卫生。",
+      "confidence": "verified"
+    },
+    {
+      "id": "negative-relation-fixture-matrix-must-map-every-relation-id-to-one-witness",
+      "title": "每条关系规则必须由规则编号唯一映射到一份负面夹具，并断言夹具矩阵键集合等于关系清单",
+      "premises": [
+        "count-claim-and-page-freshness-reports-must-satisfy-arithmetic-relations",
+        "script-inventory-report-must-satisfy-partition-set-and-annotation-arithmetic",
+        "leveling-budget-and-skill-plan-reports-must-satisfy-count-conservation"
+      ],
+      "derivation": "关系规则比字段类型更容易被误以为已覆盖：一个合规报告通过全部等式并不说明每个等式都被执行，若某个等式被删掉或比较方向写反，在没有对应负面夹具时自检仍全绿。正确做法是以 CLOSING_SEMANTIC_RELATIONS 的关系编号为键建立夹具映射，每条关系配一个只改动相关字段的变异函数和一个必须出现的诊断片段，例如把三分类之一改小验证求和、把 annotations.prefixed 与列表长度脱节验证守恒、把 counts.plans 与 checked 脱节验证镜像；再断言映射键集合与关系清单的编号集合完全相等、每条夹具标注的 label 与清单一致、全部夹具至少触发一次期望诊断。这样关系清单新增规则但未补夹具会立刻失败，夹具里写了不存在的编号也会因集合不等而失败。夹具要求诊断片段精确到对应规则，防止只靠父级 ok 报错或别的等式顺带命中而造成假覆盖；失败时直接输出规则编号与诊断片段，便于定位缺口。",
+      "conclusion": "CLOSING_SEMANTIC_RELATIONS 中每条关系编号必须唯一对应一份负面夹具，夹具的 label 与清单一致并触发该关系专属诊断片段；自检必须断言夹具键集合等于清单编号集合且数量相等。",
+      "application": "在 selftest() 新增 closing-semantics-relation-negative-fixture-matrix-covers-all-rules：用 mut_set/mut_many 构造覆盖 35 条关系的 relation_matrix（计数求和与 untagged 长度、页面截断与指纹、脚本六分区与注释/runbook 算术、加点长度与三元形状、方案分项与 data_gaps 形状），逐条断言期望诊断出现在 _closing_report_semantics 结果中，并核对 set(relation_matrix)==set(rel_ids) 且关系说明非空。",
+      "confidence": "verified"
+    },
+    {
+      "id": "semantic-manifest-selftest-must-check-labels-paths-types-uniqueness-and-valid-docs",
+      "title": "规则清单自身必须先通过 schema 级自检：文件集合、路径唯一、类型合法、路径可解析与合规样本零误报",
+      "premises": [
+        "closing-reports-must-cover-all-five-live-recompute-reports",
+        "closing-reports-five-spec-check-validates-drift-and-missing-live-report",
+        "closing-report-semantics-must-validate-denominators-not-only-top-level-equality"
+      ],
+      "derivation": "把规则改成可枚举清单后，清单本身成为新的可信边界：若某条字段规则把 label 拼错，它永远不会被执行；若两条规则重复同一路径，说明字段定义重叠；若类型标签写了拼写错误，规则会在运行时抛异常；若路径在合规夹具中根本不存在，负面夹具就会因为父级缺失而跳过，测试可能误以为通过。关系清单同样需要保证编号唯一、说明非空、所属文件出现在 CLOSING_REPORT_SPECS，且五份报告每份至少有一条字段规则与一条关系规则，防止某份报告只剩空壳校验。因此清单测试必须同时检查：字段规则与关系规则的文件集合都等于 CLOSING_REPORT_SPECS 的五份 label，字段规则（label,path）不重复，关系编号不重复，字典键集合固定为 label/path/type 或 id/label/description，所有类型标签在消息映射表中，每条字段路径都能在合规夹具中读取且值匹配声明类型，最后五份合规夹具均返回空问题列表。",
+      "conclusion": "规则清单必须由 schema 级自检保证：字段规则与关系规则覆盖且仅覆盖五份收尾报告，路径与编号唯一，标签类型在允许集合内，每条字段路径在合规夹具上可解析并匹配类型，合规样本全部零问题。",
+      "application": "在 selftest() 新增 closing-semantics-schema-manifest-covers-five-reports-and-valid-docs：比较清单 label 集合与 CLOSING_REPORT_SPECS，检查字段规则 56 条与关系规则 35 条的键结构、去重后的路径数与编号数、非空说明、每份报告两类规则数量下限，逐条用 _sem_lookup_path 与 _sem_value_matches_rule 验证合规夹具解析成功，并重跑 _closing_report_semantics 确认五份报告均无问题。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round513-schema-manifest-and-selftest-matrix-bump-version-to-0.9.241-and-leaf-count-to-77608",
+      "title": "第513轮规则清单与三条负面夹具自检将版本升至 0.9.241、定理层 796 条、页面叶值增至 77,608",
+      "premises": [
+        "round512-semantic-closing-report-checks-and-six-theorems-bump-version-to-0.9.240-and-leaf-count-to-77554",
+        "closing-report-semantics-must-validate-denominators-not-only-top-level-equality",
+        "closing-reports-check-must-warn-not-error-and-refresh-before-audit"
+      ],
+      "derivation": "第512轮结束时定理层 790 条、页面叶值 77,554、主审计自检 73 条、七套分布 19/11/10/10/50/33/73 合计 207 条、版本 0.9.240、quality counts 四十三键、info 十三条。第513轮把字段与关系规则抽为 API 可枚举清单，并追加三条自检：清单结构与合规样本检查、逐条字段负面夹具与五份语义集成检查、逐条关系负面夹具矩阵检查；主审计自检从 73 条增至 76 条，其余六支脚本未改，七套分布变为 19/11/10/10/50/33/76 合计 210 条。新增六条定理使定理层从 790 增至 796，每条定理六个标量字段加三个 premises 元素共九个叶值，六条共增五十四叶值；本轮不新增 quality counts 键也不新增 info 条数，counts 仍四十三键、info 仍十三条，因此页面叶值从 77,554 增到 77,608，版本升为 0.9.241，selftest-cases 应输出 210/210。",
+      "conclusion": "第513轮收尾应核对版本 0.9.241、定理层 796 条、主审计 76 条与七套合计 210 条、quality counts 四十三键、info 十三条、closing_reports_semantic=0 与页面叶值 77,608，审计保持 0 error / 0 warning。",
+      "application": "收尾按标准顺序刷新五份软检查与 selftest_summary 报告，再执行 docs/build.py、sync_site.py、check_page_freshness.py --write-report、quality_audit.py --write-report 并循环到 quality_report.json 连续两次 md5 相同、页内嵌 quality 与磁盘一致、新鲜度差异为零且发布副本同字节；最后核对 page_freshness_report.json 的 leaf_count=77608、version=0.9.241 与 quality_report.json 的 counts 键数、info 条数、selftest_summary_cases=210，再提交同步 GitHub。",
+      "confidence": "verified"
     }
   ]
 }

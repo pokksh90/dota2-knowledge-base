@@ -645,42 +645,182 @@ CLOSING_REPORT_SPECS = (
     ("data/skill_plan_audit.json", "skill_plan_audit.json"),
 )
 
+# 五份收尾报告的字段类型规则：单一可枚举清单，_closing_report_semantics 逐条执行。
+CLOSING_SEMANTIC_FIELD_RULES = (
+    {"label": "data/count_claim_report.json", "path": "claim_count", "type": "nonneg_int"},
+    {"label": "data/count_claim_report.json", "path": "skipped_quoted", "type": "nonneg_int"},
+    {"label": "data/count_claim_report.json", "path": "skipped_delta", "type": "nonneg_int"},
+    {"label": "data/count_claim_report.json", "path": "skipped_op", "type": "nonneg_int"},
+    {"label": "data/count_claim_report.json", "path": "actual", "type": "str_int_map"},
+    {"label": "data/count_claim_report.json", "path": "counts", "type": "dict"},
+    {"label": "data/count_claim_report.json", "path": "counts.OK", "type": "nonneg_int"},
+    {"label": "data/count_claim_report.json", "path": "counts.SNAPSHOT", "type": "nonneg_int"},
+    {"label": "data/count_claim_report.json", "path": "counts.UNTAGGED", "type": "nonneg_int"},
+    {"label": "data/count_claim_report.json", "path": "claims_by_source", "type": "str_int_map"},
+    {"label": "data/count_claim_report.json", "path": "untagged", "type": "list"},
+    {"label": "data/count_claim_report.json", "path": "unresolved", "type": "list"},
+
+    {"label": "data/page_freshness_report.json", "path": "ok", "type": "bool"},
+    {"label": "data/page_freshness_report.json", "path": "diff_count", "type": "nonneg_int"},
+    {"label": "data/page_freshness_report.json", "path": "top_keys", "type": "nonneg_int"},
+    {"label": "data/page_freshness_report.json", "path": "leaf_count", "type": "nonneg_int"},
+    {"label": "data/page_freshness_report.json", "path": "diffs", "type": "list"},
+    {"label": "data/page_freshness_report.json", "path": "ignored", "type": "list"},
+    {"label": "data/page_freshness_report.json", "path": "site_copy", "type": "dict"},
+    {"label": "data/page_freshness_report.json", "path": "site_copy.present", "type": "bool"},
+
+    {"label": "data/script_inventory_report.json", "path": "counts", "type": "str_int_map"},
+    {"label": "data/script_inventory_report.json", "path": "annotations", "type": "dict"},
+    {"label": "data/script_inventory_report.json", "path": "annotations.entries", "type": "nonneg_int"},
+    {"label": "data/script_inventory_report.json", "path": "annotations.commented", "type": "nonneg_int"},
+    {"label": "data/script_inventory_report.json", "path": "annotations.prefixed", "type": "nonneg_int"},
+    {"label": "data/script_inventory_report.json", "path": "annotations.generated", "type": "nonneg_int"},
+    {"label": "data/script_inventory_report.json", "path": "annotations.generated_named", "type": "nonneg_int"},
+    {"label": "data/script_inventory_report.json", "path": "annotations.uncommented", "type": "list"},
+    {"label": "data/script_inventory_report.json", "path": "annotations.prefix_missing", "type": "list"},
+    {"label": "data/script_inventory_report.json", "path": "annotations.prefix_unknown", "type": "list"},
+    {"label": "data/script_inventory_report.json", "path": "annotations.prefix_scope_invalid", "type": "list"},
+    {"label": "data/script_inventory_report.json", "path": "annotations.generated_missing_script", "type": "list"},
+    {"label": "data/script_inventory_report.json", "path": "annotations.prefix_counts", "type": "str_int_map"},
+    {"label": "data/script_inventory_report.json", "path": "annotations.ok", "type": "bool"},
+    {"label": "data/script_inventory_report.json", "path": "runbook", "type": "dict"},
+    {"label": "data/script_inventory_report.json", "path": "runbook.expected", "type": "list"},
+    {"label": "data/script_inventory_report.json", "path": "runbook.mentioned", "type": "list"},
+    {"label": "data/script_inventory_report.json", "path": "runbook.prose_mentioned", "type": "list"},
+    {"label": "data/script_inventory_report.json", "path": "runbook.prose_only", "type": "list"},
+    {"label": "data/script_inventory_report.json", "path": "runbook.all_mentioned", "type": "list"},
+    {"label": "data/script_inventory_report.json", "path": "runbook.missing", "type": "list"},
+    {"label": "data/script_inventory_report.json", "path": "runbook.ghost", "type": "list"},
+    {"label": "data/script_inventory_report.json", "path": "runbook.role_mismatch", "type": "list"},
+    {"label": "data/script_inventory_report.json", "path": "runbook.ok", "type": "bool"},
+
+    {"label": "data/leveling_budget_report.json", "path": "checked_strict", "type": "nonneg_int"},
+    {"label": "data/leveling_budget_report.json", "path": "error_count", "type": "nonneg_int"},
+    {"label": "data/leveling_budget_report.json", "path": "variant_count", "type": "nonneg_int"},
+    {"label": "data/leveling_budget_report.json", "path": "errors", "type": "list"},
+    {"label": "data/leveling_budget_report.json", "path": "variants", "type": "list"},
+
+    {"label": "data/skill_plan_audit.json", "path": "checked", "type": "nonneg_int"},
+    {"label": "data/skill_plan_audit.json", "path": "strict_convention", "type": "nonneg_int"},
+    {"label": "data/skill_plan_audit.json", "path": "legacy_convention", "type": "nonneg_int"},
+    {"label": "data/skill_plan_audit.json", "path": "legacy_heroes", "type": "str_list"},
+    {"label": "data/skill_plan_audit.json", "path": "errors", "type": "list"},
+    {"label": "data/skill_plan_audit.json", "path": "warnings", "type": "list"},
+    {"label": "data/skill_plan_audit.json", "path": "counts", "type": "str_int_map"},
+)
+
+# 五份收尾报告的算术/集合/条件规则：单一可枚举清单，逐条与 _closing_report_semantics 对应。
+CLOSING_SEMANTIC_RELATIONS = (
+    {"id": "count-claims-counts-sum", "label": "data/count_claim_report.json", "description": "counts 三分类之和等于 claim_count"},
+    {"id": "count-untagged-length", "label": "data/count_claim_report.json", "description": "untagged 长度等于 counts.UNTAGGED"},
+    {"id": "count-claims-source-sum", "label": "data/count_claim_report.json", "description": "claims_by_source 分源之和等于 claim_count"},
+
+    {"id": "page-diffs-truncation", "label": "data/page_freshness_report.json", "description": "diffs 长度等于 min(diff_count, 200)"},
+    {"id": "page-ok-matches-diff-count", "label": "data/page_freshness_report.json", "description": "ok 等于 (diff_count == 0)"},
+    {"id": "page-version-nullable-string", "label": "data/page_freshness_report.json", "description": "version 须为字符串或 null"},
+    {"id": "page-version-when-ok", "label": "data/page_freshness_report.json", "description": "ok 为真时 version 须为非空字符串"},
+    {"id": "page-extras-order", "label": "data/page_freshness_report.json", "description": "extras_detail 的名字顺序等于 extras"},
+    {"id": "page-site-same-flag", "label": "data/page_freshness_report.json", "description": "site_copy 存在时 same 须为布尔值"},
+    {"id": "page-site-present-fields", "label": "data/page_freshness_report.json", "description": "site_copy 存在时 site_bytes/site_sha256 与 same 为真时的 repo 指纹须有效"},
+    {"id": "page-site-same-fingerprints", "label": "data/page_freshness_report.json", "description": "same 为真时 site 与 repo 的 bytes/sha256 必须相等"},
+
+    {"id": "inventory-part-diff-sets", "label": "data/script_inventory_report.json", "description": "六个分区的 documented/actual 差集等于 undocumented/ghost"},
+    {"id": "inventory-part-ok-formula", "label": "data/script_inventory_report.json", "description": "六个分区的 ok 须与 parse_error 及未登记/幽灵条目一致"},
+    {"id": "inventory-part-count-mirrors", "label": "data/script_inventory_report.json", "description": "六个分区四类列表长度镜像到 counts"},
+    {"id": "inventory-annotations-entry-conservation", "label": "data/script_inventory_report.json", "description": "annotations.entries 等于 commented 加 uncommented 长度"},
+    {"id": "inventory-annotations-prefixed-conservation", "label": "data/script_inventory_report.json", "description": "annotations.prefixed 等于 entries 减去未注释、缺前缀与未知前缀长度"},
+    {"id": "inventory-annotations-generated-conservation", "label": "data/script_inventory_report.json", "description": "annotations.generated 等于 generated_named 加 generated_missing_script 长度"},
+    {"id": "inventory-annotations-prefix-count-sum", "label": "data/script_inventory_report.json", "description": "annotations.prefix_counts 之和等于 prefixed"},
+    {"id": "inventory-annotations-count-mirrors", "label": "data/script_inventory_report.json", "description": "annotations 分区计数与 counts 镜像一致"},
+    {"id": "inventory-annotations-ok-formula", "label": "data/script_inventory_report.json", "description": "annotations.ok 须与异常清单及 parse_error 一致"},
+    {"id": "inventory-runbook-prose-only", "label": "data/script_inventory_report.json", "description": "runbook.prose_only 等于 prose_mentioned 中不在 mentioned 的项"},
+    {"id": "inventory-runbook-all-mentioned", "label": "data/script_inventory_report.json", "description": "runbook.all_mentioned 等于 mentioned 后接未重复的 prose_mentioned"},
+    {"id": "inventory-runbook-missing", "label": "data/script_inventory_report.json", "description": "runbook.missing 等于 expected 中未被 mentioned 覆盖的项"},
+    {"id": "inventory-runbook-ok-formula", "label": "data/script_inventory_report.json", "description": "runbook.ok 须与 missing/ghost/role_mismatch 及 parse_error 一致"},
+    {"id": "inventory-runbook-count-mirrors", "label": "data/script_inventory_report.json", "description": "runbook 列表长度镜像到 counts"},
+    {"id": "inventory-toplevel-count-mirrors", "label": "data/script_inventory_report.json", "description": "顶层 documented/actual/undocumented/ghost 长度镜像到 counts"},
+    {"id": "inventory-toplevel-ok-formula", "label": "data/script_inventory_report.json", "description": "顶层 ok 等于 parse_error 为空、未登记/幽灵为空且七个子检查全真"},
+
+    {"id": "leveling-error-count-length", "label": "data/leveling_budget_report.json", "description": "error_count 等于 errors 长度"},
+    {"id": "leveling-variant-count-length", "label": "data/leveling_budget_report.json", "description": "variant_count 等于 variants 长度"},
+    {"id": "leveling-variant-item-shape", "label": "data/leveling_budget_report.json", "description": "variants 每项为 [slug, desc, dict] 三元数组"},
+
+    {"id": "skill-checked-sums-conventions", "label": "data/skill_plan_audit.json", "description": "checked 等于 strict_convention 加 legacy_convention"},
+    {"id": "skill-legacy-count-length", "label": "data/skill_plan_audit.json", "description": "legacy_convention 等于 legacy_heroes 长度"},
+    {"id": "skill-counts-plans", "label": "data/skill_plan_audit.json", "description": "counts.plans 等于 checked"},
+    {"id": "skill-counts-heroes-min", "label": "data/skill_plan_audit.json", "description": "counts.heroes 不小于 checked"},
+    {"id": "skill-data-gaps-shape", "label": "data/skill_plan_audit.json", "description": "data_gaps 每项含 hero 与 skill 字符串"},
+)
+
+_SEM_FIELD_MESSAGES = {
+    "nonneg_int": "须为非负整数",
+    "bool": "须为布尔值",
+    "list": "须为数组",
+    "dict": "须为对象",
+    "str_int_map": "须为字符串到非负整数的对象",
+    "str_list": "须为字符串数组",
+}
+
 
 def _sem_nonneg_int(value):
     """非负整数（排除 bool）。"""
     return isinstance(value, int) and not isinstance(value, bool) and value >= 0
 
 
+def _sem_lookup_path(doc, path):
+    """按点路径读取嵌套字段；父级不是对象时返回 (False, None) 表示跳过子项。"""
+    cur = doc
+    for key in path.split("."):
+        if not isinstance(cur, dict):
+            return False, None
+        cur = cur.get(key)
+    return True, cur
+
+
+def _sem_value_matches_rule(value, typ):
+    if typ == "nonneg_int":
+        return _sem_nonneg_int(value)
+    if typ == "bool":
+        return isinstance(value, bool)
+    if typ == "list":
+        return isinstance(value, list)
+    if typ == "dict":
+        return isinstance(value, dict)
+    if typ == "str_int_map":
+        return isinstance(value, dict) and all(
+            isinstance(k, str) and _sem_nonneg_int(v) for k, v in value.items())
+    if typ == "str_list":
+        return isinstance(value, list) and all(isinstance(x, str) for x in value)
+    raise ValueError("unknown semantic field type: %s" % typ)
+
+
+def _sem_field_issues(label, doc):
+    """按 CLOSING_SEMANTIC_FIELD_RULES 校验单份报告的字段类型。"""
+    issues = []
+    for rule in CLOSING_SEMANTIC_FIELD_RULES:
+        if rule["label"] != label:
+            continue
+        ok, value = _sem_lookup_path(doc, rule["path"])
+        if not ok:
+            continue
+        if not _sem_value_matches_rule(value, rule["type"]):
+            issues.append("%s %s" % (rule["path"], _SEM_FIELD_MESSAGES[rule["type"]]))
+    return issues
+
+
 def _closing_report_semantics(label, doc):
-    """校验五份收尾报告的关键分母字段类型与算术/集合关系，返回问题说明列表。"""
+    """按单一规则清单校验五份收尾报告的字段类型与算术/集合关系，返回问题说明列表。"""
     if not isinstance(doc, dict):
         return []
-    issues = []
+    issues = _sem_field_issues(label, doc)
 
     def bad(where, detail):
         issues.append("%s %s" % (where, detail))
 
-    def need_int(obj, key, where=None):
-        name = "%s.%s" % (where, key) if where else key
-        v = obj.get(key) if isinstance(obj, dict) else None
-        if not _sem_nonneg_int(v):
-            bad(name, "须为非负整数")
-            return None
-        return v
-
     if label == "data/count_claim_report.json":
-        claim = need_int(doc, "claim_count")
-        for k in ("skipped_quoted", "skipped_delta", "skipped_op"):
-            need_int(doc, k)
-        actual = doc.get("actual")
-        if not isinstance(actual, dict) or any(not _sem_nonneg_int(v) for v in actual.values()):
-            bad("actual", "须为字符串到非负整数的对象")
+        claim = doc.get("claim_count") if _sem_nonneg_int(doc.get("claim_count")) else None
         counts = doc.get("counts")
-        if not isinstance(counts, dict):
-            bad("counts", "须为对象")
-        else:
-            for k in ("OK", "SNAPSHOT", "UNTAGGED"):
-                need_int(counts, k, "counts")
+        if isinstance(counts, dict):
             vals = [counts.get(k) for k in ("OK", "SNAPSHOT", "UNTAGGED")]
             if claim is not None and all(_sem_nonneg_int(v) for v in vals) and sum(vals) != claim:
                 bad("counts", "三分类之和须等于 claim_count")
@@ -689,29 +829,18 @@ def _closing_report_semantics(label, doc):
                 if not isinstance(untagged, list) or len(untagged) != counts["UNTAGGED"]:
                     bad("untagged", "长度须等于 counts.UNTAGGED")
         by_src = doc.get("claims_by_source")
-        if not isinstance(by_src, dict) or any(not _sem_nonneg_int(v) for v in by_src.values()):
-            bad("claims_by_source", "须为字符串到非负整数的对象")
-        elif claim is not None and sum(by_src.values()) != claim:
-            bad("claims_by_source", "分源之和须等于 claim_count")
-        if not isinstance(doc.get("unresolved"), list):
-            bad("unresolved", "须为数组")
+        if isinstance(by_src, dict) and all(isinstance(k, str) and _sem_nonneg_int(v) for k, v in by_src.items()):
+            if claim is not None and sum(by_src.values()) != claim:
+                bad("claims_by_source", "分源之和须等于 claim_count")
 
     elif label == "data/page_freshness_report.json":
         okv = doc.get("ok")
-        if not isinstance(okv, bool):
-            bad("ok", "须为布尔值")
-        diff_count = need_int(doc, "diff_count")
-        need_int(doc, "top_keys")
-        need_int(doc, "leaf_count")
+        diff_count = doc.get("diff_count") if _sem_nonneg_int(doc.get("diff_count")) else None
         diffs = doc.get("diffs")
-        if not isinstance(diffs, list):
-            bad("diffs", "须为数组")
-        elif diff_count is not None and len(diffs) != min(diff_count, 200):
+        if isinstance(diffs, list) and diff_count is not None and len(diffs) != min(diff_count, 200):
             bad("diffs", "截断后长度须等于 min(diff_count, 200)")
         if isinstance(okv, bool) and diff_count is not None and okv != (diff_count == 0):
             bad("ok", "须等于 (diff_count == 0)")
-        if not isinstance(doc.get("ignored"), list):
-            bad("ignored", "须为数组")
         version = doc.get("version")
         if okv is True and (not isinstance(version, str) or not version.strip()):
             bad("version", "页面通过时须为非空字符串")
@@ -721,13 +850,9 @@ def _closing_report_semantics(label, doc):
         if pc is not None and not _sem_nonneg_int(pc):
             bad("page_chars", "须为非负整数")
         sc = doc.get("site_copy")
-        if not isinstance(sc, dict):
-            bad("site_copy", "须为对象")
-        else:
+        if isinstance(sc, dict):
             present = sc.get("present")
             same = sc.get("same")
-            if not isinstance(present, bool):
-                bad("site_copy.present", "须为布尔值")
             if present is True and not isinstance(same, bool):
                 bad("site_copy.same", "须为布尔值")
             extras = sc.get("extras")
@@ -739,24 +864,28 @@ def _closing_report_semantics(label, doc):
                 if names != extras:
                     bad("site_copy.extras_detail", "名字顺序须与 extras 一致")
             if present is True:
-                sbytes = need_int(sc, "site_bytes", "site_copy")
+                sbytes = sc.get("site_bytes")
+                if not _sem_nonneg_int(sbytes):
+                    bad("site_copy.site_bytes", "须为非负整数")
                 sha = sc.get("site_sha256")
                 if not isinstance(sha, str) or not sha:
                     bad("site_copy.site_sha256", "须为非空字符串")
                 if same is True:
-                    rbytes = need_int(sc, "repo_bytes", "site_copy")
+                    rbytes = sc.get("repo_bytes")
+                    if not _sem_nonneg_int(rbytes):
+                        bad("site_copy.repo_bytes", "须为非负整数")
                     rsha = sc.get("repo_sha256")
                     if not isinstance(rsha, str) or not rsha:
                         bad("site_copy.repo_sha256", "须为非空字符串")
-                    if sbytes is not None and rbytes is not None and sbytes != rbytes:
+                    if _sem_nonneg_int(sbytes) and _sem_nonneg_int(rbytes) and sbytes != rbytes:
                         bad("site_copy", "same 为真时 site_bytes 须等于 repo_bytes")
                     if isinstance(sha, str) and isinstance(rsha, str) and sha != rsha:
                         bad("site_copy", "same 为真时 site_sha256 须等于 repo_sha256")
 
     elif label == "data/script_inventory_report.json":
         counts = doc.get("counts")
-        if not isinstance(counts, dict) or any(not _sem_nonneg_int(v) for v in counts.values()):
-            bad("counts", "须为字符串到非负整数的对象")
+        if not (isinstance(counts, dict) and all(
+                isinstance(k, str) and _sem_nonneg_int(v) for k, v in counts.items())):
             counts = {}
         def check_part(name, part, prefix):
             if not isinstance(part, dict):
@@ -789,25 +918,19 @@ def _closing_report_semantics(label, doc):
         for name in ("data", "docs", "schema", "top", "top_dirs"):
             check_part(name, doc.get(name), name)
         anno = doc.get("annotations")
-        if not isinstance(anno, dict):
-            bad("annotations", "须为对象")
-        else:
-            entries = need_int(anno, "entries", "annotations")
-            commented = need_int(anno, "commented", "annotations")
-            prefixed = need_int(anno, "prefixed", "annotations")
-            generated = need_int(anno, "generated", "annotations")
-            generated_named = need_int(anno, "generated_named", "annotations")
+        if isinstance(anno, dict):
+            entries = anno.get("entries") if _sem_nonneg_int(anno.get("entries")) else None
+            commented = anno.get("commented") if _sem_nonneg_int(anno.get("commented")) else None
+            prefixed = anno.get("prefixed") if _sem_nonneg_int(anno.get("prefixed")) else None
+            generated = anno.get("generated") if _sem_nonneg_int(anno.get("generated")) else None
+            generated_named = anno.get("generated_named") if _sem_nonneg_int(anno.get("generated_named")) else None
             lists = {}
             for k in ("uncommented", "prefix_missing", "prefix_unknown",
                       "prefix_scope_invalid", "generated_missing_script"):
                 vals = anno.get(k)
                 lists[k] = vals if isinstance(vals, list) else None
-                if not isinstance(vals, list):
-                    bad("annotations.%s" % k, "须为数组")
             pc = anno.get("prefix_counts")
-            if not isinstance(pc, dict) or any(not _sem_nonneg_int(v) for v in pc.values()):
-                bad("annotations.prefix_counts", "须为字符串到非负整数的对象")
-            else:
+            if isinstance(pc, dict) and all(isinstance(k, str) and _sem_nonneg_int(v) for k, v in pc.items()):
                 if prefixed is not None and sum(pc.values()) != prefixed:
                     bad("annotations.prefix_counts", "之和须等于 prefixed")
             if entries is not None and commented is not None and lists["uncommented"] is not None:
@@ -834,23 +957,19 @@ def _closing_report_semantics(label, doc):
             ):
                 if val is not None and counts.get(ck) != val:
                     bad("annotations", "counts.%s 与分区计数不一致" % ck)
-            if isinstance(anno.get("ok"), bool) and lists["uncommented"] is not None and lists["generated_missing_script"] is not None and lists["prefix_missing"] is not None and lists["prefix_unknown"] is not None and lists["prefix_scope_invalid"] is not None:
+            if (isinstance(anno.get("ok"), bool) and lists["uncommented"] is not None
+                    and lists["generated_missing_script"] is not None and lists["prefix_missing"] is not None
+                    and lists["prefix_unknown"] is not None and lists["prefix_scope_invalid"] is not None):
                 expect_ok = (anno.get("parse_error") is None and not lists["uncommented"]
                              and not lists["generated_missing_script"] and not lists["prefix_missing"]
                              and not lists["prefix_unknown"] and not lists["prefix_scope_invalid"])
                 if anno["ok"] != expect_ok:
                     bad("annotations.ok", "须与异常清单及 parse_error 一致")
-            elif not isinstance(anno.get("ok"), bool):
-                bad("annotations.ok", "须为布尔值")
         rb = doc.get("runbook")
-        if not isinstance(rb, dict):
-            bad("runbook", "须为对象")
-        else:
-            for k in ("expected", "mentioned", "prose_mentioned", "prose_only",
-                      "all_mentioned", "missing", "ghost", "role_mismatch"):
-                if not isinstance(rb.get(k), list):
-                    bad("runbook.%s" % k, "须为数组")
-            if all(isinstance(rb.get(k), list) for k in ("expected", "mentioned", "prose_mentioned", "prose_only", "all_mentioned", "missing", "ghost", "role_mismatch")):
+        if isinstance(rb, dict):
+            rkeys = ("expected", "mentioned", "prose_mentioned", "prose_only",
+                     "all_mentioned", "missing", "ghost", "role_mismatch")
+            if all(isinstance(rb.get(k), list) for k in rkeys):
                 m, p = rb["mentioned"], rb["prose_mentioned"]
                 if rb["prose_only"] != [n for n in p if n not in m]:
                     bad("runbook.prose_only", "须等于正文提及中不在表格/命令块提及里的项")
@@ -880,51 +999,37 @@ def _closing_report_semantics(label, doc):
                 bad("ok", "须与 parse_error、未登记/幽灵条目及七个子检查一致")
 
     elif label == "data/leveling_budget_report.json":
-        checked = need_int(doc, "checked_strict")
-        errs = need_int(doc, "error_count")
-        vcnt = need_int(doc, "variant_count")
+        errs = doc.get("error_count") if _sem_nonneg_int(doc.get("error_count")) else None
+        vcnt = doc.get("variant_count") if _sem_nonneg_int(doc.get("variant_count")) else None
         errors = doc.get("errors")
         variants = doc.get("variants")
-        if not isinstance(errors, list):
-            bad("errors", "须为数组")
-        elif errs is not None and errs != len(errors):
+        if isinstance(errors, list) and errs is not None and errs != len(errors):
             bad("error_count", "须等于 errors 长度")
-        if not isinstance(variants, list):
-            bad("variants", "须为数组")
-        else:
+        if isinstance(variants, list):
             if vcnt is not None and vcnt != len(variants):
                 bad("variant_count", "须等于 variants 长度")
             for idx, item in enumerate(variants):
                 if not (isinstance(item, list) and len(item) == 3 and isinstance(item[0], str)
                         and isinstance(item[1], str) and isinstance(item[2], dict)):
                     bad("variants[%d]" % idx, "须为 [slug, desc, dict] 三元数组")
-        if checked is None:
-            pass
 
     elif label == "data/skill_plan_audit.json":
-        checked = need_int(doc, "checked")
-        strict = need_int(doc, "strict_convention")
-        legacy = need_int(doc, "legacy_convention")
+        checked = doc.get("checked") if _sem_nonneg_int(doc.get("checked")) else None
+        strict = doc.get("strict_convention") if _sem_nonneg_int(doc.get("strict_convention")) else None
+        legacy = doc.get("legacy_convention") if _sem_nonneg_int(doc.get("legacy_convention")) else None
         if checked is not None and strict is not None and legacy is not None and checked != strict + legacy:
             bad("checked", "须等于 strict_convention 加 legacy_convention")
         legacy_heroes = doc.get("legacy_heroes")
-        if not isinstance(legacy_heroes, list) or any(not isinstance(x, str) for x in legacy_heroes):
-            bad("legacy_heroes", "须为字符串数组")
-        elif legacy is not None and legacy != len(legacy_heroes):
-            bad("legacy_convention", "须等于 legacy_heroes 长度")
-        if not isinstance(doc.get("errors"), list):
-            bad("errors", "须为数组")
-        if not isinstance(doc.get("warnings"), list):
-            bad("warnings", "须为数组")
+        if isinstance(legacy_heroes, list) and all(isinstance(x, str) for x in legacy_heroes):
+            if legacy is not None and legacy != len(legacy_heroes):
+                bad("legacy_convention", "须等于 legacy_heroes 长度")
         gaps = doc.get("data_gaps")
         if not isinstance(gaps, list) or any(
                 not (isinstance(g, dict) and isinstance(g.get("hero"), str) and isinstance(g.get("skill"), str))
                 for g in gaps):
             bad("data_gaps", "须为含 hero 与 skill 字符串的对象数组")
         counts = doc.get("counts")
-        if not isinstance(counts, dict) or any(not _sem_nonneg_int(v) for v in counts.values()):
-            bad("counts", "须为字符串到非负整数的对象")
-        else:
+        if isinstance(counts, dict) and all(isinstance(k, str) and _sem_nonneg_int(v) for k, v in counts.items()):
             heroes = counts.get("heroes")
             plans = counts.get("plans")
             if not _sem_nonneg_int(heroes):
@@ -2253,6 +2358,161 @@ def selftest():
             and _path_leaks(diag_sem_mix, (td, os.path.abspath(td), ROOT, sem_dir, os.path.abspath(sem_dir))) == []
         )
         record("closing-reports-semantics-summary-counts-and-separates-drift", ok)
+
+        # 第513轮追加三条：字段规则与关系规则单一可枚举清单、逐条负面字段夹具、逐条关系负面夹具矩阵。
+        spec_labels = [label for label, _ in CLOSING_REPORT_SPECS]
+        field_rules = CLOSING_SEMANTIC_FIELD_RULES
+        relations = CLOSING_SEMANTIC_RELATIONS
+        field_keys = [(r["label"], r["path"]) for r in field_rules]
+        rel_ids = [r["id"] for r in relations]
+        field_paths_ok = True
+        for r in field_rules:
+            if r["label"] not in spec_labels or r["type"] not in _SEM_FIELD_MESSAGES:
+                field_paths_ok = False
+                break
+            okp, val = _sem_lookup_path(base_510[r["label"]], r["path"])
+            if not okp or not _sem_value_matches_rule(val, r["type"]):
+                field_paths_ok = False
+                break
+        rel_labels_ok = all(
+            r["label"] in spec_labels and isinstance(r["id"], str) and r["id"].strip()
+            and isinstance(r["description"], str) and r["description"].strip()
+            for r in relations)
+        ok = (
+            set(r["label"] for r in field_rules) == set(spec_labels)
+            and set(r["label"] for r in relations) == set(spec_labels)
+            and len(field_keys) == len(set(field_keys))
+            and len(rel_ids) == len(set(rel_ids))
+            and len(field_rules) >= 50 and len(relations) >= 30
+            and all(set(r) == {"label", "path", "type"} for r in field_rules)
+            and all(set(r) == {"id", "label", "description"} for r in relations)
+            and field_paths_ok and rel_labels_ok
+            and all(_closing_report_semantics(label, base_510[label]) == [] for label in spec_labels)
+        )
+        record("closing-semantics-schema-manifest-covers-five-reports-and-valid-docs", ok)
+
+        bad_field_values = {
+            "nonneg_int": True,
+            "bool": 1,
+            "list": {},
+            "dict": [],
+            "str_int_map": {"x": True},
+            "str_list": [1],
+        }
+        field_mutations_ok = True
+        checked_field_rules = 0
+        for r in field_rules:
+            doc = sem_copy(r["label"])
+            keys = r["path"].split(".")
+            cur = doc
+            for key in keys[:-1]:
+                cur = cur[key]
+            cur[keys[-1]] = bad_field_values[r["type"]]
+            joined = " ".join(_closing_report_semantics(r["label"], doc))
+            expected = "%s %s" % (r["path"], _SEM_FIELD_MESSAGES[r["type"]])
+            checked_field_rules += 1
+            if expected not in joined:
+                field_mutations_ok = False
+                print("quality_audit: selftest field-rule miss %s -> %s" % (r["path"], joined[:200]))
+                break
+        integration_ok = True
+        seen_labels = set()
+        for r in field_rules:
+            if r["label"] in seen_labels:
+                continue
+            seen_labels.add(r["label"])
+            doc = sem_copy(r["label"])
+            keys = r["path"].split(".")
+            cur = doc
+            for key in keys[:-1]:
+                cur = cur[key]
+            cur[keys[-1]] = bad_field_values[r["type"]]
+            fpath = write_json_510("field_neg_513_%s.json" % len(seen_labels), doc)
+            res = _closing_report_check(r["label"], fpath, doc)
+            diag = " ".join(res["problems"])
+            if not (res["ok"] is False and res["semantic"] is True and res["drift"] is False
+                    and "语义校验失败" in diag
+                    and _path_leaks(diag, (td, os.path.abspath(td), ROOT)) == []):
+                integration_ok = False
+                print("quality_audit: selftest field-integration miss %s -> %s" % (r["label"], diag[:200]))
+                break
+        ok = (
+            field_mutations_ok and integration_ok
+            and checked_field_rules == len(field_rules)
+            and len(seen_labels) == len(spec_labels)
+        )
+        record("closing-semantics-field-manifest-rejects-bad-types-with-semantic-not-drift", ok)
+
+        def mut_set(path, value):
+            def mut(doc):
+                cur = doc
+                keys = path.split(".")
+                for key in keys[:-1]:
+                    cur = cur[key]
+                cur[keys[-1]] = value
+            return mut
+
+        def mut_many(*ops):
+            def mut(doc):
+                for fn in ops:
+                    fn(doc)
+            return mut
+
+        relation_matrix = {
+            "count-claims-counts-sum": ("data/count_claim_report.json", mut_set("counts.OK", 1), "三分类之和须等于 claim_count"),
+            "count-untagged-length": ("data/count_claim_report.json", mut_many(mut_set("counts.UNTAGGED", 1), mut_set("untagged", [])), "长度须等于 counts.UNTAGGED"),
+            "count-claims-source-sum": ("data/count_claim_report.json", mut_set("claims_by_source.inference", 1), "分源之和须等于 claim_count"),
+            "page-diffs-truncation": ("data/page_freshness_report.json", mut_many(mut_set("diff_count", 1), mut_set("diffs", [])), "截断后长度须等于 min(diff_count, 200)"),
+            "page-ok-matches-diff-count": ("data/page_freshness_report.json", mut_many(mut_set("diff_count", 1), mut_set("diffs", ["x"]), mut_set("ok", True)), "ok 须等于 (diff_count == 0)"),
+            "page-version-nullable-string": ("data/page_freshness_report.json", mut_many(mut_set("ok", False), mut_set("diff_count", 1), mut_set("diffs", ["x"]), mut_set("version", 1)), "version 须为字符串或 null"),
+            "page-version-when-ok": ("data/page_freshness_report.json", mut_set("version", ""), "页面通过时须为非空字符串"),
+            "page-extras-order": ("data/page_freshness_report.json", mut_many(mut_set("site_copy.extras", ["a"]), mut_set("site_copy.extras_detail", [{"name": "b"}])), "名字顺序须与 extras 一致"),
+            "page-site-same-flag": ("data/page_freshness_report.json", mut_set("site_copy.same", None), "site_copy.same 须为布尔值"),
+            "page-site-present-fields": ("data/page_freshness_report.json", mut_set("site_copy.site_bytes", -1), "site_copy.site_bytes 须为非负整数"),
+            "page-site-same-fingerprints": ("data/page_freshness_report.json", mut_set("site_copy.repo_sha256", "bb"), "same 为真时 site_sha256 须等于 repo_sha256"),
+            "inventory-part-diff-sets": ("data/script_inventory_report.json", mut_set("undocumented", ["b.py"]), "scripts.undocumented 须等于 documented 减 actual 的差集"),
+            "inventory-part-ok-formula": ("data/script_inventory_report.json", mut_set("ok", False), "scripts.ok 须与 parse_error 及未登记/幽灵条目一致"),
+            "inventory-part-count-mirrors": ("data/script_inventory_report.json", mut_set("counts.documented", 0), "scripts.documented 长度须等于 counts.documented"),
+            "inventory-annotations-entry-conservation": ("data/script_inventory_report.json", mut_set("annotations.entries", 2), "annotations entries 须等于 commented 加 uncommented 长度"),
+            "inventory-annotations-prefixed-conservation": ("data/script_inventory_report.json", mut_set("annotations.prefix_missing", ["x.py"]), "annotations.prefixed 须等于 entries 减去未注释、缺前缀与未知前缀长度"),
+            "inventory-annotations-generated-conservation": ("data/script_inventory_report.json", mut_set("annotations.generated", 1), "annotations generated 须等于 generated_named 加 generated_missing_script 长度"),
+            "inventory-annotations-prefix-count-sum": ("data/script_inventory_report.json", mut_set("annotations.prefix_counts", {"审计": 0}), "annotations.prefix_counts 之和须等于 prefixed"),
+            "inventory-annotations-count-mirrors": ("data/script_inventory_report.json", mut_set("counts.annotations_entries", 0), "counts.annotations_entries 与分区计数不一致"),
+            "inventory-annotations-ok-formula": ("data/script_inventory_report.json", mut_set("annotations.ok", False), "annotations.ok 须与异常清单及 parse_error 一致"),
+            "inventory-runbook-prose-only": ("data/script_inventory_report.json", mut_set("runbook.prose_only", ["x.py"]), "runbook.prose_only 须等于正文提及中不在表格/命令块提及里的项"),
+            "inventory-runbook-all-mentioned": ("data/script_inventory_report.json", mut_set("runbook.all_mentioned", []), "runbook.all_mentioned 须等于 mentioned 后接未重复的 prose_mentioned"),
+            "inventory-runbook-missing": ("data/script_inventory_report.json", mut_set("runbook.missing", ["x.py"]), "runbook.missing 须等于 expected 中未被 mentioned 覆盖的项"),
+            "inventory-runbook-ok-formula": ("data/script_inventory_report.json", mut_set("runbook.ok", False), "runbook.ok 须与 missing/ghost/role_mismatch 及 parse_error 一致"),
+            "inventory-runbook-count-mirrors": ("data/script_inventory_report.json", mut_set("counts.runbook_expected", 0), "counts.runbook_expected 须等于 expected 长度"),
+            "inventory-toplevel-count-mirrors": ("data/script_inventory_report.json", mut_set("counts.documented", 0), "长度须等于 counts.documented"),
+            "inventory-toplevel-ok-formula": ("data/script_inventory_report.json", mut_set("ok", False), "ok 须与 parse_error、未登记/幽灵条目及七个子检查一致"),
+            "leveling-error-count-length": ("data/leveling_budget_report.json", mut_set("error_count", 1), "error_count 须等于 errors 长度"),
+            "leveling-variant-count-length": ("data/leveling_budget_report.json", mut_set("variant_count", 2), "variant_count 须等于 variants 长度"),
+            "leveling-variant-item-shape": ("data/leveling_budget_report.json", mut_set("variants", [["x"]]), "variants[0] 须为 [slug, desc, dict] 三元数组"),
+            "skill-checked-sums-conventions": ("data/skill_plan_audit.json", mut_set("strict_convention", 1), "checked 须等于 strict_convention 加 legacy_convention"),
+            "skill-legacy-count-length": ("data/skill_plan_audit.json", mut_set("legacy_convention", 1), "legacy_convention 须等于 legacy_heroes 长度"),
+            "skill-counts-plans": ("data/skill_plan_audit.json", mut_set("counts.plans", 1), "counts.plans 须等于 checked"),
+            "skill-counts-heroes-min": ("data/skill_plan_audit.json", mut_set("counts.heroes", 1), "counts.heroes 不得小于 checked"),
+            "skill-data-gaps-shape": ("data/skill_plan_audit.json", mut_set("data_gaps", [{"hero": 1, "skill": "x"}]), "data_gaps 须为含 hero 与 skill 字符串的对象数组"),
+        }
+        matrix_ok = (set(relation_matrix) == set(rel_ids) and len(relations) == len(rel_ids))
+        for r in relations:
+            item = relation_matrix.get(r["id"])
+            if item is None:
+                matrix_ok = False
+                continue
+            label, mut, expected = item
+            if label != r["label"]:
+                matrix_ok = False
+                continue
+            doc = sem_copy(label)
+            mut(doc)
+            joined = " ".join(_closing_report_semantics(label, doc))
+            if expected not in joined:
+                matrix_ok = False
+                print("quality_audit: selftest relation miss %s -> %s" % (r["id"], joined[:200]))
+        ok = matrix_ok and len(relation_matrix) == len(relations) and len(relations) >= 30
+        record("closing-semantics-relation-negative-fixture-matrix-covers-all-rules", ok)
 
 
     fails = sum(1 for _, ok in results if not ok)
