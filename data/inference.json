@@ -11096,6 +11096,84 @@
       "conclusion": "第521轮收尾应核对版本 0.9.249、定理层 844 条、关系 63 条、七套自检 228 条（19/11/12/12/50/33/91）、quality counts 四十三键、info 十三条与页面叶值 78,040，审计保持 0 error / 0 warning。",
       "application": "按固定顺序刷新五份软检查与 selftest_summary 报告，再执行页面重建、发布副本同步与两轮质量/新鲜度收敛；最后核对 inference=844、selftest_summary_cases=228、counts 键数 43、info 13、页面叶值 78,040、版本 0.9.249、新鲜度差异 0 且副本同字节，再提交并同步 GitHub。",
       "confidence": "verified"
+    },
+    {
+      "id": "closing-semantic-inventory-prefix-unknown-items-are-file-prefix-objects",
+      "title": "脚本清单报告的 prefix_unknown 条目必须是恰含 file/prefix 两字符串键的对象，而非字符串数组",
+      "premises": [
+        "closing-semantic-field-manifest-must-cover-all-top-level-and-fixed-container-keys",
+        "script-inventory-report-must-satisfy-partition-set-and-annotation-arithmetic",
+        "closing-semantic-tightening-a-rule-requires-updating-legal-fixtures-not-only-negative-ones"
+      ],
+      "derivation": "check_script_inventory._annotations() 只在注释前缀不属 ROLE_PREFIXES 词表时把它追加进 prefix_unknown，形如 {\"file\": token, \"prefix\": m.group(1)}，两值均为字符串；quality_audit 的 warn 打印也按 _n.get(\"file\") 与 _n.get(\"prefix\") 取键。但 CLOSING_SEMANTIC_FIELD_RULES 把 annotations.prefix_unknown 登记成 str_list，真实报告里该清单为空数组时，空数组同时满足 str_list 与 dict_list，类型错配被完全掩盖；一旦 README 出现词表外前缀，生成器写入对象数组，旧字段规则反而会以「须为字符串数组」误报。改回 dict_list 只证明每项是对象，还须固定键序与字符串取值才等价于生成器输出。",
+      "conclusion": "annotations.prefix_unknown 字段类型须为 dict_list，且每项须恰含按 file→prefix 顺序的两字符串键。",
+      "application": "主审计在字段规则改回 dict_list 后逐项检查 list(item.keys()) == [\"file\",\"prefix\"] 且两值均为字符串；自检用含 {\"file\":\"docs/build.py\",\"prefix\":\"乱写\"} 的富夹具验证接受，用缺 prefix 键的条目与旧字符串数组 [\"x.py\"] 两种漂移分别验证命中条目形状与字段类型诊断。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-semantic-inventory-prefix-scope-invalid-items-allow-null-scope",
+      "title": "脚本清单报告的 prefix_scope_invalid 条目须恰含 file/prefix/scope 三键，file/prefix 为字符串、scope 可为 null",
+      "premises": [
+        "closing-semantic-field-types-must-include-str-nullable-and-dict-list-kinds",
+        "script-inventory-report-must-satisfy-partition-set-and-annotation-arithmetic",
+        "closing-semantic-tightening-a-rule-requires-updating-legal-fixtures-not-only-negative-ones"
+      ],
+      "derivation": "_annotations() 遇到词表内但不属当前作用域允许集合的前缀时追加 {\"file\": token, \"prefix\": prefix, \"scope\": scope}。scope 来自 TOP_DIR_RE 捕获的目录名或 TOP_ENTRY_RE 写入的 \"top\"，而循环开始前初值为 None：若目录树围栏块在遇到顶层条目或目录行之前就出现带合法前缀的文件行，scope 会以 null 落盘，因此三键中 file 与 prefix 恒为字符串，scope 只能要求字符串或 null，并要求键顺序固定。该字段此前同样被登记为 str_list，被空数组掩盖。",
+      "conclusion": "annotations.prefix_scope_invalid 字段类型须为 dict_list，且每项须恰含按 file→prefix→scope 顺序的三键，file 与 prefix 为字符串、scope 为字符串或 null。",
+      "application": "主审计在字段规则改回 dict_list 后逐项断言键序与类型（scope 允许 None）；自检富夹具含 {\"file\":\"schema/x.py\",\"prefix\":\"数据\",\"scope\":\"schema\"} 验证接受，用 scope 写成整数 1 的三键条目验证拒绝。若未来 SCOPE_ROLES 增键，语义规则无需改动。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-semantic-inventory-role-mismatch-items-are-file-role-objects",
+      "title": "脚本清单报告的 runbook.role_mismatch 条目必须是恰含 file/role 两键的对象，role 可为 null",
+      "premises": [
+        "closing-semantic-field-types-must-include-str-nullable-and-dict-list-kinds",
+        "script-inventory-report-must-satisfy-partition-set-and-annotation-arithmetic",
+        "closing-semantic-script-inventory-must-not-recheck-top-level-ok-with-subpart-formula"
+      ],
+      "derivation": "_runbook_partition() 对 all_mentioned 中确实存在于 scripts/ 但目录树职责不属 RUNBOOK_ROLES 的脚本追加 {\"file\": n, \"role\": roles.get(n)}；roles 来自 _annotated_script_roles()，只收录带合法前缀的注释行，所以缺注释或无合法前缀的脚本 roles.get(n) 为 None，role 可为 null。该字段在 CLOSING_SEMANTIC_FIELD_RULES 里也被误登记为 str_list，真实报告为空数组时看不出来；quality_audit 自己的 warn 打印却已按 _n.get(\"file\") 与 _n.get(\"role\") 取键。改回 dict_list 后还需固定 file→role 两键与可空 role。",
+      "conclusion": "runbook.role_mismatch 字段类型须为 dict_list，每项须恰含按 file→role 顺序的两键，file 为字符串、role 为字符串或 null。",
+      "application": "主审计逐项断言键序、file 为 str 且 role 为 str 或 None；自检富夹具用 [{\"file\":\"quality_audit.py\",\"role\":null}] 验证接受，用缺 role 键的条目验证拒绝，并在旧字符串数组写法被拒时确认报「须为对象数组」。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-semantic-inventory-runbook-ghost-is-computed-against-top-level-actual",
+      "title": "脚本清单报告的 runbook.ghost 须等于 all_mentioned 中不在顶层 actual 里的脚本且保持顺序",
+      "premises": [
+        "script-inventory-report-must-satisfy-partition-set-and-annotation-arithmetic",
+        "closing-semantic-script-inventory-must-not-recheck-top-level-ok-with-subpart-formula",
+        "closing-report-semantics-must-validate-denominators-not-only-top-level-equality"
+      ],
+      "derivation": "_runbook_partition(text, actual=None) 默认取 actual_scripts()（与 build_report() 写入顶层 actual 的同一次扫描结果），ghost = [n for n in all_mentioned if n not in actual]。此前语义层只查了 missing 与 ok 公式，ghost 只受长度镜像与 ok 校验：把 ghost 写成别的脚本或空列表同时把 ok 改成 True 无法被拦住。把幽灵定义为 all_mentioned 对顶层 actual 的差集后，ghost 的成员与顺序都由同报告两字段唯一决定。",
+      "conclusion": "runbook.ghost 必须逐项等于 [n for n in runbook.all_mentioned if n not in 顶层 actual]，顺序随 all_mentioned。",
+      "application": "主审计在 runbook 八个字符串数组字段齐全时比较列表相等；自检富夹具中 all_mentioned 为 [\"quality_audit.py\",\"legacy.py\"]、顶层 actual 为 [\"quality_audit.py\"]、ghost 为 [\"legacy.py\"] 验证接受，把 ghost 改成 [\"other.py\"] 验证拒绝。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-semantic-inventory-counts-keys-are-fixed-37-in-order",
+      "title": "脚本清单报告的 counts 键集与顺序须恰为固定 37 键，与 build_report() 构造顺序一致",
+      "premises": [
+        "closing-semantic-field-manifest-must-cover-all-top-level-and-fixed-container-keys",
+        "closing-semantic-count-claim-source-and-status-key-orders-are-contracts",
+        "script-inventory-report-must-satisfy-partition-set-and-annotation-arithmetic"
+      ],
+      "derivation": "build_report() 用一次性字面量构造 counts，按顺序写顶层四键、五个带前缀分区各四键（scripts 的四个键就是顶层 documented/actual/undocumented/ghost，另有 data/docs/schema/top/top_dirs 五前缀乘四键）、annotations 八键、runbook 五键，共 4+20+8+5=37 键；各键另有值等于对应列表长度的镜像关系，但键集缺失或多键时只有长度镜像无法发现（多一个值为 0 的无关键仍可通过全部镜像），互换键序也不会影响按名取值的镜像断言。把键序列与固定 37 键逐个比对，才能保证报告形状不随手改漂移。",
+      "conclusion": "tuple(counts.keys()) 必须恰好等于固定的 37 键序列（4 顶层 + 20 五分区 + 8 annotations + 5 runbook）。",
+      "application": "主审计在 script_inventory 分支最前比较 tuple(raw_counts) 与 _SEM_INVENTORY_COUNT_KEYS；自检以交换前两键（documented/actual 同值 1，仅键序变化）作为漂移夹具验证拒绝，同时断言真实 build_report() 的 counts 键序与该常量一致；新增分区或计数键时须同步常量与清单。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round522-inventory-diagnostic-types-and-key-orders-bump-version-to-0.9.250-and-leaf-count-to-78094",
+      "title": "第522轮修正脚本清单报告三处诊断清单字段类型并补跨字段契约，版本升至 0.9.250、定理层 850 条、页面叶值增至 78,094",
+      "premises": [
+        "closing-semantic-inventory-prefix-unknown-items-are-file-prefix-objects",
+        "closing-semantic-inventory-role-mismatch-items-are-file-role-objects",
+        "closing-semantic-inventory-counts-keys-are-fixed-37-in-order"
+      ],
+      "derivation": "第521轮结束时定理层 844 条、页面叶值 78,040、主审计自检 91 条、七套 19/11/12/12/50/33/91 合计 228 条、关系 63 条、版本 0.9.249。第522轮把三处字段类型 str_list 改回 dict_list，关系由六十三条扩为六十九条（prefix_unknown 条目形状、prefix_scope_invalid 条目形状含可空 scope、role_mismatch 条目形状含可空 role、prefix_counts 键序与白名单、runbook.ghost 对 actual、counts 37 键键序），主审计自检追加两条（真实 check_script_inventory.build_report() 加富夹具零误报；合法夹具接受加七种关系漂移与旧 str_list 写法被拒验证），主审计从 91 增至 93；其余六支保持 19/11/12/12/50/33，七套变为 19/11/12/12/50/33/93 合计 230 条。新增六条定理使定理层 844→850，每条九个叶值共增五十四叶值，页面叶值从 78,040 增到 78,094，版本升为 0.9.250。",
+      "conclusion": "第522轮收尾应核对版本 0.9.250、定理层 850 条、关系 69 条、七套自检 230 条（19/11/12/12/50/33/93）、quality counts 四十三键、info 十三条与页面叶值 78,094，审计保持 0 error / 0 warning。",
+      "application": "按固定顺序刷新五份软检查与 selftest_summary 报告，再执行页面重建、发布副本同步与两轮质量/新鲜度收敛；最后核对 inference=850、selftest_summary_cases=230、counts 键数 43、info 13、页面叶值 78,094、版本 0.9.250、新鲜度差异 0 且副本同字节，再提交并同步 GitHub。",
+      "confidence": "verified"
     }
   ]
 }

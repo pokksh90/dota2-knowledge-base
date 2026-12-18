@@ -268,6 +268,20 @@ actual 须等于 actual[owner] 且只有自指判定类清单（teamfight.checks
 条目的夹具断言接受；用合法报告接受加八种跨字段漂移（owner 不在 actual、actual 差 2、非自指清单挪用少 1、
 自指清单缺「判定类」仍少 1、status 与 n/actual 比较不符两种、claim 无对应整数、path 序号缺方括号）断言拒绝。
 主审计自检 89→91 条，七套合计 19+11+12+12+50+33+91=228 条。
+第 522 轮：修正脚本清单报告三处写错的字段类型契约并补齐诊断条目跨字段关系：check_script_inventory.py 的
+_annotations() 把 prefix_unknown 记为 {"file","prefix"}、prefix_scope_invalid 记为
+{"file","prefix","scope"}，_runbook_partition() 把 role_mismatch 记为 {"file","role"}（脚本未带职责前缀时
+role 可为 null），三者在 CLOSING_SEMANTIC_FIELD_RULES 里却误登记为 str_list；真实报告三个清单都是空数组，
+空数组同时满足 str_list 与 dict_list，掩盖了类型错配（而 quality_audit 自己的告警打印一直按对象取键），
+本轮把三条字段规则改为 dict_list。CLOSING_SEMANTIC_RELATIONS 由 63 条扩为 69 条，新增 prefix_unknown 每项
+恰含 file/prefix 两字符串键且按此顺序、prefix_scope_invalid 每项恰含 file/prefix/scope 三键（file/prefix 为字符串、scope 为字符串或 null）、
+runbook.role_mismatch 每项恰含 file/role 两键且 file 为字符串、role 为字符串或 null、prefix_counts 键须按
+字典序严格升序且属职责前缀词表、runbook.ghost 须等于 all_mentioned 中不在顶层 actual 的项、counts 键集与
+顺序须恰为固定 37 键六条关系；主审计 selftest 追加两条：用 check_script_inventory.build_report() 真实输出
+断言零误报，另造含未知前缀、作用域不符、角色不符（role 为 null）与非空 prefix_counts 的富夹具断言接受；
+用合法夹具接受加七种漂移（三清单条目缺键/错类型、prefix_counts 键序倒置与未知前缀、runbook.ghost 不按
+actual 计算、counts 键序交换）断言拒绝，并断言旧 str_list 写法（prefix_unknown 为字符串数组）已改为报
+「须为对象数组」。主审计自检 91→93 条，七套合计 19+11+12+12+50+33+93=230 条。
 """
 import hashlib
 import importlib
@@ -803,8 +817,8 @@ CLOSING_SEMANTIC_FIELD_RULES = (
     {"label": "data/script_inventory_report.json", "path": "annotations.uncommented", "type": "str_list"},
     {"label": "data/script_inventory_report.json", "path": "annotations.prefixed", "type": "nonneg_int"},
     {"label": "data/script_inventory_report.json", "path": "annotations.prefix_missing", "type": "str_list"},
-    {"label": "data/script_inventory_report.json", "path": "annotations.prefix_unknown", "type": "str_list"},
-    {"label": "data/script_inventory_report.json", "path": "annotations.prefix_scope_invalid", "type": "str_list"},
+    {"label": "data/script_inventory_report.json", "path": "annotations.prefix_unknown", "type": "dict_list"},
+    {"label": "data/script_inventory_report.json", "path": "annotations.prefix_scope_invalid", "type": "dict_list"},
     {"label": "data/script_inventory_report.json", "path": "annotations.prefix_counts", "type": "str_int_map"},
     {"label": "data/script_inventory_report.json", "path": "annotations.generated", "type": "nonneg_int"},
     {"label": "data/script_inventory_report.json", "path": "annotations.generated_named", "type": "nonneg_int"},
@@ -819,7 +833,7 @@ CLOSING_SEMANTIC_FIELD_RULES = (
     {"label": "data/script_inventory_report.json", "path": "runbook.all_mentioned", "type": "str_list"},
     {"label": "data/script_inventory_report.json", "path": "runbook.missing", "type": "str_list"},
     {"label": "data/script_inventory_report.json", "path": "runbook.ghost", "type": "str_list"},
-    {"label": "data/script_inventory_report.json", "path": "runbook.role_mismatch", "type": "str_list"},
+    {"label": "data/script_inventory_report.json", "path": "runbook.role_mismatch", "type": "dict_list"},
     {"label": "data/script_inventory_report.json", "path": "runbook.ok", "type": "bool"},
 
     {"label": "data/leveling_budget_report.json", "path": "checked_strict", "type": "nonneg_int"},
@@ -886,6 +900,11 @@ CLOSING_SEMANTIC_RELATIONS = (
     {"id": "inventory-annotations-prefix-count-sum", "label": "data/script_inventory_report.json", "description": "annotations.prefix_counts 之和等于 prefixed"},
     {"id": "inventory-annotations-count-mirrors", "label": "data/script_inventory_report.json", "description": "annotations 分区计数与 counts 镜像一致"},
     {"id": "inventory-annotations-ok-formula", "label": "data/script_inventory_report.json", "description": "annotations.ok 须与异常清单及 parse_error 一致"},
+    {"id": "inventory-annotations-prefix-unknown-item-shape", "label": "data/script_inventory_report.json", "description": "annotations.prefix_unknown 每项须恰含 file/prefix 两字符串键且按此顺序"},
+    {"id": "inventory-annotations-prefix-scope-invalid-item-shape", "label": "data/script_inventory_report.json", "description": "annotations.prefix_scope_invalid 每项须恰含 file/prefix/scope 三键，file/prefix 为字符串、scope 为字符串或 null"},
+    {"id": "inventory-annotations-prefix-counts-keys-order", "label": "data/script_inventory_report.json", "description": "annotations.prefix_counts 键须按字典序严格升序且属职责前缀词表"},
+    {"id": "inventory-runbook-role-mismatch-item-shape", "label": "data/script_inventory_report.json", "description": "runbook.role_mismatch 每项须恰含 file/role 两键且 file 为字符串、role 为字符串或 null"},
+    {"id": "inventory-runbook-ghost-vs-actual", "label": "data/script_inventory_report.json", "description": "runbook.ghost 须等于 all_mentioned 中不在顶层 actual 的项"},
     {"id": "inventory-runbook-prose-only", "label": "data/script_inventory_report.json", "description": "runbook.prose_only 等于 prose_mentioned 中不在 mentioned 的项"},
     {"id": "inventory-runbook-all-mentioned", "label": "data/script_inventory_report.json", "description": "runbook.all_mentioned 等于 mentioned 后接未重复的 prose_mentioned"},
     {"id": "inventory-runbook-missing", "label": "data/script_inventory_report.json", "description": "runbook.missing 等于 expected 中未被 mentioned 覆盖的项"},
@@ -893,6 +912,7 @@ CLOSING_SEMANTIC_RELATIONS = (
     {"id": "inventory-runbook-count-mirrors", "label": "data/script_inventory_report.json", "description": "runbook 列表长度镜像到 counts"},
     {"id": "inventory-toplevel-count-mirrors", "label": "data/script_inventory_report.json", "description": "顶层 documented/actual/undocumented/ghost 长度镜像到 counts"},
     {"id": "inventory-toplevel-ok-formula", "label": "data/script_inventory_report.json", "description": "顶层 ok 等于 parse_error 为空、未登记/幽灵为空且七个子检查全真"},
+    {"id": "inventory-counts-keys-order", "label": "data/script_inventory_report.json", "description": "counts 键集与顺序须恰为固定 37 键"},
 
     {"id": "leveling-error-count-length", "label": "data/leveling_budget_report.json", "description": "error_count 等于 errors 长度"},
     {"id": "leveling-variant-count-length", "label": "data/leveling_budget_report.json", "description": "variant_count 等于 variants 长度"},
@@ -921,6 +941,26 @@ _SEM_COUNT_ACTUAL_SUFFIXES = (".checks", ".principles", ".branches", ".combos")
 # owner 取自 actual 映射；actual 写 a[owner]，仅自指判定类清单（SELF_INDEX 两项）在带「判定类」时少 1。
 _SEM_NAME_CLAIM_PATH_RE = re.compile(r"^\.[a-z_]+(?:\.[a-z_]+)?\[\d+\]\.name$")
 _SEM_NAME_CLAIM_SELF_INDEX = ("teamfight.checks", "support_vision.checks")
+# check_script_inventory.py 的 _annotations() 把 prefix_unknown 记为 {"file","prefix"}、
+# prefix_scope_invalid 记为 {"file","prefix","scope"}，_runbook_partition() 把 role_mismatch 记为
+# {"file","role"}（未带合法职责前缀的脚本 roles.get(n) 可为 None）；三个清单此前登记成 str_list，
+# 真实报告里为空数组时两种类型都通过，掩盖了错配，这里改回 dict_list 并对照生成器的键序与白名单。
+_SEM_INVENTORY_ROLE_PREFIXES = ("说明", "索引", "进度", "配置", "模板", "契约", "构建", "维护",
+                                "采集", "发布", "数据", "生成物", "软检查", "审计", "收尾同步")
+_SEM_INVENTORY_COUNT_KEYS = (
+    "documented", "actual", "undocumented", "ghost",
+    "data_documented", "data_actual", "data_undocumented", "data_ghost",
+    "docs_documented", "docs_actual", "docs_undocumented", "docs_ghost",
+    "schema_documented", "schema_actual", "schema_undocumented", "schema_ghost",
+    "top_documented", "top_actual", "top_undocumented", "top_ghost",
+    "top_dirs_documented", "top_dirs_actual", "top_dirs_undocumented", "top_dirs_ghost",
+    "annotations_entries", "annotations_uncommented", "annotations_prefixed",
+    "annotations_prefix_missing", "annotations_prefix_unknown",
+    "annotations_prefix_scope_invalid", "annotations_generated",
+    "annotations_generated_missing_script",
+    "runbook_expected", "runbook_mentioned", "runbook_missing", "runbook_ghost",
+    "runbook_role_mismatch",
+)
 
 # check_page_freshness.compare() 只产出七种 diff：value/type/missing-in-page/extra-in-page/length
 # 由逐叶比对发出（四键恒为 path/kind/page/fresh），missing-page/unparsable-page 由 build_report()
@@ -1270,6 +1310,9 @@ def _closing_report_semantics(label, doc):
         if not (isinstance(counts, dict) and all(
                 isinstance(k, str) and _sem_nonneg_int(v) for k, v in counts.items())):
             counts = {}
+        raw_counts = doc.get("counts")
+        if isinstance(raw_counts, dict) and tuple(raw_counts) != _SEM_INVENTORY_COUNT_KEYS:
+            bad("counts", "键集与顺序须恰为固定 37 键")
         def check_part(name, part, prefix, check_ok=True):
             if not isinstance(part, dict):
                 bad(name, "须为对象")
@@ -1314,8 +1357,27 @@ def _closing_report_semantics(label, doc):
                 lists[k] = vals if isinstance(vals, list) else None
             pc = anno.get("prefix_counts")
             if isinstance(pc, dict) and all(isinstance(k, str) and _sem_nonneg_int(v) for k, v in pc.items()):
+                pck = list(pc.keys())
+                if pck != sorted(pck):
+                    bad("annotations.prefix_counts", "键须按字典序严格升序且不重复")
+                unknown_pc = [k for k in pck if k not in _SEM_INVENTORY_ROLE_PREFIXES]
+                if unknown_pc:
+                    bad("annotations.prefix_counts", "键须属职责前缀词表（未知前缀：%s）" % "/".join(unknown_pc))
                 if prefixed is not None and sum(pc.values()) != prefixed:
                     bad("annotations.prefix_counts", "之和须等于 prefixed")
+            if lists["prefix_unknown"] is not None:
+                for idx, item in enumerate(lists["prefix_unknown"]):
+                    if not (isinstance(item, dict) and list(item.keys()) == ["file", "prefix"]
+                            and all(isinstance(item.get(k), str) for k in ("file", "prefix"))):
+                        bad("annotations.prefix_unknown[%d]" % idx,
+                            "须恰含 file/prefix 两字符串键且按此顺序")
+            if lists["prefix_scope_invalid"] is not None:
+                for idx, item in enumerate(lists["prefix_scope_invalid"]):
+                    if not (isinstance(item, dict) and list(item.keys()) == ["file", "prefix", "scope"]
+                            and all(isinstance(item.get(k), str) for k in ("file", "prefix"))
+                            and (item.get("scope") is None or isinstance(item.get("scope"), str))):
+                        bad("annotations.prefix_scope_invalid[%d]" % idx,
+                            "须恰含 file/prefix/scope 三键，file/prefix 为字符串、scope 为字符串或 null")
             if entries is not None and commented is not None and lists["uncommented"] is not None:
                 if entries != commented + len(lists["uncommented"]):
                     bad("annotations", "entries 须等于 commented 加 uncommented 长度")
@@ -1361,6 +1423,10 @@ def _closing_report_semantics(label, doc):
                     bad("runbook.all_mentioned", "须等于 mentioned 后接未重复的 prose_mentioned")
                 if rb["missing"] != [n for n in rb["expected"] if n not in m]:
                     bad("runbook.missing", "须等于 expected 中未被 mentioned 覆盖的项")
+                act_top = doc.get("actual")
+                if isinstance(act_top, list):
+                    if rb["ghost"] != [n for n in rb["all_mentioned"] if n not in act_top]:
+                        bad("runbook.ghost", "须等于 all_mentioned 中不在顶层 actual 的项")
                 if isinstance(rb.get("ok"), bool):
                     expect_ok = (rb.get("parse_error") is None and not rb["missing"]
                                  and not rb["ghost"] and not rb["role_mismatch"])
@@ -1371,6 +1437,14 @@ def _closing_report_semantics(label, doc):
                             ("runbook_role_mismatch", "role_mismatch")):
                 if isinstance(rb.get(key), list) and counts.get(ck) != len(rb[key]):
                     bad("runbook", "counts.%s 须等于 %s 长度" % (ck, key))
+            rm = rb.get("role_mismatch")
+            if isinstance(rm, list):
+                for idx, item in enumerate(rm):
+                    if not (isinstance(item, dict) and list(item.keys()) == ["file", "role"]
+                            and isinstance(item.get("file"), str)
+                            and (item.get("role") is None or isinstance(item.get("role"), str))):
+                        bad("runbook.role_mismatch[%d]" % idx,
+                            "须恰含 file/role 两键且 file 为字符串、role 为字符串或 null")
         for k in ("documented", "actual", "undocumented", "ghost"):
             if isinstance(doc.get(k), list) and counts.get(k) != len(doc[k]):
                 bad(k, "长度须等于 counts.%s" % k)
@@ -2954,6 +3028,11 @@ def selftest():
                                       docs_path="docs/build.py", docs_bytes=2,
                                       docs_sha256="a" * 64, same_as_docs=True)
 
+        def mut_counts_swap_522(doc):
+            items = list(doc["counts"].items())
+            items[0], items[1] = items[1], items[0]
+            doc["counts"] = dict(items)
+
         relation_matrix = {
             "count-claims-counts-sum": ("data/count_claim_report.json", mut_set("counts.OK", 1), "三分类之和须等于 claim_count"),
             "count-untagged-length": ("data/count_claim_report.json", mut_many(mut_set("counts.UNTAGGED", 1), mut_set("untagged", [])), "长度须等于 counts.UNTAGGED"),
@@ -2999,6 +3078,11 @@ def selftest():
             "inventory-annotations-prefix-count-sum": ("data/script_inventory_report.json", mut_set("annotations.prefix_counts", {"审计": 0}), "annotations.prefix_counts 之和须等于 prefixed"),
             "inventory-annotations-count-mirrors": ("data/script_inventory_report.json", mut_set("counts.annotations_entries", 0), "counts.annotations_entries 与分区计数不一致"),
             "inventory-annotations-ok-formula": ("data/script_inventory_report.json", mut_set("annotations.ok", False), "annotations.ok 须与异常清单及 parse_error 一致"),
+            "inventory-annotations-prefix-unknown-item-shape": ("data/script_inventory_report.json", mut_set("annotations.prefix_unknown", [{"file": "x.py"}]), "annotations.prefix_unknown[0] 须恰含 file/prefix 两字符串键且按此顺序"),
+            "inventory-annotations-prefix-scope-invalid-item-shape": ("data/script_inventory_report.json", mut_set("annotations.prefix_scope_invalid", [{"file": "x.py"}]), "annotations.prefix_scope_invalid[0] 须恰含 file/prefix/scope 三键"),
+            "inventory-annotations-prefix-counts-keys-order": ("data/script_inventory_report.json", mut_set("annotations.prefix_counts", {"说明": 0, "审计": 1}), "annotations.prefix_counts 键须按字典序严格升序"),
+            "inventory-runbook-role-mismatch-item-shape": ("data/script_inventory_report.json", mut_set("runbook.role_mismatch", [{"file": "quality_audit.py"}]), "runbook.role_mismatch[0] 须恰含 file/role 两键且 file 为字符串、role 为字符串或 null"),
+            "inventory-runbook-ghost-vs-actual": ("data/script_inventory_report.json", mut_set("runbook.ghost", ["ghost.py"]), "runbook.ghost 须等于 all_mentioned 中不在顶层 actual 的项"),
             "inventory-runbook-prose-only": ("data/script_inventory_report.json", mut_set("runbook.prose_only", ["x.py"]), "runbook.prose_only 须等于正文提及中不在表格/命令块提及里的项"),
             "inventory-runbook-all-mentioned": ("data/script_inventory_report.json", mut_set("runbook.all_mentioned", []), "runbook.all_mentioned 须等于 mentioned 后接未重复的 prose_mentioned"),
             "inventory-runbook-missing": ("data/script_inventory_report.json", mut_set("runbook.missing", ["x.py"]), "runbook.missing 须等于 expected 中未被 mentioned 覆盖的项"),
@@ -3006,6 +3090,7 @@ def selftest():
             "inventory-runbook-count-mirrors": ("data/script_inventory_report.json", mut_set("counts.runbook_expected", 0), "counts.runbook_expected 须等于 expected 长度"),
             "inventory-toplevel-count-mirrors": ("data/script_inventory_report.json", mut_set("counts.documented", 0), "长度须等于 counts.documented"),
             "inventory-toplevel-ok-formula": ("data/script_inventory_report.json", mut_set("ok", False), "ok 须与 parse_error、未登记/幽灵条目及七个子检查一致"),
+            "inventory-counts-keys-order": ("data/script_inventory_report.json", mut_counts_swap_522, "counts 键集与顺序须恰为固定 37 键"),
             "leveling-error-count-length": ("data/leveling_budget_report.json", mut_set("error_count", 1), "error_count 须等于 errors 长度"),
             "leveling-variant-count-length": ("data/leveling_budget_report.json", mut_set("variant_count", 2), "variant_count 须等于 variants 长度"),
             "leveling-variant-item-shape": ("data/leveling_budget_report.json", mut_set("variants", [["x"]]), "variants[0] 须为 [slug, desc, dict] 三元数组"),
@@ -3515,6 +3600,108 @@ def selftest():
                 cc_nc_reject_ok_521 = False
                 print("quality_audit: selftest round521 miss %s -> %s" % (expect_521, joined_521[:200]))
         record("closing-semantics-rejects-name-claims-cross-field-drift", cc_nc_reject_ok_521)
+
+        # 第522轮追加两条：脚本清单报告 annotations.prefix_unknown / prefix_scope_invalid 与
+        # runbook.role_mismatch 三个诊断清单实际是对象数组（生成器按对象追加，告警打印也按对象取键），
+        # 此前误登记为 str_list 被空数组掩盖；本轮改回 dict_list 并补条目形状、prefix_counts 键序白名单、
+        # runbook.ghost 对顶层 actual、counts 37 键键序；一条用真实 build_report() 加富夹具验证不误报，
+        # 一条验证合法富夹具被接受、六种关系漂移与旧 str_list 写法被拒绝。
+        inv_diag_ok_522 = True
+        mod_522 = None
+        try:
+            sys.dont_write_bytecode = True
+            spec_522 = _ilu517.spec_from_file_location(
+                "qa_selftest_inv_522",
+                os.path.join(os.path.dirname(os.path.abspath(__file__)), "check_script_inventory.py"))
+            mod_522 = _ilu517.module_from_spec(spec_522)
+            spec_522.loader.exec_module(mod_522)
+        except Exception as exc_522:  # noqa: BLE001
+            mod_522 = None
+            inv_diag_ok_522 = False
+            print("quality_audit: selftest round522 inventory module load failed (%s)" % type(exc_522).__name__)
+
+        def _rich_inv_522():
+            doc_522 = sem_copy("data/script_inventory_report.json")
+            doc_522["annotations"].update({
+                "entries": 3, "commented": 3, "uncommented": [], "prefixed": 2,
+                "prefix_missing": [],
+                "prefix_unknown": [{"file": "docs/build.py", "prefix": "乱写"}],
+                "prefix_scope_invalid": [{"file": "schema/x.py", "prefix": "数据", "scope": "schema"}],
+                "prefix_counts": {"审计": 1, "说明": 1},
+                "generated": 0, "generated_named": 0, "generated_missing_script": [],
+                "ok": False,
+            })
+            doc_522["runbook"].update({
+                "expected": ["quality_audit.py"],
+                "mentioned": ["quality_audit.py", "legacy.py"],
+                "prose_mentioned": ["legacy.py", "quality_audit.py"],
+                "prose_only": [],
+                "all_mentioned": ["quality_audit.py", "legacy.py"],
+                "missing": [], "ghost": ["legacy.py"],
+                "role_mismatch": [{"file": "quality_audit.py", "role": None}],
+                "ok": False,
+            })
+            doc_522["counts"].update({
+                "annotations_entries": 3, "annotations_prefixed": 2,
+                "annotations_prefix_unknown": 1, "annotations_prefix_scope_invalid": 1,
+                "runbook_mentioned": 2, "runbook_ghost": 1, "runbook_role_mismatch": 1,
+            })
+            doc_522["ok"] = False
+            return doc_522
+
+        if inv_diag_ok_522 and mod_522 is not None:
+            built_522 = mod_522.build_report()
+            issues_built_522 = _closing_report_semantics("data/script_inventory_report.json", built_522)
+            issues_rich_522 = _closing_report_semantics("data/script_inventory_report.json", _rich_inv_522())
+            inv_diag_ok_522 = (not issues_built_522 and not issues_rich_522
+                               and built_522["annotations"]["prefix_unknown"] == []
+                               and tuple(built_522["counts"]) == _SEM_INVENTORY_COUNT_KEYS)
+            if not inv_diag_ok_522:
+                print("quality_audit: selftest round522 inventory diagnostics miss %s"
+                      % (" | ".join(issues_built_522 + issues_rich_522)[:300] or "real inventory mismatch"))
+        record("closing-semantics-accepts-real-and-rich-inventory-diagnostic-fixtures", inv_diag_ok_522)
+
+        inv_reject_ok_522 = True
+        rich_base_issues_522 = _closing_report_semantics(
+            "data/script_inventory_report.json", _rich_inv_522())
+        if rich_base_issues_522:
+            inv_reject_ok_522 = False
+            print("quality_audit: selftest round522 legal rich inventory rejected %s"
+                  % " | ".join(rich_base_issues_522)[:300])
+
+        def _inv_drift_522(mut):
+            doc_522 = _rich_inv_522()
+            mut(doc_522)
+            return " ".join(_closing_report_semantics("data/script_inventory_report.json", doc_522))
+
+        def _swap_counts_522(d):
+            items = list(d["counts"].items())
+            items[0], items[1] = items[1], items[0]
+            d["counts"] = dict(items)
+
+        for mut_522, expect_522 in (
+            (lambda d: d["annotations"].__setitem__("prefix_unknown", [{"file": "docs/build.py"}]),
+             "annotations.prefix_unknown[0] 须恰含 file/prefix 两字符串键且按此顺序"),
+            (lambda d: d["annotations"].__setitem__(
+                "prefix_scope_invalid", [{"file": "schema/x.py", "prefix": "数据", "scope": 1}]),
+             "annotations.prefix_scope_invalid[0] 须恰含 file/prefix/scope 三键"),
+            (lambda d: d["runbook"].__setitem__("role_mismatch", [{"file": "quality_audit.py"}]),
+             "runbook.role_mismatch[0] 须恰含 file/role 两键且 file 为字符串、role 为字符串或 null"),
+            (lambda d: d["annotations"].__setitem__("prefix_counts", {"说明": 1, "审计": 1}),
+             "annotations.prefix_counts 键须按字典序严格升序"),
+            (lambda d: d["annotations"].__setitem__("prefix_counts", {"神谕": 2}),
+             "annotations.prefix_counts 键须属职责前缀词表（未知前缀：神谕）"),
+            (lambda d: d["runbook"].__setitem__("ghost", ["other.py"]),
+             "runbook.ghost 须等于 all_mentioned 中不在顶层 actual 的项"),
+            (_swap_counts_522, "counts 键集与顺序须恰为固定 37 键"),
+            (lambda d: d["annotations"].__setitem__("prefix_unknown", ["x.py"]),
+             "annotations.prefix_unknown 须为对象数组"),
+        ):
+            joined_522 = _inv_drift_522(mut_522)
+            if expect_522 not in joined_522:
+                inv_reject_ok_522 = False
+                print("quality_audit: selftest round522 miss %s -> %s" % (expect_522, joined_522[:200]))
+        record("closing-semantics-rejects-inventory-diagnostic-drift", inv_reject_ok_522)
 
         # 第514轮追加两条：评估共享模块抽离风险后不改结构，改为七支脚本本地路径守卫与异常摘要的差分一致性测试，
         # 以及成功行/失败恢复路径的绝对路径排查夹具。
