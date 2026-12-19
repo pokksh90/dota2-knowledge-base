@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-21 05:25",
+    "updated_at": "2026-12-21 06:25",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第554轮已给主审计 closing_counts_crosscheck 补 count_claim_report.actual 的 rules/inferences/data_gaps 与 skill_plan_audit.counts.heroes 四项跨报告重叠分母核对并配两条自检；下一步候选：核对剩余未覆盖跨报告字段（如 page_freshness site_copy 指纹/字节与 index 版本对齐）、异常分支在真实故障注入下的端到端演练，以及历史债务（extras_detail 两件旧 docs-shadow、skill_plan 5 套 legacy、三塔/四级塔/遗迹血甲 pending、兵营反补线 pending）择机推进。"
+    "next": "第555轮已给主审计 crosscheck 补 page_freshness 版本对齐 index.meta.version 与磁盘页指纹独立复算并配两条自检；下一步候选：异常分支在真实故障注入下的端到端演练（如发布副本缺失/坏页/自检套件失败注入走一遍收尾链路），以及历史债务（extras_detail 两件旧 docs-shadow、skill_plan 5 套 legacy、三塔/四级塔/遗迹血甲 pending、兵营反补线 pending、页面浏览器截图实测）择机推进。"
   },
   "queue": [
     {
@@ -7068,6 +7068,30 @@
       "unit": "counts",
       "status": "done",
       "at": "2026-12-21 05:25"
+    },
+    {
+      "id": "audit-round555-page-index-align-and-disk-fingerprints",
+      "target": {
+        "matchups": 555,
+        "inference": 592,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "current": {
+        "matchups": 555,
+        "inference": 1139,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "unit": "counts",
+      "status": "done",
+      "at": "2026-12-21 06:25"
     }
   ],
   "completed": [],
@@ -12170,6 +12194,29 @@
       },
       "at": "2026-12-21 05:25",
       "summary": "给 closing_counts_crosscheck 补跨报告重叠分母边界（count_claim_report.actual.rules/inferences 对 counts.rules/inference、skill_plan_audit.counts.heroes 对 counts.heroes、actual.data_gaps 对 counts.skill_plan_audit_data_gaps，均拒 bool 与缺失）；新增正例两边角（多位数 127/65/1121、data_gaps=0）与八漂移负例两条自检，主审计自检 135→137、七套 275→277；info 17 条、counts 57 键；新增 9 条 verified 定理（1121→1130），版本 0.9.282、页面叶值 80,499。"
+    },
+    {
+      "round": 555,
+      "target": {
+        "matchups": 555,
+        "inference": 592,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "current": {
+        "matchups": 555,
+        "inference": 1139,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "at": "2026-12-21 06:25",
+      "summary": "给 closing_counts_crosscheck 补 page_freshness 版本对齐 index.meta.version 与磁盘页指纹独立复算（新增 _closing_index_align_issues：present=true 时 repo/site 的 bytes/SHA256 须等于磁盘实测，present=false 时磁盘副本须不可见，磁盘指纹拒 bool 与非法十六进制），新增正例两边角与十五漂移负例两条主审计自检，主审计自检 137→139、七套 277→279；info 17 条、counts 57 键；新增 9 条 verified 定理（1130→1139），版本 0.9.283、页面叶值 80,580。"
     }
   ],
   "next": "第550轮已给五份收尾报告实时漂移比较补顶层键序契约并补五真实报告正例与倒序/缺键/多键/值差/同序/非对象负例；下一步候选：核对主审计 closing_reports/selftest_summary 接入异常失败通道（异常分支 INFO 与 counts 分母）与剩余跨报告字段边界，以及历史债务（extras_detail 两件旧 docs-shadow、skill_plan 5 套 legacy、三塔/四级塔/遗迹血甲 pending、兵营反补线 pending）择机推进。",

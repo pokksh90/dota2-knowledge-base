@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-21 05:25"
+    "last_updated": "2026-12-21 06:25"
   },
   "inferences": [
     {
@@ -14679,6 +14679,123 @@
       "derivation": "本轮新增 9 条 verified 定理（1121→1130），每条含 6 个标量字段与 3 条 premises 共 9 个叶值，页面叶值增加 9×9=81，从 80,418 增至 80,499；主审计新增正例边界与八漂移负例两条自检（135→137，七套合计 275→277），info 仍 17 条、counts 仍 57 键，版本从 0.9.281 升至 0.9.282。",
       "conclusion": "第554轮版本为 0.9.282，定理层 1130 条，主审计自检 137 条，页面叶值分母 80,499。",
       "application": "收尾构建后由 page_freshness_report 实测叶值 80,499 对齐本定理，README/index/backlog 同步该版本与计数。",
+      "confidence": "verified"
+    },
+    {
+      "id": "crosscheck-page-version-must-equal-index-meta-version",
+      "title": "page_freshness 报告版本号须等于 index.json 的 meta.version",
+      "premises": [
+        "closing-counts-crosscheck-main-wiring-and-info-line",
+        "page-freshness-report-identity-constants-pin-generator-page-and-ignored",
+        "closing-counts-crosscheck-page-freshness-denominators"
+      ],
+      "derivation": "page_freshness 的 version 取自页面内联的 index.meta.version，主审计 counts 与 index.json 又各自独立读取；此前交叉核对只比较 diff_count/leaf_count/site_copy，版本字符串没有交叉绑定，构建未重跑或报告版本被改都不会在该通道报错。",
+      "conclusion": "当 page_freshness_report.version 为非空字符串时必须逐字等于 index.json 的 meta.version；页面通过（ok=true）时报告版本不得为空。",
+      "application": "版本漂移在 closing_counts_crosscheck 错误前缀下 fail-closed，迫使先对齐 index.json 与页面再收尾。",
+      "confidence": "verified"
+    },
+    {
+      "id": "crosscheck-page-copy-repo-fingerprint-must-equal-disk-docs-page",
+      "title": "page_freshness 报告的仓库页指纹须等于磁盘 docs/index.html 实测字节与 SHA256",
+      "premises": [
+        "page-freshness-site-copy-present-must-be-bool",
+        "page-freshness-full-site-copy-layout-validates-repo-fingerprint-regardless-of-same",
+        "closing-counts-crosscheck-page-freshness-denominators"
+      ],
+      "derivation": "收尾一致性只把磁盘报告与 check_page_freshness 实时重算比较，同一函数的系统性偏差会同时写进两边；主审计改为用 hashlib 独立读取 docs/index.html，字节数与 SHA256 直接与报告 site_copy.repo_bytes/repo_sha256 对照。",
+      "conclusion": "site_copy.present 为真且磁盘存在 docs/index.html 时，报告须带 repo 指纹键且 repo_bytes 与 repo_sha256 分别等于磁盘实测值。",
+      "application": "任何绕过 check_page_freshness 的产物或报告篡改都会在独立指纹复算处暴露。",
+      "confidence": "verified"
+    },
+    {
+      "id": "crosscheck-page-copy-site-fingerprint-must-equal-disk-published-copy",
+      "title": "page_freshness 报告的发布副本指纹须等于磁盘发布副本实测字节与 SHA256",
+      "premises": [
+        "page-freshness-same-flag-iff-fingerprints-equal-in-full-layout",
+        "page-freshness-site-copy-relative-path-and-dir-pinned",
+        "closing-counts-crosscheck-page-freshness-denominators"
+      ],
+      "derivation": "site_copy 的 site_bytes/site_sha256 原先只在报告内部与 repo 指纹比较，未与磁盘 ../dota2-kb-site/index.html 独立核对；主审计用 hashlib 读取副本文件，将实测字节与 SHA256 同报告逐项比对。",
+      "conclusion": "site_copy.present 为真时 site_bytes 与 site_sha256 须分别等于磁盘发布副本实测字节和 SHA256；present 为假时磁盘发布副本必须不可见。",
+      "application": "发布副本落后、被旧构建器覆盖或报告伪造时均报错，避免只靠同一实现自证。",
+      "confidence": "verified"
+    },
+    {
+      "id": "crosscheck-page-copy-present-true-must-carry-repo-keys-when-disk-page-exists",
+      "title": "磁盘仓库页存在时 present=true 的报告必须带 repo 指纹键",
+      "premises": [
+        "page-freshness-no-repo-layout-requires-same-false",
+        "closing-semantic-page-site-copy-keys-vary-by-present-and-repo-presence",
+        "closing-counts-crosscheck-page-freshness-denominators"
+      ],
+      "derivation": "check_page_freshness 在仓库页缺失时才省略 repo_sha256/repo_bytes 走八键布局；若报告 present=true 却在磁盘仓库页存在时省掉 repo 键，报告与磁盘事实不符。",
+      "conclusion": "present 为真且磁盘 docs/index.html 存在时，site_copy 必须同时带 repo_sha256 与 repo_bytes 两键；磁盘仓库页缺失时报告不得携带 repo 指纹。",
+      "application": "封住通过删键绕过 repo 指纹核对的口子，保持布局与磁盘存在性一致。",
+      "confidence": "verified"
+    },
+    {
+      "id": "crosscheck-index-align-disk-fingerprints-reject-bool-and-bad-hex",
+      "title": "磁盘页指纹校验拒绝布尔冒充整数与非法十六进制",
+      "premises": [
+        "closing-counts-crosscheck-count-claims-denominators",
+        "closing-counts-crosscheck-main-wiring-and-info-line",
+        "page-freshness-site-copy-present-must-be-bool"
+      ],
+      "derivation": "Python 中 bool 是 int 子类，直接比较会让 True 冒充 1 通过；磁盘指纹校验对每侧 bytes 用 _sem_nonneg_int（排除 bool）且要求 SHA256 匹配 64 位小写十六进制，两侧字段须同时合法或同时为 null。",
+      "conclusion": "repo/site 任一侧指纹缺失类型、负字节、非 64 位小写十六进制或布尔字节时均报问题；两侧同为 null 视为文件不存在。",
+      "application": "让磁盘指纹输入也 fail-closed，避免上游采样函数返回坏值静默通过。",
+      "confidence": "verified"
+    },
+    {
+      "id": "crosscheck-index-align-boundaries-accept-large-bytes-and-absent-copy",
+      "title": "页指纹对齐边界：多位数大字节与副本双双缺席均零误报",
+      "premises": [
+        "closing-counts-crosscheck-page-freshness-denominators",
+        "page-freshness-success-branch-requires-positive-top-keys-leaf-count-and-page-chars",
+        "page-freshness-directory-page-branches-follow-absent-and-no-repo-layouts"
+      ],
+      "derivation": "合法夹具含 bytes=6790514 与真实 SHA256 时两侧逐项相等应零误报；仓库页与发布副本都不存在时 present=false、version=null、磁盘指纹四项全 null，也不应误判。",
+      "conclusion": "多位数大字节与真实十六进制 SHA256 通过；present=false 且磁盘副本不可见时通过。",
+      "application": "为正向边界自检提供依据，确保对齐规则不误伤正常与缺席两种状态。",
+      "confidence": "verified"
+    },
+    {
+      "id": "crosscheck-index-align-selftest-rejects-fifteen-drifts",
+      "title": "index 版本与磁盘页指纹对齐负例覆盖十五种漂移",
+      "premises": [
+        "closing-counts-crosscheck-selftest-rejects-ten-drifts",
+        "closing-counts-crosscheck-audit-selftest-seventeen-drifts",
+        "page-freshness-selftest-covers-directory-copy-and-repo-pages"
+      ],
+      "derivation": "新自检逐项构造漂移：报告版本漂移、索引版本漂移、索引版本空串、缺 meta、repo/site 四项指纹各漂移、present=false 但副本存在、present=true 但副本不存在、缺 repo 指纹键、磁盘 SHA 非法、页面通过但版本为 null、磁盘字节为 bool、present 非布尔，共十五种，每项断言命中对应诊断。",
+      "conclusion": "closing-index-align-page-version-and-disk-fingerprints-rejects-fifteen-drifts 在十五种漂移下逐一失败并命中预期文案。",
+      "application": "与正例边界自检共同锁住对齐规则，防止后续重构静默放宽。",
+      "confidence": "verified"
+    },
+    {
+      "id": "crosscheck-index-align-keeps-17-infos-and-57-counts",
+      "title": "index 与磁盘指纹对齐并入既有交叉核对通道，不改变 info 17 条与 counts 57 键",
+      "premises": [
+        "crosscheck-cross-report-denominators-keep-17-infos-and-57-counts",
+        "closing-counts-crosscheck-prefix-preserves-8-57-17",
+        "closing-counts-crosscheck-prefix-info-body-unchanged"
+      ],
+      "derivation": "新问题以同一 closing_counts_crosscheck: 前缀进入 ERRORS，复用 info 15 条正则的「交叉核对一致（…；问题 N）」/「未通过（N 项问题）」两种整句；不新增 counts 键、info 标签或标签序列，成功正文仅在括号内补记 index 版本与磁盘页指纹。",
+      "conclusion": "info 仍 17 条、counts 仍 57 键、自检套件仍 7 套，主审计自检 137→139 条，七套合计 277→279 条。",
+      "application": "保持 quality_report 契约与页面数据结构稳定，只增审计强度。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round555-audit-index-version-and-disk-fingerprints-bump-version-to-0.9.283-and-leaf-count-to-80580",
+      "title": "第555轮 index 版本与磁盘页指纹对齐及九条定理将版本升至 0.9.283、页面叶值增至 80,580",
+      "premises": [
+        "round554-audit-cross-report-overlap-counters-bump-version-to-0.9.282-and-leaf-count-to-80499",
+        "crosscheck-cross-report-denominators-keep-17-infos-and-57-counts",
+        "quality-info-closing-reports-roster-contract-keeps-17-info-and-57-counts"
+      ],
+      "derivation": "本轮新增 9 条 verified 定理（1130→1139），每条含 6 个标量字段与 3 条 premises 共 9 个叶值，页面叶值增加 9×9=81，从 80,499 增至 80,580；主审计新增正例边界与十五漂移负例两条自检（137→139，七套合计 277→279），info 仍 17 条、counts 仍 57 键，版本从 0.9.282 升至 0.9.283。",
+      "conclusion": "第555轮版本为 0.9.283，定理层 1139 条，主审计自检 139 条，页面叶值分母 80,580。",
+      "application": "收尾构建后由 page_freshness_report 实测叶值 80,580 对齐本定理，README/index/backlog 同步该版本与计数。",
       "confidence": "verified"
     }
   ]

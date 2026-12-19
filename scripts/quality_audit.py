@@ -736,6 +736,24 @@ closing-counts-crosscheck-actual-and-skill-heroes-rejects-eight-drifts（counts.
 漂移、actual.rules 漂移、actual.inferences 漂移、skill counts.heroes 漂移、actual.data_gaps 漂移、
 actual 缺 rules 键与 bool 冒充整数八种漂移逐一命中）。主审计自检 135→137 条、七套合计 275→277 条；
 info 仍 17 条、counts 仍 57 键；新增 9 条 verified 定理（1121→1130），版本升至 0.9.282。
+
+第 555 轮：补 closing_counts_crosscheck 的 index 版本与磁盘页指纹对齐。此前 page_freshness 报告只在自身
+语义层校 site_copy 指纹彼此相等与 same 标志，与 index.json 版本号无任何交叉核对，且副本/仓库页指纹是否
+等于磁盘真实字节只靠同一份 check_page_freshness 重算（系统性偏差会被同步复制）。本轮新增只读函数
+_closing_index_align_issues(reports, index_doc, disk_fps)：page_freshness_report.version 非空时须等于
+index.json 的 meta.version（页面通过时不得为空，index meta.version 须为非空字符串）；site_copy.present
+为真时 repo_bytes/repo_sha256 须等于磁盘 docs/index.html 实测字节与 SHA256、site_bytes/site_sha256
+须等于磁盘发布副本实测字节与 SHA256，仓库页在盘时必须带 repo 指纹键；present 为假时磁盘副本必须不可见；
+磁盘指纹字段须同时为合法非负整数与 64 位小写十六进制或同时为 null（拒 bool）。main() 在收尾交叉核对处
+用 hashlib 独立读两份页面文件生成 _disk_fp_555 并把结果并入同一 closing_counts_crosscheck 错误前缀，
+info 仍 17 条、counts 仍 57 键；成功 info 正文补记「index 版本与磁盘页指纹」。新增两条主审计自检：
+closing-index-align-page-version-and-disk-fingerprints-accepts-boundaries（合法夹具零误报，边界一多位数
+大字节 6790514 与真实十六进制 SHA256、边界二仓库页与副本均不存在且 present=false/version=null 通过）与
+closing-index-align-page-version-and-disk-fingerprints-rejects-fifteen-drifts（版本两侧漂移、索引版本空串、
+缺 meta、repo/site 四项指纹逐项漂移、present=false 但副本存在、present=true 但副本不存在、缺 repo 指纹键、
+磁盘 SHA 非法、页面通过但版本为 null、磁盘字节为 bool、present 非布尔十五种漂移逐一命中）。主审计自检
+137→139 条、七套合计 277→279 条；新增 9 条 verified 定理（1130→1139），版本升至 0.9.283、页面叶值
+80,499→80,580。
 """
 import hashlib
 import importlib
@@ -2822,6 +2840,117 @@ def _closing_counts_crosscheck_issues(counts, reports, selftest_report=None):
         if _is_int_not_bool(lb_checked) and _is_int_not_bool(spa_checked) \
                 and lb_checked > spa_checked:
             issues.append("leveling_budget_report.checked_strict 不得超过 skill_plan_audit.checked")
+    return issues
+
+
+def _closing_index_align_issues(reports, index_doc, disk_fps):
+    """第555轮：只读核对 page_freshness_report 与 index.json 版本、磁盘页实测指纹的对齐。
+
+    - page_freshness_report.version 非空时须等于 index.json 的 meta.version（页面通过时不得为空）；
+    - site_copy.present 为真时，报告里的 repo_bytes/repo_sha256 须等于磁盘 docs/index.html
+      实测字节与 SHA256，site_bytes/site_sha256 须等于磁盘发布副本实测字节与 SHA256；
+      磁盘仓库页存在时必须带 repo 指纹键；
+    - site_copy.present 为假时，磁盘发布副本必须确实不可见。
+    disk_fps 由调用方独立读文件算得（不经过 check_page_freshness），值为 None 表示文件不存在。
+    """
+    issues = []
+    if not isinstance(reports, dict):
+        return ["实时报告集合须为对象"]
+    pf = reports.get("data/page_freshness_report.json")
+
+    idx_ver = None
+    if not isinstance(index_doc, dict):
+        issues.append("index.json 须为对象")
+    else:
+        meta = index_doc.get("meta")
+        if not isinstance(meta, dict):
+            issues.append("index.json 的 meta 须为对象")
+        else:
+            ver = meta.get("version")
+            if not isinstance(ver, str) or not ver.strip():
+                issues.append("index.json 的 meta.version 须为非空字符串")
+            else:
+                idx_ver = ver
+
+    disk_ok = True
+    disk = {}
+    if not isinstance(disk_fps, dict):
+        issues.append("磁盘页指纹须为对象")
+        disk_ok = False
+    else:
+        for nm in ("repo", "site"):
+            bv = disk_fps.get(nm + "_bytes")
+            sv = disk_fps.get(nm + "_sha256")
+            if bv is None and sv is None:
+                continue
+            if not _sem_nonneg_int(bv) or not _sem_hex64(sv):
+                issues.append(
+                    "磁盘页指纹 %s_bytes/%s_sha256 须同时为 非负整数与 64 位小写十六进制 或同时为 null"
+                    % (nm, nm))
+                disk_ok = False
+                break
+        if disk_ok:
+            disk = {
+                "repo_bytes": disk_fps.get("repo_bytes"),
+                "repo_sha256": disk_fps.get("repo_sha256"),
+                "site_bytes": disk_fps.get("site_bytes"),
+                "site_sha256": disk_fps.get("site_sha256"),
+            }
+
+    if not isinstance(pf, dict):
+        issues.append("缺少实时报告 data/page_freshness_report.json")
+        return issues
+
+    pf_ok = pf.get("ok")
+    pf_ver = pf.get("version")
+    if pf_ok is True and (not isinstance(pf_ver, str) or not pf_ver.strip()):
+        issues.append("page_freshness_report.version 在页面通过时须为非空字符串")
+    elif pf_ver is not None and not isinstance(pf_ver, str):
+        issues.append("page_freshness_report.version 须为字符串或 null")
+    if idx_ver is not None and isinstance(pf_ver, str) and pf_ver.strip() and pf_ver != idx_ver:
+        issues.append(
+            "page_freshness_report.version 须等于 index.json meta.version（报告 %s，索引 %s）"
+            % (pf_ver, idx_ver))
+
+    sc = pf.get("site_copy")
+    if not isinstance(sc, dict):
+        issues.append("page_freshness_report.site_copy 须为对象")
+        return issues
+    present = sc.get("present")
+    if not isinstance(present, bool):
+        issues.append("page_freshness_report.site_copy.present 须为布尔")
+        return issues
+    if not disk_ok:
+        return issues
+    if present is True:
+        if disk["repo_bytes"] is None:
+            if "repo_sha256" in sc or "repo_bytes" in sc:
+                issues.append(
+                    "page_freshness_report.site_copy 的 repo 指纹与磁盘 docs/index.html 缺失不符")
+        elif "repo_sha256" not in sc or "repo_bytes" not in sc:
+            issues.append(
+                "page_freshness_report.site_copy 须带 repo_sha256/repo_bytes 与磁盘 docs/index.html 对齐")
+        else:
+            if sc.get("repo_bytes") != disk["repo_bytes"]:
+                issues.append(
+                    "page_freshness_report.site_copy.repo_bytes 须等于磁盘 docs/index.html 实测字节（报告 %r，磁盘 %r）"
+                    % (sc.get("repo_bytes"), disk["repo_bytes"]))
+            if sc.get("repo_sha256") != disk["repo_sha256"]:
+                issues.append(
+                    "page_freshness_report.site_copy.repo_sha256 须等于磁盘 docs/index.html 实测 SHA256")
+        if disk["site_bytes"] is None:
+            issues.append("page_freshness_report.site_copy.present 为真但磁盘发布副本不存在")
+        else:
+            if sc.get("site_bytes") != disk["site_bytes"]:
+                issues.append(
+                    "page_freshness_report.site_copy.site_bytes 须等于磁盘发布副本实测字节（报告 %r，磁盘 %r）"
+                    % (sc.get("site_bytes"), disk["site_bytes"]))
+            if sc.get("site_sha256") != disk["site_sha256"]:
+                issues.append(
+                    "page_freshness_report.site_copy.site_sha256 须等于磁盘发布副本实测 SHA256")
+    else:
+        if disk["site_bytes"] is not None:
+            issues.append("page_freshness_report.site_copy.present 为假但磁盘发布副本存在")
     return issues
 
 
@@ -9300,6 +9429,117 @@ def selftest():
             print("quality_audit: selftest round554 negative error %s: %s" % (type(_e).__name__, _e))
         record("closing-counts-crosscheck-actual-and-skill-heroes-rejects-eight-drifts",
                ccx_actual_reject_ok_554)
+
+        # 第555轮：page_freshness_report 版本与 index.json 对齐、以及副本/仓库页指纹与磁盘实测字节和 SHA256 对齐。
+        cca_index_accept_ok_555 = False
+        try:
+            _cca_rep_555 = {"data/page_freshness_report.json": {
+                "ok": True, "version": "0.9.282",
+                "site_copy": {
+                    "present": True, "same": True,
+                    "site_bytes": 100, "site_sha256": "a" * 64,
+                    "repo_bytes": 100, "repo_sha256": "a" * 64,
+                },
+            }}
+            _cca_idx_555 = {"meta": {"version": "0.9.282"}}
+            _cca_disk_555 = {
+                "repo_bytes": 100, "repo_sha256": "a" * 64,
+                "site_bytes": 100, "site_sha256": "a" * 64,
+            }
+            _n0_555 = _closing_index_align_issues(_cca_rep_555, _cca_idx_555, _cca_disk_555)
+            _ok_555 = not _n0_555
+            if _n0_555:
+                print("quality_audit: selftest round555 base align rejected %s"
+                      % (" | ".join(_n0_555)[:240]))
+            # 边界一：多位数大字节（6790514）与真实十六进制 SHA256。
+            _big_sha_555 = "0123456789abcdef" * 4
+            _r1_555 = json.loads(json.dumps(_cca_rep_555))
+            _r1_555["data/page_freshness_report.json"]["site_copy"].update({
+                "site_bytes": 6790514, "site_sha256": _big_sha_555,
+                "repo_bytes": 6790514, "repo_sha256": _big_sha_555,
+            })
+            _d1_555 = {"repo_bytes": 6790514, "repo_sha256": _big_sha_555,
+                       "site_bytes": 6790514, "site_sha256": _big_sha_555}
+            _n1_555 = _closing_index_align_issues(_r1_555, _cca_idx_555, _d1_555)
+            # 边界二：发布副本与仓库页均不存在（present=false、version=null、磁盘指纹全 null）。
+            _r2_555 = {"data/page_freshness_report.json": {
+                "ok": False, "version": None, "site_copy": {"present": False},
+            }}
+            _d2_555 = {"repo_bytes": None, "repo_sha256": None,
+                       "site_bytes": None, "site_sha256": None}
+            _n2_555 = _closing_index_align_issues(_r2_555, _cca_idx_555, _d2_555)
+            if _n1_555 or _n2_555:
+                _ok_555 = False
+                print("quality_audit: selftest round555 positive edges rejected %s | %s"
+                      % (" ".join(_n1_555)[:120], " ".join(_n2_555)[:120]))
+            cca_index_accept_ok_555 = _ok_555
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round555 positive error %s: %s" % (type(_e).__name__, _e))
+        record("closing-index-align-page-version-and-disk-fingerprints-accepts-boundaries",
+               cca_index_accept_ok_555)
+
+        cca_index_reject_ok_555 = False
+        try:
+            def _cca_mut_555(fn):
+                _r = json.loads(json.dumps(_cca_rep_555))
+                _i = json.loads(json.dumps(_cca_idx_555))
+                _d = json.loads(json.dumps(_cca_disk_555))
+                fn(_r, _i, _d)
+                return " ".join(_closing_index_align_issues(_r, _i, _d))
+
+            def _cca_pf_555(r):
+                return r["data/page_freshness_report.json"]
+
+            def _cca_sc_555(r):
+                return r["data/page_freshness_report.json"]["site_copy"]
+
+            _cca_cases_555 = (
+                (lambda r, i, d: _cca_pf_555(r).__setitem__("version", "0.9.281"),
+                 "version 须等于 index.json meta.version"),
+                (lambda r, i, d: i["meta"].__setitem__("version", "0.9.283"),
+                 "version 须等于 index.json meta.version"),
+                (lambda r, i, d: i["meta"].__setitem__("version", "  "),
+                 "meta.version 须为非空字符串"),
+                (lambda r, i, d: i.pop("meta"),
+                 "meta 须为对象"),
+                (lambda r, i, d: _cca_sc_555(r).__setitem__("repo_bytes", 101),
+                 "repo_bytes 须等于磁盘 docs/index.html 实测字节"),
+                (lambda r, i, d: _cca_sc_555(r).__setitem__("repo_sha256", "b" * 64),
+                 "repo_sha256 须等于磁盘 docs/index.html 实测 SHA256"),
+                (lambda r, i, d: _cca_sc_555(r).__setitem__("site_bytes", 99),
+                 "site_bytes 须等于磁盘发布副本实测字节"),
+                (lambda r, i, d: _cca_sc_555(r).__setitem__("site_sha256", "b" * 64),
+                 "site_sha256 须等于磁盘发布副本实测 SHA256"),
+                (lambda r, i, d: _cca_sc_555(r).__setitem__("present", False),
+                 "present 为假但磁盘发布副本存在"),
+                (lambda r, i, d: d.update({"site_bytes": None, "site_sha256": None}),
+                 "present 为真但磁盘发布副本不存在"),
+                (lambda r, i, d: (_cca_sc_555(r).pop("repo_sha256"),
+                                  _cca_sc_555(r).pop("repo_bytes")),
+                 "须带 repo_sha256/repo_bytes 与磁盘 docs/index.html 对齐"),
+                (lambda r, i, d: d.__setitem__("repo_sha256", "zz"),
+                 "磁盘页指纹 repo_bytes/repo_sha256 须同时为"),
+                (lambda r, i, d: _cca_pf_555(r).__setitem__("version", None),
+                 "version 在页面通过时须为非空字符串"),
+                (lambda r, i, d: d.__setitem__("repo_bytes", True),
+                 "磁盘页指纹 repo_bytes/repo_sha256 须同时为"),
+                (lambda r, i, d: _cca_sc_555(r).__setitem__("present", "yes"),
+                 "site_copy.present 须为布尔"),
+            )
+            for _mut_555, _expect_555 in _cca_cases_555:
+                _joined_555 = _cca_mut_555(_mut_555)
+                if _expect_555 not in _joined_555:
+                    _ok_555 = False
+                    print("quality_audit: selftest round555 miss %s -> %s"
+                          % (_expect_555, _joined_555[:240]))
+                    break
+            else:
+                _ok_555 = True
+            cca_index_reject_ok_555 = _ok_555
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round555 negative error %s: %s" % (type(_e).__name__, _e))
+        record("closing-index-align-page-version-and-disk-fingerprints-rejects-fifteen-drifts",
+               cca_index_reject_ok_555)
 
         # 第514轮追加两条：评估共享模块抽离风险后不改结构，改为七支脚本本地路径守卫与异常摘要的差分一致性测试，
         # 以及成功行/失败恢复路径的绝对路径排查夹具。
@@ -17089,7 +17329,25 @@ def main():
         "quality_report_contract_problems": 0,
         "quality_report_contract_count_keys": len(_QUALITY_COUNTS_KEYS),
     }
+    # 第555轮：独立读取磁盘两份页面文件的字节与 SHA256，与 page_freshness 报告的副本指纹及 index 版本对齐。
+    _disk_fp_555 = {}
+    for _fp_nm, _fp_path in (
+        ("repo", os.path.join(ROOT, "docs", "index.html")),
+        ("site", os.path.join(ROOT, "..", "dota2-kb-site", "index.html")),
+    ):
+        _fp_b = _fp_s = None
+        try:
+            if os.path.isfile(_fp_path):
+                with open(_fp_path, "rb") as _fp_f:
+                    _fp_data = _fp_f.read()
+                _fp_b = len(_fp_data)
+                _fp_s = hashlib.sha256(_fp_data).hexdigest()
+        except OSError:
+            _fp_b = _fp_s = None
+        _disk_fp_555[_fp_nm + "_bytes"] = _fp_b
+        _disk_fp_555[_fp_nm + "_sha256"] = _fp_s
     _xc_issues_533 = _closing_counts_crosscheck_issues(_counts_533, _lr_lives, _ss_live)
+    _xc_issues_533 += _closing_index_align_issues(_lr_lives, idx, _disk_fp_555)
     if _xc_issues_533:
         for _xci in _xc_issues_533:
             ERRORS.append("closing_counts_crosscheck: %s" % _xci)
@@ -17100,7 +17358,7 @@ def main():
     else:
         INFO.append(
             "closing_counts_crosscheck: 五份收尾报告与自检汇总同 counts 分源计数交叉核对一致"
-            "（count_claim/page_freshness/script_inventory 五分区与注释与说明正文/skill_plan_audit/leveling_budget/selftest；问题 0）"
+            "（count_claim/page_freshness/script_inventory 五分区与注释与说明正文/skill_plan_audit/leveling_budget/selftest/index 版本与磁盘页指纹；问题 0）"
         )
 
     INFO.append(
