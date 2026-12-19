@@ -579,6 +579,20 @@ cases_passed/cases_total 必须均为 0，has_cases=true 时 cases_total 必须�
 新增自检 selftest-summary-keys-has-cases-and-ok-branch-rejects-eighteen-drifts，以真实报告
 与合法失败分支零误报，再逐一注入十八种漂移。主审计自检 118→119 条、七套合计 255→256 条；
 info 仍 17 条、counts 仍 57 键；新增 9 条 verified 定理（1022→1031），版本升至 0.9.271。
+
+第 544 轮：给 selftest_summary_report 补固定七套花名册与只读哨兵总数只读契约。
+此前 _selftest_summary_problems() 允许 suites 使用任意名称、任意顺序与任意套数，只要逐套
+算术一致；readonly_total 也只要求是正数且 unchanged<=total，改成 7 或 9 仍可通过。本轮新增
+SELFTEST_SUMMARY_SUITES（check_script_inventory/check_count_claims/audit_skill_plans/
+check_leveling_budget/check_page_freshness/sync_site/quality_audit）与
+SELFTEST_SUMMARY_READONLY_TOTAL=8，要求 suites 的 name 序列严格等于固定七套名单与顺序，
+否则报「套件名单与顺序须恰为 …」；readonly_total 须恰为 8，否则报「readonly_total 须为 8」；
+readonly_unchanged 保持非布尔整数且 0<=unchanged<=8，失败运行允许部分未改动但 ok=false 仍
+须由 ok 公式核对。缺套、加套、换序、改名与只读总数漂移均 fail-closed 进入既有
+selftest_summary 问题通道，不新增 counts 键或 info 行。新增自检
+selftest-summary-suite-roster-and-readonly-total-rejects-sixteen-drifts，以真实报告与合法
+失败分支零误报，再逐一注入十六种漂移。主审计自检 119→120 条、七套合计 256→257 条；
+info 仍 17 条、counts 仍 57 键；新增 9 条 verified 定理（1031→1040），版本升至 0.9.272。
 """
 import hashlib
 import importlib
@@ -850,6 +864,11 @@ SELFTEST_SUMMARY_TOP_KEYS = (
 SELFTEST_SUMMARY_SUITE_KEYS = (
     "name", "cases_passed", "cases_total", "has_cases", "returncode",
 )
+SELFTEST_SUMMARY_SUITES = (
+    "check_script_inventory", "check_count_claims", "audit_skill_plans",
+    "check_leveling_budget", "check_page_freshness", "sync_site", "quality_audit",
+)
+SELFTEST_SUMMARY_READONLY_TOTAL = 8
 
 
 def _selftest_summary_problems(doc):
@@ -870,6 +889,7 @@ def _selftest_summary_problems(doc):
         problems.append("suites 不是数组")
         suites = []
     names = set()
+    suite_names = []
     suite_passed = 0
     case_passed = 0
     case_total = 0
@@ -877,7 +897,9 @@ def _selftest_summary_problems(doc):
     for idx, row in enumerate(suites):
         if not isinstance(row, dict):
             problems.append("suites[%d] 不是对象" % idx)
+            suite_names.append(None)
             continue
+        suite_names.append(row.get("name"))
         row_keys = SELFTEST_SUMMARY_SUITE_KEYS
         if any(k not in row for k in row_keys):
             problems.append("suites[%d] 缺少字段" % idx)
@@ -914,6 +936,9 @@ def _selftest_summary_problems(doc):
             case_total += ct
         if hc is True:
             case_suites += 1
+    roster = "/".join(SELFTEST_SUMMARY_SUITES)
+    if tuple(suite_names) != SELFTEST_SUMMARY_SUITES:
+        problems.append("套件名单与顺序须恰为 " + roster)
     for key, expected in (
         ("suite_passed", suite_passed),
         ("suite_total", len(suites)),
@@ -926,6 +951,8 @@ def _selftest_summary_problems(doc):
     ru, rt = doc.get("readonly_unchanged"), doc.get("readonly_total")
     if not (_is_int_not_bool(ru) and _is_int_not_bool(rt) and 0 <= ru <= rt):
         problems.append("只读哨兵计数非法")
+    elif rt != SELFTEST_SUMMARY_READONLY_TOTAL:
+        problems.append("readonly_total 须为 %d" % SELFTEST_SUMMARY_READONLY_TOTAL)
     ok = doc.get("ok")
     if not isinstance(ok, bool):
         problems.append("ok 非布尔")
@@ -4701,22 +4728,21 @@ def selftest():
             return {
                 "generated_by": SELFTEST_SUMMARY_GENERATED_BY,
                 "suites": [
-                    {"name": "alpha", "cases_passed": 2, "cases_total": 2,
-                     "has_cases": True, "returncode": 0},
-                    {"name": "beta", "cases_passed": 3, "cases_total": 3,
-                     "has_cases": True, "returncode": 0},
+                    {"name": name, "cases_passed": 1, "cases_total": 1,
+                     "has_cases": True, "returncode": 0}
+                    for name in SELFTEST_SUMMARY_SUITES
                 ],
-                "suite_passed": 2, "suite_total": 2,
-                "case_passed": 5, "case_total": 5, "case_suites": 2,
-                "readonly_unchanged": 2, "readonly_total": 2, "ok": True,
+                "suite_passed": 7, "suite_total": 7,
+                "case_passed": 7, "case_total": 7, "case_suites": 7,
+                "readonly_unchanged": 8, "readonly_total": 8, "ok": True,
             }
 
         good_doc_509 = good_summary_509()
         bad_internal_509 = good_summary_509()
         bad_internal_509["suites"][1]["cases_passed"] = 2
         live_drift_509 = good_summary_509()
-        live_drift_509["case_total"] = 6
-        live_drift_509["suites"][1]["cases_total"] = 4
+        live_drift_509["case_total"] = 8
+        live_drift_509["suites"][6]["cases_total"] = 2
         path_good_509 = os.path.join(td, "selftest_summary_report.json")
         with open(path_good_509, "w", encoding="utf-8") as f:
             json.dump(good_doc_509, f, ensure_ascii=False)
@@ -4726,11 +4752,11 @@ def selftest():
             _selftest_summary_problems(good_doc_509) == []
             and any("case_passed" in x for x in _selftest_summary_problems(bad_internal_509))
             and res_ok_509["ok"] is True and res_ok_509["drift"] is False
-            and res_ok_509["suite_total"] == 2 and res_ok_509["case_total"] == 5
+            and res_ok_509["suite_total"] == 7 and res_ok_509["case_total"] == 7
             and res_ok_509["problems"] == []
             and res_bad_509["ok"] is False and res_bad_509["drift"] is True
             and "case_total" in res_bad_509["diffs"]
-            and "suites[beta].cases_total" in res_bad_509["diffs"]
+            and "suites[quality_audit].cases_total" in res_bad_509["diffs"]
             and any("与实时聚合输出不一致" in x for x in res_bad_509["problems"])
         )
         record("selftest-summary-consistency-validates-internal-and-live-counts", ok)
@@ -7767,6 +7793,130 @@ def selftest():
             print("quality_audit: selftest round543 error %s: %s" % (type(_e).__name__, _e))
         record("selftest-summary-keys-has-cases-and-ok-branch-rejects-eighteen-drifts",
                summary_contract_ok_543)
+
+        # 第544轮：selftest_summary_report 固定七套名单与顺序、以及只读哨兵总数固定 8 的只读契约。
+        summary_roster_ok_544 = True
+        try:
+            _ss_base_544 = json.load(open(os.path.join(D, "selftest_summary_report.json"), encoding="utf-8"))
+            _roster_err_544 = ("套件名单与顺序须恰为 check_script_inventory/check_count_claims/"
+                               "audit_skill_plans/check_leveling_budget/check_page_freshness/"
+                               "sync_site/quality_audit")
+            _roster_issues_544 = _selftest_summary_problems(_ss_base_544)
+            if _roster_issues_544:
+                summary_roster_ok_544 = False
+                print("quality_audit: selftest round544 base rejected %s"
+                      % (" | ".join(_roster_issues_544)[:240]))
+
+            def _recalc_544(d):
+                _ss = d.get("suites")
+                if not isinstance(_ss, list):
+                    _ss = []
+                _rows = [r for r in _ss if isinstance(r, dict)]
+                d["suite_total"] = len(_ss)
+                d["suite_passed"] = sum(1 for r in _rows if r.get("returncode") == 0)
+                d["case_passed"] = sum(r.get("cases_passed", 0) for r in _rows
+                                       if _is_int_not_bool(r.get("cases_passed")))
+                d["case_total"] = sum(r.get("cases_total", 0) for r in _rows
+                                      if _is_int_not_bool(r.get("cases_total")))
+                d["case_suites"] = sum(1 for r in _rows if r.get("has_cases") is True)
+                _ru, _rt = d.get("readonly_unchanged"), d.get("readonly_total")
+                _ints = _is_int_not_bool(_ru) and _is_int_not_bool(_rt)
+                d["ok"] = (
+                    bool(_ss) and _ints and _rt > 0 and _ru == _rt
+                    and d["suite_passed"] == len(_ss)
+                    and d["case_passed"] == d["case_total"]
+                    and d["case_suites"] == len(_ss)
+                )
+
+            _ss_fail_544 = json.loads(json.dumps(_ss_base_544))
+            _r0_544 = _ss_fail_544["suites"][0]
+            _r0_cp_544 = _r0_544["cases_passed"]
+            _r0_ct_544 = _r0_544["cases_total"]
+            _r0_544["has_cases"] = False
+            _r0_544["cases_passed"] = 0
+            _r0_544["cases_total"] = 0
+            _r0_544["returncode"] = 2
+            _ss_fail_544["suite_passed"] -= 1
+            _ss_fail_544["case_passed"] -= _r0_cp_544
+            _ss_fail_544["case_total"] -= _r0_ct_544
+            _ss_fail_544["case_suites"] -= 1
+            _ss_fail_544["ok"] = False
+            _ss_fail_issues_544 = _selftest_summary_problems(_ss_fail_544)
+            if _ss_fail_issues_544:
+                summary_roster_ok_544 = False
+                print("quality_audit: selftest round544 failure branch rejected %s"
+                      % (" | ".join(_ss_fail_issues_544)[:240]))
+
+            def _ss_mut_544(fn, base=None):
+                _d = json.loads(json.dumps(_ss_base_544 if base is None else base))
+                fn(_d)
+                return " ".join(_selftest_summary_problems(_d))
+
+            def _del_last_544(d):
+                d["suites"].pop()
+                _recalc_544(d)
+
+            def _add_extra_suite_544(d):
+                d["suites"].append({"name": "extra", "cases_passed": 1, "cases_total": 1,
+                                    "has_cases": True, "returncode": 0})
+                _recalc_544(d)
+
+            def _swap_last_two_544(d):
+                _a = d["suites"][-1]
+                d["suites"][-1] = d["suites"][-2]
+                d["suites"][-2] = _a
+                _recalc_544(d)
+
+            def _swap_first_last_544(d):
+                _a = d["suites"][0]
+                d["suites"][0] = d["suites"][-1]
+                d["suites"][-1] = _a
+                _recalc_544(d)
+
+            def _ro_total_544(val):
+                def _f(d):
+                    d["readonly_total"] = val
+                    d["readonly_unchanged"] = val
+                    _recalc_544(d)
+                return _f
+
+            def _ro_unchanged_544(val):
+                def _f(d):
+                    d["readonly_unchanged"] = val
+                    _recalc_544(d)
+                return _f
+
+            _st_cases_544 = (
+                (_del_last_544, _roster_err_544),
+                (_add_extra_suite_544, _roster_err_544),
+                (_swap_last_two_544, _roster_err_544),
+                (_swap_first_last_544, _roster_err_544),
+                (lambda d: d["suites"][0].__setitem__("name", "inventory"), _roster_err_544),
+                (lambda d: d["suites"][0].__setitem__("name", d["suites"][1]["name"]),
+                 _roster_err_544),
+                (lambda d: d["suites"].insert(1, json.loads(json.dumps(d["suites"][0]))),
+                 _roster_err_544),
+                (lambda d: d["suites"].remove(d["suites"][2]), _roster_err_544),
+                (_ro_total_544(9), "readonly_total 须为 8"),
+                (_ro_total_544(7), "readonly_total 须为 8"),
+                (_ro_total_544(0), "readonly_total 须为 8"),
+                (_ro_total_544(True), "只读哨兵计数非法"),
+                (_ro_total_544("8"), "只读哨兵计数非法"),
+                (_ro_unchanged_544(9), "只读哨兵计数非法"),
+                (_ro_unchanged_544(-1), "只读哨兵计数非法"),
+                (_ro_unchanged_544(True), "只读哨兵计数非法"),
+            )
+            for _mut, _expect in _st_cases_544:
+                _joined_544 = _ss_mut_544(_mut)
+                if _expect not in _joined_544:
+                    summary_roster_ok_544 = False
+                    print("quality_audit: selftest round544 miss %s -> %s"
+                          % (_expect, _joined_544[:240]))
+        except Exception as _e:  # noqa: BLE001
+            summary_roster_ok_544 = False
+            print("quality_audit: selftest round544 error %s: %s" % (type(_e).__name__, _e))
+        record("selftest-summary-suite-roster-and-readonly-total-rejects-sixteen-drifts",
+               summary_roster_ok_544)
 
         # 第514轮追加两条：评估共享模块抽离风险后不改结构，改为七支脚本本地路径守卫与异常摘要的差分一致性测试，
         # 以及成功行/失败恢复路径的绝对路径排查夹具。

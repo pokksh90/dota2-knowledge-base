@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-20 18:25"
+    "last_updated": "2026-12-20 19:25"
   },
   "inferences": [
     {
@@ -13429,6 +13429,114 @@
       "derivation": "第542轮收尾为版本 0.9.270、定理 1022 条、主审计自检 118 条、七套合计 255 条、info 17 条、counts 57 键、页面叶值 79,573。第543轮给 selftest_summary_report 补顶层十键与逐套五键键序、has_cases 与 cases 守恒、非负 returncode、ok 成功分支 case_suites==suite_total，并新增十八漂移自检，使主审计自检 118→119、七套 255→256、新增 9 条 verified 定理（1022→1031），info 仍 17 条、counts 仍 57 键；页面叶值以页面新鲜度报告实测为准。",
       "conclusion": "第543轮收尾状态为版本 0.9.271、定理层 1031 条、主审计自检 119 条、七套合计 256 条、info 17 条、counts 57 键、页面叶值暂记 79,645（以重建实测为准）",
       "application": "用于核对第543轮之后的版本号、定理条数、自检条数、counts 键数与页面叶值；任何偏离说明自检汇总语义契约或页面同步未完成。",
+      "confidence": "verified"
+    },
+    {
+      "id": "selftest-summary-suite-roster-pinned-to-seven-named-suites",
+      "title": "自检汇总的七套名单与顺序由 SELFTEST_SUMMARY_SUITES 固定",
+      "premises": [
+        "selftest-summary-top-level-key-order-pinned-to-ten-keys",
+        "selftest-summary-report-must-record-per-suite-and-total-counts"
+      ],
+      "derivation": "_run_selftest_all() 的默认套件由 _default_suite_specs() 固定给出七套：check_script_inventory、check_count_claims、audit_skill_plans、check_leveling_budget、check_page_freshness、sync_site、quality_audit；第544轮把这七套按此顺序提取为常量 SELFTEST_SUMMARY_SUITES，并在 _selftest_summary_problems() 中逐项记录 suites[i].name 后要求其元组与常量完全相等，不等即追加中文诊断「套件名单与顺序须恰为 …」。",
+      "conclusion": "自检汇总报告的 suites 名单与顺序不是任意集合，而是与聚合器默认七套一一对应、不可缺省、不可增补、不可改名或换序的固定花名册。",
+      "application": "当聚合器增删改套件或调整执行顺序时，必须同步更新 SELFTEST_SUMMARY_SUITES 与文档，否则主审计会对已存或新写出的自检汇总报告报错。",
+      "confidence": "verified"
+    },
+    {
+      "id": "selftest-summary-suite-roster-rejects-removal-insertion-reorder-and-rename",
+      "title": "套件花名册拒绝缺套、加套、换序与改名",
+      "premises": [
+        "selftest-summary-suite-roster-pinned-to-seven-named-suites",
+        "selftest-summary-suite-row-key-order-pinned-to-five-keys"
+      ],
+      "derivation": "由于校验比较的是按顺序收集的 suites[i].name 元组与 SELFTEST_SUMMARY_SUITES：删除一套得到六元组、插入 extra 得到八元组、交换任意两套得到顺序不同的七元组、把某套改名为 inventory 得到名称不同的七元组，均不满足元组相等，即使 suite_total/suite_passed/case_passed/case_total/case_suites/ok 已按剩余或增补套件重算一致，也会命中花名册诊断。",
+      "conclusion": "算术自洽不能抵消花名册漂移，缺套、加套、换序、改名四类结构性变更都会被 _selftest_summary_problems() 独立拒绝。",
+      "application": "补自检时应同时覆盖「调整派生计数使算术仍自洽」的恶意夹具，以证明拒绝来自花名册契约而非仅由 suite_total 等派生字段不一致引起。",
+      "confidence": "verified"
+    },
+    {
+      "id": "selftest-summary-readonly-total-pinned-to-eight-sentinels",
+      "title": "自检汇总的 readonly_total 固定为 8 个只读哨兵",
+      "premises": [
+        "readonly-selftest-guard-must-snapshot-sentinels-before-and-after-including-absence",
+        "selftest-summary-check-must-validate-structure-arithmetic-and-ok-formula"
+      ],
+      "derivation": "READONLY_SENTINELS 列出八个只读哨兵：README.md、index.json、backlog.json、data/quality_report.json、data/page_freshness_report.json、data/count_claim_report.json、docs/index.html、../dota2-kb-site/index.html；聚合器把 len(rels) 写入 summary.readonly_total。第544轮新增常量 SELFTEST_SUMMARY_READONLY_TOTAL=8，并在只读计数为合法非负整数且 unchanged<=total 后要求 readonly_total 恰等于 8，否则报「readonly_total 须为 8」。",
+      "conclusion": "自检汇总的只读哨兵总数必须恒等于 8，既不能缩成 7 以下，也不能扩成 9 以上，哪怕 ok 仍为 true 也判报告非法。",
+      "application": "若未来增删 READONLY_SENTINELS，需同步调整 SELFTEST_SUMMARY_READONLY_TOTAL 与相关自检断言，避免生成器与只读契约脱节。",
+      "confidence": "verified"
+    },
+    {
+      "id": "selftest-summary-readonly-unchanged-bounded-by-total-eight",
+      "title": "readonly_unchanged 须为 0 到 8 之间的非布尔整数",
+      "premises": [
+        "selftest-summary-readonly-total-pinned-to-eight-sentinels",
+        "aggregate-selftest-exits-zero-only-when-all-suites-and-sentinels-pass"
+      ],
+      "derivation": "只读哨兵逐项前后哈希比较后计数 unchanged，其取值范围天然是 0 到 len(rels)=8；校验先要求 readonly_unchanged 与 readonly_total 均为非布尔整数且 0<=unchanged<=total，再把 total 固定为 8，因此 unchanged 只能是 0..8 的整数，9、-1、布尔 true、字符串 \"8\" 等都会被拒绝。",
+      "conclusion": "只读哨兵改动数被夹在 0 与固定总数 8 之间，越界、负数、布尔值与非整数均 fail-closed 进入只读计数非法通道。",
+      "application": "修改 _selftest_summary_problems() 的只读分支时，保持先验证两计数均为非布尔整数与 0<=ru<=rt，再校验 rt==8，避免类型错误绕过范围判断。",
+      "confidence": "verified"
+    },
+    {
+      "id": "selftest-summary-failed-run-may-have-partial-readonly-unchanged",
+      "title": "失败运行允许 readonly_unchanged 小于 8，但 ok 必须为 false",
+      "premises": [
+        "selftest-summary-readonly-total-pinned-to-eight-sentinels",
+        "selftest-summary-report-must-preserve-ok-false-and-failed-suite-codes"
+      ],
+      "derivation": "真实聚合在某个哨兵被改动时会得到 unchanged<8、total=8、ok=false；第544轮的契约只把 readonly_total 锁为 8 并检查 unchanged 在 0..8 内，不要求 unchanged 必须等于 8。ok 公式仍要求 ok=true 时 suite 全过、case_passed==case_total、case_suites==suite_total 且 unchanged==total，因此 unchanged=7/total=8 搭配 ok=false 是合法失败报告，搭配 ok=true 才会报 ok 不一致。",
+      "conclusion": "只读契约区分「合法失败运行」与「坏报告」：7/8 且 ok=false 零误报，7/8 且 ok=true 仍被 ok 公式拒绝。",
+      "application": "构造失败分支夹具时应保留 readonly_unchanged 部分未改动（如 7/8）并设 ok=false 断言零误报，同时另测改回 ok=true 命中一致性诊断。",
+      "confidence": "verified"
+    },
+    {
+      "id": "selftest-summary-suite-roster-mismatch-is-independent-of-arithmetic",
+      "title": "花名册诊断与派生计数一致性诊断并行报告",
+      "premises": [
+        "selftest-summary-suite-roster-pinned-to-seven-named-suites",
+        "selftest-summary-check-must-validate-structure-arithmetic-and-ok-formula"
+      ],
+      "derivation": "_selftest_summary_problems() 在逐套循环后先比较 suite_names 元组与固定花名册并追加诊断，再计算 suite_passed/suite_total/case_passed/case_total/case_suites 与顶层声明是否一致并追加诊断；两段检查相互独立，没有一旦花名册不符就提前返回。",
+      "conclusion": "即使删除、插入或改名套件并同步重算全部派生字段使算术检查通过，花名册诊断仍会出现；反之若只重排 suites 而不改其他字段，因元组顺序变化同样触发花名册诊断。",
+      "application": "新增漂移自检时可用 _recalc 辅助函数按 suites 重算派生和 ok，以单独验证花名册错误，避免被多条算术错误掩盖。",
+      "confidence": "verified"
+    },
+    {
+      "id": "selftest-summary-readonly-overflow-fails-even-when-ok-false",
+      "title": "只读计数越界与总数漂移在失败分支同样拒绝",
+      "premises": [
+        "selftest-summary-readonly-unchanged-bounded-by-total-eight",
+        "selftest-summary-report-must-preserve-ok-false-and-failed-suite-codes"
+      ],
+      "derivation": "只读检查不依赖 ok 是否为 true：只要 readonly_total 不等于 8 就报「readonly_total 须为 8」；只要 readonly_unchanged 与 readonly_total 不是非布尔整数或越出 0<=ru<=rt 就报「只读哨兵计数非法」。因此把 readonly_unchanged 设为 9、-1、true，或把 readonly_total 设为 7、9、0、true、\"8\"，即便把 ok 调整为 false 也无法规避诊断。",
+      "conclusion": "失败运行不能成为只读计数漂移的避风港，越界或非整数计数与总数非 8 都会独立报错。",
+      "application": "保留失败分支只读计数合法性测试：只允许 0<=unchanged<=8 且 total==8 的失败报告，任何越界或类型错误都必须判非法。",
+      "confidence": "verified"
+    },
+    {
+      "id": "selftest-summary-contract-selftest-rejects-sixteen-roster-and-readonly-drifts",
+      "title": "新增十六漂移自检验证花名册与只读总数契约",
+      "premises": [
+        "selftest-summary-suite-roster-rejects-removal-insertion-reorder-and-rename",
+        "selftest-summary-readonly-overflow-fails-even-when-ok-false"
+      ],
+      "derivation": "新增自检 selftest-summary-suite-roster-and-readonly-total-rejects-sixteen-drifts 先以磁盘真实报告与合法失败分支断言 _selftest_summary_problems() 零误报，再注入删末套、加 extra 套、换末两套、换首末套、改名 inventory、改成相邻套件名、在索引 1 插入重复套、移除第三套、readonly_total 设 9/7/0/true/\"8\"、readonly_unchanged 设 9/-1/true 共十六种漂移，其中结构性套件漂移均按 suites 重算派生计数与 ok 以隔离花名册诊断，逐项断言预期中文诊断命中。",
+      "conclusion": "该自检作为主审计第 120 条用例固定花名册与只读哨兵总数契约，主审计自检由 119 条增至 120 条、七套合计由 256 条增至 257 条。",
+      "application": "后续修改 _selftest_summary_problems()、_default_suite_specs() 或 READONLY_SENTINELS 后，运行该用例确认两份合法输入零误报且十六种漂移分别命中预期诊断。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round544-audit-selftest-summary-suite-roster-and-readonly-total-bump-version-to-0.9.272-and-leaf-count-79717",
+      "title": "第544轮收尾：花名册与只读哨兵总数契约、版本 0.9.272 与叶值 79,717",
+      "premises": [
+        "selftest-summary-contract-selftest-rejects-sixteen-roster-and-readonly-drifts",
+        "selftest-summary-suite-roster-pinned-to-seven-named-suites"
+      ],
+      "derivation": "第544轮在 _selftest_summary_problems() 中固定七套名单顺序与 readonly_total=8，新增十六漂移自检；版本由 0.9.271 升至 0.9.272，推理层新增 9 条 verified 定理后由 1031 条增至 1040 条，主审计自检由 119 条增至 120 条，七套合计 257 条；重建页面后公开页面叶值由 79,645 增至 79,717（新增 9 条定理计 72 个叶值）。",
+      "conclusion": "第544轮收尾状态：版本 0.9.272、inference 1040、主审计自检 120 条、七套 257 条，info 仍 17 条、counts 仍 57 键，页面叶值 79,717。",
+      "application": "发布与后续轮次以版本 0.9.272、inference 1040、自检 120/257 与叶值 79,717 为上一轮基线，继续核对 schema 与收尾报告剩余边界。",
       "confidence": "verified"
     }
   ]

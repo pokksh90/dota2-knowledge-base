@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-20 18:25",
+    "updated_at": "2026-12-20 19:25",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "103**543 新发现**（selftest_summary_report 顶层/逐套键序与额外字段此前不受约束，has_cases 与 cases 计数可不守恒、returncode 可为负数，ok=true 时某套未产出计数行仍可通过）：第543轮把自检汇总顶层十键与逐套五键键序、has_cases 与 cases 守恒、非负 returncode、ok 成功分支 case_suites==suite_total 纳入只读契约，新增十八漂移自检，主审计 118→119、七套 256、info 17 条、counts 57 键，新增 9 条 verified 定理（1022→1031）、版本 0.9.271。下一步候选：复核 schema 契约与质检报告其余交叉口径；继续把收尾报告语义清单的剩余边界沉淀为只读契约。 102**542 新发现**（page_freshness_report 的 generated_by/page/ignored、通过分支 top_keys/leaf_count/page_chars 与 site_copy 的 same/指纹分支此前只是说明文字，清空、写零、same=false 指纹全同或八键布局 same=true 都不会报错）：第542轮把 page_freshness_report 身份常量、通过分支正分母与 page_chars、site_copy 固定相对路径、十键布局 repo 指纹校验与 same 双向等价、八键布局 same=false 纳入收尾语义只读契约，新增十九漂移自检，主审计 117→118、七套 255、info 17 条、counts 57 键，新增 9 条 verified 定理（1013→1022）、版本 0.9.270。下一步候选：复核 schema 契约与质检报告其余交叉口径；继续把六份收尾报告语义清单的剩余边界沉淀为只读契约。"
+    "next": "104**544 新发现**（selftest_summary_report 的 suites 花名册与顺序、以及 readonly_total 只读哨兵总数此前只是说明文字，任意改名/删套/加套/换序、或把只读总数改成 7/9 都能通过）：第544轮把 suites 名称顺序固定为七套默认名单，readonly_total 固定为 8 并校验 unchanged 范围，失败运行允许部分未改动，新增十六漂移自检，主审计 119→120、七套 257、info 17 条、counts 57 键，新增 9 条 verified 定理（1031→1040）、版本 0.9.272。下一步候选：复核 schema 契约与质检报告其余交叉口径；继续把收尾报告语义清单的剩余边界沉淀为只读契约。 103**543 新发现**（selftest_summary_report 顶层/逐套键序与额外字段此前不受约束，has_cases 与 cases 计数可不守恒、returncode 可为负数，ok=true 时某套未产出计数行仍可通过）：第543轮把自检汇总顶层十键与逐套五键键序、has_cases 与 cases 守恒、非负 returncode、ok 成功分支 case_suites==suite_total 纳入只读契约，新增十八漂移自检，主审计 118→119、七套 256、info 17 条、counts 57 键，新增 9 条 verified 定理（1022→1031）、版本 0.9.271。下一步候选：复核 schema 契约与质检报告其余交叉口径；继续把收尾报告语义清单的剩余边界沉淀为只读契约。 102**542 新发现**（page_freshness_report 的 generated_by/page/ignored、通过分支 top_keys/leaf_count/page_chars 与 site_copy 的 same/指纹分支此前只是说明文字，清空、写零、same=false 指纹全同或八键布局 same=true 都不会报错）：第542轮把 page_freshness_report 身份常量、通过分支正分母与 page_chars、site_copy 固定相对路径、十键布局 repo 指纹校验与 same 双向等价、八键布局 same=false 纳入收尾语义只读契约，新增十九漂移自检，主审计 117→118、七套 255、info 17 条、counts 57 键，新增 9 条 verified 定理（1013→1022）、版本 0.9.270。下一步候选：复核 schema 契约与质检报告其余交叉口径；继续把六份收尾报告语义清单的剩余边界沉淀为只读契约。"
   },
   "queue": [
     {
@@ -6804,6 +6804,30 @@
       "unit": "条",
       "status": "done",
       "at": "2026-12-20 18:25"
+    },
+    {
+      "id": "audit-round544-selftest-summary-suite-roster-and-readonly-total",
+      "target": {
+        "matchups": 555,
+        "inference": 592,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "current": {
+        "matchups": 555,
+        "inference": 1040,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "unit": "条",
+      "status": "done",
+      "at": "2026-12-20 19:25"
     }
   ],
   "completed": [],
@@ -11653,8 +11677,31 @@
       },
       "at": "2026-12-20 18:25",
       "summary": "给 selftest_summary_report 补只读契约：顶层十键与逐套五键键序固定并禁止额外字段；has_cases=false 时 cases_passed/cases_total 须为 0、true 时 cases_total 须为正整数；returncode 须为非负整数非 bool；ok 公式增加 case_suites==len(suites)。新增 selftest-summary-keys-has-cases-and-ok-branch-rejects-eighteen-drifts 十八漂移自检，主审计自检 118→119 条、七套合计 255→256 条；新增 9 条 verified 定理（1022→1031），版本 0.9.271、info 17 条、counts 57 键。"
+    },
+    {
+      "round": 544,
+      "target": {
+        "matchups": 555,
+        "inference": 592,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "current": {
+        "matchups": 555,
+        "inference": 1040,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "at": "2026-12-20 19:25",
+      "summary": "给 selftest_summary_report 补固定七套花名册与只读哨兵总数契约：suites 名称与顺序须恰为七套固定名单，readonly_total 须恰为 8，readonly_unchanged 保持 0..8 非布尔整数且失败运行允许部分未改动。新增 selftest-summary-suite-roster-and-readonly-total-rejects-sixteen-drifts 十六漂移自检，主审计自检 119→120 条、七套合计 256→257 条；新增 9 条 verified 定理（1031→1040），版本 0.9.272、info 17 条、counts 57 键。"
     }
   ],
-  "next": "103**543 新发现**（selftest_summary_report 顶层/逐套键序与额外字段此前不受约束，has_cases 与 cases 计数可不守恒、returncode 可为负数，ok=true 时某套未产出计数行仍可通过）：第543轮把自检汇总顶层十键与逐套五键键序、has_cases 与 cases 守恒、非负 returncode、ok 成功分支 case_suites==suite_total 纳入只读契约，新增十八漂移自检，主审计 118→119、七套 256、info 17 条、counts 57 键，新增 9 条 verified 定理（1022→1031）、版本 0.9.271。下一步候选：复核 schema 契约与质检报告其余交叉口径；继续把收尾报告语义清单的剩余边界沉淀为只读契约。 102**542 新发现**（page_freshness_report 的 generated_by/page/ignored、通过分支 top_keys/leaf_count/page_chars 与 site_copy 的 same/指纹分支此前只是说明文字，清空、写零、same=false 指纹全同或八键布局 same=true 都不会报错）：第542轮把 page_freshness_report 身份常量、通过分支正分母与 page_chars、site_copy 固定相对路径、十键布局 repo 指纹校验与 same 双向等价、八键布局 same=false 纳入收尾语义只读契约，新增十九漂移自检，主审计 117→118、七套 255、info 17 条、counts 57 键，新增 9 条 verified 定理（1013→1022）、版本 0.9.270。下一步候选：复核 schema 契约与质检报告其余交叉口径；继续把六份收尾报告语义清单的剩余边界沉淀为只读契约。",
-  "updated_at": "2026-12-20 18:25"
+  "next": "104**544 新发现**（selftest_summary_report 的 suites 花名册与顺序、以及 readonly_total 只读哨兵总数此前只是说明文字，任意改名/删套/加套/换序、或把只读总数改成 7/9 都能通过）：第544轮把 suites 名称顺序固定为七套默认名单，readonly_total 固定为 8 并校验 unchanged 范围，失败运行允许部分未改动，新增十六漂移自检，主审计 119→120、七套 257、info 17 条、counts 57 键，新增 9 条 verified 定理（1031→1040）、版本 0.9.272。下一步候选：复核 schema 契约与质检报告其余交叉口径；继续把收尾报告语义清单的剩余边界沉淀为只读契约。 103**543 新发现**（selftest_summary_report 顶层/逐套键序与额外字段此前不受约束，has_cases 与 cases 计数可不守恒、returncode 可为负数，ok=true 时某套未产出计数行仍可通过）：第543轮把自检汇总顶层十键与逐套五键键序、has_cases 与 cases 守恒、非负 returncode、ok 成功分支 case_suites==suite_total 纳入只读契约，新增十八漂移自检，主审计 118→119、七套 256、info 17 条、counts 57 键，新增 9 条 verified 定理（1022→1031）、版本 0.9.271。下一步候选：复核 schema 契约与质检报告其余交叉口径；继续把收尾报告语义清单的剩余边界沉淀为只读契约。 102**542 新发现**（page_freshness_report 的 generated_by/page/ignored、通过分支 top_keys/leaf_count/page_chars 与 site_copy 的 same/指纹分支此前只是说明文字，清空、写零、same=false 指纹全同或八键布局 same=true 都不会报错）：第542轮把 page_freshness_report 身份常量、通过分支正分母与 page_chars、site_copy 固定相对路径、十键布局 repo 指纹校验与 same 双向等价、八键布局 same=false 纳入收尾语义只读契约，新增十九漂移自检，主审计 117→118、七套 255、info 17 条、counts 57 键，新增 9 条 verified 定理（1013→1022）、版本 0.9.270。下一步候选：复核 schema 契约与质检报告其余交叉口径；继续把六份收尾报告语义清单的剩余边界沉淀为只读契约。",
+  "updated_at": "2026-12-20 19:25"
 }
