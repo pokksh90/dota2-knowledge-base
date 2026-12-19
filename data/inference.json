@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-21 02:25"
+    "last_updated": "2026-12-21 03:25"
   },
   "inferences": [
     {
@@ -14328,6 +14328,123 @@
       "derivation": "本轮新增 9 条 verified 定理（1094→1103），每条含 6 个标量字段与 3 条 premises 共 9 个叶值，页面叶值增加 9×9=81，从 80,175 增至 80,256；主审计新增正例与九漂移负例两条自检（129→131，七套合计 269→271），info 仍 17 条、counts 仍 57 键，版本从 0.9.278 升至 0.9.279。",
       "conclusion": "第551轮版本为 0.9.279，定理层 1103 条，主审计自检 131 条，页面叶值分母 80,256。",
       "application": "收尾构建后由 page_freshness_report 实测叶值 80,256 对齐本定理，README/index/backlog 同步该版本与计数。",
+      "confidence": "verified"
+    },
+    {
+      "id": "quality-info-count-claims-source-breakdown-must-use-fixed-six-source-order",
+      "title": "count_claims 正文的按来源分项须按 tactics/inference/index/readme/matchups/items 固定六源顺序列出整数",
+      "premises": [
+        "quality-info-body-contract-count-claims-total-tiers-and-source-sum",
+        "quality-info-body-contract-selftest-eighteen-drifts",
+        "quality-report-text-contract-fails-through-existing-error-channel"
+      ],
+      "derivation": "第536轮的 _quality_info_body_issues() 在 info 4 只核对总数、UNTAGGED、UNRESOLVED 与四分类之和，作为来源段的「按来源：.+」仅被贪婪匹配而不展开；本轮改为单独捕获按来源段，并用固定键序正则 tactics/inference/index/readme/matchups/items 逐一提取六个非负整数，顺序颠倒、缺源、重键或非整数均判失败。",
+      "conclusion": "count_claims info 的按来源分项从任意文本升格为固定六源顺序的结构化分母，任何顺序或格式漂移都会被 quality_report_contract 拒绝。",
+      "application": "主审计生成或篡改 info 4 后自校核；教练或维护者修改计数报告文案时必须保持六源固定顺序与整数格式。",
+      "confidence": "verified"
+    },
+    {
+      "id": "quality-info-count-claims-source-sum-must-equal-claim-count",
+      "title": "count_claims 正文按来源六项之和必须等于主张总数 claim_count",
+      "premises": [
+        "quality-info-body-contract-count-claims-total-tiers-and-source-sum",
+        "closing-counts-crosscheck-count-claims-denominators",
+        "count-claim-untagged-owner-actual-cross-field-contract"
+      ],
+      "derivation": "真实 count_claim_report 的 claims_by_source 六源之和等于 claim_count，且该恒等式已由收尾语义关系 count-claims-source-sum 锁定；主审计 info 4 如实打印六个来源数，因此若正文六项之和偏离 claim_count，说明展示区与报告分母脱节。本轮直接对解析出的六个整数求和并与 info 总数比较，不等即报错。",
+      "conclusion": "info 4 的按来源六项不仅是格式字段，还必须守恒到 claim_count，来源重分配但和不变时允许，和漂移时拒绝。",
+      "application": "count_claim_report 或 quality_report 更新后核对 info 4 的来源和；任何来源计数改动必须同步总数与分档。",
+      "confidence": "verified"
+    },
+    {
+      "id": "quality-info-count-claims-name-must-not-exceed-claim-count",
+      "title": "count_claims 正文的 name 数必须出现且不得超过 claim_count",
+      "premises": [
+        "quality-info-body-contract-count-claims-total-tiers-and-source-sum",
+        "count-claim-untagged-owner-actual-cross-field-contract",
+        "quality-report-negative-branch-preserves-17-infos-and-57-counts"
+      ],
+      "derivation": "收尾语义已约束 count_claim_report.name_claims 条数不大于 claim_count；info 4 打印的 name N 自称是 name_claims 数量，因此 N 必须存在且落在 [0, claim_count] 内。本轮补正则确认「name N；按来源：」分界并在 N>claim_count 时报错，缺该字段也报错。",
+      "conclusion": "info 4 的 name 数有明确上界且不可省略，name 恰等于 claim_count 的边界合法，超出上限即违约。",
+      "application": "任何新增名称型计数主张须保持 name_claims 子集约束，并使 info 4 的 name 数字同向更新。",
+      "confidence": "verified"
+    },
+    {
+      "id": "quality-info-count-claims-source-breakdown-drift-must-fail-closed",
+      "title": "按来源顺序错误、缺源、重键、坏整数、和漂移与 name 超限六类漂移均须 fail-closed",
+      "premises": [
+        "quality-report-text-contract-fails-through-existing-error-channel",
+        "quality-info-body-contract-selftest-eighteen-drifts",
+        "quality-report-negative-branch-fails-through-existing-error-channel"
+      ],
+      "derivation": "现有 quality_report_contract 失败统一经既有 errors 前缀通道报告并置 problems 非零；本轮对 info 4 新增两类诊断：格式类报「按固定六源顺序（tactics/inference/index/readme/matchups/items）列出整数」，算术类报「按来源六项之和须等于 claim_count（实和≠总数）」，上限类报「name 数不得超过 claim_count」。六种篡改逐一生成对应诊断，不允许静默通过。",
+      "conclusion": "按来源契约沿用既有失败通道，六类漂移都有确定且可区分的诊断文本，不会退化为无声接受或笼统报错。",
+      "application": "自检与日常主审计运行共用同一 fail-closed 路径；排障时按诊断即可区分顺序/格式问题、求和问题与 name 上限问题。",
+      "confidence": "verified"
+    },
+    {
+      "id": "quality-info-count-claims-boundary-cases-name-at-limit-and-inner-reallocation",
+      "title": "正例边界锁定 name 恰等于上限与六源内部重分配但总和不变两种合法情形",
+      "premises": [
+        "quality-report-negative-branch-fixture-zero-false-positive",
+        "quality-info-body-contract-count-claims-total-tiers-and-source-sum",
+        "intake-failure-positive-and-negative-fixtures-keep-failure-branch-self-consistent"
+      ],
+      "derivation": "第552轮正例自检先确认第536轮合法夹具零误报，再将 name 6 改为 name 209（等于 claim_count）断言仍零误报，另将 tactics 46/inference 29 改为 tactics 45/inference 30 保持六项和为 209，断言同样零误报。两种改动分别只触及上限边界与来源内部分配，不违反任何守恒关系。",
+      "conclusion": "新契约只拒绝真正违约的漂移，不误伤 name 达上限和来源内部合法重分配，避免把加法不变量误写成固定快照。",
+      "application": "后续更换真实计数或新增主张时，只要 name 子集与六源总和约束成立即可通过，不要求逐源数值永久冻结。",
+      "confidence": "verified"
+    },
+    {
+      "id": "quality-info-count-claims-source-selftest-rejects-six-drifts",
+      "title": "新增负例自检对 info 4 的六种来源/name 漂移逐一断言命中预期诊断",
+      "premises": [
+        "quality-info-body-contract-selftest-eighteen-drifts",
+        "quality-info-body-contract-count-claims-total-tiers-and-source-sum",
+        "quality-report-negative-branch-selftest-fourteen-drifts"
+      ],
+      "derivation": "继续沿用复制合法夹具、单点替换 info 文本、断言预期子串的负例矩阵模式：负例用例集包含源顺序颠倒、删除 items 源、items 改名为 tactics 重键、items 数改非整数、items 1 改 2 使六源和为 210、name 6 改 210 六项；循环中任一未命中即置失败并打印缺失诊断。",
+      "conclusion": "主审计新增 quality-report-info-body-source-breakdown-rejects-six-drifts 自检，六种漂移全部命中后该条自检通过，与正例自检成对。",
+      "application": "每次 quality_audit.py --selftest 都会跑这条矩阵，防止后续重构把 info 4 的来源校验悄悄放宽。",
+      "confidence": "verified"
+    },
+    {
+      "id": "quality-info-count-claims-source-regex-drift-diagnoses-are-distinct",
+      "title": "按来源解析失败与按来源求和失败互不吞并，各自报告不同诊断",
+      "premises": [
+        "quality-info-body-contract-schema-stats-crosscheck-problem-counts",
+        "quality-report-text-contract-fails-through-existing-error-channel",
+        "quality-contract-rejects-partial-zero-or-success-with-zero-denominators"
+      ],
+      "derivation": "解析分支只在六源固定正则成功时计算求和；匹配失败只追加「按固定六源顺序」而不追加求和诊断，匹配成功而和不等时只追加「按来源六项之和须等于 claim_count」。两者同一位置但互斥，因此缺源、重排、重键、坏整数不会同时触发和漂移噪声，和漂移也不会伪装成格式错误。",
+      "conclusion": "info 4 的来源格式诊断与来源算术诊断语义正交，排障时可凭诊断立即判断是文本结构坏了还是数字不守恒。",
+      "application": "自检逐条断言具体诊断子串；线上失败报告也会按这两类相对标签进入既有 errors 通道。",
+      "confidence": "verified"
+    },
+    {
+      "id": "quality-info-count-claims-source-contract-keeps-17-info-and-57-counts",
+      "title": "按来源契约只增强 info 4 正文校验，info 仍 17 条、counts 仍 57 键",
+      "premises": [
+        "quality-report-negative-branch-preserves-17-infos-and-57-counts",
+        "quality-report-negative-branch-fails-through-existing-error-channel",
+        "quality-info-body-contract-selftest-eighteen-drifts"
+      ],
+      "derivation": "本轮改动只发生在 _quality_info_body_issues() 的 count_claims 分支及两条新自检，不改 _QUALITY_INFO_LABEL_SEQUENCE 与 _QUALITY_COUNTS_KEYS；新增校验复用 info 4 现有文本，不新增 counts 字段，也不改变 quality report 顶层八键。",
+      "conclusion": "主审计报告继续固定 17 条 info、57 个 counts 键与顶层八键，契约增强体现为更严格的只读校验而非报告 schema 扩张。",
+      "application": "schema 与计数主张无需迁移；selftest_summary 只更新主审计用例数，其他脚本计数保持不变。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round552-audit-info-source-breakdown-bump-version-to-0.9.280-and-leaf-count-to-80337",
+      "title": "第552轮按来源分项契约与九条定理将版本升至 0.9.280、页面叶值增至 80,337",
+      "premises": [
+        "quality-report-negative-branch-preserves-17-infos-and-57-counts",
+        "quality-info-body-contract-selftest-eighteen-drifts",
+        "intake-failure-positive-and-negative-fixtures-keep-failure-branch-self-consistent"
+      ],
+      "derivation": "本轮新增 9 条 verified 定理（1103→1112），每条含 6 个标量字段与 3 条 premises 共 9 个叶值，页面叶值增加 9×9=81，从 80,256 增至 80,337；主审计新增正例边界与六漂移负例两条自检（131→133，七套合计 271→273），info 仍 17 条、counts 仍 57 键，版本从 0.9.279 升至 0.9.280。",
+      "conclusion": "第552轮版本为 0.9.280，定理层 1112 条，主审计自检 133 条，页面叶值分母 80,337。",
+      "application": "收尾构建后由 page_freshness_report 实测叶值 80,337 对齐本定理，README/index/backlog 同步该版本与计数。",
       "confidence": "verified"
     }
   ]

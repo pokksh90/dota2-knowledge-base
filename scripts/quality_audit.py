@@ -696,6 +696,17 @@ quality-audit-intake-failure-branch-accepts-zero-denominators-and-helper-contrac
 quality-audit-intake-failure-branch-rejects-invalid-zero-denominator-drifts（九种半截零分母/
 坏 ok/坏 problems/越界 checked 漂移逐一命中）。主审计自检 129→131 条、七套合计 269→271 条；
 info 仍 17 条、counts 仍 57 键；新增 9 条 verified 定理（1094→1103），版本升至 0.9.279。
+
+第 552 轮：给主审计报告 count_claims 条 info 正文补按来源固定六源顺序/求和与 name 上限契约。
+此前 _quality_info_body_issues() 只核对主张总数、UNTAGGED、UNRESOLVED 与四分类和，把「按来源：.+」
+当不透明文本、也未检查 name 数上限；按来源重排、缺源、坏整数或分项和不等于 claim_count 都能蒙混。
+本轮在 info 4 正文校验中新增：name 数必须出现且不得超过 claim_count；按来源须严格按
+tactics/inference/index/readme/matchups/items 固定顺序列出六个非负整数，六项之和须等于
+claim_count。新增两条自检：quality-report-info-body-source-breakdown-accepts-boundaries
+（合法夹具零误报，并验证 name 恰等于上限与六源内部重分配仍和为总数的两条边界通过）与
+quality-report-info-body-source-breakdown-rejects-six-drifts（源顺序颠倒、缺源、重键、坏整数、
+分项和漂移、name 超上限六种漂移逐一命中）。主审计自检 131→133 条、七套合计 271→273 条；
+info 仍 17 条、counts 仍 57 键；新增 9 条 verified 定理（1103→1112），版本升至 0.9.280。
 """
 import hashlib
 import importlib
@@ -3733,6 +3744,36 @@ def _quality_info_body_issues(report):
             issues.append(
                 "infos 第 %d 条（%s）正文按来源分项之和须等于 claim_count（%d≠%d）"
                 % (4, _label(3), _ok + _snap + _un + _res, _tot))
+        # 第552轮：count_claims 正文的 name 数上限与按来源六源分项顺序/算术同源自洽。
+        _nm = re.search(r"name (\d+)；按来源：", _t)
+        if not _nm:
+            issues.append(
+                "infos 第 %d 条（%s）正文缺少 name 数或按来源分界"
+                % (4, _label(3)))
+        elif int(_nm.group(1)) > _tot:
+            issues.append(
+                "infos 第 %d 条（%s）正文 name 数不得超过 claim_count（%d>%d）"
+                % (4, _label(3), int(_nm.group(1)), _tot))
+        _bs = re.search(r"按来源：([^）]+)）$", _t)
+        if not _bs:
+            issues.append(
+                "infos 第 %d 条（%s）正文缺少按来源六源分项"
+                % (4, _label(3)))
+        else:
+            _bm = re.match(
+                r"^tactics (\d+), inference (\d+), index (\d+), "
+                r"readme (\d+), matchups (\d+), items (\d+)$", _bs.group(1))
+            if not _bm:
+                issues.append(
+                    "infos 第 %d 条（%s）正文按来源须按固定六源顺序"
+                    "（tactics/inference/index/readme/matchups/items）列出整数"
+                    % (4, _label(3)))
+            else:
+                _src_vals = [int(_bm.group(i)) for i in range(1, 7)]
+                if sum(_src_vals) != _tot:
+                    issues.append(
+                        "infos 第 %d 条（%s）正文按来源六项之和须等于 claim_count（%d≠%d）"
+                        % (4, _label(3), sum(_src_vals), _tot))
 
     # 4 page_freshness：叶值 / 差异 / 副本状态 / extras-shadow-shadow_differs
     _pf = infos[4]
@@ -8953,6 +8994,71 @@ def selftest():
             print("quality_audit: selftest round551 negative error %s: %s" % (type(_e).__name__, _e))
         record("quality-audit-intake-failure-branch-rejects-invalid-zero-denominator-drifts",
                qa_intake_reject_ok_551)
+
+        # 第552轮：count_claims info 正文补 name 上限与按来源固定六源顺序/求和契约，正例两条边界与六漂移负例。
+        qri_source_accept_ok_552 = False
+        try:
+            _qbs_base_552 = json.loads(json.dumps(_qb_base_536))
+            _qbs_issues_552 = _quality_report_contract_issues(_qbs_base_552)
+            _ok_552 = not _qbs_issues_552
+            if _qbs_issues_552:
+                print("quality_audit: selftest round552 base source breakdown rejected %s"
+                      % (" | ".join(_qbs_issues_552)[:240]))
+            # 边界一：name 恰等于 claim_count 应通过；边界二：六源内部重分配但和仍等于 claim_count 应通过。
+            _qb_name_edge_552 = json.loads(json.dumps(_qbs_base_552))
+            _qb_name_edge_552["infos"][3] = _qb_name_edge_552["infos"][3].replace(
+                "name 6；", "name 209；", 1)
+            _n1_552 = _quality_report_contract_issues(_qb_name_edge_552)
+            _qb_src_edge_552 = json.loads(json.dumps(_qbs_base_552))
+            _qb_src_edge_552["infos"][3] = _qb_src_edge_552["infos"][3].replace(
+                "tactics 46, inference 29, index 59, readme 68, matchups 6, items 1",
+                "tactics 45, inference 30, index 59, readme 68, matchups 6, items 1", 1)
+            _n2_552 = _quality_report_contract_issues(_qb_src_edge_552)
+            if _n1_552 or _n2_552:
+                _ok_552 = False
+                print("quality_audit: selftest round552 positive edges rejected %s | %s"
+                      % (" ".join(_n1_552)[:120], " ".join(_n2_552)[:120]))
+            qri_source_accept_ok_552 = _ok_552
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round552 positive error %s: %s" % (type(_e).__name__, _e))
+        record("quality-report-info-body-source-breakdown-accepts-boundaries",
+               qri_source_accept_ok_552)
+
+        qri_source_reject_ok_552 = False
+        try:
+            def _qbs_mut_552(old, new):
+                def _f(d):
+                    t = d["infos"][3]
+                    if old not in t:
+                        raise AssertionError("round552 info3 missing %r" % (old,))
+                    d["infos"][3] = t.replace(old, new, 1)
+                return _f
+
+            _qbs_cases_552 = (
+                (_qbs_mut_552("tactics 46, inference 29", "inference 29, tactics 46"),
+                 "按固定六源顺序"),
+                (_qbs_mut_552(", items 1", ""), "按固定六源顺序"),
+                (_qbs_mut_552("items 1", "tactics 1"), "按固定六源顺序"),
+                (_qbs_mut_552("items 1", "items x"), "按固定六源顺序"),
+                (_qbs_mut_552("items 1", "items 2"), "按来源六项之和须等于 claim_count（210≠209）"),
+                (_qbs_mut_552("name 6；", "name 210；"), "name 数不得超过 claim_count（210>209）"),
+            )
+            for _mut_552, _expect_552 in _qbs_cases_552:
+                _d_552 = json.loads(json.dumps(_qbs_base_552))
+                _mut_552(_d_552)
+                _joined_552 = " ".join(_quality_report_contract_issues(_d_552))
+                if _expect_552 not in _joined_552:
+                    _ok_552 = False
+                    print("quality_audit: selftest round552 miss %s -> %s"
+                          % (_expect_552, _joined_552[:240]))
+                    break
+            else:
+                _ok_552 = True
+            qri_source_reject_ok_552 = _ok_552
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round552 negative error %s: %s" % (type(_e).__name__, _e))
+        record("quality-report-info-body-source-breakdown-rejects-six-drifts",
+               qri_source_reject_ok_552)
 
         # 第514轮追加两条：评估共享模块抽离风险后不改结构，改为七支脚本本地路径守卫与异常摘要的差分一致性测试，
         # 以及成功行/失败恢复路径的绝对路径排查夹具。
