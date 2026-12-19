@@ -565,6 +565,20 @@ docs/index.html、ignored 恰为 ["meta/generated_at"]；ok=true 时 top_keys/le
 closing-semantics-page-freshness-identity-and-same-branch-rejects-nineteen-drifts，以真实合法
 夹具与两个合法分支零误报，再逐一注入十九种漂移。主审计自检 117→118 条、七套合计 254→255 条；
 info 仍 17 条、counts 仍 57 键；新增 9 条 verified 定理（1013→1022），版本升至 0.9.270。
+
+第 543 轮：给 selftest_summary_report 补键序、has_cases 守恒与 ok 成功分支只读契约。
+此前 _selftest_summary_problems() 只查必填键与逐套汇总算术，不校验顶层/逐套键集与顺序，
+允许多余字段；has_cases 为假时 cases 计数可非零、为真时 cases_total 可为 0；returncode 可为
+负数；ok=true 只要求套件全过与用例总数相等，即使某套未产出 selftest 计数行（case_suites
+小于 suite_total）也判通过。本轮要求顶层恰为 generated_by/suites/suite_passed/suite_total/
+case_passed/case_total/case_suites/readonly_unchanged/readonly_total/ok 十键与顺序；逐套
+恰为 name/cases_passed/cases_total/has_cases/returncode 五键与顺序；has_cases=false 时
+cases_passed/cases_total 必须均为 0，has_cases=true 时 cases_total 必须为正整数；returncode
+须为非负整数且非 bool；ok 公式增加 case_suites==len(suites) 条件。缺字段、额外字段、坏值、
+键序漂移或 ok 矛盾均 fail-closed 进入既有 selftest_summary 问题通道，不新增 counts 键或 info 行。
+新增自检 selftest-summary-keys-has-cases-and-ok-branch-rejects-eighteen-drifts，以真实报告
+与合法失败分支零误报，再逐一注入十八种漂移。主审计自检 118→119 条、七套合计 255→256 条；
+info 仍 17 条、counts 仍 57 键；新增 9 条 verified 定理（1022→1031），版本升至 0.9.271。
 """
 import hashlib
 import importlib
@@ -828,19 +842,27 @@ def _is_int_not_bool(v):
     return isinstance(v, int) and not isinstance(v, bool)
 
 
+SELFTEST_SUMMARY_TOP_KEYS = (
+    "generated_by", "suites", "suite_passed", "suite_total",
+    "case_passed", "case_total", "case_suites",
+    "readonly_unchanged", "readonly_total", "ok",
+)
+SELFTEST_SUMMARY_SUITE_KEYS = (
+    "name", "cases_passed", "cases_total", "has_cases", "returncode",
+)
+
+
 def _selftest_summary_problems(doc):
-    """返回自检汇总报告自身结构与算术一致性问题（只用相对标签，不含绝对路径）。"""
+    """返回自检汇总报告自身结构、键序与算术一致性问题（只用相对标签，不含绝对路径）。"""
     if not isinstance(doc, dict):
         return ["顶层不是 JSON 对象"]
-    required = (
-        "generated_by", "suites", "suite_passed", "suite_total",
-        "case_passed", "case_total", "case_suites",
-        "readonly_unchanged", "readonly_total", "ok",
-    )
+    required = SELFTEST_SUMMARY_TOP_KEYS
     missing = [k for k in required if k not in doc]
     if missing:
         return ["缺少字段 " + "、".join(missing)]
     problems = []
+    if tuple(doc) != SELFTEST_SUMMARY_TOP_KEYS:
+        problems.append("顶层键集与顺序须恰为 generated_by/suites/suite_passed/suite_total/case_passed/case_total/case_suites/readonly_unchanged/readonly_total/ok")
     if doc.get("generated_by") != SELFTEST_SUMMARY_GENERATED_BY:
         problems.append("generated_by 不符")
     suites = doc.get("suites")
@@ -856,10 +878,12 @@ def _selftest_summary_problems(doc):
         if not isinstance(row, dict):
             problems.append("suites[%d] 不是对象" % idx)
             continue
-        row_keys = ("name", "cases_passed", "cases_total", "has_cases", "returncode")
+        row_keys = SELFTEST_SUMMARY_SUITE_KEYS
         if any(k not in row for k in row_keys):
             problems.append("suites[%d] 缺少字段" % idx)
             continue
+        if tuple(row) != row_keys:
+            problems.append("suites[%d] 键集与顺序须恰为 name/cases_passed/cases_total/has_cases/returncode" % idx)
         name = row["name"]
         cp, ct = row["cases_passed"], row["cases_total"]
         hc, rc = row["has_cases"], row["returncode"]
@@ -873,8 +897,15 @@ def _selftest_summary_problems(doc):
             problems.append("suites[%d] cases 计数非法" % idx)
         if not isinstance(hc, bool):
             problems.append("suites[%d] has_cases 非布尔" % idx)
+        if isinstance(hc, bool) and _is_int_not_bool(cp) and _is_int_not_bool(ct):
+            if hc is False and (cp != 0 or ct != 0):
+                problems.append("suites[%d] has_cases 为假时 cases 计数须为 0" % idx)
+            if hc is True and ct <= 0:
+                problems.append("suites[%d] has_cases 为真时 cases_total 须为正整数" % idx)
         if not _is_int_not_bool(rc):
             problems.append("suites[%d] returncode 非整数" % idx)
+        elif rc < 0:
+            problems.append("suites[%d] returncode 须为非负整数" % idx)
         if _is_int_not_bool(rc) and rc == 0:
             suite_passed += 1
         if _is_int_not_bool(cp):
@@ -905,6 +936,7 @@ def _selftest_summary_problems(doc):
             and suite_passed == len(suites)
             and _is_int_not_bool(ru) and _is_int_not_bool(rt) and ru == rt
             and case_passed == case_total
+            and case_suites == len(suites)
         )
         if ok != expect_ok:
             problems.append("ok 与套件、用例、只读计数不一致")
@@ -7646,6 +7678,95 @@ def selftest():
             print("quality_audit: selftest round542 error %s: %s" % (type(_e).__name__, _e))
         record("closing-semantics-page-freshness-identity-and-same-branch-rejects-nineteen-drifts",
                page_identity_ok_542)
+
+        # 第543轮：selftest_summary_report 键序、逐套键序、has_cases/cases 守恒与非负 returncode，
+        # 以及 ok=true 必须七套全部有 cases 的全部汇总与失败分支正反例。
+        summary_contract_ok_543 = True
+        try:
+            _ss_base_543 = json.load(open(os.path.join(D, "selftest_summary_report.json"), encoding="utf-8"))
+            _ss_base_issues_543 = _selftest_summary_problems(_ss_base_543)
+            if _ss_base_issues_543:
+                summary_contract_ok_543 = False
+                print("quality_audit: selftest round543 base rejected %s"
+                      % (" | ".join(_ss_base_issues_543)[:240]))
+            _ss_fail_543 = json.loads(json.dumps(_ss_base_543))
+            _ss_row0_543 = _ss_fail_543["suites"][0]
+            _ss_row0_cp_543 = _ss_row0_543["cases_passed"]
+            _ss_row0_ct_543 = _ss_row0_543["cases_total"]
+            _ss_row0_543["has_cases"] = False
+            _ss_row0_543["cases_passed"] = 0
+            _ss_row0_543["cases_total"] = 0
+            _ss_row0_543["returncode"] = 2
+            _ss_fail_543["suite_passed"] -= 1
+            _ss_fail_543["case_passed"] -= _ss_row0_cp_543
+            _ss_fail_543["case_total"] -= _ss_row0_ct_543
+            _ss_fail_543["case_suites"] -= 1
+            _ss_fail_543["ok"] = False
+            _ss_fail_issues_543 = _selftest_summary_problems(_ss_fail_543)
+            if _ss_fail_issues_543:
+                summary_contract_ok_543 = False
+                print("quality_audit: selftest round543 failure branch rejected %s"
+                      % (" | ".join(_ss_fail_issues_543)[:240]))
+
+            def _ss_mut_543(fn, base=None):
+                _d = json.loads(json.dumps(_ss_base_543 if base is None else base))
+                fn(_d)
+                return " ".join(_selftest_summary_problems(_d))
+
+            def _ss_reorder_top_543(d):
+                _rt = d.pop("readonly_total")
+                _ok = d.pop("ok")
+                d["ok"] = _ok
+                d["readonly_total"] = _rt
+
+            _top_order_err_543 = "顶层键集与顺序须恰为 generated_by/suites/suite_passed/suite_total/case_passed/case_total/case_suites/readonly_unchanged/readonly_total/ok"
+            _row_order_err_543 = "suites[0] 键集与顺序须恰为 name/cases_passed/cases_total/has_cases/returncode"
+            _ok_formula_err_543 = "ok 与套件、用例、只读计数不一致"
+            _st_cases_543 = (
+                (lambda d: d.__setitem__("extra", 1), _top_order_err_543),
+                (_ss_reorder_top_543, _top_order_err_543),
+                (lambda d: d.pop("ok"), "缺少字段 ok"),
+                (lambda d: d["suites"][0].pop("returncode"), "suites[0] 缺少字段"),
+                (lambda d: d["suites"][0].__setitem__("extra", 1), _row_order_err_543),
+                (lambda d: d["suites"][0].__setitem__("name", d["suites"][0].pop("name")),
+                 _row_order_err_543),
+                (lambda d: d["suites"][0].__setitem__("has_cases", False),
+                 "suites[0] has_cases 为假时 cases 计数须为 0"),
+                (lambda d: (d["suites"][0].__setitem__("cases_passed", 0),
+                            d["suites"][0].__setitem__("cases_total", 0)),
+                 "suites[0] has_cases 为真时 cases_total 须为正整数"),
+                (lambda d: d["suites"][0].__setitem__("returncode", -1),
+                 "suites[0] returncode 须为非负整数"),
+                (lambda d: d["suites"][0].__setitem__("returncode", "0"),
+                 "suites[0] returncode 非整数"),
+                (lambda d: d["suites"][0].__setitem__("has_cases", "yes"),
+                 "suites[0] has_cases 非布尔"),
+                (lambda d: d["suites"][1].__setitem__("name", d["suites"][0]["name"]),
+                 "name 重复"),
+                (lambda d: d["suites"][0].__setitem__("name", ""), "name 非法"),
+                (lambda d: d["suites"][0].__setitem__("cases_passed", 20),
+                 "suites[0] cases 计数非法"),
+                (lambda d: d.__setitem__("suites", {}), "suites 不是数组"),
+                (lambda d: d.__setitem__("ok", False), _ok_formula_err_543),
+                (lambda d: (d.__setitem__("readonly_total", 0),
+                            d.__setitem__("readonly_unchanged", 0)), _ok_formula_err_543),
+            )
+            for _mut, _expect in _st_cases_543:
+                _joined_543 = _ss_mut_543(_mut)
+                if _expect not in _joined_543:
+                    summary_contract_ok_543 = False
+                    print("quality_audit: selftest round543 miss %s -> %s"
+                          % (_expect, _joined_543[:240]))
+            _joined_ok_543 = _ss_mut_543(lambda d: d.__setitem__("ok", True), base=_ss_fail_543)
+            if _ok_formula_err_543 not in _joined_ok_543:
+                summary_contract_ok_543 = False
+                print("quality_audit: selftest round543 miss %s -> %s"
+                      % (_ok_formula_err_543, _joined_ok_543[:240]))
+        except Exception as _e:  # noqa: BLE001
+            summary_contract_ok_543 = False
+            print("quality_audit: selftest round543 error %s: %s" % (type(_e).__name__, _e))
+        record("selftest-summary-keys-has-cases-and-ok-branch-rejects-eighteen-drifts",
+               summary_contract_ok_543)
 
         # 第514轮追加两条：评估共享模块抽离风险后不改结构，改为七支脚本本地路径守卫与异常摘要的差分一致性测试，
         # 以及成功行/失败恢复路径的绝对路径排查夹具。

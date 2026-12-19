@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-20 17:25"
+    "last_updated": "2026-12-20 18:25"
   },
   "inferences": [
     {
@@ -13321,6 +13321,114 @@
       "derivation": "第541轮收尾为版本 0.9.269、定理 1013 条、主审计自检 117 条、七套合计 254 条、info 17 条、counts 57 键、页面叶值 79,501。第542轮把 page_freshness_report 的生成器/页面/忽略路径身份常量、通过分支正分母与 page_chars、site_copy 相对路径常量、十键布局 repo 指纹与 same 双向等价、八键布局 same=false 加入收尾语义校验并新增十九漂移自检，使主审计自检 117→118、七套 254→255、新增 9 条 verified 定理（1013→1022），info 仍 17 条、counts 仍 57 键；页面叶值以页面新鲜度报告实测为准。",
       "conclusion": "第542轮收尾状态为版本 0.9.270、定理层 1022 条、主审计自检 118 条、七套合计 255 条、info 17 条、counts 57 键、页面叶值 79,573",
       "application": "用于核对第542轮之后的版本号、定理条数、自检条数、counts 键数与页面叶值；任何偏离说明页面新鲜度语义契约或页面同步未完成。",
+      "confidence": "verified"
+    },
+    {
+      "id": "selftest-summary-top-level-key-order-pinned-to-ten-keys",
+      "title": "自检汇总报告顶层须恰为固定十键与顺序，禁止额外字段",
+      "premises": [
+        "selftest-summary-check-must-validate-structure-arithmetic-and-ok-formula",
+        "selftest-summary-report-must-record-per-suite-and-total-counts"
+      ],
+      "derivation": "_run_selftest_all() 的 summary 字典按 generated_by/suites/suite_passed/suite_total/case_passed/case_total/case_suites/readonly_unchanged/readonly_total/ok 固定顺序构造；_selftest_summary_problems() 在必填键齐全后追加 `tuple(doc) != SELFTEST_SUMMARY_TOP_KEYS` 检查，缺键仍早退为缺少字段，多键或顺序不同均记问题。",
+      "conclusion": "自检汇总报告顶层键集与顺序漂移或多出字段都会 fail-closed 计入 selftest_summary 问题",
+      "application": "改动报告生成器或手工修报告时，必须保持十个顶层键原顺序且不得添加临时字段，运行 --selftest 或主审计即可拦截。",
+      "confidence": "verified"
+    },
+    {
+      "id": "selftest-summary-suite-row-key-order-pinned-to-five-keys",
+      "title": "自检汇总逐套条目须恰为 name/cases_passed/cases_total/has_cases/returncode 五键与顺序",
+      "premises": [
+        "selftest-summary-top-level-key-order-pinned-to-ten-keys",
+        "selftest-summary-report-must-record-per-suite-and-total-counts"
+      ],
+      "derivation": "逐套条目来自 _run_selftest_all() 的 suite_rows 字典字面量，固定按 name/cases_passed/cases_total/has_cases/returncode 写入；_selftest_summary_problems() 对每个条目先查缺键，再以 SELFTEST_SUMMARY_SUITE_KEYS 比对 tuple(row)，多键或换序追加诊断。",
+      "conclusion": "逐套摘要条目的键集、键序与字段名都受只读契约约束，额外字段或换序不再被静默接受",
+      "application": "查看或生成自检汇总时每套只保留五个字段并按固定顺序排列；发现 suites[i] 键序告警时先恢复键序再查计数。",
+      "confidence": "verified"
+    },
+    {
+      "id": "selftest-summary-has-cases-false-requires-zero-case-counts",
+      "title": "has_cases 为假时逐套 cases_passed/cases_total 必须同为 0",
+      "premises": [
+        "selftest-summary-report-must-preserve-ok-false-and-failed-suite-codes",
+        "selftest-summary-suite-row-key-order-pinned-to-five-keys"
+      ],
+      "derivation": "生成器在未匹配到 `selftest X/Y passed` 行时把 has_cases 记 false，并把 cases_passed/cases_total 同时写 0；异常失败套件没有计数行，故该分支合法报告恒为 0/0。校验器只允许该分支取 0，非零即报 `suites[i] has_cases 为假时 cases 计数须为 0`。",
+      "conclusion": "无计数行的失败套件若保留非零 cases 计数会被判为语义矛盾",
+      "application": "排查失败套件报告时，确认 has_cases=false 与 cases 0/0 成对出现；不要为凑总数给失败套件补假计数。",
+      "confidence": "verified"
+    },
+    {
+      "id": "selftest-summary-has-cases-true-requires-positive-case-total",
+      "title": "has_cases 为真时 cases_total 必须为正整数",
+      "premises": [
+        "selftest-summary-report-must-record-per-suite-and-total-counts",
+        "selftest-summary-has-cases-false-requires-zero-case-counts"
+      ],
+      "derivation": "has_cases 的语义是该套件确实打印了用例汇总；真实七套均打印 selftest N/N passed 且 N>0。校验器在 has_cases 为真时要求 cases_total>0，避免 0/0 被标成有计数并混入 case_suites 计数。",
+      "conclusion": "has_cases=true 与 cases_total=0 的组合被拒绝，case_suites 只统计真正有正用例数的套件",
+      "application": "若某套自检没有打印用例汇总，应让 has_cases 为 false 且 counts 为 0，并保留非零 returncode；禁止把空套件伪装成有计数套件。",
+      "confidence": "verified"
+    },
+    {
+      "id": "selftest-summary-returncode-must-be-nonnegative-int",
+      "title": "逐套 returncode 须为非负整数且拒绝 bool/负数/字符串",
+      "premises": [
+        "selftest-summary-report-must-preserve-ok-false-and-failed-suite-codes",
+        "selftest-summary-suite-row-key-order-pinned-to-five-keys"
+      ],
+      "derivation": "聚合器把每套自检的返回码原样写入 returncode，正常为 0、失败用例为非零、导入或调用异常统一记 2；校验器先要求整数且非 bool，再拒绝负数，分别报 `returncode 非整数` 与 `returncode 须为非负整数`。",
+      "conclusion": "returncode 的类型与非负性成为自检汇总只读契约的一部分",
+      "application": "新增套件或修改返回码时保持 0/1/2 非负整数语义；报告里出现负数、字符串或 true/false 都视为损坏。",
+      "confidence": "verified"
+    },
+    {
+      "id": "selftest-summary-ok-true-requires-all-suites-have-cases",
+      "title": "ok=true 时七套必须全部产出用例汇总（case_suites 等于 suite_total）",
+      "premises": [
+        "selftest-summary-check-must-validate-structure-arithmetic-and-ok-formula",
+        "selftest-summary-has-cases-true-requires-positive-case-total"
+      ],
+      "derivation": "此前 expect_ok 只查 suites 非空、readonly_total>0、套件全返 0、readonly 全等与 case_passed==case_total；若某套返回 0 却没有 selftest 计数行，case_suites 小于 suite_total 仍可 ok=true。第543轮将 case_suites==len(suites) 并入 expect_ok，并结合 has_cases 正数约束，使缺计数行的套件无法通过成功分支。",
+      "conclusion": "报告 ok=true 蕴含每个套件都有正整数 cases_total 且逐套汇总完整",
+      "application": "把自检汇总当成功凭证前必须确认 case_suites 与 suite_total 相等；任何套件静默跳过用例汇总都会使 ok 与公式不等而报错。",
+      "confidence": "verified"
+    },
+    {
+      "id": "selftest-summary-every-suite-has-cases-count-equals-suite-total",
+      "title": "case_suites 须精确等于 has_cases 为真的逐套条目数",
+      "premises": [
+        "selftest-summary-ok-true-requires-all-suites-have-cases",
+        "selftest-summary-check-must-compare-live-aggregate-by-suite-and-case-total"
+      ],
+      "derivation": "聚合器遍历 suite_rows 时按 has_cases is True 累加 case_suites，再写入 summary.case_suites；_selftest_summary_problems() 重新按逐套 has_cases 计数并与报告字段比对，且该值同时参与 live 汇总逐字段比对。",
+      "conclusion": "case_suites 是逐套 has_cases 的派生值，既受内部一致校验也受实时聚合比对",
+      "application": "刷新收尾报告时不要手改 case_suites 或 has_cases；任何一边变化都要让 --write-selftest-report 重新生成并核对实时一致。",
+      "confidence": "verified"
+    },
+    {
+      "id": "selftest-summary-contract-selftest-rejects-eighteen-drifts",
+      "title": "新增十八漂移自检验证自检汇总键序、has_cases 守恒与 ok 分支契约",
+      "premises": [
+        "selftest-summary-ok-true-requires-all-suites-have-cases",
+        "selftest-summary-check-must-fail-closed-on-missing-or-corrupt-report-with-relative-label"
+      ],
+      "derivation": "自检 selftest-summary-keys-has-cases-and-ok-branch-rejects-eighteen-drifts 先以磁盘真实报告和构造的合法失败分支断言 _selftest_summary_problems() 零误报，再注入顶层多键/换序/缺键、逐套缺键/多键/换序、has_cases=false 非零计数、has_cases=true 零总数、returncode 负数/字符串、has_cases 非布尔、套件名重复/为空、cases_passed>cases_total、suites 非数组、ok=false 成功分支、readonly 归零与失败分支改 ok=true 共十八种漂移并逐项断言中文诊断命中。",
+      "conclusion": "该自检作为主审计第 119 条用例覆盖自检汇总键序、has_cases 守恒与成败分支契约",
+      "application": "修改 _selftest_summary_problems() 或汇总生成器后运行该用例，确认两份合法输入零误报且十八种漂移分别命中预期诊断。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round543-audit-selftest-summary-keys-has-cases-and-ok-branch-bump-version-to-0.9.271-and-leaf-count-79645",
+      "title": "第543轮补自检汇总键序/has_cases/ok 分支契约，版本升至 0.9.271、定理层 1031 条、自检 119 条",
+      "premises": [
+        "selftest-summary-contract-selftest-rejects-eighteen-drifts",
+        "selftest-summary-top-level-key-order-pinned-to-ten-keys"
+      ],
+      "derivation": "第542轮收尾为版本 0.9.270、定理 1022 条、主审计自检 118 条、七套合计 255 条、info 17 条、counts 57 键、页面叶值 79,573。第543轮给 selftest_summary_report 补顶层十键与逐套五键键序、has_cases 与 cases 守恒、非负 returncode、ok 成功分支 case_suites==suite_total，并新增十八漂移自检，使主审计自检 118→119、七套 255→256、新增 9 条 verified 定理（1022→1031），info 仍 17 条、counts 仍 57 键；页面叶值以页面新鲜度报告实测为准。",
+      "conclusion": "第543轮收尾状态为版本 0.9.271、定理层 1031 条、主审计自检 119 条、七套合计 256 条、info 17 条、counts 57 键、页面叶值暂记 79,645（以重建实测为准）",
+      "application": "用于核对第543轮之后的版本号、定理条数、自检条数、counts 键数与页面叶值；任何偏离说明自检汇总语义契约或页面同步未完成。",
       "confidence": "verified"
     }
   ]
