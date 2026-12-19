@@ -474,6 +474,18 @@ quality_report_contract_problems 并回写 ERRORS。selftest 第531轮夹具的 
 改为带完整分母的合法正文，并追加 quality-report-info-body-contract-rejects-eighteen-drifts
 （18 种数字漂移逐一命中）。主审计自检 111→112 条、七套合计 248→249 条；info 仍 17 条、
 counts 仍 57 键；新增 9 条 verified 定理（959→968），版本升至 0.9.264。
+
+第 537 轮：给主审计 contract 的负向分支补非零问题守恒并给 info 正文失败分支
+补自检正反例。_quality_report_contract_issues() 在既有 ok=true 蕴含零问题之外，
+新增 selftest_summary_ok=false 时 selftest_summary_problems 必须非零、
+closing_reports_ok=false 时 closing_reports_problems 必须非零；两项与 info 正文
+的 selftest/closing_reports 失败文案和 closing_counts_crosscheck 失败文案共同
+形成成败双分支。selftest 追加 quality-report-negative-branch-fixture-and-drifts：
+构造三处失败分支同时成立的合法报告夹具断言零误报，再注入自检成功/失败文案与
+套件/用例/问题数错配、收尾报告成功/失败文案与已查/漂移/语义/问题数错配、
+ok=false 但 problems=0、交叉核对失败文案与 errors 前缀条数不符及成败反转等
+漂移并断言期待短语命中。主审计自检 112→113 条、七套合计 249→250 条；info
+仍 17 条、counts 仍 57 键；新增 9 条 verified 定理（968→977），版本升至 0.9.265。
 """
 import hashlib
 import importlib
@@ -3468,9 +3480,12 @@ def _quality_report_contract_issues(report):
             issues.append("selftest_summary_suites 须等于 7")
         if counts["selftest_summary_cases"] < counts["selftest_summary_suites"]:
             issues.append("selftest_summary_cases 须不小于 suites")
-        if isinstance(counts.get("selftest_summary_ok"), bool) and counts["selftest_summary_ok"]:
-            if counts["selftest_summary_problems"] != 0:
-                issues.append("selftest_summary：ok=true 但 problems 非零")
+        if isinstance(counts.get("selftest_summary_ok"), bool):
+            if counts["selftest_summary_ok"]:
+                if counts["selftest_summary_problems"] != 0:
+                    issues.append("selftest_summary：ok=true 但 problems 非零")
+            elif counts["selftest_summary_problems"] == 0:
+                issues.append("selftest_summary：ok=false 但 problems 为 0")
     if all(_int_ok(k) for k in (
             "skill_plan_audit_checked", "skill_plan_audit_strict",
             "skill_plan_audit_legacy", "skill_plan_audit_plans")):
@@ -3496,9 +3511,12 @@ def _quality_report_contract_issues(report):
             issues.append("closing_reports_checked 须等于 %d" % len(CLOSING_REPORT_SPECS))
         if dr > ch or se > ch:
             issues.append("closing_reports：drifted/semantic 不得超过 checked")
-        if isinstance(counts.get("closing_reports_ok"), bool) and counts["closing_reports_ok"]:
-            if dr or se or pr:
-                issues.append("closing_reports：ok=true 但 drifted/semantic/problems 非零")
+        if isinstance(counts.get("closing_reports_ok"), bool):
+            if counts["closing_reports_ok"]:
+                if dr or se or pr:
+                    issues.append("closing_reports：ok=true 但 drifted/semantic/problems 非零")
+            elif pr == 0:
+                issues.append("closing_reports：ok=false 但 problems 为 0")
     if all(_int_ok(k) for k in ("schema_contract_definitions", "schema_contract_problems")):
         want = len(_SCHEMA_CONTRACT_SPECS) if counts["schema_contract_problems"] == 0 else 0
         if counts["schema_contract_definitions"] != want:
@@ -6615,6 +6633,103 @@ def selftest():
             print("quality_audit: selftest round536 error %s: %s" % (type(_e).__name__, _e))
         record("quality-report-info-body-contract-rejects-eighteen-drifts",
                quality_report_info_body_ok_536)
+
+        quality_report_negative_branch_ok_537 = False
+        try:
+            _qn_base_537 = json.loads(json.dumps(_qr_base_531))
+            _qn_base_537["counts"].update({
+                "selftest_summary_ok": False,
+                "selftest_summary_problems": 3,
+                "closing_reports_ok": False,
+                "closing_reports_checked": 5,
+                "closing_reports_drifted": 1,
+                "closing_reports_semantic": 1,
+                "closing_reports_problems": 2,
+            })
+            _qn_base_537["infos"][13] = (
+                "selftest_summary: data/selftest_summary_report.json 与实时七套聚合"
+                "一致性检查未通过（3 项问题；套件 7、用例 244）")
+            _qn_base_537["infos"][14] = (
+                "closing_reports: 五份收尾报告与语义校验收尾一致性检查未通过"
+                "（2 项问题；已查 5 份、漂移 1 份、语义问题 1 份）")
+            _qn_base_537["infos"][15] = (
+                "closing_counts_crosscheck: 五份收尾报告与自检汇总同 counts 分源计数"
+                "交叉核对未通过（2 项问题）")
+            _qn_base_537["errors"] = _qn_base_537["errors"] + [
+                "closing_counts_crosscheck: 夹具失败一",
+                "closing_counts_crosscheck: 夹具失败二",
+            ]
+            _qn_base_537["error_count"] = len(_qn_base_537["errors"])
+            _qn_base_issues_537 = _quality_report_contract_issues(_qn_base_537)
+            _qn_ok_537 = not _qn_base_issues_537
+            if _qn_base_issues_537:
+                print("quality_audit: selftest round537 base negative branch rejected %s"
+                      % (" | ".join(_qn_base_issues_537)[:240]))
+
+            def _qn_mut_537(fn):
+                _d = json.loads(json.dumps(_qn_base_537))
+                fn(_d)
+                return " ".join(_quality_report_contract_issues(_d))
+
+            def _qn_info_537(idx, old, new):
+                def _f(d):
+                    t = d["infos"][idx]
+                    if old not in t:
+                        raise AssertionError("round537 info %d missing %r" % (idx, old))
+                    d["infos"][idx] = t.replace(old, new, 1)
+                return _f
+
+            def _qn_errors_clear_537(d):
+                d["errors"] = d["errors"][:2]
+                d["error_count"] = len(d["errors"])
+
+            _qn_cases_537 = (
+                (lambda d: d["infos"].__setitem__(
+                    13, "selftest_summary: 夹具（套件 7、用例 244、ok=true）"),
+                 "ok=true 与 counts.selftest_summary_ok=False"),
+                (_qn_info_537(13, "（3 项问题", "（4 项问题"),
+                 "counts.selftest_summary_problems=3"),
+                (_qn_info_537(13, "套件 7", "套件 8"),
+                 "counts.selftest_summary_suites=7"),
+                (_qn_info_537(13, "用例 244", "用例 245"),
+                 "counts.selftest_summary_cases=244"),
+                (lambda d: (d["counts"].__setitem__("selftest_summary_problems", 0),
+                            _qn_info_537(13, "（3 项问题", "（0 项问题")(d)),
+                 "selftest_summary：ok=false 但 problems 为 0"),
+                (lambda d: d["infos"].__setitem__(
+                    14, "closing_reports: 五份收尾报告与语义校验一致（顶层键 10/11/17/5/8；语义问题 0）"),
+                 "成功文案与 counts.closing_reports_ok=False"),
+                (_qn_info_537(14, "已查 5 份", "已查 4 份"),
+                 "counts.closing_reports_checked=5"),
+                (_qn_info_537(14, "漂移 1 份", "漂移 2 份"),
+                 "counts.closing_reports_drifted=1"),
+                (_qn_info_537(14, "语义问题 1 份", "语义问题 2 份"),
+                 "counts.closing_reports_semantic=1"),
+                (_qn_info_537(14, "（2 项问题", "（3 项问题"),
+                 "counts.closing_reports_problems=2"),
+                (lambda d: (d["counts"].__setitem__("closing_reports_problems", 0),
+                            _qn_info_537(14, "（2 项问题", "（0 项问题")(d)),
+                 "closing_reports：ok=false 但 problems 为 0"),
+                (_qn_info_537(15, "（2 项问题", "（1 项问题"),
+                 "errors 前缀条数=2（实得 1）"),
+                (lambda d: d["infos"].__setitem__(
+                    15, "closing_counts_crosscheck: 五份报告交叉核对一致（分源计数；问题 0）"),
+                 "交叉核对成败与 errors 前缀条数=2 不一致"),
+                (lambda d: (_qn_errors_clear_537(d),
+                            _qn_info_537(15, "（2 项问题", "（0 项问题")(d)),
+                 "交叉核对成败与 errors 前缀条数=0 不一致"),
+            )
+            for _mut, _expect in _qn_cases_537:
+                _joined = _qn_mut_537(_mut)
+                if _expect not in _joined:
+                    _qn_ok_537 = False
+                    print("quality_audit: selftest round537 miss %s -> %s"
+                          % (_expect, _joined[:240]))
+            quality_report_negative_branch_ok_537 = _qn_ok_537
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round537 error %s: %s" % (type(_e).__name__, _e))
+        record("quality-report-negative-branch-fixture-and-drifts",
+               quality_report_negative_branch_ok_537)
 
         stats_source_contract_ok_532 = False
         try:

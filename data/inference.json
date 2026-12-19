@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-20 11:25"
+    "last_updated": "2026-12-20 12:25"
   },
   "inferences": [
     {
@@ -12672,6 +12672,116 @@
       "derivation": "第535轮收尾为版本 0.9.263、定理 959 条、主审计自检 111 条、七套合计 248 条、info 17 条、counts 57 键、页面叶值 79,059。第536轮新增 info 正文分母同源契约与十八漂移自检，使主审计自检 111→112 与七套 248→249、新增 9 条 verified 定理（959→968），info 仍 17 条、counts 仍 57 键；新增定理与 info 文案变化会改变页面叶值，最终以页面新鲜度报告实测为准。",
       "conclusion": "第536轮收尾状态为版本 0.9.264、定理层 968 条、主审计自检 112 条、七套合计 249 条、info 17 条、counts 57 键、页面叶值 79,139",
       "application": "用于核对第536轮之后的版本号、定理条数、自检条数、counts 键数与页面叶值；任何偏离说明正文分母契约或页面同步未完成。",
+      "confidence": "verified"
+    },
+    {
+      "id": "quality-report-ok-flags-and-problems-bidirectional-conservation",
+      "title": "主审计 selftest_summary 与 closing_reports 的 ok 标志和 problems 数须双向守恒",
+      "premises": [
+        "quality-report-contract-counts-internal-relations-round534",
+        "quality-report-contract-selftest-rejects-eight-report-drifts"
+      ],
+      "derivation": "第531轮 contract 只规定 ok=true 时 problems/drifted/semantic 必须为零，却未规定 ok=false 时 problems 必须非零；而 main 中 selftest_summary_problems 来自 _selftest_summary_problems 校验清单的非空条数、closing_reports_problems 来自 _closing_reports_check 的 problems 列表，ok 恰为 not problems。因此 ok=false 且 problems=0 是报告字段自相矛盾，必须与 ok=true 蕴含零问题一起构成双向约束。",
+      "conclusion": "selftest_summary_ok=false 时 selftest_summary_problems 必须大于零；closing_reports_ok=false 时 closing_reports_problems 必须大于零；与既有 ok=true 蕴含零问题共同封住两个方向",
+      "application": "用于防止负向汇总报告出现「未通过但问题数为零」的退化，_quality_report_contract_issues() 在两种 ok=false 且 problems=0 时分别追加对应问题。",
+      "confidence": "verified"
+    },
+    {
+      "id": "quality-report-info-body-selftest-failure-branch-contract",
+      "title": "selftest_summary info 正文失败文案须报问题、套件、用例三项分母并与 counts 同步",
+      "premises": [
+        "quality-info-body-contract-selftest-and-closing-report-denominators",
+        "quality-info-body-contract-selftest-eighteen-drifts"
+      ],
+      "derivation": "第536轮已让 selftest_summary 行区分成功与失败文案，但失败分支此前没有专门正例与反向夹具。失败正则锚定「一致性检查未通过（N 项问题；套件 S、用例 C）」，其三个数分别与 counts.selftest_summary_problems、suites、cases 对齐；若 counts.selftest_summary_ok=false 而正文仍写 ok=true，或任一数字改写，均须进入 contract problems。",
+      "conclusion": "失败文案的「N 项问题」「套件 S」「用例 C」分别唯一对应 counts 的 selftest_summary_problems/suites/cases，成功/失败措辞与 selftest_summary_ok 一一对应",
+      "application": "教练或维护者改动 selftest_summary 失败行时报错可定位到具体分母，防止问题数与套件/用例统计静默漂移。",
+      "confidence": "verified"
+    },
+    {
+      "id": "quality-report-info-body-closing-reports-failure-branch-contract",
+      "title": "closing_reports info 正文失败文案须报问题、已查、漂移、语义四项分母",
+      "premises": [
+        "quality-info-body-contract-selftest-and-closing-report-denominators",
+        "closing-counts-crosscheck-audit-reports-fail-closed-on-missing-or-bad-list"
+      ],
+      "derivation": "closing_reports 失败分支正文为「收尾一致性检查未通过（N 项问题；已查 C 份、漂移 D 份、语义问题 M 份）」，四项分别由 counts.closing_reports_problems/checked/drifted/semantic 确定；closing_reports_ok=false 时必须写失败文案，ok=true 时必须写语义问题数成功文案。任一数字改动或成败反转都必须被识别。",
+      "conclusion": "closing_reports 失败行的四元组 N/C/D/M 与 counts 对应键逐项相等，且成败措辞必须与 closing_reports_ok 一致",
+      "application": "把五份收尾报告汇总的失败明细（问题、已查、漂移、语义）锁进主审计报告自校核，避免失败摘要失真。",
+      "confidence": "verified"
+    },
+    {
+      "id": "quality-report-info-body-crosscheck-failure-branch-contract",
+      "title": "closing_counts_crosscheck info 失败行问题数须等于 errors 中该前缀条数且比成功行更严",
+      "premises": [
+        "quality-info-body-contract-schema-stats-crosscheck-problem-counts",
+        "closing-counts-crosscheck-main-wiring-and-info-line"
+      ],
+      "derivation": "closing_counts_crosscheck 的 info 行分成功与失败两种句式；成功句式「交叉核对一致（…；问题 N）」与失败句式「交叉核对未通过（N 项问题）」都须令 N 等于 errors 中以 closing_counts_crosscheck: 开头的条数，并且 N>0 才允许失败句式、N=0 才允许成功句式。",
+      "conclusion": "交叉核对信息行的成败措辞与 errors 前缀条数双向一致，问题数等于该前缀条数",
+      "application": "覆盖交叉核对失败时的 errors 与 info 同源要求，避免失败时文案仍写一致或问题数对不上。",
+      "confidence": "verified"
+    },
+    {
+      "id": "quality-report-negative-branch-fixture-zero-false-positive",
+      "title": "第537轮负向分支夹具三处同时失败且合法时主审计零误报",
+      "premises": [
+        "quality-report-info-body-selftest-failure-branch-contract",
+        "quality-report-info-body-closing-reports-failure-branch-contract",
+        "quality-report-info-body-crosscheck-failure-branch-contract"
+      ],
+      "derivation": "在第531轮报告夹具基础上同时设置 selftest_summary_ok=false/problems=3、closing_reports_ok=false/problems=2/checked=5/drifted=1/semantic=1、errors 含两条 closing_counts_crosscheck 前缀，并写入对应的三条失败 info 正文；该夹具满足新旧全部 contract 规则，_quality_report_contract_issues() 应返回空列表。",
+      "conclusion": "三处失败分支同时成立的合法报告夹具零误报，可作为后续负向漂移用例的基线",
+      "application": "保证_quality_report_contract_issues() 不会把合法的失败报告一律判错，避免只在成功分支全绿的过拟合校验。",
+      "confidence": "verified"
+    },
+    {
+      "id": "quality-report-negative-branch-selftest-fourteen-drifts",
+      "title": "第537轮负向分支自检用十四种漂移分别命中 selftest、收尾报告与交叉核对失败文案",
+      "premises": [
+        "quality-report-negative-branch-fixture-zero-false-positive",
+        "quality-report-ok-flags-and-problems-bidirectional-conservation"
+      ],
+      "derivation": "在合法失败夹具上逐一注入：selftest 成功措辞、问题数/套件数/用例数改值、ok=false但problems=0；closing_reports 成功措辞、已查/漂移/语义/问题数改值、ok=false但problems=0；crosscheck 失败问题数改值、失败改成功措辞、清空 errors 但保留失败文案等漂移，逐条断言 _quality_report_contract_issues() 返回的文本命中期待短语。",
+      "conclusion": "quality-report-negative-branch-fixture-and-drifts 自检通过：合法夹具零误报，十四种漂移均命中对应期待短语",
+      "application": "该自检把主审计负向分支与失败文案分母锁进 --selftest，主审计自检由 112 增至 113 条、七套合计 249→250 条。",
+      "confidence": "verified"
+    },
+    {
+      "id": "quality-report-negative-branch-fails-through-existing-error-channel",
+      "title": "负向分支问题与既有报告契约问题汇入同一 quality_report_contract 错误通道",
+      "premises": [
+        "quality-report-text-contract-fails-through-existing-error-channel",
+        "quality-report-negative-branch-selftest-fourteen-drifts"
+      ],
+      "derivation": "_quality_info_body_issues() 与 _quality_report_contract_issues() 返回的问题列表由 main() 统一并入 quality_report_contract 前缀 ERRORS，回写 quality_report_contract_problems 与 error_count，并最终改写最后一条 info 的问题数；本轮新增的 ok=false 非零守恒和负向分支文案校验沿用同一通道。",
+      "conclusion": "负向分支的所有问题均以 quality_report_contract 前缀进入 errors 并回写计数，不新建独立错误通道",
+      "application": "确保报告自校核失败时 --write-report 报错可定位且退出码正确，不因新增规则改变报告顶层结构。",
+      "confidence": "verified"
+    },
+    {
+      "id": "quality-report-negative-branch-preserves-17-infos-and-57-counts",
+      "title": "第537轮只增加负向分支守恒与自检用例，不改报告 8/57/17 结构与 counts 分母",
+      "premises": [
+        "quality-report-negative-branch-selftest-fourteen-drifts",
+        "quality-info-body-contract-quality-report-self-referential-counters"
+      ],
+      "derivation": "本轮新增的两条守恒只读取既有 counts 键并在不满足时追加问题，不新增顶层键、counts 键或 info 行；报告仍保持顶层 8 键、counts 57 键、info 17 条与固定标签序列，仅自检用例数和定理层条数增加。",
+      "conclusion": "第537轮后报告结构保持顶层 8 键、counts 57 键、info 17 条，主审计自检 113 条、七套合计 250 条",
+      "application": "用于核对第537轮报告结构与自检条数；任何 counts/info 数量偏离才说明契约接入有误。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round537-audit-negative-branch-bump-version-to-0.9.265-and-leaf-count-79213",
+      "title": "第537轮补主审计负向分支守恒与失败文案自检，版本升至 0.9.265、定理层 977 条、自检 113 条",
+      "premises": [
+        "quality-report-negative-branch-selftest-fourteen-drifts",
+        "quality-report-negative-branch-preserves-17-infos-and-57-counts",
+        "quality-info-body-contract-selftest-eighteen-drifts"
+      ],
+      "derivation": "第536轮收尾为版本 0.9.264、定理 968 条、主审计自检 112 条、七套合计 249 条、info 17 条、counts 57 键、页面叶值 79,139。第537轮补 ok=false 时 problems 非零守恒与十四种负向分支漂移自检，使主审计自检 112→113、七套 249→250、新增 9 条 verified 定理（968→977），info 仍 17 条、counts 仍 57 键；页面叶值以页面新鲜度报告实测为准。",
+      "conclusion": "第537轮收尾状态为版本 0.9.265、定理层 977 条、主审计自检 113 条、七套合计 250 条、info 17 条、counts 57 键、页面叶值 79,213",
+      "application": "用于核对第537轮之后的版本号、定理条数、自检条数、counts 键数与页面叶值；任何偏离说明负向分支契约或页面同步未完成。",
       "confidence": "verified"
     }
   ]
