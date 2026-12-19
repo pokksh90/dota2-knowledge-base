@@ -679,6 +679,23 @@ closing-reports-top-level-key-order-contract-rejects-drifts（五份逐一倒序
 「顶层键序」且语义仍独立报错，再验证缺键/多键不混入键序、仅值差、文档与实时同序逆转不报漂移、
 实时非对象与键序加值差并存）。主审计自检 127→129 条、七套合计 267→269 条；info 仍 17 条、
 counts 仍 57 键；新增 9 条 verified 定理（1085→1094），版本升至 0.9.278。
+
+第 551 轮：给主审计 selftest_summary 与 closing_reports 的接入异常失败通道补守恒分母与固定
+失败 info。此前两处 except 分支只置 ok=false、problems=1，未赋 suites/cases 与
+checked/drifted/semantic（留 None），也不追加对应 INFO 行；结果异常发生时 counts 出现非整数
+None、17 条 info 标签序列缺行、info 正文分母无从核对，本可只报一条接入错误的失败路径又级联出
+多条报告契约错误，且 raw `{e}` 可能把绝对路径带进 errors。本轮新增
+_selftest_summary_intake_failure(exc) 与 _closing_reports_intake_failure(exc)，在异常分支写入
+守恒零分母（未跑套件→套件 0/用例 0；未查报告→已查 0/漂移 0/语义 0）、problems=1、ok=false，
+并追加既有失败格式的固定 info 行；error 改用 _exception_summary(exc, ROOT) 单行净化摘要。
+_quality_report_contract_issues() 仅当 ok=false、problems>0 且分母全零时接受接入异常零分母，
+其余分支仍要求 selftest 套件 7/用例不少于套数、closing 已查 5 份，拒绝 ok=true 零分母、
+半截零分母与越界漂移。新增两条主审计自检：
+quality-audit-intake-failure-branch-accepts-zero-denominators-and-helper-contract（两 helper
+字段、info 文案、异常摘要净化与零分母夹具零误报，并验证满计数正常失败仍通过）与
+quality-audit-intake-failure-branch-rejects-invalid-zero-denominator-drifts（九种半截零分母/
+坏 ok/坏 problems/越界 checked 漂移逐一命中）。主审计自检 129→131 条、七套合计 269→271 条；
+info 仍 17 条、counts 仍 57 键；新增 9 条 verified 定理（1094→1103），版本升至 0.9.279。
 """
 import hashlib
 import importlib
@@ -1160,6 +1177,20 @@ def _selftest_summary_report_check(report_path=None, live_summary=None, loader=N
         "problems": problems,
         "drift": bool(diffs),
         "diffs": diffs,
+    }
+
+
+def _selftest_summary_intake_failure(exc):
+    """第551轮：自检汇总接入异常分支的守恒分母与固定 info/error 文案（未运行套件→0/0、问题 1）。"""
+    return {
+        "ok": False,
+        "suite_total": 0,
+        "case_total": 0,
+        "problems": 1,
+        "info": "selftest_summary: %s 一致性检查未通过（1 项问题；套件 0、用例 0）"
+                % SELFTEST_SUMMARY_LABEL,
+        "error": "selftest_summary: 接入运行失败 %s: %s"
+                 % (type(exc).__name__, _exception_summary(exc, ROOT)),
     }
 
 
@@ -2492,6 +2523,20 @@ def _closing_reports_check(live_by_label, root=None, loader=None):
         "semantic": semantic,
         "problems": problems,
         "results": results,
+    }
+
+
+def _closing_reports_intake_failure(exc):
+    """第551轮：五份收尾报告接入异常分支的守恒分母与固定 info/error 文案（已查/漂移/语义→0、问题 1）。"""
+    return {
+        "ok": False,
+        "checked": 0,
+        "drifted": 0,
+        "semantic": 0,
+        "problems": 1,
+        "info": "closing_reports: 收尾一致性检查未通过（1 项问题；已查 0 份、漂移 0 份、语义问题 0 份）",
+        "error": "closing_reports: 接入运行失败 %s: %s"
+                 % (type(exc).__name__, _exception_summary(exc, ROOT)),
     }
 
 
@@ -3987,10 +4032,18 @@ def _quality_report_contract_issues(report):
             issues.append("page_freshness：extras/shadow/shadow_differs 关系不成立")
     if all(_int_ok(k) for k in (
             "selftest_summary_suites", "selftest_summary_cases", "selftest_summary_problems")):
-        if counts["selftest_summary_suites"] != 7:
-            issues.append("selftest_summary_suites 须等于 7")
-        if counts["selftest_summary_cases"] < counts["selftest_summary_suites"]:
-            issues.append("selftest_summary_cases 须不小于 suites")
+        # 第551轮：接入异常分支允许守恒零分母（0 套、0 用例、问题>0、ok=false）；其余分支须 7 套且用例不少于套数。
+        _ss_intake_failed = (
+            counts.get("selftest_summary_ok") is False
+            and counts["selftest_summary_suites"] == 0
+            and counts["selftest_summary_cases"] == 0
+            and counts["selftest_summary_problems"] > 0
+        )
+        if not _ss_intake_failed:
+            if counts["selftest_summary_suites"] != 7:
+                issues.append("selftest_summary_suites 须等于 7")
+            if counts["selftest_summary_cases"] < counts["selftest_summary_suites"]:
+                issues.append("selftest_summary_cases 须不小于 suites")
         if isinstance(counts.get("selftest_summary_ok"), bool):
             if counts["selftest_summary_ok"]:
                 if counts["selftest_summary_problems"] != 0:
@@ -4018,7 +4071,12 @@ def _quality_report_contract_issues(report):
         dr = counts["closing_reports_drifted"]
         se = counts["closing_reports_semantic"]
         pr = counts["closing_reports_problems"]
-        if ch != len(CLOSING_REPORT_SPECS):
+        # 第551轮：接入异常分支允许守恒零分母（已查/漂移/语义均 0、问题>0、ok=false）；其余分支须已查 5 份。
+        _cr_intake_failed = (
+            counts.get("closing_reports_ok") is False
+            and ch == 0 and dr == 0 and se == 0 and pr > 0
+        )
+        if not _cr_intake_failed and ch != len(CLOSING_REPORT_SPECS):
             issues.append("closing_reports_checked 须等于 %d" % len(CLOSING_REPORT_SPECS))
         if dr > ch or se > ch:
             issues.append("closing_reports：drifted/semantic 不得超过 checked")
@@ -8760,6 +8818,141 @@ def selftest():
             print("quality_audit: selftest round550 negative error %s: %s" % (type(_e).__name__, _e))
         record("closing-reports-top-level-key-order-contract-rejects-drifts",
                cr_key_order_reject_ok_550)
+
+        # 第551轮：主审计 selftest_summary/closing_reports 接入异常分支须给出守恒零分母与固定失败 info，
+        # 且 quality_report_contract 接受合法零分母异常分支、拒绝半截零分母/坏 ok/坏 problems。
+        _qfi_base_551 = json.loads(json.dumps(_qr_base_531))
+        _ssf_551 = _selftest_summary_intake_failure(
+            RuntimeError("boom " + ROOT + "/x\nline2"))
+        _crf_551 = _closing_reports_intake_failure(
+            OSError("disk " + ROOT + "/y"))
+        _qfi_base_551["counts"].update({
+            "selftest_summary_ok": False,
+            "selftest_summary_suites": 0,
+            "selftest_summary_cases": 0,
+            "selftest_summary_problems": 1,
+            "closing_reports_ok": False,
+            "closing_reports_checked": 0,
+            "closing_reports_drifted": 0,
+            "closing_reports_semantic": 0,
+            "closing_reports_problems": 1,
+        })
+        _qfi_base_551["infos"][13] = _ssf_551["info"]
+        _qfi_base_551["infos"][14] = _crf_551["info"]
+
+        qa_intake_positive_ok_551 = False
+        try:
+            _qi_issues_551 = _quality_report_contract_issues(_qfi_base_551)
+            _ok_551 = not _qi_issues_551
+            if _qi_issues_551:
+                print("quality_audit: selftest round551 base intake failure rejected %s"
+                      % (" | ".join(_qi_issues_551)[:240]))
+            _checks_551 = (
+                (_ssf_551["ok"] is False and _ssf_551["suite_total"] == 0
+                 and _ssf_551["case_total"] == 0 and _ssf_551["problems"] == 1,
+                 "selftest helper fields"),
+                (_ssf_551["info"] == "selftest_summary: data/selftest_summary_report.json "
+                 "一致性检查未通过（1 项问题；套件 0、用例 0）", "selftest helper info"),
+                ("selftest_summary: 接入运行失败 RuntimeError: boom <file>/x line2"
+                 in _ssf_551["error"] and ROOT not in _ssf_551["error"]
+                 and "\n" not in _ssf_551["error"], "selftest helper error hygiene"),
+                (_crf_551["ok"] is False and _crf_551["checked"] == 0
+                 and _crf_551["drifted"] == 0 and _crf_551["semantic"] == 0
+                 and _crf_551["problems"] == 1, "closing helper fields"),
+                (_crf_551["info"] == "closing_reports: 收尾一致性检查未通过"
+                 "（1 项问题；已查 0 份、漂移 0 份、语义问题 0 份）", "closing helper info"),
+                ("closing_reports: 接入运行失败 OSError: disk <file>/y" in _crf_551["error"]
+                 and ROOT not in _crf_551["error"], "closing helper error hygiene"),
+            )
+            for _cond_551, _tag_551 in _checks_551:
+                if not _cond_551:
+                    _ok_551 = False
+                    print("quality_audit: selftest round551 %s miss" % _tag_551)
+            _qfi_full_551 = json.loads(json.dumps(_qfi_base_551))
+            _qfi_full_551["counts"].update({
+                "selftest_summary_suites": 7,
+                "selftest_summary_cases": 7,
+                "closing_reports_checked": 5,
+            })
+            _qfi_full_551["infos"][13] = (
+                "selftest_summary: data/selftest_summary_report.json 一致性检查未通过"
+                "（1 项问题；套件 7、用例 7）")
+            _qfi_full_551["infos"][14] = (
+                "closing_reports: 收尾一致性检查未通过"
+                "（1 项问题；已查 5 份、漂移 0 份、语义问题 0 份）")
+            _full_issues_551 = _quality_report_contract_issues(_qfi_full_551)
+            if _full_issues_551:
+                _ok_551 = False
+                print("quality_audit: selftest round551 full-count failure rejected %s"
+                      % (" | ".join(_full_issues_551)[:240]))
+            qa_intake_positive_ok_551 = _ok_551
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round551 positive error %s: %s" % (type(_e).__name__, _e))
+        record("quality-audit-intake-failure-branch-accepts-zero-denominators-and-helper-contract",
+               qa_intake_positive_ok_551)
+
+        qa_intake_reject_ok_551 = False
+        try:
+            def _qi_mut_551(fn):
+                _d = json.loads(json.dumps(_qfi_base_551))
+                fn(_d)
+                return " ".join(_quality_report_contract_issues(_d))
+
+            def _qi_info_551(d, idx, text):
+                d["infos"][idx] = text
+
+            _qi_cases_551 = (
+                (lambda d: (d["counts"].__setitem__("selftest_summary_ok", True),
+                            d["infos"].__setitem__(
+                                13, "selftest_summary: data/selftest_summary_report.json "
+                                "一致性检查未通过（1 项问题；套件 0、用例 0）")),
+                 "selftest_summary_suites 须等于 7"),
+                (lambda d: (d["counts"].__setitem__("selftest_summary_suites", 7),
+                            _qi_info_551(d, 13, "selftest_summary: data/selftest_summary_report.json "
+                                         "一致性检查未通过（1 项问题；套件 7、用例 0）")),
+                 "selftest_summary_cases 须不小于 suites"),
+                (lambda d: (d["counts"].__setitem__("selftest_summary_cases", 7),
+                            _qi_info_551(d, 13, "selftest_summary: data/selftest_summary_report.json "
+                                         "一致性检查未通过（1 项问题；套件 0、用例 7）")),
+                 "selftest_summary_suites 须等于 7"),
+                (lambda d: (d["counts"].__setitem__("selftest_summary_problems", 0),
+                            _qi_info_551(d, 13, "selftest_summary: data/selftest_summary_report.json "
+                                         "一致性检查未通过（0 项问题；套件 0、用例 0）")),
+                 "selftest_summary：ok=false 但 problems 为 0"),
+                (lambda d: (d["counts"].__setitem__("closing_reports_ok", True),
+                            _qi_info_551(d, 14, "closing_reports: 收尾一致性检查未通过"
+                                         "（1 项问题；已查 0 份、漂移 0 份、语义问题 0 份）")),
+                 "closing_reports_checked 须等于 5"),
+                (lambda d: (d["counts"].__setitem__("closing_reports_drifted", 1),
+                            _qi_info_551(d, 14, "closing_reports: 收尾一致性检查未通过"
+                                         "（1 项问题；已查 0 份、漂移 1 份、语义问题 0 份）")),
+                 "drifted/semantic 不得超过 checked"),
+                (lambda d: (d["counts"].__setitem__("closing_reports_semantic", 1),
+                            _qi_info_551(d, 14, "closing_reports: 收尾一致性检查未通过"
+                                         "（1 项问题；已查 0 份、漂移 0 份、语义问题 1 份）")),
+                 "drifted/semantic 不得超过 checked"),
+                (lambda d: (d["counts"].__setitem__("closing_reports_problems", 0),
+                            _qi_info_551(d, 14, "closing_reports: 收尾一致性检查未通过"
+                                         "（0 项问题；已查 0 份、漂移 0 份、语义问题 0 份）")),
+                 "closing_reports：ok=false 但 problems 为 0"),
+                (lambda d: (d["counts"].__setitem__("closing_reports_checked", 7),
+                            d["infos"].__setitem__(
+                                14, "closing_reports: 收尾一致性检查未通过"
+                                "（1 项问题；已查 7 份、漂移 0 份、语义问题 0 份）")),
+                 "closing_reports_checked 须等于 5"),
+            )
+            _qir_ok_551 = True
+            for _mut, _expect in _qi_cases_551:
+                _joined = _qi_mut_551(_mut)
+                if _expect not in _joined:
+                    _qir_ok_551 = False
+                    print("quality_audit: selftest round551 miss %s -> %s"
+                          % (_expect, _joined[:240]))
+            qa_intake_reject_ok_551 = _qir_ok_551
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round551 negative error %s: %s" % (type(_e).__name__, _e))
+        record("quality-audit-intake-failure-branch-rejects-invalid-zero-denominator-drifts",
+               qa_intake_reject_ok_551)
 
         # 第514轮追加两条：评估共享模块抽离风险后不改结构，改为七支脚本本地路径守卫与异常摘要的差分一致性测试，
         # 以及成功行/失败恢复路径的绝对路径排查夹具。
@@ -16423,9 +16616,13 @@ def main():
             for _p in _ss_res["problems"]:
                 warn("selftest_summary 异常：%s" % _p)
     except Exception as _e:  # noqa: BLE001
-        _ss_ok = False
-        _ss_problems = 1
-        err(f"selftest_summary: 接入运行失败 {type(_e).__name__}: {_e}")
+        _ss_fail = _selftest_summary_intake_failure(_e)
+        _ss_ok = _ss_fail["ok"]
+        _ss_suites = _ss_fail["suite_total"]
+        _ss_cases = _ss_fail["case_total"]
+        _ss_problems = _ss_fail["problems"]
+        INFO.append(_ss_fail["info"])
+        err(_ss_fail["error"])
 
     # ---- 加点方案审计与加点预算报告实时重算（第511轮接入收尾一致性）----
     _spa_report = None
@@ -16476,9 +16673,14 @@ def main():
             for _p in _lr_res["problems"]:
                 warn("closing_reports 异常：%s" % _p)
     except Exception as _e:  # noqa: BLE001
-        _lr_ok = False
-        _lr_problems = 1
-        err(f"closing_reports: 接入运行失败 {type(_e).__name__}: {_e}")
+        _lr_fail = _closing_reports_intake_failure(_e)
+        _lr_ok = _lr_fail["ok"]
+        _lr_checked = _lr_fail["checked"]
+        _lr_drifted = _lr_fail["drifted"]
+        _lr_semantic = _lr_fail["semantic"]
+        _lr_problems = _lr_fail["problems"]
+        INFO.append(_lr_fail["info"])
+        err(_lr_fail["error"])
 
 
     _counts_533 = {

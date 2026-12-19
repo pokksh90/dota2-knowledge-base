@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-21 01:25"
+    "last_updated": "2026-12-21 02:25"
   },
   "inferences": [
     {
@@ -14211,6 +14211,123 @@
       "derivation": "本轮新增 9 条 verified 定理（1085→1094），每条含 6 个标量字段与 3 条 premises 共 9 个叶值，页面叶值增加 9×9=81，从 80,094 增至 80,175；主审计新增正例与负例两条自检（127→129，七套合计 267→269），info 仍 17 条、counts 仍 57 键，版本从 0.9.277 升至 0.9.278。",
       "conclusion": "第550轮版本为 0.9.278，定理层 1094 条，主审计自检 129 条，页面叶值分母 80,175。",
       "application": "收尾构建后由 page_freshness_report 实测叶值 80,175 对齐本定理，README/index/backlog 同步该版本与计数。",
+      "confidence": "verified"
+    },
+    {
+      "id": "intake-failure-selftest-summary-must-keep-zero-denominator-counts",
+      "title": "selftest_summary 接入异常时必须写入守恒零分母（套件 0、用例 0、问题 1）",
+      "premises": [
+        "selftest-summary-report-must-record-per-suite-and-total-counts",
+        "quality-report-info-body-selftest-failure-branch-contract",
+        "selftest-summary-check-missing-live-must-fail-closed"
+      ],
+      "derivation": "main() 的 selftest_summary 分支若在实时七套聚合或检查前抛出异常，没有任何套件产出用例计数；第551轮 helper 将 suite_total/case_total 置 0、problems 置 1、ok 置 false，使 counts 的算术字段保持非负整数且与 info 正文分母同源，而非留 None 触发 quality_report_contract 的非整数错误。",
+      "conclusion": "接入异常分支以「套件 0、用例 0、问题 1、ok=false」表达未运行任何套件的失败态，不虚报七套计数也不留空。",
+      "application": "helper 字段自检断言 suite_total=0、case_total=0、problems=1、ok=false，并与 counts 对应键一并写入质量报告。",
+      "confidence": "verified"
+    },
+    {
+      "id": "intake-failure-selftest-summary-must-emit-fixed-failure-info-line",
+      "title": "selftest_summary 接入异常分支仍须追加固定失败 info 行以维持 17 条标签序列",
+      "premises": [
+        "quality-report-text-contract-info-label-sequence-and-format",
+        "quality-report-info-body-selftest-failure-branch-contract",
+        "selftest-summary-ok-true-requires-all-suites-have-cases"
+      ],
+      "derivation": "_QUALITY_INFO_LABEL_SEQUENCE 固定第 14 条为 selftest_summary，且 info 正文契约按「一致性检查未通过（N 项问题；套件 S、用例 C）」解析并核对 counts；若异常分支不追加该行，标签序列与正文核对必报错。第551轮 helper 返回固定失败文案并 append 到 INFO，套件/用例/问题数与零分母 counts 一致。",
+      "conclusion": "即使七套聚合未跑起来，报告仍保有第 14 条 selftest_summary 失败行，失败通道自身的文本与分母契约闭合。",
+      "application": "正例夹具把 infos[13] 换为 helper info 后 quality_report_contract 零问题；负例改套件或问题数字即命中正文分母错配。",
+      "confidence": "verified"
+    },
+    {
+      "id": "intake-failure-closing-reports-must-keep-zero-denominator-counts",
+      "title": "closing_reports 接入异常时必须写入守恒零分母（已查 0、漂移 0、语义 0、问题 1）",
+      "premises": [
+        "closing-reports-must-cover-all-five-live-recompute-reports",
+        "quality-report-info-body-closing-reports-failure-branch-contract",
+        "quality-report-contract-selftest-and-closing-ok-flags-imply-zero-problems"
+      ],
+      "derivation": "五份收尾报告一致性分支在组装 _lr_lives 或调用 _closing_reports_check() 时抛出异常，尚未检查任何报告；第551轮 helper 将 checked/drifted/semantic 置 0、problems 置 1、ok 置 false，保持 counts 算术字段为非负整数并避免出现 checked=null、drifted=null 的级联契约错误。",
+      "conclusion": "接入异常分支以「已查 0、漂移 0、语义 0、问题 1、ok=false」表达未查任何报告的失败态，不冒充已查 5 份。",
+      "application": "helper 字段自检断言 checked=0、drifted=0、semantic=0、problems=1、ok=false，主审计异常分支按这五个值回写 counts。",
+      "confidence": "verified"
+    },
+    {
+      "id": "intake-failure-closing-reports-must-emit-fixed-failure-info-line",
+      "title": "closing_reports 接入异常分支仍须追加固定失败 info 行以维持标签序列与失败分母",
+      "premises": [
+        "quality-report-text-contract-info-label-sequence-and-format",
+        "quality-report-info-body-closing-reports-failure-branch-contract",
+        "quality-report-ok-flags-and-problems-bidirectional-conservation"
+      ],
+      "derivation": "报告契约固定第 15 条标签为 closing_reports，info 正文失败分支要求「收尾一致性检查未通过（P 项问题；已查 C 份、漂移 D 份、语义问题 S 份）」且与 counts 同源。第551轮 helper 返回该模板的零分母文案并 append，使标签不乱序、正文数字与 counts 一致、ok=false 有非零 problems。",
+      "conclusion": "异常分支保留第 15 条 closing_reports 失败行，已查 0/漂移 0/语义 0/问题 1 与 counts 逐项对齐。",
+      "application": "正例夹具把 infos[14] 换为 helper info 后零问题；负例改成已查 7 或漂移 1 时分别命中 checked 上限与越界报错。",
+      "confidence": "verified"
+    },
+    {
+      "id": "quality-contract-allows-zero-denominator-only-when-intake-failed",
+      "title": "主报告契约仅在三条件同时成立时接受接入异常零分母：ok=false、problems>0、全部分母为 0",
+      "premises": [
+        "quality-report-contract-selftest-and-closing-ok-flags-imply-zero-problems",
+        "selftest-summary-suite-roster-pinned-to-seven-named-suites",
+        "closing-reports-five-spec-check-validates-drift-and-missing-live-report"
+      ],
+      "derivation": "第551轮在 _quality_report_contract_issues() 为两条分支加窄豁免：selftest 要求 ok 为 False、suites=0、cases=0 且 problems>0 才跳过「7 套且用例不少于套数」；closing 要求 ok 为 False、checked=drifted=semantic=0 且 problems>0 才跳过「已查 5 份」。任一条件不满足即回到正常分母契约。",
+      "conclusion": "零分母不是通用合法值，而是接入异常且问题非零这一精确失败态的专属表达。",
+      "application": "正例零分母夹具与满计数正常失败夹具均零误报；把 ok 改 true 或任一分母改非零即被既有分母契约拒绝。",
+      "confidence": "verified"
+    },
+    {
+      "id": "quality-contract-rejects-partial-zero-or-success-with-zero-denominators",
+      "title": "半截零分母、成功态零分母与越界漂移均被主报告契约拒绝",
+      "premises": [
+        "quality-report-contract-selftest-and-closing-ok-flags-imply-zero-problems",
+        "quality-report-info-body-selftest-failure-branch-contract",
+        "quality-report-info-body-closing-reports-failure-branch-contract"
+      ],
+      "derivation": "豁免条件要求整组分母全零；suites=7/cases=0 触发「cases 须不小于 suites」，suites=0/cases=7 或 checked=7 触发「须等于 7/5」，ok=true 且零分母因豁免不成立而报正常分母错误，checked=0 而 drifted=1 或 semantic=1 触发「drifted/semantic 不得超过 checked」，ok=false 但 problems=0 触发非零守恒。",
+      "conclusion": "零分母豁免不会放过半截零值、成功态零值或伪造漂移计数，九种漂移逐一 fail-closed。",
+      "application": "负例自检逐一注入九种漂移并断言对应短语命中；合法零分母与满计数失败夹具对照零误报。",
+      "confidence": "verified"
+    },
+    {
+      "id": "intake-failure-error-diagnostics-must-use-sanitized-exception-summary",
+      "title": "接入异常的错误诊断须走 _exception_summary(exc, ROOT) 单行净化，避免二次路径卫生违规",
+      "premises": [
+        "exception-summary-must-scrub-absolute-filenames-before-diagnostic",
+        "exception-diagnostic-must-collapse-multiline-text-to-single-line",
+        "quality-report-text-contract-single-line-and-no-absolute-path"
+      ],
+      "derivation": "报告文本契约禁止 errors 条目含换行或本机绝对路径。第551轮两 helper 的 error 文案由 type(exc).__name__ 加 _exception_summary(exc, ROOT) 拼成，把 ROOT 替换为 <file> 并把多行折叠为单行，再交给 err()。",
+      "conclusion": "接入失败只在既有 error 通道留一条单行、无仓库绝对路径的净化诊断，不再因异常文本自身触发路径或单行契约错误。",
+      "application": "自检用含 ROOT/x 与换行的 RuntimeError、含 ROOT/y 的 OSError 调 helper，断言错误含 <file> 占位且不含 ROOT 与换行。",
+      "confidence": "verified"
+    },
+    {
+      "id": "intake-failure-positive-and-negative-fixtures-keep-failure-branch-self-consistent",
+      "title": "零分母异常分支正例与九漂移负例共同锁定主报告失败通道自洽",
+      "premises": [
+        "quality-report-negative-branch-fixture-zero-false-positive",
+        "quality-report-contract-selftest-rejects-eight-report-drifts",
+        "selftest-summary-live-and-key-order-selftest-rejects-ten-drifts"
+      ],
+      "derivation": "新增两条主审计自检：第一条把第531轮合法报告夹具改成两分支零分母并换入 helper 生成的 info 与 error，断言 helper 字段、文案、净化摘要、quality_report_contract 零误报以及满计数正常失败零误报；第二条在同一夹具上注入 ok=true、单边非零、problems=0、drifted/semantic 越界、checked=7 共九种漂移，逐条断言命中预期错误。",
+      "conclusion": "两条自检使零分母豁免有正例锚定也有负例边界，主审计自检由 129 条增至 131 条、七套合计由 269 条增至 271 条。",
+      "application": "每次 quality_audit.py --selftest 执行这两条用例；报告计数与 selftest_summary_report.json 的 271 条保持同源。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round551-audit-intake-failure-branches-bump-version-to-0.9.279-and-leaf-count-to-80256",
+      "title": "第551轮接入异常失败通道契约与九条定理将版本升至 0.9.279、页面叶值增至 80,256",
+      "premises": [
+        "quality-report-negative-branch-fails-through-existing-error-channel",
+        "selftest-summary-report-must-record-per-suite-and-total-counts",
+        "closing-reports-vs-counts-crosscheck-are-two-orthogonal-contracts"
+      ],
+      "derivation": "本轮新增 9 条 verified 定理（1094→1103），每条含 6 个标量字段与 3 条 premises 共 9 个叶值，页面叶值增加 9×9=81，从 80,175 增至 80,256；主审计新增正例与九漂移负例两条自检（129→131，七套合计 269→271），info 仍 17 条、counts 仍 57 键，版本从 0.9.278 升至 0.9.279。",
+      "conclusion": "第551轮版本为 0.9.279，定理层 1103 条，主审计自检 131 条，页面叶值分母 80,256。",
+      "application": "收尾构建后由 page_freshness_report 实测叶值 80,256 对齐本定理，README/index/backlog 同步该版本与计数。",
       "confidence": "verified"
     }
   ]

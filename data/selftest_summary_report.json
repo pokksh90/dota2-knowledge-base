@@ -45,16 +45,16 @@
     },
     {
       "name": "quality_audit",
-      "cases_passed": 129,
-      "cases_total": 129,
+      "cases_passed": 131,
+      "cases_total": 131,
       "has_cases": true,
       "returncode": 0
     }
   ],
   "suite_passed": 7,
   "suite_total": 7,
-  "case_passed": 269,
-  "case_total": 269,
+  "case_passed": 271,
+  "case_total": 271,
   "case_suites": 7,
   "readonly_unchanged": 8,
   "readonly_total": 8,
