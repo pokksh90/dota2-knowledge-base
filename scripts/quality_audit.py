@@ -401,6 +401,20 @@ quality-report-contract-rejects-eight-drifts（夹具零误报；顶层键序、
 info_count 与列表不符、删 counts 键、bool 冒充整数、extras/shadow 越界、closing ok 与
 problems 冲突、contract_problems 非零八种漂移逐一命中）使主审计自检 106→107 条、七套
 合计 19+11+12+12+50+33+107=244 条，counts 45→47 键、info 14→15 条。
+
+第 532 轮：给两份统计源补只读契约。新增 _MATCHUP_STATS_TOP_KEYS、_PATCH_STATS_TOP_KEYS、
+_MATCHUP_THRESHOLD_KEYS 与 _stats_source_contract_issues()：matchup_stats 核对顶层键序、
+meta.count 等于 heroes 条目数并覆盖 heroes.json 英雄集、slug 唯一、数字键对 base_stats.id、
+每个英雄 games 等于 vs 场次合计、vs 三元组范围/对手去重/引用存在/按场次降序，以及
+validation.thresholds 的 30/50 两档键序、checked=supported+weak+contradicted、
+sign_agree_rate 按三位小数、样本数组不超上限且条目的 delta 与符号/显著性（supported z≥1.5
+且同向、contradicted z≤-1.5 且反向）自洽；patch_stats 核对顶层键序、heroes 覆盖且不重复、
+meta.sample_picks 等于 picks 合计、sample_matches=round(sample_picks/10)、
+crosscheck.matched_heroes 等于 heroes 条目数、tier_thresholds 递减且 D=null、逐英雄胜率/
+选取率/delta/rank/tier/hero_id 算术与阈值一致、tiers 分桶恰覆盖且与 tier 对应、top 两张各
+前 10 且与 heroes 指标一致并降序。主审计接入后新增常驻 info stats_source_contract，selftest
+追加 stats-source-contract-rejects-eight-drifts（最小双英雄夹具零误报；八种计数/算术/分桶/
+排行漂移逐一命中）使主审计自检 107→108 条、七套合计 19+11+12+12+50+33+108=245 条。
 """
 import hashlib
 import importlib
@@ -2398,6 +2412,349 @@ def _schema_contract_issues(schema, datasets):
     issues.extend(_schema_public_counts_issues(
         "hero_build.public_counts", build_rows,
         _schema_walk_node(schema, ("hero_build", "properties", "public_counts")), item_ids))
+    return issues
+
+
+_MATCHUP_STATS_TOP_KEYS = ("meta", "validation", "heroes")
+_PATCH_STATS_TOP_KEYS = ("meta", "heroes", "tiers", "top")
+_MATCHUP_THRESHOLD_KEYS = ("30", "50")
+_PATCH_TIER_KEYS = ("S", "A", "B", "C", "D")
+
+
+def _stats_source_contract_issues(matchup_stats, patch_stats, heroes_doc):
+    """只读核对 matchup_stats/patch_stats 的 meta 计数、分源条目数量与内部算术一致性。"""
+    issues = []
+
+    def _num(v):
+        return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+    hero_rows = []
+    if isinstance(heroes_doc, dict) and isinstance(heroes_doc.get("heroes"), list):
+        hero_rows = [h for h in heroes_doc["heroes"] if isinstance(h, dict)]
+    hero_slugs = {h.get("id") for h in hero_rows if isinstance(h.get("id"), str)}
+    base_map = {}
+    for h in hero_rows:
+        bs = h.get("base_stats") if isinstance(h.get("base_stats"), dict) else {}
+        bid = bs.get("id")
+        if _is_int_not_bool(bid):
+            base_map[bid] = h.get("id")
+    base_id_by_slug = {v: k for k, v in base_map.items()}
+
+    # ---------- matchup_stats.json ----------
+    if not isinstance(matchup_stats, dict):
+        issues.append("matchup_stats: 顶层须为对象")
+    else:
+        if tuple(matchup_stats.keys()) != _MATCHUP_STATS_TOP_KEYS:
+            issues.append("matchup_stats: 顶层键集与顺序须为 meta/validation/heroes")
+        ms_meta = matchup_stats.get("meta")
+        ms_val = matchup_stats.get("validation")
+        ms_heroes = matchup_stats.get("heroes")
+        if not isinstance(ms_meta, dict):
+            issues.append("matchup_stats: meta 须为对象")
+            ms_meta = {}
+        if not isinstance(ms_heroes, dict):
+            issues.append("matchup_stats: heroes 须为对象")
+            ms_heroes = {}
+        ms_slugs = []
+        bad_entries = bad_keys = bad_vs = dup_opp = unknown_opp = unsorted_vs = 0
+        sum_mismatch = 0
+        for key, ent in ms_heroes.items():
+            if not isinstance(key, str) or not key.isdigit():
+                bad_keys += 1
+            if not isinstance(ent, dict):
+                bad_entries += 1
+                continue
+            slug = ent.get("slug")
+            ms_slugs.append(slug)
+            if not isinstance(slug, str) or (hero_slugs and slug not in hero_slugs):
+                bad_entries += 1
+            if base_map and (not isinstance(key, str) or not key.isdigit() or base_map.get(int(key)) != slug):
+                bad_keys += 1
+            games = ent.get("games")
+            baseline = ent.get("baseline")
+            if (not _is_int_not_bool(games) or games <= 0
+                    or not _num(baseline) or not (0 <= baseline <= 1)):
+                bad_entries += 1
+            vs = ent.get("vs")
+            if not isinstance(vs, list) or not vs:
+                bad_vs += 1
+                continue
+            opp_ids = []
+            prev_games = None
+            sum_games = 0
+            bad_vs_here = False
+            for row in vs:
+                if not (isinstance(row, list) and len(row) == 3):
+                    bad_vs_here = True
+                    continue
+                oid, g, wr = row
+                if (not _is_int_not_bool(oid) or not _is_int_not_bool(g) or g <= 0
+                        or not _num(wr) or not (0 <= wr <= 1)):
+                    bad_vs_here = True
+                    continue
+                opp_ids.append(oid)
+                sum_games += g
+                if prev_games is not None and g > prev_games:
+                    unsorted_vs += 1
+                prev_games = g
+            if bad_vs_here:
+                bad_vs += 1
+            if len(opp_ids) != len(set(opp_ids)):
+                dup_opp += 1
+            if base_map and any(oid not in base_map for oid in opp_ids):
+                unknown_opp += 1
+            if _is_int_not_bool(games) and games != sum_games:
+                sum_mismatch += 1
+
+        if tuple(ms_heroes.keys()) and len(ms_slugs) != len(set(ms_slugs)):
+            issues.append("matchup_stats: heroes slug 须唯一")
+        cnt = ms_meta.get("count")
+        if (not _is_int_not_bool(cnt) or cnt != len(ms_heroes)
+                or (hero_slugs and (len(ms_slugs) != len(hero_slugs) or set(ms_slugs) != hero_slugs))):
+            issues.append("matchup_stats: meta.count 须等于 heroes 条目数并覆盖 heroes.json 英雄集")
+        if bad_keys:
+            issues.append("matchup_stats: heroes 数字键须与英雄 base_stats.id 对应（%d 处）" % bad_keys)
+        if bad_entries:
+            issues.append("matchup_stats: heroes 条目字段类型/范围不合法（%d 处）" % bad_entries)
+        if sum_mismatch:
+            issues.append("matchup_stats: 每个英雄 games 须等于 vs 三项组场次合计（%d 处）" % sum_mismatch)
+        if bad_vs:
+            issues.append("matchup_stats: heroes.vs 须为 [对手id, 场次, 胜率] 三元组且胜率 0..1")
+        if dup_opp:
+            issues.append("matchup_stats: heroes.vs 对手 id 不得重复（%d 个英雄）" % dup_opp)
+        if unknown_opp:
+            issues.append("matchup_stats: heroes.vs 引用不存在英雄（%d 个英雄）" % unknown_opp)
+        if unsorted_vs:
+            issues.append("matchup_stats: heroes.vs 须按场次降序（%d 处逆序）" % unsorted_vs)
+
+        if not isinstance(ms_val, dict):
+            issues.append("matchup_stats: validation 须为对象")
+        else:
+            cm = ms_val.get("curated_matchups")
+            if not _is_int_not_bool(cm) or cm < 0:
+                issues.append("matchup_stats: validation.curated_matchups 须为非负整数快照")
+            ths = ms_val.get("thresholds")
+            if not isinstance(ths, dict) or tuple(ths.keys()) != _MATCHUP_THRESHOLD_KEYS:
+                issues.append("matchup_stats: validation.thresholds 键集与顺序须恰为 30/50")
+                ths = {}
+            for tkey in _MATCHUP_THRESHOLD_KEYS:
+                tv = ths.get(tkey)
+                if not isinstance(tv, dict):
+                    issues.append("matchup_stats: validation 门槛 %s 须为对象" % tkey)
+                    continue
+                need = ("checked", "sign_agree", "sign_agree_rate", "supported",
+                        "weak", "contradicted", "contradicted_list", "supported_sample")
+                if any(k not in tv for k in need):
+                    issues.append("matchup_stats: validation 门槛 %s 缺少字段" % tkey)
+                    continue
+                ints_ok = all(_is_int_not_bool(tv.get(k)) and tv.get(k) >= 0
+                              for k in ("checked", "sign_agree", "supported", "weak", "contradicted"))
+                if not ints_ok:
+                    issues.append("matchup_stats: validation 门槛 %s 算术字段须为非负整数" % tkey)
+                    continue
+                checked, agree = tv["checked"], tv["sign_agree"]
+                supported, weak, contra = tv["supported"], tv["weak"], tv["contradicted"]
+                if checked != supported + weak + contra:
+                    issues.append(
+                        "matchup_stats: validation 门槛 %s 的 checked 须等于 supported+weak+contradicted" % tkey)
+                if agree > checked:
+                    issues.append("matchup_stats: validation 门槛 %s 的 sign_agree 不得超过 checked" % tkey)
+                want_rate = round(agree / checked, 3) if checked else None
+                if tv.get("sign_agree_rate") != want_rate:
+                    issues.append(
+                        "matchup_stats: validation 门槛 %s 的 sign_agree_rate 须等于 sign_agree/checked 三位小数" % tkey)
+                for slabel, cap_base, is_supported in (
+                        ("supported_sample", 10, True), ("contradicted_list", 15, False)):
+                    arr = tv.get(slabel)
+                    if not isinstance(arr, list):
+                        issues.append("matchup_stats: validation 门槛 %s 的 %s 须为数组" % (tkey, slabel))
+                        continue
+                    cap = min(tv["supported"] if is_supported else tv["contradicted"], cap_base)
+                    if len(arr) > cap:
+                        issues.append(
+                            "matchup_stats: validation 门槛 %s 的 %s 条目数超出上限 %d" % (tkey, slabel, cap))
+                    bad_sample = 0
+                    for it in arr:
+                        if not isinstance(it, dict):
+                            bad_sample += 1
+                            continue
+                        if not all(k in it for k in (
+                                "hero", "vs", "relation", "games", "win_rate", "baseline", "delta", "z")):
+                            bad_sample += 1
+                            continue
+                        rel = it.get("relation")
+                        d = it.get("delta")
+                        z = it.get("z")
+                        ok = (
+                            isinstance(it.get("hero"), str) and it.get("hero")
+                            and isinstance(it.get("vs"), str) and it.get("vs")
+                            and rel in ("counter", "countered_by")
+                            and _is_int_not_bool(it.get("games")) and it.get("games") >= int(tkey)
+                            and _num(it.get("win_rate")) and 0 <= it.get("win_rate") <= 1
+                            and _num(it.get("baseline")) and 0 <= it.get("baseline") <= 1
+                            and _num(d) and _num(z)
+                            and abs(d - round(it["win_rate"] - it["baseline"], 4)) <= 0.0002
+                        )
+                        if ok:
+                            positive = (d > 0) == (rel == "counter")
+                            if is_supported:
+                                ok = positive and z >= 1.5
+                            else:
+                                ok = (not positive) and z <= -1.5
+                        if not ok:
+                            bad_sample += 1
+                    if bad_sample:
+                        issues.append(
+                            "matchup_stats: validation 门槛 %s 的 %s 条目字段或符号/显著性不符（%d 条）"
+                            % (tkey, slabel, bad_sample))
+
+    # ---------- patch_stats.json ----------
+    if not isinstance(patch_stats, dict):
+        issues.append("patch_stats: 顶层须为对象")
+    else:
+        if tuple(patch_stats.keys()) != _PATCH_STATS_TOP_KEYS:
+            issues.append("patch_stats: 顶层键集与顺序须为 meta/heroes/tiers/top")
+        ps_meta = patch_stats.get("meta")
+        ps_heroes = patch_stats.get("heroes")
+        ps_tiers = patch_stats.get("tiers")
+        ps_top = patch_stats.get("top")
+        if not isinstance(ps_meta, dict):
+            issues.append("patch_stats: meta 须为对象")
+            ps_meta = {}
+        if not isinstance(ps_heroes, list):
+            issues.append("patch_stats: heroes 须为数组")
+            ps_heroes = []
+        ph_rows = [h for h in ps_heroes if isinstance(h, dict)]
+        if len(ph_rows) != len(ps_heroes):
+            issues.append("patch_stats: heroes 条目须全部为对象")
+        ph_ids = [h.get("id") for h in ph_rows]
+        if len(ph_ids) != len(set(ph_ids)):
+            issues.append("patch_stats: heroes 英雄 id 不得重复")
+        if hero_slugs and (len(ph_rows) != len(hero_slugs) or set(ph_ids) != hero_slugs):
+            issues.append("patch_stats: heroes 须无重复且覆盖 heroes.json 英雄集")
+
+        sample_picks = ps_meta.get("sample_picks")
+        sample_matches = ps_meta.get("sample_matches")
+        sum_picks = sum(h.get("picks") for h in ph_rows if _is_int_not_bool(h.get("picks")))
+        if not _is_int_not_bool(sample_picks) or sample_picks != sum_picks:
+            issues.append("patch_stats: meta.sample_picks 须等于 heroes picks 合计")
+        elif not _is_int_not_bool(sample_matches) or sample_matches != round(sample_picks / 10):
+            issues.append("patch_stats: meta.sample_matches 须等于 round(sample_picks/10)")
+        cross = ps_meta.get("crosscheck")
+        matched = cross.get("matched_heroes") if isinstance(cross, dict) else None
+        if not _is_int_not_bool(matched) or matched != len(ph_rows):
+            issues.append("patch_stats: meta.crosscheck.matched_heroes 须等于 heroes 条目数")
+        thresholds = ps_meta.get("tier_thresholds")
+        thresholds_ok = False
+        if (isinstance(thresholds, dict)
+                and tuple(thresholds.keys()) == _PATCH_TIER_KEYS
+                and thresholds.get("D") is None):
+            vals = [thresholds.get(k) for k in _PATCH_TIER_KEYS[:-1]]
+            if all(_num(v) and 0 <= v <= 100 for v in vals):
+                thresholds_ok = all(vals[i] > vals[i + 1] for i in range(len(vals) - 1))
+        if not thresholds_ok:
+            issues.append("patch_stats: meta.tier_thresholds 须为 S/A/B/C/D 递减阈值且 D=null")
+
+        bad_arith = bad_rows = bad_tier = bad_rank = bad_base = 0
+        for idx, h in enumerate(ph_rows):
+            hid = h.get("id")
+            picks, wins = h.get("picks"), h.get("wins")
+            wr, pr = h.get("win_rate"), h.get("pick_rate")
+            tier, rank, delta = h.get("tier"), h.get("rank"), h.get("delta_vs_50")
+            if (not isinstance(hid, str) or not hid
+                    or not isinstance(h.get("name_zh"), str) or not h.get("name_zh")
+                    or not isinstance(h.get("name_en"), str) or not h.get("name_en")
+                    or not _is_int_not_bool(h.get("hero_id"))
+                    or not _is_int_not_bool(picks) or picks <= 0
+                    or not _is_int_not_bool(wins) or not (0 <= wins <= picks)
+                    or not _num(wr) or not _num(pr) or not _num(delta)
+                    or not isinstance(tier, str) or not _is_int_not_bool(rank)):
+                bad_rows += 1
+                continue
+            if abs(wr - round(wins / picks * 100, 2)) > 0.0001:
+                bad_arith += 1
+            if _is_int_not_bool(sample_matches) and sample_matches > 0:
+                if abs(pr - round(picks / sample_matches * 100, 2)) > 0.0001:
+                    bad_arith += 1
+            if abs(delta - round(wr - 50, 2)) > 0.0001:
+                bad_arith += 1
+            if rank != idx + 1:
+                bad_rank += 1
+            if thresholds_ok:
+                expect = None
+                for k in _PATCH_TIER_KEYS:
+                    tv = thresholds.get(k)
+                    if tv is None or wr >= tv:
+                        expect = k
+                        break
+                if tier != expect:
+                    bad_tier += 1
+            if base_map and h.get("hero_id") != base_id_by_slug.get(hid):
+                bad_base += 1
+        if bad_rows:
+            issues.append("patch_stats: heroes 条目字段类型/范围不合法（%d 条）" % bad_rows)
+        if bad_arith:
+            issues.append("patch_stats: 胜率/分档/胜负场算术须一致（%d 处）" % bad_arith)
+        if bad_rank:
+            issues.append("patch_stats: rank 须为 1..N 且与 heroes 行序一致（%d 处）" % bad_rank)
+        if bad_tier:
+            issues.append("patch_stats: tier 须按 meta.tier_thresholds 阈值计算（%d 条不符）" % bad_tier)
+        if bad_base:
+            issues.append("patch_stats: hero_id 须与 heroes.json base_stats.id 一致（%d 条）" % bad_base)
+
+        if not isinstance(ps_tiers, dict) or tuple(ps_tiers.keys()) != _PATCH_TIER_KEYS:
+            issues.append("patch_stats: tiers 键集与顺序须为 S/A/B/C/D")
+        elif any(not isinstance(ps_tiers.get(k), list) for k in _PATCH_TIER_KEYS):
+            issues.append("patch_stats: tiers 各档须为数组")
+        else:
+            flat = [x for k in _PATCH_TIER_KEYS for x in ps_tiers[k]]
+            if len(flat) != len(ph_rows) or len(set(flat)) != len(flat) or set(flat) != set(ph_ids):
+                issues.append("patch_stats: tiers 分桶须恰好覆盖全部 heroes 且不重复")
+            else:
+                tier_of = {h.get("id"): h.get("tier") for h in ph_rows}
+                if any(tier_of.get(hid) != k for k in _PATCH_TIER_KEYS for hid in ps_tiers[k]):
+                    issues.append("patch_stats: tiers 分桶须与 heroes 的 tier 一一对应")
+
+        if not isinstance(ps_top, dict) or tuple(ps_top.keys()) != ("by_winrate", "by_pick_rate"):
+            issues.append("patch_stats: top 键集与顺序须为 by_winrate/by_pick_rate")
+        else:
+            top_n = min(10, len(ph_rows))
+            row_by_id = {h.get("id"): h for h in ph_rows}
+            for tname, metric in (("by_winrate", "win_rate"), ("by_pick_rate", "pick_rate")):
+                arr = ps_top.get(tname)
+                ok_top = isinstance(arr, list) and len(arr) == top_n and top_n > 0
+                actual_ids = []
+                if ok_top:
+                    for item in arr:
+                        if not isinstance(item, dict) or set(item.keys()) != {
+                                "id", "name_zh", "win_rate", "pick_rate", "tier"}:
+                            ok_top = False
+                            break
+                        hid = item.get("id")
+                        src = row_by_id.get(hid)
+                        if src is None or hid in actual_ids:
+                            ok_top = False
+                            break
+                        if (item.get("name_zh") != src.get("name_zh")
+                                or item.get("win_rate") != src.get("win_rate")
+                                or item.get("pick_rate") != src.get("pick_rate")
+                                or item.get("tier") != src.get("tier")):
+                            ok_top = False
+                            break
+                        actual_ids.append(hid)
+                    if ok_top:
+                        try:
+                            expect_ids = [
+                                r.get("id") for r in sorted(
+                                    ph_rows, key=lambda r: (-r[metric], -r.get("picks", 0)))[:top_n]
+                            ]
+                        except Exception:  # noqa: BLE001
+                            expect_ids = None
+                        if actual_ids != expect_ids:
+                            ok_top = False
+                if not ok_top:
+                    issues.append(
+                        "patch_stats: top.by_winrate/by_pick_rate 须各为前 10 且与 heroes 指标一致并降序")
     return issues
 
 
@@ -5463,6 +5820,96 @@ def selftest():
             print("quality_audit: selftest round531 error %s: %s" % (type(_e).__name__, _e))
         record("quality-report-contract-rejects-eight-drifts", quality_report_contract_ok_531)
 
+        stats_source_contract_ok_532 = False
+        try:
+            _hdoc_532 = {"heroes": [
+                {"id": "alpha", "name_zh": "甲", "name_en": "Alpha", "base_stats": {"id": 1}},
+                {"id": "beta", "name_zh": "乙", "name_en": "Beta", "base_stats": {"id": 2}},
+            ]}
+
+            def _thr_532():
+                return {
+                    "checked": 0, "sign_agree": 0, "sign_agree_rate": None,
+                    "supported": 0, "weak": 0, "contradicted": 0,
+                    "contradicted_list": [], "supported_sample": [],
+                }
+
+            _ms_532 = {
+                "meta": {"count": 2},
+                "validation": {
+                    "curated_matchups": 1,
+                    "thresholds": {"30": _thr_532(), "50": _thr_532()},
+                },
+                "heroes": {
+                    "1": {"slug": "alpha", "games": 10, "baseline": 0.5, "vs": [[2, 10, 0.5]]},
+                    "2": {"slug": "beta", "games": 10, "baseline": 0.5, "vs": [[1, 10, 0.5]]},
+                },
+            }
+            _ps_rows_532 = [
+                {"id": "alpha", "hero_id": 1, "name_zh": "甲", "name_en": "Alpha",
+                 "picks": 100, "wins": 60, "win_rate": 60.0, "pick_rate": 500.0,
+                 "tier": "S", "rank": 1, "delta_vs_50": 10.0},
+                {"id": "beta", "hero_id": 2, "name_zh": "乙", "name_en": "Beta",
+                 "picks": 100, "wins": 40, "win_rate": 40.0, "pick_rate": 500.0,
+                 "tier": "D", "rank": 2, "delta_vs_50": -10.0},
+            ]
+
+            def _top_item_532(r):
+                return {k: r[k] for k in ("id", "name_zh", "win_rate", "pick_rate", "tier")}
+
+            _ps_532 = {
+                "meta": {
+                    "sample_picks": 200, "sample_matches": 20,
+                    "tier_thresholds": {"S": 52.5, "A": 51.0, "B": 49.0, "C": 47.5, "D": None},
+                    "crosscheck": {"matched_heroes": 2},
+                },
+                "heroes": _ps_rows_532,
+                "tiers": {"S": ["alpha"], "A": [], "B": [], "C": [], "D": ["beta"]},
+                "top": {
+                    "by_winrate": [_top_item_532(_ps_rows_532[0]), _top_item_532(_ps_rows_532[1])],
+                    "by_pick_rate": [_top_item_532(_ps_rows_532[0]), _top_item_532(_ps_rows_532[1])],
+                },
+            }
+            _st_base_issues_532 = _stats_source_contract_issues(_ms_532, _ps_532, _hdoc_532)
+
+            def _st_mut_532(fn):
+                _d = json.loads(json.dumps([_ms_532, _ps_532]))
+                fn(_d[0], _d[1])
+                return " ".join(_stats_source_contract_issues(_d[0], _d[1], _hdoc_532))
+
+            _st_cases_532 = (
+                (lambda m, p: m["meta"].__setitem__("count", 3),
+                 "meta.count 须等于"),
+                (lambda m, p: m["heroes"]["1"]["vs"][0].__setitem__(1, 9),
+                 "games 须等于"),
+                (lambda m, p: m["validation"]["thresholds"]["30"].__setitem__("checked", 1),
+                 "checked 须等于 supported+weak+contradicted"),
+                (lambda m, p: p["meta"].__setitem__("sample_picks", 199),
+                 "meta.sample_picks 须等于"),
+                (lambda m, p: p["meta"]["crosscheck"].__setitem__("matched_heroes", 1),
+                 "matched_heroes 须等于"),
+                (lambda m, p: p["heroes"][0].__setitem__("wins", 59),
+                 "胜率/分档/胜负场算术须一致"),
+                (lambda m, p: p.__setitem__("tiers", {"S": [], "A": ["alpha"], "B": [], "C": [], "D": ["beta"]}),
+                 "tiers 分桶须与 heroes 的 tier 一一对应"),
+                (lambda m, p: p["top"].__setitem__(
+                    "by_winrate", [p["top"]["by_winrate"][1], p["top"]["by_winrate"][0]]),
+                 "top.by_winrate/by_pick_rate 须各为前 10"),
+            )
+            _ok_532 = not _st_base_issues_532
+            if _st_base_issues_532:
+                print("quality_audit: selftest round532 base stats rejected %s"
+                      % (" | ".join(_st_base_issues_532)[:240]))
+            for _mut, _expect in _st_cases_532:
+                _joined = _st_mut_532(_mut)
+                if _expect not in _joined:
+                    _ok_532 = False
+                    print("quality_audit: selftest round532 miss %s -> %s" % (_expect, _joined[:240]))
+            stats_source_contract_ok_532 = _ok_532
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round532 error %s: %s" % (type(_e).__name__, _e))
+        record("stats-source-contract-rejects-eight-drifts", stats_source_contract_ok_532)
+
         # 第514轮追加两条：评估共享模块抽离风险后不改结构，改为七支脚本本地路径守卫与异常摘要的差分一致性测试，
         # 以及成功行/失败恢复路径的绝对路径排查夹具。
         import importlib.util
@@ -6088,6 +6535,16 @@ def main():
     ability_base = load("ability_base.json")
     item_base = load("item_base.json")
     matchup_stats = load("matchup_stats.json")
+
+    # ---- 第532轮： matchup_stats/patch_stats 统计源 meta 与分源条目只读契约 ----
+    _stats_issues_532 = _stats_source_contract_issues(matchup_stats, patch_stats, heroes)
+    for _st_issue in _stats_issues_532:
+        err("stats_source_contract: %s" % _st_issue)
+    INFO.append(
+        "stats_source_contract: matchup_stats 与 patch_stats 的 meta 计数/分源条目数量/逐项算术"
+        "与 validation 阈值样本只读核对（count↔heroes 覆盖、games 合计、阈值守恒、分档与 top 排行；问题 %d）"
+        % len(_stats_issues_532)
+    )
 
     # ---- 7.42a 已上线关键改动回归检查 ----
     # 这些是官方 7.42a 明确改过的数值/描述；旧稿若残留会在教练端给出过时数字。

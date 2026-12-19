@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-20 06:25"
+    "last_updated": "2026-12-20 07:25"
   },
   "inferences": [
     {
@@ -12114,6 +12114,117 @@
       "derivation": "第530轮收尾为版本 0.9.258、定理 914 条、主审计自检 106 条、七套合计 243 条、counts 45 键、info 14 条、页面叶值 78,673。第531轮给主审计报告加顶层/计数契约与八漂移自检，主审计自检 106→107、七套合计 244；新增九条 verified 定理使定理层 914→923，九条定理连同 premises 共 73 个叶值；counts 加两键、info 加一行共 3 个叶值，页面叶值由 78,673 增至 78,749，版本升为 0.9.259。",
       "conclusion": "第531轮收尾状态为版本 0.9.259、定理层 923 条、主审计自检 107 条、七套合计 244 条、counts 47 键、info 15 条、页面叶值 78,749",
       "application": "用于后续轮次核对版本号、定理条数、自检条数、counts/info 键数与页面叶值是否与第531轮收尾一致；任何一项偏离都说明报告契约或计数同步不完整。",
+      "confidence": "verified"
+    },
+    {
+      "id": "stats-source-contract-meta-count-covers-heroes",
+      "title": "matchup_stats 的 meta.count 与 patch_stats 的 matched_heroes 必须等于各自分源条目数并覆盖英雄库",
+      "premises": [
+        "round531-quality-report-contract-bump-version-to-0.9.259-and-leaf-count-to-78749"
+      ],
+      "derivation": "fetch_matchup_stats.py 按 id2slug 生成 127 个英雄条目并把 len(out) 写入 meta.count；build_patch_stats.py 按知识库英雄匹配生成 heroes 数组，并把匹配数量写入 meta.crosscheck.matched_heroes。_stats_source_contract_issues() 核对 matchup_stats.meta.count==len(heroes)、heroes 的 slug 集合==heroes.json 英雄 id 集且 slug 唯一，同时核对 patch_stats.meta.crosscheck.matched_heroes==len(heroes)、heroes 的 id 无重复且覆盖 heroes.json 英雄集。",
+      "conclusion": "两份统计源的 meta 计数都必须与各自分源条目数和 heroes.json 的 127 位英雄集互相吻合；任一偏移即说明统计文件与英雄库不同步。",
+      "application": "新增英雄或重抓公开统计后先跑主审计；若 stats_source_contract 报 meta.count 或 matched_heroes 不等，需重新生成对应统计文件而不是手改 meta。",
+      "confidence": "verified"
+    },
+    {
+      "id": "stats-source-contract-matchup-games-equals-vs-sum",
+      "title": "matchup_stats 每个英雄的 games 必须等于 vs 场次之和，vs 三元组合法、对手唯一且按场次降序",
+      "premises": [
+        "stats-source-contract-meta-count-covers-heroes",
+        "round531-quality-report-contract-bump-version-to-0.9.259-and-leaf-count-to-78749"
+      ],
+      "derivation": "fetch_matchup_stats.py 先对 API 返回行求 games=sum(games_played)，再过滤 g>0 生成 [对手id, 场次, 胜率] 三元组并按场次降序排序；_stats_source_contract_issues() 逐英雄重算 sum(row[1]) 并要求等于 games，同时核对场次为正整数、胜率与 baseline 落在 0..1、heroes 数字键与 heroes.json base_stats.id 对应、vs 对手 id 不重复且都在英雄库、场次单调不增。",
+      "conclusion": "matchup_stats 的每个英雄条目须满足 games=Σvs场次、数字键与 base_stats.id 一致、vs 三元组范围合法且去重降序。",
+      "application": "用 matchup_stats 的样本量判断弱证据可信度前，审计已先保证场次合计与三元组结构自洽，避免把损坏的条目送进教练提示词。",
+      "confidence": "verified"
+    },
+    {
+      "id": "stats-source-contract-validation-thresholds-conserving-counts",
+      "title": "matchup_stats 的 validation 两档阈值满足 checked=supported+weak+contradicted，样本条目符号与 z 值自洽",
+      "premises": [
+        "stats-source-contract-meta-count-covers-heroes",
+        "stats-source-contract-matchup-games-equals-vs-sum"
+      ],
+      "derivation": "build_validation() 对 30/50 两档逐个过滤低于门槛的克制条目，checked 为纳入数，并按同一判据分为 supported（同向且 z≥1.5）、weak 与 contradicted（反向且 z≤-1.5），agree 为同向数，rate=round(agree/checked,3)；_stats_source_contract_issues() 核对 thresholds 键集与顺序恰为 30/50、checked==supported+weak+contradicted、sign_agree≤checked、sign_agree_rate 三位小数守恒、supported_sample≤min(supported,10) 且 contradicted_list≤min(contradicted,15)，并逐条核对 delta≈win_rate-baseline、games≥门槛、supported 同向且 z≥1.5、contradicted 反向且 z≤-1.5。",
+      "conclusion": "validation 的计数分解、比例、样本上限与逐条 delta/z/符号五类关系必须同时成立。",
+      "application": "若需要解释「为什么某条克制被列为 weak 或 contradicted」，可先看其 z 与 sign；契约失败时应重跑 fetch_matchup_stats.py 重新对齐，而不是改报告。",
+      "confidence": "verified"
+    },
+    {
+      "id": "stats-source-contract-patch-hero-arithmetic-consistent",
+      "title": "patch_stats 逐英雄胜率、选取率、delta、rank、tier 与 hero_id 必须与原始 picks/wins 算术一致",
+      "premises": [
+        "stats-source-contract-meta-count-covers-heroes",
+        "stats-source-contract-matchup-games-equals-vs-sum"
+      ],
+      "derivation": "build_patch_stats.py 以 sample_matches=round(total_picks/10) 为分母，计算 win_rate=round(wins/picks*100,2)、pick_rate=round(picks/sample_matches*100,2)、delta_vs_50=round(win_rate-50,2)，按 (-win_rate,-picks) 排序写入 rank，并按 tier_thresholds 判定 S/A/B/C/D；_stats_source_contract_issues() 核对 sample_picks==Σpicks、sample_matches==round(sample_picks/10)、heroes 逐行重算三式、rank 按行序为 1..N、tier 命中递减阈值、hero_id 与 heroes.json base_stats.id 对应。",
+      "conclusion": "patch_stats 的每位英雄必须满足四则运算与排序/阈值映射自洽，且 hero_id 可回到英雄库。",
+      "application": "教练引用「这版本胜率 xx、分档 X」前，主审计已核过这些数字可由 picks/wins 复算，避免展示手改或半更新值。",
+      "confidence": "verified"
+    },
+    {
+      "id": "stats-source-contract-patch-tiers-partition-and-top-lists",
+      "title": "patch_stats 的 tiers 五档必须构成 heroes 的无重复覆盖且与 tier 一一对应，top 两张排行须精确等于按指标排序的前 10",
+      "premises": [
+        "stats-source-contract-patch-hero-arithmetic-consistent",
+        "stats-source-contract-meta-count-covers-heroes"
+      ],
+      "derivation": "build_patch_stats.py 用 {t: [] for t in S/A/B/C/D} 按每行 tier 填入 id，并用 top_list(key, limit=10) 对 win_rate/pick_rate 分别按 (-key,-picks) 取前 10 个仅含 id/name_zh/win_rate/pick_rate/tier 的对象；_stats_source_contract_issues() 核对 tiers 键序为 S/A/B/C/D、五档扁平 id 总数等于 heroes 且无重复、集合相等、每个 id 所在档等于其 tier，并核对 top 两键各含 min(10,len(heroes)) 条、id 不重复、各指标与 heroes 源行逐项相等且顺序等于同样排序键的前 10。",
+      "conclusion": "tiers 必须是 heroes 的分区，top.by_winrate 与 top.by_pick_rate 必须是同一源行的严格前 10 快照。",
+      "application": "前端按 tiers 渲染分档或按 top 展示榜首时，可直接相信分桶与榜单来源一致；契约失败即定位到 build_patch_stats.py 或文件被手改。",
+      "confidence": "verified"
+    },
+    {
+      "id": "stats-source-contract-top-keys-and-historical-snapshot",
+      "title": "两份统计源的顶层键序固定，curated_matchups 是抓取时快照而非与现行 matchups 条数相等",
+      "premises": [
+        "stats-source-contract-meta-count-covers-heroes",
+        "round531-quality-report-contract-bump-version-to-0.9.259-and-leaf-count-to-78749"
+      ],
+      "derivation": "fetch_matchup_stats.py 的顶层对象顺序为 meta/validation/heroes，build_patch_stats.py 为 meta/heroes/tiers/top；validation.curated_matchups 写入的是抓取当时 len(matchups)，第531轮收尾时该值为 232，而现行 matchups.json 已有 555 条，说明它是历史快照不是当前值。_stats_source_contract_issues() 因此只要求顶层键序、curated_matchups 为非负整数、patch_stats.meta.tier_thresholds 键序 S/A/B/C/D 且前四档严格递减、D 为 null，不把 232 与 555 强行比较。",
+      "conclusion": "顶层键序、非负整数快照与递减阈值属于契约；curated_matchups 不可误当成现行 matchups 条数。",
+      "application": "若审计报 curated_matchups 类型问题才改数据；若需要对位总条数应以 matchups.json 为准，不能引用 validation.curated_matchups 当实时计数。",
+      "confidence": "verified"
+    },
+    {
+      "id": "stats-source-contract-selftest-rejects-eight-drifts",
+      "title": "统计源契约自检用双英雄夹具零误报，并逐一拒绝八种计数/算术/分桶/排行漂移",
+      "premises": [
+        "stats-source-contract-meta-count-covers-heroes",
+        "stats-source-contract-matchup-games-equals-vs-sum",
+        "stats-source-contract-validation-thresholds-conserving-counts",
+        "stats-source-contract-patch-hero-arithmetic-consistent",
+        "stats-source-contract-patch-tiers-partition-and-top-lists",
+        "stats-source-contract-top-keys-and-historical-snapshot"
+      ],
+      "derivation": "自检构造双英雄 alpha/beta 的最小 matchup_stats/patch_stats/heroes 夹具，先断言 _stats_source_contract_issues() 返回空表；再逐次深拷贝并注入八种漂移：meta.count 改 3、vs 场次 10 改 9、门槛 30 的 checked 改 1、sample_picks 改 199、matched_heroes 改 1、alpha wins 改 59、tiers 把 alpha 错放 A 档、top.by_winrate 交换前两名。每种漂移都断言返回串含对应问题短语，八种全命中才记 PASS。",
+      "conclusion": "stats-source-contract-rejects-eight-drifts 用例覆盖 meta 计数、场次合计、阈值守恒、sample_picks、matched_heroes、胜率算术、tier 分桶与 top 排行八类漂移，主审计自检 107→108、七套合计 245。",
+      "application": "改动统计契约或抓取/构建脚本后先跑 quality_audit.py --selftest；该用例失败即说明 fixture 或 helper 判定发生漂移。",
+      "confidence": "verified"
+    },
+    {
+      "id": "stats-source-contract-main-wiring-and-info-line",
+      "title": "主审计加载 matchup_stats 后立即跑统计源契约，结果写入 stats_source_contract 常驻 info 并让问题进 ERRORS",
+      "premises": [
+        "stats-source-contract-meta-count-covers-heroes",
+        "stats-source-contract-selftest-rejects-eight-drifts"
+      ],
+      "derivation": "main() 在 load('matchup_stats.json') 后调用 _stats_source_contract_issues(matchup_stats, patch_stats, heroes)，每条问题以 stats_source_contract: 前缀追加到 ERRORS，同时追加一条 stats_source_contract 常驻 INFO 记录计数/算术/阈值核对与问题数；quality_report_contract 的自校核按 len(INFO)+1 计算 info_count，因此新增该 info 后报告为 16 条 info 且仍保持 0 error/0 warning，counts 仍为 47 键不变。",
+      "conclusion": "统计源契约已接入主审计主链路：正常时 0 error 且 info 15→16，异常时错误进入 errors 并提高 error_count。",
+      "application": "看主审计输出先查 stats_source_contract 行的问题数；若为 0 则两份统计源的 meta 与分源条目互证通过，再读后续 7.42a 与收尾报告。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round532-stats-source-contract-bump-version-to-0.9.260-and-leaf-count-to-78825",
+      "title": "第532轮补统计源契约，版本升至 0.9.260、定理层 932 条、页面叶值增至 78,825",
+      "premises": [
+        "stats-source-contract-selftest-rejects-eight-drifts",
+        "stats-source-contract-main-wiring-and-info-line"
+      ],
+      "derivation": "第531轮收尾为版本 0.9.259、定理 923 条、主审计自检 107 条、七套合计 244 条、info 15 条、页面叶值 78,749。第532轮给 matchup_stats/patch_stats 补 meta 计数与分源条目契约并追加八漂移自检，主审计自检 107→108、七套合计 245；新增九条 verified 定理使定理层 923→932，九条定理连同 premises 共 75 个叶值，新增 stats_source_contract 一行 info 占 1 个叶值，页面叶值由 78,749 增至 78,825。",
+      "conclusion": "第532轮收尾状态为版本 0.9.260、定理层 932 条、主审计自检 108 条、七套合计 245 条、info 16 条、counts 47 键、页面叶值 78,825",
+      "application": "用于后续轮次核对版本号、定理条数、自检条数、info 行数与页面叶值是否与第532轮收尾一致；任何一项偏离都说明统计契约或计数同步不完整。",
       "confidence": "verified"
     }
   ]
