@@ -445,6 +445,23 @@ checked 与 strict 相等及 variants 上界。main() 在五份实时报告检�
 共十七种漂移逐一命中）使主审计自检 109→110 条、七套合计 19+11+12+12+50+33+110=247 条；
 info 仍 17 条、counts 47→57 键；closing_counts_crosscheck 成功行扩写为五份收尾报告全覆盖。
 新增 9 条 verified 定理（941→950），版本升至 0.9.262。
+
+第 535 轮：给主审计报告的文本行补只读契约。新增 _QUALITY_INFO_LABEL_SEQUENCE（17 条
+info 固定标签次序：schema_contract、matchups.json、stats_source_contract、count_claims、
+page_freshness、script_inventory×7、selftest_summary、closing_reports、
+closing_counts_crosscheck、quality_report_contract）、_QUALITY_INFO_LABELS、
+_QUALITY_DIAG_ABS_PATH_RE 与 _quality_diag_text_issues()：核对 errors/warnings/infos
+条目为单行（禁换行/回车/制表符）、首尾无空白、不含本机绝对路径（/home、/Users、/tmp、
+/var、/private、盘符反斜杠或 file://）；infos 每行须为「标签: 非空说明」且标签已登记、
+标签序列恰为上述 17 项；errors/warnings 每行须以相对问题标签与分隔符开头，拒绝绝对路径、
+反斜杠与上级目录（..）标签，问题说明不得为空。_quality_report_contract_issues() 接入
+该文本契约，quality_report_contract 成功行改写为报 info 标签序列与列表行格式；info 仍
+17 条、counts 仍 57 键。selftest 追加 quality-report-text-contract-rejects-twelve-drifts
+（含两条合法中文标签/空格标签正例与 17 条完整标签序列夹具零误报；未知标签、全角冒号、
+空说明、首尾空白、嵌入换行、info 内绝对路径、标签乱序、重复 info、错误绝对路径标签、
+错误上级目录标签、警告含 Windows 绝对路径、警告缺标签共十二种漂移逐一命中）使主审计
+自检 110→111 条、七套合计 19+11+12+12+50+33+111=248 条；新增 9 条 verified 定理
+（950→959），版本升至 0.9.263。
 """
 import hashlib
 import importlib
@@ -2322,6 +2339,22 @@ _QUALITY_COUNTS_BOOL_KEYS = (
 _QUALITY_COUNTS_INT_KEYS = tuple(
     k for k in _QUALITY_COUNTS_KEYS if k not in _QUALITY_COUNTS_BOOL_KEYS
 )
+_QUALITY_INFO_LABEL_SEQUENCE = (
+    "schema_contract", "matchups.json", "stats_source_contract", "count_claims",
+    "page_freshness", "script_inventory", "script_inventory", "script_inventory",
+    "script_inventory", "script_inventory", "script_inventory", "script_inventory",
+    "script_inventory", "selftest_summary", "closing_reports",
+    "closing_counts_crosscheck", "quality_report_contract",
+)
+# 第535轮：info 固定 17 行与标签顺序；错误/警告须以相对问题标签开头。
+# （script_inventory 8 行来自五个子树分区、注释与口径表两条；其余九类各一条，合计 17。）
+_QUALITY_INFO_LABELS = tuple(dict.fromkeys(_QUALITY_INFO_LABEL_SEQUENCE))
+_QUALITY_DIAG_ABS_PATH_RE = re.compile(
+    r"(?:^|[\s\"\'(=，;；|])(?:/(?:home|Users|tmp|var|private)/|[A-Za-z]:\\|file://)")
+_QUALITY_DIAG_ASCII_TAG_RE = re.compile(
+    r"^([A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*)(?:: |：| )(.+)$")
+_QUALITY_DIAG_CJK_TAG_RE = re.compile(
+    r"^([\u4e00-\u9fff][\u4e00-\u9fffA-Za-z0-9_.-]{0,15})(?:: |：)(.+)$")
 
 
 _SCHEMA_TOP_KEYS = (
@@ -3007,8 +3040,46 @@ def _stats_source_contract_issues(matchup_stats, patch_stats, heroes_doc):
     return issues
 
 
+def _quality_diag_text_issues(list_key, items):
+    """第535轮：核对 errors/warnings/infos 的单行、相对标签、info 格式与路径卫生。"""
+    issues = []
+    for _i, _text in enumerate(items):
+        if not isinstance(_text, str) or not _text.strip():
+            continue
+        _n = _i + 1
+        if any(_ch in _text for _ch in "\r\n\t"):
+            issues.append("%s 第 %d 条须为单行（不得含换行、回车或制表符）" % (list_key, _n))
+        if _text != _text.strip():
+            issues.append("%s 第 %d 条首尾不得有空白" % (list_key, _n))
+        if _QUALITY_DIAG_ABS_PATH_RE.search(_text):
+            issues.append("%s 第 %d 条不得包含本机绝对路径" % (list_key, _n))
+        if list_key == "infos":
+            _m = re.match(r"^([a-z0-9_.-]+): (.+)$", _text)
+            if not _m:
+                issues.append("infos 第 %d 条须为「标签: 非空说明」格式" % _n)
+                continue
+            if _m.group(1) not in _QUALITY_INFO_LABELS:
+                issues.append("infos 第 %d 条标签 %s 不在登记表" % (_n, _m.group(1)))
+            if not _m.group(2).strip():
+                issues.append("infos 第 %d 条说明不得为空" % _n)
+            continue
+        _m = _QUALITY_DIAG_ASCII_TAG_RE.match(_text) or _QUALITY_DIAG_CJK_TAG_RE.match(_text)
+        if not _m:
+            issues.append("%s 第 %d 条须以相对问题标签与分隔符开头（标签: 说明 / 标签：说明 / 标签 说明）"
+                          % (list_key, _n))
+            continue
+        _tag, _detail = _m.group(1), _m.group(2)
+        if _tag.startswith(("/", "~")) or "\\" in _tag or re.match(r"^[A-Za-z]:", _tag) \
+                or ".." in _tag.split("/"):
+            issues.append("%s 第 %d 条问题标签须为相对标签（不得以绝对路径或上级目录开头）"
+                          % (list_key, _n))
+        if not _detail.strip():
+            issues.append("%s 第 %d 条问题说明不得为空" % (list_key, _n))
+    return issues
+
+
 def _quality_report_contract_issues(report):
-    """只读核对主审计自身报告的顶层键序、counts 键序、类型/范围与分项守恒。"""
+    """只读核对主审计自身报告的顶层键序、counts 键序、类型/范围、文本行格式与分项守恒。"""
     issues = []
     if not isinstance(report, dict):
         return ["顶层不是对象"]
@@ -3034,6 +3105,17 @@ def _quality_report_contract_issues(report):
         count = report.get(count_key)
         if not _is_int_not_bool(count) or count != len(items):
             issues.append(label)
+        issues.extend(_quality_diag_text_issues(list_key, items))
+
+    _infos = report.get("infos")
+    if isinstance(_infos, list):
+        _info_labels = []
+        for _line in _infos:
+            _lm = re.match(r"^([a-z0-9_.-]+): ", _line) if isinstance(_line, str) else None
+            _info_labels.append(_lm.group(1) if _lm else None)
+        if tuple(_info_labels) != _QUALITY_INFO_LABEL_SEQUENCE:
+            issues.append(
+                "info 标签序列须按登记次序且恰为 %d 条" % len(_QUALITY_INFO_LABEL_SEQUENCE))
 
     counts = report.get("counts")
     if not isinstance(counts, dict):
@@ -6007,9 +6089,13 @@ def selftest():
         try:
             _qr_base_531 = {
                 "generated_by": "scripts/quality_audit.py",
-                "error_count": 0, "warning_count": 0, "info_count": 1,
-                "errors": [], "warnings": [],
-                "infos": ["quality_report_contract: 自校核 problem 0"],
+                "error_count": 2, "warning_count": 2,
+                "info_count": len(_QUALITY_INFO_LABEL_SEQUENCE),
+                "errors": ["heroes.json: 缺少 id 的条目", "装备引用悬空：hero_builds 引用已移除装备"],
+                "warnings": ["page_freshness 差异 1 处 | page=x | fresh=y",
+                             "count_claims UNTAGGED a.json .x | 1 → 现 2 :: ctx"],
+                "infos": ["%s: 夹具行 %d" % (_lab, _idx + 1)
+                          for _idx, _lab in enumerate(_QUALITY_INFO_LABEL_SEQUENCE)],
                 "counts": {
                     "heroes": 127, "rules": 65, "inference": 914,
                     "count_claims": 209, "count_claims_untagged": 0, "count_claims_unresolved": 0,
@@ -6060,7 +6146,7 @@ def selftest():
 
             _cases_531 = (
                 (_qr_move_top_531, "顶层键集与顺序须恰为"),
-                (lambda d: d.__setitem__("error_count", 1), "error_count 须等于 errors 长度"),
+                (lambda d: d.__setitem__("error_count", 3), "error_count 须等于 errors 长度"),
                 (lambda d: d.__setitem__("info_count", 2), "info_count 须等于 infos 长度"),
                 (lambda d: _qr_mut_counts_531(d, lambda c: c.pop("quality_report_contract_count_keys")),
                  "counts 键集与顺序须恰为"),
@@ -6088,6 +6174,59 @@ def selftest():
         except Exception as _e:  # noqa: BLE001
             print("quality_audit: selftest round531 error %s: %s" % (type(_e).__name__, _e))
         record("quality-report-contract-rejects-eight-drifts", quality_report_contract_ok_531)
+
+        quality_report_text_contract_ok_535 = False
+        try:
+            _qt_base_535 = json.loads(json.dumps(_qr_base_531))
+            _qt_base_issues_535 = _quality_report_contract_issues(_qt_base_535)
+
+            def _qt_mut_535(mut):
+                _d = json.loads(json.dumps(_qt_base_535))
+                mut(_d)
+                return " ".join(_quality_report_contract_issues(_d))
+
+            _qt_cases_535 = (
+                (lambda d: d["infos"].__setitem__(0, "unknown_tag: 未登记标签"),
+                 "不在登记表"),
+                (lambda d: d["infos"].__setitem__(0, "schema_contract：全角冒号"),
+                 "须为「标签: 非空说明」格式"),
+                (lambda d: d["infos"].__setitem__(0, "schema_contract:    "),
+                 "说明不得为空"),
+                (lambda d: d["infos"].__setitem__(0, d["infos"][0] + " "),
+                 "首尾不得有空白"),
+                (lambda d: d["infos"].__setitem__(0, d["infos"][0] + "\n第二行"),
+                 "须为单行"),
+                (lambda d: d["infos"].__setitem__(0, "count_claims: 夹具含 /home/user/private.txt"),
+                 "不得包含本机绝对路径"),
+                (lambda d: d["infos"].__setitem__(0, "unknown_tag: 夹具行"),
+                 "info 标签序列须按登记次序"),
+                (lambda d: d["infos"].__setitem__(1, d["infos"][0]),
+                 "infos 条目不得重复"),
+                (lambda d: d.__setitem__("errors", ["/home/user/secret.py: boom"]),
+                 "相对问题标签"),
+                (lambda d: d.__setitem__("errors", ["../secret.py: boom"]),
+                 "相对标签"),
+                (lambda d: d.__setitem__(
+                    "warnings", ["page_freshness 发布副本 C:\\Users\\x\\index.html 落后"]),
+                 "不得包含本机绝对路径"),
+                (lambda d: d.__setitem__("warnings", ["没有标签的问题"]),
+                 "相对问题标签"),
+            )
+            _qt_ok_535 = not _qt_base_issues_535
+            if _qt_base_issues_535:
+                print("quality_audit: selftest round535 base report rejected %s"
+                      % (" | ".join(_qt_base_issues_535)[:240]))
+            for _mut, _expect in _qt_cases_535:
+                _joined = _qt_mut_535(_mut)
+                if _expect not in _joined:
+                    _qt_ok_535 = False
+                    print("quality_audit: selftest round535 miss %s -> %s"
+                          % (_expect, _joined[:240]))
+            quality_report_text_contract_ok_535 = _qt_ok_535
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round535 error %s: %s" % (type(_e).__name__, _e))
+        record("quality-report-text-contract-rejects-twelve-drifts",
+               quality_report_text_contract_ok_535)
 
         stats_source_contract_ok_532 = False
         try:
@@ -14183,7 +14322,7 @@ def main():
         )
 
     INFO.append(
-        "quality_report_contract: 自校核本报告顶层 %d 键、counts %d 键与 info %d 条"
+        "quality_report_contract: 自校核本报告顶层 %d 键、counts %d 键、info 标签序列 %d 条与列表行格式"
         "（列表计数守恒、非负整数非 bool、分项关系与收尾标志；问题 0）"
         % (len(_QUALITY_REPORT_TOP_KEYS), len(_QUALITY_COUNTS_KEYS), len(INFO) + 1)
     )

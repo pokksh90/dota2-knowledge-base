@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-20 09:25"
+    "last_updated": "2026-12-20 10:25"
   },
   "inferences": [
     {
@@ -12447,6 +12447,115 @@
       "derivation": "第533轮收尾为版本 0.9.261、定理 941 条、主审计自检 109 条、七套合计 246 条、info 17 条、counts 47 键、页面叶值 78,902。第534轮新增 10 个 counts 分母键（47→57）、十七漂移自检使主审计自检 109→110 与七套 246→247、新增 9 条 verified 定理（941→950），info 仍 17 条；新增计数键与定理字段共同改变页面叶值，最终以页面新鲜度报告实测为准（占位 78,986）。",
       "conclusion": "第534轮收尾状态为版本 0.9.262、定理层 950 条、主审计自检 110 条、七套合计 247 条、info 17 条、counts 57 键、页面叶值 78,986",
       "application": "用于核对第534轮之后的版本号、定理条数、自检条数、counts 键数与页面叶值；任何偏离说明五报告分母契约或页面同步未完成。",
+      "confidence": "verified"
+    },
+    {
+      "id": "quality-report-text-contract-info-label-sequence-and-format",
+      "title": "主审计 infos 固定 17 行标签序列与「标签: 非空说明」格式纳入自报告契约",
+      "premises": [
+        "quality-report-contract-lists-match-counts-and-infos-are-unique-nonempty",
+        "closing-counts-crosscheck-main-wiring-and-info-line"
+      ],
+      "derivation": "main() 按固定顺序追加常驻 info：schema_contract、matchups.json、stats_source_contract、count_claims、page_freshness、script_inventory（六个子树分区加注释与口径表共八行）、selftest_summary、closing_reports、closing_counts_crosscheck、quality_report_contract，合计 17 行。旧契约只查 infos 非空、不重复与计数相等，文本标签漂移或顺序颠倒都能通过。第535轮新增 _QUALITY_INFO_LABEL_SEQUENCE 与 _QUALITY_INFO_LABELS，逐行要求匹配「^[a-z0-9_.-]+: .+$」，标签须已登记，并核对提取出的标签序列恰为固定 17 项。",
+      "conclusion": "infos 不只是非空字符串数组：每行必须使用登记标签与半角冒号加空格，且 17 行标签顺序固定；标签未登记、全角冒号、说明为空、顺序调换或重复都会使自报告契约失败",
+      "application": "审计报告的下游消费者可按固定前缀读取各类检查结论；新增或重排 info 必须同步更新常量与自检，防止静默漂移。",
+      "confidence": "verified"
+    },
+    {
+      "id": "quality-report-text-contract-relative-diagnostic-tags",
+      "title": "errors/warnings 行必须以相对问题标签与分隔符开头，问题说明不得为空",
+      "premises": [
+        "quality-report-contract-fixes-eight-top-keys-and-47-count-keys",
+        "quality-report-text-contract-info-label-sequence-and-format"
+      ],
+      "derivation": "对执行错误与警告文本的实测显示，现有条目采用三类前缀：ASCII 标签接「: 」「：」或空格（如 heroes.json:、page_freshness 、count_claims UNTAGGED）、中文短语接「：」或「:」（如「装备引用悬空：」）。第535轮新增 _QUALITY_DIAG_ASCII_TAG_RE 与 _QUALITY_DIAG_CJK_TAG_RE，要求 errors/warnings 每行必以相对标签与分隔符起头，说明段非空；标签不得以 / 或 ~ 开头、不得含盘符或反斜杠、不得含 .. 上级段。",
+      "conclusion": "每条错误/警告必须可归因到相对问题标签（文件、脚本、检查名或中文问题类），不允许纯裸文本或绝对路径/上级目录标签，也不允许空说明",
+      "application": "诊断信息可稳定按标签聚合与定位；若某条 err/warn 写成无标签文本或泄漏本机路径标签，自报告契约在写盘前直接报错。",
+      "confidence": "verified"
+    },
+    {
+      "id": "quality-report-text-contract-single-line-and-no-absolute-path",
+      "title": "errors/warnings/infos 三类文本行均须单行、首尾无空白且不含本机绝对路径",
+      "premises": [
+        "quality-report-text-contract-relative-diagnostic-tags",
+        "quality-report-text-contract-info-label-sequence-and-format"
+      ],
+      "derivation": "三份列表既会进 JSON 报告，也会内联进静态页给用户查看；嵌入换行/回车/制表符会破坏单行形状，首尾空白会干扰按行解析，/home、/Users、/tmp、/var、/private 前缀、Windows 盘符反斜杠或 file:// 则是本机路径泄漏。_quality_diag_text_issues() 对每个列表统一检查三类禁用字符、strip 相等与 _QUALITY_DIAG_ABS_PATH_RE。",
+      "conclusion": "errors/warnings/infos 每条都是无控制字符、无首尾空白、无本机绝对路径的单行字符串；三份列表共享同一文本卫生底线",
+      "application": "报告与页面中的诊断行可直接按换行分割展示，且不会把生成环境的绝对路径带进公开仓库或页面。",
+      "confidence": "verified"
+    },
+    {
+      "id": "quality-report-text-contract-validates-all-three-lists",
+      "title": "文本行契约同时覆盖 errors、warnings 与 infos，且错误/警告与 info 使用不同规则",
+      "premises": [
+        "quality-report-text-contract-single-line-and-no-absolute-path",
+        "quality-report-text-contract-relative-diagnostic-tags"
+      ],
+      "derivation": "_quality_report_contract_issues() 在三个列表长度核对循环中调用 _quality_diag_text_issues(list_key, items)。三份列表共享单行、首尾空白与绝对路径检查；infos 额外要求登记标签、半角冒号与固定序列；errors/warnings 额外要求相对问题标签前缀、非空说明与禁止绝对/上级标签。两类规则按 list_key 分支互不混用。",
+      "conclusion": "文本契约不是只查 infos：errors/warnings 也受相对标签与路径卫生约束，而 info 的固定标签枚举不会误套到错误/警告上",
+      "application": "任意一类列表新增不合规文本都会在自校验阶段失败，无需等到页面浏览或人工排查。",
+      "confidence": "verified"
+    },
+    {
+      "id": "quality-report-text-contract-preserves-17-infos-and-57-counts",
+      "title": "第535轮只增加文本行契约，不改报告顶层八键、counts 57 键与 info 17 条",
+      "premises": [
+        "quality-report-text-contract-info-label-sequence-and-format",
+        "quality-report-contract-counts-internal-relations-round534"
+      ],
+      "derivation": "文本契约复用现有 quality_report_contract_problems 与 quality_report_contract_count_keys 两项计数，不新增 counts 键；quality_report_contract 常驻 info 仍为第 17 行，只把成功行描述扩写为同时报告 info 标签序列与列表行格式。因此顶层仍 8 键、counts 仍 57 键、info 仍 17 条，问题数继续通过既有自契约字段回写。",
+      "conclusion": "第535轮报告形状保持顶层 8 键、counts 57 键、info 17 条不变；文本行问题复用 quality_report_contract_problems，不会改变下游 counts 契约",
+      "application": "既有跨报告分母互证与 counts 契约无需改动即可继续消费；检视失败原因时直接看 quality_report_contract_problems 与 errors 前缀。",
+      "confidence": "verified"
+    },
+    {
+      "id": "quality-report-text-contract-round535-selftest-twelve-drifts",
+      "title": "文本行契约自检用 17 行夹具零误报并拒绝十二种行格式/路径/标签漂移",
+      "premises": [
+        "quality-report-text-contract-validates-all-three-lists",
+        "quality-report-text-contract-preserves-17-infos-and-57-counts"
+      ],
+      "derivation": "第535轮 selftest 以完整 17 条 info 标签序列夹具、两条合法 error（ASCII 冒号与中文冒号）和两条合法 warning（空格标签与中文冒号）验证零误报；再逐项注入十二种漂移：未知 info 标签、全角冒号、空说明、首尾空白、嵌入换行、info 含 /home 绝对路径、info 标签乱序、info 重复、error 绝对路径标签、error 上级目录标签、warning 含 Windows 绝对路径、warning 缺标签。每例断言对应问题短语进入 _quality_report_contract_issues() 输出。",
+      "conclusion": "新增用例 quality-report-text-contract-rejects-twelve-drifts 证明正例零误报且十二种文本漂移全部被拦，主审计自检 110→111 条、七套合计 247→248 条",
+      "application": "后续改 info 文案或 err/warn 输出格式时，自检会立即指出是标签登记、顺序、空白、控制字符、绝对路径还是相对标签问题。",
+      "confidence": "verified"
+    },
+    {
+      "id": "quality-report-text-contract-rebuilds-531-fixture-with-17-info-lines",
+      "title": "第531轮旧报告夹具升级为完整 17 条 info 与两条合法错误/警告，保持旧八漂移用例继续有效",
+      "premises": [
+        "quality-report-contract-selftest-rejects-eight-report-drifts",
+        "quality-report-text-contract-round535-selftest-twelve-drifts"
+      ],
+      "derivation": "第531轮夹具原本只有一条 info、errors/warnings 为空，在新增固定 17 序列和文本行契约后会因正例自身不合规而全红。第535轮把夹具 infos 改为按 _QUALITY_INFO_LABEL_SEQUENCE 生成 17 条唯一文本，errors/warnings 各改为两条合法诊断并同步 error_count/warning_count；旧用例中「error_count 加 1」漂移由改动前 0 改 1 调整为 2 改 3。",
+      "conclusion": "旧质量报告契约八漂移用例在新文本契约下仍先验证合法夹具零误报，再逐项命中八种原漂移",
+      "application": "收紧报告契约时须同步重建旧正例，避免旧夹具失效掩盖真实回归；该口径与第521轮 name_claims 正例重建一致。",
+      "confidence": "verified"
+    },
+    {
+      "id": "quality-report-text-contract-fails-through-existing-error-channel",
+      "title": "文本行契约失败时以 quality_report_contract 前缀进入 ERRORS，并回写 error_count 与 contract_problems",
+      "premises": [
+        "quality-report-text-contract-preserves-17-infos-and-57-counts",
+        "quality-report-contract-selftest-rejects-eight-report-drifts"
+      ],
+      "derivation": "main() 在构造 report 后调用 _quality_report_contract_issues(report)；该函数返回的全部文本问题与非文本问题合并为 _qr_issues_531。若有问题，逐条以「quality_report_contract: <问题>」追加到 ERRORS，随后回写 report.errors、error_count、counts.quality_report_contract_problems，并把最后一条 info 中的「问题 0」替换为问题数。",
+      "conclusion": "文本行契约失败不需要新增通道：它走既有自报告错误通道，使进程返回码为 1、contract_problems 非零且报告包含具体行号与原因",
+      "application": "CI 或定时任务只需检查 error_count 与 contract_problems 即可阻断带脏诊断文本的报告提交。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round535-audit-text-contract-bump-version-to-0.9.263-and-leaf-count-to-78986",
+      "title": "第535轮补主审计报告文本行契约，版本升至 0.9.263、定理层 959 条、自检 111 条",
+      "premises": [
+        "quality-report-text-contract-info-label-sequence-and-format",
+        "quality-report-text-contract-round535-selftest-twelve-drifts",
+        "quality-report-text-contract-rebuilds-531-fixture-with-17-info-lines"
+      ],
+      "derivation": "第534轮收尾为版本 0.9.262、定理 950 条、主审计自检 110 条、七套合计 247 条、info 17 条、counts 57 键、页面叶值 78,986。第535轮新增文本行只读契约与十二漂移自检，使主审计自检 110→111 与七套 247→248、新增 9 条 verified 定理（950→959），info 仍 17 条、counts 仍 57 键；新增定理与成功行文案改变页面叶值，最终以页面新鲜度报告实测为准。",
+      "conclusion": "第535轮收尾状态为版本 0.9.263、定理层 959 条、主审计自检 111 条、七套合计 248 条、info 17 条、counts 57 键、页面叶值 79,059",
+      "application": "用于核对第535轮之后的版本号、定理条数、自检条数、counts 键数与页面叶值；任何偏离说明文本行契约或页面同步未完成。",
       "confidence": "verified"
     }
   ]
