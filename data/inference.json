@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-20 20:25"
+    "last_updated": "2026-12-20 21:25"
   },
   "inferences": [
     {
@@ -13645,6 +13645,114 @@
       "derivation": "第545轮在 _closing_report_semantics() 的 count_claim 分支补齐 untagged 九键跨字段契约（file 六源白名单、path/claim/context 非空、scope 枚举、n 出现在 claim、owner 属 actual、actual 对齐 actual[owner] 且仅自指判定类少 1、n 与 actual 不等）和 name_claims 子集守恒（条数≤claim_count、按状态计数≤counts 分项），同步修正第518/521/525轮合成夹具为合法条目，新增十四漂移自检；版本由 0.9.272 升至 0.9.273，推理层新增 9 条 verified 定理后由 1040 条增至 1049 条，主审计自检由 120 条增至 121 条，七套合计由 257 条增至 258 条，info 仍 17 条、counts 仍 57 键；重建页面后公开页面叶值由 79,717 增至 79,789（新增 9 条定理计 72 个叶值）。",
       "conclusion": "第545轮收尾状态：版本 0.9.273、inference 1049、主审计自检 121 条、七套 258 条，info 仍 17 条、counts 仍 57 键，页面叶值 79,789。",
       "application": "发布与后续轮次以版本 0.9.273、inference 1049、自检 121/258 与叶值 79,789 为上一轮基线，继续核对收尾报告与 schema 剩余边界。",
+      "confidence": "verified"
+    },
+    {
+      "id": "leveling-variant-tier-order-is-hash-seed-dependent-before-round546",
+      "title": "加点预算变体档位表的旧生成顺序来自集合并集迭代，会随 hash seed 漂移",
+      "premises": [
+        "leveling-budget-and-skill-plan-audits-must-expose-pure-build-report",
+        "closing-semantic-leveling-variant-fields-must-be-nonempty"
+      ],
+      "derivation": "第546轮前 check_leveling_budget.build_report() 先由 order 统计 order_cnt、由英雄槽位构造 names，再以 set(names) | set(order_cnt) 汇总 total，最后用 {s: total[s] for s in total if total[s]} 生成变体档位表。Python 字符串集合的迭代顺序受进程 hash seed 影响，同一份英雄数据在不同进程可能输出不同键序；第524轮语义契约只要求档位表键为非空字符串、值 1~4、和为 14 且 4 档个数匹配描述，未约束键序。",
+      "conclusion": "旧 build_report() 的变体档位表键序不是稳定契约，不能把某次运行观察到的顺序当成可断言规范。",
+      "application": "跨进程生成或比对 leveling_budget_report 时，必须先把档位表键序固定为确定性顺序，再在语义层锁定该顺序。",
+      "confidence": "verified"
+    },
+    {
+      "id": "leveling-variant-builder-must-sort-tier-keys",
+      "title": "加点预算生成器必须按技能 id 字典序输出变体档位表",
+      "premises": [
+        "leveling-variant-tier-order-is-hash-seed-dependent-before-round546",
+        "round524-leveling-key-order-and-sort-contracts-bump-version-to-0.9.252-and-leaf-count-to-78202"
+      ],
+      "derivation": "第546轮把 build_report() 的档位表推导式改为 `{s: total[s] for s in sorted(total) if total[s]}`，先对 total 的全部键按字符串字典序排序再过滤零值。sorted 对同一键集合返回确定顺序，与集合迭代和 hash seed 无关；重新生成的 data/leveling_budget_report.json 中 dark-willow 档位表由旧顺序变为 dark_willow_bedlam、dark_willow_bramble_maze、dark_willow_cursed_crown、dark_willow_shadow_realm、dark_willow_terrorize。",
+      "conclusion": "leveling_budget_report 的每个变体档位表都以技能 id 严格字典序落盘，重复生成得到相同键序。",
+      "application": "修改 build_report() 的变体汇总逻辑时，必须保留 sorted(total)，并同步运行 check_leveling_budget 的排序自检与主审计语义校验。",
+      "confidence": "verified"
+    },
+    {
+      "id": "leveling-variant-tier-keys-must-be-strictly-sorted",
+      "title": "leveling_budget_report 变体档位表键须按字典序严格升序",
+      "premises": [
+        "leveling-variant-builder-must-sort-tier-keys",
+        "closing-semantic-leveling-variant-fields-must-be-nonempty"
+      ],
+      "derivation": "第546轮在 _closing_report_semantics() 的 leveling 分支中，当档位表所有键均为字符串时取 list(tiers)，若存在相邻 tkeys[i] >= tkeys[i+1] 就报「variants[i] 的档位表键须按字典序严格升序」。JSON 对象键天然唯一，因此严格升序等价于键集合恰为 sorted 后的顺序且无重复；单键表按长度为零的相邻比较自动通过。与生成器第546轮的 sorted(total) 同口径。",
+      "conclusion": "任何变体档位表若键序倒置（如 b 在 a 前）都会被收尾语义校验拒绝并定位到 variants[i]。",
+      "application": "手工修复或合成 leveling_budget 报告夹具时，档位表键必须按字典序排列，不能沿用旧运行或随手书写的顺序。",
+      "confidence": "verified"
+    },
+    {
+      "id": "leveling-variant-tier-keys-must-not-have-edge-whitespace",
+      "title": "变体档位表键不得含首尾空白，去空白非空不等于键本身规范",
+      "premises": [
+        "closing-semantic-leveling-variant-fields-must-be-nonempty",
+        "leveling-variant-tier-keys-must-be-strictly-sorted"
+      ],
+      "derivation": "原字段契约只用 k.strip() 判断档位表键非空，因此键 \" a_skill\" 去空白后非空可以通过，排序时也会排在合法键之前；生成器的技能 id 不含首尾空白。第546轮追加 `any(isinstance(k, str) and k != k.strip() for k in tiers)` 检查，命中即报「variants[i] 的档位表键不得含首尾空白」。",
+      "conclusion": "档位表键必须与 strip 后完全相同，仅去空白非空不足以通过契约。",
+      "application": "合成夹具或修复报告时，不能给技能 id 加前导或尾随空格来绕过重复键或排序检查。",
+      "confidence": "verified"
+    },
+    {
+      "id": "leveling-variant-slug-and-desc-must-not-have-edge-whitespace",
+      "title": "变体 slug 与 desc 不得含首尾空白，且 desc 仍须匹配固定格式",
+      "premises": [
+        "closing-semantic-leveling-variant-fields-must-be-nonempty",
+        "closing-semantic-leveling-variants-are-strictly-sorted-unique-slugs"
+      ],
+      "derivation": "原契约对 slug/desc 也只做 strip 非空判断，slug 写成 \" broodmother\" 仍可通过非空与 slug 升序检查；第546轮显式比较 item[0] != item[0].strip() 报「variants[i] 的 slug 不得含首尾空白」，比较 item[1] != item[1].strip() 报「variants[i] 的 desc 不得含首尾空白」。desc 随后还要通过完整的「4档技能 N 个」正则匹配，带首尾空白本身也会被格式检查拒绝。",
+      "conclusion": "变体 slug 与 desc 必须是去空白前后一致的规范字符串，首尾空白不再被容忍。",
+      "application": "报告夹具中的 slug 必须直接使用英雄 slug，desc 必须直接以「4档技能」开头且以「个」结尾。",
+      "confidence": "verified"
+    },
+    {
+      "id": "leveling-variant-desc-count-must-be-canonical-ascii-digits",
+      "title": "变体描述中的 4 档技能数 N 须为无前导零的 ASCII 数字并允许 0",
+      "premises": [
+        "closing-semantic-leveling-variant-must-match-fours-and-fourteen",
+        "leveling-variant-slug-and-desc-must-not-have-edge-whitespace"
+      ],
+      "derivation": "旧正则 `4档技能 (\\d+) 个` 中 \\d 在 Python 默认匹配 Unicode 十进制数字，且允许 01 这类前导零写法，int() 又能把「01」和「١」解析为 1，于是与档位表 4 档技能数 1 也能对上。生成器使用 %d 输出 ASCII 规范整数，并可能输出「4档技能 0 个」（五技能合计 14 且无 4 档，如 3+3+3+3+2）。第546轮把正则收紧为 `4档技能 (0|[1-9][0-9]*) 个`，保持 0 合法并拒绝前导零与 Unicode 数字。",
+      "conclusion": "desc 中的数字部分必须是 0 或不带前导零的 ASCII 正整数，否则报「描述须为「4档技能 N 个」」。",
+      "application": "测试或修复 leveling 报告时，描述只能用生成器同款十进制 ASCII 写法；验证零 4 档英雄时使用「4档技能 0 个」。",
+      "confidence": "verified"
+    },
+    {
+      "id": "leveling-write-report-and-drift-compare-are-key-order-insensitive",
+      "title": "写后比较与收尾漂移比较均为 Python 对象相等，无法发现 dict 键序漂移",
+      "premises": [
+        "leveling-write-report-must-reread-and-compare-after-writing",
+        "closing-reports-check-must-compare-all-top-level-keys-and-name-diffs"
+      ],
+      "derivation": "check_leveling_budget.write_report() 把内存报告按 JSON 规范化后与磁盘重读对象比较，收尾一致性 _closing_report_drift() 则对磁盘报告与实时 build_report() 的顶层值做 != 比较；两处都是 Python dict/list 结构相等，dict 相等不比较键插入顺序。因此若生成器仍按集合迭代输出档位表，即使两次运行的档位表键序不同，两处比较仍判相等，不会报漂移。",
+      "conclusion": "键序稳定性不能依赖写后重读或报告-实时重算漂移检查，必须由生成器的 sorted 输出加语义层的严格升序断言共同保证。",
+      "application": "今后为其他报告引入有序 dict 契约时，需同时在生成器固定顺序并在语义层断言键序，不能只依赖对象相等的漂移比较。",
+      "confidence": "verified"
+    },
+    {
+      "id": "leveling-variant-contract-selftest-rejects-six-drifts-and-pins-builder",
+      "title": "新增自检与生成器用例共同锁定档位表键序和规范描述契约",
+      "premises": [
+        "leveling-variant-tier-keys-must-be-strictly-sorted",
+        "leveling-variant-desc-count-must-be-canonical-ascii-digits"
+      ],
+      "derivation": "主审计新增 leveling-variant-tier-order-and-canonical-desc-rejects-six-drifts：以实时 build_report()、第二变体两份排序表、零 4 档合法表（3+3+3+3+2 且「4档技能 0 个」）以及槽位顺序为 z/a/m/b/y 的生成器夹具断言零误报，生成器夹具要求返回档位表键严格为 a_skill/b_skill/m_skill/y_skill/z_skill 且零错误；再逐一注入档位表倒序、键前导空白、slug 前导空白、desc 首尾空白、desc 前导零 01、desc Unicode 数字 ١ 共六种漂移并断言命中预期诊断。check_leveling_budget.selftest() 追加 build-report-sorts-variant-tier-keys 用例（自检 12→13 条），主审计自检 121→122 条、七套合计 258→260 条。",
+      "conclusion": "生成器排序行为与语义层键序/空白/数字契约均有正负夹具覆盖，构成第546轮的回归基线。",
+      "application": "后续修改 build_report()、leveling 语义分支或相关夹具后，以该自检、check_leveling 13 条自检和真实报告零问题作为回归门槛。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round546-audit-leveling-variant-tier-order-bump-version-to-0.9.274-and-leaf-count-79861",
+      "title": "第546轮收尾：变体档位表稳定键序与规范文本契约、版本 0.9.274 与叶值 79,861",
+      "premises": [
+        "leveling-variant-contract-selftest-rejects-six-drifts-and-pins-builder",
+        "leveling-variant-builder-must-sort-tier-keys"
+      ],
+      "derivation": "第546轮把 check_leveling_budget.build_report() 的变体档位表改为 sorted(total) 输出并在 check_leveling_budget 自检新增槽位倒序用例（12→13 条），重新生成 data/leveling_budget_report.json 使 dark-willow 档位表按字典序落盘；quality_audit 的 leveling 语义分支新增档位表严格升序、键/slug/desc 无首尾空白、desc 计数为无前导零 ASCII 数字（允许 0）契约，并新增六漂移自检。版本由 0.9.273 升至 0.9.274，推理层新增 9 条 verified 定理后由 1049 条增至 1058 条，主审计自检由 121 条增至 122 条，七套合计由 258 条增至 260 条，info 仍 17 条、counts 仍 57 键；重建页面后公开页面叶值由 79,789 增至 79,861（新增 9 条定理计 72 个叶值）。",
+      "conclusion": "第546轮收尾状态：版本 0.9.274、inference 1058、主审计自检 122 条、七套 260 条，info 17 条、counts 57 键，页面叶值 79,861。",
+      "application": "发布与后续轮次以版本 0.9.274、inference 1058、自检 122/260 与叶值 79,861 为上一轮基线，继续核对 schema 契约与收尾报告剩余交叉口径。",
       "confidence": "verified"
     }
   ]

@@ -610,6 +610,19 @@ count-claim-untagged-cross-field-and-name-subset-rejects-fourteen-drifts，以�
 合法夹具与自指判定类合法夹具零误报，再逐一注入十四种漂移。主审计自检 120→121 条、七套
 合计 257→258 条；info 仍 17 条、counts 仍 57 键；新增 9 条 verified 定理（1040→1049），
 版本升至 0.9.273。
+
+第 546 轮：给 leveling_budget_report 的变体档位表补稳定键序与规范文本契约。此前 check_leveling_budget.
+build_report() 用 `{s: total[s] for s in total if total[s]}` 输出档位表，而 total 键来自
+`set(names) | set(order_cnt)`，迭代顺序随进程 hash seed 变化；write_report() 的重读比较与收尾报告的
+漂移比较都是 Python 对象相等，对 dict 键序不敏感，键序漂移不会报错。本轮把生成器改为 `sorted(total)`
+稳定字典序，并在 _closing_report_semantics() 的 leveling 分支要求：variants 每项档位表键须按字典序
+严格升序且不得含首尾空白、slug 与 desc 不得含首尾空白、desc 的 N 须为无前导零的 ASCII 数字
+（0 或 [1-9][0-9]*，拒收 04 与 Unicode 数字）。同步在 check_leveling_budget 自检追加槽位倒序夹具的
+build-report-sorts-variant-tier-keys 用例（自检 12→13 条），并重新生成 data/leveling_budget_report.json
+使 dark-willow 档位表按字典序落盘；新增自检
+leveling-variant-tier-order-and-canonical-desc-rejects-six-drifts，以真实与合法夹具零误报、生成器夹具
+键序断言及六种漂移逐一拒绝验证。主审计自检 121→122 条、七套合计 258→260 条；info 仍 17 条、counts
+仍 57 键；新增 9 条 verified 定理（1049→1058），版本升至 0.9.274。
 """
 import hashlib
 import importlib
@@ -1421,7 +1434,8 @@ _SEM_SKILL_CHECK_NAMES = (
 # check_leveling_budget.build_report() 同样按固定键序构造：顶层五键、errors 每项 [slug, 阶段, 说明]
 # （外层 for slug in sorted(hb) 使 errors 的 hero 非降序；同一 hero 在 L1/L2 后即 continue，L3 越档循环后
 # 也 continue，L3b 仅一条，故同一 hero 的错误阶段必全同，多条时只能全为 L3）、variants 每项
-# [slug, "4档技能 N 个", {技能: 档位}]（仅对无错且 4 档数≠3 的 hero 追加，故 variant slug 严格升序且不重复）。
+# [slug, "4档技能 N 个", {技能: 档位}]（仅对无错且 4 档数≠3 的 hero 追加，故 variant slug 严格升序且不重复；
+# 第546轮起档位表按 sorted(total) 字典序输出，desc 的 N 为无前导零 ASCII 数字，slug/desc/键无首尾空白）。
 _SEM_LEVELING_TOP_KEYS = ("checked_strict", "error_count", "errors", "variant_count", "variants")
 
 # check_page_freshness.compare() 只产出七种 diff：value/type/missing-in-page/extra-in-page/length
@@ -2170,8 +2184,18 @@ def _closing_report_semantics(label, doc):
                 if not (item[0].strip() and item[1].strip()
                         and all(isinstance(k, str) and k.strip() for k in item[2])):
                     bad("variants[%d]" % idx, "的 slug/desc 须为非空字符串且档位表键须为非空字符串")
+                if item[0] != item[0].strip():
+                    bad("variants[%d]" % idx, "的 slug 不得含首尾空白")
+                if item[1] != item[1].strip():
+                    bad("variants[%d]" % idx, "的 desc 不得含首尾空白")
                 tiers = item[2]
-                noted = re.fullmatch(r"4档技能 (\d+) 个", item[1])
+                if any(isinstance(k, str) and k != k.strip() for k in tiers):
+                    bad("variants[%d]" % idx, "的档位表键不得含首尾空白")
+                if all(isinstance(k, str) for k in tiers):
+                    tkeys = list(tiers)
+                    if any(tkeys[i] >= tkeys[i + 1] for i in range(len(tkeys) - 1)):
+                        bad("variants[%d]" % idx, "的档位表键须按字典序严格升序")
+                noted = re.fullmatch(r"4档技能 (0|[1-9][0-9]*) 个", item[1])
                 if noted is None:
                     bad("variants[%d]" % idx, "描述须为「4档技能 N 个」")
                     continue
@@ -8100,6 +8124,109 @@ def selftest():
             print("quality_audit: selftest round545 error %s: %s" % (type(_e).__name__, _e))
         record("count-claim-untagged-cross-field-and-name-subset-rejects-fourteen-drifts",
                count_untagged_ok_545)
+
+        # 第546轮：leveling_budget_report 的变体档位表键序与规范文本契约（档位表键严格字典序升序
+        # 且无首尾空白、slug/desc 无首尾空白、desc 的 N 为无前导零 ASCII 数字并允许 0 个）。
+        # 一条用真实 build_report()、合法夹具、0 个合法夹具与槽位倒序生成器夹具验证零误报与键序排序，
+        # 一条逐一注入六种键序/空白/数字漂移。
+        lvl_ord_ok_546 = True
+        try:
+            def _rich_lvl_546_sorted():
+                d546 = sem_copy("data/leveling_budget_report.json")
+                d546["variants"] = [
+                    ["broodmother", "4档技能 1 个",
+                     {"a_skill": 4, "b_skill": 3, "c_skill": 3, "d_skill": 2, "e_skill": 2}],
+                    ["dark-willow", "4档技能 2 个",
+                     {"a_skill": 4, "b_skill": 4, "c_skill": 3, "d_skill": 2, "e_skill": 1}],
+                ]
+                d546["variant_count"] = 2
+                return d546
+
+            if mod_524 is None:
+                lvl_ord_ok_546 = False
+                print("quality_audit: selftest round546 leveling module unavailable")
+            else:
+                built_546 = mod_524.build_report()
+                real_issues_546 = _closing_report_semantics(
+                    "data/leveling_budget_report.json", built_546)
+                sorted_issues_546 = _closing_report_semantics(
+                    "data/leveling_budget_report.json", _rich_lvl_546_sorted())
+                zero_546 = _rich_lvl_546_sorted()
+                zero_546["variants"][0][1] = "4档技能 0 个"
+                zero_546["variants"][0][2] = {"a_skill": 3, "b_skill": 3, "c_skill": 3,
+                                              "d_skill": 3, "e_skill": 2}
+                zero_issues_546 = _closing_report_semantics(
+                    "data/leveling_budget_report.json", zero_546)
+                hb_546 = {"z-hero": {"skill_plan": {
+                    "then": "9 级 泽 10 级 阿 11 级 玛 12 级 贝 13 级 忆 14 级 泽 "
+                            + "15~17 级 3 点结构性不可用 18 级第三档给玛",
+                    "order": [{"skill": "z_skill"}, {"skill": "z_skill"},
+                              {"skill": "a_skill"}, {"skill": "a_skill"}, {"skill": "a_skill"},
+                              {"skill": "m_skill"}, {"skill": "b_skill"}, {"skill": "y_skill"}],
+                }}}
+                names_546 = {"z_skill": "泽", "a_skill": "阿", "m_skill": "玛",
+                             "b_skill": "贝", "y_skill": "忆"}
+                ab_546 = {k: {"name_zh": v, "mana_cost": ["1", "2", "3", "4"]}
+                          for k, v in names_546.items()}
+                hbases_546 = {"z-hero": {"abilities": list(names_546)}}
+                rep_546 = mod_524.build_report(hb=hb_546, ab=ab_546, hbase=hbases_546)
+                fixture_issues_546 = _closing_report_semantics(
+                    "data/leveling_budget_report.json", rep_546)
+                tiers_546 = rep_546["variants"][0][2] if rep_546["variants"] else {}
+                built_tiers_sorted_546 = all(
+                    list(it[2]) == sorted(it[2]) for it in built_546.get("variants", [])
+                    if isinstance(it, list) and len(it) == 3 and isinstance(it[2], dict))
+                if (real_issues_546 or sorted_issues_546 or zero_issues_546
+                        or fixture_issues_546 or not built_tiers_sorted_546
+                        or rep_546.get("error_count") != 0 or rep_546.get("variant_count") != 1
+                        or list(tiers_546) != ["a_skill", "b_skill", "m_skill",
+                                               "y_skill", "z_skill"]):
+                    lvl_ord_ok_546 = False
+                    print("quality_audit: selftest round546 legal fixture rejected %s"
+                          % (" | ".join(real_issues_546 + sorted_issues_546 + zero_issues_546
+                                        + fixture_issues_546)[:300]
+                             or "generator tiers key order mismatch"))
+
+            def _drift_546(mut):
+                d546 = _rich_lvl_546_sorted()
+                mut(d546)
+                return " ".join(_closing_report_semantics(
+                    "data/leveling_budget_report.json", d546))
+
+            def _tiers_546(tbl, desc="4档技能 1 个"):
+                def _m(d):
+                    d["variants"][0][1] = desc
+                    d["variants"][0][2] = tbl
+                return _m
+
+            _cases_546 = (
+                (_tiers_546({"b_skill": 4, "a_skill": 3, "c_skill": 3, "d_skill": 2, "e_skill": 2}),
+                 "variants[0] 的档位表键须按字典序严格升序"),
+                (_tiers_546({" a_skill": 4, "b_skill": 3, "c_skill": 3, "d_skill": 2, "e_skill": 2}),
+                 "variants[0] 的档位表键不得含首尾空白"),
+                (lambda d: d["variants"][0].__setitem__(0, " broodmother"),
+                 "variants[0] 的 slug 不得含首尾空白"),
+                (_tiers_546({"a_skill": 4, "b_skill": 3, "c_skill": 3, "d_skill": 2, "e_skill": 2},
+                            " 4档技能 1 个"),
+                 "variants[0] 的 desc 不得含首尾空白"),
+                (_tiers_546({"a_skill": 4, "b_skill": 3, "c_skill": 3, "d_skill": 2, "e_skill": 2},
+                            "4档技能 01 个"),
+                 "描述须为「4档技能 N 个」"),
+                (_tiers_546({"a_skill": 4, "b_skill": 3, "c_skill": 3, "d_skill": 2, "e_skill": 2},
+                            "4档技能 ١ 个"),
+                 "描述须为「4档技能 N 个」"),
+            )
+            for _mut_546, _expect_546 in _cases_546:
+                _joined_546 = _drift_546(_mut_546)
+                if _expect_546 not in _joined_546:
+                    lvl_ord_ok_546 = False
+                    print("quality_audit: selftest round546 miss %s -> %s"
+                          % (_expect_546, _joined_546[:240]))
+        except Exception as _e:  # noqa: BLE001
+            lvl_ord_ok_546 = False
+            print("quality_audit: selftest round546 error %s: %s" % (type(_e).__name__, _e))
+        record("leveling-variant-tier-order-and-canonical-desc-rejects-six-drifts",
+               lvl_ord_ok_546)
 
         # 第514轮追加两条：评估共享模块抽离风险后不改结构，改为七支脚本本地路径守卫与异常摘要的差分一致性测试，
         # 以及成功行/失败恢复路径的绝对路径排查夹具。

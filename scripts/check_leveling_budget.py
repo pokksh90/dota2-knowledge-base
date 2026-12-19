@@ -55,6 +55,14 @@ PermissionError 均被替换并压成一行，write_report 输出仍单行且不
 第 515 轮：三类写报告失败与实际 write_report() 输出此前只做空表断言，补一条 write-report-failure-channel-turns-red-on-injected-report-line 用例：
 把 out2/out3/out4/out5/out_x 合并成真实失败诊断通道，先断言干净通道对三针为空表，再按同前缀拼接含 REPORT_REL 与临时目录/仓库根的失败诊断注入行，
 断言单针命中 [td]/[ROOT] 且双针按传入针序返回 [ROOT, td] 或 [td, ROOT]；自检十一条→十二条。
+
+第 546 轮：build_report() 的变体档位表原先按 `{s: total[s] for s in total if total[s]}` 输出，而 total 的键来自
+`set(names) | set(order_cnt)`，迭代顺序受 Python 进程 hash seed 影响，同一份数据在不同进程可生成不同键序的
+variants 档位表；write_report() 的逐值比较对 dict 键序不敏感，quality_audit 的收尾漂移比较也是对象相等，均无法
+发现键序漂移。本轮改为 `for s in sorted(total)` 按技能 id 字典序稳定生成，并在自检追加一条
+build-report-sorts-variant-tier-keys 用例：用槽位顺序与字典序相反的夹具验证变体档位表键严格升序且报告零错误；
+自检十二条→十三条。quality_audit 第 546 轮同步把档位表键严格升序、键与 slug/desc 无首尾空白、desc 计数为
+无前导零 ASCII 数字纳入只读语义契约。
 """
 import json
 import os
@@ -257,7 +265,7 @@ def build_report(hb=None, ab=None, hbase=None):
             errors.append((slug, 'L3', '18 级第三档给了 %s，但 2 档技能是 %s' % (hit, n2)))
         if len([s for s, v in total.items() if v == 4]) != 3:
             variants.append((slug, '4档技能 %d 个' % len([s for s, v in total.items() if v == 4]),
-                             {s: total[s] for s in total if total[s]}))
+                             {s: total[s] for s in sorted(total) if total[s]}))
 
     return {'checked_strict': checked, 'error_count': len(errors),
             'errors': [list(e) for e in errors], 'variant_count': len(variants),
@@ -378,7 +386,26 @@ def selftest():
                and rep_br == {'checked_strict': 1, 'error_count': 1,
                               'errors': [['h_fixture', 'L1', '等级覆盖 []']],
                               'variant_count': 0, 'variants': []})
-        rendered = "\n".join(emitted + ['check_leveling_budget: selftest 12/12 passed'])
+        # 第546轮：槽位顺序 z/a/m/b/y 故意与字典序相反，变体档位表键必须按技能 id 升序稳定输出。
+        hb_sort = {'z-hero': {'skill_plan': {
+            'then': '9 级 泽 10 级 阿 11 级 玛 12 级 贝 13 级 忆 14 级 泽 '
+                    + MARK + ' 18 级第三档给玛',
+            'order': [{'skill': 'z_skill'}, {'skill': 'z_skill'},
+                      {'skill': 'a_skill'}, {'skill': 'a_skill'}, {'skill': 'a_skill'},
+                      {'skill': 'm_skill'}, {'skill': 'b_skill'}, {'skill': 'y_skill'}],
+        }}}
+        names_sort = {'z_skill': '泽', 'a_skill': '阿', 'm_skill': '玛',
+                      'b_skill': '贝', 'y_skill': '忆'}
+        ab_sort = {k: {'name_zh': v, 'mana_cost': ['1', '2', '3', '4']}
+                   for k, v in names_sort.items()}
+        hbase_sort = {'z-hero': {'abilities': list(names_sort)}}
+        rep_sort = build_report(hb=hb_sort, ab=ab_sort, hbase=hbase_sort)
+        tiers_sort = rep_sort['variants'][0][2] if rep_sort['variants'] else {}
+        record('build-report-sorts-variant-tier-keys',
+               rep_sort['error_count'] == 0 and rep_sort['variant_count'] == 1
+               and list(tiers_sort) == ['a_skill', 'b_skill', 'm_skill', 'y_skill', 'z_skill']
+               and sum(tiers_sort.values()) == 14)
+        rendered = "\n".join(emitted + ['check_leveling_budget: selftest 13/13 passed'])
         td_line = 'check_leveling_budget: selftest PASS fake-case at ' + os.path.join(td, 'x.json')
         root_line = 'check_leveling_budget: selftest PASS fake-case at ' + os.path.join(ROOT, 'README.md')
         record('selftest-output-omits-repo-root-and-temp-abs-path',
