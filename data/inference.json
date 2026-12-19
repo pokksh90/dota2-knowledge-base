@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-20 12:25"
+    "last_updated": "2026-12-20 13:25"
   },
   "inferences": [
     {
@@ -12782,6 +12782,114 @@
       "derivation": "第536轮收尾为版本 0.9.264、定理 968 条、主审计自检 112 条、七套合计 249 条、info 17 条、counts 57 键、页面叶值 79,139。第537轮补 ok=false 时 problems 非零守恒与十四种负向分支漂移自检，使主审计自检 112→113、七套 249→250、新增 9 条 verified 定理（968→977），info 仍 17 条、counts 仍 57 键；页面叶值以页面新鲜度报告实测为准。",
       "conclusion": "第537轮收尾状态为版本 0.9.265、定理层 977 条、主审计自检 113 条、七套合计 250 条、info 17 条、counts 57 键、页面叶值 79,213",
       "application": "用于核对第537轮之后的版本号、定理条数、自检条数、counts 键数与页面叶值；任何偏离说明负向分支契约或页面同步未完成。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-counts-crosscheck-prefix-counts-shape-and-positive",
+      "title": "跨报告分母契约须把 annotations.prefix_counts 当分项映射核对类型与正整数",
+      "premises": [
+        "closing-counts-crosscheck-annotations-and-runbook",
+        "closing-semantic-inventory-prefix-counts-values-are-positive"
+      ],
+      "derivation": "第527轮语义层已要求 prefix_counts 键在词表内、值为正整数；跨报告层此前的注释核对只读取 uncommented/prefixed/prefix_missing/prefix_unknown/prefix_scope_invalid/generated_missing_script，未直接读 prefix_counts。本轮在 _closing_counts_crosscheck_issues() 中把 prefix_counts 当只读映射核对：必须是对象，键为非空字符串，值为非负整数类型的正整数（排除 bool），否则报错。",
+      "conclusion": "annotations.prefix_counts 在跨报告分母契约中须为对象，且每项键为非空字符串、值为正整数（bool 与字符串均拒绝）",
+      "application": "用于核对注释分项计数没有被静默跳过或降级为总数字段；出现非对象、零、负数、bool、字符串时立即按 closing_counts_crosscheck 前缀报错。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-counts-crosscheck-prefix-counts-sum-equals-prefixed",
+      "title": "prefix_counts 分项之和必须等于 annotations.prefixed 且与 counts.annotations_prefixed 同源",
+      "premises": [
+        "closing-counts-crosscheck-prefix-counts-shape-and-positive",
+        "closing-semantic-inventory-prefix-counts-values-are-positive"
+      ],
+      "derivation": "check_script_inventory 的 _annotations() 对每个通过缺前缀与未知前缀检查的行按前缀累加 prefix_counts，因而每个有效前缀行恰贡献 1，分项之和 = prefixed。跨报告层先核对 prefixed 与 counts.annotations_prefixed 相等，再核对 prefix_counts 正整数分项之和等于 prefixed；两条同时成立时分项总和不直接连 counts 也 transitive 同源。",
+      "conclusion": "当 prefix_counts 为合法正整数映射且 prefixed 为非负整数时，sum(prefix_counts.values()) 必须等于 annotations.prefixed，并通过 _eq_count 等于 counts.annotations_prefixed",
+      "application": "用于发现注释分项分布漏计、重计或总数与分项不同步；任一分项被改小/清空/与 prefixed 脱节都会触发跨报告错误。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-counts-crosscheck-scope-invalid-bounded-by-prefixed",
+      "title": "prefix_scope_invalid 条目数不得超过 prefixed，因为作用域异常仍计入有效前缀分项",
+      "premises": [
+        "closing-semantic-inventory-scope-invalid-files-are-prefixed-and-counted",
+        "closing-counts-crosscheck-prefix-counts-sum-equals-prefixed"
+      ],
+      "derivation": "_annotations() 先按词表合法前缀累加 prefix_counts，再判断该前缀是否属当前作用域允许集合，因此作用域不符的行仍计入 prefix_counts 与 prefixed。prefix_scope_invalid 每条对应一行，条目数不可能大于 prefixed；跨报告层用 counts.annotations_prefixed 侧的 prefixed 值作为上界核对。",
+      "conclusion": "annotations.prefix_scope_invalid 的长度必须不超过 annotations.prefixed（即不超过 counts.annotations_prefixed）",
+      "application": "用于拦截把作用域异常项重复登记或把 prefixed 仅当合格项计数的漂移；超界说明分项与总数口径冲突。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-counts-crosscheck-prefix-counts-fail-closed-and-error-channel",
+      "title": "prefix_counts 缺失、非对象或坏值在跨报告层 fail-closed，并统一进入 closing_counts_crosscheck 错误通道",
+      "premises": [
+        "closing-counts-crosscheck-prefix-counts-shape-and-positive",
+        "closing-counts-crosscheck-main-wiring-and-info-line"
+      ],
+      "derivation": "main() 对 _closing_counts_crosscheck_issues() 返回的每条问题都追加 `closing_counts_crosscheck: ` 前缀进 ERRORS，并增加对应问题数的 info 行；本轮几何核对返回的是普通字符串列表，缺失字段用 `annotations.prefix_counts 须为对象`，坏值/和不等/超界各返回明确中文诊断，不抛异常也不静默跳过。",
+      "conclusion": "prefix_counts 缺字段、非对象、坏计数、和不等、prefixed 非法或作用域超界均 fail-closed，并走既有 closing_counts_crosscheck 错误通道与 info 计数",
+      "application": "用于保证任何注释分项漂移都会使主审计失败且错误标签可归类；不需要新增 counts 键或 info 行。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-counts-crosscheck-prefix-fixture-carries-consistent-prefix-counts",
+      "title": "第533轮最小夹具补上合法的 prefix_counts，维持跨报告基线零误报",
+      "premises": [
+        "closing-counts-crosscheck-selftest-rejects-ten-drifts",
+        "closing-counts-crosscheck-prefix-counts-sum-equals-prefixed"
+      ],
+      "derivation": "第533轮夹具 annotations.prefixed=4 且 prefix_scope_invalid 长度=2，本轮新增 prefix_counts 对象核对后，该夹具若缺字段会从零误报变为基线失败。按实际构造规则补 `{\"审计\": 2, \"数据\": 2}`：两键属职责词表、值均为正整数、之和等于 4，scope_invalid 2≤4，因此基线继续零问题。",
+      "conclusion": "第533/534轮复用的跨报告夹具带合法 prefix_counts（审计 2、数据 2），新核对接入后基线仍零误报",
+      "application": "用于避免自检夹具因新增强制字段而假失败；后续修改该夹具或接入新分项核对时必须同步维护 prefix_counts。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-counts-crosscheck-prefix-selftest-twelve-drifts",
+      "title": "第538轮自检以十二种 prefix_counts 漂移验证对象、正整数、和守恒、prefixed 与作用域上界",
+      "premises": [
+        "closing-counts-crosscheck-prefix-counts-fail-closed-and-error-channel",
+        "closing-counts-crosscheck-scope-invalid-bounded-by-prefixed"
+      ],
+      "derivation": "新增自检复用第534轮完整五报告夹具并注入十二种漂移：prefix_counts 缺键与非对象；值改 0、-1、True、\"2\"；清空分项；分项改 1 使和不等；prefixed 改 3 同步 counts 后分项仍为 4 使和不等；prefixed 改 -1 验证非负；counts.annotations_prefixed 改 3 验证同源；prefix_scope_invalid 加到 5 > prefixed 4 验证上界。基线零误报，十二种漂移逐项断言期待诊断短语命中。",
+      "conclusion": "closing-counts-crosscheck-prefix-counts-rejects-twelve-drifts 验证基线零误报并命中十二种分项漂移，主审计自检 113→114 条",
+      "application": "用于回归保护 prefix_counts 跨报告契约；任一分项核对被移除或条件写反都会让对应漂移漏报并使自检失败。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-counts-crosscheck-prefix-preserves-8-57-17",
+      "title": "第538轮只增强注释分项核对，不改报告 8/57/17 结构与 counts 键数",
+      "premises": [
+        "closing-counts-crosscheck-prefix-counts-fail-closed-and-error-channel",
+        "quality-report-negative-branch-preserves-17-infos-and-57-counts"
+      ],
+      "derivation": "prefix_counts 核对只读取既有 annotations.prefix_counts 与 counts.annotations_prefixed、annotations_prefix_scope_invalid，不新增顶层 report 键、counts 键或 info 行；错误仍汇入既有 closing_counts_crosscheck 通道，报告保持顶层 8 键、counts 57 键、info 17 条和固定 17 标签序列。",
+      "conclusion": "第538轮后主审计报告保持顶层 8 键、counts 57 键、info 17 条，七套自检 251 条",
+      "application": "用于核对结构未漂移；若 counts 数或 info 数发生变化，应先确认是否误加了键而非直接接受新快照。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-counts-crosscheck-prefix-info-body-unchanged",
+      "title": "closing_counts_crosscheck 常驻 info 仍只报问题数，新增分项诊断不改变 info 正文分母契约",
+      "premises": [
+        "quality-info-body-contract-schema-stats-crosscheck-problem-counts",
+        "closing-counts-crosscheck-prefix-counts-fail-closed-and-error-channel"
+      ],
+      "derivation": "_quality_info_body_issues() 对 closing_counts_crosscheck 行的分母要求只有该行 `问题 N` 等于 errors 中对应前缀条数；本轮成功行继续写 `问题 0`，失败时每条 prefix_counts 问题以 `closing_counts_crosscheck:` 追加到 ERRORS，info 行问题数由既有通道按条数统计，未新增需要正文展示的分母。",
+      "conclusion": "新增 prefix_counts 核对不改变 closing_counts_crosscheck info 正文格式，其问题数仍与 errors 同前缀条数同源",
+      "application": "用于确认无需改动 17 条 info 模板或正文分母断言；任何新增诊断都可通过既有前缀条数自动计数。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round538-audit-prefix-counts-bump-version-to-0.9.266-and-leaf-count-LEAF",
+      "title": "第538轮把 prefix_counts 分项纳入跨报告核对，版本升至 0.9.266、定理层 986 条、自检 114 条",
+      "premises": [
+        "closing-counts-crosscheck-prefix-selftest-twelve-drifts",
+        "closing-counts-crosscheck-prefix-preserves-8-57-17"
+      ],
+      "derivation": "第537轮收尾为版本 0.9.265、定理 977 条、主审计自检 113 条、七套合计 250 条、info 17 条、counts 57 键、页面叶值 79,213。第538轮补 prefix_counts 分项对象/正整数/和守恒/prefixed 同源/作用域上界核对与十二漂移自检，使主审计自检 113→114、七套 250→251、新增 9 条 verified 定理（977→986），info 仍 17 条、counts 仍 57 键；页面叶值以页面新鲜度报告实测为准。",
+      "conclusion": "第538轮收尾状态为版本 0.9.266、定理层 986 条、主审计自检 114 条、七套合计 251 条、info 17 条、counts 57 键、页面叶值 79,285",
+      "application": "用于核对第538轮之后的版本号、定理条数、自检条数、counts 键数与页面叶值；任何偏离说明分项契约或页面同步未完成。",
       "confidence": "verified"
     }
   ]

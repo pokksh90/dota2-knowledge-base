@@ -486,6 +486,18 @@ closing_reports_ok=false 时 closing_reports_problems 必须非零；两项与 i
 ok=false 但 problems=0、交叉核对失败文案与 errors 前缀条数不符及成败反转等
 漂移并断言期待短语命中。主审计自检 112→113 条、七套合计 249→250 条；info
 仍 17 条、counts 仍 57 键；新增 9 条 verified 定理（968→977），版本升至 0.9.265。
+
+第 538 轮：把 script_inventory_report.annotations.prefix_counts 的分项计数纳入
+_closing_counts_crosscheck_issues() 与 counts 的同源核对：prefix_counts 须为对象、
+每项键为非空字符串且值为正整数；分项之和须等于 annotations.prefixed，后者又须与
+counts.annotations_prefixed 一致；annotations.prefix_scope_invalid 长度不得超过
+prefixed；缺字段、非对象或坏值 fail-closed，错误统一进 closing_counts_crosscheck
+前缀通道。第533轮最小夹具补上合法 prefix_counts；新增自检
+closing-counts-crosscheck-prefix-counts-rejects-twelve-drifts，以合法规格零误报并
+逐一命中缺字段、非对象、零/负/bool/字符串计数、和不等、prefixed 非整数、counts
+与 prefixed 不一致、作用域异常超界共十二种漂移。主审计自检 113→114 条、七套
+合计 250→251 条；info 仍 17 条、counts 仍 57 键；新增 9 条 verified 定理
+（977→986），版本升至 0.9.266。
 """
 import hashlib
 import importlib
@@ -2217,10 +2229,26 @@ def _closing_counts_crosscheck_issues(counts, reports, selftest_report=None):
                 _eq_count("annotations_uncommented", n_uncom,
                           "annotations.uncommented 长度")
             pref = anno.get("prefixed")
-            if not _is_int_not_bool(pref):
+            pref_ok = _is_int_not_bool(pref) and pref >= 0
+            if not pref_ok:
                 issues.append("annotations.prefixed 须为非负整数")
             else:
                 _eq_count("annotations_prefixed", pref, "annotations.prefixed")
+            pcx = anno.get("prefix_counts")
+            if not isinstance(pcx, dict):
+                issues.append("annotations.prefix_counts 须为对象")
+            else:
+                pcx_ok = True
+                for pk, pv in pcx.items():
+                    if not isinstance(pk, str) or not pk or not _is_int_not_bool(pv) or pv <= 0:
+                        issues.append("annotations.prefix_counts 每项计数须为正整数")
+                        pcx_ok = False
+                        break
+                if pcx_ok and pref_ok and sum(pcx.values()) != pref:
+                    issues.append("annotations.prefix_counts 之和须等于 annotations.prefixed")
+            psi_len = _len_of(anno, "prefix_scope_invalid", "script_inventory_report.annotations")
+            if psi_len is not None and pref_ok and psi_len > pref:
+                issues.append("annotations.prefix_scope_invalid 长度须不得超过 annotations_prefixed")
             miss = anno.get("prefix_missing")
             unk = anno.get("prefix_unknown")
             if not isinstance(miss, list) or not isinstance(unk, list):
@@ -6870,6 +6898,7 @@ def selftest():
                     "top_dirs": {"undocumented": [], "ghost": []},
                     "annotations": {
                         "uncommented": ["u"], "prefixed": 4,
+                        "prefix_counts": {"审计": 2, "数据": 2},
                         "prefix_missing": ["m1", "m2"], "prefix_unknown": ["k1"],
                         "prefix_scope_invalid": ["s1", "s2"],
                         "generated_missing_script": ["g1"],
@@ -7030,6 +7059,78 @@ def selftest():
             print("quality_audit: selftest round534 error %s: %s" % (type(_e).__name__, _e))
         record("closing-counts-crosscheck-audit-reports-rejects-seventeen-drifts",
                closing_counts_audit_reports_ok_534)
+
+        closing_counts_prefix_ok_538 = False
+        try:
+            _ccx_counts_538 = json.loads(json.dumps(_ccx_counts_534))
+            _ccx_reports_538 = json.loads(json.dumps(_ccx_reports_534))
+            _ccx_ss_538 = json.loads(json.dumps(_ccx_ss_534))
+            _ccx_base_538 = _closing_counts_crosscheck_issues(
+                _ccx_counts_538, _ccx_reports_538, _ccx_ss_538)
+
+            def _ccx_mut_538(fn):
+                _c = json.loads(json.dumps(_ccx_counts_538))
+                _r = json.loads(json.dumps(_ccx_reports_538))
+                _s = json.loads(json.dumps(_ccx_ss_538))
+                fn(_c, _r, _s)
+                return " ".join(_closing_counts_crosscheck_issues(_c, _r, _s))
+
+            def _pcx_538(c, r, s):
+                return r["data/script_inventory_report.json"]["annotations"]["prefix_counts"]
+
+            def _pcx_anno_538(c, r, s):
+                return r["data/script_inventory_report.json"]["annotations"]
+
+            def _pcx_scope_over_538(c, r, s):
+                a = r["data/script_inventory_report.json"]["annotations"]
+                a["prefix_scope_invalid"] = ["s1", "s2", "s3", "s4", "s5"]
+                c["annotations_prefix_scope_invalid"] = 5
+
+            def _pcx_prefixed_bad_538(c, r, s):
+                a = r["data/script_inventory_report.json"]["annotations"]
+                a["prefixed"] = -1
+                c["annotations_prefixed"] = -1
+
+            _ccx_cases_538 = (
+                (lambda c, r, s: _pcx_anno_538(c, r, s).pop("prefix_counts"),
+                 "annotations.prefix_counts 须为对象"),
+                (lambda c, r, s: _pcx_anno_538(c, r, s).__setitem__("prefix_counts", []),
+                 "annotations.prefix_counts 须为对象"),
+                (lambda c, r, s: _pcx_538(c, r, s).__setitem__("审计", 0),
+                 "annotations.prefix_counts 每项计数须为正整数"),
+                (lambda c, r, s: _pcx_538(c, r, s).__setitem__("审计", -1),
+                 "annotations.prefix_counts 每项计数须为正整数"),
+                (lambda c, r, s: _pcx_538(c, r, s).__setitem__("审计", True),
+                 "annotations.prefix_counts 每项计数须为正整数"),
+                (lambda c, r, s: _pcx_538(c, r, s).__setitem__("审计", "2"),
+                 "annotations.prefix_counts 每项计数须为正整数"),
+                (lambda c, r, s: _pcx_538(c, r, s).clear(),
+                 "annotations.prefix_counts 之和须等于 annotations.prefixed"),
+                (lambda c, r, s: _pcx_538(c, r, s).__setitem__("数据", 1),
+                 "annotations.prefix_counts 之和须等于 annotations.prefixed"),
+                (lambda c, r, s: (r["data/script_inventory_report.json"]["annotations"].__setitem__("prefixed", 3),
+                                  c.__setitem__("annotations_prefixed", 3)),
+                 "annotations.prefix_counts 之和须等于 annotations.prefixed"),
+                (_pcx_prefixed_bad_538, "annotations.prefixed 须为非负整数"),
+                (lambda c, r, s: c.__setitem__("annotations_prefixed", 3),
+                 "annotations_prefixed 须与 annotations.prefixed 一致"),
+                (_pcx_scope_over_538, "annotations.prefix_scope_invalid 长度须不得超过 annotations_prefixed"),
+            )
+            _ok_538 = not _ccx_base_538
+            if _ccx_base_538:
+                print("quality_audit: selftest round538 base prefix_counts rejected %s"
+                      % (" | ".join(_ccx_base_538)[:240]))
+            for _mut, _expect in _ccx_cases_538:
+                _joined = _ccx_mut_538(_mut)
+                if _expect not in _joined:
+                    _ok_538 = False
+                    print("quality_audit: selftest round538 miss %s -> %s"
+                          % (_expect, _joined[:240]))
+            closing_counts_prefix_ok_538 = _ok_538
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round538 error %s: %s" % (type(_e).__name__, _e))
+        record("closing-counts-crosscheck-prefix-counts-rejects-twelve-drifts",
+               closing_counts_prefix_ok_538)
 
         # 第514轮追加两条：评估共享模块抽离风险后不改结构，改为七支脚本本地路径守卫与异常摘要的差分一致性测试，
         # 以及成功行/失败恢复路径的绝对路径排查夹具。
