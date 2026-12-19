@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-20 21:25"
+    "last_updated": "2026-12-20 22:25"
   },
   "inferences": [
     {
@@ -13753,6 +13753,113 @@
       "derivation": "第546轮把 check_leveling_budget.build_report() 的变体档位表改为 sorted(total) 输出并在 check_leveling_budget 自检新增槽位倒序用例（12→13 条），重新生成 data/leveling_budget_report.json 使 dark-willow 档位表按字典序落盘；quality_audit 的 leveling 语义分支新增档位表严格升序、键/slug/desc 无首尾空白、desc 计数为无前导零 ASCII 数字（允许 0）契约，并新增六漂移自检。版本由 0.9.273 升至 0.9.274，推理层新增 9 条 verified 定理后由 1049 条增至 1058 条，主审计自检由 121 条增至 122 条，七套合计由 258 条增至 260 条，info 仍 17 条、counts 仍 57 键；重建页面后公开页面叶值由 79,789 增至 79,861（新增 9 条定理计 72 个叶值）。",
       "conclusion": "第546轮收尾状态：版本 0.9.274、inference 1058、主审计自检 122 条、七套 260 条，info 17 条、counts 57 键，页面叶值 79,861。",
       "application": "发布与后续轮次以版本 0.9.274、inference 1058、自检 122/260 与叶值 79,861 为上一轮基线，继续核对 schema 契约与收尾报告剩余交叉口径。",
+      "confidence": "verified"
+    },
+    {
+      "id": "page-freshness-copy-existence-used-exists-before-round547",
+      "title": "第547轮前发布副本与仓库页的存在性用 os.path.exists 判定，目录路径会进入 SHA256 计算并抛 IsADirectoryError",
+      "premises": [
+        "build-report-page-path-pointing-to-directory-is-an-unparsable-page-not-missing-page"
+      ],
+      "derivation": "第547轮前 check_page_freshness.site_copy_report() 依次检查 os.path.exists(site_copy) 与 os.path.exists(repo_page)。对目录路径 exists 返回真，随后调用 sha256_file(site_copy) 或 sha256_file(repo_page) 时 open() 会抛 IsADirectoryError，而 site_copy_report() 与 build_report() 均未捕获该异常，整份页面新鲜度报告无法生成。",
+      "conclusion": "存在性判断只问路径存在、不问是否为普通文件时，把副本页或仓库页路径指向目录会让新鲜度检查崩溃，而不是按缺页分支输出报告。",
+      "application": "给文件存在性分支写防御代码时，只要后续要做文件读取或哈希，就必须用 os.path.isfile 而不是 os.path.exists。",
+      "confidence": "verified"
+    },
+    {
+      "id": "page-freshness-copy-and-repo-presence-must-use-isfile",
+      "title": "site_copy_report 必须以 os.path.isfile 判定副本页与仓库页，目录路径按页面缺失处理",
+      "premises": [
+        "page-freshness-copy-existence-used-exists-before-round547",
+        "round542-audit-page-identity-and-same-branch-bump-version-to-0.9.270-and-leaf-count-79573"
+      ],
+      "derivation": "第547轮把 site_copy_report() 的两处判断改为 os.path.isfile(site_copy) 与 os.path.isfile(repo_page)。当 site_copy 是目录时 isfile 为假，函数在 present=false 处返回五键基础布局，同时仍按 site_dir 枚举 extras 与 extras_detail；当 repo_page 是目录时 isfile 为假，函数保留 present=true、site 指纹与 same=false，不写 repo_sha256/repo_bytes，形成八键无 repo 布局。",
+      "conclusion": "副本页目录被归入 present=false 的五键缺席分支，仓库页目录被归入无 repo 指纹的八键分支，二者都不再触发哈希异常。",
+      "application": "修改 site_copy_report() 或构造目录型页面夹具时，按「普通文件才算存在」理解 present 与 repo 指纹分支。",
+      "confidence": "verified"
+    },
+    {
+      "id": "page-freshness-selftest-covers-directory-copy-and-repo-pages",
+      "title": "页面新鲜度自检新增副本页目录与仓库页目录两条边界用例，自检 50→52 条",
+      "premises": [
+        "page-freshness-copy-and-repo-presence-must-use-isfile",
+        "closing-semantics-page-identity-and-same-branch-selftest-nineteen-drifts"
+      ],
+      "derivation": "check_page_freshness.selftest() 在临时目录新增 directory-copy-page-treated-as-absent：把 dir-site/index.html 建成目录并放 x.txt，调用 site_copy_report() 断言 present=false、键序恰为五键基础布局、extras 与 extras_detail 均为 x.txt；新增 directory-repo-page-treated-as-missing：把 repo-dir 建成目录作为 repo_page，断言 present=true、same=false、无 repo_sha256/repo_bytes 且 site_bytes 为 18。",
+      "conclusion": "两条目录边界用例把 os.path.isfile 的两个分支固定进页面新鲜度自检，自检由 50 条增至 52 条。",
+      "application": "修改 site_copy_report() 的存在性或副本分类逻辑后，先跑 check_page_freshness.py --selftest 确认 52 条全过。",
+      "confidence": "verified"
+    },
+    {
+      "id": "page-freshness-site-copy-present-must-be-bool",
+      "title": "page_freshness_report 的 site_copy.present 必须是布尔值，否则会绕过全部键序与指纹分支校验",
+      "premises": [
+        "closing-semantic-page-site-copy-keys-vary-by-present-and-repo-presence"
+      ],
+      "derivation": "第547轮前 _closing_report_semantics() 的 page 分支只在 present is False 时断言五键布局、在 present is True 时断言十键或八键布局，若 present 是字符串 \"true\"、1 或 null，两个身份判断都为假，键序校验与 same/指纹分支整体跳过。第547轮增加 isinstance(present, bool) 检查，命中即报「site_copy.present 须为布尔值」。",
+      "conclusion": "site_copy.present 只能是 JSON 布尔 true/false，非布尔值会被收尾语义通道明确拒绝。",
+      "application": "合成 page_freshness 报告夹具时 present 必须写 true 或 false，不能用 1/0 或字符串代替。",
+      "confidence": "verified"
+    },
+    {
+      "id": "page-freshness-parsed-report-must-carry-positive-page-chars",
+      "title": "解析成功路径必须带正整数 page_chars，存在即不得为 0 或非整数",
+      "premises": [
+        "early-return-reports-omit-page-chars-while-success-path-only-has-it",
+        "page-freshness-success-branch-requires-positive-top-keys-leaf-count-and-page-chars"
+      ],
+      "derivation": "build_report() 只在 read_page_payload() 成功后设置 page_chars 为正字符数，missing-page 与 unparsable-page 早退不设该键。第547轮前语义层只在 ok=true 时要求 page_chars 为正整数，ok=false 的普通差异报告可带 0、负值或干脆缺键。第547轮改为：page_chars 存在时必须为正整数；非缺页/不可解析早退的解析成功路径必须带正整数 page_chars，否则报「解析成功路径须带正整数 page_chars」。",
+      "conclusion": "page_chars 的合法性不再依赖 ok 标志：解析成功但存在差异的报告也必须带正整数 page_chars，早退报告继续省略该键。",
+      "application": "修改页面差异夹具时保留真实报告的 page_chars，不要用 ok=false 绕过分母校验。",
+      "confidence": "verified"
+    },
+    {
+      "id": "page-freshness-shadow-same-as-docs-requires-equal-bytes",
+      "title": "extras_detail 的 docs-shadow 在 same_as_docs=true 时 docs_bytes 必须等于自身 bytes",
+      "premises": [
+        "closing-semantic-page-extras-detail-items-have-fixed-eight-key-order",
+        "a-classifier-can-be-tested-without-touching-the-real-site-copy-by-passing-temp-dirs"
+      ],
+      "derivation": "classify_extra() 对同名影子分别记录自身 bytes/sha256 与 docs_bytes/docs_sha256，且 same_as_docs 取两份 sha256 相等。第547轮前语义层只核对 same_as_docs 与 sha 相等一致，未约束 same_as_docs=true 时字节数也应相等。第547轮在 docs-shadow 分支追加条件：same_as_docs 为 true 时 bytes 必须等于 docs_bytes，否则报「docs-shadow 分支 docs_path/docs_bytes/docs_sha256/same_as_docs 须与指纹一致」。",
+      "conclusion": "声明与 docs/ 同名件逐字节相同的影子条目，其 bytes 与 docs_bytes 必须一致；same_as_docs=false 时允许长度相同或不同。",
+      "application": "合成同名同字节影子夹具时，除两份 sha256 相等外，还必须把 bytes 与 docs_bytes 写成同一个非负整数。",
+      "confidence": "verified"
+    },
+    {
+      "id": "page-freshness-directory-page-branches-follow-absent-and-no-repo-layouts",
+      "title": "目录型副本页与仓库页分别落到五键缺席布局与八键无 repo 布局",
+      "premises": [
+        "page-freshness-copy-and-repo-presence-must-use-isfile",
+        "page-freshness-same-flag-iff-fingerprints-equal-in-full-layout"
+      ],
+      "derivation": "site_copy_report() 以 isfile 判定页面后，目录型 site_copy 走与缺页相同的 present=false 五键布局（path/dir/present/extras/extras_detail），不带 site 指纹与 same；目录型 repo_page 走 present=true 的八键无 repo 布局（前五键加 site_sha256/site_bytes/same），same 恒 false 且不带 repo 指纹。两种布局分别与第525轮键序契约和第542轮无 repo 分支契约一致。",
+      "conclusion": "目录型页面的报告形状不是新布局，而是复用既有的缺席与无 repo 两种合法分支。",
+      "application": "语义校验无需为目录型页面新增键集分支，只需由生成器把它们归入现有缺席/无 repo 分支。",
+      "confidence": "verified"
+    },
+    {
+      "id": "page-freshness-copy-presence-contract-selftest-rejects-four-drifts",
+      "title": "新增四漂移自检验证 site_copy.present 布尔、解析路径 page_chars 与 shadow 字节自洽契约",
+      "premises": [
+        "page-freshness-site-copy-present-must-be-bool",
+        "page-freshness-parsed-report-must-carry-positive-page-chars",
+        "page-freshness-shadow-same-as-docs-requires-equal-bytes"
+      ],
+      "derivation": "主审计新增 page-freshness-copy-presence-bool-page-chars-and-shadow-bytes-rejects-four-drifts：以实时 build_report()、带普通 value 差异且保留 page_chars 的落后夹具、present=false 五键夹具与 same_as_docs=true 的同名同字节 shadow 夹具断言零误报；再逐一注入 present 写成字符串 \"true\"、解析成功差异报告删除 page_chars、page_chars 写成 0、same_as_docs=true 但 docs_bytes 从 4 改成 3 四种漂移，断言各自命中预期诊断。主审计自检 122→123 条，七套合计 260→263 条，其中页面新鲜度自检 50→52 条。",
+      "conclusion": "新增三点契约均有正负夹具覆盖，且真实报告与合法分支零误报。",
+      "application": "后续修改 page 语义分支或相关夹具后，以该自检、check_page_freshness 52 条自检与真实报告零问题作为回归门槛。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round547-audit-page-freshness-copy-presence-bump-version-to-0.9.275-and-leaf-count-79932",
+      "title": "第547轮收尾：副本存在性 isfile 修复与 page_freshness 边界契约、版本 0.9.275 与叶值 79,932",
+      "premises": [
+        "page-freshness-copy-presence-contract-selftest-rejects-four-drifts",
+        "page-freshness-copy-and-repo-presence-must-use-isfile"
+      ],
+      "derivation": "第547轮把 check_page_freshness.site_copy_report() 的副本页与仓库页存在性判断由 os.path.exists 改为 os.path.isfile，目录路径按缺页/无 repo 分支处理，并在自检追加两条目录边界用例（50→52 条）；quality_audit 的 page 语义分支新增 present 布尔、page_chars 存在即正整数且解析成功路径必带正分母、docs-shadow 在 same_as_docs=true 时 bytes==docs_bytes 三点契约，新增四漂移自检。版本由 0.9.274 升至 0.9.275，推理层新增 9 条 verified 定理后由 1058 条增至 1067 条，主审计自检由 122 条增至 123 条，七套合计由 260 条增至 263 条，info 仍 17 条、counts 仍 57 键；重建页面后公开页面叶值由 79,861 增至 79,932（新增 9 条定理计 71 个叶值）。",
+      "conclusion": "第547轮收尾状态：版本 0.9.275、inference 1067、主审计自检 123 条、七套 263 条，info 17 条、counts 57 键，页面叶值 79,932。",
+      "application": "发布与后续轮次以版本 0.9.275、inference 1067、自检 123/263 与叶值 79,933 为上一轮基线，继续核对剩余收尾报告与 schema 契约边界。",
       "confidence": "verified"
     }
   ]

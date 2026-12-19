@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-20 21:25",
+    "updated_at": "2026-12-20 22:25",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第546轮新发现：leveling_budget_report 的变体档位表旧生成器按 set(names) | set(order_cnt) 迭代输出，键序随 Python hash seed 漂移，而 write_report() 重读比较与收尾漂移比较都是 Python 对象相等、对 dict 键序不敏感，语义层也未限制键序与规范数字。第546轮把生成器改为 sorted(total)，新增档位表严格升序、键/slug/desc 无首尾空白、desc 为无前导零 ASCII 数字（允许 0）契约，补六漂移与槽位倒序自检，主审计自检 122 条、七套 260 条，新增 9 条 verified 定理（1049→1058）、版本 0.9.274。下一步候选：继续核对 schema 契约与收尾报告剩余交叉口径（如 script_inventory / 页面新鲜度 / 自检汇总的非典型键序与边界）。"
+    "next": "第547轮新发现：check_page_freshness.site_copy_report() 曾用 os.path.exists() 判副本页与仓库页，路径为目录时会进 sha256_file() 抛 IsADirectoryError；已改 os.path.isfile() 并补目录边界自检，同时给 page_freshness 语义补 present 布尔、解析成功路径 page_chars 正分母、docs-shadow same_as_docs=true 时 bytes==docs_bytes 契约。下一步候选：继续核对 script_inventory_report 的 documented/actual/undocumented/ghost 子清单去重与顺序、annotations/runbook 子对象边界，以及 selftest_summary_report 的 suite 行 returncode/计数组合边界；历史债务（extras_detail 两件旧 docs-shadow、skill_plan 5 套 legacy、三塔/四级塔/遗迹血甲 pending、兵营反补线 pending）择机推进。"
   },
   "queue": [
     {
@@ -6876,6 +6876,30 @@
       "unit": "条",
       "status": "done",
       "at": "2026-12-20 21:25"
+    },
+    {
+      "id": "audit-round547-page-freshness-copy-presence",
+      "target": {
+        "matchups": 555,
+        "inference": 592,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "current": {
+        "matchups": 555,
+        "inference": 1067,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "unit": "条",
+      "status": "done",
+      "at": "2026-12-20 22:25"
     }
   ],
   "completed": [],
@@ -11794,8 +11818,31 @@
       },
       "at": "2026-12-20 21:25",
       "summary": "给 leveling_budget_report 的变体档位表补稳定键序与规范文本契约：check_leveling_budget.build_report() 由 set 并集迭代改为 sorted(total) 字典序输出，重新生成 dark-willow 档位表；quality_audit 语义层要求档位表键严格字典序升序且不得含首尾空白，slug/desc 不得含首尾空白，desc 的 N 须为无前导零 ASCII 数字并允许 0 个；check_leveling_budget 自检 12→13（槽位倒序夹具），新增六漂移自检，主审计自检 121→122 条、七套合计 258→260 条；新增 9 条 verified 定理（1049→1058），版本 0.9.274、info 17 条、counts 57 键。"
+    },
+    {
+      "round": 547,
+      "target": {
+        "matchups": 555,
+        "inference": 592,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "current": {
+        "matchups": 555,
+        "inference": 1067,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "at": "2026-12-20 22:25",
+      "summary": "给 page_freshness_report 补发布副本存在性与剩余边界契约：check_page_freshness.site_copy_report() 的副本页/仓库页存在性判断由 os.path.exists() 改为 os.path.isfile()，目录路径按 present=false 五键或缺 repo 八键分支处理，并新增副本页目录/仓库页目录两条自检（50→52）；quality_audit 语义层新增 site_copy.present 必须布尔、page_chars 存在即正整数且解析成功路径必带正整数 page_chars、docs-shadow 在 same_as_docs=true 时 docs_bytes==bytes 三点契约，并加四漂移自检；主审计自检 122→123 条、七套合计 260→263 条；新增 9 条 verified 定理（1058→1067），版本 0.9.275、info 17 条、counts 57 键。"
     }
   ],
-  "next": "第546轮新发现：leveling_budget_report 的变体档位表旧生成器按 set(names) | set(order_cnt) 迭代输出，键序随 Python hash seed 漂移，而 write_report() 重读比较与收尾漂移比较都是 Python 对象相等、对 dict 键序不敏感，语义层也未限制键序与规范数字。第546轮把生成器改为 sorted(total)，新增档位表严格升序、键/slug/desc 无首尾空白、desc 为无前导零 ASCII 数字（允许 0）契约，补六漂移与槽位倒序自检，主审计自检 122 条、七套 260 条，新增 9 条 verified 定理（1049→1058）、版本 0.9.274。下一步候选：继续核对 schema 契约与收尾报告剩余交叉口径（如 script_inventory / 页面新鲜度 / 自检汇总的非典型键序与边界）。",
-  "updated_at": "2026-12-20 21:25"
+  "next": "第547轮新发现：check_page_freshness.site_copy_report() 曾用 os.path.exists() 判副本页与仓库页，路径为目录时会进 sha256_file() 抛 IsADirectoryError；已改 os.path.isfile() 并补目录边界自检，同时给 page_freshness 语义补 present 布尔、解析成功路径 page_chars 正分母、docs-shadow same_as_docs=true 时 bytes==docs_bytes 契约。下一步候选：继续核对 script_inventory_report 的 documented/actual/undocumented/ghost 子清单去重与顺序、annotations/runbook 子对象边界，以及 selftest_summary_report 的 suite 行 returncode/计数组合边界；历史债务（extras_detail 两件旧 docs-shadow、skill_plan 5 套 legacy、三塔/四级塔/遗迹血甲 pending、兵营反补线 pending）择机推进。",
+  "updated_at": "2026-12-20 22:25"
 }

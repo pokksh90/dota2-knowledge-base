@@ -623,6 +623,18 @@ build-report-sorts-variant-tier-keys 用例（自检 12→13 条），并重新�
 leveling-variant-tier-order-and-canonical-desc-rejects-six-drifts，以真实与合法夹具零误报、生成器夹具
 键序断言及六种漂移逐一拒绝验证。主审计自检 121→122 条、七套合计 258→260 条；info 仍 17 条、counts
 仍 57 键；新增 9 条 verified 定理（1049→1058），版本升至 0.9.274。
+
+第 547 轮：审计 page_freshness_report 的发布副本存在性与剩余边界。check_page_freshness.site_copy_report()
+此前用 os.path.exists() 判断 site_copy 与 repo_page，路径若是目录会进入指纹计算并抛 IsADirectoryError；
+本轮两处改用 os.path.isfile()，目录按缺失页面处理（副本页目录走 present=false 五键并照常枚举 extras，
+仓库页目录走无 repo 指纹八键且 same=false），selftest 追加两条目录边界用例（50→52 条）。quality_audit 的
+page 语义分支新增三点只读契约：site_copy.present 必须为布尔值（此前非布尔值会绕过五/八/十键布局校验）；
+page_chars 只要存在就必须为正整数，且解析成功路径（非缺页/不可解析早退）必须带正整数 page_chars；
+extras_detail 的 docs-shadow 在 same_as_docs=true 时 docs_bytes 必须等于 bytes。新增自检
+page-freshness-copy-presence-bool-page-chars-and-shadow-bytes-rejects-four-drifts，以真实 build_report()、
+落后 diff 夹具、present=false 夹具与同名同字节 shadow 夹具零误报，再注入 present 非布尔、落后路径缺
+page_chars、page_chars 写 0、same_as_docs=true 但 docs_bytes 不等四种漂移。主审计自检 122→123 条、
+七套合计 260→263 条；info 仍 17 条、counts 仍 57 键；新增 9 条 verified 定理（1058→1067），版本升至 0.9.275。
 """
 import hashlib
 import importlib
@@ -1732,6 +1744,8 @@ def _closing_report_semantics(label, doc):
         pc = doc.get("page_chars")
         if pc is not None and not _sem_nonneg_int(pc):
             bad("page_chars", "须为非负整数")
+        elif _sem_nonneg_int(pc) and pc <= 0:
+            bad("page_chars", "存在时须为正整数")
         if okv is True:
             tk = doc.get("top_keys")
             lc = doc.get("leaf_count")
@@ -1740,11 +1754,15 @@ def _closing_report_semantics(label, doc):
             if not _sem_nonneg_int(pc) or pc <= 0:
                 bad("page_chars", "页面通过时 page_chars 须为正整数且必须存在")
         _diffs = doc.get("diffs")
-        if isinstance(_diffs, list) and _diffs and isinstance(_diffs[0], dict) and _diffs[0].get("kind") in (
-                "missing-page", "unparsable-page"):
+        _early_failure = (isinstance(_diffs, list) and bool(_diffs)
+                          and isinstance(_diffs[0], dict)
+                          and _diffs[0].get("kind") in ("missing-page", "unparsable-page"))
+        if _early_failure:
             if (doc.get("top_keys") != 0 or doc.get("leaf_count") != 0
                     or doc.get("version") is not None or doc.get("page_chars") is not None):
                 bad("diffs", "missing-page/unparsable-page 分支 top_keys/leaf_count 须为 0、version 与 page_chars 须为空或缺失")
+        if not _early_failure and not (_sem_nonneg_int(pc) and pc > 0):
+            bad("page_chars", "解析成功路径须带正整数 page_chars")
         _dfx = doc.get("diffs")
         if isinstance(_dfx, list):
             failure_seen = 0
@@ -1792,6 +1810,8 @@ def _closing_report_semantics(label, doc):
                 bad("site_copy", "path/dir 须为固定发布副本相对路径常量（../dota2-kb-site/index.html、../dota2-kb-site）")
             present = sc.get("present")
             same = sc.get("same")
+            if not isinstance(present, bool):
+                bad("site_copy.present", "须为布尔值")
             if present is False and tuple(sc) != _SEM_PAGE_SITE_BASE_KEYS:
                 bad("site_copy", "present 为假时键集与顺序须恰为 path/dir/present/extras/extras_detail")
             elif present is True and tuple(sc) not in (_SEM_PAGE_SITE_FULL_KEYS, _SEM_PAGE_SITE_NO_REPO_KEYS):
@@ -1838,7 +1858,9 @@ def _closing_report_semantics(label, doc):
                                 and _sem_nonneg_int(item.get("docs_bytes"))
                                 and _sem_hex64(item.get("docs_sha256"))
                                 and isinstance(item.get("same_as_docs"), bool)
-                                and item.get("same_as_docs") == (item.get("sha256") == item.get("docs_sha256"))):
+                                and item.get("same_as_docs") == (item.get("sha256") == item.get("docs_sha256"))
+                                and (item.get("same_as_docs") is not True
+                                     or item.get("bytes") == item.get("docs_bytes"))):
                             bad("site_copy.extras_detail[%d]" % idx,
                                 "docs-shadow 分支 docs_path/docs_bytes/docs_sha256/same_as_docs 须与指纹一致")
                     elif kind == "orphan":
@@ -8227,6 +8249,95 @@ def selftest():
             print("quality_audit: selftest round546 error %s: %s" % (type(_e).__name__, _e))
         record("leveling-variant-tier-order-and-canonical-desc-rejects-six-drifts",
                lvl_ord_ok_546)
+
+        # 第547轮：page_freshness_report 副本存在性布尔、解析成功路径 page_chars 正分母与
+        # docs-shadow 同字节自洽契约（一条以真实 build_report、落后 diff、present=false、
+        # 同名同字节 shadow 四份合法夹具零误报，再注入四种漂移逐一断言诊断）。
+        pg_copy_ok_547 = True
+        try:
+            if page_mod_517 is None:
+                pg_copy_ok_547 = False
+                print("quality_audit: selftest round547 page module unavailable")
+            else:
+                built_547 = page_mod_517.build_report()
+                real_issues_547 = _closing_report_semantics(
+                    "data/page_freshness_report.json", built_547)
+                stale_547 = sem_copy("data/page_freshness_report.json")
+                stale_547["ok"] = False
+                stale_547["diff_count"] = 1
+                stale_547["diffs"] = [{"path": "meta", "kind": "value",
+                                       "page": "old", "fresh": "new"}]
+                stale_issues_547 = _closing_report_semantics(
+                    "data/page_freshness_report.json", stale_547)
+                absent_547 = sem_copy("data/page_freshness_report.json")
+                absent_547["site_copy"] = {
+                    "path": "../dota2-kb-site/index.html", "dir": "../dota2-kb-site",
+                    "present": False, "extras": [], "extras_detail": [],
+                }
+                absent_issues_547 = _closing_report_semantics(
+                    "data/page_freshness_report.json", absent_547)
+                shadow_547 = sem_copy("data/page_freshness_report.json")
+                shadow_547["site_copy"]["extras"] = ["build.py"]
+                shadow_547["site_copy"]["extras_detail"] = [{
+                    "name": "build.py", "bytes": 4, "sha256": "a" * 64,
+                    "kind": "docs-shadow", "docs_path": "docs/build.py",
+                    "docs_bytes": 4, "docs_sha256": "a" * 64, "same_as_docs": True,
+                }]
+                shadow_issues_547 = _closing_report_semantics(
+                    "data/page_freshness_report.json", shadow_547)
+                if (real_issues_547 or stale_issues_547 or absent_issues_547
+                        or shadow_issues_547):
+                    pg_copy_ok_547 = False
+                    print("quality_audit: selftest round547 legal fixture rejected %s"
+                          % (" | ".join(real_issues_547 + stale_issues_547
+                                        + absent_issues_547 + shadow_issues_547)[:300]))
+
+            def _drift_547(base, mut):
+                _d = json.loads(json.dumps(base))
+                mut(_d)
+                return " ".join(_closing_report_semantics(
+                    "data/page_freshness_report.json", _d))
+
+            def _base547_stale():
+                _d = sem_copy("data/page_freshness_report.json")
+                _d["ok"] = False
+                _d["diff_count"] = 1
+                _d["diffs"] = [{"path": "meta", "kind": "value",
+                                "page": "old", "fresh": "new"}]
+                return _d
+
+            def _base547_shadow():
+                _d = sem_copy("data/page_freshness_report.json")
+                _d["site_copy"]["extras"] = ["build.py"]
+                _d["site_copy"]["extras_detail"] = [{
+                    "name": "build.py", "bytes": 4, "sha256": "a" * 64,
+                    "kind": "docs-shadow", "docs_path": "docs/build.py",
+                    "docs_bytes": 4, "docs_sha256": "a" * 64, "same_as_docs": True,
+                }]
+                return _d
+
+            _cases_547 = (
+                (_drift_547(sem_copy("data/page_freshness_report.json"),
+                            lambda d: d["site_copy"].__setitem__("present", "true")),
+                 "site_copy.present 须为布尔值"),
+                (_drift_547(_base547_stale(), lambda d: d.pop("page_chars")),
+                 "解析成功路径须带正整数 page_chars"),
+                (_drift_547(_base547_stale(), lambda d: d.__setitem__("page_chars", 0)),
+                 "page_chars 存在时须为正整数"),
+                (_drift_547(_base547_shadow(),
+                            lambda d: d["site_copy"]["extras_detail"][0].__setitem__("docs_bytes", 3)),
+                 "docs-shadow 分支 docs_path/docs_bytes/docs_sha256/same_as_docs 须与指纹一致"),
+            )
+            for _joined_547, _expect_547 in _cases_547:
+                if _expect_547 not in _joined_547:
+                    pg_copy_ok_547 = False
+                    print("quality_audit: selftest round547 miss %s -> %s"
+                          % (_expect_547, _joined_547[:240]))
+        except Exception as _e:  # noqa: BLE001
+            pg_copy_ok_547 = False
+            print("quality_audit: selftest round547 error %s: %s" % (type(_e).__name__, _e))
+        record("page-freshness-copy-presence-bool-page-chars-and-shadow-bytes-rejects-four-drifts",
+               pg_copy_ok_547)
 
         # 第514轮追加两条：评估共享模块抽离风险后不改结构，改为七支脚本本地路径守卫与异常摘要的差分一致性测试，
         # 以及成功行/失败恢复路径的绝对路径排查夹具。

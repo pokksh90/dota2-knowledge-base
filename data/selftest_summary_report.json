@@ -31,8 +31,8 @@
     },
     {
       "name": "check_page_freshness",
-      "cases_passed": 50,
-      "cases_total": 50,
+      "cases_passed": 52,
+      "cases_total": 52,
       "has_cases": true,
       "returncode": 0
     },
@@ -45,16 +45,16 @@
     },
     {
       "name": "quality_audit",
-      "cases_passed": 122,
-      "cases_total": 122,
+      "cases_passed": 123,
+      "cases_total": 123,
       "has_cases": true,
       "returncode": 0
     }
   ],
   "suite_passed": 7,
   "suite_total": 7,
-  "case_passed": 260,
-  "case_total": 260,
+  "case_passed": 263,
+  "case_total": 263,
   "case_suites": 7,
   "readonly_unchanged": 8,
   "readonly_total": 8,

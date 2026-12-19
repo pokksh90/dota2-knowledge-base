@@ -122,6 +122,14 @@ output-hygiene-guard-turns-red-on-injected-record-needle-order 用例：同一�
 同时拼 temp_line 与 root_line，按 (ROOT, td, abspath(td)) 针表断言返回 [ROOT, td]、
 按 (td, ROOT, abspath(td)) 断言返回 [td, ROOT]，原 rendered 对三针仍为空表；
 自检四十九条→五十条，仍不读真实页面、不写真实报告。
+
+第 547 轮：site_copy_report() 原来用 os.path.exists(site_copy) 与 os.path.exists(repo_page)
+判断副本页与仓库页是否存在；若该路径是目录，exists 为真后会继续调用 sha256_file()，在
+IsADirectoryError 上崩掉整份 build_report()，而不是把目录当作「没有这份页面文件」。本轮
+两处都改为 os.path.isfile()：副本页是目录时按 present=false 走五键布局且照常枚举 extras，
+仓库页是目录时按无 repo 指纹的八键布局记 same=false。selftest 追加两条目录边界用例：
+directory-copy-page-treated-as-absent 与 directory-repo-page-treated-as-missing，
+自检五十条→五十二条，仍不读真实页面、不写真实报告。
 """
 import hashlib
 import importlib.util
@@ -192,12 +200,12 @@ def site_copy_report(repo_page, site_copy=None, site_dir=None, docs_dir=None):
             if n != SITE_PAGE_NAME and os.path.isfile(os.path.join(site_dir, n))
         )
     info["extras_detail"] = [classify_extra(n, site_dir=site_dir, docs_dir=docs_dir) for n in info["extras"]]
-    if not os.path.exists(site_copy):
+    if not os.path.isfile(site_copy):
         return info
     info["present"] = True
     info["site_sha256"] = sha256_file(site_copy)
     info["site_bytes"] = os.path.getsize(site_copy)
-    if os.path.exists(repo_page):
+    if os.path.isfile(repo_page):
         info["repo_sha256"] = sha256_file(repo_page)
         info["repo_bytes"] = os.path.getsize(repo_page)
         info["same"] = info["repo_sha256"] == info["site_sha256"]
@@ -401,7 +409,7 @@ def _path_leaks(text, paths):
 
 
 def selftest():
-    """用临时目录跑八条分类/副本比对用例，再直接调用 compare()/build_report() 跑三十二条逐叶比对、解析成功路径、截断边界与早退分支用例，第493轮追加三条写后重读校验用例，共四十五条，不碰仓库与真实发布副本。"""
+    """用临时目录跑分类/副本比对与目录边界用例，再直接调用 compare()/build_report() 跑逐叶比对、解析成功路径、截断边界与早退分支用例，第493轮追加三条写后重读校验用例，第547轮追加两条目录页面用例，共五十二条，不碰仓库与真实发布副本。"""
     cases = []
 
     def check(name, cond):
@@ -476,6 +484,24 @@ def selftest():
         check("repo-page-missing-marks-same-false", sc["present"] is True
               and sc.get("same") is False and sc["site_bytes"] == 18
               and "repo_sha256" not in sc)
+
+        dir_site = os.path.join(td, "dir-site")
+        os.makedirs(os.path.join(dir_site, "index.html"), exist_ok=True)
+        w(os.path.join(dir_site, "x.txt"), b"x")
+        sc = site_copy_report(repo_page, site_copy=os.path.join(dir_site, "index.html"),
+                              site_dir=dir_site, docs_dir=docs)
+        check("directory-copy-page-treated-as-absent", sc["present"] is False
+              and list(sc) == ["path", "dir", "present", "extras", "extras_detail"]
+              and sc["extras"] == ["x.txt"]
+              and [d["name"] for d in sc["extras_detail"]] == ["x.txt"])
+
+        repo_dir = os.path.join(td, "repo-dir")
+        os.makedirs(repo_dir, exist_ok=True)
+        sc = site_copy_report(repo_dir, site_copy=os.path.join(site, "index.html"),
+                              site_dir=site, docs_dir=docs)
+        check("directory-repo-page-treated-as-missing", sc["present"] is True
+              and sc.get("same") is False and "repo_sha256" not in sc
+              and "repo_bytes" not in sc and sc["site_bytes"] == 18)
 
     # compare() 逐叶比对分支（第477轮）：纯内存，不落盘、不读真实页面。
     d, l = compare(
