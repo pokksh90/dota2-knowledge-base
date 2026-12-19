@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-20 07:25"
+    "last_updated": "2026-12-20 08:25"
   },
   "inferences": [
     {
@@ -12225,6 +12225,118 @@
       "derivation": "第531轮收尾为版本 0.9.259、定理 923 条、主审计自检 107 条、七套合计 244 条、info 15 条、页面叶值 78,749。第532轮给 matchup_stats/patch_stats 补 meta 计数与分源条目契约并追加八漂移自检，主审计自检 107→108、七套合计 245；新增九条 verified 定理使定理层 923→932，九条定理连同 premises 共 75 个叶值，新增 stats_source_contract 一行 info 占 1 个叶值，页面叶值由 78,749 增至 78,825。",
       "conclusion": "第532轮收尾状态为版本 0.9.260、定理层 932 条、主审计自检 108 条、七套合计 245 条、info 16 条、counts 47 键、页面叶值 78,825",
       "application": "用于后续轮次核对版本号、定理条数、自检条数、info 行数与页面叶值是否与第532轮收尾一致；任何一项偏离都说明统计契约或计数同步不完整。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-counts-crosscheck-count-claims-denominators",
+      "title": "主审计 counts 的计数主张三项分母必须与 count_claim_report 的 claim_count、UNTAGGED 与 unresolved 长度同源一致",
+      "premises": [
+        "closing-reports-must-be-compared-with-live-recompute-not-only-existence",
+        "closing-report-semantics-must-validate-denominators-not-only-top-level-equality"
+      ],
+      "derivation": "收尾检查只保证磁盘 count_claim_report 与实时 build_report 顶层相等，并单独校验报告内 counts 三分类之和等于 claim_count；但主审计 counts 里的 count_claims、count_claims_untagged、count_claims_unresolved 是在另一处赋值的。第533轮新增的 _closing_counts_crosscheck_issues(counts, reports, selftest_report) 直接取实时 count_claim_report 的 claim_count、counts.UNTAGGED 与 unresolved 列表长度，逐项与 counts 中同名字段比较，要求非 bool 整数且数值相等；三者任一偏离都追加到问题列表。",
+      "conclusion": "counts.count_claims、counts.count_claims_untagged、counts.count_claims_unresolved 不再只是主审计局部变量快照，而必须分别等于 count_claim_report.claim_count、counts.UNTAGGED、len(unresolved)。",
+      "application": "若计数主张脚本改了报告字段名或主审计改了汇总赋值，跨报告契约会先报 count_claims* 分母不一致，防止质量报告与单独落盘的 count_claim_report.json 给出两套计数。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-counts-crosscheck-page-freshness-denominators",
+      "title": "counts 的页面差异、叶值、副本一致与 extras/shadow 计数必须与 page_freshness_report 同源一致",
+      "premises": [
+        "closing-reports-must-be-compared-with-live-recompute-not-only-existence",
+        "closing-report-semantics-must-validate-denominators-not-only-top-level-equality"
+      ],
+      "derivation": "跨报告契约对 page_freshness_report 取 diff_count 与 leaf_count 分别对比 counts.page_freshness_diffs/leaves；site_copy.present=false 时 counts.page_freshness_site_copy_same 必须为 null，present=true 时必须等于 site_copy.same 的布尔值；extras 数组长度对比 page_freshness_site_extras；extras_detail 中 kind=docs-shadow 的条数对比 page_freshness_site_extras_shadow；其中 same_as_docs 严格为 False 的条数对比 page_freshness_site_extras_shadow_differs。报告缺 site_copy、extras 或 extras_detail 非数组时 fail-closed 记问题。",
+      "conclusion": "页面新鲜度的六个汇总计数（diff/leaves/same/extras/shadow/differs）必须能由 page_freshness_report 的字段与明细逐项复算，不能与报告本体脱节。",
+      "application": "副本目录缺席、出现 docs-shadow 或 orphan 文件、页面叶值变化时，若主审计 counts 与 page_freshness_report 不同步，跨报告契约直接报错并阻止静默漂移。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-counts-crosscheck-script-inventory-partitions",
+      "title": "counts 的脚本清单总数与 data/docs/schema/top/top_dirs 五分区未登记/幽灵数必须等于 script_inventory_report 数组长度",
+      "premises": [
+        "closing-reports-must-be-compared-with-live-recompute-not-only-existence",
+        "closing-report-semantics-must-validate-denominators-not-only-top-level-equality"
+      ],
+      "derivation": "script_inventory_report 在 counts 内给 documented/actual/undocumented/ghost 总数，同时五个分区 data/docs/schema/top/top_dirs 各自携带 undocumented 与 ghost 数组。跨报告契约用 counts.undocumented/ghost 对比主审计 script_inventory_undocumented/ghost，并对每个分区取 len(undocumented)/len(ghost) 对比 counts.<分区>_inventory_undocumented/ghost；缺分区对象或数组类型不对均追加问题。",
+      "conclusion": "主审计 counts 的脚本清单 2 个总数键与 10 个分区键共 12 项，逐一由 script_inventory_report 的 counts 与五分区数组长度复算得到。",
+      "application": "README 目录树增删文件或分区解析失败时，先看这 12 项是否与 script_inventory_report 一致，避免总表报未登记 0 而分区数组非空。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-counts-crosscheck-annotations-and-runbook",
+      "title": "counts 的注释与口径表九项诊断数必须由 script_inventory_report 的 annotations 与 runbook 数组及各前缀和复算",
+      "premises": [
+        "closing-reports-must-be-compared-with-live-recompute-not-only-existence",
+        "closing-report-semantics-must-validate-denominators-not-only-top-level-equality"
+      ],
+      "derivation": "跨报告契约对 annotations 取 uncommented 长度、prefixed 整数值、prefix_missing 与 prefix_unknown 两个数组长度之和、prefix_scope_invalid 长度、generated_missing_script 长度，分别对比 counts.annotations_uncommented/prefixed/prefix_invalid/prefix_scope_invalid/generated_missing_script；对 runbook 取 missing、ghost、role_mismatch、prose_mentioned、prose_only 五个数组长度，分别对比 counts.runbook_*。其中 prefix_invalid 必须等于缺前缀数与未知前缀数之和，而不是另存一份独立计数。",
+      "conclusion": "注释五项与口径表五项共十个诊断计数必须与 script_inventory_report 明细数组长度/整数逐项相等，annotations_prefix_invalid 是 prefix_missing+prefix_unknown 的派生和。",
+      "application": "改 README 行尾注释、职责前缀或说明正文时，跨报告契约确保主审计汇总与清单报告的富明细指向同一批文件，不出现日志摘要报 0 但报告明细仍列文件。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-counts-crosscheck-selftest-summary",
+      "title": "counts 的 self-test 汇总 ok、套件数、用例数必须等于 selftest_summary_report 的 ok、suite_total、case_total",
+      "premises": [
+        "closing-reports-must-be-compared-with-live-recompute-not-only-existence",
+        "quality-report-contract-selftest-and-closing-ok-flags-imply-zero-problems"
+      ],
+      "derivation": "跨报告契约接收本轮实时聚合得到的 selftest_summary_report 对象（由 _run_selftest_all 写到临时文件再读回），先要求其存在且为对象，再用 is 比较 counts.selftest_summary_ok 与报告 ok 布尔值，用整数相等比较 counts.selftest_summary_suites/cases 与 suite_total/case_total；counts.selftest_summary_problems 另行要求非负整数。若没有实时报告则 fail-closed 记问题。",
+      "conclusion": "counts 的自检汇总四项中，ok/suites/cases 与 selftest_summary_report 逐项一致，problems 保持非负整数约束；自检新增用例时该契约会随实时报告同步到 7 套与 246 例。",
+      "application": "每轮新增 selftest 后先重写 selftest_summary_report.json 再跑主审计；若忘记重写，selftest_summary 漂移检查与跨报告 counts 检查会同时暴露旧报告。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-counts-crosscheck-selftest-rejects-ten-drifts",
+      "title": "跨报告分母契约自检用最小夹具零误报，并拒绝十种计数/明细漂移",
+      "premises": [
+        "closing-counts-crosscheck-count-claims-denominators",
+        "closing-counts-crosscheck-page-freshness-denominators",
+        "closing-counts-crosscheck-script-inventory-partitions",
+        "closing-counts-crosscheck-annotations-and-runbook",
+        "closing-counts-crosscheck-selftest-summary"
+      ],
+      "derivation": "自检构造覆盖三项计数主张、页面九项、清单十二项、注释十项与自检三项的最小夹具，先断言 _closing_counts_crosscheck_issues() 返回空列表；再深拷贝并逐次注入十种漂移：count_claims 改 2、untagged 改 0、unresolved 改 0、page_freshness_leaves 改 4、site_copy_same 改 False、extras_detail 的 docs-shadow 改 orphan、data.undocumented 追加一项、annotations.prefix_unknown 追加一项、runbook.ghost 弹出一项、selftest case_total 改 244。每种都断言返回问题串包含对应契约短语，十种全命中才 PASS。",
+      "conclusion": "新用例 closing-counts-crosscheck-rejects-ten-drifts 覆盖五份报告分母与明细的十个代表漂移，主审计自检由 108 增至 109 条，七套合计由 245 增至 246 条。",
+      "application": "调整 counts 键、收尾报告字段或跨报告函数后先跑 quality_audit.py --selftest；该用例失败说明夹具或新契约判定失效，不能只看主审计 0 error。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-counts-crosscheck-main-wiring-and-info-line",
+      "title": "主审计先组装 counts 再跑跨报告分母契约，问题进 ERRORS，正常时追加 closing_counts_crosscheck 常驻 info",
+      "premises": [
+        "closing-counts-crosscheck-selftest-rejects-ten-drifts",
+        "quality-report-contract-lists-match-counts-and-infos-are-unique-nonempty"
+      ],
+      "derivation": "main() 把原先内联在 report 字面量里的 counts 提为 _counts_533 字典，在 closing_reports 检查完成后调用 _closing_counts_crosscheck_issues(_counts_533, _lr_lives, _ss_live)。非空问题逐条以 closing_counts_crosscheck: 前缀追加到 ERRORS；无论成败都追加一条 closing_counts_crosscheck 常驻 INFO，随后再追加 quality_report_contract 行并用 len(INFO)+1 自报 info 总数。正常路径下错误 0、警告 0、info 16→17 条，counts 仍保持 47 键。",
+      "conclusion": "跨报告分母契约已接入主审计写报告前链路：正常时 0 error/0 warning 且 info 16→17，失败时问题进入 errors/error_count，同时保留常驻 info 行便于定位。",
+      "application": "读主审计输出先核对 closing_counts_crosscheck 行的“问题 0”；若其非零，优先比对 count_claim/page_freshness/script_inventory/selftest_summary 四份报告与 counts，再处理其他软检查。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-reports-vs-counts-crosscheck-are-two-orthogonal-contracts",
+      "title": "收尾检查与跨报告分母契约是两条正交约束：前者管磁盘对实时，后者管实时报告对主审计 counts",
+      "premises": [
+        "closing-reports-must-be-compared-with-live-recompute-not-only-existence",
+        "closing-counts-crosscheck-count-claims-denominators",
+        "closing-counts-crosscheck-selftest-summary"
+      ],
+      "derivation": "_closing_reports_check 读取磁盘五份报告逐键对比实时 build_report 输出，只回答“落盘是否最新”；它拿不到主审计正在构造的 counts 字典。_closing_counts_crosscheck_issues 只拿实时报告与 counts/实时自检汇总，回答“主审计汇总值是否与各报告同源”。两者输入、输出和失败前缀都不同：前者问题前缀 closing_reports，后者前缀 closing_counts_crosscheck；即使磁盘与实时完全一致，若主审计把某计数写错，后者仍会报错，反之若磁盘滞后而 counts 取自实时，前者会报漂移。",
+      "conclusion": "两条契约必须同时存在且分开报告：closing 相等不能替代 counts 一致，counts 一致也不能证明磁盘报告已更新。",
+      "application": "维护质量链路时不要把两项合并成一个布尔值；排查时先看 closing_reports 是否漂移，再看 closing_counts_crosscheck 是否分母不符，可独立定位磁盘滞后或汇总赋值错误。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round533-closing-counts-crosscheck-bump-version-to-0.9.261-and-leaf-count-to-78902",
+      "title": "第533轮补收尾报告与 counts 分母互证契约，版本升至 0.9.261、定理层 941 条、页面叶值增至 78,902",
+      "premises": [
+        "closing-counts-crosscheck-main-wiring-and-info-line",
+        "closing-reports-vs-counts-crosscheck-are-two-orthogonal-contracts"
+      ],
+      "derivation": "第532轮收尾为版本 0.9.260、定理 932 条、主审计自检 108 条、七套合计 245 条、info 16 条、counts 47 键、页面叶值 78,825。第533轮新增 _closing_counts_crosscheck_issues() 与十漂移自检，主审计自检 108→109、七套合计 245→246；新增九条 verified 定理使定理层 932→941，新增 closing_counts_crosscheck 一行 info 使 info 16→17，counts 仍 47 键；九条新定理与新增 info 行共同使页面叶值变化，由 78,825 增至 78,902。",
+      "conclusion": "第533轮收尾状态为版本 0.9.261、定理层 941 条、主审计自检 109 条、七套合计 246 条、info 17 条、counts 47 键、页面叶值 78,902",
+      "application": "用于后续轮次核对版本号、定理条数、自检条数、info 行数、counts 键数与页面叶值是否与第533轮收尾一致；任何一项偏离都说明跨报告契约或计数同步不完整。",
       "confidence": "verified"
     }
   ]

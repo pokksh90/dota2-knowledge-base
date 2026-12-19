@@ -415,6 +415,20 @@ crosscheck.matched_heroes 等于 heroes 条目数、tier_thresholds 递减且 D=
 前 10 且与 heroes 指标一致并降序。主审计接入后新增常驻 info stats_source_contract，selftest
 追加 stats-source-contract-rejects-eight-drifts（最小双英雄夹具零误报；八种计数/算术/分桶/
 排行漂移逐一命中）使主审计自检 107→108 条、七套合计 19+11+12+12+50+33+108=245 条。
+
+第 533 轮：给主审计 counts 分源计数与五份实时收尾报告、自检汇总报告补跨报告分母契约。
+新增 _closing_counts_crosscheck_issues(counts, reports, selftest_report)：count_claim 核对
+claim_count/counts.UNTAGGED/unresolved 长度对应 counts 三项；page_freshness 核对
+diff_count/leaf_count、site_copy.present 与 same 的 null/布尔、extras 长度、
+extras_detail 的 docs-shadow 数与 same_as_docs=false 数；script_inventory 核对
+counts.undocumented/ghost 及 data/docs/schema/top/top_dirs 五分区数组长度、annotations
+的 uncommented/prefixed/prefix_missing+prefix_unknown/scope_invalid/generated_missing_script、
+runbook 的 missing/ghost/role_mismatch/prose_mentioned/prose_only；selftest_summary 核对
+ok/suite_total/case_total。main() 把 counts 提为 _counts_533 后调用该函数，问题以
+closing_counts_crosscheck: 前缀进 ERRORS，成功/失败均追加常驻 info
+closing_counts_crosscheck，info 16→17 条、counts 仍 47 键；selftest 追加
+closing-counts-crosscheck-rejects-ten-drifts（最小夹具零误报，十种计数/明细漂移逐一命中）
+使主审计自检 108→109 条、七套合计 19+11+12+12+50+33+109=246 条。
 """
 import hashlib
 import importlib
@@ -2038,6 +2052,157 @@ def _closing_reports_check(live_by_label, root=None, loader=None):
         "problems": problems,
         "results": results,
     }
+
+
+def _closing_counts_crosscheck_issues(counts, reports, selftest_report=None):
+    """只读核对主审计 counts 分源计数与五份实时收尾报告、自检汇总报告是否同源一致。"""
+    issues = []
+    if not isinstance(counts, dict):
+        return ["counts 须为对象"]
+    if not isinstance(reports, dict):
+        return ["实时收尾报告集合须为对象"]
+
+    def _eq_count(key, expected, where):
+        got = counts.get(key)
+        if not _is_int_not_bool(got) or not _is_int_not_bool(expected) or got != expected:
+            issues.append("%s 须与 %s 一致（counts=%r，报告=%r）" % (key, where, got, expected))
+
+    def _len_of(obj, key, where):
+        val = obj.get(key) if isinstance(obj, dict) else None
+        if not isinstance(val, list):
+            issues.append("%s 的 %s 须为数组" % (where, key))
+            return None
+        return len(val)
+
+    cc = reports.get("data/count_claim_report.json")
+    if not isinstance(cc, dict):
+        issues.append("缺少实时报告 data/count_claim_report.json")
+    else:
+        _eq_count("count_claims", cc.get("claim_count"), "count_claim_report.claim_count")
+        cc_counts = cc.get("counts")
+        if isinstance(cc_counts, dict):
+            _eq_count("count_claims_untagged", cc_counts.get("UNTAGGED"),
+                      "count_claim_report.counts.UNTAGGED")
+        else:
+            issues.append("count_claim_report.counts 须为对象")
+        n_unres = _len_of(cc, "unresolved", "count_claim_report")
+        if n_unres is not None:
+            _eq_count("count_claims_unresolved", n_unres,
+                      "count_claim_report.unresolved 长度")
+
+    pf = reports.get("data/page_freshness_report.json")
+    if not isinstance(pf, dict):
+        issues.append("缺少实时报告 data/page_freshness_report.json")
+    else:
+        _eq_count("page_freshness_diffs", pf.get("diff_count"),
+                  "page_freshness_report.diff_count")
+        _eq_count("page_freshness_leaves", pf.get("leaf_count"),
+                  "page_freshness_report.leaf_count")
+        sc = pf.get("site_copy")
+        if not isinstance(sc, dict):
+            issues.append("page_freshness_report.site_copy 须为对象")
+        else:
+            present = sc.get("present")
+            want_same = None if present is False else sc.get("same")
+            got_same = counts.get("page_freshness_site_copy_same")
+            if present is False and got_same is not None:
+                issues.append("page_freshness_site_copy_same 在副本未见时须为 null")
+            elif present is not True and present is not False:
+                issues.append("page_freshness_report.site_copy.present 须为布尔")
+            elif want_same is not None and not isinstance(want_same, bool):
+                issues.append("page_freshness_report.site_copy.same 须为布尔或 null")
+            elif got_same != want_same or (got_same is not None and not isinstance(got_same, bool)):
+                issues.append("page_freshness_site_copy_same 须与 page_freshness_report.site_copy.same 一致")
+            n_ex = _len_of(sc, "extras", "page_freshness_report.site_copy")
+            if n_ex is not None:
+                _eq_count("page_freshness_site_extras", n_ex,
+                          "page_freshness_report.site_copy.extras 长度")
+            detail = sc.get("extras_detail")
+            if not isinstance(detail, list):
+                issues.append("page_freshness_report.site_copy.extras_detail 须为数组")
+            else:
+                shadow = [d for d in detail if isinstance(d, dict)
+                          and d.get("kind") == "docs-shadow"]
+                differs = sum(1 for d in shadow if d.get("same_as_docs") is False)
+                _eq_count("page_freshness_site_extras_shadow", len(shadow),
+                          "page_freshness_report.site_copy.extras_detail 的 docs-shadow 数")
+                _eq_count("page_freshness_site_extras_shadow_differs", differs,
+                          "extras_detail 中 same_as_docs=false 数")
+
+    si = reports.get("data/script_inventory_report.json")
+    if not isinstance(si, dict):
+        issues.append("缺少实时报告 data/script_inventory_report.json")
+    else:
+        scnt = si.get("counts")
+        if isinstance(scnt, dict):
+            _eq_count("script_inventory_undocumented", scnt.get("undocumented"),
+                      "script_inventory_report.counts.undocumented")
+            _eq_count("script_inventory_ghost", scnt.get("ghost"),
+                      "script_inventory_report.counts.ghost")
+        else:
+            issues.append("script_inventory_report.counts 须为对象")
+        for part in ("data", "docs", "schema", "top", "top_dirs"):
+            pdoc = si.get(part)
+            if not isinstance(pdoc, dict):
+                issues.append("script_inventory_report.%s 须为对象" % part)
+                continue
+            for field in ("undocumented", "ghost"):
+                n = _len_of(pdoc, field, "script_inventory_report.%s" % part)
+                if n is not None:
+                    _eq_count("%s_inventory_%s" % (part, field), n,
+                              "script_inventory_report.%s.%s 长度" % (part, field))
+        anno = si.get("annotations")
+        if not isinstance(anno, dict):
+            issues.append("script_inventory_report.annotations 须为对象")
+        else:
+            n_uncom = _len_of(anno, "uncommented", "script_inventory_report.annotations")
+            if n_uncom is not None:
+                _eq_count("annotations_uncommented", n_uncom,
+                          "annotations.uncommented 长度")
+            pref = anno.get("prefixed")
+            if not _is_int_not_bool(pref):
+                issues.append("annotations.prefixed 须为非负整数")
+            else:
+                _eq_count("annotations_prefixed", pref, "annotations.prefixed")
+            miss = anno.get("prefix_missing")
+            unk = anno.get("prefix_unknown")
+            if not isinstance(miss, list) or not isinstance(unk, list):
+                issues.append("annotations.prefix_missing/prefix_unknown 须为数组")
+            else:
+                _eq_count("annotations_prefix_invalid", len(miss) + len(unk),
+                          "annotations.prefix_missing + prefix_unknown 长度")
+            for field, ckey in (
+                ("prefix_scope_invalid", "annotations_prefix_scope_invalid"),
+                ("generated_missing_script", "annotations_generated_missing_script"),
+            ):
+                n = _len_of(anno, field, "script_inventory_report.annotations")
+                if n is not None:
+                    _eq_count(ckey, n, "annotations.%s 长度" % field)
+        rb = si.get("runbook")
+        if not isinstance(rb, dict):
+            issues.append("script_inventory_report.runbook 须为对象")
+        else:
+            for field in ("missing", "ghost", "role_mismatch", "prose_mentioned", "prose_only"):
+                n = _len_of(rb, field, "script_inventory_report.runbook")
+                if n is not None:
+                    _eq_count("runbook_%s" % field, n, "runbook.%s 长度" % field)
+
+    if selftest_report is None:
+        issues.append("缺少实时自检汇总报告")
+    elif not isinstance(selftest_report, dict):
+        issues.append("实时自检汇总报告须为对象")
+    else:
+        s_ok = selftest_report.get("ok")
+        if not isinstance(s_ok, bool) or counts.get("selftest_summary_ok") is not s_ok:
+            issues.append("selftest_summary_ok 须与 selftest_summary_report.ok 一致")
+        _eq_count("selftest_summary_suites", selftest_report.get("suite_total"),
+                  "selftest_summary_report.suite_total")
+        _eq_count("selftest_summary_cases", selftest_report.get("case_total"),
+                  "selftest_summary_report.case_total")
+        if not _is_int_not_bool(counts.get("selftest_summary_problems")) \
+                or counts.get("selftest_summary_problems") < 0:
+            issues.append("selftest_summary_problems 须为非负整数")
+    return issues
 
 
 _QUALITY_REPORT_TOP_KEYS = (
@@ -5909,6 +6074,110 @@ def selftest():
         except Exception as _e:  # noqa: BLE001
             print("quality_audit: selftest round532 error %s: %s" % (type(_e).__name__, _e))
         record("stats-source-contract-rejects-eight-drifts", stats_source_contract_ok_532)
+
+        closing_counts_crosscheck_ok_533 = False
+        try:
+            _ccx_counts_533 = {
+                "count_claims": 3, "count_claims_untagged": 1, "count_claims_unresolved": 1,
+                "page_freshness_diffs": 1, "page_freshness_leaves": 5,
+                "page_freshness_site_copy_same": True,
+                "page_freshness_site_extras": 2, "page_freshness_site_extras_shadow": 1,
+                "page_freshness_site_extras_shadow_differs": 1,
+                "script_inventory_undocumented": 1, "script_inventory_ghost": 2,
+                "data_inventory_undocumented": 1, "data_inventory_ghost": 0,
+                "docs_inventory_undocumented": 0, "docs_inventory_ghost": 1,
+                "schema_inventory_undocumented": 0, "schema_inventory_ghost": 0,
+                "top_inventory_undocumented": 0, "top_inventory_ghost": 1,
+                "top_dirs_inventory_undocumented": 0, "top_dirs_inventory_ghost": 0,
+                "annotations_uncommented": 1, "annotations_prefixed": 4,
+                "annotations_prefix_invalid": 3, "annotations_prefix_scope_invalid": 2,
+                "annotations_generated_missing_script": 1,
+                "runbook_missing": 1, "runbook_ghost": 2, "runbook_role_mismatch": 3,
+                "runbook_prose_mentioned": 4, "runbook_prose_only": 5,
+                "selftest_summary_ok": True, "selftest_summary_suites": 7,
+                "selftest_summary_cases": 245, "selftest_summary_problems": 0,
+            }
+            _ccx_reports_533 = {
+                "data/count_claim_report.json": {
+                    "claim_count": 3, "counts": {"UNTAGGED": 1},
+                    "unresolved": [["tactics", "p", "c", 1]],
+                },
+                "data/page_freshness_report.json": {
+                    "diff_count": 1, "leaf_count": 5,
+                    "site_copy": {
+                        "present": True, "same": True, "extras": ["a", "b"],
+                        "extras_detail": [{"kind": "docs-shadow", "same_as_docs": False}],
+                    },
+                },
+                "data/script_inventory_report.json": {
+                    "counts": {"undocumented": 1, "ghost": 2},
+                    "data": {"undocumented": ["x"], "ghost": []},
+                    "docs": {"undocumented": [], "ghost": ["y"]},
+                    "schema": {"undocumented": [], "ghost": []},
+                    "top": {"undocumented": [], "ghost": ["z"]},
+                    "top_dirs": {"undocumented": [], "ghost": []},
+                    "annotations": {
+                        "uncommented": ["u"], "prefixed": 4,
+                        "prefix_missing": ["m1", "m2"], "prefix_unknown": ["k1"],
+                        "prefix_scope_invalid": ["s1", "s2"],
+                        "generated_missing_script": ["g1"],
+                    },
+                    "runbook": {
+                        "missing": ["m"], "ghost": ["g1", "g2"],
+                        "role_mismatch": ["r1", "r2", "r3"],
+                        "prose_mentioned": ["p1", "p2", "p3", "p4"],
+                        "prose_only": ["o1", "o2", "o3", "o4", "o5"],
+                    },
+                },
+                "data/leveling_budget_report.json": {},
+                "data/skill_plan_audit.json": {},
+            }
+            _ccx_ss_533 = {"ok": True, "suite_total": 7, "case_total": 245}
+            _ccx_base_533 = _closing_counts_crosscheck_issues(
+                _ccx_counts_533, _ccx_reports_533, _ccx_ss_533)
+
+            def _ccx_mut_533(fn):
+                _c = json.loads(json.dumps(_ccx_counts_533))
+                _r = json.loads(json.dumps(_ccx_reports_533))
+                _s = json.loads(json.dumps(_ccx_ss_533))
+                fn(_c, _r, _s)
+                return " ".join(_closing_counts_crosscheck_issues(_c, _r, _s))
+
+            _ccx_cases_533 = (
+                (lambda c, r, s: c.__setitem__("count_claims", 2),
+                 "count_claims 须与 count_claim_report.claim_count 一致"),
+                (lambda c, r, s: c.__setitem__("count_claims_untagged", 0),
+                 "count_claims_untagged 须与 count_claim_report.counts.UNTAGGED 一致"),
+                (lambda c, r, s: c.__setitem__("count_claims_unresolved", 0),
+                 "count_claims_unresolved 须与 count_claim_report.unresolved 长度 一致"),
+                (lambda c, r, s: c.__setitem__("page_freshness_leaves", 4),
+                 "page_freshness_leaves 须与 page_freshness_report.leaf_count 一致"),
+                (lambda c, r, s: c.__setitem__("page_freshness_site_copy_same", False),
+                 "page_freshness_site_copy_same 须与 page_freshness_report.site_copy.same 一致"),
+                (lambda c, r, s: r["data/page_freshness_report.json"]["site_copy"]["extras_detail"][0].__setitem__("kind", "orphan"),
+                 "page_freshness_site_extras_shadow 须与"),
+                (lambda c, r, s: r["data/script_inventory_report.json"]["data"]["undocumented"].append("x2"),
+                 "data_inventory_undocumented 须与 script_inventory_report.data.undocumented 长度 一致"),
+                (lambda c, r, s: r["data/script_inventory_report.json"]["annotations"]["prefix_unknown"].append("k2"),
+                 "annotations_prefix_invalid 须与 annotations.prefix_missing + prefix_unknown 长度 一致"),
+                (lambda c, r, s: r["data/script_inventory_report.json"]["runbook"]["ghost"].pop(),
+                 "runbook_ghost 须与 runbook.ghost 长度 一致"),
+                (lambda c, r, s: s.__setitem__("case_total", 244),
+                 "selftest_summary_cases 须与 selftest_summary_report.case_total 一致"),
+            )
+            _ok_533 = not _ccx_base_533
+            if _ccx_base_533:
+                print("quality_audit: selftest round533 base counts rejected %s"
+                      % (" | ".join(_ccx_base_533)[:240]))
+            for _mut, _expect in _ccx_cases_533:
+                _joined = _ccx_mut_533(_mut)
+                if _expect not in _joined:
+                    _ok_533 = False
+                    print("quality_audit: selftest round533 miss %s -> %s" % (_expect, _joined[:240]))
+            closing_counts_crosscheck_ok_533 = _ok_533
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round533 error %s: %s" % (type(_e).__name__, _e))
+        record("closing-counts-crosscheck-rejects-ten-drifts", closing_counts_crosscheck_ok_533)
 
         # 第514轮追加两条：评估共享模块抽离风险后不改结构，改为七支脚本本地路径守卫与异常摘要的差分一致性测试，
         # 以及成功行/失败恢复路径的绝对路径排查夹具。
@@ -13535,6 +13804,7 @@ def main():
 
     # ---- 自检汇总报告收尾一致性软检查（第509轮）----
     _ss_ok = None
+    _ss_live = None
     _ss_suites = None
     _ss_cases = None
     _ss_problems = None
@@ -13628,6 +13898,69 @@ def main():
         err(f"closing_reports: 接入运行失败 {type(_e).__name__}: {_e}")
 
 
+    _counts_533 = {
+        "heroes": len(hero_ids),
+        "rules": len(rule_ids),
+        "inference": len(inf_ids),
+        "count_claims": _cc_claims,
+        "count_claims_untagged": _cc_untagged,
+        "count_claims_unresolved": _cc_unresolved,
+        "page_freshness_diffs": _pf_diffs,
+        "page_freshness_leaves": _pf_leaves,
+        "page_freshness_site_copy_same": _pf_site_same,
+        "page_freshness_site_extras": _pf_site_extras,
+        "page_freshness_site_extras_shadow": _pf_site_extras_shadow,
+        "page_freshness_site_extras_shadow_differs": _pf_site_extras_shadow_differs,
+        "script_inventory_undocumented": _si_undoc,
+        "script_inventory_ghost": _si_ghost,
+        "data_inventory_undocumented": _si_part_undoc["data"],
+        "data_inventory_ghost": _si_part_ghost["data"],
+        "docs_inventory_undocumented": _si_part_undoc["docs"],
+        "docs_inventory_ghost": _si_part_ghost["docs"],
+        "schema_inventory_undocumented": _si_part_undoc["schema"],
+        "schema_inventory_ghost": _si_part_ghost["schema"],
+        "top_inventory_undocumented": _si_part_undoc["top"],
+        "top_inventory_ghost": _si_part_ghost["top"],
+        "top_dirs_inventory_undocumented": _si_part_undoc["top_dirs"],
+        "top_dirs_inventory_ghost": _si_part_ghost["top_dirs"],
+        "annotations_uncommented": _si_anno_uncommented,
+        "annotations_prefixed": _si_anno_prefixed,
+        "annotations_prefix_invalid": _si_anno_prefix_invalid,
+        "annotations_prefix_scope_invalid": _si_anno_scope_invalid,
+        "annotations_generated_missing_script": _si_anno_missing,
+        "runbook_missing": _si_runbook_missing,
+        "runbook_ghost": _si_runbook_ghost,
+        "runbook_role_mismatch": _si_runbook_role_mismatch,
+        "runbook_prose_mentioned": _si_runbook_prose,
+        "runbook_prose_only": _si_runbook_prose_only,
+        "selftest_summary_ok": _ss_ok,
+        "selftest_summary_suites": _ss_suites,
+        "selftest_summary_cases": _ss_cases,
+        "selftest_summary_problems": _ss_problems,
+        "closing_reports_ok": _lr_ok,
+        "closing_reports_checked": _lr_checked,
+        "closing_reports_drifted": _lr_drifted,
+        "closing_reports_semantic": _lr_semantic,
+        "closing_reports_problems": _lr_problems,
+        "schema_contract_definitions": len(_SCHEMA_CONTRACT_SPECS) if _schema_problem_count == 0 else 0,
+        "schema_contract_problems": _schema_problem_count,
+        "quality_report_contract_problems": 0,
+        "quality_report_contract_count_keys": len(_QUALITY_COUNTS_KEYS),
+    }
+    _xc_issues_533 = _closing_counts_crosscheck_issues(_counts_533, _lr_lives, _ss_live)
+    if _xc_issues_533:
+        for _xci in _xc_issues_533:
+            ERRORS.append("closing_counts_crosscheck: %s" % _xci)
+        INFO.append(
+            "closing_counts_crosscheck: 五份收尾报告与自检汇总同 counts 分源计数交叉核对未通过（%d 项问题）"
+            % len(_xc_issues_533)
+        )
+    else:
+        INFO.append(
+            "closing_counts_crosscheck: 五份收尾报告与自检汇总同 counts 分源计数交叉核对一致"
+            "（count_claim/page_freshness/script_inventory 五分区与注释与说明正文/selftest；问题 0）"
+        )
+
     INFO.append(
         "quality_report_contract: 自校核本报告顶层 %d 键、counts %d 键与 info %d 条"
         "（列表计数守恒、非负整数非 bool、分项关系与收尾标志；问题 0）"
@@ -13642,55 +13975,7 @@ def main():
         "errors": ERRORS,
         "warnings": WARNINGS,
         "infos": INFO,
-        "counts": {
-            "heroes": len(hero_ids),
-            "rules": len(rule_ids),
-            "inference": len(inf_ids),
-            "count_claims": _cc_claims,
-            "count_claims_untagged": _cc_untagged,
-            "count_claims_unresolved": _cc_unresolved,
-            "page_freshness_diffs": _pf_diffs,
-            "page_freshness_leaves": _pf_leaves,
-            "page_freshness_site_copy_same": _pf_site_same,
-            "page_freshness_site_extras": _pf_site_extras,
-            "page_freshness_site_extras_shadow": _pf_site_extras_shadow,
-            "page_freshness_site_extras_shadow_differs": _pf_site_extras_shadow_differs,
-            "script_inventory_undocumented": _si_undoc,
-            "script_inventory_ghost": _si_ghost,
-            "data_inventory_undocumented": _si_part_undoc["data"],
-            "data_inventory_ghost": _si_part_ghost["data"],
-            "docs_inventory_undocumented": _si_part_undoc["docs"],
-            "docs_inventory_ghost": _si_part_ghost["docs"],
-            "schema_inventory_undocumented": _si_part_undoc["schema"],
-            "schema_inventory_ghost": _si_part_ghost["schema"],
-            "top_inventory_undocumented": _si_part_undoc["top"],
-            "top_inventory_ghost": _si_part_ghost["top"],
-            "top_dirs_inventory_undocumented": _si_part_undoc["top_dirs"],
-            "top_dirs_inventory_ghost": _si_part_ghost["top_dirs"],
-            "annotations_uncommented": _si_anno_uncommented,
-            "annotations_prefixed": _si_anno_prefixed,
-            "annotations_prefix_invalid": _si_anno_prefix_invalid,
-            "annotations_prefix_scope_invalid": _si_anno_scope_invalid,
-            "annotations_generated_missing_script": _si_anno_missing,
-            "runbook_missing": _si_runbook_missing,
-            "runbook_ghost": _si_runbook_ghost,
-            "runbook_role_mismatch": _si_runbook_role_mismatch,
-            "runbook_prose_mentioned": _si_runbook_prose,
-            "runbook_prose_only": _si_runbook_prose_only,
-            "selftest_summary_ok": _ss_ok,
-            "selftest_summary_suites": _ss_suites,
-            "selftest_summary_cases": _ss_cases,
-            "selftest_summary_problems": _ss_problems,
-            "closing_reports_ok": _lr_ok,
-            "closing_reports_checked": _lr_checked,
-            "closing_reports_drifted": _lr_drifted,
-            "closing_reports_semantic": _lr_semantic,
-            "closing_reports_problems": _lr_problems,
-            "schema_contract_definitions": len(_SCHEMA_CONTRACT_SPECS) if _schema_problem_count == 0 else 0,
-            "schema_contract_problems": _schema_problem_count,
-            "quality_report_contract_problems": 0,
-            "quality_report_contract_count_keys": len(_QUALITY_COUNTS_KEYS),
-        },
+        "counts": _counts_533,
     }
     _qr_issues_531 = _quality_report_contract_issues(report)
     if _qr_issues_531:
