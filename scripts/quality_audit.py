@@ -513,6 +513,22 @@ stats-source-contract-curated-asof-rejects-ten-drifts，以合法夹具零误报
 空串、仅日期、斜杠格式、非法月份、非法日期、非法小时、非字符串、与 fetched_at 不一致、
 fetched_at 非法共十种漂移。主审计自检 114→115 条、七套合计 251→252 条；info 仍 17 条、
 counts 仍 57 键；新增 9 条 verified 定理（986→995），版本升至 0.9.267。
+
+第 540 轮：给 matchup_stats.meta 的披露口径补只读契约。此前只校验 count、fetched_at
+与 validation 快照时间，meta.patch 虽写着 pending、source 写明公开聚合非对手个人资料、
+method 写明 raw/baseline/delta 公式、caveats 写明样本噪音与补丁未核实，但任一项被清空、
+改写或改成具体补丁号都不会报错；教练端可能因此把弱证据统计当成已确认版本数据。本轮在
+_stats_source_contract_issues() 中要求：title/description 为非空字符串；source 须含
+OpenDota、公开与非对手个人资料；method 须写明 raw=wins/games_played、baseline= 与
+delta=raw-baseline；patch 须恰为 pending；caveats 须为非空、无重复、无空串的字符串
+数组，且保留样本量与弱证据声明、patch 与 pending 声明。缺字段、空值、错类型或语义
+漂移均 fail-closed 记入既有 stats_source_contract 错误通道，不新增 counts 键或 info 行。
+第532轮最小夹具的 meta 补齐合法披露字段；新增自检
+stats-source-contract-matchup-disclosure-rejects-thirteen-drifts，以合法夹具零误报并逐一
+注入标题/描述空串、补丁缺失或改成具体版本、来源空或漏非对手个人资料、方法漏 delta 公式、
+caveats 非数组/空数组/含空串/重复/删弱证据/删 patch pending 共十三种漂移。主审计自检
+115→116 条、七套合计 252→253 条；info 仍 17 条、counts 仍 57 键；新增 9 条 verified
+定理（995→1004），版本升至 0.9.268。
 """
 import hashlib
 import importlib
@@ -2814,6 +2830,38 @@ def _stats_source_contract_issues(matchup_stats, patch_stats, heroes_doc):
         fetched_ok = _snapshot_ts_ok(ms_fetched)
         if not fetched_ok:
             issues.append("matchup_stats: meta.fetched_at 须为 YYYY-MM-DD HH:MM 有效时间戳")
+        ms_title = ms_meta.get("title")
+        if not isinstance(ms_title, str) or not ms_title.strip():
+            issues.append("matchup_stats: meta.title 须为非空字符串")
+        ms_desc = ms_meta.get("description")
+        if not isinstance(ms_desc, str) or not ms_desc.strip():
+            issues.append("matchup_stats: meta.description 须为非空字符串")
+        ms_patch = ms_meta.get("patch")
+        if not isinstance(ms_patch, str) or ms_patch != "pending":
+            issues.append("matchup_stats: meta.patch 须保持 pending（补丁归属未逐条核实）")
+        ms_src = ms_meta.get("source")
+        if not isinstance(ms_src, str) or not ms_src.strip():
+            issues.append("matchup_stats: meta.source 须为非空公开来源说明")
+        elif not ("OpenDota" in ms_src and "公开" in ms_src and "非对手个人资料" in ms_src):
+            issues.append("matchup_stats: meta.source 须明确 OpenDota 公开聚合且非对手个人资料")
+        ms_method = ms_meta.get("method")
+        if (not isinstance(ms_method, str)
+                or not all(tok in ms_method for tok in (
+                    "raw=wins/games_played", "baseline=", "delta=raw-baseline"))):
+            issues.append(
+                "matchup_stats: meta.method 须写明 raw=wins/games_played、baseline 与 delta=raw-baseline 口径")
+        ms_caveats = ms_meta.get("caveats")
+        if (not isinstance(ms_caveats, list) or not ms_caveats
+                or any(not isinstance(c, str) or not c.strip() for c in ms_caveats)):
+            issues.append("matchup_stats: meta.caveats 须为非空字符串列表")
+        elif len(set(ms_caveats)) != len(ms_caveats):
+            issues.append("matchup_stats: meta.caveats 条目不得重复")
+        else:
+            caveat_text = " ".join(ms_caveats)
+            if not ("样本量" in caveat_text and "弱证据" in caveat_text):
+                issues.append("matchup_stats: meta.caveats 须保留样本量偏小与 delta 弱证据声明")
+            if not ("patch" in caveat_text and "pending" in caveat_text):
+                issues.append("matchup_stats: meta.caveats 须保留补丁归属未核实（patch pending）声明")
         if not isinstance(ms_heroes, dict):
             issues.append("matchup_stats: heroes 须为对象")
             ms_heroes = {}
@@ -6809,7 +6857,19 @@ def selftest():
                 }
 
             _ms_532 = {
-                "meta": {"count": 2, "fetched_at": "2026-01-01 00:00"},
+                "meta": {
+                    "title": "英雄对位胜率（公开聚合统计）",
+                    "description": "供教练端校验克制结论的外部统计层：样本量、胜率与相对基线差。",
+                    "source": "OpenDota 公开 API，公开比赛聚合统计，非对手个人资料",
+                    "fetched_at": "2026-01-01 00:00",
+                    "method": "raw=wins/games_played；baseline=该英雄全部对位样本总胜率；delta=raw-baseline（正=该对位优于自身平均）",
+                    "caveats": [
+                        "样本量普遍偏小，符号噪音大，delta 只能作为弱证据，不能单独推翻机制结论",
+                        "全分段公开比赛聚合，分段时间窗与具体补丁版本未逐条核实，patch 标 pending",
+                    ],
+                    "patch": "pending",
+                    "count": 2,
+                },
                 "validation": {
                     "curated_matchups": 1,
                     "curated_matchups_as_of": "2026-01-01 00:00",
@@ -7213,6 +7273,66 @@ def selftest():
             print("quality_audit: selftest round539 error %s: %s" % (type(_e).__name__, _e))
         record("stats-source-contract-curated-asof-rejects-ten-drifts",
                stats_curated_asof_ok_539)
+
+        stats_disclosure_ok_540 = False
+        try:
+            _ms_540 = json.loads(json.dumps(_ms_532))
+            _ps_540 = json.loads(json.dumps(_ps_532))
+            _st_base_540 = _stats_source_contract_issues(_ms_540, _ps_540, _hdoc_532)
+
+            def _st_mut_540(fn):
+                _m = json.loads(json.dumps(_ms_540))
+                _p = json.loads(json.dumps(_ps_540))
+                fn(_m, _p)
+                return " ".join(_stats_source_contract_issues(_m, _p, _hdoc_532))
+
+            def _meta_540(m, p):
+                return m["meta"]
+
+            _patch_err_540 = "meta.patch 须保持 pending"
+            _src_err_540 = "meta.source 须明确 OpenDota 公开聚合且非对手个人资料"
+            _cav_arr_err_540 = "meta.caveats 须为非空字符串列表"
+            _weak_err_540 = "meta.caveats 须保留样本量偏小与 delta 弱证据声明"
+            _pending_err_540 = "meta.caveats 须保留补丁归属未核实（patch pending）声明"
+            _st_cases_540 = (
+                (lambda m, p: _meta_540(m, p).__setitem__("title", ""),
+                 "meta.title 须为非空字符串"),
+                (lambda m, p: _meta_540(m, p).__setitem__("description", " "),
+                 "meta.description 须为非空字符串"),
+                (lambda m, p: _meta_540(m, p).__setitem__("patch", "7.42a"), _patch_err_540),
+                (lambda m, p: _meta_540(m, p).pop("patch"), _patch_err_540),
+                (lambda m, p: _meta_540(m, p).__setitem__("source", ""),
+                 "meta.source 须为非空公开来源说明"),
+                (lambda m, p: _meta_540(m, p).__setitem__(
+                    "source", _meta_540(m, p)["source"].replace("，非对手个人资料", "")), _src_err_540),
+                (lambda m, p: _meta_540(m, p).__setitem__(
+                    "method", _meta_540(m, p)["method"].replace("delta=raw-baseline", "delta=raw")),
+                 "meta.method 须写明 raw=wins/games_played、baseline 与 delta=raw-baseline 口径"),
+                (lambda m, p: _meta_540(m, p).__setitem__("caveats", "不是数组"), _cav_arr_err_540),
+                (lambda m, p: _meta_540(m, p).__setitem__("caveats", []), _cav_arr_err_540),
+                (lambda m, p: _meta_540(m, p)["caveats"].__setitem__(0, "  "), _cav_arr_err_540),
+                (lambda m, p: _meta_540(m, p)["caveats"].__setitem__(1, _meta_540(m, p)["caveats"][0]),
+                 "meta.caveats 条目不得重复"),
+                (lambda m, p: _meta_540(m, p)["caveats"].__setitem__(
+                    0, "样本量普遍偏小，delta 只能作为参考"), _weak_err_540),
+                (lambda m, p: _meta_540(m, p)["caveats"].__setitem__(
+                    1, "全分段公开比赛聚合，非顶级局"), _pending_err_540),
+            )
+            _ok_540 = not _st_base_540
+            if _st_base_540:
+                print("quality_audit: selftest round540 base disclosure rejected %s"
+                      % (" | ".join(_st_base_540)[:240]))
+            for _mut, _expect in _st_cases_540:
+                _joined = _st_mut_540(_mut)
+                if _expect not in _joined:
+                    _ok_540 = False
+                    print("quality_audit: selftest round540 miss %s -> %s"
+                          % (_expect, _joined[:240]))
+            stats_disclosure_ok_540 = _ok_540
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round540 error %s: %s" % (type(_e).__name__, _e))
+        record("stats-source-contract-matchup-disclosure-rejects-thirteen-drifts",
+               stats_disclosure_ok_540)
 
         # 第514轮追加两条：评估共享模块抽离风险后不改结构，改为七支脚本本地路径守卫与异常摘要的差分一致性测试，
         # 以及成功行/失败恢复路径的绝对路径排查夹具。

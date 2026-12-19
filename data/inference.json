@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-20 14:25"
+    "last_updated": "2026-12-20 15:25"
   },
   "inferences": [
     {
@@ -12997,6 +12997,114 @@
       "derivation": "第538轮收尾为版本 0.9.266、定理 986 条、主审计自检 114 条、七套合计 251 条、info 17 条、counts 57 键、页面叶值 79,285。第539轮新增 curated_matchups_as_of 与 meta.fetched_at 的格式/日历/同源核对，以及十漂移自检，使主审计自检 114→115、七套 251→252、新增 9 条 verified 定理（986→995），info 仍 17 条、counts 仍 57 键；页面叶值以页面新鲜度报告实测为准。",
       "conclusion": "第539轮收尾状态为版本 0.9.267、定理层 995 条、主审计自检 115 条、七套合计 252 条、info 17 条、counts 57 键、页面叶值 79,357",
       "application": "用于核对第539轮之后的版本号、定理条数、自检条数、counts 键数与页面叶值；任何偏离说明快照时间契约或页面同步未完成。",
+      "confidence": "verified"
+    },
+    {
+      "id": "matchup-stats-meta-disclosure-is-coach-visible-evidence-label",
+      "title": "matchup_stats.meta 的标题、描述、来源、方法、披露与补丁标记共同构成教练可见的证据标签",
+      "premises": [
+        "stats-source-contract-curated-asof-does-not-upgrade-evidence",
+        "stats-source-contract-meta-fetched-at-valid-snapshot-clock"
+      ],
+      "derivation": "matchup_stats 是对位胜率的外部统计层，教练会读取 meta 来判断这批数字能说到什么程度。此前只校验 count 与时间字段，标题、描述、来源、方法、caveats 与 patch 即使被清空也不会报错；现要求 title/description 为非空字符串，并把 source、method、caveats、patch 的语义纳入同一只读契约，避免数值还在而证据边界消失。",
+      "conclusion": "meta 的标题、描述、公开来源、计算方法、披露列表与补丁标记都是证据标签的一部分，不是可随意删改的装饰文本",
+      "application": "用于核对 matchup_stats 的元数据是否仍能说明统计出处与弱证据性质；修改或迁移元数据时必须保留这些披露字段而非只保留数字表。",
+      "confidence": "verified"
+    },
+    {
+      "id": "matchup-stats-patch-pending-is-a-claim-not-a-missing-field",
+      "title": "meta.patch=pending 是明确的补丁未确认声明，不得被改写成具体版本号",
+      "premises": [
+        "matchup-stats-meta-disclosure-is-coach-visible-evidence-label",
+        "stats-source-contract-curated-asof-does-not-upgrade-evidence"
+      ],
+      "derivation": "matchup_stats 的取数口径来自公开比赛聚合，分段时间窗与具体补丁版本未逐条核实，因此 meta.patch 明确写为 pending，caveats 也写明 patch 标 pending。只读契约要求 patch 必须恰为字符串 pending；若改成 7.42a 或别的版本号，就相当于在缺少逐条核实的情况下把未确认数据升级为已确认版本，故 fail-closed。",
+      "conclusion": "meta.patch 只允许保持 pending；它表示补丁归属未核实，不是可填任意版本号的占位字段",
+      "application": "教练引用对位统计时须说明补丁归属仍 pending，不能把它当成已核实版本的胜率；未来若重新抓取并核实补丁，应连同 caveats 与快照时间一并更新。",
+      "confidence": "verified"
+    },
+    {
+      "id": "matchup-stats-source-must-disclose-public-aggregate-not-opponent-profile",
+      "title": "meta.source 必须写明 OpenDota 公开聚合且非对手个人资料，确保统计来源合规",
+      "premises": [
+        "stats-source-contract-top-keys-and-historical-snapshot",
+        "stats-source-contract-meta-fetched-at-valid-snapshot-clock"
+      ],
+      "derivation": "matchup_stats 的唯一取数来源是 OpenDota 公开 API 的公开比赛聚合统计，工具只读公开聚合数据、不涉及对手个人资料。现有 source 字段同时包含 OpenDota、公开与非对手个人资料三层说明；契约要求该字段非空且三项关键词齐全，缺来源或删掉非对手个人资料说明都会报错。",
+      "conclusion": "meta.source 是来源合规披露：须明确 OpenDota、公开比赛聚合与非对手个人资料三项",
+      "application": "用于回答对位胜率从哪里来以及是否读取个人资料；改写来源说明时不能删除公开聚合与非对手个人资料的限定。",
+      "confidence": "verified"
+    },
+    {
+      "id": "matchup-stats-method-binds-raw-baseline-delta-so-coach-can-recompute-sign",
+      "title": "meta.method 必须写明 raw=wins/games_played、baseline 与 delta=raw-baseline，固定差值正负口径",
+      "premises": [
+        "stats-source-contract-validation-thresholds-conserving-counts",
+        "matchup-stats-meta-disclosure-is-coach-visible-evidence-label"
+      ],
+      "derivation": "对位统计的每行 win_rate 是原始胜率 raw，baseline 是该英雄全部对位样本总胜率，delta=raw-baseline 且正数表示该对位优于英雄自身平均。validation 的符号一致性检查正是按这个差值方向判断 counter 与 countered_by；若 method 被清空或删掉 delta 公式，教练就无法说明正负号含义，故契约要求三项公式片段齐全。",
+      "conclusion": "meta.method 须完整保留 raw=wins/games_played、baseline= 与 delta=raw-baseline 的定义，差值正负才有可复核口径",
+      "application": "教练解释某对位是高于还是低于英雄自身平均时，直接引用该方法定义，不应把原始胜率当成跨英雄可直接比较的绝对强度。",
+      "confidence": "verified"
+    },
+    {
+      "id": "matchup-stats-caveats-are-part-of-contract-not-prose",
+      "title": "meta.caveats 是证据边界契约：须为非空、无重复、无空串的字符串数组并保留弱证据声明",
+      "premises": [
+        "matchup-stats-meta-disclosure-is-coach-visible-evidence-label",
+        "stats-source-contract-curated-asof-does-not-upgrade-evidence"
+      ],
+      "derivation": "matchup_stats 的样本量普遍偏小、符号噪音大，delta 只能作为弱证据，不能单独推翻机制结论。caveats 若被改成字符串、空数组、含空白项或重复项，或者删掉样本量与弱证据措辞，机器与教练都可能失去这条边界；契约要求 caveats 为非空、无重复、无空白字符串数组，且正文须同时含样本量与弱证据声明。",
+      "conclusion": "meta.caveats 不是普通说明文字，而是必须可机读且不可删去样本噪音与弱证据声明的证据边界",
+      "application": "教练引用对位统计时须同步说明样本量偏小与 delta 仅为弱证据；编辑 caveats 时保留这两项限定并避免重复与空项。",
+      "confidence": "verified"
+    },
+    {
+      "id": "matchup-stats-caveat-and-patch-pending-must-agree",
+      "title": "meta.patch=pending 与 caveats 中的补丁未核实声明必须同时成立，避免元数据自相矛盾",
+      "premises": [
+        "matchup-stats-patch-pending-is-a-claim-not-a-missing-field",
+        "matchup-stats-caveats-are-part-of-contract-not-prose"
+      ],
+      "derivation": "meta.patch 为 pending 只说明顶层标记，caveats 第二条另写明分段时间窗与具体补丁版本未逐条核实、patch 标 pending。若只保留顶层 pending 而删掉 caveats 中的 patch/pending 措辞，报告表面上仍有补丁标记，但教练读披露时看不到原因；契约把 patch=pending 与 caveats 同时含 patch 与 pending 设为合取条件。",
+      "conclusion": "补丁未核实的披露必须同时在 meta.patch 与 meta.caveats 中成立，缺一条即 fail-closed",
+      "application": "用于核对补丁状态说明的一致性；修改 patch 或 caveats 任一处时，另一处必须同步保持 pending 说明。",
+      "confidence": "verified"
+    },
+    {
+      "id": "matchup-stats-disclosure-fail-closed-in-stats-source-contract-channel",
+      "title": "披露字段缺失、空值、错类型或语义漂移均 fail-closed 进 stats_source_contract 错误通道",
+      "premises": [
+        "stats-source-contract-curated-asof-fail-closed-and-error-channel",
+        "matchup-stats-patch-pending-is-a-claim-not-a-missing-field"
+      ],
+      "derivation": "第540轮在 _stats_source_contract_issues() 中新增披露检查，只追加中文诊断，不吞异常也不静默降级；这些诊断与其他统计源问题一样由主审计统一加上 stats_source_contract: 前缀进入 ERRORS，不新增 counts 键、info 行或第二套报告通道。",
+      "conclusion": "任何 title/description/source/method/caveats/patch 的披露漂移都经既有 stats_source_contract 错误通道报错并计为 error",
+      "application": "用于定位披露失败原因；看到 stats_source_contract 前缀时应检查 meta 哪个披露字段为空、格式不符或语义不全，而不是只看 heroes 数值。",
+      "confidence": "verified"
+    },
+    {
+      "id": "matchup-stats-disclosure-selftest-rejects-thirteen-drifts",
+      "title": "新增十三漂移自检覆盖 matchups meta 披露字段的空值、类型与语义边界",
+      "premises": [
+        "matchup-stats-disclosure-fail-closed-in-stats-source-contract-channel",
+        "stats-source-contract-curated-asof-selftest-ten-drifts"
+      ],
+      "derivation": "自检 stats-source-contract-matchup-disclosure-rejects-thirteen-drifts 复用补全披露字段的第532轮双英雄合法夹具断言零误报，再注入标题空串、描述空白、patch 改成 7.42a、patch 缺失、source 为空、source 漏非对手个人资料、method 漏 delta=raw-baseline、caveats 非数组、空数组、含空白项、重复条目、删弱证据声明、删 patch pending 声明共十三种漂移并断言对应中文诊断短语命中。",
+      "conclusion": "stats-source-contract-matchup-disclosure-rejects-thirteen-drifts 作为主审计第 116 条自检验证 matchups 披露契约的正反例",
+      "application": "用于回归验证披露字段校验；修改披露约束时沿用该夹具并同时检查正例零误报与每个负面漂移命中具体诊断。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round540-audit-matchup-disclosure-bump-version-to-0.9.268-and-leaf-count-79429",
+      "title": "第540轮补 matchup_stats.meta 披露契约，版本升至 0.9.268、定理层 1004 条、自检 116 条",
+      "premises": [
+        "matchup-stats-disclosure-selftest-rejects-thirteen-drifts",
+        "matchup-stats-caveat-and-patch-pending-must-agree"
+      ],
+      "derivation": "第539轮收尾为版本 0.9.267、定理 995 条、主审计自检 115 条、七套合计 252 条、info 17 条、counts 57 键、页面叶值 79,357。第540轮把 title/description/source/method/caveats/patch 的披露检查加入统计源契约并新增十三漂移自检，使主审计自检 115→116、七套 252→253、新增 9 条 verified 定理（995→1004），info 仍 17 条、counts 仍 57 键；页面叶值以页面新鲜度报告实测为准。",
+      "conclusion": "第540轮收尾状态为版本 0.9.268、定理层 1004 条、主审计自检 116 条、七套合计 253 条、info 17 条、counts 57 键、页面叶值 79,429",
+      "application": "用于核对第540轮之后的版本号、定理条数、自检条数、counts 键数与页面叶值；任何偏离说明披露契约或页面同步未完成。",
       "confidence": "verified"
     }
   ]
