@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-20 23:25"
+    "last_updated": "2026-12-21 00:25"
   },
   "inferences": [
     {
@@ -13977,6 +13977,123 @@
       "derivation": "第548轮在 quality_audit 的 script_inventory 语义分支补六个清单组子清单去重、actual 严格升序、undocumented/ghost 有序差集、generated_missing_script 去重与 data.documented 从属及顺序、runbook.mentioned/prose_mentioned 脚本文件名五组只读契约；新增正例与九漂移两条主审计自检，主审计自检由 123 条增至 125 条，七套合计由 263 条增至 265 条；info 仍 17 条、counts 仍 57 键；版本由 0.9.275 升至 0.9.276，推理层新增 9 条 verified 定理后由 1067 条增至 1076 条；重建页面后公开页面叶值由 79,932 增至 80,013（新增 9 条定理各 3 条 premises，计 81 个叶值）；并修正上一轮末条定理 application 中残留的 79,933 笔误为 79,932。",
       "conclusion": "第548轮收尾状态：版本 0.9.276、inference 1076、主审计自检 125 条、七套 265 条，info 17 条、counts 57 键，页面叶值 80,013。",
       "application": "发布与后续轮次以版本 0.9.276、inference 1076、自检 125/265 与叶值 80,013 为基线，继续核对剩余收尾报告与 schema 契约边界。",
+      "confidence": "verified"
+    },
+    {
+      "id": "selftest-summary-check-missing-live-must-fail-closed",
+      "title": "selftest_summary_report 检查在缺少实时自检汇总结果时必须 fail-closed",
+      "premises": [
+        "selftest-summary-check-must-compare-live-aggregate-by-suite-and-case-total",
+        "closing-reports-five-spec-check-validates-drift-and-missing-live-report",
+        "selftest-summary-check-must-fail-closed-on-missing-or-corrupt-report-with-relative-label"
+      ],
+      "derivation": "此前 _selftest_summary_report_check(live_summary=None) 用 if live_summary is not None 直接跳过实时比对，只要磁盘报告自身合法且 ok=true 就判通过；主审计收尾在临时目录运行实时七套聚合并读取汇总失败时会把 _ss_live 置为 None，从而让缺少实时数据的运行仍报 selftest_summary ok。本轮把 None 分支改为追加问题「data/selftest_summary_report.json 缺少实时自检汇总结果」，与 _closing_report_check 缺实时重算结果 fail-closed 对齐，并保持 diffs=[]、drift=false。",
+      "conclusion": "live_summary=None 时检查必须 ok=false、drift=false 并报缺实时自检汇总结果，磁盘报告自身合法也不再放行。",
+      "application": "主审计收尾若临时汇总读取失败，selftest_summary 会进入失败分支并计入 warn，而不会沿用上一轮 ok=true 的磁盘报告。",
+      "confidence": "verified"
+    },
+    {
+      "id": "selftest-summary-missing-live-check-preserves-disk-count-totals",
+      "title": "缺实时自检汇总时检查仍回传磁盘报告的套件数与用例数",
+      "premises": [
+        "selftest-summary-check-missing-live-must-fail-closed",
+        "closing-counts-crosscheck-selftest-summary",
+        "quality-info-body-contract-selftest-eighteen-drifts"
+      ],
+      "derivation": "_selftest_summary_report_check 返回字典的 suite_total/case_total 取自磁盘 doc 而非实时副本；因此磁盘报告可读而 live_summary=None 时仍回传 doc 的 suite_total 与 case_total，counts.selftest_summary_suites/cases 与 selftest_summary info 失败文案「套件 N、用例 M」保持数字分母可解析；只有磁盘报告本身缺失或坏 JSON 的早退分支才返回 None 并由主报告契约报错。",
+      "conclusion": "live 缺失且磁盘报告合法时，检查失败只增加缺实时问题，不把套件/用例分母变成 None，也不破坏 counts 与 info 的分母同源。",
+      "application": "收尾失败分支的警告数、counts 三键与 info 正文仍可对上；维护返回字段时不可把 suite_total/case_total 改成仅在 live 存在时回传。",
+      "confidence": "verified"
+    },
+    {
+      "id": "selftest-summary-drift-must-detect-top-level-keys-and-order",
+      "title": "自检汇总漂移比较须识别顶层缺键、多出键与键序调换",
+      "premises": [
+        "closing-reports-check-must-compare-all-top-level-keys-and-name-diffs",
+        "selftest-summary-top-level-key-order-pinned-to-ten-keys",
+        "selftest-summary-check-must-compare-live-aggregate-by-suite-and-case-total"
+      ],
+      "derivation": "旧 _selftest_summary_drift 只逐值比较九个固定顶层字段，实时汇总多出的顶层键从未纳入比较，键序也因逐键取值不敏感；本轮先比较 doc/live 的键列表，doc 有 live 无报「缺少键 <k>」，live 有 doc 无报「多出键 <k>」，键集相同但列表顺序不同报「顶层键序」，再对共有固定字段逐值比较。",
+      "conclusion": "实时汇总的顶层键集与顺序不合法时，即使九个字段值全等也会进入 drift；缺键、多键与键序分别有可定位诊断。",
+      "application": "后续扩展 selftest_summary_report 顶层字段或重排写入顺序时，漂移比较会立即暴露而不会静默放过。",
+      "confidence": "verified"
+    },
+    {
+      "id": "selftest-summary-drift-must-detect-suite-row-key-order",
+      "title": "自检汇总漂移比较须识别逐套条目仅键序不同",
+      "premises": [
+        "selftest-summary-suite-row-key-order-pinned-to-five-keys",
+        "selftest-summary-check-must-compare-live-aggregate-by-suite-and-case-total",
+        "selftest-summary-drift-must-detect-top-level-keys-and-order"
+      ],
+      "derivation": "Python 字典相等不比较插入顺序，旧 if drow == lrow: continue 会在实时套件条目与磁盘条目值相同但键序调换时直接跳过；本轮在 suites 列表相等时也计算 row_order_diff，并在逐名比较中当 drow==lrow 且两个键列表不等时追加「suites[<name>] 键序」。列表整体调换仍沿用逐名映射后 found=false 报「suites」。",
+      "conclusion": "逐套条目值相同但五键顺序漂移会报 suites[name] 键序，不再被字典相等吞掉；列表重排仍报 suites。",
+      "application": "实时聚合行若由不同构造函数重排键或新增字段，drift 在写报告前后都可发现。",
+      "confidence": "verified"
+    },
+    {
+      "id": "selftest-summary-drift-extra-row-field-and-key-order-are-distinct-diagnoses",
+      "title": "逐套条目多出字段与仅键序不同分别报其他字段与键序",
+      "premises": [
+        "selftest-summary-drift-must-detect-suite-row-key-order",
+        "closing-reports-check-must-compare-all-top-level-keys-and-name-diffs",
+        "selftest-summary-suite-row-key-order-pinned-to-five-keys"
+      ],
+      "derivation": "新逐名比较分支中，若四类字段值全同但字典不相等（多出字段或额外键）保留「suites[<name>] 其他字段」；若值全同且字典相等但键列表不同报「suites[<name>] 键序」。两个条件互斥：前者在 drow != lrow 且四字段全同时触发，后者在 drow == lrow 且键序不等时触发。",
+      "conclusion": "多字段违规与纯键序违规使用不同诊断名，不会被同一个标签混为一谈。",
+      "application": "排障时可直接按诊断名区分是结构扩展还是序列化顺序问题。",
+      "confidence": "verified"
+    },
+    {
+      "id": "selftest-summary-drift-list-reorder-remains-suites-diff",
+      "title": "七套条目整体换序但逐名值全等时仍报 suites 漂移",
+      "premises": [
+        "selftest-summary-check-must-compare-live-aggregate-by-suite-and-case-total",
+        "selftest-summary-suite-roster-pinned-to-seven-named-suites",
+        "selftest-summary-suite-roster-rejects-removal-insertion-reorder-and-rename"
+      ],
+      "derivation": "_selftest_summary_drift 在 suites 列表不相等时按 name 建映射逐名比较；若实时只是把两行对调而每行值与键序未变，每个名字对应行相等、found 保持 false，最终追加「suites」。因此换序不会被误报成某套件值差，也不会漏报。",
+      "conclusion": "套件顺序漂移统一报 suites，逐套字段漂移按 suite[name].字段 报出，两类诊断正交。",
+      "application": "自检负向夹具中对调前两套件时断言 drift 含 suites，可避免未来改为列表直接比较时诊断退化。",
+      "confidence": "verified"
+    },
+    {
+      "id": "selftest-summary-key-order-contract-accepts-real-and-live-copy",
+      "title": "真实自检汇总报告与完整实时副本通过缺实时/键序契约正例",
+      "premises": [
+        "selftest-summary-check-must-compare-live-aggregate-by-suite-and-case-total",
+        "selftest-summary-top-level-key-order-pinned-to-ten-keys",
+        "selftest-summary-suite-row-key-order-pinned-to-five-keys"
+      ],
+      "derivation": "新增正例读取磁盘 data/selftest_summary_report.json，构造同值深拷贝作 live_summary 调用 _selftest_summary_report_check，断言 ok=true、drift=false、problems=[]；另以 live_summary=None 调用，断言失败问题含缺实时标签、suite_total/case_total 等于磁盘分母且 diffs=[]、drift=false，并检查诊断无绝对路径。",
+      "conclusion": "真实磁盘报告与合法 live 副本零误报，缺实时失败分支的返回字段、问题标签与路径卫生均被锚定。",
+      "application": "每次跑 quality_audit.py --selftest 会同时验证真实报告与合法失败分支，避免只测合成夹具。",
+      "confidence": "verified"
+    },
+    {
+      "id": "selftest-summary-live-and-key-order-selftest-rejects-ten-drifts",
+      "title": "十漂移自检验证缺实时、顶层键序与逐套键序契约",
+      "premises": [
+        "selftest-summary-check-missing-live-must-fail-closed",
+        "selftest-summary-drift-must-detect-top-level-keys-and-order",
+        "selftest-summary-drift-must-detect-suite-row-key-order"
+      ],
+      "derivation": "新增负向自检以真实报告深拷贝为 live 基准，逐一注入十种漂移：live_summary=None（缺实时标签）、live 多出顶层键 extra（多出键 extra）、live 去掉 ok（缺少键 ok）、顶层 readonly_unchanged 与 readonly_total 键序对调（顶层键序）、首套件 cases_passed 与 cases_total 键序对调（suites[check_script_inventory] 键序）、首套件加 extra（其他字段）、suites 前两行对调（suites）、live 传空数组（对象类型）、suite_passed 改 6、readonly_total 改 7；逐项断言预期诊断出现。",
+      "conclusion": "十类漂移均有负向用例锚定，live 缺失与键序比较逻辑具备回归保护。",
+      "application": "修改 drift 键比较或行比较逻辑后，该自检与正例共同防止漏报或误报。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round549-audit-selftest-summary-live-presence-and-key-order-bump-version-to-0.9.277-and-leaf-count-80094",
+      "title": "第549轮收尾：自检汇总缺实时与键序契约、版本 0.9.277 与叶值 80,094",
+      "premises": [
+        "selftest-summary-check-missing-live-must-fail-closed",
+        "selftest-summary-drift-must-detect-top-level-keys-and-order",
+        "selftest-summary-live-and-key-order-selftest-rejects-ten-drifts"
+      ],
+      "derivation": "第549轮给 selftest_summary_report 补 live_summary=None fail-closed 与顶层/逐套键序漂移契约；新增正例与十漂移两条主审计自检，主审计自检由 125 条增至 127 条，七套合计由 265 条增至 267 条；info 仍 17 条、counts 仍 57 键；版本由 0.9.276 升至 0.9.277，推理层新增 9 条 verified 定理后由 1076 条增至 1085 条；重建页面后公开页面叶值由 80,013 增至 80,094（新增 9 条定理各 3 条 premises，计 81 个叶值）。",
+      "conclusion": "第549轮收尾状态：版本 0.9.277、inference 1085、主审计自检 127 条、七套 267 条，info 17 条、counts 57 键，页面叶值 80,094。",
+      "application": "发布与后续轮次以版本 0.9.277、inference 1085、自检 127/267 与叶值 80,094 为基线，继续核对剩余收尾报告与 schema 契约边界。",
       "confidence": "verified"
     }
   ]

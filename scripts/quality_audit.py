@@ -650,6 +650,22 @@ inventory-sublist-order-and-generated-runbook-boundaries-rejects-nine-drifts，�
 undocumented 逆序、ghost 逆序、generated_missing_script 重复/越界/逆序与 runbook.mentioned 非法名九种漂移。
 主审计自检 123→125 条、七套合计 263→265 条；info 仍 17 条、counts 仍 57 键；新增 9 条 verified 定理
 （1067→1076），版本升至 0.9.276。
+
+第 549 轮：给 selftest_summary_report 的实时汇总缺失与键序漂移补只读契约。此前
+_selftest_summary_report_check(live_summary=None) 会直接跳过实时比对，只要磁盘报告自身合法且 ok=true
+就判通过——主审计收尾若临时目录里实时七套聚合写出后读取失败，_ss_live 变成 None 时不会报任何问题；
+_selftest_summary_drift() 也只遍历九个固定顶层字段与四类逐套字段，实时副本多出顶层键、顶层键序被调换
+或逐套条目仅键序不同都返回空差异列表。本轮在 _selftest_summary_report_check() 对 live_summary is None
+追加 fail-closed 问题「data/selftest_summary_report.json 缺少实时自检汇总结果」（保持 drift=false、diffs=[]，
+磁盘可读时仍回传 suite_total/case_total 以维持 counts 与 info 正文分母）；在 _selftest_summary_drift()
+追加顶层缺键/多键诊断、顶层键集相同但顺序不同报「顶层键序」、逐套条目仅键序不同报
+「suites[<name>] 键序」，同时保留既有「其他字段」、缺失/多出与 suites 列表重排诊断。新增两条自检
+selftest-summary-live-presence-and-key-order-boundaries-accepts-real-and-complete-live-summary 与
+selftest-summary-live-presence-and-key-order-boundaries-rejects-ten-drifts：真实报告配完整实时副本与
+live_summary=None 合法失败分支分别断言零误报/预期问题，再逐一注入 live 缺失、实时多出顶层键、缺少 ok、
+顶层键序调换、逐套键序调换、逐套多出字段、suites 顺序对调、实时非对象、suite_passed 值差与
+readonly_total 值差十种漂移。主审计自检 125→127 条、七套合计 265→267 条；info 仍 17 条、counts
+仍 57 键；新增 9 条 verified 定理（1076→1085），版本升至 0.9.277。
 """
 import hashlib
 import importlib
@@ -1032,15 +1048,32 @@ def _selftest_summary_drift(doc, live):
     if not isinstance(doc, dict) or not isinstance(live, dict):
         return ["对象类型"]
     diffs = []
+    # 第549轮：顶层键集/键序与逐套键序漂移也须进入 drift 诊断。
+    dkeys, lkeys = list(doc.keys()), list(live.keys())
+    for key in dkeys:
+        if key not in live:
+            diffs.append("缺少键 %s" % key)
+    for key in lkeys:
+        if key not in doc:
+            diffs.append("多出键 %s" % key)
+    if set(dkeys) == set(lkeys) and dkeys != lkeys:
+        diffs.append("顶层键序")
     for key in (
         "generated_by", "suite_passed", "suite_total", "case_passed",
         "case_total", "case_suites", "readonly_unchanged",
         "readonly_total", "ok",
     ):
-        if doc.get(key) != live.get(key):
+        if key in doc and key in live and doc.get(key) != live.get(key):
             diffs.append(key)
     ds, ls = doc.get("suites"), live.get("suites")
-    if ds != ls:
+    row_order_diff = (
+        isinstance(ds, list) and isinstance(ls, list)
+        and len(ds) == len(ls)
+        and any(isinstance(a, dict) and isinstance(b, dict)
+                and a == b and list(a.keys()) != list(b.keys())
+                for a, b in zip(ds, ls))
+    )
+    if ds != ls or row_order_diff:
         dmap = {}
         if isinstance(ds, list):
             for row in ds:
@@ -1056,6 +1089,10 @@ def _selftest_summary_drift(doc, live):
         for n in names:
             drow, lrow = dmap.get(n), lmap.get(n)
             if drow == lrow:
+                if (isinstance(drow, dict) and isinstance(lrow, dict)
+                        and list(drow.keys()) != list(lrow.keys())):
+                    found = True
+                    diffs.append("suites[%s] 键序" % n)
                 continue
             found = True
             if drow is None:
@@ -1095,7 +1132,9 @@ def _selftest_summary_report_check(report_path=None, live_summary=None, loader=N
         }
     problems = _selftest_summary_problems(doc)
     diffs = []
-    if live_summary is not None:
+    if live_summary is None:
+        problems.append("%s 缺少实时自检汇总结果" % label)
+    else:
         diffs = _selftest_summary_drift(doc, live_summary)
         if diffs:
             problems.append("%s 与实时聚合输出不一致（%s）" % (label, "、".join(diffs)))
@@ -8505,6 +8544,97 @@ def selftest():
                     print("quality_audit: selftest round548 miss %s -> %s" % (expect_548, joined_548[:260]))
         record("inventory-sublist-order-and-generated-runbook-boundaries-rejects-nine-drifts",
                inv_sublist_reject_ok_548)
+
+        # 第549轮：selftest_summary_report 实时汇总缺失时 fail-closed，以及顶层键集/键序与
+        # 逐套键序漂移必须进入 drift 诊断；用真实报告与完整实时副本做正例，再逐一注入十种漂移。
+        ss_live_ok_549 = True
+        try:
+            _ss_base_549 = json.load(open(os.path.join(D, "selftest_summary_report.json"), encoding="utf-8"))
+            _ss_live_ok_549 = json.loads(json.dumps(_ss_base_549))
+            _res_ok_549 = _selftest_summary_report_check(live_summary=_ss_live_ok_549)
+            _res_none_549 = _selftest_summary_report_check(live_summary=None)
+            _diag_ok_549 = " ".join(_res_ok_549["problems"] + _res_none_549["problems"])
+            if (_selftest_summary_problems(_ss_base_549)
+                    or _res_ok_549["ok"] is not True or _res_ok_549["drift"] is not False
+                    or _res_ok_549["problems"] != []
+                    or _res_none_549["ok"] is not False or _res_none_549["drift"] is not False
+                    or _res_none_549["diffs"] != []
+                    or _res_none_549["suite_total"] != _ss_base_549.get("suite_total")
+                    or _res_none_549["case_total"] != _ss_base_549.get("case_total")
+                    or "data/selftest_summary_report.json 缺少实时自检汇总结果"
+                    not in " ".join(_res_none_549["problems"])
+                    or _path_leaks(_diag_ok_549, (td, os.path.abspath(td), ROOT))):
+                ss_live_ok_549 = False
+                print("quality_audit: selftest round549 legal fixture rejected %s"
+                      % (_diag_ok_549[:240] or "field mismatch"))
+        except Exception as _e:  # noqa: BLE001
+            ss_live_ok_549 = False
+            print("quality_audit: selftest round549 error %s: %s" % (type(_e).__name__, _e))
+        record("selftest-summary-live-presence-and-key-order-boundaries-accepts-real-and-complete-live-summary",
+               ss_live_ok_549)
+
+        ss_live_reject_ok_549 = True
+        try:
+            def _ss_drift_549(mut):
+                _live = json.loads(json.dumps(_ss_live_ok_549))
+                mut(_live)
+                _res = _selftest_summary_report_check(live_summary=_live)
+                return " ".join(_res["problems"]), _res
+
+            def _top_reorder_549(d):
+                _items = list(d.items())
+                _i = list(d).index("readonly_unchanged")
+                _j = list(d).index("readonly_total")
+                _items[_i], _items[_j] = _items[_j], _items[_i]
+                d.clear()
+                d.update(_items)
+
+            def _row_reorder_549(d):
+                _row = d["suites"][0]
+                _new = {
+                    "name": _row["name"],
+                    "cases_total": _row["cases_total"],
+                    "cases_passed": _row["cases_passed"],
+                    "has_cases": _row["has_cases"],
+                    "returncode": _row["returncode"],
+                }
+                d["suites"][0] = _new
+
+            def _suites_reorder_549(d):
+                _a = d["suites"][0]
+                d["suites"][0] = d["suites"][1]
+                d["suites"][1] = _a
+
+            _miss_live_diag = " ".join(
+                _selftest_summary_report_check(live_summary=None)["problems"])
+            _cases_549 = (
+                (_miss_live_diag, "缺少实时自检汇总结果"),
+                (_ss_drift_549(lambda d: d.__setitem__("extra", 1))[0],
+                 "多出键 extra"),
+                (_ss_drift_549(lambda d: d.pop("ok"))[0], "缺少键 ok"),
+                (_ss_drift_549(_top_reorder_549)[0], "顶层键序"),
+                (_ss_drift_549(_row_reorder_549)[0],
+                 "suites[check_script_inventory] 键序"),
+                (_ss_drift_549(lambda d: d["suites"][0].__setitem__("extra", 1))[0],
+                 "suites[check_script_inventory] 其他字段"),
+                (_ss_drift_549(_suites_reorder_549)[0], "与实时聚合输出不一致（suites）"),
+                (" ".join(_selftest_summary_report_check(live_summary=[])["problems"]),
+                 "与实时聚合输出不一致（对象类型）"),
+                (_ss_drift_549(lambda d: d.__setitem__("suite_passed", 6))[0],
+                 "suite_passed"),
+                (_ss_drift_549(lambda d: d.__setitem__("readonly_total", 7))[0],
+                 "readonly_total"),
+            )
+            for _got_549, _expect_549 in _cases_549:
+                if _expect_549 not in _got_549:
+                    ss_live_reject_ok_549 = False
+                    print("quality_audit: selftest round549 miss %s -> %s"
+                          % (_expect_549, _got_549[:260]))
+        except Exception as _e:  # noqa: BLE001
+            ss_live_reject_ok_549 = False
+            print("quality_audit: selftest round549 error %s: %s" % (type(_e).__name__, _e))
+        record("selftest-summary-live-presence-and-key-order-boundaries-rejects-ten-drifts",
+               ss_live_reject_ok_549)
 
         # 第514轮追加两条：评估共享模块抽离风险后不改结构，改为七支脚本本地路径守卫与异常摘要的差分一致性测试，
         # 以及成功行/失败恢复路径的绝对路径排查夹具。

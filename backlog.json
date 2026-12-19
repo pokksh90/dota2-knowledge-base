@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-20 23:25",
+    "updated_at": "2026-12-21 00:25",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第548轮已把 script_inventory_report 的清单去重/actual 升序/undocumented 与 ghost 有序差集、annotations.generated_missing_script 从属与树序、runbook 提及清单脚本名纳入主审计只读契约并补正例与九漂移自检；下一步候选：继续核对 selftest_summary_report 与剩余跨报告字段边界（counts 分母与 info 正文在异常分支下的联动、closing_reports 失败通道的测试覆盖），以及历史债务（extras_detail 两件旧 docs-shadow、skill_plan 5 套 legacy、三塔/四级塔/遗迹血甲 pending、兵营反补线 pending）择机推进。"
+    "next": "第549轮已给 selftest_summary_report 补实时汇总缺失 fail-closed 与顶层/逐套键序漂移只读契约并补正例与十漂移自检；下一步候选：继续核对剩余跨报告字段边界与 closing_reports 失败通道测试覆盖，以及历史债务（extras_detail 两件旧 docs-shadow、skill_plan 5 套 legacy、三塔/四级塔/遗迹血甲 pending、兵营反补线 pending）择机推进。"
   },
   "queue": [
     {
@@ -6924,6 +6924,30 @@
       "unit": "条",
       "status": "done",
       "at": "2026-12-20 23:25"
+    },
+    {
+      "id": "audit-round549-selftest-summary-live-presence-and-key-order",
+      "target": {
+        "matchups": 555,
+        "inference": 592,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "current": {
+        "matchups": 555,
+        "inference": 1085,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "unit": "条",
+      "status": "done",
+      "at": "2026-12-21 00:25"
     }
   ],
   "completed": [],
@@ -11888,8 +11912,31 @@
       },
       "at": "2026-12-20 23:25",
       "summary": "给 script_inventory_report 补六个清单组子清单去重、actual 严格升序、undocumented/ghost 有序差集、annotations.generated_missing_script 去重与 data.documented 从属及树序、runbook.mentioned/prose_mentioned 脚本文件名边界五组只读契约；新增正例与九漂移两条主审计自检，主审计自检 123→125 条、七套合计 263→265 条；新增 9 条 verified 定理（1067→1076），版本 0.9.276、info 17 条、counts 57 键、页面叶值 80,013（+81）；并修正第547轮末条定理 application 中 79,933 笔误为 79,932。"
+    },
+    {
+      "round": 549,
+      "target": {
+        "matchups": 555,
+        "inference": 592,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "current": {
+        "matchups": 555,
+        "inference": 1085,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "at": "2026-12-21 00:25",
+      "summary": "给 selftest_summary_report 补 live_summary=None fail-closed（报缺实时自检汇总结果并保留磁盘分母）与顶层缺键/多键/键序、逐套键序漂移诊断只读契约；新增正例与十漂移两条主审计自检，主审计自检 125→127 条、七套合计 265→267 条；新增 9 条 verified 定理（1076→1085），版本 0.9.277、info 17 条、counts 57 键、页面叶值 80,094（+81）。"
     }
   ],
-  "next": "第548轮已把 script_inventory_report 的清单去重/actual 升序/undocumented 与 ghost 有序差集、annotations.generated_missing_script 从属与树序、runbook 提及清单脚本名纳入主审计只读契约并补正例与九漂移自检；下一步候选：继续核对 selftest_summary_report 与剩余跨报告字段边界（counts 分母与 info 正文在异常分支下的联动、closing_reports 失败通道的测试覆盖），以及历史债务（extras_detail 两件旧 docs-shadow、skill_plan 5 套 legacy、三塔/四级塔/遗迹血甲 pending、兵营反补线 pending）择机推进。",
-  "updated_at": "2026-12-20 23:25"
+  "next": "第549轮已给 selftest_summary_report 补实时汇总缺失 fail-closed 与顶层/逐套键序漂移只读契约并补正例与十漂移自检；下一步候选：继续核对剩余跨报告字段边界与 closing_reports 失败通道测试覆盖，以及历史债务（extras_detail 两件旧 docs-shadow、skill_plan 5 套 legacy、三塔/四级塔/遗迹血甲 pending、兵营反补线 pending）择机推进。",
+  "updated_at": "2026-12-21 00:25"
 }
