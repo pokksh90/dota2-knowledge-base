@@ -498,6 +498,21 @@ closing-counts-crosscheck-prefix-counts-rejects-twelve-drifts，以合法规格�
 与 prefixed 不一致、作用域异常超界共十二种漂移。主审计自检 113→114 条、七套
 合计 250→251 条；info 仍 17 条、counts 仍 57 键；新增 9 条 verified 定理
 （977→986），版本升至 0.9.266。
+
+第 539 轮：给 matchup_stats.validation.curated_matchups 的历史快照补登记时间契约。
+该数值只是历史快照计数，此前 validation 只有裸整数 curated_matchups 与 thresholds，
+唯一的取数时间在 meta.fetched_at，两个字段没有显式绑定；若 meta 时间被改动、清空或写成
+非日期文本，validation 仍会被接受。本轮在 matchup_stats.json 的 validation 中紧邻
+curated_matchups 增加 curated_matchups_as_of（取既有 meta.fetched_at 的值，不新抓数据、
+不改 curated_matchups 与 thresholds），并在 _stats_source_contract_issues() 中要求：
+meta.fetched_at 必须为 YYYY-MM-DD HH:MM 的有效日期时间（拒绝空串、错误格式、非法日历日）；
+validation.curated_matchups_as_of 必须存在、同格式且与 meta.fetched_at 完全一致（同一
+历史快照）；缺字段、类型错、非法时间或两者不一致均 fail-closed 记入 stats_source_contract
+错误通道。第532轮最小夹具补上 meta.fetched_at 与 curated_matchups_as_of；新增自检
+stats-source-contract-curated-asof-rejects-ten-drifts，以合法夹具零误报并逐一注入缺失、
+空串、仅日期、斜杠格式、非法月份、非法日期、非法小时、非字符串、与 fetched_at 不一致、
+fetched_at 非法共十种漂移。主审计自检 114→115 条、七套合计 251→252 条；info 仍 17 条、
+counts 仍 57 键；新增 9 条 verified 定理（986→995），版本升至 0.9.267。
 """
 import hashlib
 import importlib
@@ -506,6 +521,7 @@ import os
 import re
 import sys
 from collections import Counter
+from datetime import datetime
 from pathlib import Path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -2762,6 +2778,14 @@ def _stats_source_contract_issues(matchup_stats, patch_stats, heroes_doc):
     def _num(v):
         return isinstance(v, (int, float)) and not isinstance(v, bool)
 
+    def _snapshot_ts_ok(v):
+        if not isinstance(v, str) or not re.match(r"^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$", v):
+            return False
+        try:
+            return datetime.strptime(v, "%Y-%m-%d %H:%M").strftime("%Y-%m-%d %H:%M") == v
+        except ValueError:
+            return False
+
     hero_rows = []
     if isinstance(heroes_doc, dict) and isinstance(heroes_doc.get("heroes"), list):
         hero_rows = [h for h in heroes_doc["heroes"] if isinstance(h, dict)]
@@ -2786,6 +2810,10 @@ def _stats_source_contract_issues(matchup_stats, patch_stats, heroes_doc):
         if not isinstance(ms_meta, dict):
             issues.append("matchup_stats: meta 须为对象")
             ms_meta = {}
+        ms_fetched = ms_meta.get("fetched_at")
+        fetched_ok = _snapshot_ts_ok(ms_fetched)
+        if not fetched_ok:
+            issues.append("matchup_stats: meta.fetched_at 须为 YYYY-MM-DD HH:MM 有效时间戳")
         if not isinstance(ms_heroes, dict):
             issues.append("matchup_stats: heroes 须为对象")
             ms_heroes = {}
@@ -2867,6 +2895,13 @@ def _stats_source_contract_issues(matchup_stats, patch_stats, heroes_doc):
             cm = ms_val.get("curated_matchups")
             if not _is_int_not_bool(cm) or cm < 0:
                 issues.append("matchup_stats: validation.curated_matchups 须为非负整数快照")
+            cm_as_of = ms_val.get("curated_matchups_as_of")
+            if not _snapshot_ts_ok(cm_as_of):
+                issues.append(
+                    "matchup_stats: validation.curated_matchups_as_of 须为 YYYY-MM-DD HH:MM 有效时间戳")
+            elif fetched_ok and cm_as_of != ms_fetched:
+                issues.append(
+                    "matchup_stats: validation.curated_matchups_as_of 须等于 meta.fetched_at（同一历史快照）")
             ths = ms_val.get("thresholds")
             if not isinstance(ths, dict) or tuple(ths.keys()) != _MATCHUP_THRESHOLD_KEYS:
                 issues.append("matchup_stats: validation.thresholds 键集与顺序须恰为 30/50")
@@ -6774,9 +6809,10 @@ def selftest():
                 }
 
             _ms_532 = {
-                "meta": {"count": 2},
+                "meta": {"count": 2, "fetched_at": "2026-01-01 00:00"},
                 "validation": {
                     "curated_matchups": 1,
+                    "curated_matchups_as_of": "2026-01-01 00:00",
                     "thresholds": {"30": _thr_532(), "50": _thr_532()},
                 },
                 "heroes": {
@@ -7131,6 +7167,52 @@ def selftest():
             print("quality_audit: selftest round538 error %s: %s" % (type(_e).__name__, _e))
         record("closing-counts-crosscheck-prefix-counts-rejects-twelve-drifts",
                closing_counts_prefix_ok_538)
+
+        stats_curated_asof_ok_539 = False
+        try:
+            _ms_539 = json.loads(json.dumps(_ms_532))
+            _ps_539 = json.loads(json.dumps(_ps_532))
+            _st_base_539 = _stats_source_contract_issues(_ms_539, _ps_539, _hdoc_532)
+
+            def _st_mut_539(fn):
+                _m = json.loads(json.dumps(_ms_539))
+                _p = json.loads(json.dumps(_ps_539))
+                fn(_m, _p)
+                return " ".join(_stats_source_contract_issues(_m, _p, _hdoc_532))
+
+            def _asof_539(m, p):
+                return m["validation"]
+
+            _ts_err = "curated_matchups_as_of 须为 YYYY-MM-DD HH:MM 有效时间戳"
+            _st_cases_539 = (
+                (lambda m, p: _asof_539(m, p).pop("curated_matchups_as_of"), _ts_err),
+                (lambda m, p: _asof_539(m, p).__setitem__("curated_matchups_as_of", ""), _ts_err),
+                (lambda m, p: _asof_539(m, p).__setitem__("curated_matchups_as_of", "2026-01-01"), _ts_err),
+                (lambda m, p: _asof_539(m, p).__setitem__("curated_matchups_as_of", "2026/01/01 00:00"), _ts_err),
+                (lambda m, p: _asof_539(m, p).__setitem__("curated_matchups_as_of", "2026-13-01 00:00"), _ts_err),
+                (lambda m, p: _asof_539(m, p).__setitem__("curated_matchups_as_of", "2026-02-30 00:00"), _ts_err),
+                (lambda m, p: _asof_539(m, p).__setitem__("curated_matchups_as_of", "2026-01-01 24:00"), _ts_err),
+                (lambda m, p: _asof_539(m, p).__setitem__("curated_matchups_as_of", 20260101), _ts_err),
+                (lambda m, p: _asof_539(m, p).__setitem__("curated_matchups_as_of", "2026-01-01 00:01"),
+                 "curated_matchups_as_of 须等于 meta.fetched_at"),
+                (lambda m, p: m["meta"].__setitem__("fetched_at", "2026-02-30 00:00"),
+                 "meta.fetched_at 须为 YYYY-MM-DD HH:MM 有效时间戳"),
+            )
+            _ok_539 = not _st_base_539
+            if _st_base_539:
+                print("quality_audit: selftest round539 base curated_as_of rejected %s"
+                      % (" | ".join(_st_base_539)[:240]))
+            for _mut, _expect in _st_cases_539:
+                _joined = _st_mut_539(_mut)
+                if _expect not in _joined:
+                    _ok_539 = False
+                    print("quality_audit: selftest round539 miss %s -> %s"
+                          % (_expect, _joined[:240]))
+            stats_curated_asof_ok_539 = _ok_539
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round539 error %s: %s" % (type(_e).__name__, _e))
+        record("stats-source-contract-curated-asof-rejects-ten-drifts",
+               stats_curated_asof_ok_539)
 
         # 第514轮追加两条：评估共享模块抽离风险后不改结构，改为七支脚本本地路径守卫与异常摘要的差分一致性测试，
         # 以及成功行/失败恢复路径的绝对路径排查夹具。

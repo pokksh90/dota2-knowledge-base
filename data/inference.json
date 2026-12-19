@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-20 13:25"
+    "last_updated": "2026-12-20 14:25"
   },
   "inferences": [
     {
@@ -12890,6 +12890,113 @@
       "derivation": "第537轮收尾为版本 0.9.265、定理 977 条、主审计自检 113 条、七套合计 250 条、info 17 条、counts 57 键、页面叶值 79,213。第538轮补 prefix_counts 分项对象/正整数/和守恒/prefixed 同源/作用域上界核对与十二漂移自检，使主审计自检 113→114、七套 250→251、新增 9 条 verified 定理（977→986），info 仍 17 条、counts 仍 57 键；页面叶值以页面新鲜度报告实测为准。",
       "conclusion": "第538轮收尾状态为版本 0.9.266、定理层 986 条、主审计自检 114 条、七套合计 251 条、info 17 条、counts 57 键、页面叶值 79,285",
       "application": "用于核对第538轮之后的版本号、定理条数、自检条数、counts 键数与页面叶值；任何偏离说明分项契约或页面同步未完成。",
+      "confidence": "verified"
+    },
+    {
+      "id": "stats-source-contract-meta-fetched-at-valid-snapshot-clock",
+      "title": "matchup_stats.meta.fetched_at 须是 YYYY-MM-DD HH:MM 的有效历史快照时钟",
+      "premises": [
+        "stats-source-contract-top-keys-and-historical-snapshot"
+      ],
+      "derivation": "matchup_stats 的历史快照时间只登记在 meta.fetched_at，实际值为 2026-11-25 23:06；该字段此前没有格式与日历合法性校验，空串、斜杠格式或 2026-02-30 这类无效日期都能通过。现用严格正则加 strptime 往返校验，要求 YYYY-MM-DD HH:MM 且能解析为真实日期时间，否则 fail-closed。",
+      "conclusion": "meta.fetched_at 是 matchup_stats 的唯一取数时钟，须为非空、格式固定、日历有效的 YYYY-MM-DD HH:MM 字符串",
+      "application": "用于核对 matchup_stats 历史快照的时间基线；修改取数时间时先保证该字段仍满足格式与有效日期，否则 stats_source_contract 报错。",
+      "confidence": "verified"
+    },
+    {
+      "id": "stats-source-contract-curated-matchups-binds-validation-to-fetched-snapshot",
+      "title": "validation.curated_matchups_as_of 必须与 meta.fetched_at 完全一致，把历史快照计数绑定到取数时钟",
+      "premises": [
+        "stats-source-contract-validation-thresholds-conserving-counts",
+        "stats-source-contract-meta-fetched-at-valid-snapshot-clock"
+      ],
+      "derivation": "validation.curated_matchups 是历史快照计数（当前 232），此前只有裸整数，没有自己的时间字段，唯一取数时间是 meta.fetched_at。现于 validation 中紧邻 curated_matchups 登记 curated_matchups_as_of，值直接取既有 meta.fetched_at=2026-11-25 23:06，不重新抓取、不改 232 与 30/50 两档；只读契约要求该字段为同格式有效时间且逐字符等于 meta.fetched_at。",
+      "conclusion": "validation.curated_matchups_as_of 是 curated_matchups 的显式快照登记时间，且与 meta.fetched_at 指向同一历史快照",
+      "application": "用于回答“232 这个校验计数对应哪次取数”；若未来重新抓取，应同时更新 meta.fetched_at 与 curated_matchups_as_of，保持两者同源。",
+      "confidence": "verified"
+    },
+    {
+      "id": "stats-source-contract-curated-asof-fail-closed-and-error-channel",
+      "title": "curated_matchups_as_of 缺失、坏时间或与 fetched_at 不一致均进 stats_source_contract 错误通道",
+      "premises": [
+        "stats-source-contract-main-wiring-and-info-line",
+        "stats-source-contract-curated-matchups-binds-validation-to-fetched-snapshot"
+      ],
+      "derivation": "_stats_source_contract_issues() 已接入主审计并统一通过 stats_source_contract: 前缀写入 ERRORS；本轮新增三条判定：fetched_at 不是有效时间、curated_matchups_as_of 不是有效时间、两者均有效但不相等。每条均追加对应中文诊断，不吞异常、不静默降级，也不新增独立 info 通道。",
+      "conclusion": "任何令 curated_matchups_as_of 无法证明与 meta.fetched_at 同一快照的漂移都 fail-closed 并由 stats_source_contract 通道报错",
+      "application": "用于核对快照时间契约的失败路径；校验失败时应回查字段是否缺失、格式非法或与 meta.fetched_at 不同步，而不是只看 curated_matchups 数值。",
+      "confidence": "verified"
+    },
+    {
+      "id": "stats-source-contract-curated-asof-does-not-upgrade-evidence",
+      "title": "补快照时间只固定历史出处，不把 matchup_stats 从弱证据升级为强证据",
+      "premises": [
+        "stats-source-contract-top-keys-and-historical-snapshot",
+        "stats-source-contract-curated-matchups-binds-validation-to-fetched-snapshot"
+      ],
+      "derivation": "curated_matchups_as_of 与 meta.fetched_at 只回答“这批统计取自何时”；meta.patch 仍为 pending，caveats 仍写明样本量偏小、全分段公开比赛、分段时间窗与补丁未逐条核实，契约没有改动样本阈值、符号显著性规则或 232 的计数口径。",
+      "conclusion": "curated_matchups_as_of 是历史快照的时间出处标记，不改变 matchup_stats 仍为 patch pending 的弱证据定位",
+      "application": "教练引用对位胜率时，应同时说明其快照时间与弱证据性质，不能用 as_of 时间戳替代机制复核或版本确认。",
+      "confidence": "verified"
+    },
+    {
+      "id": "stats-source-contract-curated-asof-round532-fixture-synced",
+      "title": "第532轮统计源最小夹具补上合法 fetched_at 与 curated_matchups_as_of，维持基线零误报",
+      "premises": [
+        "stats-source-contract-selftest-rejects-eight-drifts",
+        "stats-source-contract-curated-matchups-binds-validation-to-fetched-snapshot"
+      ],
+      "derivation": "第532轮双英雄夹具原先只有 meta.count 与 validation.curated_matchups，没有 fetched_at 和 as_of，在新契约下会被判缺失。现给 _ms_532 补 meta.fetched_at=2026-01-01 00:00 与 validation.curated_matchups_as_of=2026-01-01 00:00，二者同格式同值，原八种漂移与既有断言不变。",
+      "conclusion": "补合法快照时间后第532轮最小夹具继续零误报，原有八漂移自检不受影响",
+      "application": "用于防止收紧契约时把旧正例留在非法状态；新增快照字段应同步旧夹具而非放松新校验。",
+      "confidence": "verified"
+    },
+    {
+      "id": "stats-source-contract-curated-asof-selftest-ten-drifts",
+      "title": "新增十漂移自检覆盖 curated_matchups_as_of 与 meta.fetched_at 的格式、日历和同源关系",
+      "premises": [
+        "stats-source-contract-curated-asof-fail-closed-and-error-channel",
+        "stats-source-contract-curated-asof-round532-fixture-synced"
+      ],
+      "derivation": "自检 stats-source-contract-curated-asof-rejects-ten-drifts 复用双英雄合法夹具断言零误报，再逐一注入十种漂移：缺 as_of、空串、仅日期、斜杠格式、非法月份、非法日期、非法小时、整数类型、as_of 与 fetched_at 差一分钟、fetched_at 本身非法日历日，并断言对应中文诊断短语命中。",
+      "conclusion": "stats-source-contract-curated-asof-rejects-ten-drifts 作为主审计第 115 条自检验证快照时间契约正反例",
+      "application": "用于回归验证快照时间校验；新增时间漂移样例时沿用同一夹具并断言具体问题短语，避免只看有无报错。",
+      "confidence": "verified"
+    },
+    {
+      "id": "stats-source-contract-curated-asof-preserves-8-57-17",
+      "title": "第539轮只增强统计源快照时间核对，不改报告 8/57/17 结构与 counts 键数",
+      "premises": [
+        "stats-source-contract-curated-asof-fail-closed-and-error-channel",
+        "closing-counts-crosscheck-prefix-preserves-8-57-17"
+      ],
+      "derivation": "本轮改动只在 matchup_stats.validation 增加 curated_matchups_as_of、在 _stats_source_contract_issues() 增加时间校验，并追加一条自检；不新增主审计顶层键、counts 键或 info 行，错误仍汇入既有 stats_source_contract 通道，固定 17 条 info 标签序列保持不变。",
+      "conclusion": "第539轮后主审计报告保持顶层 8 键、counts 57 键、info 17 条，七套自检 252 条",
+      "application": "用于核对结构未漂移；若 counts 数或 info 数变化，应先排查是否误加了键而非直接接受新快照。",
+      "confidence": "verified"
+    },
+    {
+      "id": "stats-source-contract-curated-asof-info-body-unchanged",
+      "title": "stats_source_contract 常驻 info 仍只报问题数，新增快照时间诊断不改变 info 正文契约",
+      "premises": [
+        "quality-info-body-contract-schema-stats-crosscheck-problem-counts",
+        "stats-source-contract-curated-asof-fail-closed-and-error-channel"
+      ],
+      "derivation": "_quality_info_body_issues() 对 stats_source_contract 行的分母要求只有该行 `问题 N` 与 counts/errors 同源；本轮成功时仍为 `问题 0`，失败时每条快照时间问题以 stats_source_contract: 前缀进入 ERRORS，既有通道自动计数，未新增需要正文展示的分母。",
+      "conclusion": "新增 curated_matchups_as_of 诊断不改变 stats_source_contract info 正文格式，其问题数仍与 errors 同前缀条数同源",
+      "application": "用于确认无需改动 17 条 info 模板或正文分母断言；新增快照错误可直接由既有前缀条数自动统计。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round539-audit-curated-asof-bump-version-to-0.9.267-and-leaf-count-79357",
+      "title": "第539轮给 curated_matchups 补快照时间契约，版本升至 0.9.267、定理层 995 条、自检 115 条",
+      "premises": [
+        "stats-source-contract-curated-asof-selftest-ten-drifts",
+        "stats-source-contract-curated-asof-preserves-8-57-17"
+      ],
+      "derivation": "第538轮收尾为版本 0.9.266、定理 986 条、主审计自检 114 条、七套合计 251 条、info 17 条、counts 57 键、页面叶值 79,285。第539轮新增 curated_matchups_as_of 与 meta.fetched_at 的格式/日历/同源核对，以及十漂移自检，使主审计自检 114→115、七套 251→252、新增 9 条 verified 定理（986→995），info 仍 17 条、counts 仍 57 键；页面叶值以页面新鲜度报告实测为准。",
+      "conclusion": "第539轮收尾状态为版本 0.9.267、定理层 995 条、主审计自检 115 条、七套合计 252 条、info 17 条、counts 57 键、页面叶值 79,357",
+      "application": "用于核对第539轮之后的版本号、定理条数、自检条数、counts 键数与页面叶值；任何偏离说明快照时间契约或页面同步未完成。",
       "confidence": "verified"
     }
   ]
