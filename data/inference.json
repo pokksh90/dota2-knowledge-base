@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-20 16:25"
+    "last_updated": "2026-12-20 17:25"
   },
   "inferences": [
     {
@@ -13213,6 +13213,114 @@
       "derivation": "第540轮收尾为版本 0.9.268、定理 1004 条、主审计自检 116 条、七套合计 253 条、info 17 条、counts 57 键、页面叶值 79,429。第541轮把 patch_stats.meta 的补丁纯度、来源、补丁说明、发布日期与 caveats 披露检查加入统计源契约并新增十八漂移自检，使主审计自检 116→117、七套 253→254、新增 9 条 verified 定理（1004→1013），info 仍 17 条、counts 仍 57 键；页面叶值以页面新鲜度报告实测为准。",
       "conclusion": "第541轮收尾状态为版本 0.9.269、定理层 1013 条、主审计自检 117 条、七套合计 254 条、info 17 条、counts 57 键、页面叶值 79,501",
       "application": "用于核对第541轮之后的版本号、定理条数、自检条数、counts 键数与页面叶值；任何偏离说明补丁披露契约或页面同步未完成。",
+      "confidence": "verified"
+    },
+    {
+      "id": "page-freshness-report-identity-constants-pin-generator-page-and-ignored",
+      "title": "page_freshness_report 顶层身份常量锁定生成器、目标页面与唯一忽略路径",
+      "premises": [
+        "round541-audit-patch-disclosure-bump-version-to-0.9.269-and-leaf-count-79501",
+        "a-sync-script-copies-the-built-page-and-never-rebuilds-it"
+      ],
+      "derivation": "check_page_freshness.build_report() 恒写 generated_by=scripts/check_page_freshness.py、page=docs/index.html、ignored=[meta/generated_at]；若三者被替换，报告会指向别的生成器或页面，或把更多路径排除在叶值比对之外，却仍能保持 ok=true。第542轮在 _closing_report_semantics() 的 page_freshness 分支直接断言三个身份常量。",
+      "conclusion": "page_freshness_report 的 generated_by、page、ignored 必须分别等于 scripts/check_page_freshness.py、docs/index.html、[meta/generated_at]",
+      "application": "当页面新鲜度报告被改动或被复制到其他项目时，先核对这三项身份常量，防止比对对象或忽略集合被静默替换。",
+      "confidence": "verified"
+    },
+    {
+      "id": "page-freshness-success-branch-requires-positive-top-keys-leaf-count-and-page-chars",
+      "title": "page_freshness_report 通过分支的分母必须为正整数且 page_chars 必须存在",
+      "premises": [
+        "page-freshness-report-identity-constants-pin-generator-page-and-ignored",
+        "early-return-reports-omit-page-chars-while-success-path-only-has-it"
+      ],
+      "derivation": "页面解析成功并零差异时，build_report() 必然返回正整数 top_keys、leaf_count 与 page_chars；零叶值或零字符意味着空比对或空页面，缺少 page_chars 则说明报告误用了缺页/坏页早退形状。第542轮在 ok=true 时要求 top_keys 与 leaf_count 均为正整数，且 page_chars 必须存在并为正整数。",
+      "conclusion": "ok=true 的 page_freshness_report 必须带有正整数 top_keys、leaf_count 与 page_chars，防止空比对伪装通过",
+      "application": "看到 ok=true 但单项分母为零或缺 page_chars 时，应判定为报告漂移而不是页面真的新鲜。",
+      "confidence": "verified"
+    },
+    {
+      "id": "page-freshness-site-copy-relative-path-and-dir-pinned",
+      "title": "site_copy 的 path 与 dir 锁定为固定发布副本相对路径",
+      "premises": [
+        "page-freshness-report-identity-constants-pin-generator-page-and-ignored",
+        "an-unversioned-copy-of-the-builder-beside-the-deployed-page-is-a-hazard-not-a-deliverable"
+      ],
+      "derivation": "site_copy_report() 以 SITE_COPY_REL=../dota2-kb-site/index.html 与 SITE_DIR_REL=../dota2-kb-site 写入 path/dir；若它们被改成其他目录，same=true 可能只是在证明另一个文件与仓库页一致，或把发布副本目录指向别处。第542轮把 path/dir 锁定为这两个固定相对路径常量。",
+      "conclusion": "page_freshness_report.site_copy.path 与 dir 必须分别为 ../dota2-kb-site/index.html 与 ../dota2-kb-site",
+      "application": "核对发布副本状态前先确认 path/dir 指向约定的站外发布目录，避免副本一致性指向错误文件。",
+      "confidence": "verified"
+    },
+    {
+      "id": "page-freshness-full-site-copy-layout-validates-repo-fingerprint-regardless-of-same",
+      "title": "site_copy 十键布局下 repo 指纹与字节数无论 same 真假都必须合法",
+      "premises": [
+        "page-freshness-site-copy-relative-path-and-dir-pinned",
+        "closing-semantic-page-site-copy-keys-vary-by-present-and-repo-presence"
+      ],
+      "derivation": "十键布局表示仓库页存在，site_copy_report() 总会写入 repo_sha256 与 repo_bytes；旧语义只在 same=true 时检查 repo 字段，same=false 时可留空、写负字节数或坏哈希而不报错。第542轮要求凡十键布局，repo_bytes 必须为非负整数、repo_sha256 必须为 64 位小写十六进制，与 same 真假无关。",
+      "conclusion": "site_copy 十键布局必须始终提供合法的 repo_bytes 与 64 位小写十六进制 repo_sha256",
+      "application": "当副本落后（same=false）时仍需用合法 repo 指纹证明仓库页身份，不能靠空值或坏值绕过检查。",
+      "confidence": "verified"
+    },
+    {
+      "id": "page-freshness-same-flag-iff-fingerprints-equal-in-full-layout",
+      "title": "十键布局下 same 必须精确等价于 site/repo 指纹与字节逐项相等",
+      "premises": [
+        "page-freshness-full-site-copy-layout-validates-repo-fingerprint-regardless-of-same",
+        "a-page-payload-must-be-compared-after-decoding-not-as-raw-text"
+      ],
+      "derivation": "site_copy_report() 在有仓库页时用 repo_sha256 == site_sha256 计算 same，且同文件同字节使字节数也相等；若 same=false 而两项指纹与字节完全相同，或 same=true 而任一项不同，都自相矛盾。第542轮要求 same 与（site_sha256==repo_sha256 且 site_bytes==repo_bytes）双向一致，反向矛盾单独给出 same 为假但指纹全同的诊断。",
+      "conclusion": "site_copy 十键布局中 same=true 当且仅当 site 与 repo 的 sha256 及 bytes 全部相等",
+      "application": "副本一致性不能只看 same 一个布尔值，必须同时核对两端指纹；same=false 且指纹全同应视为报告损坏。",
+      "confidence": "verified"
+    },
+    {
+      "id": "page-freshness-no-repo-layout-requires-same-false",
+      "title": "site_copy 八键无 repo 布局必须保持 same=false",
+      "premises": [
+        "page-freshness-same-flag-iff-fingerprints-equal-in-full-layout",
+        "closing-semantic-page-site-copy-keys-vary-by-present-and-repo-presence"
+      ],
+      "derivation": "仓库页缺失时 site_copy_report() 只写前五键加 site_sha256/site_bytes/same，并把 same 设为 false；该布局没有 repo 指纹，无法证明两端相同。第542轮规定八键无 repo 布局下 same 必须恰为 false，改成 true 或 null 都报错。",
+      "conclusion": "site_copy 无 repo 指纹的八键布局只允许 same=false",
+      "application": "仓库页缺失时应报告副本存在但无法与仓库页比对，不能让报告声称 same=true。",
+      "confidence": "verified"
+    },
+    {
+      "id": "page-freshness-same-branch-drift-fail-closed-in-closing-semantics-channel",
+      "title": "page_freshness 身份、分母与副本 same 分支漂移 fail-closed 进收尾语义通道",
+      "premises": [
+        "page-freshness-success-branch-requires-positive-top-keys-leaf-count-and-page-chars",
+        "page-freshness-no-repo-layout-requires-same-false"
+      ],
+      "derivation": "第542轮的检查全部追加在 _closing_report_semantics() 的 page_freshness 分支，只追加中文 bad() 诊断，不吞异常、不静默跳过；问题由 _closing_reports_check() 标为 semantic 并汇总到 closing_reports 语义计数与问题数，不新增 counts 键或 info 行。",
+      "conclusion": "page_freshness 身份常量、通过分支分母或 site_copy same 分支任一项漂移都会 fail-closed 计入收尾语义问题",
+      "application": "当 closing_reports 报语义问题而漂移为 0 时，应检查 page_freshness_report 的身份常量、ok=true 分母以及 site_copy 的 same 与指纹是否自洽。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-semantics-page-identity-and-same-branch-selftest-nineteen-drifts",
+      "title": "新增十九漂移自检验证 page_freshness 身份、正分母与 same 分支契约",
+      "premises": [
+        "page-freshness-same-branch-drift-fail-closed-in-closing-semantics-channel",
+        "round541-audit-patch-disclosure-bump-version-to-0.9.269-and-leaf-count-79501"
+      ],
+      "derivation": "自检 closing-semantics-page-freshness-identity-and-same-branch-rejects-nineteen-drifts 先以真实报告夹具、same=false 且指纹不同的落后分支、无 repo 指纹的八键分支三份合法输入断言零误报，再逐一注入身份常量替换、top_keys/leaf_count/page_chars 归零或缺失、site_copy path/dir 漂移、十键布局 repo 指纹/字节坏值或缺失、same 与指纹矛盾、无 repo 布局 same 非 false 等共十九种漂移，并断言对应中文诊断命中。",
+      "conclusion": "该自检作为主审计第 118 条用例覆盖 page_freshness 身份与副本 same 分支契约的正反例",
+      "application": "修改收尾报告语义检查时运行该用例，确认三份合法夹具零误报且十九种漂移分别命中预期诊断。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round542-audit-page-identity-and-same-branch-bump-version-to-0.9.270-and-leaf-count-79573",
+      "title": "第542轮补 page_freshness 身份与副本 same 分支契约，版本升至 0.9.270、定理层 1022 条、自检 118 条",
+      "premises": [
+        "closing-semantics-page-identity-and-same-branch-selftest-nineteen-drifts",
+        "page-freshness-same-flag-iff-fingerprints-equal-in-full-layout"
+      ],
+      "derivation": "第541轮收尾为版本 0.9.269、定理 1013 条、主审计自检 117 条、七套合计 254 条、info 17 条、counts 57 键、页面叶值 79,501。第542轮把 page_freshness_report 的生成器/页面/忽略路径身份常量、通过分支正分母与 page_chars、site_copy 相对路径常量、十键布局 repo 指纹与 same 双向等价、八键布局 same=false 加入收尾语义校验并新增十九漂移自检，使主审计自检 117→118、七套 254→255、新增 9 条 verified 定理（1013→1022），info 仍 17 条、counts 仍 57 键；页面叶值以页面新鲜度报告实测为准。",
+      "conclusion": "第542轮收尾状态为版本 0.9.270、定理层 1022 条、主审计自检 118 条、七套合计 255 条、info 17 条、counts 57 键、页面叶值 79,573",
+      "application": "用于核对第542轮之后的版本号、定理条数、自检条数、counts 键数与页面叶值；任何偏离说明页面新鲜度语义契约或页面同步未完成。",
       "confidence": "verified"
     }
   ]

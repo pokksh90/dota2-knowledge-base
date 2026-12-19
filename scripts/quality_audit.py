@@ -549,6 +549,22 @@ mechanism_patch 不构成字母变体、patch_purity 改 pure、patch_note 空/�
 发布日期非法或晚于抓取日、caveats 非数组/重复/删不能声称纯/删机制层共十八种漂移。
 主审计自检 116→117 条、七套合计 253→254 条；info 仍 17 条、counts 仍 57 键；新增 9 条
 verified 定理（1004→1013），版本升至 0.9.269。
+
+第 542 轮：给 page_freshness_report 补页面/副本自洽只读契约。此前 top-level 不校验
+generated_by/page/ignored 身份常量，ok=true 时 top_keys/leaf_count/page_chars 可以为零
+或缺 page_chars；site_copy 只校验 path/dir 类型、present=true 时只在 same=true 才核对
+repo 指纹，导致 same=false 时 repo 字段可为坏值或缺失、甚至与 site 指纹完全相同也不报错，
+无 repo 指纹的八键布局下 same 也可被改成 true。本轮在 _closing_report_semantics() 的
+page_freshness 分支要求：generated_by 恰为 scripts/check_page_freshness.py、page 恰为
+docs/index.html、ignored 恰为 ["meta/generated_at"]；ok=true 时 top_keys/leaf_count/page_chars
+均为正整数且 page_chars 必须存在；site_copy.path/dir 恰为 ../dota2-kb-site/index.html 与
+../dota2-kb-site；present=true 且十键布局时 repo_bytes 须为非负整数、repo_sha256 须为 64 位
+小写十六进制，且 same 必须精确等于 site/repo 指纹与字节的相等关系（same=false 但指纹仍逐项
+相等也报错）；八键无 repo 布局时 same 必须为 false。缺字段、坏值、身份或分支漂移 fail-closed
+进入现有 page 语义问题通道，不新增 counts 键或 info 行。新增自检
+closing-semantics-page-freshness-identity-and-same-branch-rejects-nineteen-drifts，以真实合法
+夹具与两个合法分支零误报，再逐一注入十九种漂移。主审计自检 117→118 条、七套合计 254→255 条；
+info 仍 17 条、counts 仍 57 键；新增 9 条 verified 定理（1013→1022），版本升至 0.9.270。
 """
 import hashlib
 import importlib
@@ -1351,6 +1367,11 @@ _SEM_PAGE_DIFF_KEYS = ("path", "kind", "page", "fresh")
 _SEM_PAGE_DIFF_KINDS = ("value", "type", "missing-in-page", "extra-in-page", "length",
                         "missing-page", "unparsable-page")
 _SEM_PAGE_DIFF_FAILURE_KINDS = ("missing-page", "unparsable-page")
+_SEM_PAGE_GENERATED_BY = "scripts/check_page_freshness.py"
+_SEM_PAGE_PAGE_REL = "docs/index.html"
+_SEM_PAGE_IGNORED = ["meta/generated_at"]
+_SEM_PAGE_SITE_REL_PATH = "../dota2-kb-site/index.html"
+_SEM_PAGE_SITE_REL_DIR = "../dota2-kb-site"
 
 _SEM_FIELD_MESSAGES = {
     "nonneg_int": "须为非负整数",
@@ -1551,6 +1572,10 @@ def _closing_report_semantics(label, doc):
     elif label == "data/page_freshness_report.json":
         if tuple(doc) not in (_SEM_PAGE_TOP_BASE_KEYS, _SEM_PAGE_TOP_BASE_KEYS + ("page_chars",)):
             bad("top-level", "顶层键集与顺序须恰为 generated_by/page/ok/diff_count/top_keys/leaf_count/ignored/diffs/version/site_copy（解析成功时末尾可接 page_chars）")
+        if (doc.get("generated_by") != _SEM_PAGE_GENERATED_BY
+                or doc.get("page") != _SEM_PAGE_PAGE_REL
+                or doc.get("ignored") != _SEM_PAGE_IGNORED):
+            bad("top-level", "generated_by/page/ignored 须为固定身份常量（scripts/check_page_freshness.py、docs/index.html、[meta/generated_at]）")
         okv = doc.get("ok")
         diff_count = doc.get("diff_count") if _sem_nonneg_int(doc.get("diff_count")) else None
         diffs = doc.get("diffs")
@@ -1566,6 +1591,13 @@ def _closing_report_semantics(label, doc):
         pc = doc.get("page_chars")
         if pc is not None and not _sem_nonneg_int(pc):
             bad("page_chars", "须为非负整数")
+        if okv is True:
+            tk = doc.get("top_keys")
+            lc = doc.get("leaf_count")
+            if not (_sem_nonneg_int(tk) and tk > 0 and _sem_nonneg_int(lc) and lc > 0):
+                bad("top-level", "页面通过时 top_keys 与 leaf_count 须为正整数")
+            if not _sem_nonneg_int(pc) or pc <= 0:
+                bad("page_chars", "页面通过时 page_chars 须为正整数且必须存在")
         _diffs = doc.get("diffs")
         if isinstance(_diffs, list) and _diffs and isinstance(_diffs[0], dict) and _diffs[0].get("kind") in (
                 "missing-page", "unparsable-page"):
@@ -1614,6 +1646,9 @@ def _closing_report_semantics(label, doc):
                 bad("diffs", "出现 missing-page/unparsable-page 时 diff_count 须为 1 且 diffs 仅一条")
         sc = doc.get("site_copy")
         if isinstance(sc, dict):
+            if (sc.get("path") != _SEM_PAGE_SITE_REL_PATH
+                    or sc.get("dir") != _SEM_PAGE_SITE_REL_DIR):
+                bad("site_copy", "path/dir 须为固定发布副本相对路径常量（../dota2-kb-site/index.html、../dota2-kb-site）")
             present = sc.get("present")
             same = sc.get("same")
             if present is False and tuple(sc) != _SEM_PAGE_SITE_BASE_KEYS:
@@ -1690,7 +1725,11 @@ def _closing_report_semantics(label, doc):
                     bad("site_copy.site_sha256", "须为非空字符串")
                 elif not _sem_hex64(sha):
                     bad("site_copy.site_sha256", "须为 64 位小写十六进制")
-                if same is True:
+                full_layout = tuple(sc) == _SEM_PAGE_SITE_FULL_KEYS
+                no_repo_layout = tuple(sc) == _SEM_PAGE_SITE_NO_REPO_KEYS
+                if no_repo_layout and same is not False:
+                    bad("site_copy.same", "无 repo 指纹时须为 false（仓库页缺失分支）")
+                if full_layout:
                     rbytes = sc.get("repo_bytes")
                     if not _sem_nonneg_int(rbytes):
                         bad("site_copy.repo_bytes", "须为非负整数")
@@ -1699,10 +1738,18 @@ def _closing_report_semantics(label, doc):
                         bad("site_copy.repo_sha256", "须为非空字符串")
                     elif not _sem_hex64(rsha):
                         bad("site_copy.repo_sha256", "须为 64 位小写十六进制")
-                    if _sem_nonneg_int(sbytes) and _sem_nonneg_int(rbytes) and sbytes != rbytes:
-                        bad("site_copy", "same 为真时 site_bytes 须等于 repo_bytes")
-                    if isinstance(sha, str) and isinstance(rsha, str) and sha != rsha:
-                        bad("site_copy", "same 为真时 site_sha256 须等于 repo_sha256")
+                    bytes_equal = (isinstance(sbytes, int) and not isinstance(sbytes, bool)
+                                   and isinstance(rbytes, int) and not isinstance(rbytes, bool)
+                                   and sbytes == rbytes)
+                    sha_equal = isinstance(sha, str) and isinstance(rsha, str) and sha == rsha
+                    if isinstance(same, bool):
+                        fp_equal = bytes_equal and sha_equal
+                        if same is True and not sha_equal:
+                            bad("site_copy", "same 为真时 site_sha256 须等于 repo_sha256")
+                        if same is True and not bytes_equal:
+                            bad("site_copy", "same 为真时 site_bytes 须等于 repo_bytes")
+                        if same is False and fp_equal:
+                            bad("site_copy", "same 为假时 site 与 repo 指纹须至少一项不同")
 
     elif label == "data/script_inventory_report.json":
         if tuple(doc) != _SEM_INVENTORY_TOP_KEYS:
@@ -7499,6 +7546,106 @@ def selftest():
             print("quality_audit: selftest round541 error %s: %s" % (type(_e).__name__, _e))
         record("stats-source-contract-patch-disclosure-rejects-eighteen-drifts",
                stats_patch_disclosure_ok_541)
+
+        # 第542轮：page_freshness_report 页面/副本自洽契约——身份常量、通过分支正分母、
+        # site_copy 十键布局下 same 与指纹的双向等价、八键无 repo 布局的 same=false 约束。
+        page_identity_ok_542 = True
+        try:
+            _pg_base_542 = sem_copy("data/page_freshness_report.json")
+            _pg_base_issues_542 = _closing_report_semantics(
+                "data/page_freshness_report.json", _pg_base_542)
+            if _pg_base_issues_542:
+                page_identity_ok_542 = False
+                print("quality_audit: selftest round542 base rejected %s"
+                      % (" | ".join(_pg_base_issues_542)[:240]))
+            _pg_stale_542 = sem_copy("data/page_freshness_report.json")
+            _pg_stale_542["site_copy"]["repo_sha256"] = "b" * 64
+            _pg_stale_542["site_copy"]["same"] = False
+            _pg_stale_issues_542 = _closing_report_semantics(
+                "data/page_freshness_report.json", _pg_stale_542)
+            if _pg_stale_issues_542:
+                page_identity_ok_542 = False
+                print("quality_audit: selftest round542 stale branch rejected %s"
+                      % (" | ".join(_pg_stale_issues_542)[:240]))
+            _pg_norepo_542 = sem_copy("data/page_freshness_report.json")
+            _sc_norepo_542 = _pg_norepo_542["site_copy"]
+            _sc_norepo_542.pop("repo_sha256")
+            _sc_norepo_542.pop("repo_bytes")
+            _sc_norepo_542["same"] = False
+            _pg_norepo_issues_542 = _closing_report_semantics(
+                "data/page_freshness_report.json", _pg_norepo_542)
+            if _pg_norepo_issues_542:
+                page_identity_ok_542 = False
+                print("quality_audit: selftest round542 no-repo branch rejected %s"
+                      % (" | ".join(_pg_norepo_issues_542)[:240]))
+
+            def _pg_mut_542(fn):
+                _d = json.loads(json.dumps(_pg_base_542))
+                fn(_d)
+                return " ".join(_closing_report_semantics(
+                    "data/page_freshness_report.json", _d))
+
+            def _pg_norepo_mut_542(fn):
+                _d = json.loads(json.dumps(_pg_norepo_542))
+                fn(_d)
+                return " ".join(_closing_report_semantics(
+                    "data/page_freshness_report.json", _d))
+
+            _ident_err_542 = "generated_by/page/ignored 须为固定身份常量"
+            _path_err_542 = "path/dir 须为固定发布副本相对路径常量"
+            _same_false_err_542 = "same 为假时 site 与 repo 指纹须至少一项不同"
+            _norepo_false_err_542 = "无 repo 指纹时须为 false（仓库页缺失分支）"
+            _st_cases_542 = (
+                (lambda d: d.__setitem__("generated_by", "scripts/other.py"), _ident_err_542),
+                (lambda d: d.__setitem__("page", "docs/other.html"), _ident_err_542),
+                (lambda d: d.__setitem__("ignored", ["meta/generated_at", "x"]), _ident_err_542),
+                (lambda d: d.__setitem__("top_keys", 0), "页面通过时 top_keys 与 leaf_count 须为正整数"),
+                (lambda d: d.__setitem__("leaf_count", 0), "页面通过时 top_keys 与 leaf_count 须为正整数"),
+                (lambda d: d.__setitem__("page_chars", 0), "页面通过时 page_chars 须为正整数且必须存在"),
+                (lambda d: d.pop("page_chars"), "页面通过时 page_chars 须为正整数且必须存在"),
+                (lambda d: d["site_copy"].__setitem__("path", "other/index.html"), _path_err_542),
+                (lambda d: d["site_copy"].__setitem__("dir", "other"), _path_err_542),
+                (lambda d: (d["site_copy"].__setitem__("repo_sha256", "bb"),
+                            d["site_copy"].__setitem__("same", False)),
+                 "site_copy.repo_sha256 须为 64 位小写十六进制"),
+                (lambda d: (d["site_copy"].__setitem__("repo_bytes", -1),
+                            d["site_copy"].__setitem__("same", False)),
+                 "site_copy.repo_bytes 须为非负整数"),
+                (lambda d: d["site_copy"].__setitem__("same", False), _same_false_err_542),
+                (lambda d: d["site_copy"].__setitem__("repo_sha256", "b" * 64),
+                 "same 为真时 site_sha256 须等于 repo_sha256"),
+                (lambda d: d["site_copy"].__setitem__("repo_bytes", 11),
+                 "same 为真时 site_bytes 须等于 repo_bytes"),
+                (lambda d: (d["site_copy"].__setitem__("repo_sha256", ""),
+                            d["site_copy"].__setitem__("same", False)),
+                 "site_copy.repo_sha256 须为非空字符串"),
+                (lambda d: (d["site_copy"].__setitem__("repo_bytes", None),
+                            d["site_copy"].__setitem__("same", False)),
+                 "site_copy.repo_bytes 须为非负整数"),
+                (lambda d: (d["site_copy"].__setitem__("site_bytes", -1),
+                            d["site_copy"].__setitem__("same", False)),
+                 "site_copy.site_bytes 须为非负整数"),
+            )
+            for _mut, _expect in _st_cases_542:
+                _joined = _pg_mut_542(_mut)
+                if _expect not in _joined:
+                    page_identity_ok_542 = False
+                    print("quality_audit: selftest round542 miss %s -> %s"
+                          % (_expect, _joined[:240]))
+            for _mut, _expect in (
+                (lambda d: d["site_copy"].__setitem__("same", True), _norepo_false_err_542),
+                (lambda d: d["site_copy"].__setitem__("same", None), _norepo_false_err_542),
+            ):
+                _joined = _pg_norepo_mut_542(_mut)
+                if _expect not in _joined:
+                    page_identity_ok_542 = False
+                    print("quality_audit: selftest round542 no-repo miss %s -> %s"
+                          % (_expect, _joined[:240]))
+        except Exception as _e:  # noqa: BLE001
+            page_identity_ok_542 = False
+            print("quality_audit: selftest round542 error %s: %s" % (type(_e).__name__, _e))
+        record("closing-semantics-page-freshness-identity-and-same-branch-rejects-nineteen-drifts",
+               page_identity_ok_542)
 
         # 第514轮追加两条：评估共享模块抽离风险后不改结构，改为七支脚本本地路径守卫与异常摘要的差分一致性测试，
         # 以及成功行/失败恢复路径的绝对路径排查夹具。
