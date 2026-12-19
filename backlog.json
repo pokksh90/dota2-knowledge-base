@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-20 19:25",
+    "updated_at": "2026-12-20 20:25",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "104**544 新发现**（selftest_summary_report 的 suites 花名册与顺序、以及 readonly_total 只读哨兵总数此前只是说明文字，任意改名/删套/加套/换序、或把只读总数改成 7/9 都能通过）：第544轮把 suites 名称顺序固定为七套默认名单，readonly_total 固定为 8 并校验 unchanged 范围，失败运行允许部分未改动，新增十六漂移自检，主审计 119→120、七套 257、info 17 条、counts 57 键，新增 9 条 verified 定理（1031→1040）、版本 0.9.272。下一步候选：复核 schema 契约与质检报告其余交叉口径；继续把收尾报告语义清单的剩余边界沉淀为只读契约。 103**543 新发现**（selftest_summary_report 顶层/逐套键序与额外字段此前不受约束，has_cases 与 cases 计数可不守恒、returncode 可为负数，ok=true 时某套未产出计数行仍可通过）：第543轮把自检汇总顶层十键与逐套五键键序、has_cases 与 cases 守恒、非负 returncode、ok 成功分支 case_suites==suite_total 纳入只读契约，新增十八漂移自检，主审计 118→119、七套 256、info 17 条、counts 57 键，新增 9 条 verified 定理（1022→1031）、版本 0.9.271。下一步候选：复核 schema 契约与质检报告其余交叉口径；继续把收尾报告语义清单的剩余边界沉淀为只读契约。 102**542 新发现**（page_freshness_report 的 generated_by/page/ignored、通过分支 top_keys/leaf_count/page_chars 与 site_copy 的 same/指纹分支此前只是说明文字，清空、写零、same=false 指纹全同或八键布局 same=true 都不会报错）：第542轮把 page_freshness_report 身份常量、通过分支正分母与 page_chars、site_copy 固定相对路径、十键布局 repo 指纹校验与 same 双向等价、八键布局 same=false 纳入收尾语义只读契约，新增十九漂移自检，主审计 117→118、七套 255、info 17 条、counts 57 键，新增 9 条 verified 定理（1013→1022）、版本 0.9.270。下一步候选：复核 schema 契约与质检报告其余交叉口径；继续把六份收尾报告语义清单的剩余边界沉淀为只读契约。"
+    "next": "第545轮新发现：count_claim_report 的 untagged 条目只校验九键齐全、status=UNTAGGED 与 n/actual 类型，file 写成文件路径、owner 不在 actual、actual 与 actual[owner] 不符、scope 任意串、path/claim/context 空串或 n==actual 均能通过；name_claims 逐条校验却未限制总条数，也未把按状态分组条数与 counts 三分类对账。第545轮补齐上述跨字段契约与子集守恒，并确认 skipped_quoted/delta/op 无报告内守恒和、真实性由磁盘报告与实时 build_report() 全顶层键比较兜底，新增十四漂移自检，主审计自检 121 条、七套 258 条、info 17 条、counts 57 键，新增 9 条 verified 定理（1040→1049）、版本 0.9.273。下一步候选：复核 leveling_budget_report 变体档位表键序不稳定的边界，或继续核对 schema 契约与收尾报告剩余交叉口径。"
   },
   "queue": [
     {
@@ -6828,6 +6828,30 @@
       "unit": "条",
       "status": "done",
       "at": "2026-12-20 19:25"
+    },
+    {
+      "id": "audit-round545-count-claim-untagged-and-name-subset",
+      "target": {
+        "matchups": 555,
+        "inference": 592,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "current": {
+        "matchups": 555,
+        "inference": 1049,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "unit": "条",
+      "status": "done",
+      "at": "2026-12-20 20:25"
     }
   ],
   "completed": [],
@@ -11700,8 +11724,31 @@
       },
       "at": "2026-12-20 19:25",
       "summary": "给 selftest_summary_report 补固定七套花名册与只读哨兵总数契约：suites 名称与顺序须恰为七套固定名单，readonly_total 须恰为 8，readonly_unchanged 保持 0..8 非布尔整数且失败运行允许部分未改动。新增 selftest-summary-suite-roster-and-readonly-total-rejects-sixteen-drifts 十六漂移自检，主审计自检 119→120 条、七套合计 256→257 条；新增 9 条 verified 定理（1031→1040），版本 0.9.272、info 17 条、counts 57 键。"
+    },
+    {
+      "round": 545,
+      "target": {
+        "matchups": 555,
+        "inference": 592,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "current": {
+        "matchups": 555,
+        "inference": 1049,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "at": "2026-12-20 20:25",
+      "summary": "给 count_claim_report 补 untagged 九键跨字段契约与 name_claims 子集守恒：untagged 的 file 须属六源白名单、path/claim/context 去空白非空、scope 仅空串或「判定类」、n 作为整数出现在 claim、owner 属 actual 且 actual 对齐 actual[owner]（仅自指判定类带判定类可少 1）、n 与 actual 不等；name_claims 条数不得大于 claim_count 且按 OK/SNAPSHOT/UNTAGGED 分组计数不得大于 counts 对应分项。同步修正第518/521/525轮合成夹具为合法条目，新增 count-claim-untagged-cross-field-and-name-subset-rejects-fourteen-drifts 十四漂移自检，主审计自检 120→121 条、七套合计 257→258 条；新增 9 条 verified 定理（1040→1049），版本 0.9.273、info 17 条、counts 57 键。"
     }
   ],
-  "next": "104**544 新发现**（selftest_summary_report 的 suites 花名册与顺序、以及 readonly_total 只读哨兵总数此前只是说明文字，任意改名/删套/加套/换序、或把只读总数改成 7/9 都能通过）：第544轮把 suites 名称顺序固定为七套默认名单，readonly_total 固定为 8 并校验 unchanged 范围，失败运行允许部分未改动，新增十六漂移自检，主审计 119→120、七套 257、info 17 条、counts 57 键，新增 9 条 verified 定理（1031→1040）、版本 0.9.272。下一步候选：复核 schema 契约与质检报告其余交叉口径；继续把收尾报告语义清单的剩余边界沉淀为只读契约。 103**543 新发现**（selftest_summary_report 顶层/逐套键序与额外字段此前不受约束，has_cases 与 cases 计数可不守恒、returncode 可为负数，ok=true 时某套未产出计数行仍可通过）：第543轮把自检汇总顶层十键与逐套五键键序、has_cases 与 cases 守恒、非负 returncode、ok 成功分支 case_suites==suite_total 纳入只读契约，新增十八漂移自检，主审计 118→119、七套 256、info 17 条、counts 57 键，新增 9 条 verified 定理（1022→1031）、版本 0.9.271。下一步候选：复核 schema 契约与质检报告其余交叉口径；继续把收尾报告语义清单的剩余边界沉淀为只读契约。 102**542 新发现**（page_freshness_report 的 generated_by/page/ignored、通过分支 top_keys/leaf_count/page_chars 与 site_copy 的 same/指纹分支此前只是说明文字，清空、写零、same=false 指纹全同或八键布局 same=true 都不会报错）：第542轮把 page_freshness_report 身份常量、通过分支正分母与 page_chars、site_copy 固定相对路径、十键布局 repo 指纹校验与 same 双向等价、八键布局 same=false 纳入收尾语义只读契约，新增十九漂移自检，主审计 117→118、七套 255、info 17 条、counts 57 键，新增 9 条 verified 定理（1013→1022）、版本 0.9.270。下一步候选：复核 schema 契约与质检报告其余交叉口径；继续把六份收尾报告语义清单的剩余边界沉淀为只读契约。",
-  "updated_at": "2026-12-20 19:25"
+  "next": "第545轮新发现：count_claim_report 的 untagged 条目只校验九键齐全、status=UNTAGGED 与 n/actual 类型，file 写成文件路径、owner 不在 actual、actual 与 actual[owner] 不符、scope 任意串、path/claim/context 空串或 n==actual 均能通过；name_claims 逐条校验却未限制总条数，也未把按状态分组条数与 counts 三分类对账。第545轮补齐上述跨字段契约与子集守恒，并确认 skipped_quoted/delta/op 无报告内守恒和、真实性由磁盘报告与实时 build_report() 全顶层键比较兜底，新增十四漂移自检，主审计自检 121 条、七套 258 条、info 17 条、counts 57 键，新增 9 条 verified 定理（1040→1049）、版本 0.9.273。下一步候选：复核 leveling_budget_report 变体档位表键序不稳定的边界，或继续核对 schema 契约与收尾报告剩余交叉口径。",
+  "updated_at": "2026-12-20 20:25"
 }

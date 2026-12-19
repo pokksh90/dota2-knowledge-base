@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-20 19:25"
+    "last_updated": "2026-12-20 20:25"
   },
   "inferences": [
     {
@@ -13537,6 +13537,114 @@
       "derivation": "第544轮在 _selftest_summary_problems() 中固定七套名单顺序与 readonly_total=8，新增十六漂移自检；版本由 0.9.271 升至 0.9.272，推理层新增 9 条 verified 定理后由 1031 条增至 1040 条，主审计自检由 119 条增至 120 条，七套合计 257 条；重建页面后公开页面叶值由 79,645 增至 79,717（新增 9 条定理计 72 个叶值）。",
       "conclusion": "第544轮收尾状态：版本 0.9.272、inference 1040、主审计自检 120 条、七套 257 条，info 仍 17 条、counts 仍 57 键，页面叶值 79,717。",
       "application": "发布与后续轮次以版本 0.9.272、inference 1040、自检 120/257 与叶值 79,717 为上一轮基线，继续核对 schema 与收尾报告剩余边界。",
+      "confidence": "verified"
+    },
+    {
+      "id": "count-claim-untagged-file-must-be-six-source-whitelist",
+      "title": "计数主张报告的 untagged 条目 file 必须落在六源白名单内",
+      "premises": [
+        "closing-semantic-untagged-and-name-claims-must-carry-claim-keys",
+        "closing-semantic-count-claim-unresolved-entries-are-four-tuples-with-whitelisted-source"
+      ],
+      "derivation": "build_report() 只在 collect_sources() 给出的六个来源（tactics、inference、index、readme、matchups、items）上扫描，写入 untagged 条目时 file 字段直接取该来源名；旧语义校验只要求 file 是字符串，把 data/inference.json 这类文件路径塞进 file 也能通过。第545轮在 _closing_report_semantics() 的 count_claim 分支要求 file 属于 _SEM_COUNT_SOURCES，否则报「untagged[i].file 须属六源白名单 tactics/inference/index/readme/matchups/items」。",
+      "conclusion": "untagged 条目的 file 必须是六个来源名之一，不得写成文件路径或任意字符串。",
+      "application": "审阅或合并计数主张报告时，file 字段是与 unresolved 四元组同口径的来源枚举，不是路径字段。",
+      "confidence": "verified"
+    },
+    {
+      "id": "count-claim-untagged-owner-actual-cross-field-contract",
+      "title": "untagged 条目 owner 必须键入 actual，actual 对齐 actual[owner] 且仅自指判定类可少 1",
+      "premises": [
+        "closing-semantic-name-claim-owner-must-key-the-actual-map",
+        "closing-semantic-name-claim-actual-may-drop-one-only-for-scoped-self-index-checks"
+      ],
+      "derivation": "生成器在归属成功后记录 owner=owner_of(...) 与 act=a[owner]，当 scope 为「判定类」且 owner 属于 SELF_INDEX（teamfight.checks、support_vision.checks）时 act 再减 1，随后才写入 untagged 条目。第545轮校验 owner 必须存在于 actual 映射，记录的 actual 必须等于 actual[owner]；只有 owner 属 _SEM_NAME_CLAIM_SELF_INDEX 且 entries 的 scope 恰为「判定类」时允许少 1。",
+      "conclusion": "untagged 条目的 owner/actual 不是自由文本，必须与 actual 映射及自指判定类扣减规则精确对账。",
+      "application": "如果 untagged 条目的 actual 与 actual 表中对应清单不一致，或对非自指清单套用减 1，审计会 fail-closed 报跨字段错误。",
+      "confidence": "verified"
+    },
+    {
+      "id": "count-claim-untagged-scope-and-text-fields-contract",
+      "title": "untagged 条目的 scope 只能是空串或判定类，path/claim/context 须非空且 n 出现在 claim",
+      "premises": [
+        "closing-semantic-untagged-and-name-claims-must-carry-claim-keys",
+        "closing-semantic-name-claim-n-must-appear-as-integer-in-claim-text"
+      ],
+      "derivation": "untagged 条目与 claims 共用同一九键字面量：scope 在普通正则命中时为空串、在 CLAIM 的「判定类」捕获组命中时为「判定类」；path 来自 walk/固定来源路径，claim 是正则整段匹配文本，n 是捕获到的整数，context 是命中前后原文摘录，四者生成时都非空，且 n 必作为整数 token 出现在 claim 里。旧校验只验类型不验这些取值；第545轮分别校验 path/claim/context 去空白后非空、scope 属 {空串, 判定类}、n 出现在 claim 的数字 token 中。",
+      "conclusion": "untagged 条目的 scope 枚举、文本非空与 n 的原文可追溯性是硬契约。",
+      "application": "人工补录或修复 untagged 条目时，不能留空 path/claim/context，也不能让数字与 claim 原文对不上。",
+      "confidence": "verified"
+    },
+    {
+      "id": "count-claim-untagged-n-must-differ-from-actual",
+      "title": "untagged 条目的 n 必须与 actual 不相等，否则与 status=UNTAGGED 矛盾",
+      "premises": [
+        "closing-semantic-name-claim-status-is-ok-iff-n-matches-actual",
+        "closing-semantic-untagged-and-name-claims-must-carry-claim-keys"
+      ],
+      "derivation": "生成器按 status = 'OK' if n == act else ('SNAPSHOT' if tagged else 'UNTAGGED') 分类，untagged 列表只收集 status == 'UNTAGGED' 的条目，因此被收入列表的条目必然满足 n != act。旧契约只要求条目的 status 字段等于 UNTAGGED，却允许同一行 n 与 actual 数值相等，形成「不一致分类里数字却一致」的矛盾。第545轮在 untagged 跨字段检查中显式要求 n 与 actual 不等，否则报「untagged[i].n 须与 actual 不等（status 为 UNTAGGED 的不一致主张）」。",
+      "conclusion": "untagged 条目必须同时满足 status=UNTAGGED 且 n!=actual，两者缺一不可。",
+      "application": "若一条计数主张的 n 与现行 actual 相等，它应归入 OK 而不是 untagged；发现矛盾条目即可判定报告损坏。",
+      "confidence": "verified"
+    },
+    {
+      "id": "count-claim-name-claims-count-bounded-by-claim-count",
+      "title": "name_claims 条数不得超过 claim_count，因为它是主张集合的子集",
+      "premises": [
+        "closing-semantic-untagged-and-name-claims-must-carry-claim-keys",
+        "closing-semantic-count-claim-name-entries-have-fixed-six-key-order"
+      ],
+      "derivation": "build_report() 对每个非跳过、归属成功的候选先追加到 claims 数组，再仅当 path 以 .name 结尾时把同一主张的六键摘要追加到 name_claims；name_claims 因此恒为 claims 的子集，条数不可能大于 claim_count。旧语义校验逐条检查 name_claims 字段，却未限制其总长度，合成或损坏报告可以在 claim_count=2 时塞入 4 条 name_claims 而全部通过。第545轮增加 len(name_claims) <= claim_count 的子集约束，超出报「name_claims 条数不得大于 claim_count」。",
+      "conclusion": "name_claims 总数必须不超过 claim_count，这是子集关系的必要条件。",
+      "application": "扩充 name_claims 夹具或修报告时必须同步保证 claim_count 足以覆盖这些摘要条目。",
+      "confidence": "verified"
+    },
+    {
+      "id": "count-claim-name-claims-status-counts-bounded-by-counts",
+      "title": "name_claims 按 OK/SNAPSHOT/UNTAGGED 分组的条数不得超过 counts 对应分项",
+      "premises": [
+        "count-claim-name-claims-count-bounded-by-claim-count",
+        "closing-semantic-name-claim-status-is-ok-iff-n-matches-actual"
+      ],
+      "derivation": "name_claims 每条摘要的 status 与同名完整 claim 的 status 相同，而完整 claim 又按 status 计入 counts.OK、counts.SNAPSHOT、counts.UNTAGGED；因此 name_claims 中状态为 s 的条数必然不超过 counts[s]。旧契约只在全局校验三分类之和等于 claim_count，没有把子集状态分布与 counts 分项对账。第545轮在 counts 三键均为非负整数且 name_claims 状态均合法时逐状态比较，超过即报「name_claims 的 s 条数不得大于 counts.s」。",
+      "conclusion": "name_claims 的状态分布是 counts 分类账的细分，不得出现某状态摘要条数大于该状态总主张数。",
+      "application": "修复计数报告时，不能只让 counts 总和等于 claim_count 而忽略 name_claims 的状态分布；两者需同时守恒。",
+      "confidence": "verified"
+    },
+    {
+      "id": "count-claim-skipped-counters-anchored-by-live-recompute-not-internal-sum",
+      "title": "跳过计数只约束非布尔非负整数，真实性由实时重算逐键相等锚定而非报告内求和",
+      "premises": [
+        "count-claim-and-page-freshness-reports-must-satisfy-arithmetic-relations",
+        "closing-reports-check-must-compare-all-top-level-keys-and-name-diffs"
+      ],
+      "derivation": "build_report() 按引文→增量词→操作词顺序依次 continue 并递增 skipped_quoted、skipped_delta、skipped_op，但报告只输出三个分项而未输出候选总数，也没有任何字段记录三者与被跳过主张的完整并集；因此三个分项之间以及它们与 claim_count、len(unresolved) 之间不存在可复算的守恒和，强行相加会是编造关系。语义层对这组字段只要求非布尔非负整数；真正的防篡改与防漂移来自 _closing_report_check() 将磁盘报告全部顶层键与实时 build_report() 结果逐键比较，任意 skipped 值变化都会被报为与实时重算不一致。",
+      "conclusion": "skipped_quoted/skipped_delta/skipped_op 保持非布尔非负整数字段契约，并由报告-实时重算同源比较兜底，不造内部求和式。",
+      "application": "若未来要审计候选总量，必须先让生成器输出总候选数字段并同步实时重算口径，再在语义层增加守恒关系；当前不得把 skipped 分项当作可与 claim_count 直接相加的分母。",
+      "confidence": "verified"
+    },
+    {
+      "id": "count-claim-contract-selftest-rejects-fourteen-untagged-and-subset-drifts",
+      "title": "新增十四漂移自检验证 untagged 跨字段与 name_claims 子集契约",
+      "premises": [
+        "count-claim-untagged-owner-actual-cross-field-contract",
+        "count-claim-name-claims-status-counts-bounded-by-counts"
+      ],
+      "derivation": "新增自检 count-claim-untagged-cross-field-and-name-subset-rejects-fourteen-drifts 先用真实 build_report() 输出、普通合法夹具（untagged 一条 + name_claims 一条 OK）与自指判定类 scoped 合法夹具（scope=判定类、owner=teamfight.checks、actual=13 对 actual 14 少 1）断言零误报；再逐一注入 file 非六源白名单、path/claim/context 空串、scope 非空串或判定类、n 不在 claim 原文、owner 不在 actual、actual 不等于 actual[owner]、n 等于 actual、非自指清单套用判定类少 1、name_claims 三条超过 claim_count、OK/SNAPSHOT/UNTAGGED 任一状态条数超过 counts 对应分项共十四种漂移，断言预期中文诊断命中。主审计自检由 120 条增至 121 条，七套合计 257→258 条。",
+      "conclusion": "十四种 untagged 跨字段与 name_claims 子集漂移均有负面自检覆盖，且两类合法夹具与真实报告零误报。",
+      "application": "后续修改 count_claim 语义或夹具时，以该自检和旧第 518/521/525 轮夹具更新后的全绿作为回归基线。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round545-audit-count-claim-untagged-and-name-subset-bump-version-to-0.9.273-and-leaf-count-79789",
+      "title": "第545轮收尾：untagged 跨字段与 name_claims 子集契约、版本 0.9.273 与叶值 79,789",
+      "premises": [
+        "count-claim-contract-selftest-rejects-fourteen-untagged-and-subset-drifts",
+        "count-claim-name-claims-count-bounded-by-claim-count"
+      ],
+      "derivation": "第545轮在 _closing_report_semantics() 的 count_claim 分支补齐 untagged 九键跨字段契约（file 六源白名单、path/claim/context 非空、scope 枚举、n 出现在 claim、owner 属 actual、actual 对齐 actual[owner] 且仅自指判定类少 1、n 与 actual 不等）和 name_claims 子集守恒（条数≤claim_count、按状态计数≤counts 分项），同步修正第518/521/525轮合成夹具为合法条目，新增十四漂移自检；版本由 0.9.272 升至 0.9.273，推理层新增 9 条 verified 定理后由 1040 条增至 1049 条，主审计自检由 120 条增至 121 条，七套合计由 257 条增至 258 条，info 仍 17 条、counts 仍 57 键；重建页面后公开页面叶值由 79,717 增至 79,789（新增 9 条定理计 72 个叶值）。",
+      "conclusion": "第545轮收尾状态：版本 0.9.273、inference 1049、主审计自检 121 条、七套 258 条，info 仍 17 条、counts 仍 57 键，页面叶值 79,789。",
+      "application": "发布与后续轮次以版本 0.9.273、inference 1049、自检 121/258 与叶值 79,789 为上一轮基线，继续核对收尾报告与 schema 剩余边界。",
       "confidence": "verified"
     }
   ]

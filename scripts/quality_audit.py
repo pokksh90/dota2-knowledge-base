@@ -593,6 +593,23 @@ selftest_summary 问题通道，不新增 counts 键或 info 行。新增自检
 selftest-summary-suite-roster-and-readonly-total-rejects-sixteen-drifts，以真实报告与合法
 失败分支零误报，再逐一注入十六种漂移。主审计自检 119→120 条、七套合计 256→257 条；
 info 仍 17 条、counts 仍 57 键；新增 9 条 verified 定理（1031→1040），版本升至 0.9.272。
+
+第 545 轮：给 count_claim_report 的 untagged 条目与 name_claims 子集关系补跨字段只读契约。
+此前 untagged 条目只校验九键齐全、status 为 UNTAGGED 及 n/actual 类型，file 写成
+data/inference.json、owner 不在 actual、actual 与 actual[owner] 不符、scope 任意串、
+path/claim/context 空串或 n 与 actual 相等都能通过；name_claims 逐条校验 owner/actual/status
+却未限制总条数，也未把按状态分组条数与 counts 三分类对账。本轮在 _closing_report_semantics()
+的 count_claim 分支要求 untagged 的 file 属六源白名单、path/claim/context 去空白非空、
+scope 仅为空串或「判定类」、n 作为整数 token 出现在 claim、owner 属 actual、actual 等于
+actual[owner]（仅自指判定类清单带「判定类」且 scope 为判定类时允许少 1）、n 与 actual 不等；
+同时要求 len(name_claims)<=claim_count，且 name_claims 按 OK/SNAPSHOT/UNTAGGED 分组条数
+不超过 counts 对应分项。skipped_quoted/delta/op 保持非布尔非负整数，不新增报告内求和关系，
+其真实性仍由磁盘报告与实时 build_report() 全顶层键漂移比较兜底。同步把旧第 518/521/525 轮
+合成夹具里的 untagged/name_claims 条数修正为合法条目。新增自检
+count-claim-untagged-cross-field-and-name-subset-rejects-fourteen-drifts，以真实报告、普通
+合法夹具与自指判定类合法夹具零误报，再逐一注入十四种漂移。主审计自检 120→121 条、七套
+合计 257→258 条；info 仍 17 条、counts 仍 57 键；新增 9 条 verified 定理（1040→1049），
+版本升至 0.9.273。
 """
 import hashlib
 import importlib
@@ -1569,6 +1586,44 @@ def _closing_report_semantics(label, doc):
                     bad("untagged[%d]" % idx, "须含九键、status 为 UNTAGGED 且 n/actual 为非负整数")
                 if isinstance(item, dict) and tuple(item) != claim_keys:
                     bad("untagged[%d]" % idx, "键集与顺序须恰为 file/path/claim/n/scope/owner/actual/status/context")
+                if not isinstance(item, dict):
+                    continue
+                ut_file = item.get("file")
+                ut_path = item.get("path")
+                ut_claim = item.get("claim")
+                ut_scope = item.get("scope")
+                ut_owner = item.get("owner")
+                ut_n = item.get("n")
+                ut_actual = item.get("actual")
+                ut_context = item.get("context")
+                if isinstance(ut_file, str) and ut_file not in _SEM_COUNT_SOURCES:
+                    bad("untagged[%d].file" % idx,
+                        "须属六源白名单 tactics/inference/index/readme/matchups/items")
+                if isinstance(ut_path, str) and not ut_path.strip():
+                    bad("untagged[%d].path" % idx, "须为非空字符串")
+                if isinstance(ut_claim, str) and not ut_claim.strip():
+                    bad("untagged[%d].claim" % idx, "须为非空字符串")
+                if isinstance(ut_scope, str) and ut_scope not in ("", "判定类"):
+                    bad("untagged[%d].scope" % idx, "须为空串或「判定类」")
+                if isinstance(ut_context, str) and not ut_context.strip():
+                    bad("untagged[%d].context" % idx, "须为非空字符串")
+                if _sem_nonneg_int(ut_n) and isinstance(ut_claim, str) \
+                        and ut_n not in [int(tok) for tok in re.findall(r"\d+", ut_claim)]:
+                    bad("untagged[%d].n" % idx, "claim 原文须出现等于 n 的整数")
+                if isinstance(ut_owner, str) and isinstance(actual, dict) \
+                        and ut_owner not in actual:
+                    bad("untagged[%d].owner" % idx, "须为 actual 映射里已有的清单名")
+                if isinstance(ut_owner, str) and isinstance(actual, dict) \
+                        and ut_owner in actual and _sem_nonneg_int(ut_actual) \
+                        and _sem_nonneg_int(actual.get(ut_owner)):
+                    gap = actual[ut_owner] - ut_actual
+                    self_index_ok = (gap == 1 and ut_owner in _SEM_NAME_CLAIM_SELF_INDEX
+                                     and ut_scope == "判定类")
+                    if gap != 0 and not self_index_ok:
+                        bad("untagged[%d].actual" % idx,
+                            "须等于 actual[owner]，仅自指判定类清单带「判定类」时允许少 1")
+                if _sem_nonneg_int(ut_n) and _sem_nonneg_int(ut_actual) and ut_n == ut_actual:
+                    bad("untagged[%d].n" % idx, "须与 actual 不等（status 为 UNTAGGED 的不一致主张）")
         name_claims = doc.get("name_claims")
         if isinstance(name_claims, list):
             name_keys = _SEM_COUNT_NAME_CLAIM_KEYS
@@ -1616,6 +1671,19 @@ def _closing_report_semantics(label, doc):
                 if _sem_nonneg_int(ncl_n) and isinstance(ncl_claim, str) \
                         and ncl_n not in [int(tok) for tok in re.findall(r"\d+", ncl_claim)]:
                     bad("name_claims[%d].n" % idx, "claim 原文须出现等于 n 的整数")
+        if isinstance(name_claims, list):
+            if claim is not None and len(name_claims) > claim:
+                bad("name_claims", "条数不得大于 claim_count")
+            if isinstance(counts, dict) and all(
+                    _sem_nonneg_int(counts.get(k)) for k in _SEM_COUNT_STATUSES):
+                if all(isinstance(item, dict) and isinstance(item.get("status"), str)
+                       and item.get("status") in _SEM_COUNT_STATUSES for item in name_claims):
+                    for status_key in _SEM_COUNT_STATUSES:
+                        nm_status_count = sum(
+                            1 for item in name_claims if item.get("status") == status_key)
+                        if nm_status_count > counts[status_key]:
+                            bad("name_claims",
+                                "的 %s 条数不得大于 counts.%s" % (status_key, status_key))
         unresolved = doc.get("unresolved")
         if isinstance(unresolved, list):
             for idx, item in enumerate(unresolved):
@@ -5269,8 +5337,8 @@ def selftest():
 
         def mut_count_untagged_swap_525(doc):
             doc["untagged"] = [{
-                "file": "data/inference.json", "path": ".inferences[0]", "claim": "1 条", "n": 1,
-                "scope": "", "owner": "inferences", "actual": 1, "status": "UNTAGGED", "context": "x",
+                "file": "inference", "path": ".inferences[0]", "claim": "820 条定理", "n": 820,
+                "scope": "", "owner": "inferences", "actual": 2, "status": "UNTAGGED", "context": "x",
             }]
             ordered = list(doc["untagged"][0].items())
             ordered[0], ordered[1] = ordered[1], ordered[0]
@@ -5630,11 +5698,12 @@ def selftest():
         branch_ok_518 = True
         cc_518 = sem_copy("data/count_claim_report.json")
         cc_518["untagged"] = [{
-            "file": "data/inference.json", "path": "inference", "claim": "820 条", "n": 820,
-            "scope": "", "owner": "inference", "actual": 820, "status": "UNTAGGED", "context": "x",
+            "file": "inference", "path": ".inferences[0]", "claim": "820 条定理", "n": 820,
+            "scope": "", "owner": "inferences", "actual": 2, "status": "UNTAGGED", "context": "x",
         }]
         cc_518["counts"]["UNTAGGED"] = 1
-        cc_518["counts"]["OK"] = max(0, cc_518["counts"]["OK"] - 1)
+        cc_518["counts"]["OK"] = 0
+        cc_518["counts"]["SNAPSHOT"] = 1
         cc_518["name_claims"] = [{
             "path": ".objectives[2].name", "claim": "当时 820 条定理", "n": 820,
             "owner": "inferences", "actual": 2, "status": "SNAPSHOT",
@@ -5876,6 +5945,9 @@ def selftest():
             rich_521["actual"].update({
                 "teamfight.checks": 14, "teamfight.principles": 5, "support_vision.checks": 16,
             })
+            rich_521["claim_count"] = 4
+            rich_521["counts"] = {"OK": 3, "SNAPSHOT": 1, "UNTAGGED": 0}
+            rich_521["claims_by_source"]["inference"] = 4
             rich_521["name_claims"] = [
                 {"path": ".teamfight.checks[13].name", "claim": "5 条 principles", "n": 5,
                  "owner": "teamfight.principles", "actual": 5, "status": "OK"},
@@ -6236,8 +6308,8 @@ def selftest():
             issues_built_pf_525 = _closing_report_semantics("data/page_freshness_report.json", built_pf_525)
             rich_cc_525 = sem_copy("data/count_claim_report.json")
             rich_cc_525["untagged"] = [{
-                "file": "data/inference.json", "path": ".inferences[0]", "claim": "1 条", "n": 1,
-                "scope": "", "owner": "inferences", "actual": 1, "status": "UNTAGGED", "context": "x",
+                "file": "inference", "path": ".inferences[0]", "claim": "820 条定理", "n": 820,
+                "scope": "", "owner": "inferences", "actual": 2, "status": "UNTAGGED", "context": "x",
             }]
             rich_cc_525["counts"]["UNTAGGED"] = 1
             rich_cc_525["counts"]["OK"] = 1
@@ -6273,8 +6345,8 @@ def selftest():
             # 复用上面的富夹具；重造一次以免被前一条的断言污染。
             rich_cc_base_525 = sem_copy("data/count_claim_report.json")
             rich_cc_base_525["untagged"] = [{
-                "file": "data/inference.json", "path": ".inferences[0]", "claim": "1 条", "n": 1,
-                "scope": "", "owner": "inferences", "actual": 1, "status": "UNTAGGED", "context": "x",
+                "file": "inference", "path": ".inferences[0]", "claim": "820 条定理", "n": 820,
+                "scope": "", "owner": "inferences", "actual": 2, "status": "UNTAGGED", "context": "x",
             }]
             rich_cc_base_525["counts"]["UNTAGGED"] = 1
             rich_cc_base_525["counts"]["OK"] = 1
@@ -7917,6 +7989,117 @@ def selftest():
             print("quality_audit: selftest round544 error %s: %s" % (type(_e).__name__, _e))
         record("selftest-summary-suite-roster-and-readonly-total-rejects-sixteen-drifts",
                summary_roster_ok_544)
+
+        # 第545轮：count_claim_report 的 untagged 跨字段契约（file 六源白名单、path/claim/context 非空、
+        # scope 空串或判定类、n 出现在 claim、owner 属 actual、actual 对齐 actual[owner] 且仅自指判定类
+        # 可少 1、n 与 actual 不等）与 name_claims 子集守恒（条数不大于 claim_count、按状态计数不大于
+        # counts 对应分项）。一条用真实 build_report() 与两个合法夹具（普通/自指判定类）验证零误报，
+        # 一条逐一注入十四种跨字段与子集漂移。
+        count_untagged_ok_545 = True
+        try:
+            def _cc_545():
+                d545 = sem_copy("data/count_claim_report.json")
+                d545["untagged"] = [{
+                    "file": "inference", "path": ".inferences[0]", "claim": "820 条定理",
+                    "n": 820, "scope": "", "owner": "inferences", "actual": 2,
+                    "status": "UNTAGGED", "context": "x",
+                }]
+                d545["counts"] = {"OK": 1, "SNAPSHOT": 0, "UNTAGGED": 1}
+                d545["name_claims"] = [{
+                    "path": ".inferences[0].name", "claim": "2 条定理", "n": 2,
+                    "owner": "inferences", "actual": 2, "status": "OK",
+                }]
+                return d545
+
+            if mod_519 is None:
+                count_untagged_ok_545 = False
+                print("quality_audit: selftest round545 count module unavailable")
+            else:
+                built_545, _claims_545 = mod_519.build_report()
+                real_issues_545 = _closing_report_semantics(
+                    "data/count_claim_report.json", built_545)
+                legal_issues_545 = _closing_report_semantics(
+                    "data/count_claim_report.json", _cc_545())
+                scoped_545 = _cc_545()
+                scoped_545["actual"]["teamfight.checks"] = 14
+                scoped_545["untagged"][0].update({
+                    "file": "tactics", "path": ".teamfight.checks[13]",
+                    "claim": "999 条判定类 checks", "n": 999, "scope": "判定类",
+                    "owner": "teamfight.checks", "actual": 13,
+                })
+                scoped_545["counts"] = {"OK": 1, "SNAPSHOT": 0, "UNTAGGED": 1}
+                scoped_545["name_claims"] = []
+                scoped_issues_545 = _closing_report_semantics(
+                    "data/count_claim_report.json", scoped_545)
+                if real_issues_545 or legal_issues_545 or scoped_issues_545:
+                    count_untagged_ok_545 = False
+                    print("quality_audit: selftest round545 legal fixture rejected %s"
+                          % (" | ".join(real_issues_545 + legal_issues_545
+                                        + scoped_issues_545)[:300]))
+
+            def _drift_545(mut):
+                d545 = _cc_545()
+                mut(d545)
+                return " ".join(_closing_report_semantics(
+                    "data/count_claim_report.json", d545))
+
+            def _ut_set(key, value):
+                def _m(d):
+                    d["untagged"][0][key] = value
+                return _m
+
+            def _ut_scope_non_self(d):
+                d["untagged"][0].update({
+                    "scope": "判定类", "owner": "inferences", "actual": 1,
+                })
+
+            def _name_add(entry):
+                def _m(d):
+                    d["name_claims"].append(entry)
+                return _m
+
+            def _name_add_three(d):
+                d["name_claims"] = d["name_claims"] * 3
+
+            ok_name = {"path": ".inferences[1].name", "claim": "2 条定理", "n": 2,
+                       "owner": "inferences", "actual": 2, "status": "OK"}
+            snap_name = {"path": ".inferences[1].name", "claim": "3 条定理", "n": 3,
+                         "owner": "inferences", "actual": 2, "status": "SNAPSHOT"}
+            untagged_name = {"path": ".inferences[1].name", "claim": "3 条定理", "n": 3,
+                             "owner": "inferences", "actual": 2, "status": "UNTAGGED"}
+
+            def _name_add_two_untagged(d):
+                d["name_claims"].extend([untagged_name, untagged_name])
+
+            _cases_545 = (
+                (_ut_set("file", "data/inference.json"),
+                 "untagged[0].file 须属六源白名单"),
+                (_ut_set("path", ""), "untagged[0].path 须为非空字符串"),
+                (_ut_set("claim", ""), "untagged[0].claim 须为非空字符串"),
+                (_ut_set("scope", "判定类X"), "untagged[0].scope 须为空串或「判定类」"),
+                (_ut_set("context", ""), "untagged[0].context 须为非空字符串"),
+                (_ut_set("n", 999), "untagged[0].n claim 原文须出现等于 n 的整数"),
+                (_ut_set("owner", "ghost.checks"), "untagged[0].owner 须为 actual 映射里已有的清单名"),
+                (_ut_set("actual", 1), "untagged[0].actual 须等于 actual[owner]"),
+                (lambda d: d["untagged"][0].update({"n": 2, "claim": "2 条定理"}),
+                 "untagged[0].n 须与 actual 不等"),
+                (_ut_scope_non_self, "untagged[0].actual 须等于 actual[owner]"),
+                (_name_add_three, "name_claims 条数不得大于 claim_count"),
+                (_name_add(ok_name), "name_claims 的 OK 条数不得大于 counts.OK"),
+                (_name_add(snap_name), "name_claims 的 SNAPSHOT 条数不得大于 counts.SNAPSHOT"),
+                (_name_add_two_untagged, "name_claims 的 UNTAGGED 条数不得大于 counts.UNTAGGED"),
+            )
+            for _mut_545, _expect_545 in _cases_545:
+                _joined_545 = _drift_545(_mut_545)
+                if _expect_545 not in _joined_545:
+                    count_untagged_ok_545 = False
+                    print("quality_audit: selftest round545 miss %s -> %s"
+                          % (_expect_545, _joined_545[:240]))
+        except Exception as _e:  # noqa: BLE001
+            count_untagged_ok_545 = False
+            print("quality_audit: selftest round545 error %s: %s" % (type(_e).__name__, _e))
+        record("count-claim-untagged-cross-field-and-name-subset-rejects-fourteen-drifts",
+               count_untagged_ok_545)
 
         # 第514轮追加两条：评估共享模块抽离风险后不改结构，改为七支脚本本地路径守卫与异常摘要的差分一致性测试，
         # 以及成功行/失败恢复路径的绝对路径排查夹具。
