@@ -707,6 +707,19 @@ claim_count。新增两条自检：quality-report-info-body-source-breakdown-acc
 quality-report-info-body-source-breakdown-rejects-six-drifts（源顺序颠倒、缺源、重键、坏整数、
 分项和漂移、name 超上限六种漂移逐一命中）。主审计自检 131→133 条、七套合计 271→273 条；
 info 仍 17 条、counts 仍 57 键；新增 9 条 verified 定理（1103→1112），版本升至 0.9.280。
+
+第 553 轮：给主审计报告 closing_reports 条 info 正文补固定五报告花名册、顶层键正整数斜杠清单
+（份数=closing_reports_checked）与三段闭合结构契约。此前 _quality_info_body_issues() 只用
+「顶层键 数字斜杠串；语义问题 N）」宽松搜索成功行，不校验报告名单、空段/零值、清单份数与句尾多余字符。
+本轮成功分支要求固定前缀「五份收尾软检查报告与实时重算及关键分母语义校验一致」并以单中文括号收尾，
+括号内按全角分号恰分三段：花名册须等于 CLOSING_REPORT_SPECS 去 .json 后的固定顺序串，顶层键段须以
+「顶层键 」开头且为斜杠分隔的正整数串、段数等于 closing_reports_checked，语义问题段
+须为「语义问题 整数」并核对 closing_reports_semantic；失败分支正则改整句锚定，仍兼容第551轮接入异常零分母
+固定行。新增两条自检：quality-report-info-body-closing-reports-roster-and-topkeys-accepts-boundaries
+（合法夹具零误报，多位数顶层键与 1/2/3/4/5 两条边界通过）与
+quality-report-info-body-closing-reports-roster-and-topkeys-rejects-six-drifts（名单调序、缺名、重名、
+顶层键缺一份、含 0 段、句尾多余字符六种漂移逐一命中）。主审计自检 133→135 条、七套合计 273→275 条；
+info 仍 17 条、counts 仍 57 键；新增 9 条 verified 定理（1112→1121），版本升至 0.9.281。
 """
 import hashlib
 import importlib
@@ -3919,22 +3932,67 @@ def _quality_info_body_issues(report):
             _check_int(13, "套件数", int(_m.group(2)), "selftest_summary_suites")
             _check_int(13, "用例数", int(_m.group(3)), "selftest_summary_cases")
 
-    # 14 closing_reports：成功语义问题数；失败分支问题/已查/漂移/语义
+    # 14 closing_reports：成功分支须固定花名册/顶层键斜杠正整数清单（份数等于 checked）/语义问题数；
+    # 失败分支问题/已查/漂移/语义均按固定整句解析，第553轮收紧。
     _cr = infos[14]
-    _m = re.search(r"顶层键 [\d/]+；语义问题 (\d+)）", _cr)
-    if _m:
+    _cr_lead = "closing_reports: 五份收尾软检查报告与实时重算及关键分母语义校验一致"
+    if _cr.startswith(_cr_lead + "（"):
         if counts.get("closing_reports_ok") is not True:
             issues.append(
                 "infos 第 %d 条（%s）正文成功文案与 counts.closing_reports_ok=%s 不一致"
                 % (15, _label(14), counts.get("closing_reports_ok")))
-        _check_int(14, "语义问题数", int(_m.group(1)), "closing_reports_semantic")
+        _m = re.match(r"^" + re.escape(_cr_lead) + r"（(.+)）$", _cr)
+        if not _m:
+            issues.append(
+                "infos 第 %d 条（%s）正文成功文案须以单个中文括号收尾且末尾无多余字符"
+                % (15, _label(14)))
+        else:
+            _parts = _m.group(1).split("；")
+            if len(_parts) != 3:
+                issues.append(
+                    "infos 第 %d 条（%s）正文成功文案须为三段「报告花名册；顶层键 清单；语义问题 数」（实得 %d 段）"
+                    % (15, _label(14), len(_parts)))
+            else:
+                _roster, _topseg, _semseg = _parts
+                _want_roster = "、".join(
+                    _name[:-len(".json")] for _path, _name in CLOSING_REPORT_SPECS)
+                if _roster != _want_roster:
+                    issues.append(
+                        "infos 第 %d 条（%s）正文五份收尾报告花名册须按固定顺序 %s（实得 %s）"
+                        % (15, _label(14), _want_roster, _roster))
+                if not _topseg.startswith("顶层键 "):
+                    issues.append(
+                        "infos 第 %d 条（%s）正文顶层键段须以「顶层键 」开头"
+                        % (15, _label(14)))
+                else:
+                    _top_seq = _topseg[len("顶层键 "):]
+                    if not re.match(r"^[1-9]\d*(?:/[1-9]\d*)*$", _top_seq):
+                        issues.append(
+                            "infos 第 %d 条（%s）正文顶层键清单须为斜杠分隔的正整数"
+                            % (15, _label(14)))
+                    else:
+                        _top_n = len(_top_seq.split("/"))
+                        _want_n = counts.get("closing_reports_checked")
+                        if _bad_int(_want_n) or _top_n != _want_n:
+                            issues.append(
+                                "infos 第 %d 条（%s）正文顶层键清单份数须等于 counts.closing_reports_checked=%s（实得 %d）"
+                                % (15, _label(14), _want_n, _top_n))
+                _sm = re.match(r"^语义问题 (\d+)$", _semseg)
+                if not _sm:
+                    issues.append(
+                        "infos 第 %d 条（%s）正文语义问题段须为「语义问题 整数」"
+                        % (15, _label(14)))
+                else:
+                    _check_int(14, "语义问题数", int(_sm.group(1)),
+                               "closing_reports_semantic")
     else:
-        _m = re.search(
-            r"收尾一致性检查未通过（(\d+) 项问题；已查 (\d+) 份、漂移 (\d+) 份、语义问题 (\d+) 份）",
+        _m = re.match(
+            r"^closing_reports: 收尾一致性检查未通过（(\d+) 项问题；已查 (\d+) 份、漂移 (\d+) 份、语义问题 (\d+) 份）$",
             _cr)
         if not _m:
-            issues.append("infos 第 %d 条（%s）正文缺少 closing_reports 语义分母"
-                          % (15, _label(14)))
+            issues.append(
+                "infos 第 %d 条（%s）正文须为固定成功文案（五份报告花名册；顶层键 正整数斜杠清单；语义问题 数）或未通过整句"
+                % (15, _label(14)))
         else:
             if counts.get("closing_reports_ok") is not False:
                 issues.append(
@@ -7042,7 +7100,7 @@ def selftest():
                     "script_inventory: README 目录树文件行 47 行已带注释 47 行（未注释 0）；职责前缀在词表内 47/47（缺前缀 0、未知前缀 0、作用域不符 0）；data/ 生成物 7 条写明真实脚本名 7 条（缺 0）",
                     "script_inventory: README 口径表与收尾命令块提及 scripts/ 脚本 7 支、说明正文另提及 4 支（其中仅正文 0 支）；目录树职责属审计/软检查/收尾同步的实际脚本 7 支（未提及 0、幽灵 0、角色不符 0；幽灵与角色不符含正文提及）",
                     "selftest_summary: 夹具汇总与实时七套聚合一致（套件 7、用例 244、ok=true）",
-                    "closing_reports: 五份收尾报告与语义校验一致（顶层键 10/11/17/5/8；语义问题 0）",
+                    "closing_reports: 五份收尾软检查报告与实时重算及关键分母语义校验一致（count_claim_report、page_freshness_report、script_inventory_report、leveling_budget_report、skill_plan_audit；顶层键 10/11/17/5/8；语义问题 0）",
                     "closing_counts_crosscheck: 五份报告交叉核对一致（分源计数；问题 0）",
                     "quality_report_contract: 自校核本报告顶层 8 键、counts %d 键、info 标签序列 %d 条、info 正文分母同源与列表行格式（问题 0）"
                     % (len(_QUALITY_COUNTS_KEYS), len(_QUALITY_INFO_LABEL_SEQUENCE)),
@@ -7263,7 +7321,7 @@ def selftest():
                 "selftest_summary: data/selftest_summary_report.json 与实时七套聚合"
                 "一致性检查未通过（3 项问题；套件 7、用例 244）")
             _qn_base_537["infos"][14] = (
-                "closing_reports: 五份收尾报告与语义校验收尾一致性检查未通过"
+                "closing_reports: 收尾一致性检查未通过"
                 "（2 项问题；已查 5 份、漂移 1 份、语义问题 1 份）")
             _qn_base_537["infos"][15] = (
                 "closing_counts_crosscheck: 五份收尾报告与自检汇总同 counts 分源计数"
@@ -7310,7 +7368,7 @@ def selftest():
                             _qn_info_537(13, "（3 项问题", "（0 项问题")(d)),
                  "selftest_summary：ok=false 但 problems 为 0"),
                 (lambda d: d["infos"].__setitem__(
-                    14, "closing_reports: 五份收尾报告与语义校验一致（顶层键 10/11/17/5/8；语义问题 0）"),
+                    14, "closing_reports: 五份收尾软检查报告与实时重算及关键分母语义校验一致（count_claim_report、page_freshness_report、script_inventory_report、leveling_budget_report、skill_plan_audit；顶层键 10/11/17/5/8；语义问题 0）"),
                  "成功文案与 counts.closing_reports_ok=False"),
                 (_qn_info_537(14, "已查 5 份", "已查 4 份"),
                  "counts.closing_reports_checked=5"),
@@ -9059,6 +9117,75 @@ def selftest():
             print("quality_audit: selftest round552 negative error %s: %s" % (type(_e).__name__, _e))
         record("quality-report-info-body-source-breakdown-rejects-six-drifts",
                qri_source_reject_ok_552)
+
+        # 第553轮：closing_reports info 成功分支补固定五报告花名册、顶层键斜杠正整数清单（份数=checked）与三段结构契约，
+        # 正例两条边界与六漂移负例。
+        qri_closing_accept_ok_553 = False
+        try:
+            _qcc_base_553 = json.loads(json.dumps(_qb_base_536))
+            _qcc_issues_553 = _quality_report_contract_issues(_qcc_base_553)
+            _ok_553 = not _qcc_issues_553
+            if _qcc_issues_553:
+                print("quality_audit: selftest round553 base closing info rejected %s"
+                      % (" | ".join(_qcc_issues_553)[:240]))
+            # 边界一：顶层键清单全为多位数正整数；边界二：清单改为 1/2/3/4/5 但份数仍等于 checked。
+            _qcc_multi_553 = json.loads(json.dumps(_qcc_base_553))
+            _qcc_multi_553["infos"][14] = _qcc_multi_553["infos"][14].replace(
+                "顶层键 10/11/17/5/8；", "顶层键 10/11/17/50/8；", 1)
+            _n1_553 = _quality_report_contract_issues(_qcc_multi_553)
+            _qcc_small_553 = json.loads(json.dumps(_qcc_base_553))
+            _qcc_small_553["infos"][14] = _qcc_small_553["infos"][14].replace(
+                "顶层键 10/11/17/5/8；", "顶层键 1/2/3/4/5；", 1)
+            _n2_553 = _quality_report_contract_issues(_qcc_small_553)
+            if _n1_553 or _n2_553:
+                _ok_553 = False
+                print("quality_audit: selftest round553 positive edges rejected %s | %s"
+                      % (" ".join(_n1_553)[:120], " ".join(_n2_553)[:120]))
+            qri_closing_accept_ok_553 = _ok_553
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round553 positive error %s: %s" % (type(_e).__name__, _e))
+        record("quality-report-info-body-closing-reports-roster-and-topkeys-accepts-boundaries",
+               qri_closing_accept_ok_553)
+
+        qri_closing_reject_ok_553 = False
+        try:
+            def _qcc_mut_553(old, new):
+                def _f(d):
+                    t = d["infos"][14]
+                    if old not in t:
+                        raise AssertionError("round553 info14 missing %r" % (old,))
+                    d["infos"][14] = t.replace(old, new, 1)
+                return _f
+
+            _qcc_cases_553 = (
+                (_qcc_mut_553("count_claim_report、page_freshness_report",
+                              "page_freshness_report、count_claim_report"),
+                 "花名册须按固定顺序"),
+                (_qcc_mut_553("、skill_plan_audit", ""), "花名册须按固定顺序"),
+                (_qcc_mut_553("skill_plan_audit", "leveling_budget_report"), "花名册须按固定顺序"),
+                (_qcc_mut_553("顶层键 10/11/17/5/8", "顶层键 10/11/17/5"),
+                 "顶层键清单份数须等于 counts.closing_reports_checked=5（实得 4）"),
+                (_qcc_mut_553("10/11/17/5/8", "10/11/17/0/8"),
+                 "顶层键清单须为斜杠分隔的正整数"),
+                (lambda d: d["infos"].__setitem__(14, d["infos"][14] + "x"),
+                 "单个中文括号收尾且末尾无多余字符"),
+            )
+            for _mut_553, _expect_553 in _qcc_cases_553:
+                _d_553 = json.loads(json.dumps(_qcc_base_553))
+                _mut_553(_d_553)
+                _joined_553 = " ".join(_quality_report_contract_issues(_d_553))
+                if _expect_553 not in _joined_553:
+                    _ok_553 = False
+                    print("quality_audit: selftest round553 miss %s -> %s"
+                          % (_expect_553, _joined_553[:240]))
+                    break
+            else:
+                _ok_553 = True
+            qri_closing_reject_ok_553 = _ok_553
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round553 negative error %s: %s" % (type(_e).__name__, _e))
+        record("quality-report-info-body-closing-reports-roster-and-topkeys-rejects-six-drifts",
+               qri_closing_reject_ok_553)
 
         # 第514轮追加两条：评估共享模块抽离风险后不改结构，改为七支脚本本地路径守卫与异常摘要的差分一致性测试，
         # 以及成功行/失败恢复路径的绝对路径排查夹具。

@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-21 03:25"
+    "last_updated": "2026-12-21 04:25"
   },
   "inferences": [
     {
@@ -14445,6 +14445,123 @@
       "derivation": "本轮新增 9 条 verified 定理（1103→1112），每条含 6 个标量字段与 3 条 premises 共 9 个叶值，页面叶值增加 9×9=81，从 80,256 增至 80,337；主审计新增正例边界与六漂移负例两条自检（131→133，七套合计 271→273），info 仍 17 条、counts 仍 57 键，版本从 0.9.279 升至 0.9.280。",
       "conclusion": "第552轮版本为 0.9.280，定理层 1112 条，主审计自检 133 条，页面叶值分母 80,337。",
       "application": "收尾构建后由 page_freshness_report 实测叶值 80,337 对齐本定理，README/index/backlog 同步该版本与计数。",
+      "confidence": "verified"
+    },
+    {
+      "id": "quality-info-closing-reports-must-list-five-fixed-report-roster",
+      "title": "closing_reports info 成功正文必须按固定顺序列出五份收尾报告花名册",
+      "premises": [
+        "quality-info-body-contract-selftest-eighteen-drifts",
+        "quality-report-text-contract-fails-through-existing-error-channel",
+        "quality-info-body-contract-schema-stats-crosscheck-problem-counts"
+      ],
+      "derivation": "_closing_reports_check() 按 CLOSING_REPORT_SPECS 固定五份报告顺序逐份检查，主审计 INFO 第15条在成功分支打印同一名单；此前 _quality_info_body_issues() 只用宽松正则匹配「顶层键 …；语义问题 N），未把名单本身纳入契约。本轮从 CLOSING_REPORT_SPECS 去掉 .json 后缀派生固定花名册，并要求 info 15 成功正文中的名单逐字等于该派生串，顺序调换、缺名或重名均判失败。",
+      "conclusion": "closing_reports info 的五份报告花名册从说明性文本升格为与 CLOSING_REPORT_SPECS 同源的结构化契约，不能增删、换序或重复。",
+      "application": "新增或更名收尾报告时必须同步修改 CLOSING_REPORT_SPECS 与 info 正文打印；自检与主审计共用只读校验，避免报告名单与实时检查范围脱节。",
+      "confidence": "verified"
+    },
+    {
+      "id": "quality-info-closing-reports-topkeys-must-be-positive-slash-list-count-equals-checked",
+      "title": "closing_reports info 顶层键清单必须为正整数斜杠串且份数等于 closing_reports_checked",
+      "premises": [
+        "quality-info-body-contract-selftest-eighteen-drifts",
+        "intake-failure-positive-and-negative-fixtures-keep-failure-branch-self-consistent",
+        "quality-report-text-contract-fails-through-existing-error-channel"
+      ],
+      "derivation": "成功分支实时结果由 _closing_reports_check() 返回五份报告的 top_keys 并拼成斜杠串，counts.closing_reports_checked 等于成功检查的报告份数。此前正则 [\\d/]+ 接受空段、零值和份数不符的清单。本轮收紧为 [1-9]\\d*(?:/[1-9]\\d*)*，并断言斜杠分段数恰等于 counts.closing_reports_checked，使清单格式和份数同时守恒。",
+      "conclusion": "顶层键清单必须是斜杠分隔的正整数序列，元素个数必须等于 closing_reports_checked；零值、前导零、空段或份数漂移都会被拒绝。",
+      "application": "主审计生成 info 15 时坚持把每份收尾报告的实际顶层键数按固定顺序拼入；排障时若清单份数与 checked 不符，先核对是否漏查或多查了报告。",
+      "confidence": "verified"
+    },
+    {
+      "id": "quality-info-closing-reports-success-body-must-be-three-segments-and-closed-braces",
+      "title": "closing_reports info 成功正文必须由花名册、顶层键、语义问题三段组成并以单中文括号闭合",
+      "premises": [
+        "quality-report-negative-branch-fixture-zero-false-positive",
+        "quality-report-text-contract-fails-through-existing-error-channel",
+        "quality-info-body-contract-selftest-eighteen-drifts"
+      ],
+      "derivation": "生产成功文案固定为「closing_reports: 五份收尾软检查报告与实时重算及关键分母语义校验一致（花名册；顶层键 清单；语义问题 N）」。本轮先以固定前缀识别成功分支，再要求整句恰以单个中文右括号结尾、括号内按全角分号恰分三段，分别校验段首、段格式与整数，最后把语义问题数核对到 counts.closing_reports_semantic。",
+      "conclusion": "成功正文的整句形状被完全锁定：少段、多段、括号未闭合、末尾多字符、顶层键段缺前缀或语义问题段非「语义问题 整数」都 fail-closed。",
+      "application": "任何想给成功行追加附注的修改都会触发契约失败，附注应放入独立 info/error 或报告字段，而不是拼接在固定成功句尾。",
+      "confidence": "verified"
+    },
+    {
+      "id": "quality-info-closing-reports-drift-must-fail-closed-with-distinct-diagnoses",
+      "title": "closing_reports info 花名册、顶层键格式、顶层键份数、括号闭合与段结构漂移分别给出可区分诊断",
+      "premises": [
+        "quality-report-negative-branch-fails-through-existing-error-channel",
+        "quality-report-text-contract-fails-through-existing-error-channel",
+        "quality-report-negative-branch-selftest-fourteen-drifts"
+      ],
+      "derivation": "新校验把诊断拆成互不吞并的几类：名单不匹配报「花名册须按固定顺序」，整句括号/尾缀不合法报「单个中文括号收尾且末尾无多余字符」，分段数不为三报「须为三段」，顶层键段不以「顶层键 」开头单报，顶层键不是正整数斜杠串报「斜杠分隔的正整数」，份数不等于 checked 报「清单份数须等于 counts.closing_reports_checked」，语义问题段格式坏单报。每类走既有 quality_report_contract 失败通道。",
+      "conclusion": "六类以上漂移都有确定且互不混淆的诊断文本，不会静默接受，也不会把格式问题和份数问题混成同一条报错。",
+      "application": "自检矩阵逐项断言诊断子串；维护者看到报错即可定位是名单、括号分段、整数格式、份数还是语义问题数出错。",
+      "confidence": "verified"
+    },
+    {
+      "id": "quality-info-closing-reports-boundary-cases-multidigit-and-one-to-five-topkeys",
+      "title": "正例边界锁定顶层键清单为多位数和 1/2/3/4/5 两种合法形态",
+      "premises": [
+        "quality-report-negative-branch-fixture-zero-false-positive",
+        "intake-failure-positive-and-negative-fixtures-keep-failure-branch-self-consistent",
+        "quality-info-body-contract-selftest-eighteen-drifts"
+      ],
+      "derivation": "合法夹具的清单 10/11/17/5/8 与 checked=5 一致；本轮正例自检先确认该夹具零误报，再把最后一段改为 50（10/11/17/50/8）验证多位数通过，另改为 1/2/3/4/5 验证每段只需是正整数且总段数等于 checked，不冻结具体数值。两种改动都不违反花名册、括号、份数与语义问题守恒。",
+      "conclusion": "新契约只约束正整数格式与分段份数，不误伤多位顶层键数或不同正整数取值，避免把动态顶层键计数写成固定快照。",
+      "application": "收尾报告顶层键数变化时只要 info 同步打印真实数且仍为五段即可通过；自检保证不会因合法数值波动产生误报。",
+      "confidence": "verified"
+    },
+    {
+      "id": "quality-info-closing-reports-roster-selftest-rejects-six-drifts",
+      "title": "新增负例自检对 closing_reports info 六种名单与顶层键漂移逐一断言命中",
+      "premises": [
+        "quality-info-body-contract-selftest-eighteen-drifts",
+        "quality-report-negative-branch-selftest-fourteen-drifts",
+        "quality-report-text-contract-fails-through-existing-error-channel"
+      ],
+      "derivation": "沿用复制合法夹具、单点替换 info 文本、断言预期诊断子串的负例矩阵：六个变体分别为名单前两项调序、删去 skill_plan_audit、把 skill_plan_audit 改成重复的 leveling_budget_report、顶层键清单缩成四段 10/11/17/5、清单含 0 段 10/11/17/0/8、整句末尾追加多余字符 x；任一未命中预期子串即置失败。",
+      "conclusion": "主审计新增 quality-report-info-body-closing-reports-roster-and-topkeys-rejects-six-drifts 自检，六种漂移全部命中后与正例自检成对通过（主审计自检 133→135）。",
+      "application": "每次 quality_audit.py --selftest 都运行该矩阵，防止后续重构放宽 closing_reports 的名单、括号或顶层键校验。",
+      "confidence": "verified"
+    },
+    {
+      "id": "quality-info-closing-reports-failure-branch-anchored-whole-sentence-keeps-intake-line",
+      "title": "closing_reports info 失败分支整句锚定后仍兼容接入异常零分母固定行",
+      "premises": [
+        "intake-failure-positive-and-negative-fixtures-keep-failure-branch-self-consistent",
+        "quality-contract-allows-zero-denominator-only-when-intake-failed",
+        "quality-info-body-contract-selftest-eighteen-drifts"
+      ],
+      "derivation": "第551轮接入异常固定 info 为「closing_reports: 收尾一致性检查未通过（1 项问题；已查 0 份、漂移 0 份、语义问题 0 份）」，正常失败分支同构打印问题/已查/漂移/语义四个分母。本轮把失败分支正则由未锚定搜索改为整句锚定，仍精确解析这四个整数并分别核对 counts，同时要求 closing_reports_ok=false；第551轮正例与第537轮失败夹具按生产整句更新后继续零误报。",
+      "conclusion": "失败分支整句契约不破坏接入异常零分母与正常失败计数两条既有路径，且拒绝夹杂旧前缀或尾缀的畸形失败行。",
+      "application": "未来新增失败文案只能沿用该固定句式；接入异常 helper 与主报告生成器保持同一格式，避免改动一处导致契约误报。",
+      "confidence": "verified"
+    },
+    {
+      "id": "quality-info-closing-reports-roster-contract-keeps-17-info-and-57-counts",
+      "title": "closing_reports info 花名册与顶层键契约只增强 info 15 正文校验，info 仍 17 条、counts 仍 57 键",
+      "premises": [
+        "quality-report-negative-branch-preserves-17-infos-and-57-counts",
+        "quality-info-count-claims-source-contract-keeps-17-info-and-57-counts",
+        "quality-report-negative-branch-fails-through-existing-error-channel"
+      ],
+      "derivation": "本轮改动只发生在 _quality_info_body_issues() 的 closing_reports 分支、相关旧夹具整句与两条新自检，不修改 _QUALITY_INFO_LABEL_SEQUENCE、_QUALITY_COUNTS_KEYS、_QUALITY_REPORT_TOP_KEYS 或报告生成字段；新增校验复用 info 15 现有文案，不新增 counts 字段。",
+      "conclusion": "主审计报告继续固定 17 条 info、57 个 counts 键与顶层八键，契约增强体现为更严格的只读校验而非报告 schema 扩张。",
+      "application": "schema、收尾报告与计数主张无需迁移；selftest_summary 只更新主审计用例数，其他套件与只读哨兵计数保持不变。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round553-audit-info-closing-reports-roster-bump-version-to-0.9.281-and-leaf-count-to-80418",
+      "title": "第553轮收尾报告花名册/顶层键契约与九条定理将版本升至 0.9.281、页面叶值增至 80,418",
+      "premises": [
+        "quality-report-negative-branch-preserves-17-infos-and-57-counts",
+        "quality-info-body-contract-selftest-eighteen-drifts",
+        "intake-failure-positive-and-negative-fixtures-keep-failure-branch-self-consistent"
+      ],
+      "derivation": "本轮新增 9 条 verified 定理（1112→1121），每条含 6 个标量字段与 3 条 premises 共 9 个叶值，页面叶值增加 9×9=81，从 80,337 增至 80,418；主审计新增正例边界与六漂移负例两条自检（133→135，七套合计 273→275），info 仍 17 条、counts 仍 57 键，版本从 0.9.280 升至 0.9.281。",
+      "conclusion": "第553轮版本为 0.9.281，定理层 1121 条，主审计自检 135 条，页面叶值分母 80,418。",
+      "application": "收尾构建后由 page_freshness_report 实测叶值 80,418 对齐本定理，README/index/backlog 同步该版本与计数。",
       "confidence": "verified"
     }
   ]
