@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-20 08:25"
+    "last_updated": "2026-12-20 09:25"
   },
   "inferences": [
     {
@@ -12337,6 +12337,116 @@
       "derivation": "第532轮收尾为版本 0.9.260、定理 932 条、主审计自检 108 条、七套合计 245 条、info 16 条、counts 47 键、页面叶值 78,825。第533轮新增 _closing_counts_crosscheck_issues() 与十漂移自检，主审计自检 108→109、七套合计 245→246；新增九条 verified 定理使定理层 932→941，新增 closing_counts_crosscheck 一行 info 使 info 16→17，counts 仍 47 键；九条新定理与新增 info 行共同使页面叶值变化，由 78,825 增至 78,902。",
       "conclusion": "第533轮收尾状态为版本 0.9.261、定理层 941 条、主审计自检 109 条、七套合计 246 条、info 17 条、counts 47 键、页面叶值 78,902",
       "application": "用于后续轮次核对版本号、定理条数、自检条数、info 行数、counts 键数与页面叶值是否与第533轮收尾一致；任何一项偏离都说明跨报告契约或计数同步不完整。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-counts-crosscheck-skill-plan-audit-denominators",
+      "title": "主审计 counts 必须吸收 skill_plan_audit 报告的七项分母，而非只核对报告自洽",
+      "premises": [
+        "closing-counts-crosscheck-selftest-rejects-ten-drifts",
+        "closing-reports-vs-counts-crosscheck-are-two-orthogonal-contracts"
+      ],
+      "derivation": "audit_skill_plans.build_report() 固定返回 checked、strict_convention、legacy_convention、legacy_heroes、data_gaps、errors、warnings 与 counts{heroes,plans}。第533轮的 _closing_counts_crosscheck_issues() 只读取了 count_claim/page_freshness/script_inventory/selftest 四类，counts 里没有 skill_plan 的任何字段，因此报告即便 checked/strict/legacy 漂移，主审计 counts 也不会变红。第534轮为 counts 增加 skill_plan_audit_checked/strict/legacy/data_gaps/errors/warnings/plans 七个键：前六项分别对比报告顶层标量与三个数组长度，第七项对比 counts.plans；同时复查 legacy_convention=len(legacy_heroes)。",
+      "conclusion": "skill_plan_audit 的 7 个分母字段必须同时存在于 counts 并与实时 build_report() 逐项相等，任何一项独立漂移都会触发 closing_counts_crosscheck 错误",
+      "application": "主审计输出 counts 现在可直接读出 126 checked、121 strict、5 legacy、3 data_gaps、0 errors、0 warnings、126 plans；下游若只看旧七键将无法发现加点方案审计口径变化。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-counts-crosscheck-leveling-budget-report-denominators",
+      "title": "leveling_budget_report 的 checked_strict/error_count/variant_count 三项分母进入 counts 并逐数组复算",
+      "premises": [
+        "closing-counts-crosscheck-skill-plan-audit-denominators",
+        "closing-reports-vs-counts-crosscheck-are-two-orthogonal-contracts"
+      ],
+      "derivation": "check_leveling_budget.build_report() 顶层五键为 checked_strict、error_count、errors、variant_count、variants。第534轮 counts 增加 leveling_budget_checked_strict/errors/variants 三键：checked_strict 对比报告同名标量；errors 对比 error_count 且复查 error_count=len(errors)；variants 对比 variant_count 且复查 variant_count=len(variants)。当前真实报告为 121/0/1，errors 空数组，variants 恰一条 dark-willow 四档技能变体。",
+      "conclusion": "leveling_budget 的 3 个审计分母必须进入 counts，且同时受标量与数组长度两路校验，任一字段或数组单独漂移都 fail-closed",
+      "application": "可用于检测 121 份 strict 加点方案是否有越档或变体新增；任何 error_count 与 errors 不同步、variant_count 与 variants 不同步都会被计数契约而非仅语义检查捕获。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-counts-crosscheck-audit-internal-arithmetic-relations",
+      "title": "两份加点报告的计数必须满足四条内部算术：checked=strict+legacy、plans=checked、error_count=errors 长度、variant_count=variants 长度",
+      "premises": [
+        "closing-counts-crosscheck-skill-plan-audit-denominators",
+        "closing-counts-crosscheck-leveling-budget-report-denominators"
+      ],
+      "derivation": "skill_plan_audit 的 checked 定义为 strict_convention + legacy_convention，counts.plans 也等于二者之和；若只把 counts 与单个字段对齐，报告本身仍可能 4=2+1 或 plans≠checked。同理 leveling_budget_report 的 error_count 与 errors 数组、variant_count 与 variants 数组是同一事实的标量与列表两面，仅比 counts 等于标量会漏掉标量与列表不同步。第534轮在跨报告函数内补四条显式相等断言，自检用四项独立漂移（包括同时改 counts 与报告标量以绕过逐项对比）验证内部断言单独生效。",
+      "conclusion": "counts 与报告逐项相等只是第一层；两份加点报告各自还必须通过 checked=strict+legacy、counts.plans=checked、error_count=len(errors)、variant_count=len(variants) 四条内部算术",
+      "application": "防止『标量对齐而分母不自洽』的假绿；新增 legacy 方案时必须同时更新 strict/legacy/checked/plans，新增 L3 错误或变体时必须同步标量与列表。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-counts-crosscheck-leveling-strict-equals-skill-strict",
+      "title": "leveling_budget.checked_strict 必须等于 skill_plan_audit.strict_convention，且不得超过 skill_plan_audit.checked",
+      "premises": [
+        "closing-counts-crosscheck-audit-internal-arithmetic-relations",
+        "closing-counts-crosscheck-skill-plan-audit-denominators"
+      ],
+      "derivation": "check_leveling_budget 只处理 then 含 MARK 的加点方案，audit_skill_plans 把这些方案计为 strict_convention，其余计 legacy_convention。两者读同一份 hero_builds.json 与同一 MARK，因此严格档已查份数必须恒等于 skill_plan_audit 的 strict_convention，且当然不超过其 checked 总数。当前 121=121≤126。若只逐报告与 counts 对齐，仍可能两份报告各自合法但分母不同（例如 leveling 报 120、skill 报 121 且 counts 一起错），故第534轮在跨报告函数增加跨报告等式与上界两条断言。",
+      "conclusion": "leveling_budget_report.checked_strict 与 skill_plan_audit.strict_convention 必须逐值相等；leveling checked_strict ≤ skill checked 是同一事实的弱上界",
+      "application": "用于暴露两份加点审计对严格档判定口径的漂移；任一脚本修改 MARK 识别或过滤条件导致分母分叉时，主审计立即报错。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-counts-crosscheck-audit-reports-fail-closed-on-missing-or-bad-list",
+      "title": "两份加点报告缺失、非对象或数组字段类型错误时跨报告契约必须 fail-closed",
+      "premises": [
+        "closing-counts-crosscheck-skill-plan-audit-denominators",
+        "closing-counts-crosscheck-leveling-budget-report-denominators"
+      ],
+      "derivation": "_closing_counts_crosscheck_issues() 对 count_claim/page_freshness/script_inventory 已有『缺少实时报告』与『字段须为数组』分支。第534轮对 data/skill_plan_audit.json 与 data/leveling_budget_report.json 沿用同一模式：报告缺失或非 dict 时报缺少实时报告；legacy_heroes/data_gaps/errors/warnings/errors/variants 非 list 时报字段须为数组，不再把异常报告当作空计数通过。selfcheck 夹具以 pop 两份报告验证两个缺失分支均直接报错。",
+      "conclusion": "新增的两份报告不得静默跳过：缺失或字段形状坏时产生明确问题文本，使主审计 error_count 增加并阻止写绿报告",
+      "application": "当 audit_skill_plans 或 check_leveling_budget 接入运行失败时，_lr_lives 中对应值为 None，跨报告检查会输出缺少实时报告并进入 ERRORS，而不是把 counts 写成 0 掩盖失败。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-counts-crosscheck-audit-selftest-seventeen-drifts",
+      "title": "第534轮自检以十七种漂移验证两份加点报告分母：十项对比、四项内部算术、一项跨报告相等与两项缺失",
+      "premises": [
+        "closing-counts-crosscheck-audit-internal-arithmetic-relations",
+        "closing-counts-crosscheck-leveling-strict-equals-skill-strict",
+        "closing-counts-crosscheck-audit-reports-fail-closed-on-missing-or-bad-list"
+      ],
+      "derivation": "新用例复用第533轮的五报告完整最小夹具并补两份合法加点报告（skill 3/2/1 与 leveling 2/0/1），先断言零误报；再逐次深拷贝注入十七种漂移：七项 skill counts 逐项错配、三项 leveling counts 逐项错配、skill checked 与 plans 两条内部算术（同时改报告标量绕过逐项对比）、leveling error_count 与 variant_count 两条内部算术、把 leveling checked_strict 同时改 1 以只触发跨报告相等、分别删除 skill 与 leveling 报告。expected 子串逐一命中，主审计自检 109→110、七套合计 247。",
+      "conclusion": "该跨报告函数在十七种漂移下全部返回对应问题文本且合法夹具零误报，覆盖逐项/内部/跨报告/缺失四类失败路径",
+      "application": "每次修改 _closing_counts_crosscheck_issues() 或新增 counts 分母后运行 quality_audit.py --selftest，该用例保护新增的 10 个 counts 键不退化。",
+      "confidence": "verified"
+    },
+    {
+      "id": "quality-report-contract-counts-internal-relations-round534",
+      "title": "主审计自报告契约增加 counts 内部关系：checked 分解、plans=checked、leveling checked=strict 与 variants≤checked",
+      "premises": [
+        "closing-counts-crosscheck-audit-internal-arithmetic-relations",
+        "closing-counts-crosscheck-leveling-strict-equals-skill-strict"
+      ],
+      "derivation": "_quality_report_contract_issues() 负责在写盘前核对 report['counts'] 自身的键序、类型与分项关系，与读取实时报告的跨报告函数互为正交：即便不跑外部 build_report，counts 也必须自洽。第534轮在非负整数检查之外补四条关系：skill_plan_audit_checked=strict+legacy；skill_plan_audit_plans=checked；leveling_budget_checked_strict=skill_plan_audit_strict；leveling_budget_variants≤leveling_budget_checked_strict。任何自相矛盾都会进入 quality_report_contract_problems 并置 error。",
+      "conclusion": "counts 57 键不仅要类型正确，还必须在自身字典内满足四条加点分母关系；该契约不依赖实时报告即可独立失败",
+      "application": "保护主审计 report 字典字面量：若未来只改了 counts 里某个分母而漏改配平字段，self-report contract 会直接拦下，不会等到跨报告阶段。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-counts-crosscheck-main-preinitializes-lr-lives",
+      "title": "main() 在五份实时报告检查前预置 _lr_lives={}，确保报告接入异常时跨报告检查仍 fail-closed 而不抛 NameError",
+      "premises": [
+        "closing-counts-crosscheck-audit-reports-fail-closed-on-missing-or-bad-list",
+        "closing-counts-crosscheck-main-wiring-and-info-line"
+      ],
+      "derivation": "第533轮 main() 在 try 内构造 _lr_lives 后于 try 外调用 _closing_counts_crosscheck_issues(_counts_533, _lr_lives, _ss_live)。若构造前或首次报告访问抛异常，_lr_lives 未绑定会在收尾阶段抛 UnboundLocalError，审计进程直接崩溃并使既有报告保持旧态。第534轮在 try 前预置 _lr_lives={}：接入正常时覆盖为五份实时报告；接入异常时跨报告函数收到空字典，对五份报告全部报缺少实时报告并写入 ERRORS，同时 counts 对缺失字段填 None 并由自报告契约继续判非法。",
+      "conclusion": "预置空字典把接入期异常转化为可报告的 fail-closed 错误，避免 NameError 中断收尾；跨报告 info 改为覆盖五份报告（含 skill_plan_audit 与 leveling_budget）但 info 总数仍 17 条",
+      "application": "任何在实时报告检查链路上游抛异常的场景仍会产出带明确错误列表的 quality_report；下游可依赖 errors 非空与非零 error_count 判定本轮失败。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round534-audit-reports-bump-version-to-0.9.262-and-leaf-count-to-78986",
+      "title": "第534轮补全五份收尾报告分母契约，版本升至 0.9.262、定理层 950 条、counts 57 键、自检 110 条",
+      "premises": [
+        "closing-counts-crosscheck-audit-selftest-seventeen-drifts",
+        "quality-report-contract-counts-internal-relations-round534",
+        "closing-counts-crosscheck-main-preinitializes-lr-lives"
+      ],
+      "derivation": "第533轮收尾为版本 0.9.261、定理 941 条、主审计自检 109 条、七套合计 246 条、info 17 条、counts 47 键、页面叶值 78,902。第534轮新增 10 个 counts 分母键（47→57）、十七漂移自检使主审计自检 109→110 与七套 246→247、新增 9 条 verified 定理（941→950），info 仍 17 条；新增计数键与定理字段共同改变页面叶值，最终以页面新鲜度报告实测为准（占位 78,986）。",
+      "conclusion": "第534轮收尾状态为版本 0.9.262、定理层 950 条、主审计自检 110 条、七套合计 247 条、info 17 条、counts 57 键、页面叶值 78,986",
+      "application": "用于核对第534轮之后的版本号、定理条数、自检条数、counts 键数与页面叶值；任何偏离说明五报告分母契约或页面同步未完成。",
       "confidence": "verified"
     }
   ]

@@ -429,6 +429,22 @@ closing_counts_crosscheck: 前缀进 ERRORS，成功/失败均追加常驻 info
 closing_counts_crosscheck，info 16→17 条、counts 仍 47 键；selftest 追加
 closing-counts-crosscheck-rejects-ten-drifts（最小夹具零误报，十种计数/明细漂移逐一命中）
 使主审计自检 108→109 条、七套合计 19+11+12+12+50+33+109=246 条。
+
+第 534 轮：把主审计 counts 分源分母补全到全部五份收尾报告——上一轮跨报告互证只覆盖
+count_claim/page_freshness/script_inventory/selftest，skill_plan_audit 与 leveling_budget_report
+的审计分母仍未进 counts。counts 新增 10 键（47→57）：skill_plan_audit 七项
+checked/strict/legacy/data_gaps/errors/warnings/plans 与 leveling_budget 三项
+checked_strict/errors/variants。_closing_counts_crosscheck_issues() 增读两份实时报告：
+逐项对比字段与数组长度，复查 checked=strict+legacy、counts.plans=checked、
+error_count=errors 长度、variant_count=variants 长度，以及跨报告
+leveling_budget.checked_strict=skill_plan_audit.strict_convention 且不超过 checked、错缺报告
+fail-closed；quality_report_contract 同步校验 counts 内 checked 分解、plans 对齐、leveling
+checked 与 strict 相等及 variants 上界。main() 在五份实时报告检查前预置 _lr_lives={} 避免异常
+未绑定。selftest 追加 closing-counts-crosscheck-audit-reports-rejects-seventeen-drifts（复用
+完整五报告夹具零误报，十项 counts 对比、四项报告内部算术、一项跨报告 equal、两份缺失报告
+共十七种漂移逐一命中）使主审计自检 109→110 条、七套合计 19+11+12+12+50+33+110=247 条；
+info 仍 17 条、counts 47→57 键；closing_counts_crosscheck 成功行扩写为五份收尾报告全覆盖。
+新增 9 条 verified 定理（941→950），版本升至 0.9.262。
 """
 import hashlib
 import importlib
@@ -2202,6 +2218,69 @@ def _closing_counts_crosscheck_issues(counts, reports, selftest_report=None):
         if not _is_int_not_bool(counts.get("selftest_summary_problems")) \
                 or counts.get("selftest_summary_problems") < 0:
             issues.append("selftest_summary_problems 须为非负整数")
+
+    spa = reports.get("data/skill_plan_audit.json")
+    spa_checked = spa_strict = spa_legacy = None
+    if not isinstance(spa, dict):
+        issues.append("缺少实时报告 data/skill_plan_audit.json")
+    else:
+        spa_checked = spa.get("checked")
+        spa_strict = spa.get("strict_convention")
+        spa_legacy = spa.get("legacy_convention")
+        _eq_count("skill_plan_audit_checked", spa_checked,
+                  "skill_plan_audit.checked")
+        _eq_count("skill_plan_audit_strict", spa_strict,
+                  "skill_plan_audit.strict_convention")
+        _eq_count("skill_plan_audit_legacy", spa_legacy,
+                  "skill_plan_audit.legacy_convention")
+        for field, ckey in (
+            ("legacy_heroes", "skill_plan_audit_legacy"),
+            ("data_gaps", "skill_plan_audit_data_gaps"),
+            ("errors", "skill_plan_audit_errors"),
+            ("warnings", "skill_plan_audit_warnings"),
+        ):
+            n = _len_of(spa, field, "skill_plan_audit")
+            if n is not None:
+                _eq_count(ckey, n, "skill_plan_audit.%s 长度" % field)
+        if _is_int_not_bool(spa_checked) and _is_int_not_bool(spa_strict) \
+                and _is_int_not_bool(spa_legacy) and spa_checked != spa_strict + spa_legacy:
+            issues.append("skill_plan_audit.checked 须等于 strict_convention + legacy_convention")
+        spa_counts = spa.get("counts")
+        if isinstance(spa_counts, dict):
+            _eq_count("skill_plan_audit_plans", spa_counts.get("plans"),
+                      "skill_plan_audit.counts.plans")
+            if _is_int_not_bool(spa_checked) and _is_int_not_bool(spa_counts.get("plans")) \
+                    and spa_counts.get("plans") != spa_checked:
+                issues.append("skill_plan_audit.counts.plans 须等于 checked")
+        else:
+            issues.append("skill_plan_audit.counts 须为对象")
+
+    lb = reports.get("data/leveling_budget_report.json")
+    lb_checked = None
+    if not isinstance(lb, dict):
+        issues.append("缺少实时报告 data/leveling_budget_report.json")
+    else:
+        lb_checked = lb.get("checked_strict")
+        _eq_count("leveling_budget_checked_strict", lb_checked,
+                  "leveling_budget_report.checked_strict")
+        lb_errors = lb.get("error_count")
+        _eq_count("leveling_budget_errors", lb_errors,
+                  "leveling_budget_report.error_count")
+        n_err = _len_of(lb, "errors", "leveling_budget_report")
+        if n_err is not None and _is_int_not_bool(lb_errors) and n_err != lb_errors:
+            issues.append("leveling_budget_report.error_count 须等于 errors 长度")
+        lb_variants = lb.get("variant_count")
+        _eq_count("leveling_budget_variants", lb_variants,
+                  "leveling_budget_report.variant_count")
+        n_var = _len_of(lb, "variants", "leveling_budget_report")
+        if n_var is not None and _is_int_not_bool(lb_variants) and n_var != lb_variants:
+            issues.append("leveling_budget_report.variant_count 须等于 variants 长度")
+        if _is_int_not_bool(lb_checked) and _is_int_not_bool(spa_strict) \
+                and lb_checked != spa_strict:
+            issues.append("leveling_budget_report.checked_strict 须等于 skill_plan_audit.strict_convention")
+        if _is_int_not_bool(lb_checked) and _is_int_not_bool(spa_checked) \
+                and lb_checked > spa_checked:
+            issues.append("leveling_budget_report.checked_strict 不得超过 skill_plan_audit.checked")
     return issues
 
 
@@ -2227,6 +2306,11 @@ _QUALITY_COUNTS_KEYS = (
     "runbook_prose_mentioned", "runbook_prose_only",
     "selftest_summary_ok", "selftest_summary_suites", "selftest_summary_cases",
     "selftest_summary_problems",
+    "skill_plan_audit_checked", "skill_plan_audit_strict", "skill_plan_audit_legacy",
+    "skill_plan_audit_data_gaps", "skill_plan_audit_errors", "skill_plan_audit_warnings",
+    "skill_plan_audit_plans",
+    "leveling_budget_checked_strict", "leveling_budget_errors",
+    "leveling_budget_variants",
     "closing_reports_ok", "closing_reports_checked", "closing_reports_drifted",
     "closing_reports_semantic", "closing_reports_problems",
     "schema_contract_definitions", "schema_contract_problems",
@@ -2999,6 +3083,20 @@ def _quality_report_contract_issues(report):
         if isinstance(counts.get("selftest_summary_ok"), bool) and counts["selftest_summary_ok"]:
             if counts["selftest_summary_problems"] != 0:
                 issues.append("selftest_summary：ok=true 但 problems 非零")
+    if all(_int_ok(k) for k in (
+            "skill_plan_audit_checked", "skill_plan_audit_strict",
+            "skill_plan_audit_legacy", "skill_plan_audit_plans")):
+        if counts["skill_plan_audit_checked"] != (
+                counts["skill_plan_audit_strict"] + counts["skill_plan_audit_legacy"]):
+            issues.append("skill_plan_audit：checked 须等于 strict + legacy")
+        if counts["skill_plan_audit_plans"] != counts["skill_plan_audit_checked"]:
+            issues.append("skill_plan_audit：plans 须等于 checked")
+    if _int_ok("skill_plan_audit_strict") and _int_ok("leveling_budget_checked_strict"):
+        if counts["leveling_budget_checked_strict"] != counts["skill_plan_audit_strict"]:
+            issues.append("leveling_budget_checked_strict 须等于 skill_plan_audit_strict")
+    if _int_ok("leveling_budget_variants") and _int_ok("leveling_budget_checked_strict"):
+        if counts["leveling_budget_variants"] > counts["leveling_budget_checked_strict"]:
+            issues.append("leveling_budget：variants 不得超过 checked_strict")
     if all(_int_ok(k) for k in (
             "closing_reports_checked", "closing_reports_drifted",
             "closing_reports_semantic", "closing_reports_problems")):
@@ -5932,6 +6030,12 @@ def selftest():
                     "runbook_role_mismatch": 0, "runbook_prose_mentioned": 4, "runbook_prose_only": 0,
                     "selftest_summary_ok": True, "selftest_summary_suites": 7,
                     "selftest_summary_cases": 244, "selftest_summary_problems": 0,
+                    "skill_plan_audit_checked": 2, "skill_plan_audit_strict": 1,
+                    "skill_plan_audit_legacy": 1, "skill_plan_audit_data_gaps": 0,
+                    "skill_plan_audit_errors": 0, "skill_plan_audit_warnings": 0,
+                    "skill_plan_audit_plans": 2,
+                    "leveling_budget_checked_strict": 1, "leveling_budget_errors": 0,
+                    "leveling_budget_variants": 0,
                     "closing_reports_ok": True, "closing_reports_checked": 5,
                     "closing_reports_drifted": 0, "closing_reports_semantic": 0,
                     "closing_reports_problems": 0,
@@ -6096,6 +6200,12 @@ def selftest():
                 "runbook_prose_mentioned": 4, "runbook_prose_only": 5,
                 "selftest_summary_ok": True, "selftest_summary_suites": 7,
                 "selftest_summary_cases": 245, "selftest_summary_problems": 0,
+                "skill_plan_audit_checked": 3, "skill_plan_audit_strict": 2,
+                "skill_plan_audit_legacy": 1, "skill_plan_audit_data_gaps": 1,
+                "skill_plan_audit_errors": 0, "skill_plan_audit_warnings": 1,
+                "skill_plan_audit_plans": 3,
+                "leveling_budget_checked_strict": 2, "leveling_budget_errors": 0,
+                "leveling_budget_variants": 1,
             }
             _ccx_reports_533 = {
                 "data/count_claim_report.json": {
@@ -6129,8 +6239,17 @@ def selftest():
                         "prose_only": ["o1", "o2", "o3", "o4", "o5"],
                     },
                 },
-                "data/leveling_budget_report.json": {},
-                "data/skill_plan_audit.json": {},
+                "data/leveling_budget_report.json": {
+                    "checked_strict": 2, "error_count": 0, "errors": [],
+                    "variant_count": 1, "variants": [["h", "d", {}]],
+                },
+                "data/skill_plan_audit.json": {
+                    "checked": 3, "strict_convention": 2, "legacy_convention": 1,
+                    "legacy_heroes": ["l"], "data_gaps": [{"hero": "h", "skill": "s"}],
+                    "errors": [],
+                    "warnings": [{"hero": "w", "check": "c", "detail": "d"}],
+                    "counts": {"heroes": 4, "plans": 3},
+                },
             }
             _ccx_ss_533 = {"ok": True, "suite_total": 7, "case_total": 245}
             _ccx_base_533 = _closing_counts_crosscheck_issues(
@@ -6178,6 +6297,97 @@ def selftest():
         except Exception as _e:  # noqa: BLE001
             print("quality_audit: selftest round533 error %s: %s" % (type(_e).__name__, _e))
         record("closing-counts-crosscheck-rejects-ten-drifts", closing_counts_crosscheck_ok_533)
+
+        closing_counts_audit_reports_ok_534 = False
+        try:
+            _ccx_counts_534 = json.loads(json.dumps(_ccx_counts_533))
+            _ccx_counts_534.update({
+                "skill_plan_audit_checked": 3, "skill_plan_audit_strict": 2,
+                "skill_plan_audit_legacy": 1, "skill_plan_audit_data_gaps": 1,
+                "skill_plan_audit_errors": 0, "skill_plan_audit_warnings": 1,
+                "skill_plan_audit_plans": 3,
+                "leveling_budget_checked_strict": 2, "leveling_budget_errors": 0,
+                "leveling_budget_variants": 1,
+            })
+            _ccx_reports_534 = json.loads(json.dumps(_ccx_reports_533))
+            _ccx_reports_534["data/leveling_budget_report.json"] = {
+                "checked_strict": 2, "error_count": 0, "errors": [],
+                "variant_count": 1, "variants": [["h", "d", {}]],
+            }
+            _ccx_reports_534["data/skill_plan_audit.json"] = {
+                "checked": 3, "strict_convention": 2, "legacy_convention": 1,
+                "legacy_heroes": ["l"],
+                "data_gaps": [{"hero": "h", "skill": "s"}],
+                "errors": [],
+                "warnings": [{"hero": "w", "check": "c", "detail": "d"}],
+                "counts": {"heroes": 4, "plans": 3},
+            }
+            _ccx_ss_534 = _ccx_ss_533
+            _ccx_base_534 = _closing_counts_crosscheck_issues(
+                _ccx_counts_534, _ccx_reports_534, _ccx_ss_534)
+
+            def _ccx_mut_534(fn):
+                _c = json.loads(json.dumps(_ccx_counts_534))
+                _r = json.loads(json.dumps(_ccx_reports_534))
+                fn(_c, _r)
+                return " ".join(_closing_counts_crosscheck_issues(_c, _r, _ccx_ss_534))
+
+            _ccx_cases_534 = (
+                (lambda c, r: c.__setitem__("skill_plan_audit_checked", 2),
+                 "skill_plan_audit_checked 须与 skill_plan_audit.checked 一致"),
+                (lambda c, r: c.__setitem__("skill_plan_audit_strict", 1),
+                 "skill_plan_audit_strict 须与 skill_plan_audit.strict_convention 一致"),
+                (lambda c, r: c.__setitem__("skill_plan_audit_legacy", 0),
+                 "skill_plan_audit_legacy 须与 skill_plan_audit.legacy_convention 一致"),
+                (lambda c, r: c.__setitem__("skill_plan_audit_data_gaps", 0),
+                 "skill_plan_audit_data_gaps 须与 skill_plan_audit.data_gaps 长度 一致"),
+                (lambda c, r: c.__setitem__("skill_plan_audit_errors", 1),
+                 "skill_plan_audit_errors 须与 skill_plan_audit.errors 长度 一致"),
+                (lambda c, r: c.__setitem__("skill_plan_audit_warnings", 0),
+                 "skill_plan_audit_warnings 须与 skill_plan_audit.warnings 长度 一致"),
+                (lambda c, r: c.__setitem__("skill_plan_audit_plans", 2),
+                 "skill_plan_audit_plans 须与 skill_plan_audit.counts.plans 一致"),
+                (lambda c, r: c.__setitem__("leveling_budget_checked_strict", 1),
+                 "leveling_budget_checked_strict 须与 leveling_budget_report.checked_strict 一致"),
+                (lambda c, r: c.__setitem__("leveling_budget_errors", 1),
+                 "leveling_budget_errors 须与 leveling_budget_report.error_count 一致"),
+                (lambda c, r: c.__setitem__("leveling_budget_variants", 0),
+                 "leveling_budget_variants 须与 leveling_budget_report.variant_count 一致"),
+                (lambda c, r: (c.__setitem__("skill_plan_audit_checked", 4),
+                               r["data/skill_plan_audit.json"].__setitem__("checked", 4)),
+                 "skill_plan_audit.checked 须等于 strict_convention + legacy_convention"),
+                (lambda c, r: (c.__setitem__("skill_plan_audit_plans", 2),
+                               r["data/skill_plan_audit.json"]["counts"].__setitem__("plans", 2)),
+                 "skill_plan_audit.counts.plans 须等于 checked"),
+                (lambda c, r: (c.__setitem__("leveling_budget_errors", 1),
+                               r["data/leveling_budget_report.json"].__setitem__("error_count", 1)),
+                 "leveling_budget_report.error_count 须等于 errors 长度"),
+                (lambda c, r: (c.__setitem__("leveling_budget_variants", 2),
+                               r["data/leveling_budget_report.json"].__setitem__("variant_count", 2)),
+                 "leveling_budget_report.variant_count 须等于 variants 长度"),
+                (lambda c, r: (c.__setitem__("leveling_budget_checked_strict", 1),
+                               r["data/leveling_budget_report.json"].__setitem__("checked_strict", 1)),
+                 "leveling_budget_report.checked_strict 须等于 skill_plan_audit.strict_convention"),
+                (lambda c, r: r.pop("data/skill_plan_audit.json"),
+                 "缺少实时报告 data/skill_plan_audit.json"),
+                (lambda c, r: r.pop("data/leveling_budget_report.json"),
+                 "缺少实时报告 data/leveling_budget_report.json"),
+            )
+            _ok_534 = not _ccx_base_534
+            if _ccx_base_534:
+                print("quality_audit: selftest round534 base counts rejected %s"
+                      % (" | ".join(_ccx_base_534)[:240]))
+            for _mut, _expect in _ccx_cases_534:
+                _joined = _ccx_mut_534(_mut)
+                if _expect not in _joined:
+                    _ok_534 = False
+                    print("quality_audit: selftest round534 miss %s -> %s"
+                          % (_expect, _joined[:240]))
+            closing_counts_audit_reports_ok_534 = _ok_534
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round534 error %s: %s" % (type(_e).__name__, _e))
+        record("closing-counts-crosscheck-audit-reports-rejects-seventeen-drifts",
+               closing_counts_audit_reports_ok_534)
 
         # 第514轮追加两条：评估共享模块抽离风险后不改结构，改为七支脚本本地路径守卫与异常摘要的差分一致性测试，
         # 以及成功行/失败恢复路径的绝对路径排查夹具。
@@ -13864,6 +14074,7 @@ def main():
 
     # ---- 五份实时重算软检查报告落盘一致性软检查（第510轮三份，第511轮扩到五份）----
     _lr_ok = _lr_checked = _lr_drifted = _lr_problems = _lr_semantic = None
+    _lr_lives = {}
     try:
         _lr_lives = {
             "data/count_claim_report.json": _cc_report,
@@ -13937,6 +14148,16 @@ def main():
         "selftest_summary_suites": _ss_suites,
         "selftest_summary_cases": _ss_cases,
         "selftest_summary_problems": _ss_problems,
+        "skill_plan_audit_checked": (_spa_report or {}).get("checked") if isinstance(_spa_report, dict) else None,
+        "skill_plan_audit_strict": (_spa_report or {}).get("strict_convention") if isinstance(_spa_report, dict) else None,
+        "skill_plan_audit_legacy": (_spa_report or {}).get("legacy_convention") if isinstance(_spa_report, dict) else None,
+        "skill_plan_audit_data_gaps": len(_spa_report["data_gaps"]) if isinstance(_spa_report, dict) and isinstance(_spa_report.get("data_gaps"), list) else None,
+        "skill_plan_audit_errors": len(_spa_report["errors"]) if isinstance(_spa_report, dict) and isinstance(_spa_report.get("errors"), list) else None,
+        "skill_plan_audit_warnings": len(_spa_report["warnings"]) if isinstance(_spa_report, dict) and isinstance(_spa_report.get("warnings"), list) else None,
+        "skill_plan_audit_plans": ((_spa_report or {}).get("counts") or {}).get("plans") if isinstance(_spa_report, dict) and isinstance(_spa_report.get("counts"), dict) else None,
+        "leveling_budget_checked_strict": (_clb_report or {}).get("checked_strict") if isinstance(_clb_report, dict) else None,
+        "leveling_budget_errors": (_clb_report or {}).get("error_count") if isinstance(_clb_report, dict) else None,
+        "leveling_budget_variants": (_clb_report or {}).get("variant_count") if isinstance(_clb_report, dict) else None,
         "closing_reports_ok": _lr_ok,
         "closing_reports_checked": _lr_checked,
         "closing_reports_drifted": _lr_drifted,
@@ -13958,7 +14179,7 @@ def main():
     else:
         INFO.append(
             "closing_counts_crosscheck: 五份收尾报告与自检汇总同 counts 分源计数交叉核对一致"
-            "（count_claim/page_freshness/script_inventory 五分区与注释与说明正文/selftest；问题 0）"
+            "（count_claim/page_freshness/script_inventory 五分区与注释与说明正文/skill_plan_audit/leveling_budget/selftest；问题 0）"
         )
 
     INFO.append(
