@@ -462,6 +462,18 @@ _QUALITY_DIAG_ABS_PATH_RE 与 _quality_diag_text_issues()：核对 errors/warnin
 错误上级目录标签、警告含 Windows 绝对路径、警告缺标签共十二种漂移逐一命中）使主审计
 自检 110→111 条、七套合计 19+11+12+12+50+33+111=248 条；新增 9 条 verified 定理
 （950→959），版本升至 0.9.263。
+
+第 536 轮：给主审计报告的 info 正文补分母同源契约。新增 _quality_info_body_issues()：
+核对 17 条 info 的正文关键数字均与 counts / errors 同源——schema 与 stats_source 与
+closing_counts_crosscheck 的「问题 N」、count_claims 的总数/分档/按来源分项之和、
+page_freshness 的叶值/差异/副本状态/extras-shadow-shadow_differs、六个目录分区与
+注释与 runbook 的未登记/幽灵/未注释/前缀/生成物缺脚本/说明正文提及、selftest 的
+套件与用例、closing_reports 的语义与失败分支、quality_report_contract 自指的顶层键数/
+counts 键数/标签序列数与问题数；正文缺字段或数字与 counts 不一致即计入
+quality_report_contract_problems 并回写 ERRORS。selftest 第531轮夹具的 17 条 info
+改为带完整分母的合法正文，并追加 quality-report-info-body-contract-rejects-eighteen-drifts
+（18 种数字漂移逐一命中）。主审计自检 111→112 条、七套合计 248→249 条；info 仍 17 条、
+counts 仍 57 键；新增 9 条 verified 定理（959→968），版本升至 0.9.264。
 """
 import hashlib
 import importlib
@@ -3078,6 +3090,300 @@ def _quality_diag_text_issues(list_key, items):
     return issues
 
 
+def _quality_info_body_issues(report):
+    """第536轮：核对 17 条 info 正文关键分母与 counts / errors 同源。"""
+    issues = []
+    infos = report.get("infos")
+    counts = report.get("counts")
+    errors = report.get("errors") if isinstance(report.get("errors"), list) else []
+    if not isinstance(infos, list) or not isinstance(counts, dict):
+        return issues
+    if len(infos) != len(_QUALITY_INFO_LABEL_SEQUENCE):
+        return issues
+    if any(not isinstance(x, str) for x in infos):
+        return issues
+
+    def _label(idx):
+        return _QUALITY_INFO_LABEL_SEQUENCE[idx]
+
+    def _bad_int(v):
+        return not _is_int_not_bool(v) or v < 0
+
+    def _check_int(idx, what, got, want_key):
+        want = counts.get(want_key)
+        if _bad_int(want) or got != want:
+            issues.append(
+                "infos 第 %d 条（%s）正文%s须等于 counts.%s=%s（实得 %d）"
+                % (idx + 1, _label(idx), what, want_key, want, got))
+
+    def _need_num(idx, pattern, what):
+        m = re.search(pattern, infos[idx])
+        if not m:
+            issues.append("infos 第 %d 条（%s）正文缺少%s"
+                          % (idx + 1, _label(idx), what))
+            return None
+        try:
+            return int(m.group(1))
+        except (TypeError, ValueError):
+            issues.append("infos 第 %d 条（%s）正文%s不是整数"
+                          % (idx + 1, _label(idx), what))
+            return None
+
+    # 0 schema_contract：问题数 ← counts.schema_contract_problems
+    _v = _need_num(0, r"；问题 (\d+)）", "schema 问题数")
+    if _v is not None:
+        _check_int(0, "schema 问题数", _v, "schema_contract_problems")
+    # 1 matchups.json：只核对句式，无 counts 分母
+    if "双向成对记录" not in infos[1] or "属同一对关系的两种表述" not in infos[1]:
+        issues.append("infos 第 %d 条（%s）正文缺少双向成对记录说明"
+                      % (2, _label(1)))
+    # 2 stats_source_contract：问题数 ← errors 中该前缀条数
+    _v = _need_num(2, r"；问题 (\d+)）", "stats_source 问题数")
+    if _v is not None:
+        _want = sum(1 for _e in errors if isinstance(_e, str)
+                    and _e.startswith("stats_source_contract:"))
+        if _v != _want:
+            issues.append(
+                "infos 第 %d 条（%s）正文问题数须等于 errors 前缀条数=%d（实得 %d）"
+                % (3, _label(2), _want, _v))
+
+    # 3 count_claims：总数 / 分档 / 按来源分项之和
+    _t = infos[3]
+    _m = re.match(
+        r"^count_claims: (\d+) 处主张 → OK (\d+) / SNAPSHOT (\d+) / "
+        r"UNTAGGED (\d+) / UNRESOLVED (\d+)（引文跳过 (\d+)、增量跳过 (\d+)、"
+        r"操作词跳过 (\d+)、name (\d+)；按来源：.+）$", _t)
+    if not _m:
+        issues.append("infos 第 %d 条（%s）正文缺少 count_claims 分档与来源分母"
+                      % (4, _label(3)))
+    else:
+        _tot, _ok, _snap, _un, _res = (int(_m.group(i)) for i in range(1, 6))
+        _check_int(3, "主张总数", _tot, "count_claims")
+        _check_int(3, "UNTAGGED 数", _un, "count_claims_untagged")
+        _check_int(3, "UNRESOLVED 数", _res, "count_claims_unresolved")
+        if _ok + _snap + _un + _res != _tot:
+            issues.append(
+                "infos 第 %d 条（%s）正文按来源分项之和须等于 claim_count（%d≠%d）"
+                % (4, _label(3), _ok + _snap + _un + _res, _tot))
+
+    # 4 page_freshness：叶值 / 差异 / 副本状态 / extras-shadow-shadow_differs
+    _pf = infos[4]
+    _m = re.search(
+        r"版本 ([^，]+)，比对 (\d+) 个顶层键、(\d+) 个叶值，忽略 [^；]+；差异 (\d+) 处",
+        _pf)
+    if not _m:
+        issues.append("infos 第 %d 条（%s）正文缺少版本/顶层键/叶值/差异分母"
+                      % (5, _label(4)))
+    else:
+        _leaves, _diffs = int(_m.group(3)), int(_m.group(4))
+        _check_int(4, "叶值数", _leaves, "page_freshness_leaves")
+        _check_int(4, "差异数", _diffs, "page_freshness_diffs")
+    _site_state = None
+    if "与仓库页逐字节一致" in _pf:
+        _site_state = True
+    elif "落后于仓库页" in _pf:
+        _site_state = False
+    elif "未见（未比对）" in _pf:
+        _site_state = None
+    else:
+        issues.append("infos 第 %d 条（%s）正文缺少发布副本状态" % (5, _label(4)))
+    _same = counts.get("page_freshness_site_copy_same")
+    if _site_state is not None or _same is not None:
+        if _site_state != _same:
+            issues.append(
+                "infos 第 %d 条（%s）正文发布副本状态须等于 counts.page_freshness_site_copy_same=%s（实得 %s）"
+                % (5, _label(4), _same, _site_state))
+    _ex = counts.get("page_freshness_site_extras")
+    if _bad_int(_ex):
+        issues.append("infos 第 %d 条（%s）缺少 counts.page_freshness_site_extras"
+                      % (5, _label(4)))
+    elif _ex == 0:
+        if "副本目录无额外文件" not in _pf:
+            issues.append("infos 第 %d 条（%s）正文须写明副本目录无额外文件"
+                          % (5, _label(4)))
+    else:
+        _v = _need_num(4, r"另有 (\d+) 个额外文件不在比对内", "额外文件数")
+        if _v is not None:
+            _check_int(4, "额外文件数", _v, "page_freshness_site_extras")
+        _m2 = re.search(
+            r"其中 (\d+) 个与 docs/ 同名（字节与 docs/ 不同 (\d+) 个、相同 (\d+) 个）、无同名 (\d+) 个",
+            _pf)
+        if not _m2:
+            issues.append("infos 第 %d 条（%s）正文缺少 extras_detail 分类分母"
+                          % (5, _label(4)))
+        else:
+            _sh, _df, _sm, _or = (int(_m2.group(i)) for i in range(1, 5))
+            _check_int(4, "shadow 数", _sh, "page_freshness_site_extras_shadow")
+            _check_int(4, "shadow_differs 数", _df,
+                       "page_freshness_site_extras_shadow_differs")
+            if _sm != _sh - _df:
+                issues.append(
+                    "infos 第 %d 条（%s）正文 shadow 相同数须等于 shadow-shadow_differs（%d≠%d）"
+                    % (5, _label(4), _sm, _sh - _df))
+            if _or != _ex - _sh:
+                issues.append(
+                    "infos 第 %d 条（%s）正文无同名数须等于 extras-shadow（%d≠%d）"
+                    % (5, _label(4), _or, _ex - _sh))
+
+    # 5-10 script_inventory 六个目录分区：未登记 / 幽灵
+    for _idx, _prefix in (
+        (5, "script_inventory"), (6, "data_inventory"), (7, "docs_inventory"),
+        (8, "schema_inventory"), (9, "top_inventory"), (10, "top_dirs_inventory"),
+    ):
+        _t = infos[_idx]
+        _m = re.search(r"未登记 (\d+)、幽灵 (\d+)", _t)
+        if not _m:
+            issues.append("infos 第 %d 条（%s）正文缺少未登记/幽灵分母"
+                          % (_idx + 1, _label(_idx)))
+        else:
+            _check_int(_idx, "未登记数", int(_m.group(1)),
+                       _prefix + "_undocumented")
+            _check_int(_idx, "幽灵数", int(_m.group(2)),
+                       _prefix + "_ghost")
+
+    # 11 annotations：未注释 / 前缀数 / 前缀无效分解 / 作用域 / 生成物缺脚本
+    _an = infos[11]
+    _v = _need_num(11, r"已带注释 \d+ 行（未注释 (\d+)）", "未注释数")
+    if _v is not None:
+        _check_int(11, "未注释数", _v, "annotations_uncommented")
+    _v = _need_num(11, r"职责前缀在词表内 (\d+)/", "已带职责前缀数")
+    if _v is not None:
+        _check_int(11, "已带职责前缀数", _v, "annotations_prefixed")
+    _m = re.search(r"缺前缀 (\d+)、未知前缀 (\d+)", _an)
+    if not _m:
+        issues.append("infos 第 %d 条（%s）正文缺少前缀缺/未知分解" % (12, _label(11)))
+    else:
+        _want = counts.get("annotations_prefix_invalid")
+        _got = int(_m.group(1)) + int(_m.group(2))
+        if _bad_int(_want) or _got != _want:
+            issues.append(
+                "infos 第 %d 条（%s）正文前缀缺+未知须等于 counts.annotations_prefix_invalid=%s（实得 %d）"
+                % (12, _label(11), _want, _got))
+    _v = _need_num(11, r"作用域不符 (\d+)", "作用域不符数")
+    if _v is not None:
+        _check_int(11, "作用域不符数", _v, "annotations_prefix_scope_invalid")
+    _v = _need_num(11, r"写明真实脚本名 \d+ 条（缺 (\d+)）", "生成物缺脚本数")
+    if _v is not None:
+        _check_int(11, "生成物缺脚本数", _v,
+                   "annotations_generated_missing_script")
+
+    # 12 runbook：正文提及 / 仅正文 / 未提及 / 幽灵 / 角色不符
+    _rb = infos[12]
+    _v = _need_num(12, r"说明正文另提及 (\d+) 支", "说明正文提及数")
+    if _v is not None:
+        _check_int(12, "说明正文提及数", _v, "runbook_prose_mentioned")
+    _v = _need_num(12, r"（其中仅正文 (\d+) 支）", "仅正文提及数")
+    if _v is not None:
+        _check_int(12, "仅正文提及数", _v, "runbook_prose_only")
+    _m = re.search(r"（未提及 (\d+)、幽灵 (\d+)、角色不符 (\d+)；", _rb)
+    if not _m:
+        issues.append("infos 第 %d 条（%s）正文缺少未提及/幽灵/角色不符分母"
+                      % (13, _label(12)))
+    else:
+        _check_int(12, "未提及脚本数", int(_m.group(1)), "runbook_missing")
+        _check_int(12, "幽灵脚本数", int(_m.group(2)), "runbook_ghost")
+        _check_int(12, "角色不符脚本数", int(_m.group(3)),
+                   "runbook_role_mismatch")
+
+    # 13 selftest_summary：ok 状态 / 套件 / 用例 / 失败问题数
+    _st = infos[13]
+    _ok_flag = counts.get("selftest_summary_ok")
+    _m = re.search(r"（套件 (\d+)、用例 (\d+)、ok=true）", _st)
+    if _m:
+        if _ok_flag is not True:
+            issues.append(
+                "infos 第 %d 条（%s）正文 ok=true 与 counts.selftest_summary_ok=%s 不一致"
+                % (14, _label(13), _ok_flag))
+        _check_int(13, "套件数", int(_m.group(1)), "selftest_summary_suites")
+        _check_int(13, "用例数", int(_m.group(2)), "selftest_summary_cases")
+    else:
+        _m = re.search(r"一致性检查未通过（(\d+) 项问题；套件 (\d+)、用例 (\d+)）", _st)
+        if not _m:
+            issues.append("infos 第 %d 条（%s）正文缺少 selftest 套件/用例分母"
+                          % (14, _label(13)))
+        else:
+            if _ok_flag is not False:
+                issues.append(
+                    "infos 第 %d 条（%s）正文未通过文案与 counts.selftest_summary_ok=%s 不一致"
+                    % (14, _label(13), _ok_flag))
+            _check_int(13, "问题数", int(_m.group(1)), "selftest_summary_problems")
+            _check_int(13, "套件数", int(_m.group(2)), "selftest_summary_suites")
+            _check_int(13, "用例数", int(_m.group(3)), "selftest_summary_cases")
+
+    # 14 closing_reports：成功语义问题数；失败分支问题/已查/漂移/语义
+    _cr = infos[14]
+    _m = re.search(r"顶层键 [\d/]+；语义问题 (\d+)）", _cr)
+    if _m:
+        if counts.get("closing_reports_ok") is not True:
+            issues.append(
+                "infos 第 %d 条（%s）正文成功文案与 counts.closing_reports_ok=%s 不一致"
+                % (15, _label(14), counts.get("closing_reports_ok")))
+        _check_int(14, "语义问题数", int(_m.group(1)), "closing_reports_semantic")
+    else:
+        _m = re.search(
+            r"收尾一致性检查未通过（(\d+) 项问题；已查 (\d+) 份、漂移 (\d+) 份、语义问题 (\d+) 份）",
+            _cr)
+        if not _m:
+            issues.append("infos 第 %d 条（%s）正文缺少 closing_reports 语义分母"
+                          % (15, _label(14)))
+        else:
+            if counts.get("closing_reports_ok") is not False:
+                issues.append(
+                    "infos 第 %d 条（%s）正文未通过文案与 counts.closing_reports_ok=%s 不一致"
+                    % (15, _label(14), counts.get("closing_reports_ok")))
+            _check_int(14, "问题数", int(_m.group(1)), "closing_reports_problems")
+            _check_int(14, "已查报告数", int(_m.group(2)), "closing_reports_checked")
+            _check_int(14, "漂移报告数", int(_m.group(3)), "closing_reports_drifted")
+            _check_int(14, "语义问题数", int(_m.group(4)), "closing_reports_semantic")
+
+    # 15 closing_counts_crosscheck：问题数 ← errors 中该前缀条数
+    _xc = infos[15]
+    _m = re.search(r"交叉核对一致（.+；问题 (\d+)）", _xc)
+    _xc_failed = False
+    if not _m:
+        _m = re.search(r"交叉核对未通过（(\d+) 项问题）", _xc)
+        _xc_failed = True
+    if not _m:
+        issues.append("infos 第 %d 条（%s）正文缺少交叉核对问题数" % (16, _label(15)))
+    else:
+        _got = int(_m.group(1))
+        _want = sum(1 for _e in errors if isinstance(_e, str)
+                    and _e.startswith("closing_counts_crosscheck:"))
+        if _got != _want:
+            issues.append(
+                "infos 第 %d 条（%s）正文问题数须等于 errors 前缀条数=%d（实得 %d）"
+                % (16, _label(15), _want, _got))
+        if (_want > 0) != _xc_failed:
+            issues.append(
+                "infos 第 %d 条（%s）正文交叉核对成败与 errors 前缀条数=%d 不一致"
+                % (16, _label(15), _want))
+
+    # 16 quality_report_contract：自指顶层键 / counts 键 / 标签序列 / 问题数
+    _qc = infos[16]
+    _m = re.search(
+        r"顶层 (\d+) 键、counts (\d+) 键、info 标签序列 (\d+) 条、info 正文分母同源与列表行格式.*问题 (\d+)）",
+        _qc)
+    if not _m:
+        issues.append("infos 第 %d 条（%s）正文缺少自指顶层/counts/标签序列分母"
+                      % (17, _label(16)))
+    else:
+        _top_n, _cnt_n, _seq_n, _prob = (int(_m.group(i)) for i in range(1, 5))
+        if _top_n != len(_QUALITY_REPORT_TOP_KEYS):
+            issues.append(
+                "infos 第 %d 条（%s）正文顶层键数须等于 %d（实得 %d）"
+                % (17, _label(16), len(_QUALITY_REPORT_TOP_KEYS), _top_n))
+        if _cnt_n != len(_QUALITY_COUNTS_KEYS):
+            issues.append(
+                "infos 第 %d 条（%s）正文 counts 键数须等于 %d（实得 %d）"
+                % (17, _label(16), len(_QUALITY_COUNTS_KEYS), _cnt_n))
+        if _seq_n != len(_QUALITY_INFO_LABEL_SEQUENCE):
+            issues.append(
+                "infos 第 %d 条（%s）正文 info 标签序列数须等于 %d（实得 %d）"
+                % (17, _label(16), len(_QUALITY_INFO_LABEL_SEQUENCE), _seq_n))
+        _check_int(16, "问题数", _prob, "quality_report_contract_problems")
+    return issues
+
+
 def _quality_report_contract_issues(report):
     """只读核对主审计自身报告的顶层键序、counts 键序、类型/范围、文本行格式与分项守恒。"""
     issues = []
@@ -3201,6 +3507,7 @@ def _quality_report_contract_issues(report):
         issues.append("quality_report_contract_problems 须为 0")
     if counts.get("quality_report_contract_count_keys") != len(_QUALITY_COUNTS_KEYS):
         issues.append("quality_report_contract_count_keys 须等于 %d" % len(_QUALITY_COUNTS_KEYS))
+    issues.extend(_quality_info_body_issues(report))
     return issues
 
 
@@ -6087,6 +6394,29 @@ def selftest():
 
         quality_report_contract_ok_531 = False
         try:
+            def _qinfo_lines_536():
+                # 第536轮：夹具 info 改为带完整分母的合法正文（与下 counts 夹具同源）。
+                return [
+                    "schema_contract: 夹具六类定义（字段核对；问题 0）",
+                    "matchups.json: 双向成对记录 alpha<->beta（counter/countered_by 或 synergy 双写，属同一对关系的两种表述）",
+                    "stats_source_contract: 夹具统计源（算术核对；问题 0）",
+                    "count_claims: 209 处主张 → OK 132 / SNAPSHOT 77 / UNTAGGED 0 / UNRESOLVED 0（引文跳过 111、增量跳过 112、操作词跳过 40、name 6；按来源：tactics 46, inference 29, index 59, readme 68, matchups 6, items 1）",
+                    "page_freshness: 一致=是（版本 0.9.000，比对 19 个顶层键、78673 个叶值，忽略 meta, generated_at；差异 0 处）；发布副本与仓库页逐字节一致（123 字节）；副本目录另有 2 个额外文件不在比对内；其中 2 个与 docs/ 同名（字节与 docs/ 不同 2 个、相同 0 个）、无同名 0 个",
+                    "script_inventory: README 目录树 scripts/ 已登记 17 支、实际 17 支（未登记 0、幽灵 0）",
+                    "script_inventory: README 目录树 data/ 已登记 21 份、实际 21 份（未登记 0、幽灵 0）",
+                    "script_inventory: README 目录树 docs/ 已登记 5 份、实际 5 份（未登记 0、幽灵 0）",
+                    "script_inventory: README 目录树 schema/ 已登记 1 份、实际 1 份（未登记 0、幽灵 0）",
+                    "script_inventory: README 目录树顶层文件（根目录 *.md / *.json）已登记 3 份、实际 3 份（未登记 0、幽灵 0）",
+                    "script_inventory: README 目录树顶层目录（根目录非点目录）已登记 4 个、实际 4 个（未登记 0、幽灵 0）",
+                    "script_inventory: README 目录树文件行 47 行已带注释 47 行（未注释 0）；职责前缀在词表内 47/47（缺前缀 0、未知前缀 0、作用域不符 0）；data/ 生成物 7 条写明真实脚本名 7 条（缺 0）",
+                    "script_inventory: README 口径表与收尾命令块提及 scripts/ 脚本 7 支、说明正文另提及 4 支（其中仅正文 0 支）；目录树职责属审计/软检查/收尾同步的实际脚本 7 支（未提及 0、幽灵 0、角色不符 0；幽灵与角色不符含正文提及）",
+                    "selftest_summary: 夹具汇总与实时七套聚合一致（套件 7、用例 244、ok=true）",
+                    "closing_reports: 五份收尾报告与语义校验一致（顶层键 10/11/17/5/8；语义问题 0）",
+                    "closing_counts_crosscheck: 五份报告交叉核对一致（分源计数；问题 0）",
+                    "quality_report_contract: 自校核本报告顶层 8 键、counts %d 键、info 标签序列 %d 条、info 正文分母同源与列表行格式（问题 0）"
+                    % (len(_QUALITY_COUNTS_KEYS), len(_QUALITY_INFO_LABEL_SEQUENCE)),
+                ]
+
             _qr_base_531 = {
                 "generated_by": "scripts/quality_audit.py",
                 "error_count": 2, "warning_count": 2,
@@ -6094,8 +6424,7 @@ def selftest():
                 "errors": ["heroes.json: 缺少 id 的条目", "装备引用悬空：hero_builds 引用已移除装备"],
                 "warnings": ["page_freshness 差异 1 处 | page=x | fresh=y",
                              "count_claims UNTAGGED a.json .x | 1 → 现 2 :: ctx"],
-                "infos": ["%s: 夹具行 %d" % (_lab, _idx + 1)
-                          for _idx, _lab in enumerate(_QUALITY_INFO_LABEL_SEQUENCE)],
+                "infos": _qinfo_lines_536(),
                 "counts": {
                     "heroes": 127, "rules": 65, "inference": 914,
                     "count_claims": 209, "count_claims_untagged": 0, "count_claims_unresolved": 0,
@@ -6227,6 +6556,65 @@ def selftest():
             print("quality_audit: selftest round535 error %s: %s" % (type(_e).__name__, _e))
         record("quality-report-text-contract-rejects-twelve-drifts",
                quality_report_text_contract_ok_535)
+
+        quality_report_info_body_ok_536 = False
+        try:
+            _qb_base_536 = json.loads(json.dumps(_qr_base_531))
+
+            def _qb_mut_536(idx, old, new):
+                def _mut(d):
+                    t = d["infos"][idx]
+                    if old not in t:
+                        raise AssertionError("info %d 缺少 %r" % (idx, old))
+                    d["infos"][idx] = t.replace(old, new, 1)
+                return _mut
+
+            _qb_cases_536 = (
+                (_qb_mut_536(0, "问题 0", "问题 1"), "counts.schema_contract_problems"),
+                (_qb_mut_536(2, "问题 0", "问题 1"), "errors 前缀条数"),
+                (_qb_mut_536(3, "209 处主张", "208 处主张"), "counts.count_claims=209"),
+                (_qb_mut_536(3, "UNTAGGED 0", "UNTAGGED 1"), "counts.count_claims_untagged=0"),
+                (_qb_mut_536(3, "OK 132", "OK 133"), "按来源分项之和须等于 claim_count"),
+                (_qb_mut_536(4, "78673 个叶值", "78674 个叶值"), "counts.page_freshness_leaves"),
+                (_qb_mut_536(4, "差异 0 处", "差异 1 处"), "counts.page_freshness_diffs"),
+                (_qb_mut_536(4, "另有 2 个额外文件", "另有 3 个额外文件"),
+                 "counts.page_freshness_site_extras=2"),
+                (_qb_mut_536(4, "其中 2 个与 docs/ 同名", "其中 1 个与 docs/ 同名"),
+                 "counts.page_freshness_site_extras_shadow=2"),
+                (_qb_mut_536(5, "未登记 0、幽灵 0", "未登记 1、幽灵 0"),
+                 "counts.script_inventory_undocumented=0"),
+                (_qb_mut_536(11, "47/47", "46/47"), "counts.annotations_prefixed=47"),
+                (_qb_mut_536(12, "另提及 4 支", "另提及 5 支"),
+                 "counts.runbook_prose_mentioned=4"),
+                (_qb_mut_536(13, "用例 244", "用例 245"),
+                 "counts.selftest_summary_cases=244"),
+                (_qb_mut_536(14, "语义问题 0", "语义问题 1"),
+                 "counts.closing_reports_semantic=0"),
+                (_qb_mut_536(15, "问题 0", "问题 1"), "errors 前缀条数"),
+                (_qb_mut_536(16, "顶层 8 键", "顶层 9 键"), "顶层键数须等于 8"),
+                (_qb_mut_536(16, "info 标签序列 17 条", "info 标签序列 18 条"),
+                 "info 标签序列数须等于 17"),
+                (_qb_mut_536(16, "问题 0", "问题 1"),
+                 "counts.quality_report_contract_problems=0"),
+            )
+            _qb_issues_536 = _quality_report_contract_issues(_qb_base_536)
+            _qb_ok_536 = not _qb_issues_536
+            if _qb_issues_536:
+                print("quality_audit: selftest round536 base report rejected %s"
+                      % (" | ".join(_qb_issues_536)[:240]))
+            for _mut, _expect in _qb_cases_536:
+                _d = json.loads(json.dumps(_qb_base_536))
+                _mut(_d)
+                _joined = " ".join(_quality_report_contract_issues(_d))
+                if _expect not in _joined:
+                    _qb_ok_536 = False
+                    print("quality_audit: selftest round536 miss %s -> %s"
+                          % (_expect, _joined[:240]))
+            quality_report_info_body_ok_536 = _qb_ok_536
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round536 error %s: %s" % (type(_e).__name__, _e))
+        record("quality-report-info-body-contract-rejects-eighteen-drifts",
+               quality_report_info_body_ok_536)
 
         stats_source_contract_ok_532 = False
         try:
@@ -14322,7 +14710,7 @@ def main():
         )
 
     INFO.append(
-        "quality_report_contract: 自校核本报告顶层 %d 键、counts %d 键、info 标签序列 %d 条与列表行格式"
+        "quality_report_contract: 自校核本报告顶层 %d 键、counts %d 键、info 标签序列 %d 条、info 正文分母同源与列表行格式"
         "（列表计数守恒、非负整数非 bool、分项关系与收尾标志；问题 0）"
         % (len(_QUALITY_REPORT_TOP_KEYS), len(_QUALITY_COUNTS_KEYS), len(INFO) + 1)
     )

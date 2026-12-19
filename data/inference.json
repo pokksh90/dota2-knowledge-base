@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-20 10:25"
+    "last_updated": "2026-12-20 11:25"
   },
   "inferences": [
     {
@@ -12556,6 +12556,122 @@
       "derivation": "第534轮收尾为版本 0.9.262、定理 950 条、主审计自检 110 条、七套合计 247 条、info 17 条、counts 57 键、页面叶值 78,986。第535轮新增文本行只读契约与十二漂移自检，使主审计自检 110→111 与七套 247→248、新增 9 条 verified 定理（950→959），info 仍 17 条、counts 仍 57 键；新增定理与成功行文案改变页面叶值，最终以页面新鲜度报告实测为准。",
       "conclusion": "第535轮收尾状态为版本 0.9.263、定理层 959 条、主审计自检 111 条、七套合计 248 条、info 17 条、counts 57 键、页面叶值 79,059",
       "application": "用于核对第535轮之后的版本号、定理条数、自检条数、counts 键数与页面叶值；任何偏离说明文本行契约或页面同步未完成。",
+      "confidence": "verified"
+    },
+    {
+      "id": "quality-info-body-contract-schema-stats-crosscheck-problem-counts",
+      "title": "三条 info 的「问题 N」分别由 counts 或 errors 前缀条数唯一确定",
+      "premises": [
+        "quality-report-text-contract-info-label-sequence-and-format",
+        "quality-report-text-contract-fails-through-existing-error-channel",
+        "stats-source-contract-main-wiring-and-info-line"
+      ],
+      "derivation": "main() 中 schema_contract 的 N 来自 _schema_problem_count 并写入 counts.schema_contract_problems；stats_source_contract 的每条问题都以「stats_source_contract: 」前缀追加到 ERRORS；closing_counts_crosscheck 的每条问题同样以「closing_counts_crosscheck: 」前缀追加。_quality_info_body_issues() 因此可分别用 counts.schema_contract_problems 与两条 errors 前缀计数核对正文数字。",
+      "conclusion": "schema_contract 正文问题数须等于 counts.schema_contract_problems，stats_source_contract 与 closing_counts_crosscheck 正文问题数须等于 errors 中各自前缀的条数",
+      "application": "任一模块问题数变化却未同步 info 正文时，契约给出具体行号与分母不一致问题。",
+      "confidence": "verified"
+    },
+    {
+      "id": "quality-info-body-contract-count-claims-total-tiers-and-source-sum",
+      "title": "count_claims 正文须同时满足总数、UNTAGGED、UNRESOLVED 与分档之和三重守恒",
+      "premises": [
+        "quality-report-text-contract-info-label-sequence-and-format",
+        "quality-report-contract-count-claims-classes-sum-within-total",
+        "closing-counts-crosscheck-count-claims-denominators"
+      ],
+      "derivation": "count_claims 行依次写出 N 处主张、OK/SNAPSHOT/UNTAGGED/UNRESOLVED 四个分档与按来源列表。N、UNTAGGED、UNRESOLVED 分别写入 counts.count_claims、counts.count_claims_untagged、counts.count_claims_unresolved；每个主张归入且只归入一个判定档，故四档之和必等于 N。",
+      "conclusion": "契约核对总数、未标记数、未解析数与 counts 一致，且 OK+SNAPSHOT+UNTAGGED+UNRESOLVED 必等于主张总数",
+      "application": "软检查分档口径被改动而 info 文案漏改时可立即定位。",
+      "confidence": "verified"
+    },
+    {
+      "id": "quality-info-body-contract-page-freshness-leaves-diffs-site-extras",
+      "title": "page_freshness 正文的叶值、差异、副本状态与 extras/shadow 分类均由 counts 直接核对",
+      "premises": [
+        "quality-report-text-contract-info-label-sequence-and-format",
+        "quality-report-contract-page-freshness-extras-and-diff-conservation"
+      ],
+      "derivation": "页面检查把 leaf_count 与 diff_count 写入 counts.page_freshness_leaves/diffs，把副本是否一致写入 page_freshness_site_copy_same，把额外文件及其中 docs-shadow 数与不同字节数写入 extras/shadow/shadow_differs。正文按同一批变量格式化，故契约可逐项比对并验证相同 shadow-shadow_differs、无同名 extras-shadow 两个恒等式。",
+      "conclusion": "page_freshness 正文叶值、差异数、副本状态、额外文件数、shadow 数与 shadow_differs 数均与 counts 同源且满足两条分解恒等式",
+      "application": "页面重建后若 info 文案残留旧叶值或副本描述与 counts 冲突，契约在写报告前拦截。",
+      "confidence": "verified"
+    },
+    {
+      "id": "quality-info-body-contract-inventory-partitions-undocumented-and-ghost",
+      "title": "六条目录分区 info 的「未登记 U、幽灵 G」逐条对应 counts 的六个分区键",
+      "premises": [
+        "quality-report-text-contract-info-label-sequence-and-format",
+        "closing-counts-crosscheck-script-inventory-partitions"
+      ],
+      "derivation": "script_inventory 的六个分区依次输出 scripts/、data/、docs/、schema/、顶层文件、顶层目录的未登记与幽灵数，main() 同时把它们写入 script_inventory_/data_/docs_/schema_/top_/top_dirs_ 的 undocumented 与 ghost 共十二个 counts 键。契约按固定标签序列逐行取两数，分别等于对应键。",
+      "conclusion": "六条分区 info 的未登记数与幽灵数须逐项等于 counts 的对应分区键",
+      "application": "README 目录树任一子树增删文件后，info 分母不会与 counts 静默脱节。",
+      "confidence": "verified"
+    },
+    {
+      "id": "quality-info-body-contract-annotations-and-runbook-denominators",
+      "title": "注释与口径表两行 info 的未注释、前缀、作用域与正文提及分母须回指 counts",
+      "premises": [
+        "quality-report-text-contract-info-label-sequence-and-format",
+        "closing-counts-crosscheck-annotations-and-runbook"
+      ],
+      "derivation": "目录树注释行输出未注释数、已带职责前缀数、缺前缀与未知前缀、作用域不符、生成物缺脚本数，分别写入 annotations_uncommented/prefixed/prefix_invalid/prefix_scope_invalid/generated_missing_script；口径表行输出正文提及、仅正文、未提及、幽灵、角色不符，分别写入 runbook_prose_mentioned/prose_only/missing/ghost/role_mismatch。缺前缀与未知前缀之和即 prefix_invalid。",
+      "conclusion": "注释行须满足缺+未知前缀=annotations_prefix_invalid 并逐项匹配其余 counts；口径表行须逐项匹配五项 runbook counts",
+      "application": "README 说明行与检查器统计不一致时能在质量报告中带行号暴露。",
+      "confidence": "verified"
+    },
+    {
+      "id": "quality-info-body-contract-selftest-and-closing-report-denominators",
+      "title": "selftest_summary 与 closing_reports 两行 info 的成败文案和分母必须与 counts 同步",
+      "premises": [
+        "quality-report-text-contract-info-label-sequence-and-format",
+        "closing-counts-crosscheck-selftest-summary",
+        "closing-counts-crosscheck-audit-reports-fail-closed-on-missing-or-bad-list"
+      ],
+      "derivation": "selftest_summary 成功文案写「套件 X、用例 Y、ok=true」并对应 counts 的 ok/suites/cases，失败文案写问题数、套件、用例并对应 problems/suites/cases；closing_reports 成功文案写语义问题数并对应 closing_reports_semantic，失败文案写问题、已查、漂移、语义并对应四项 closing_reports counts。契约同时核对成败措辞与布尔标志。",
+      "conclusion": "两行的成功/失败分支必须与对应布尔状态一致，且其中所有计数分别等于对应 counts 键",
+      "application": "避免 ok 标志为 false 但 info 仍显示 ok=true，或失败分支漏报已查/漂移数字。",
+      "confidence": "verified"
+    },
+    {
+      "id": "quality-info-body-contract-quality-report-self-referential-counters",
+      "title": "quality_report_contract 自指行的 8/57/17 与问题数由常量与 counts 自身确定",
+      "premises": [
+        "quality-report-text-contract-preserves-17-infos-and-57-counts",
+        "quality-report-text-contract-info-label-sequence-and-format",
+        "quality-info-body-contract-schema-stats-crosscheck-problem-counts"
+      ],
+      "derivation": "报告顶层键数由 _QUALITY_REPORT_TOP_KEYS 固定为 8，counts 键数由 _QUALITY_COUNTS_KEYS 固定为 57，info 标签序列由 _QUALITY_INFO_LABEL_SEQUENCE 固定为 17，问题数写入 counts.quality_report_contract_problems。契约将该行四个数字分别与三个常量长度和该 counts 键比较。",
+      "conclusion": "quality_report_contract 正文的顶层键数、counts 键数、标签序列数与问题数须分别为 8、57、17 与 counts.quality_report_contract_problems",
+      "application": "以后扩键或扩 info 却忘记同步自指文案时，自检直接报出具体分母不符。",
+      "confidence": "verified"
+    },
+    {
+      "id": "quality-info-body-contract-selftest-eighteen-drifts",
+      "title": "正文分母契约自检用合法夹具零误报并注入十八种数字漂移逐一命中",
+      "premises": [
+        "quality-info-body-contract-schema-stats-crosscheck-problem-counts",
+        "quality-info-body-contract-page-freshness-leaves-diffs-site-extras",
+        "quality-info-body-contract-inventory-partitions-undocumented-and-ghost",
+        "quality-info-body-contract-quality-report-self-referential-counters",
+        "quality-report-text-contract-rebuilds-531-fixture-with-17-info-lines"
+      ],
+      "derivation": "第531轮夹具的 17 条 info 改为带完整分母的合法正文并验证零问题；随后逐例修改 schema/stats 问题数、count_claims 总数与分档、page_freshness 叶值/差异/extra/shadow、script_inventory 未登记数、annotations 前缀数、runbook 正文提及数、selftest 用例数、closing_reports 语义问题数、closing_counts_crosscheck 问题数、quality_report_contract 顶层键数/标签序列数/问题数共十八例。",
+      "conclusion": "quality-report-info-body-contract-rejects-eighteen-drifts 自检通过：合法夹具零误报，十八种漂移均返回对应期待问题短语",
+      "application": "该自检把正文分母回归锁进 --selftest，主审计自检由 111 增至 112 条、七套合计 248→249 条。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round536-audit-info-body-contract-bump-version-to-0.9.264-and-leaf-count-to-79139",
+      "title": "第536轮补 info 正文分母契约，版本升至 0.9.264、定理层 968 条、自检 112 条",
+      "premises": [
+        "quality-info-body-contract-selftest-eighteen-drifts",
+        "quality-info-body-contract-quality-report-self-referential-counters",
+        "quality-report-text-contract-round535-selftest-twelve-drifts"
+      ],
+      "derivation": "第535轮收尾为版本 0.9.263、定理 959 条、主审计自检 111 条、七套合计 248 条、info 17 条、counts 57 键、页面叶值 79,059。第536轮新增 info 正文分母同源契约与十八漂移自检，使主审计自检 111→112 与七套 248→249、新增 9 条 verified 定理（959→968），info 仍 17 条、counts 仍 57 键；新增定理与 info 文案变化会改变页面叶值，最终以页面新鲜度报告实测为准。",
+      "conclusion": "第536轮收尾状态为版本 0.9.264、定理层 968 条、主审计自检 112 条、七套合计 249 条、info 17 条、counts 57 键、页面叶值 79,139",
+      "application": "用于核对第536轮之后的版本号、定理条数、自检条数、counts 键数与页面叶值；任何偏离说明正文分母契约或页面同步未完成。",
       "confidence": "verified"
     }
   ]
