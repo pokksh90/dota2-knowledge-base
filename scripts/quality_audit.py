@@ -635,6 +635,21 @@ page-freshness-copy-presence-bool-page-chars-and-shadow-bytes-rejects-four-drift
 落后 diff 夹具、present=false 夹具与同名同字节 shadow 夹具零误报，再注入 present 非布尔、落后路径缺
 page_chars、page_chars 写 0、same_as_docs=true 但 docs_bytes 不等四种漂移。主审计自检 122→123 条、
 七套合计 260→263 条；info 仍 17 条、counts 仍 57 键；新增 9 条 verified 定理（1058→1067），版本升至 0.9.275。
+
+第 548 轮：给 script_inventory_report 的子清单去重、排序与有序差集补只读契约，收口 annotations/runbook 剩余边界。
+此前五个分区与 scripts 顶层只按集合核对 documented/actual/undocumented/ghost：清单里重复元素、actual 乱序、
+undocumented/ghost 与差集集合相等但顺序错乱都能通过；annotations.generated_missing_script 虽参与长度守恒却未
+要求去重、属于 data.documented 或按树序排列；runbook.mentioned/prose_mentioned 只查去重，空串或非脚本名也能
+混入。本轮在 _closing_report_semantics() 的 script_inventory 分支要求：六个清单组的 documented/actual/
+undocumented/ghost 各自不重复，actual 须按字典序严格升序，undocumented 须按 actual 顺序列出 documented 未登记项，
+ghost 须按 documented 顺序列出 actual 缺失项；annotations.generated_missing_script 须为字符串数组、不重复、
+每项属 data.documented 且顺序与 data.documented 一致；runbook.mentioned/prose_mentioned 每项须匹配
+[A-Za-z0-9_-]+\\.(?:py|sh) 脚本文件名（纯字母数字下划线连字符加 .py/.sh）。新增自检
+inventory-sublist-order-and-generated-runbook-boundaries-rejects-nine-drifts，以真实 build_report()、
+带单条 generated_missing_script 的富夹具零误报，再注入 documented 重复、actual 重复、actual 乱序、
+undocumented 逆序、ghost 逆序、generated_missing_script 重复/越界/逆序与 runbook.mentioned 非法名九种漂移。
+主审计自检 123→125 条、七套合计 263→265 条；info 仍 17 条、counts 仍 57 键；新增 9 条 verified 定理
+（1067→1076），版本升至 0.9.276。
 """
 import hashlib
 import importlib
@@ -1950,6 +1965,18 @@ def _closing_report_semantics(label, doc):
                     bad("%s.undocumented" % name, "须等于 documented 减 actual 的差集")
                 if actset - docset != set(part["ghost"]):
                     bad("%s.ghost" % name, "须等于 actual 减 documented 的差集")
+                # 第548轮：四个子清单各自去重、actual 严格升序，差集须按源清单原顺序列出。
+                for _k in ("documented", "actual", "undocumented", "ghost"):
+                    _seq = part[_k]
+                    if len(_seq) != len(set(_seq)):
+                        bad("%s.%s" % (name, _k), "须不重复")
+                _acts = part["actual"]
+                if any(_acts[i] >= _acts[i + 1] for i in range(len(_acts) - 1)):
+                    bad("%s.actual" % name, "须按字典序严格升序且不重复")
+                if part["undocumented"] != [n for n in _acts if n not in docset]:
+                    bad("%s.undocumented" % name, "须按 actual 顺序列出 documented 未登记的项")
+                if part["ghost"] != [n for n in part["documented"] if n not in actset]:
+                    bad("%s.ghost" % name, "须按 documented 顺序列出 actual 缺失的项")
                 if check_ok and part["ok"] != (part.get("parse_error") is None and not part["undocumented"] and not part["ghost"]):
                     bad("%s.ok" % name, "须与 parse_error 及未登记/幽灵条目一致")
                 for suffix in ("documented", "actual", "undocumented", "ghost"):
@@ -2088,6 +2115,21 @@ def _closing_report_semantics(label, doc):
                             % (_sc, "/".join(_SEM_INVENTORY_SCOPE_ROLES.get(_sc, ())) or "空"))
             if isinstance(pc, dict) and any(_sem_nonneg_int(v) and v <= 0 for v in pc.values()):
                 bad("annotations.prefix_counts", "每项计数须为正整数")
+            # 第548轮：generated_missing_script 须为去重字符串数组、每项属 data.documented 且保持其顺序。
+            _gms = lists["generated_missing_script"]
+            if isinstance(_gms, list):
+                if any(not isinstance(x, str) for x in _gms):
+                    bad("annotations.generated_missing_script", "须为字符串数组")
+                else:
+                    if len(_gms) != len(set(_gms)):
+                        bad("annotations.generated_missing_script", "须不重复")
+                    _ddoc = doc.get("data")
+                    _dlist = _ddoc.get("documented") if isinstance(_ddoc, dict) else None
+                    if isinstance(_dlist, list) and all(isinstance(x, str) for x in _dlist):
+                        if any(x not in _dlist for x in _gms):
+                            bad("annotations.generated_missing_script", "每项须属 data.documented")
+                        elif _gms != [n for n in _dlist if n in set(_gms)]:
+                            bad("annotations.generated_missing_script", "顺序须与 data.documented 一致")
         rb = doc.get("runbook")
         if isinstance(rb, dict):
             if tuple(rb) != _SEM_INVENTORY_RUNBOOK_KEYS:
@@ -2140,8 +2182,11 @@ def _closing_report_semantics(label, doc):
             if all(isinstance(rb.get(k), list) for k in ("mentioned", "prose_mentioned")):
                 for _k in ("mentioned", "prose_mentioned"):
                     _seq = rb[_k]
-                    if all(isinstance(x, str) for x in _seq) and len(_seq) != len(set(_seq)):
-                        bad("runbook.%s" % _k, "须为不重复的字符串序列")
+                    if all(isinstance(x, str) for x in _seq):
+                        if len(_seq) != len(set(_seq)):
+                            bad("runbook.%s" % _k, "须为不重复的字符串序列")
+                        if any(not re.fullmatch(r"[A-Za-z0-9_-]+\.(?:py|sh)", x) for x in _seq):
+                            bad("runbook.%s" % _k, "每项须为非空 *.py/*.sh 脚本文件名")
             _rm = rb.get("role_mismatch")
             if isinstance(_rm, list) and all(isinstance(it, dict) and isinstance(it.get("file"), str) for it in _rm):
                 _rm_files = [it["file"] for it in _rm]
@@ -8338,6 +8383,128 @@ def selftest():
             print("quality_audit: selftest round547 error %s: %s" % (type(_e).__name__, _e))
         record("page-freshness-copy-presence-bool-page-chars-and-shadow-bytes-rejects-four-drifts",
                pg_copy_ok_547)
+
+        # 第548轮：script_inventory_report 六个清单组的去重/actual 排序/有序差集，
+        # 以及 annotations.generated_missing_script 去重与从属顺序、runbook 提及清单脚本文件名边界。
+        inv_sublist_ok_548 = mod_522 is not None
+        if not inv_sublist_ok_548:
+            print("quality_audit: selftest round548 inventory module unavailable")
+
+        def _rich_inv_548():
+            doc_548 = _rich_inv_527()
+            doc_548["documented"] = ["quality_audit.py", "sync_site.py"]
+            doc_548["actual"] = ["quality_audit.py", "sync_site.py"]
+            doc_548["data"].update({
+                "documented": ["rules.json", "inference.json"],
+                "actual": ["inference.json", "rules.json"],
+                "undocumented": [], "ghost": [], "ok": True,
+            })
+            doc_548["counts"].update({
+                "documented": 2, "actual": 2,
+                "data_documented": 2, "data_actual": 2,
+                "data_undocumented": 0, "data_ghost": 0,
+                "annotations_generated": 1,
+                "annotations_generated_missing_script": 1,
+            })
+            doc_548["annotations"].update({
+                "generated": 1, "generated_named": 0,
+                "generated_missing_script": ["rules.json"],
+            })
+            return doc_548
+
+        if inv_sublist_ok_548:
+            built_548 = mod_522.build_report()
+            issues_built_548 = _closing_report_semantics("data/script_inventory_report.json", built_548)
+            issues_rich_548 = _closing_report_semantics("data/script_inventory_report.json", _rich_inv_548())
+            inv_sublist_ok_548 = not issues_built_548 and not issues_rich_548
+            if not inv_sublist_ok_548:
+                print("quality_audit: selftest round548 legal fixtures rejected %s"
+                      % " | ".join(issues_built_548 + issues_rich_548)[:300])
+        record("inventory-sublist-order-and-generated-runbook-boundaries-accepts-real-and-rich-fixtures",
+               inv_sublist_ok_548)
+
+        inv_sublist_reject_ok_548 = mod_522 is not None
+        if not inv_sublist_reject_ok_548:
+            print("quality_audit: selftest round548 inventory module unavailable")
+
+        def _inv_drift_548(mut):
+            doc_548 = _rich_inv_548()
+            mut(doc_548)
+            return " ".join(_closing_report_semantics("data/script_inventory_report.json", doc_548))
+
+        def _dup_doc_548(d):
+            part = d["data"]
+            part["documented"] = part["documented"] + [part["documented"][0]]
+
+        def _dup_act_548(d):
+            part = d["data"]
+            part["actual"] = part["actual"] + [part["actual"][-1]]
+
+        def _swap_scripts_act_548(d):
+            acts = d["actual"]
+            acts[0], acts[1] = acts[1], acts[0]
+
+        def _undoc_rev_548(d):
+            part = d["data"]
+            acts = list(part["actual"])
+            removed = set(acts[:2])
+            part["documented"] = [n for n in part["documented"] if n not in removed]
+            expect = [n for n in acts if n not in set(part["documented"])]
+            part["undocumented"] = list(reversed(expect))
+            d["counts"]["data_undocumented"] = len(expect)
+            part["ok"] = False
+
+        def _ghost_rev_548(d):
+            part = d["data"]
+            removed = {"rules.json", "inference.json"}
+            part["actual"] = [n for n in part["actual"] if n not in removed]
+            expect = [n for n in part["documented"] if n not in set(part["actual"])]
+            part["ghost"] = list(reversed(expect))
+            d["counts"]["data_ghost"] = len(expect)
+            part["ok"] = False
+
+        def _gms_dup_548(d):
+            d["annotations"].update({
+                "generated": 2, "generated_named": 0,
+                "generated_missing_script": ["rules.json", "rules.json"],
+            })
+            d["counts"].update({
+                "annotations_generated": 2,
+                "annotations_generated_missing_script": 2,
+            })
+
+        def _gms_outside_548(d):
+            d["annotations"]["generated_missing_script"] = ["ghost-not-data.json"]
+
+        def _gms_rev_548(d):
+            d["annotations"].update({
+                "generated": 2, "generated_named": 0,
+                "generated_missing_script": ["inference.json", "rules.json"],
+            })
+            d["counts"].update({
+                "annotations_generated": 2,
+                "annotations_generated_missing_script": 2,
+            })
+
+        if inv_sublist_reject_ok_548:
+            for mut_548, expect_548 in (
+                (_dup_doc_548, "data.documented 须不重复"),
+                (_dup_act_548, "data.actual 须不重复"),
+                (_swap_scripts_act_548, "scripts.actual 须按字典序严格升序且不重复"),
+                (_undoc_rev_548, "data.undocumented 须按 actual 顺序列出 documented 未登记的项"),
+                (_ghost_rev_548, "data.ghost 须按 documented 顺序列出 actual 缺失的项"),
+                (_gms_dup_548, "annotations.generated_missing_script 须不重复"),
+                (_gms_outside_548, "annotations.generated_missing_script 每项须属 data.documented"),
+                (_gms_rev_548, "annotations.generated_missing_script 顺序须与 data.documented 一致"),
+                (lambda d: d["runbook"].__setitem__("mentioned", ["bad name.py"]),
+                 "runbook.mentioned 每项须为非空 *.py/*.sh 脚本文件名"),
+            ):
+                joined_548 = _inv_drift_548(mut_548)
+                if expect_548 not in joined_548:
+                    inv_sublist_reject_ok_548 = False
+                    print("quality_audit: selftest round548 miss %s -> %s" % (expect_548, joined_548[:260]))
+        record("inventory-sublist-order-and-generated-runbook-boundaries-rejects-nine-drifts",
+               inv_sublist_reject_ok_548)
 
         # 第514轮追加两条：评估共享模块抽离风险后不改结构，改为七支脚本本地路径守卫与异常摘要的差分一致性测试，
         # 以及成功行/失败恢复路径的绝对路径排查夹具。

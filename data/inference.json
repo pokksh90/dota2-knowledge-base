@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-20 22:25"
+    "last_updated": "2026-12-20 23:25"
   },
   "inferences": [
     {
@@ -13859,7 +13859,124 @@
       ],
       "derivation": "第547轮把 check_page_freshness.site_copy_report() 的副本页与仓库页存在性判断由 os.path.exists 改为 os.path.isfile，目录路径按缺页/无 repo 分支处理，并在自检追加两条目录边界用例（50→52 条）；quality_audit 的 page 语义分支新增 present 布尔、page_chars 存在即正整数且解析成功路径必带正分母、docs-shadow 在 same_as_docs=true 时 bytes==docs_bytes 三点契约，新增四漂移自检。版本由 0.9.274 升至 0.9.275，推理层新增 9 条 verified 定理后由 1058 条增至 1067 条，主审计自检由 122 条增至 123 条，七套合计由 260 条增至 263 条，info 仍 17 条、counts 仍 57 键；重建页面后公开页面叶值由 79,861 增至 79,932（新增 9 条定理计 71 个叶值）。",
       "conclusion": "第547轮收尾状态：版本 0.9.275、inference 1067、主审计自检 123 条、七套 263 条，info 17 条、counts 57 键，页面叶值 79,932。",
-      "application": "发布与后续轮次以版本 0.9.275、inference 1067、自检 123/263 与叶值 79,933 为上一轮基线，继续核对剩余收尾报告与 schema 契约边界。",
+      "application": "发布与后续轮次以版本 0.9.275、inference 1067、自检 123/263 与叶值 79,932 为上一轮基线，继续核对剩余收尾报告与 schema 契约边界。",
+      "confidence": "verified"
+    },
+    {
+      "id": "inventory-sublist-four-lists-must-be-duplicate-free",
+      "title": "script_inventory_report 六个清单组的 documented/actual/undocumented/ghost 须各自去重",
+      "premises": [
+        "script-inventory-report-must-satisfy-partition-set-and-annotation-arithmetic",
+        "closing-counts-crosscheck-script-inventory-partitions",
+        "quality-info-body-contract-inventory-partitions-undocumented-and-ghost"
+      ],
+      "derivation": "生成器虽然用集合差集判断未登记与幽灵、并用 list 长度镜像 counts，但集合运算会吞掉重复元素、长度镜像又跟着重复后的 list 走，因此任一清单出现重复项仍能通过既有集合相等与长度检查；本轮在 _closing_report_semantics() 的 check_part 中对 scripts 顶层与 data/docs/schema/top/top_dirs 五个分区的四个清单逐项要求 len(seq)==len(set(seq))，重复即报「须不重复」。",
+      "conclusion": "六个清单组的四个数组都必须是严格无重复的字符串序列，任何重复项都会 fail-closed 进入 script_inventory 语义问题通道。",
+      "application": "修改 check_script_inventory 的抽名或差集逻辑后，若误把同一文件追加两次，即使集合差与 counts 长度仍自洽，也会被重复检查拦下。",
+      "confidence": "verified"
+    },
+    {
+      "id": "inventory-subpart-actual-must-be-sorted-ascending",
+      "title": "script_inventory_report 各分区 actual 须按字典序严格升序",
+      "premises": [
+        "closing-semantic-inventory-runbook-expected-is-strictly-sorted-unique",
+        "quality-info-body-contract-inventory-partitions-undocumented-and-ghost",
+        "closing-counts-crosscheck-script-inventory-partitions"
+      ],
+      "derivation": "生成器的 _actual_files() 与 actual_top_dirs() 都以 sorted(os.listdir(path)) 枚举普通文件/非点目录，故每个分区 actual 天然严格字典序升序；本轮契约要求六组 actual 两两相邻满足 actual[i] < actual[i+1]，乱序或重复都会报「须按字典序严格升序且不重复」。",
+      "conclusion": "actual 清单的稳定顺序是生成器实现事实，被提升为只读契约；乱序 actual 不再能通过检查。",
+      "application": "后续若为磁盘枚举加入自定义排序或大小写折叠，必须保持与 Python sorted 一致的严格升序，否则契约会拒绝报告。",
+      "confidence": "verified"
+    },
+    {
+      "id": "inventory-subpart-undocumented-and-ghost-follow-source-order",
+      "title": "未登记按 actual 顺序、幽灵按 documented 顺序的有序差集契约",
+      "premises": [
+        "script-inventory-report-must-satisfy-partition-set-and-annotation-arithmetic",
+        "closing-semantic-script-inventory-must-not-recheck-top-level-ok-with-subpart-formula",
+        "inventory-sublist-four-lists-must-be-duplicate-free"
+      ],
+      "derivation": "生成器 _diff(doc, act) 先遍历 actual 取出不在 documented 的项作为 undocumented，再遍历 documented 取出不在 actual 的项作为 ghost，所以差集不仅集合相等、顺序也固定；本轮在集合相等检查之外追加列表推导精确比较 [n for n in actual if n not in docset] 与 [n for n in documented if n not in actset]，顺序错即分别报「须按 actual 顺序列出 documented 未登记的项」与「须按 documented 顺序列出 actual 缺失的项」。",
+      "conclusion": "undocumented 与 ghost 必须按来源清单顺序生成，不能仅集合相等；逆序或重排都会报错。",
+      "application": "当报告消费方按清单顺序展示未登记/幽灵文件名时，可依赖该顺序与源清单一致，不会读到被重排的诊断列表。",
+      "confidence": "verified"
+    },
+    {
+      "id": "inventory-generated-missing-script-must-be-unique-and-in-data-documented",
+      "title": "annotations.generated_missing_script 须去重且每项属 data.documented",
+      "premises": [
+        "script-inventory-report-must-satisfy-partition-set-and-annotation-arithmetic",
+        "closing-counts-crosscheck-annotations-and-runbook",
+        "quality-info-body-contract-annotations-and-runbook-denominators"
+      ],
+      "derivation": "_annotations() 只在 token 属于 documented_data(text) 集合且注释含「生成物」但未写出 scripts/ 实际脚本名时把 token 追加到 generated_missing_script，因此每项必为 data.documented 成员；同时新增只读契约要求该数组为字符串数组、无重复、且任一项不在 data.documented 时报「每项须属 data.documented」。",
+      "conclusion": "generated_missing_script 是 data.documented 的去重子集，越界文件名或重复项都会被契约拒绝。",
+      "application": "若生成物缺脚本名的诊断被手工拼接外部文件名，检查器会立即 fail-closed，避免报告指向目录树中不存在的条目。",
+      "confidence": "verified"
+    },
+    {
+      "id": "inventory-generated-missing-script-order-follows-data-documented",
+      "title": "annotations.generated_missing_script 顺序须与 data.documented 树序一致",
+      "premises": [
+        "inventory-generated-missing-script-must-be-unique-and-in-data-documented",
+        "closing-semantic-inventory-annotation-excluded-lists-are-unique-disjoint",
+        "quality-info-body-contract-annotations-and-runbook-denominators"
+      ],
+      "derivation": "目录树扫描按围栏块行序遍历，documented_data() 也按同一行序去重收集，所以 generated_missing_script 中出现的文件名顺序必然是 data.documented 的子序列；本轮契约追加 _gms == [n for n in data_documented if n in set(_gms)] 的有序子序列比较，逆序即报「顺序须与 data.documented 一致」。",
+      "conclusion": "generated_missing_script 不仅要是 data.documented 的子集，还必须保持其树序，逆序或错排会被拒绝。",
+      "application": "诊断列表与目录树回查顺序保持一致；修改扫描顺序时需同步确认该有序子序列关系。",
+      "confidence": "verified"
+    },
+    {
+      "id": "inventory-runbook-mentioned-and-prose-must-be-script-filenames",
+      "title": "runbook.mentioned 与 prose_mentioned 每项须匹配 *.py 或 *.sh 脚本文件名",
+      "premises": [
+        "closing-semantic-inventory-runbook-mentioned-lists-are-unique",
+        "closing-semantic-inventory-runbook-keys-are-fixed-eleven-in-order",
+        "quality-info-body-contract-annotations-and-runbook-denominators"
+      ],
+      "derivation": "_runbook_mentions() 与 _runbook_prose_mentions() 都只通过 RUNBOOK_SCRIPT_RE 捕获 scripts/ 后的 [A-Za-z0-9_-]+\\.(?:py|sh) 名字，去重后写入清单，因此合法条目不可能是空串、带空格或非脚本后缀；本轮契约对两个清单逐项断言 re.fullmatch(r\"[A-Za-z0-9_-]+\\.(?:py|sh)\", x)，不匹配报「每项须为非空 *.py/*.sh 脚本文件名」。",
+      "conclusion": "runbook 的表格/命令块提及与说明正文提及都只能是合法脚本文件名形状，空串、含空格名或其它后缀会被拒绝。",
+      "application": "避免构造或改写 runbook 清单时混入说明短语；后续若扩展支持 .sh 以外的脚本后缀，需同步修改正则与契约。",
+      "confidence": "verified"
+    },
+    {
+      "id": "inventory-valid-rich-fixture-combines-nonempty-data-gms-and-runbook",
+      "title": "合法富夹具覆盖非空 data 差分、generated_missing_script 与 runbook 角色不符分支",
+      "premises": [
+        "inventory-sublist-four-lists-must-be-duplicate-free",
+        "inventory-generated-missing-script-must-be-unique-and-in-data-documented",
+        "closing-semantic-inventory-role-mismatch-files-are-actual-mentioned-in-order"
+      ],
+      "derivation": "新增测试夹具 _rich_inv_548() 在既有富夹具上把顶层 scripts documented/actual 设为 quality_audit.py 与 sync_site.py 两支，把 data documented 设为 [rules.json, inference.json]、actual 设为排序后的 [inference.json, rules.json]，annotations generated_missing_script 设为 [rules.json] 并配平 generated/generated_named 与 counts，ok=false 表示存在缺脚本名；_closing_report_semantics() 对该夹具与真实 build_report() 都返回空问题列表。",
+      "conclusion": "非空有序差集、非空 generated_missing_script、runbook role_mismatch 与异常 annotations 可同时合法共存，契约正例分支被实际覆盖。",
+      "application": "后续修改 script_inventory 语义分支时，该夹具可作为非空正例保留，防止只测真实空异常报告而漏掉非空合法分支。",
+      "confidence": "verified"
+    },
+    {
+      "id": "inventory-sublist-contract-selftest-rejects-nine-drifts",
+      "title": "九漂移自检验证子清单去重、排序、有序差集与 generated/runbook 边界契约",
+      "premises": [
+        "inventory-sublist-four-lists-must-be-duplicate-free",
+        "inventory-subpart-actual-must-be-sorted-ascending",
+        "inventory-subpart-undocumented-and-ghost-follow-source-order"
+      ],
+      "derivation": "主审计新增 inventory-sublist-order-and-generated-runbook-boundaries-rejects-nine-drifts：以真实 build_report() 与 _rich_inv_548() 断言零误报；再逐一注入 data.documented 重复、data.actual 重复、scripts.actual 首两项对调、data.undocumented 逆序、data.ghost 逆序、generated_missing_script 重复、越界 ghost-not-data.json、[inference.json, rules.json] 逆序，以及 runbook.mentioned 写成含空格文件名，断言各自命中预期诊断。",
+      "conclusion": "新增九类漂移均有负向用例锚定，正负夹具成对覆盖，子清单与 generated/runbook 边界契约有回归保护。",
+      "application": "后续跑 quality_audit.py --selftest 时，该用例与外层自检计数共同验证契约未退化。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round548-audit-inventory-sublist-boundaries-bump-version-to-0.9.276-and-leaf-count-80013",
+      "title": "第548轮收尾：script_inventory 子清单与 generated/runbook 边界契约、版本 0.9.276 与叶值 80,013",
+      "premises": [
+        "inventory-sublist-contract-selftest-rejects-nine-drifts",
+        "inventory-valid-rich-fixture-combines-nonempty-data-gms-and-runbook",
+        "inventory-runbook-mentioned-and-prose-must-be-script-filenames"
+      ],
+      "derivation": "第548轮在 quality_audit 的 script_inventory 语义分支补六个清单组子清单去重、actual 严格升序、undocumented/ghost 有序差集、generated_missing_script 去重与 data.documented 从属及顺序、runbook.mentioned/prose_mentioned 脚本文件名五组只读契约；新增正例与九漂移两条主审计自检，主审计自检由 123 条增至 125 条，七套合计由 263 条增至 265 条；info 仍 17 条、counts 仍 57 键；版本由 0.9.275 升至 0.9.276，推理层新增 9 条 verified 定理后由 1067 条增至 1076 条；重建页面后公开页面叶值由 79,932 增至 80,013（新增 9 条定理各 3 条 premises，计 81 个叶值）；并修正上一轮末条定理 application 中残留的 79,933 笔误为 79,932。",
+      "conclusion": "第548轮收尾状态：版本 0.9.276、inference 1076、主审计自检 125 条、七套 265 条，info 17 条、counts 57 键，页面叶值 80,013。",
+      "application": "发布与后续轮次以版本 0.9.276、inference 1076、自检 125/265 与叶值 80,013 为基线，继续核对剩余收尾报告与 schema 契约边界。",
       "confidence": "verified"
     }
   ]

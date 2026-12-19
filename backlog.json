@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-20 22:25",
+    "updated_at": "2026-12-20 23:25",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第547轮新发现：check_page_freshness.site_copy_report() 曾用 os.path.exists() 判副本页与仓库页，路径为目录时会进 sha256_file() 抛 IsADirectoryError；已改 os.path.isfile() 并补目录边界自检，同时给 page_freshness 语义补 present 布尔、解析成功路径 page_chars 正分母、docs-shadow same_as_docs=true 时 bytes==docs_bytes 契约。下一步候选：继续核对 script_inventory_report 的 documented/actual/undocumented/ghost 子清单去重与顺序、annotations/runbook 子对象边界，以及 selftest_summary_report 的 suite 行 returncode/计数组合边界；历史债务（extras_detail 两件旧 docs-shadow、skill_plan 5 套 legacy、三塔/四级塔/遗迹血甲 pending、兵营反补线 pending）择机推进。"
+    "next": "第548轮已把 script_inventory_report 的清单去重/actual 升序/undocumented 与 ghost 有序差集、annotations.generated_missing_script 从属与树序、runbook 提及清单脚本名纳入主审计只读契约并补正例与九漂移自检；下一步候选：继续核对 selftest_summary_report 与剩余跨报告字段边界（counts 分母与 info 正文在异常分支下的联动、closing_reports 失败通道的测试覆盖），以及历史债务（extras_detail 两件旧 docs-shadow、skill_plan 5 套 legacy、三塔/四级塔/遗迹血甲 pending、兵营反补线 pending）择机推进。"
   },
   "queue": [
     {
@@ -6900,6 +6900,30 @@
       "unit": "条",
       "status": "done",
       "at": "2026-12-20 22:25"
+    },
+    {
+      "id": "audit-round548-inventory-sublist-boundaries",
+      "target": {
+        "matchups": 555,
+        "inference": 592,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "current": {
+        "matchups": 555,
+        "inference": 1076,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "unit": "条",
+      "status": "done",
+      "at": "2026-12-20 23:25"
     }
   ],
   "completed": [],
@@ -11841,8 +11865,31 @@
       },
       "at": "2026-12-20 22:25",
       "summary": "给 page_freshness_report 补发布副本存在性与剩余边界契约：check_page_freshness.site_copy_report() 的副本页/仓库页存在性判断由 os.path.exists() 改为 os.path.isfile()，目录路径按 present=false 五键或缺 repo 八键分支处理，并新增副本页目录/仓库页目录两条自检（50→52）；quality_audit 语义层新增 site_copy.present 必须布尔、page_chars 存在即正整数且解析成功路径必带正整数 page_chars、docs-shadow 在 same_as_docs=true 时 docs_bytes==bytes 三点契约，并加四漂移自检；主审计自检 122→123 条、七套合计 260→263 条；新增 9 条 verified 定理（1058→1067），版本 0.9.275、info 17 条、counts 57 键。"
+    },
+    {
+      "round": 548,
+      "target": {
+        "matchups": 555,
+        "inference": 592,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "current": {
+        "matchups": 555,
+        "inference": 1076,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "at": "2026-12-20 23:25",
+      "summary": "给 script_inventory_report 补六个清单组子清单去重、actual 严格升序、undocumented/ghost 有序差集、annotations.generated_missing_script 去重与 data.documented 从属及树序、runbook.mentioned/prose_mentioned 脚本文件名边界五组只读契约；新增正例与九漂移两条主审计自检，主审计自检 123→125 条、七套合计 263→265 条；新增 9 条 verified 定理（1067→1076），版本 0.9.276、info 17 条、counts 57 键、页面叶值 80,013（+81）；并修正第547轮末条定理 application 中 79,933 笔误为 79,932。"
     }
   ],
-  "next": "第547轮新发现：check_page_freshness.site_copy_report() 曾用 os.path.exists() 判副本页与仓库页，路径为目录时会进 sha256_file() 抛 IsADirectoryError；已改 os.path.isfile() 并补目录边界自检，同时给 page_freshness 语义补 present 布尔、解析成功路径 page_chars 正分母、docs-shadow same_as_docs=true 时 bytes==docs_bytes 契约。下一步候选：继续核对 script_inventory_report 的 documented/actual/undocumented/ghost 子清单去重与顺序、annotations/runbook 子对象边界，以及 selftest_summary_report 的 suite 行 returncode/计数组合边界；历史债务（extras_detail 两件旧 docs-shadow、skill_plan 5 套 legacy、三塔/四级塔/遗迹血甲 pending、兵营反补线 pending）择机推进。",
-  "updated_at": "2026-12-20 22:25"
+  "next": "第548轮已把 script_inventory_report 的清单去重/actual 升序/undocumented 与 ghost 有序差集、annotations.generated_missing_script 从属与树序、runbook 提及清单脚本名纳入主审计只读契约并补正例与九漂移自检；下一步候选：继续核对 selftest_summary_report 与剩余跨报告字段边界（counts 分母与 info 正文在异常分支下的联动、closing_reports 失败通道的测试覆盖），以及历史债务（extras_detail 两件旧 docs-shadow、skill_plan 5 套 legacy、三塔/四级塔/遗迹血甲 pending、兵营反补线 pending）择机推进。",
+  "updated_at": "2026-12-20 23:25"
 }
