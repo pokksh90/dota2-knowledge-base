@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-21 00:25"
+    "last_updated": "2026-12-21 01:25"
   },
   "inferences": [
     {
@@ -14094,6 +14094,123 @@
       "derivation": "第549轮给 selftest_summary_report 补 live_summary=None fail-closed 与顶层/逐套键序漂移契约；新增正例与十漂移两条主审计自检，主审计自检由 125 条增至 127 条，七套合计由 265 条增至 267 条；info 仍 17 条、counts 仍 57 键；版本由 0.9.276 升至 0.9.277，推理层新增 9 条 verified 定理后由 1076 条增至 1085 条；重建页面后公开页面叶值由 80,013 增至 80,094（新增 9 条定理各 3 条 premises，计 81 个叶值）。",
       "conclusion": "第549轮收尾状态：版本 0.9.277、inference 1085、主审计自检 127 条、七套 267 条，info 17 条、counts 57 键，页面叶值 80,094。",
       "application": "发布与后续轮次以版本 0.9.277、inference 1085、自检 127/267 与叶值 80,094 为基线，继续核对剩余收尾报告与 schema 契约边界。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-report-drift-must-report-top-level-key-order-when-keysets-equal",
+      "title": "五份收尾报告顶层键集相同但顺序调换时必须报「顶层键序」漂移",
+      "premises": [
+        "closing-reports-check-must-compare-all-top-level-keys-and-name-diffs",
+        "closing-reports-must-be-compared-with-live-recompute-not-only-existence",
+        "selftest-summary-drift-must-detect-top-level-keys-and-order"
+      ],
+      "derivation": "_closing_report_drift() 先按实时键序做缺键/多键/逐值比较；第550轮在其末尾追加：当 set(doc.keys())==set(live.keys()) 且 list(doc.keys())!=list(live.keys()) 时追加「顶层键序」。因此键集与值都相同、仅顺序不同的报告不再返回空差异列表。",
+      "conclusion": "五份收尾报告的顶层键序属于实时漂移契约，顺序调换会被命名报出并置 drift=true。",
+      "application": "主审计正例用真实磁盘报告配同序副本通过；负例把每份报告顶层键倒序后断言 diffs 恰为 ['顶层键序']。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-report-drift-key-order-suppressed-when-keysets-differ",
+      "title": "顶层键集不同时只报缺键或多键，不混入「顶层键序」",
+      "premises": [
+        "closing-reports-check-must-compare-all-top-level-keys-and-name-diffs",
+        "closing-reports-five-spec-check-validates-drift-and-missing-live-report",
+        "selftest-summary-drift-extra-row-field-and-key-order-are-distinct-diagnoses"
+      ],
+      "derivation": "键序追加条件包含 set(doc.keys())==set(live.keys())；当文档多出键或实时多出键时，原循环已给出「多出键 <k>」（相对实时多出）或「缺少键 <k>」（实时有而文档缺），键集不等使追加条件为假。",
+      "conclusion": "缺键、多键与键序三种诊断互斥：键集不等时不报顶层键序，键集相等才比较顺序。",
+      "application": "负例给 count_claim_report 加 extra 键断言 diffs 仅 ['多出键 extra']，删 script_inventory_report 的 counts 键断言 diffs 仅 ['缺少键 counts']。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-report-drift-key-order-and-value-diff-coexist",
+      "title": "键序漂移与值差异可同时报出，且键序诊断追加在值差异之后",
+      "premises": [
+        "closing-reports-check-must-compare-all-top-level-keys-and-name-diffs",
+        "selftest-summary-drift-must-detect-top-level-keys-and-order",
+        "closing-reports-must-cover-all-five-live-recompute-reports"
+      ],
+      "derivation": "_closing_report_drift() 保留原循环对每个共有键做值比较并追加键名；循环结束后独立检查顶层键集相等且顺序不同并追加「顶层键序」。两个条件互不短路，因此同一报告既可列值差键名又以「顶层键序」收尾。",
+      "conclusion": "值差异与键序差异是可叠加的两条漂移诊断，单报值差不会掩盖顺序变化。",
+      "application": "负例把 count_claim_report 顶层倒序并改 claim_count 值，断言 diffs 长度 2 且集合恰为 {'claim_count','顶层键序'}。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-report-drift-key-order-is-relative-to-live-order",
+      "title": "顶层键序漂移以实时重算顺序为基准，文档与实时同序逆转不报漂移",
+      "premises": [
+        "closing-reports-check-must-compare-all-top-level-keys-and-name-diffs",
+        "closing-reports-must-be-compared-with-live-recompute-not-only-existence",
+        "closing-reports-check-must-warn-not-error-and-refresh-before-audit"
+      ],
+      "derivation": "键序判断比较 list(doc.keys()) 与 list(live.keys())：两者同时倒序时两个列表相等，不追加「顶层键序」，drift=false；仅实时倒序或仅文档倒序时列表不等，追加「顶层键序」。",
+      "conclusion": "漂移比较是文档相对实时的顺序差，不是对某个固定键序的绝对背板。",
+      "application": "负例分别验证文档与实时同时倒序时 drift=false/diffs=[]，以及仅实时倒序时 diffs=['顶层键序']。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-report-key-order-drift-keeps-semantic-diagnostic-independent",
+      "title": "顶层键序漂移与语义校验双通道独立，倒序文档同时触发 drift 与 semantic 问题",
+      "premises": [
+        "closing-report-semantic-problems-must-fail-closed-and-keep-drift-distinct",
+        "closing-reports-check-must-compare-all-top-level-keys-and-name-diffs",
+        "closing-reports-vs-counts-crosscheck-are-two-orthogonal-contracts"
+      ],
+      "derivation": "_closing_report_check() 对磁盘 doc 独立调用 _closing_report_semantics()，五份报告语义分支各自要求顶层键集与顺序固定；顶层倒序既让 _closing_report_drift() 追加「顶层键序」，也让对应 top-level 语义规则报错，因此 problems 同时含「与实时重算不一致（顶层键序）」和「语义校验失败」，drift 与 semantic 都为真。",
+      "conclusion": "键序进入漂移通道不替代语义校验；两者各自 fail-closed 并在单份结果中分别置位。",
+      "application": "负例对五份倒序文档逐一断言 drift=true、semantic=true、diffs 仅顶层键序且两类问题文案都存在。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-report-key-order-drift-counts-per-report-in-closing-reports-check",
+      "title": "_closing_reports_check 按报告分别累计键序漂移与语义问题份数",
+      "premises": [
+        "closing-reports-must-cover-all-five-live-recompute-reports",
+        "closing-reports-five-spec-check-validates-drift-and-missing-live-report",
+        "closing-report-semantic-problems-must-fail-closed-and-keep-drift-distinct"
+      ],
+      "derivation": "_closing_reports_check() 遍历 CLOSING_REPORT_SPECS 五份，逐份累计 res['drift'] 到 drifted、res['semantic'] 到 semantic 并汇总 problems。五份磁盘文档均倒序且实时为原序时，每份 drifted+1 且 semantic+1，汇总得 checked=5、drifted=5、semantic=5、ok=false。",
+      "conclusion": "汇总层的漂移份数与语义份数各自等于触发对应通道的报告数，不倒替也不合并。",
+      "application": "负例用自定义 loader 注入五份倒序文档，断言汇总 checked=5、drifted=5、semantic=5、ok=false 且问题同时含键序漂移与语义失败标签。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-report-key-order-nonobject-live-stays-object-type-diff",
+      "title": "实时结果非对象时仍只报「对象类型」，不进入键序比较",
+      "premises": [
+        "closing-reports-check-must-fail-closed-on-missing-corrupt-or-nonobject",
+        "closing-reports-check-must-compare-all-top-level-keys-and-name-diffs",
+        "closing-reports-five-spec-check-validates-drift-and-missing-live-report"
+      ],
+      "derivation": "_closing_report_drift() 在函数入口先判断 doc 与 live 是否都为 dict，非对象立即返回 ['对象类型']，早于键循环与键序追加；因此 live 传数组等非对象时不会出现「顶层键序」，drift=true 由对象类型差异驱动。",
+      "conclusion": "非对象实时结果保持原有早退诊断，键序契约不改变非对象失败分支。",
+      "application": "负例以数组作 live 调用单份检查，断言 drift=true 且 diffs=['对象类型']。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-report-key-order-positive-contract-anchors-five-real-disk-reports",
+      "title": "五份真实磁盘报告与同序实时副本的新正例锚定键序零误报",
+      "premises": [
+        "closing-reports-must-cover-all-five-live-recompute-reports",
+        "closing-reports-must-be-compared-with-live-recompute-not-only-existence",
+        "closing-reports-five-spec-check-validates-drift-and-missing-live-report"
+      ],
+      "derivation": "新增正例自检逐一读取五份真实 data/*_report/audit 文件，先断言磁盘顶层键序与合法夹具一致，再以同值同序深拷贝作为 live 调用 _closing_report_check()，断言 ok=true、drift=false、diffs=[]、semantic=false，并对 diag 做路径卫生检查。",
+      "conclusion": "真实落盘报告与合法同序实时副本均不被键序契约误报，夹具与生产键序保持一致。",
+      "application": "每次 quality_audit.py --selftest 运行该正例，确保新增键序诊断不破坏五份收尾报告的合法路径。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round550-audit-closing-report-top-level-key-order-bump-version-to-0.9.278-and-leaf-count-to-80175",
+      "title": "第550轮收尾报告顶层键序契约与九条定理将版本升至 0.9.278、页面叶值增至 80,175",
+      "premises": [
+        "closing-reports-check-must-compare-all-top-level-keys-and-name-diffs",
+        "closing-report-semantic-problems-must-fail-closed-and-keep-drift-distinct",
+        "closing-reports-must-cover-all-five-live-recompute-reports"
+      ],
+      "derivation": "本轮新增 9 条 verified 定理（1085→1094），每条含 6 个标量字段与 3 条 premises 共 9 个叶值，页面叶值增加 9×9=81，从 80,094 增至 80,175；主审计新增正例与负例两条自检（127→129，七套合计 267→269），info 仍 17 条、counts 仍 57 键，版本从 0.9.277 升至 0.9.278。",
+      "conclusion": "第550轮版本为 0.9.278，定理层 1094 条，主审计自检 129 条，页面叶值分母 80,175。",
+      "application": "收尾构建后由 page_freshness_report 实测叶值 80,175 对齐本定理，README/index/backlog 同步该版本与计数。",
       "confidence": "verified"
     }
   ]

@@ -666,6 +666,19 @@ live_summary=None 合法失败分支分别断言零误报/预期问题，再逐�
 顶层键序调换、逐套键序调换、逐套多出字段、suites 顺序对调、实时非对象、suite_passed 值差与
 readonly_total 值差十种漂移。主审计自检 125→127 条、七套合计 265→267 条；info 仍 17 条、counts
 仍 57 键；新增 9 条 verified 定理（1076→1085），版本升至 0.9.277。
+
+第 550 轮：给五份收尾报告的实时漂移比较补顶层键序契约。第 549 轮已给 selftest_summary 的 drift
+补顶层键序，但 _closing_report_drift() 仍只按缺键/多键和逐值比较，五份收尾报告顶层键集与值完全
+相同、仅键顺序调换时返回空差异列表（跳过 drift 诊断，只在语义分支以「top-level 键集与顺序」报出）；
+若键序与值差并存，drift 也只报值差。本轮在 _closing_report_drift() 末尾追加：仅当 doc 与 live
+顶层键集相同但 list(keys) 不同时追加「顶层键序」；存在缺键/多键时不追加键序，保持原「缺少键/
+多出键」诊断与相对 live 语义、值差和键序可同时报出。新增两条自检正例
+closing-reports-top-level-key-order-contract-accepts-real-disk-and-live-copies（读取五份真实磁盘
+报告逐一用同序副本作实时结果断言 ok=true/drift=false/diffs=[]，且夹具与磁盘顶层键序一致）与负例
+closing-reports-top-level-key-order-contract-rejects-drifts（五份逐一倒序顶层键断言 diffs 恰为
+「顶层键序」且语义仍独立报错，再验证缺键/多键不混入键序、仅值差、文档与实时同序逆转不报漂移、
+实时非对象与键序加值差并存）。主审计自检 127→129 条、七套合计 267→269 条；info 仍 17 条、
+counts 仍 57 键；新增 9 条 verified 定理（1085→1094），版本升至 0.9.278。
 """
 import hashlib
 import importlib
@@ -2407,6 +2420,9 @@ def _closing_report_drift(doc, live):
             diffs.append("多出键 %s" % key)
         elif doc.get(key) != live.get(key):
             diffs.append(str(key))
+    # 第550轮：顶层键集相同但顺序不同也须进入 drift 诊断；缺键/多键时只报缺/多，不混入键序。
+    if set(doc.keys()) == set(live.keys()) and list(doc.keys()) != list(live.keys()):
+        diffs.append("顶层键序")
     return diffs
 
 
@@ -8635,6 +8651,115 @@ def selftest():
             print("quality_audit: selftest round549 error %s: %s" % (type(_e).__name__, _e))
         record("selftest-summary-live-presence-and-key-order-boundaries-rejects-ten-drifts",
                ss_live_reject_ok_549)
+
+        # 第550轮：五份收尾报告顶层键集相同仅键序不同须报「顶层键序」，且缺键/多键不混入键序；
+        # 再用五份真实磁盘报告与同序副本验证正例。
+        cr_key_order_ok_550 = True
+        try:
+            _cr_labels_550 = [label for label, _ in CLOSING_REPORT_SPECS]
+            for _label_550 in _cr_labels_550:
+                _disk_550 = json.load(open(os.path.join(D, os.path.basename(_label_550)), encoding="utf-8"))
+                if list(_disk_550.keys()) != list(base_510[_label_550].keys()):
+                    cr_key_order_ok_550 = False
+                    print("quality_audit: selftest round550 fixture key order differs from disk %s" % _label_550)
+                    break
+                _res_550 = _closing_report_check(
+                    _label_550, os.path.join(D, os.path.basename(_label_550)),
+                    json.loads(json.dumps(_disk_550)))
+                _diag_550 = " ".join(_res_550["problems"])
+                if (_res_550["ok"] is not True or _res_550["drift"] is not False
+                        or _res_550["diffs"] != [] or _res_550["semantic"] is not False
+                        or _closing_report_drift(_disk_550, json.loads(json.dumps(_disk_550))) != []
+                        or _path_leaks(_diag_550, (td, os.path.abspath(td), ROOT))):
+                    cr_key_order_ok_550 = False
+                    print("quality_audit: selftest round550 legal disk report rejected %s -> %s"
+                          % (_label_550, _diag_550[:240] or "field mismatch"))
+                    break
+        except Exception as _e:  # noqa: BLE001
+            cr_key_order_ok_550 = False
+            print("quality_audit: selftest round550 positive error %s: %s" % (type(_e).__name__, _e))
+        record("closing-reports-top-level-key-order-contract-accepts-real-disk-and-live-copies",
+               cr_key_order_ok_550)
+
+        cr_key_order_reject_ok_550 = True
+        try:
+            def _cr_rev_550(obj):
+                return dict(reversed(list(obj.items())))
+
+            def _cr_check_550(label, doc_obj, live_obj):
+                return _closing_report_check(
+                    label, os.path.join(td, os.path.basename(label)), live_obj,
+                    loader=lambda _p, _o=doc_obj: json.dumps(_o, ensure_ascii=False))
+
+            _rev_docs_550 = {}
+            for _label_550 in [label for label, _ in CLOSING_REPORT_SPECS]:
+                _live_550 = json.loads(json.dumps(base_510[_label_550]))
+                _doc_rev_550 = _cr_rev_550(base_510[_label_550])
+                _rev_docs_550[os.path.basename(_label_550)] = _doc_rev_550
+                _res_550 = _cr_check_550(_label_550, _doc_rev_550, _live_550)
+                _diag_550 = " ".join(_res_550["problems"])
+                if (_res_550["ok"] is not False or _res_550["drift"] is not True
+                        or _res_550["diffs"] != ["顶层键序"] or _res_550["semantic"] is not True
+                        or "与实时重算不一致（顶层键序）" not in _diag_550
+                        or "语义校验失败" not in _diag_550
+                        or _path_leaks(_diag_550, (td, os.path.abspath(td), ROOT))):
+                    cr_key_order_reject_ok_550 = False
+                    print("quality_audit: selftest round550 reorder miss %s -> %s"
+                          % (_label_550, _diag_550[:240]))
+            _live_rev_sum_550 = json.loads(json.dumps(base_510))
+            _sum_550 = _closing_reports_check(
+                _live_rev_sum_550, root=td,
+                loader=lambda _p: json.dumps(_rev_docs_550[os.path.basename(_p)], ensure_ascii=False))
+            _sum_diag_550 = " ".join(_sum_550["problems"])
+            if (_sum_550["ok"] is not False or _sum_550["checked"] != 5
+                    or _sum_550["drifted"] != 5 or _sum_550["semantic"] != 5
+                    or "与实时重算不一致（顶层键序）" not in _sum_diag_550
+                    or "语义校验失败" not in _sum_diag_550
+                    or _path_leaks(_sum_diag_550, (td, os.path.abspath(td), ROOT))):
+                cr_key_order_reject_ok_550 = False
+                print("quality_audit: selftest round550 summary miss -> %s" % _sum_diag_550[:260])
+            _cc_550 = base_510["data/count_claim_report.json"]
+            _cc_extra_550 = json.loads(json.dumps(_cc_550))
+            _cc_extra_550["extra"] = 1
+            _r_extra = _cr_check_550("data/count_claim_report.json", _cc_extra_550, _cc_550)
+            _si_550 = base_510["data/script_inventory_report.json"]
+            _si_pop_550 = json.loads(json.dumps(_si_550))
+            _si_pop_550.pop("counts")
+            _r_pop = _cr_check_550("data/script_inventory_report.json", _si_pop_550, _si_550)
+            _pg_550 = base_510["data/page_freshness_report.json"]
+            _pg_val_550 = json.loads(json.dumps(_pg_550))
+            _pg_val_550["leaf_count"] = 6
+            _r_val = _cr_check_550("data/page_freshness_report.json", _pg_val_550, _pg_550)
+            _r_both_rev = _cr_check_550(
+                "data/count_claim_report.json", _cr_rev_550(_cc_550), _cr_rev_550(_cc_550))
+            _r_live_rev = _cr_check_550(
+                "data/count_claim_report.json", _cc_550, _cr_rev_550(_cc_550))
+            _r_obj = _cr_check_550("data/count_claim_report.json", _cc_550, [])
+            _cc_combo_550 = json.loads(json.dumps(_cc_550))
+            _cc_combo_550["claim_count"] = 1
+            _r_combo = _cr_check_550(
+                "data/count_claim_report.json", _cr_rev_550(_cc_combo_550), _cc_550)
+            _r_checks_550 = (
+                (_r_extra["diffs"] == ["多出键 extra"], "extra", _r_extra),
+                (_r_pop["diffs"] == ["缺少键 counts"], "pop", _r_pop),
+                (_r_val["diffs"] == ["leaf_count"], "value", _r_val),
+                (_r_both_rev["drift"] is False and _r_both_rev["diffs"] == [], "both rev", _r_both_rev),
+                (_r_live_rev["drift"] is True and _r_live_rev["diffs"] == ["顶层键序"],
+                 "live rev", _r_live_rev),
+                (_r_obj["drift"] is True and _r_obj["diffs"] == ["对象类型"], "obj", _r_obj),
+                (set(_r_combo["diffs"]) == {"claim_count", "顶层键序"}
+                 and len(_r_combo["diffs"]) == 2, "combo", _r_combo),
+            )
+            for _cond_550, _tag_550, _res_550 in _r_checks_550:
+                if not _cond_550:
+                    cr_key_order_reject_ok_550 = False
+                    print("quality_audit: selftest round550 %s miss diffs=%r diag=%s"
+                          % (_tag_550, _res_550["diffs"], " ".join(_res_550["problems"])[:240]))
+        except Exception as _e:  # noqa: BLE001
+            cr_key_order_reject_ok_550 = False
+            print("quality_audit: selftest round550 negative error %s: %s" % (type(_e).__name__, _e))
+        record("closing-reports-top-level-key-order-contract-rejects-drifts",
+               cr_key_order_reject_ok_550)
 
         # 第514轮追加两条：评估共享模块抽离风险后不改结构，改为七支脚本本地路径守卫与异常摘要的差分一致性测试，
         # 以及成功行/失败恢复路径的绝对路径排查夹具。
