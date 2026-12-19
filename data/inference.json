@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-20 15:25"
+    "last_updated": "2026-12-20 16:25"
   },
   "inferences": [
     {
@@ -13105,6 +13105,114 @@
       "derivation": "第539轮收尾为版本 0.9.267、定理 995 条、主审计自检 115 条、七套合计 252 条、info 17 条、counts 57 键、页面叶值 79,357。第540轮把 title/description/source/method/caveats/patch 的披露检查加入统计源契约并新增十三漂移自检，使主审计自检 115→116、七套 252→253、新增 9 条 verified 定理（995→1004），info 仍 17 条、counts 仍 57 键；页面叶值以页面新鲜度报告实测为准。",
       "conclusion": "第540轮收尾状态为版本 0.9.268、定理层 1004 条、主审计自检 116 条、七套合计 253 条、info 17 条、counts 57 键、页面叶值 79,429",
       "application": "用于核对第540轮之后的版本号、定理条数、自检条数、counts 键数与页面叶值；任何偏离说明披露契约或页面同步未完成。",
+      "confidence": "verified"
+    },
+    {
+      "id": "patch-stats-patch-purity-mixed-is-coach-visible-window-label",
+      "title": "patch_stats.meta.patch_purity=mixed 是教练可见的时间窗标签，不是可删的装饰说明",
+      "premises": [
+        "stats-source-contract-meta-fetched-at-valid-snapshot-clock",
+        "stats-source-contract-curated-asof-does-not-upgrade-evidence"
+      ],
+      "derivation": "patch_stats 取 OpenDota 最近 7 天滚动窗口，窗口内样本同时覆盖 7.42 与 7.42a，所以 meta.patch_purity 明确写为 mixed；若把它清空或改成 pure，教练就会误以为这份胜率与分档只来自 7.42a。第541轮契约要求 patch_purity 恰为 mixed，与抓取时间、补丁说明一起构成可复核的时间窗标签。",
+      "conclusion": "patch_stats.meta.patch_purity 须保持 mixed，表示统计窗口是 7.42 与 7.42a 混合样本",
+      "application": "教练引用补丁胜率或分档时须说明数据是混合窗口，不能把 7.42a 分档说成纯 7.42a 的版本结论；改写统计窗口时必须同步更新 patch_purity 与披露文本。",
+      "confidence": "verified"
+    },
+    {
+      "id": "patch-stats-patch-note-must-name-opendota-match-patch-only-mechanism",
+      "title": "patch_note 必须写明 OpenDota match_patch 只标机制版本且窗口覆盖两版本混合",
+      "premises": [
+        "patch-stats-patch-purity-mixed-is-coach-visible-window-label",
+        "matchup-stats-source-must-disclose-public-aggregate-not-opponent-profile"
+      ],
+      "derivation": "OpenDota 的 match_patch 字段只标 7.42，不区分字母补丁 7.42a；7.42a 是 2026-11-25 的字母平衡补丁，最近 7 天窗口覆盖 7.42 与 7.42a 混合样本。若 patch_note 被清空或删掉 OpenDota、match_patch、只标、两版本号与混合等关键信息，读者就无法理解为什么 patch 名为 7.42a 却是混合样本；因此契约要求这些片段齐全。",
+      "conclusion": "patch_stats.meta.patch_note 须说明 OpenDota match_patch 只标机制版本 7.42，并写明窗口覆盖 7.42 与 7.42a 混合样本",
+      "application": "用于核对补丁披露文本是否解释了机制版本与字母补丁的差别；教材或界面引用版本口径时应保留这条说明。",
+      "confidence": "verified"
+    },
+    {
+      "id": "patch-stats-mechanism-patch-and-letter-patch-must-be-prefix-variant",
+      "title": "meta.patch 与 mechanism_patch 须构成字母后缀变体（7.42a/7.42），固定机制层与补丁层对应关系",
+      "premises": [
+        "patch-stats-patch-purity-mixed-is-coach-visible-window-label",
+        "stats-source-contract-top-keys-and-historical-snapshot"
+      ],
+      "derivation": "patch_stats 同时保留 patch=7.42a 与 mechanism_patch=7.42：机制层按 7.42 记录，字母平衡补丁层按 7.42a 展示。若允许两者为空、相等或互不相关，patch_note 与 caveats 所说的机制层仍是 7.42 就失去机器可核对的锚点；因此契约要求二者非空，且 patch 为 mechanism_patch 加小写字母后缀。",
+      "conclusion": "patch_stats.meta.patch 与 mechanism_patch 须非空且满足 patch 为 mechanism_patch 的字母后缀变体，7.42a/7.42 的对应关系不可随意拆开",
+      "application": "用于检查补丁字段是否仍能区分机制版本与字母补丁；未来更新到新字母补丁时必须同时保留对应机制版本，不能只改其中一个字段。",
+      "confidence": "verified"
+    },
+    {
+      "id": "patch-stats-patch-released-date-bounded-by-fetched-at",
+      "title": "patch_released 须为有效日期且不得晚于 fetched_at 的抓取日期",
+      "premises": [
+        "stats-source-contract-meta-fetched-at-valid-snapshot-clock",
+        "patch-stats-mechanism-patch-and-letter-patch-must-be-prefix-variant"
+      ],
+      "derivation": "patch_released=2026-11-25 是 7.42a 的发布日，fetched_at=2026-11-27 15:10 是本次公开统计的抓取时间，样本窗口不可能包含抓取日之后才发布的补丁。第541轮契约同时校验日期格式、日历合法性与先后关系：patch_released 必须是 YYYY-MM-DD 有效日期，且不得晚于 fetched_at 的日期部分。",
+      "conclusion": "patch_stats.meta.patch_released 是补丁发布日声明，须格式合法且不晚于 meta.fetched_at 的抓取日期",
+      "application": "用于防止把抓取之后发布的补丁误标进当前统计窗口；更新抓取时间或补丁日期时须保证发布日不超过抓取日。",
+      "confidence": "verified"
+    },
+    {
+      "id": "patch-stats-caveats-must-retain-mixed-and-cannot-claim-pure",
+      "title": "patch_stats.meta.caveats 须保留混合样本、不能声称纯补丁与机制层未回填声明",
+      "premises": [
+        "patch-stats-patch-note-must-name-opendota-match-patch-only-mechanism",
+        "matchup-stats-caveats-are-part-of-contract-not-prose"
+      ],
+      "derivation": "patch_stats 的 caveats 中明确写着 7.42a 与 7.42 混合样本、不能声称纯 7.42a、机制层仍是 7.42 且 7.42a 的逐项数值改动未回填。若删掉这些措辞，读者可能把分档当作纯 7.42a 机制强度；契约要求 caveats 为非空、无重复、无空串字符串数组，正文同时保留混合、不能声称纯、机制层与两个版本号。",
+      "conclusion": "patch_stats.meta.caveats 是证据边界契约，须保留混合样本、不能声称纯 7.42a 与机制层未回填三项声明",
+      "application": "教练解释 7.42a 分档时必须同步说明混合样本与机制层未回填；编辑 caveats 时不能删掉这些限定或写入重复空项。",
+      "confidence": "verified"
+    },
+    {
+      "id": "patch-stats-source-url-pins-opendota-herostats-provenance",
+      "title": "meta.source 须写明 OpenDota 公开统计且 source_url 固定为 OpenDota heroStats 接口",
+      "premises": [
+        "matchup-stats-source-must-disclose-public-aggregate-not-opponent-profile",
+        "stats-source-contract-top-keys-and-historical-snapshot"
+      ],
+      "derivation": "patch_stats 的唯一取数来源是 OpenDota 公开 API /api/heroStats 的最近 7 天滚动窗口，只读公开比赛聚合、不涉及对手个人资料。第541轮契约要求 source 非空并同时含 OpenDota 与公开，source_url 恰为 https://api.opendota.com/api/heroStats，避免来源被改成匿名文本或指向无法复核的地址。",
+      "conclusion": "patch_stats.meta.source 与 source_url 共同锁定公开来源：须写明 OpenDota 公开统计并固定 heroStats 接口地址",
+      "application": "用于回答版本胜率与分档的数据来源；改写来源说明时不得删除公开统计限定，也不得把 source_url 改成无关或私有链接。",
+      "confidence": "verified"
+    },
+    {
+      "id": "patch-stats-disclosure-fail-closed-in-stats-source-contract-channel",
+      "title": "patch_stats 披露字段的缺失、空值、错类型或语义漂移均 fail-closed 进 stats_source_contract 通道",
+      "premises": [
+        "matchup-stats-disclosure-fail-closed-in-stats-source-contract-channel",
+        "patch-stats-caveats-must-retain-mixed-and-cannot-claim-pure"
+      ],
+      "derivation": "第541轮把 title/description/source/source_url/fetched_at/patch/mechanism_patch/patch_purity/patch_note/patch_released/caveats 的检查加入 _stats_source_contract_issues()，只追加中文诊断，不吞异常也不静默降级；所有问题仍经主审计既有 stats_source_contract: 前缀进入 ERRORS，不新增 counts 键、info 行或独立通道。",
+      "conclusion": "patch_stats 披露字段任一项缺失、空值、错类型或语义不符都会 fail-closed 并计入 stats_source_contract 错误",
+      "application": "看到 stats_source_contract 前缀报错时，应同时检查 matchup_stats.meta 与 patch_stats.meta 的披露字段，而不是只排查英雄算术或分桶。",
+      "confidence": "verified"
+    },
+    {
+      "id": "patch-stats-disclosure-selftest-rejects-eighteen-drifts",
+      "title": "新增十八漂移自检覆盖 patch_stats.meta 披露字段的空值、类型与语义边界",
+      "premises": [
+        "patch-stats-disclosure-fail-closed-in-stats-source-contract-channel",
+        "stats-source-contract-curated-asof-selftest-ten-drifts"
+      ],
+      "derivation": "自检 stats-source-contract-patch-disclosure-rejects-eighteen-drifts 复用已补全披露字段的第532轮双英雄合法夹具断言零误报，再逐一注入标题/描述空串、来源空或漏公开、来源 URL 漂移、抓取时间非法、patch 与 mechanism_patch 不构成字母变体、patch_purity 改 pure、patch_note 空/漏只标/漏混合、发布日期非法或晚于抓取日、caveats 非数组/重复/删不能声称纯/删机制层共十八种漂移，并断言对应中文诊断短语命中。",
+      "conclusion": "stats-source-contract-patch-disclosure-rejects-eighteen-drifts 作为主审计第 117 条自检验证 patch_stats 披露契约的正反例",
+      "application": "用于回归验证补丁披露契约；修改披露检查时沿用该夹具并同时检查合法零误报与十八种漂移各自命中具体诊断。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round541-audit-patch-disclosure-bump-version-to-0.9.269-and-leaf-count-79501",
+      "title": "第541轮补 patch_stats.meta 披露契约，版本升至 0.9.269、定理层 1013 条、自检 117 条",
+      "premises": [
+        "patch-stats-disclosure-selftest-rejects-eighteen-drifts",
+        "patch-stats-caveats-must-retain-mixed-and-cannot-claim-pure"
+      ],
+      "derivation": "第540轮收尾为版本 0.9.268、定理 1004 条、主审计自检 116 条、七套合计 253 条、info 17 条、counts 57 键、页面叶值 79,429。第541轮把 patch_stats.meta 的补丁纯度、来源、补丁说明、发布日期与 caveats 披露检查加入统计源契约并新增十八漂移自检，使主审计自检 116→117、七套 253→254、新增 9 条 verified 定理（1004→1013），info 仍 17 条、counts 仍 57 键；页面叶值以页面新鲜度报告实测为准。",
+      "conclusion": "第541轮收尾状态为版本 0.9.269、定理层 1013 条、主审计自检 117 条、七套合计 254 条、info 17 条、counts 57 键、页面叶值 79,501",
+      "application": "用于核对第541轮之后的版本号、定理条数、自检条数、counts 键数与页面叶值；任何偏离说明补丁披露契约或页面同步未完成。",
       "confidence": "verified"
     }
   ]

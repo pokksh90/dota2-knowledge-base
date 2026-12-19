@@ -529,6 +529,26 @@ stats-source-contract-matchup-disclosure-rejects-thirteen-drifts，以合法夹�
 caveats 非数组/空数组/含空串/重复/删弱证据/删 patch pending 共十三种漂移。主审计自检
 115→116 条、七套合计 252→253 条；info 仍 17 条、counts 仍 57 键；新增 9 条 verified
 定理（995→1004），版本升至 0.9.268。
+
+第 541 轮：把 patch_stats.meta 的补丁披露口径补成只读契约。此前 patch_stats 只校验样本
+计数、crosscheck.matched_heroes、tier_thresholds 与逐英雄算术，patch_purity=mixed、
+patch_note 说明 OpenDota 只标机制补丁以及 caveats 的混合样本/不能声称纯补丁声明都是
+自由文本；若被清空、改成 pure 或删掉免责声明也不会报错。本轮在
+_stats_source_contract_issues() 的 patch_stats 分支中要求：title/description 为非空字符串；
+source 含 OpenDota 与公开；source_url 恰为 https://api.opendota.com/api/heroStats；
+fetched_at 为 YYYY-MM-DD HH:MM 有效时间；patch 与 mechanism_patch 非空且 patch 为
+mechanism_patch 的字母后缀变体（如 7.42a/7.42）；patch_purity 恰为 mixed；patch_note
+非空且含 OpenDota、match_patch、只标、mechanism_patch、patch 与混合；patch_released
+为 YYYY-MM-DD 有效日期且不晚于 fetched_at 日期；caveats 为非空、无重复、无空串的字符串
+数组，正文须保留混合、不能声称纯、机制层及两个版本号声明。缺字段、空值、错类型或语义
+漂移均 fail-closed 记入既有 stats_source_contract 错误通道，不新增 counts 键或 info 行。
+第532轮最小夹具 _ps_532.meta 补齐上述披露字段；新增自检
+stats-source-contract-patch-disclosure-rejects-eighteen-drifts，以合法夹具零误报并逐一
+注入标题/描述空串、来源空或漏公开、来源 URL 漂移、抓取时间非法、patch 与
+mechanism_patch 不构成字母变体、patch_purity 改 pure、patch_note 空/漏只标/漏混合、
+发布日期非法或晚于抓取日、caveats 非数组/重复/删不能声称纯/删机制层共十八种漂移。
+主审计自检 116→117 条、七套合计 253→254 条；info 仍 17 条、counts 仍 57 键；新增 9 条
+verified 定理（1004→1013），版本升至 0.9.269。
 """
 import hashlib
 import importlib
@@ -3038,6 +3058,66 @@ def _stats_source_contract_issues(matchup_stats, patch_stats, heroes_doc):
         if not isinstance(ps_meta, dict):
             issues.append("patch_stats: meta 须为对象")
             ps_meta = {}
+        ps_title = ps_meta.get("title")
+        if not isinstance(ps_title, str) or not ps_title.strip():
+            issues.append("patch_stats: meta.title 须为非空字符串")
+        ps_desc = ps_meta.get("description")
+        if not isinstance(ps_desc, str) or not ps_desc.strip():
+            issues.append("patch_stats: meta.description 须为非空字符串")
+        ps_src = ps_meta.get("source")
+        if not isinstance(ps_src, str) or not ps_src.strip():
+            issues.append("patch_stats: meta.source 须为非空公开来源说明")
+        elif not ("OpenDota" in ps_src and "公开" in ps_src):
+            issues.append("patch_stats: meta.source 须明确 OpenDota 公开统计来源")
+        if ps_meta.get("source_url") != "https://api.opendota.com/api/heroStats":
+            issues.append("patch_stats: meta.source_url 须为 https://api.opendota.com/api/heroStats")
+        ps_fetched = ps_meta.get("fetched_at")
+        ps_fetched_ok = _snapshot_ts_ok(ps_fetched)
+        if not ps_fetched_ok:
+            issues.append("patch_stats: meta.fetched_at 须为 YYYY-MM-DD HH:MM 有效时间戳")
+        ps_patch = ps_meta.get("patch")
+        ps_mech = ps_meta.get("mechanism_patch")
+        if (not isinstance(ps_patch, str) or not ps_patch.strip()
+                or not isinstance(ps_mech, str) or not ps_mech.strip()
+                or not ps_patch.startswith(ps_mech) or len(ps_patch) <= len(ps_mech)
+                or not re.match(r"^[a-z]+$", ps_patch[len(ps_mech):])):
+            issues.append(
+                "patch_stats: meta.patch 与 mechanism_patch 须为非空且 patch 为 mechanism_patch 的字母后缀变体")
+        if ps_meta.get("patch_purity") != "mixed":
+            issues.append("patch_stats: meta.patch_purity 须保持 mixed（补丁窗口为混合样本）")
+        ps_note = ps_meta.get("patch_note")
+        if (not isinstance(ps_note, str) or not ps_note.strip()
+                or not all(tok in ps_note for tok in (
+                    "OpenDota", "match_patch", "只标", "混合"))
+                or not (isinstance(ps_mech, str) and ps_mech and ps_mech in ps_note)
+                or not (isinstance(ps_patch, str) and ps_patch and ps_patch in ps_note)):
+            issues.append(
+                "patch_stats: meta.patch_note 须写明 OpenDota match_patch 只标机制版本，并说明窗口覆盖两版本混合样本")
+        ps_released = ps_meta.get("patch_released")
+        ps_released_ok = False
+        if isinstance(ps_released, str) and re.match(r"^\d{4}-\d{2}-\d{2}$", ps_released):
+            try:
+                ps_released_ok = (
+                    datetime.strptime(ps_released, "%Y-%m-%d").strftime("%Y-%m-%d") == ps_released)
+            except ValueError:
+                ps_released_ok = False
+        if not ps_released_ok:
+            issues.append("patch_stats: meta.patch_released 须为 YYYY-MM-DD 有效日期")
+        elif ps_fetched_ok and ps_released > ps_fetched[:10]:
+            issues.append("patch_stats: meta.patch_released 不得晚于 meta.fetched_at 日期")
+        ps_caveats = ps_meta.get("caveats")
+        if (not isinstance(ps_caveats, list) or not ps_caveats
+                or any(not isinstance(c, str) or not c.strip() for c in ps_caveats)):
+            issues.append("patch_stats: meta.caveats 须为非空字符串列表")
+        elif len(set(ps_caveats)) != len(ps_caveats):
+            issues.append("patch_stats: meta.caveats 条目不得重复")
+        else:
+            ps_caveat_text = " ".join(ps_caveats)
+            if (not all(tok in ps_caveat_text for tok in ("混合", "不能声称纯", "机制层"))
+                    or not (isinstance(ps_patch, str) and ps_patch and ps_patch in ps_caveat_text)
+                    or not (isinstance(ps_mech, str) and ps_mech and ps_mech in ps_caveat_text)):
+                issues.append(
+                    "patch_stats: meta.caveats 须保留混合样本、不能声称纯补丁与机制层未回填声明")
         if not isinstance(ps_heroes, list):
             issues.append("patch_stats: heroes 须为数组")
             ps_heroes = []
@@ -6894,6 +6974,18 @@ def selftest():
 
             _ps_532 = {
                 "meta": {
+                    "title": "7.42a 公开对局英雄胜率与强度分档",
+                    "description": "供教练端回答版本强度与胜率的公开统计层，不代表职业 BP 强度。",
+                    "source": "OpenDota 公开 API /api/heroStats（最近 7 天滚动窗口）",
+                    "source_url": "https://api.opendota.com/api/heroStats",
+                    "fetched_at": "2026-01-01 00:00",
+                    "patch": "7.42a", "mechanism_patch": "7.42",
+                    "patch_purity": "mixed", "patch_released": "2025-12-30",
+                    "patch_note": "OpenDota match_patch 只标 7.42；7.42a 是 2025-12-30 的字母平衡补丁，窗口覆盖 7.42 与 7.42a 混合样本。",
+                    "caveats": [
+                        "全分段公开对局，不代表职业 BP 强度。",
+                        "7.42a 与 7.42 混合样本，不能声称纯 7.42a；机制层仍是 7.42，7.42a 的逐项数值改动未回填。",
+                    ],
                     "sample_picks": 200, "sample_matches": 20,
                     "tier_thresholds": {"S": 52.5, "A": 51.0, "B": 49.0, "C": 47.5, "D": None},
                     "crosscheck": {"matched_heroes": 2},
@@ -7333,6 +7425,80 @@ def selftest():
             print("quality_audit: selftest round540 error %s: %s" % (type(_e).__name__, _e))
         record("stats-source-contract-matchup-disclosure-rejects-thirteen-drifts",
                stats_disclosure_ok_540)
+
+        stats_patch_disclosure_ok_541 = False
+        try:
+            _ms_541 = json.loads(json.dumps(_ms_532))
+            _ps_541 = json.loads(json.dumps(_ps_532))
+            _st_base_541 = _stats_source_contract_issues(_ms_541, _ps_541, _hdoc_532)
+
+            def _st_mut_541(fn):
+                _m = json.loads(json.dumps(_ms_541))
+                _p = json.loads(json.dumps(_ps_541))
+                fn(_m, _p)
+                return " ".join(_stats_source_contract_issues(_m, _p, _hdoc_532))
+
+            def _pm_541(m, p):
+                return p["meta"]
+
+            _src_err_541 = "patch_stats: meta.source 须明确 OpenDota 公开统计来源"
+            _pair_err_541 = "patch_stats: meta.patch 与 mechanism_patch 须为非空且 patch 为 mechanism_patch 的字母后缀变体"
+            _note_err_541 = (
+                "patch_stats: meta.patch_note 须写明 OpenDota match_patch 只标机制版本，并说明窗口覆盖两版本混合样本")
+            _cav_err_541 = "patch_stats: meta.caveats 须为非空字符串列表"
+            _mix_err_541 = "patch_stats: meta.caveats 须保留混合样本、不能声称纯补丁与机制层未回填声明"
+            _st_cases_541 = (
+                (lambda m, p: _pm_541(m, p).__setitem__("title", ""),
+                 "patch_stats: meta.title 须为非空字符串"),
+                (lambda m, p: _pm_541(m, p).__setitem__("description", " "),
+                 "patch_stats: meta.description 须为非空字符串"),
+                (lambda m, p: _pm_541(m, p).__setitem__("source", ""),
+                 "patch_stats: meta.source 须为非空公开来源说明"),
+                (lambda m, p: _pm_541(m, p).__setitem__(
+                    "source", _pm_541(m, p)["source"].replace("公开", "")), _src_err_541),
+                (lambda m, p: _pm_541(m, p).__setitem__("source_url", "https://example.com/heroStats"),
+                 "patch_stats: meta.source_url 须为 https://api.opendota.com/api/heroStats"),
+                (lambda m, p: _pm_541(m, p).__setitem__("fetched_at", "2026-02-30 00:00"),
+                 "patch_stats: meta.fetched_at 须为 YYYY-MM-DD HH:MM 有效时间戳"),
+                (lambda m, p: _pm_541(m, p).__setitem__("patch", "7.42"), _pair_err_541),
+                (lambda m, p: _pm_541(m, p).pop("mechanism_patch"), _pair_err_541),
+                (lambda m, p: _pm_541(m, p).__setitem__("patch_purity", "pure"),
+                 "patch_stats: meta.patch_purity 须保持 mixed（补丁窗口为混合样本）"),
+                (lambda m, p: _pm_541(m, p).__setitem__("patch_note", ""), _note_err_541),
+                (lambda m, p: _pm_541(m, p).__setitem__(
+                    "patch_note", _pm_541(m, p)["patch_note"].replace("只标 ", "")), _note_err_541),
+                (lambda m, p: _pm_541(m, p).__setitem__(
+                    "patch_note", _pm_541(m, p)["patch_note"].replace("混合样本", "纯 7.42a 样本")),
+                 _note_err_541),
+                (lambda m, p: _pm_541(m, p).__setitem__("patch_released", "2026/11/25"),
+                 "patch_stats: meta.patch_released 须为 YYYY-MM-DD 有效日期"),
+                (lambda m, p: _pm_541(m, p).__setitem__("patch_released", "2026-01-02"),
+                 "patch_stats: meta.patch_released 不得晚于 meta.fetched_at 日期"),
+                (lambda m, p: _pm_541(m, p).__setitem__("caveats", "不是数组"), _cav_err_541),
+                (lambda m, p: _pm_541(m, p)["caveats"].__setitem__(1, _pm_541(m, p)["caveats"][0]),
+                 "patch_stats: meta.caveats 条目不得重复"),
+                (lambda m, p: _pm_541(m, p)["caveats"].__setitem__(
+                    1, "7.42a 与 7.42 混合样本，机制层仍是 7.42，7.42a 的逐项数值改动未回填。"),
+                 _mix_err_541),
+                (lambda m, p: _pm_541(m, p)["caveats"].__setitem__(
+                    1, "7.42a 与 7.42 混合样本，不能声称纯 7.42a；数值改动未回填。"),
+                 _mix_err_541),
+            )
+            _ok_541 = not _st_base_541
+            if _st_base_541:
+                print("quality_audit: selftest round541 base patch disclosure rejected %s"
+                      % (" | ".join(_st_base_541)[:240]))
+            for _mut, _expect in _st_cases_541:
+                _joined = _st_mut_541(_mut)
+                if _expect not in _joined:
+                    _ok_541 = False
+                    print("quality_audit: selftest round541 miss %s -> %s"
+                          % (_expect, _joined[:240]))
+            stats_patch_disclosure_ok_541 = _ok_541
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round541 error %s: %s" % (type(_e).__name__, _e))
+        record("stats-source-contract-patch-disclosure-rejects-eighteen-drifts",
+               stats_patch_disclosure_ok_541)
 
         # 第514轮追加两条：评估共享模块抽离风险后不改结构，改为七支脚本本地路径守卫与异常摘要的差分一致性测试，
         # 以及成功行/失败恢复路径的绝对路径排查夹具。
