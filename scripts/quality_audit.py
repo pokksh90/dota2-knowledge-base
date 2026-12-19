@@ -720,6 +720,22 @@ info 仍 17 条、counts 仍 57 键；新增 9 条 verified 定理（1103→1112
 quality-report-info-body-closing-reports-roster-and-topkeys-rejects-six-drifts（名单调序、缺名、重名、
 顶层键缺一份、含 0 段、句尾多余字符六种漂移逐一命中）。主审计自检 133→135 条、七套合计 273→275 条；
 info 仍 17 条、counts 仍 57 键；新增 9 条 verified 定理（1112→1121），版本升至 0.9.281。
+
+第 554 轮：补 closing_counts_crosscheck 的跨报告重叠分母边界。此前 _closing_counts_crosscheck_issues()
+只核 count_claim 的 claim_count/UNTAGGED/unresolved 与 skill_plan_audit 的 checked/strict/legacy/
+data_gaps/errors/warnings/plans，未核对 count_claim_report.actual.rules/inferences 是否与主审计
+counts.rules/inference 同源、skill_plan_audit.counts.heroes 是否等于 counts.heroes，也未核对
+count_claim_report.actual.data_gaps 与 counts.skill_plan_audit_data_gaps 同源。本轮追加四条整数核对：
+counts.rules 等于 count_claim_report.actual.rules、counts.inference 等于 count_claim_report.actual.inferences
+（actual 缺失或非对象报问题）、counts.heroes 等于 skill_plan_audit.counts.heroes、counts.skill_plan_audit_data_gaps
+等于 count_claim_report.actual.data_gaps，均走 _eq_count 拒绝 bool 与非整数。同步给第533轮交叉核对夹具补
+heroes/rules/inference 与 actual 三键。新增两条主审计自检：
+closing-counts-crosscheck-actual-and-skill-heroes-accepts-boundaries（合法夹具零误报，并验证多位数计数
+127/65/1121 与 data_gaps=0 两条边界通过）与
+closing-counts-crosscheck-actual-and-skill-heroes-rejects-eight-drifts（counts.rules 漂移、counts.inference
+漂移、actual.rules 漂移、actual.inferences 漂移、skill counts.heroes 漂移、actual.data_gaps 漂移、
+actual 缺 rules 键与 bool 冒充整数八种漂移逐一命中）。主审计自检 135→137 条、七套合计 275→277 条；
+info 仍 17 条、counts 仍 57 键；新增 9 条 verified 定理（1121→1130），版本升至 0.9.282。
 """
 import hashlib
 import importlib
@@ -2599,6 +2615,15 @@ def _closing_counts_crosscheck_issues(counts, reports, selftest_report=None):
         if n_unres is not None:
             _eq_count("count_claims_unresolved", n_unres,
                       "count_claim_report.unresolved 长度")
+        # 第554轮：count_claim_report.actual 的 rules/inferences 须与 counts 同源一致。
+        cc_actual = cc.get("actual")
+        if not isinstance(cc_actual, dict):
+            issues.append("count_claim_report.actual 须为对象")
+        else:
+            _eq_count("rules", cc_actual.get("rules"),
+                      "count_claim_report.actual.rules")
+            _eq_count("inference", cc_actual.get("inferences"),
+                      "count_claim_report.actual.inferences")
 
     pf = reports.get("data/page_freshness_report.json")
     if not isinstance(pf, dict):
@@ -2762,6 +2787,12 @@ def _closing_counts_crosscheck_issues(counts, reports, selftest_report=None):
             if _is_int_not_bool(spa_checked) and _is_int_not_bool(spa_counts.get("plans")) \
                     and spa_counts.get("plans") != spa_checked:
                 issues.append("skill_plan_audit.counts.plans 须等于 checked")
+            # 第554轮：skill_plan_audit.counts.heroes 须与 counts.heroes 同源一致。
+            _eq_count("heroes", spa_counts.get("heroes"),
+                      "skill_plan_audit.counts.heroes")
+            if isinstance(cc, dict) and isinstance(cc.get("actual"), dict):
+                _eq_count("skill_plan_audit_data_gaps", cc["actual"].get("data_gaps"),
+                          "count_claim_report.actual.data_gaps")
         else:
             issues.append("skill_plan_audit.counts 须为对象")
 
@@ -7520,6 +7551,7 @@ def selftest():
         closing_counts_crosscheck_ok_533 = False
         try:
             _ccx_counts_533 = {
+                "heroes": 4, "rules": 5, "inference": 6,
                 "count_claims": 3, "count_claims_untagged": 1, "count_claims_unresolved": 1,
                 "page_freshness_diffs": 1, "page_freshness_leaves": 5,
                 "page_freshness_site_copy_same": True,
@@ -7549,6 +7581,7 @@ def selftest():
                 "data/count_claim_report.json": {
                     "claim_count": 3, "counts": {"UNTAGGED": 1},
                     "unresolved": [["tactics", "p", "c", 1]],
+                    "actual": {"rules": 5, "inferences": 6, "data_gaps": 1},
                 },
                 "data/page_freshness_report.json": {
                     "diff_count": 1, "leaf_count": 5,
@@ -9186,6 +9219,87 @@ def selftest():
             print("quality_audit: selftest round553 negative error %s: %s" % (type(_e).__name__, _e))
         record("quality-report-info-body-closing-reports-roster-and-topkeys-rejects-six-drifts",
                qri_closing_reject_ok_553)
+
+        # 第554轮：closing_counts_crosscheck 跨报告重叠分母（actual.rules/inferences/data_gaps、skill counts.heroes）。
+        ccx_actual_accept_ok_554 = False
+        try:
+            _ccxa_base_554 = json.loads(json.dumps(_ccx_counts_534))
+            _ccxa_rep_base_554 = json.loads(json.dumps(_ccx_reports_534))
+            _ccxa_ss_base_554 = json.loads(json.dumps(_ccx_ss_534))
+            _n0_554 = _closing_counts_crosscheck_issues(
+                _ccxa_base_554, _ccxa_rep_base_554, _ccxa_ss_base_554)
+            _ok_554 = not _n0_554
+            if _n0_554:
+                print("quality_audit: selftest round554 base actual/heroes rejected %s"
+                      % (" | ".join(_n0_554)[:240]))
+            # 边界一：多位数计数（heroes=127/rules=65/inference=1121）；边界二：data_gaps=0。
+            _ccxa_multi_c_554 = json.loads(json.dumps(_ccxa_base_554))
+            _ccxa_multi_r_554 = json.loads(json.dumps(_ccxa_rep_base_554))
+            _ccxa_multi_c_554.update({"heroes": 127, "rules": 65, "inference": 1121})
+            _ccxa_multi_r_554["data/count_claim_report.json"]["actual"].update(
+                {"rules": 65, "inferences": 1121})
+            _ccxa_multi_r_554["data/skill_plan_audit.json"]["counts"]["heroes"] = 127
+            _n1_554 = _closing_counts_crosscheck_issues(
+                _ccxa_multi_c_554, _ccxa_multi_r_554, _ccxa_ss_base_554)
+            _ccxa_zero_c_554 = json.loads(json.dumps(_ccxa_base_554))
+            _ccxa_zero_r_554 = json.loads(json.dumps(_ccxa_rep_base_554))
+            _ccxa_zero_c_554["skill_plan_audit_data_gaps"] = 0
+            _ccxa_zero_r_554["data/count_claim_report.json"]["actual"]["data_gaps"] = 0
+            _ccxa_zero_r_554["data/skill_plan_audit.json"]["data_gaps"] = []
+            _n2_554 = _closing_counts_crosscheck_issues(
+                _ccxa_zero_c_554, _ccxa_zero_r_554, _ccxa_ss_base_554)
+            if _n1_554 or _n2_554:
+                _ok_554 = False
+                print("quality_audit: selftest round554 positive edges rejected %s | %s"
+                      % (" ".join(_n1_554)[:120], " ".join(_n2_554)[:120]))
+            ccx_actual_accept_ok_554 = _ok_554
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round554 positive error %s: %s" % (type(_e).__name__, _e))
+        record("closing-counts-crosscheck-actual-and-skill-heroes-accepts-boundaries",
+               ccx_actual_accept_ok_554)
+
+        ccx_actual_reject_ok_554 = False
+        try:
+            def _ccxa_mut_554(fn):
+                _c = json.loads(json.dumps(_ccxa_base_554))
+                _r = json.loads(json.dumps(_ccxa_rep_base_554))
+                fn(_c, _r)
+                return " ".join(_closing_counts_crosscheck_issues(
+                    _c, _r, _ccxa_ss_base_554))
+
+            _ccxa_cases_554 = (
+                (lambda c, r: c.__setitem__("rules", 4),
+                 "rules 须与 count_claim_report.actual.rules 一致"),
+                (lambda c, r: c.__setitem__("inference", 7),
+                 "inference 须与 count_claim_report.actual.inferences 一致"),
+                (lambda c, r: r["data/count_claim_report.json"]["actual"].__setitem__("rules", 4),
+                 "rules 须与 count_claim_report.actual.rules 一致"),
+                (lambda c, r: r["data/count_claim_report.json"]["actual"].__setitem__("inferences", 7),
+                 "inference 须与 count_claim_report.actual.inferences 一致"),
+                (lambda c, r: r["data/skill_plan_audit.json"]["counts"].__setitem__("heroes", 3),
+                 "heroes 须与 skill_plan_audit.counts.heroes 一致"),
+                (lambda c, r: r["data/count_claim_report.json"]["actual"].__setitem__("data_gaps", 0),
+                 "skill_plan_audit_data_gaps 须与 count_claim_report.actual.data_gaps 一致"),
+                (lambda c, r: r["data/count_claim_report.json"]["actual"].pop("rules"),
+                 "rules 须与 count_claim_report.actual.rules 一致"),
+                (lambda c, r: (c.__setitem__("rules", 1),
+                               r["data/count_claim_report.json"]["actual"].__setitem__("rules", True)),
+                 "rules 须与 count_claim_report.actual.rules 一致"),
+            )
+            for _mut_554, _expect_554 in _ccxa_cases_554:
+                _joined_554 = _ccxa_mut_554(_mut_554)
+                if _expect_554 not in _joined_554:
+                    _ok_554 = False
+                    print("quality_audit: selftest round554 miss %s -> %s"
+                          % (_expect_554, _joined_554[:240]))
+                    break
+            else:
+                _ok_554 = True
+            ccx_actual_reject_ok_554 = _ok_554
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round554 negative error %s: %s" % (type(_e).__name__, _e))
+        record("closing-counts-crosscheck-actual-and-skill-heroes-rejects-eight-drifts",
+               ccx_actual_reject_ok_554)
 
         # 第514轮追加两条：评估共享模块抽离风险后不改结构，改为七支脚本本地路径守卫与异常摘要的差分一致性测试，
         # 以及成功行/失败恢复路径的绝对路径排查夹具。

@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-21 04:25"
+    "last_updated": "2026-12-21 05:25"
   },
   "inferences": [
     {
@@ -14562,6 +14562,123 @@
       "derivation": "本轮新增 9 条 verified 定理（1112→1121），每条含 6 个标量字段与 3 条 premises 共 9 个叶值，页面叶值增加 9×9=81，从 80,337 增至 80,418；主审计新增正例边界与六漂移负例两条自检（133→135，七套合计 273→275），info 仍 17 条、counts 仍 57 键，版本从 0.9.280 升至 0.9.281。",
       "conclusion": "第553轮版本为 0.9.281，定理层 1121 条，主审计自检 135 条，页面叶值分母 80,418。",
       "application": "收尾构建后由 page_freshness_report 实测叶值 80,418 对齐本定理，README/index/backlog 同步该版本与计数。",
+      "confidence": "verified"
+    },
+    {
+      "id": "crosscheck-count-claim-actual-rules-must-equal-quality-counts-rules",
+      "title": "closing_counts_crosscheck 须核对 count_claim_report.actual.rules 与主审计 counts.rules 同源相等",
+      "premises": [
+        "closing-counts-crosscheck-count-claims-denominators",
+        "closing-reports-vs-counts-crosscheck-are-two-orthogonal-contracts",
+        "closing-counts-crosscheck-audit-internal-arithmetic-relations"
+      ],
+      "derivation": "count_claim_report.actual 是收尾计数检查对数据文件实际条数的快照，主审计 counts.rules 来自同一次实时加载的 rules 原则数；两者本应相等。此前交叉核对只读 claim_count、UNTAGGED 与 unresolved，不读 actual.rules，故 actual.rules 被单点篡改时可通过。本轮在 cc.actual 为对象时追加 _eq_count(\"rules\", cc_actual.get(\"rules\"))，要求整数非 bool 且等于 counts.rules。",
+      "conclusion": "count_claim_report.actual.rules 与 counts.rules 必须相等，否则 closing_counts_crosscheck 报错。",
+      "application": "用于拦截收尾计数报告实际条数与主审计实时分母脱节（如数据增减但报告快照未重算）。",
+      "confidence": "verified"
+    },
+    {
+      "id": "crosscheck-count-claim-actual-inferences-must-equal-quality-counts-inference",
+      "title": "closing_counts_crosscheck 须核对 count_claim_report.actual.inferences 与主审计 counts.inference 同源相等",
+      "premises": [
+        "closing-counts-crosscheck-count-claims-denominators",
+        "closing-reports-vs-counts-crosscheck-are-two-orthogonal-contracts",
+        "closing-counts-crosscheck-main-wiring-and-info-line"
+      ],
+      "derivation": "定理层增删时 data/inference.json 条数变化，check_count_claims 会重算 actual.inferences，主审计 counts.inference 由 inf_ids 实时集合得到；若收尾报告未重跑，actual.inferences 过期。本轮追加 _eq_count(\"inference\", cc_actual.get(\"inferences\"))，同走非负整数非 bool 校验。",
+      "conclusion": "count_claim_report.actual.inferences 必须等于 counts.inference，否则交叉核对失败。",
+      "application": "确保每轮新增定理后必须先重跑 check_count_claims.py --write-report，否则主审计报错阻止提交。",
+      "confidence": "verified"
+    },
+    {
+      "id": "crosscheck-skill-plan-audit-counts-heroes-must-equal-quality-counts-heroes",
+      "title": "closing_counts_crosscheck 须核对 skill_plan_audit.counts.heroes 与 counts.heroes 同源相等",
+      "premises": [
+        "closing-counts-crosscheck-skill-plan-audit-denominators",
+        "closing-counts-crosscheck-audit-internal-arithmetic-relations",
+        "closing-counts-crosscheck-main-wiring-and-info-line"
+      ],
+      "derivation": "skill_plan_audit.counts.heroes 表示英雄总数，主审计 counts.heroes 是 heroes.json 实时英雄数；此前仅校验 plans==checked 与 heroes>=checked，二者可各自漂移（如 heroes 写成 128 仍大于 checked 126 而通过）。本轮在 spa.counts 分支追加 _eq_count(\"heroes\", spa_counts.get(\"heroes\"))。",
+      "conclusion": "skill_plan_audit.counts.heroes 必须等于 counts.heroes，否则交叉核对失败。",
+      "application": "拦截加点方案审计报告英雄分母与主审计英雄总数不一致。",
+      "confidence": "verified"
+    },
+    {
+      "id": "crosscheck-count-claim-actual-data-gaps-must-equal-skill-plan-data-gaps-count",
+      "title": "closing_counts_crosscheck 须核对 count_claim_report.actual.data_gaps 与 counts.skill_plan_audit_data_gaps 同源相等",
+      "premises": [
+        "closing-counts-crosscheck-skill-plan-audit-denominators",
+        "closing-counts-crosscheck-audit-internal-arithmetic-relations",
+        "closing-counts-crosscheck-count-claims-denominators"
+      ],
+      "derivation": "check_count_claims 的 actual.data_gaps 直接取 len(skill_plan_audit.data_gaps)，主审计 counts.skill_plan_audit_data_gaps 也来自同一实时报告，两者应与 data_gaps 数组长度三方一致。本轮在 spa.counts 分支追加 _eq_count(\"skill_plan_audit_data_gaps\", cc_actual.get(\"data_gaps\"))。",
+      "conclusion": "count_claim_report.actual.data_gaps 必须等于 counts.skill_plan_audit_data_gaps，否则交叉核对失败。",
+      "application": "保证数据缺口计数在收尾计数报告与主审计 counts 之间同源。",
+      "confidence": "verified"
+    },
+    {
+      "id": "crosscheck-actual-and-skill-heroes-rejects-bool-and-missing-keys",
+      "title": "跨报告 actual 与 skill counts.heroes 核对对缺失键与 bool 冒充整数 fail-closed",
+      "premises": [
+        "closing-counts-crosscheck-audit-reports-fail-closed-on-missing-or-bad-list",
+        "closing-counts-crosscheck-audit-selftest-seventeen-drifts",
+        "closing-counts-crosscheck-leveling-budget-report-denominators"
+      ],
+      "derivation": "_eq_count 使用 _is_int_not_bool 同时校验两侧，expected 取 cc_actual.get(...) 时缺键得 None，必触发不一致；cc.actual 非对象或缺失直接追加「count_claim_report.actual 须为对象」。True/False 在 Python 中等于 1/0，但 _is_int_not_bool 拒绝 bool，故 bool 冒充整数也报错。",
+      "conclusion": "actual 缺键、actual 非对象或任一侧为 bool 均不能通过四项新增核对。",
+      "application": "防止用空值或布尔值绕过跨报告分母一致性检查。",
+      "confidence": "verified"
+    },
+    {
+      "id": "crosscheck-actual-and-skill-heroes-boundaries-accept-multidigit-and-zero-gap",
+      "title": "新增跨报告核对接受多位数计数与 data_gaps=0 两条边界",
+      "premises": [
+        "closing-counts-crosscheck-audit-selftest-seventeen-drifts",
+        "closing-counts-crosscheck-prefix-fixture-carries-consistent-prefix-counts",
+        "closing-counts-crosscheck-prefix-selftest-twelve-drifts"
+      ],
+      "derivation": "_eq_count 仅要求非负整数非 bool 且相等，不限制位数或最小值。自检正例在合法夹具零误报基础上：边界一把 heroes/rules/inference 设为 127/65/1121 并在 actual 与 skill counts.heroes 同步，边界二把 data_gaps 与 counts.skill_plan_audit_data_gaps 同步改为 0 并清空 spa.data_gaps。",
+      "conclusion": "多位数计数与零 data_gaps 边界均零误报，新增核对不误伤合法报告。",
+      "application": "selftest 用两条正例边界锁定新核对的宽松度，避免误报回归。",
+      "confidence": "verified"
+    },
+    {
+      "id": "crosscheck-actual-and-skill-heroes-selftest-rejects-eight-drifts",
+      "title": "新增两条主审计自检之一以八种单点漂移锁定跨报告核对",
+      "premises": [
+        "closing-counts-crosscheck-audit-selftest-seventeen-drifts",
+        "closing-counts-crosscheck-prefix-selftest-twelve-drifts",
+        "closing-counts-crosscheck-selftest-rejects-ten-drifts"
+      ],
+      "derivation": "负例逐项篡改：counts.rules 5→4、counts.inference 6→7、actual.rules 5→4、actual.inferences 6→7、skill counts.heroes 4→3、actual.data_gaps 1→0、actual 删除 rules 键、counts.rules=1 同时 actual.rules=True，八种单点漂移均断言命中对应「须与…一致」文案。",
+      "conclusion": "closing-counts-crosscheck-actual-and-skill-heroes-rejects-eight-drifts 覆盖四条新核对的八个失败面。",
+      "application": "随后续改动误删或放宽任一核对时，该自检立即失败。",
+      "confidence": "verified"
+    },
+    {
+      "id": "crosscheck-cross-report-denominators-keep-17-infos-and-57-counts",
+      "title": "跨报告重叠分母补充不改变 info 17 条与 counts 57 键结构",
+      "premises": [
+        "quality-report-negative-branch-preserves-17-infos-and-57-counts",
+        "closing-counts-crosscheck-prefix-preserves-8-57-17",
+        "closing-counts-crosscheck-prefix-info-body-unchanged"
+      ],
+      "derivation": "四项新增核对复用既有 counts 键 heroes/rules/inference/skill_plan_audit_data_gaps 与既有交叉核对 info 正文，不新增 counts 键、不新增 info 标签、不改 info 标签序列，仅复用既有「closing_counts_crosscheck: …交叉核对未通过/一致」通道。",
+      "conclusion": "info 仍 17 条、counts 仍 57 键、自检套件仍 7 套，主审计自检 135→137 条，七套合计 275→277 条。",
+      "application": "保持 quality_report 契约与页面数据结构稳定，只增审计强度。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round554-audit-cross-report-overlap-counters-bump-version-to-0.9.282-and-leaf-count-to-80499",
+      "title": "第554轮跨报告重叠分母核对与九条定理将版本升至 0.9.282、页面叶值增至 80,499",
+      "premises": [
+        "round553-audit-info-closing-reports-roster-bump-version-to-0.9.281-and-leaf-count-to-80418",
+        "quality-info-closing-reports-roster-contract-keeps-17-info-and-57-counts",
+        "closing-counts-crosscheck-prefix-preserves-8-57-17"
+      ],
+      "derivation": "本轮新增 9 条 verified 定理（1121→1130），每条含 6 个标量字段与 3 条 premises 共 9 个叶值，页面叶值增加 9×9=81，从 80,418 增至 80,499；主审计新增正例边界与八漂移负例两条自检（135→137，七套合计 275→277），info 仍 17 条、counts 仍 57 键，版本从 0.9.281 升至 0.9.282。",
+      "conclusion": "第554轮版本为 0.9.282，定理层 1130 条，主审计自检 137 条，页面叶值分母 80,499。",
+      "application": "收尾构建后由 page_freshness_report 实测叶值 80,499 对齐本定理，README/index/backlog 同步该版本与计数。",
       "confidence": "verified"
     }
   ]
