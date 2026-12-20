@@ -907,6 +907,20 @@ quality-report-contract-root-failure-zero-leaves-accepts-exact-and-rejects-three
 closing-counts-crosscheck-root-failure-zero-leaves-stays-consistent-and-rejects-two-drifts。
 主审计自检 153→155 条、七套合计 293→295 条；info 仍 17 条、counts 仍 57 键；
 新增 9 条 verified 定理（1202→1211），版本升至 0.9.291、页面叶值 81,147→81,228。
+
+第 564 轮：把坏页根失败链路固化成进程内轻量常驻回归，不复制仓库、不启子进程。先把 main()
+里 page_freshness info 行拼装抽成共享纯函数 _page_freshness_info_line(report)（main 与自检共用，
+输出与旧内联文案逐字一致），再在 selftest() 末尾追加两条：
+resident-broken-page-real-build-report-passes-main-contract-and-crosscheck-with-drifts 在临时目录
+用真实 check_page_freshness.build_report() 生成不可解析页（同字节发布副本：present=true/same=true）
+与缺页（发布目录缺失：present=false）两份根失败报告，断言各自 diff_count=1/leaf_count=0/
+top_keys=0/version=None/无 page_chars，经共享格式化函数写入质量报告夹具后同时通过
+_quality_report_contract_issues 与 _closing_counts_crosscheck_issues，并断言契约拒绝 diffs 2/0
+与 info 差异数漂移、跨核对拒绝 diff_count 2 与 leaf_count 1；
+page-freshness-info-formatter-keeps-three-site-branches-and-path-hygiene 断言共享格式化函数在
+副本一致/落后含 extras 分类/未见三分支的固定文案与零临时路径泄漏。
+主审计自检 155→157 条、七套合计 295→297 条（19/11/12/13/52/33/157）；info 仍 17 条、
+counts 仍 57 键；新增 9 条 verified 定理（1211→1220），版本升至 0.9.292、页面叶值 81,228→81,309。
 """
 import hashlib
 import importlib
@@ -5013,6 +5027,36 @@ def _quality_report_contract_issues(report):
         issues.append("quality_report_contract_count_keys 须等于 %d" % len(_QUALITY_COUNTS_KEYS))
     issues.extend(_quality_info_body_issues(report))
     return issues
+
+
+def _page_freshness_info_line(report):
+    """第564轮：把 page_freshness 报告拼成主审计 info 行；main 与自检共用同一份文案口径。"""
+    sc = report.get("site_copy") or {}
+    extras = sc.get("extras") or []
+    extras_detail = sc.get("extras_detail") or []
+    extras_shadow = [d for d in extras_detail if d.get("kind") == "docs-shadow"]
+    extras_shadow_differs = sum(1 for d in extras_shadow if d.get("same_as_docs") is False)
+    if extras:
+        extra_text = ("；副本目录 %s 另有 %d 个额外文件不在比对内（%s）——不归 git 管，勿在该目录执行旧构建器以免覆盖副本"
+                      % (sc.get("dir", "../dota2-kb-site"), len(extras), "、".join(extras)))
+        if extras_detail:
+            extra_text += ("；其中 %d 个与 docs/ 同名（字节与 docs/ 不同 %d 个、相同 %d 个）、无同名 %d 个"
+                           % (len(extras_shadow), extras_shadow_differs,
+                              len(extras_shadow) - extras_shadow_differs,
+                              len(extras_detail) - len(extras_shadow)))
+    else:
+        extra_text = "；副本目录无额外文件"
+    if not sc.get("present"):
+        site_text = "发布副本 %s 未见（未比对）" % sc.get("path")
+    elif bool(sc.get("same")):
+        site_text = "发布副本 %s 与仓库页逐字节一致（%d 字节）" % (sc["path"], sc.get("site_bytes", 0))
+    else:
+        site_text = ("发布副本 %s 落后于仓库页（仓库 %s 字节 vs 副本 %s 字节）"
+                     % (sc.get("path"), sc.get("repo_bytes"), sc.get("site_bytes")))
+    return ("page_freshness: %s 与现源一致=%s（版本 %s，比对 %d 个顶层键、%d 个叶值，忽略 %s；差异 %d 处）；%s%s"
+            % (report["page"], "是" if report["ok"] else "否", report.get("version"),
+               report["top_keys"], report["leaf_count"], ", ".join(report["ignored"]),
+               report["diff_count"], site_text, extra_text))
 
 
 def selftest():
@@ -11439,6 +11483,172 @@ def selftest():
                   % (type(_e).__name__, _e))
         record("closing-counts-crosscheck-root-failure-zero-leaves-stays-consistent-and-rejects-two-drifts",
                cc_root_ok_563)
+
+        # 第564轮追加两条：把坏页链路固化成进程内轻量常驻回归——不复制仓库、不启子进程，
+        # 直接调用真实 check_page_freshness.build_report() 生成缺页与不可解析页两份根失败报告，
+        # 经共享格式化函数进入主审计报告契约与跨报告计数校验，再验证契约/跨核对拒绝对应漂移。
+        resident_root_ok_564 = False
+        formatter_ok_564 = False
+        try:
+            import check_page_freshness as _cpf_564
+
+            _fx_564 = os.path.join(td, "resident-broken-564")
+            _docs_u_564 = os.path.join(_fx_564, "unparsable", "repo", "docs")
+            _site_u_564 = os.path.join(_fx_564, "unparsable", "dota2-kb-site")
+            os.makedirs(_docs_u_564, exist_ok=True)
+            os.makedirs(_site_u_564, exist_ok=True)
+            _broken_564 = b"<html>broken-page-564-resident-regression</html>"
+            _page_u_564 = os.path.join(_docs_u_564, "index.html")
+            _copy_u_564 = os.path.join(_site_u_564, "index.html")
+            with open(_page_u_564, "wb") as _f564:
+                _f564.write(_broken_564)
+            with open(_copy_u_564, "wb") as _f564:
+                _f564.write(_broken_564)
+            _pf_u_564 = _cpf_564.build_report(
+                page_path=_page_u_564, site_copy=_copy_u_564,
+                site_dir=_site_u_564, docs_dir=_docs_u_564)
+
+            _docs_m_564 = os.path.join(_fx_564, "missing", "repo", "docs")
+            os.makedirs(_docs_m_564, exist_ok=True)
+            _page_m_564 = os.path.join(_docs_m_564, "index.html")
+            _site_m_564 = os.path.join(_fx_564, "missing", "dota2-kb-site-absent")
+            _copy_m_564 = os.path.join(_site_m_564, "index.html")
+            _pf_m_564 = _cpf_564.build_report(
+                page_path=_page_m_564, site_copy=_copy_m_564,
+                site_dir=_site_m_564, docs_dir=_docs_m_564)
+
+            if not (
+                _pf_u_564["ok"] is False and _pf_u_564["diff_count"] == 1
+                and _pf_u_564["leaf_count"] == 0 and _pf_u_564["top_keys"] == 0
+                and _pf_u_564["version"] is None and "page_chars" not in _pf_u_564
+                and _pf_u_564["diffs"][0]["kind"] == "unparsable-page"
+                and _pf_u_564["site_copy"]["present"] is True
+                and _pf_u_564["site_copy"]["same"] is True
+                and _pf_u_564["site_copy"]["repo_sha256"] == _pf_u_564["site_copy"]["site_sha256"]
+                and not _pf_u_564["site_copy"]["extras"]
+                and _pf_m_564["ok"] is False and _pf_m_564["diff_count"] == 1
+                and _pf_m_564["leaf_count"] == 0 and _pf_m_564["top_keys"] == 0
+                and _pf_m_564["version"] is None and "page_chars" not in _pf_m_564
+                and _pf_m_564["diffs"][0]["kind"] == "missing-page"
+                and _pf_m_564["site_copy"]["present"] is False
+                and "same" not in _pf_m_564["site_copy"]
+            ):
+                raise ValueError("real broken-page build_report root shape unexpected")
+
+            def _q_from_pf_564(base_q, pf):
+                q = json.loads(json.dumps(base_q))
+                sc = pf["site_copy"]
+                present = sc.get("present")
+                detail = sc.get("extras_detail") or []
+                shadow = [d for d in detail if isinstance(d, dict) and d.get("kind") == "docs-shadow"]
+                q["counts"].update({
+                    "page_freshness_diffs": pf["diff_count"],
+                    "page_freshness_leaves": pf["leaf_count"],
+                    "page_freshness_site_copy_same": sc.get("same") if present is True else None,
+                    "page_freshness_site_extras": len(sc.get("extras") or []),
+                    "page_freshness_site_extras_shadow": len(shadow),
+                    "page_freshness_site_extras_shadow_differs": sum(
+                        1 for d in shadow if d.get("same_as_docs") is False),
+                })
+                q["infos"][4] = _page_freshness_info_line(pf)
+                return q
+
+            _resident_cases_564 = []
+            for _pf_564 in (_pf_u_564, _pf_m_564):
+                _q_564 = _q_from_pf_564(_qr_base_531, _pf_564)
+                _qi_564 = _quality_report_contract_issues(_q_564)
+                _cc_564 = json.loads(json.dumps(_ccx_counts_533))
+                _rr_564 = json.loads(json.dumps(_ccx_reports_533))
+                _cc_564.update({k: _q_564["counts"][k] for k in (
+                    "page_freshness_diffs", "page_freshness_leaves",
+                    "page_freshness_site_copy_same", "page_freshness_site_extras",
+                    "page_freshness_site_extras_shadow", "page_freshness_site_extras_shadow_differs")})
+                _rr_564["data/page_freshness_report.json"] = _pf_564
+                _ci_564 = _closing_counts_crosscheck_issues(_cc_564, _rr_564, _ccx_ss_533)
+                if _qi_564 or _ci_564:
+                    raise ValueError("real root report rejected: %s | %s"
+                                     % (" | ".join(_qi_564)[:160], " | ".join(_ci_564)[:160]))
+                _resident_cases_564.append((_q_564, _cc_564, _rr_564))
+
+            _q_u_564, _cc_u_564, _rr_u_564 = _resident_cases_564[0]
+            _qr_drift_ok_564 = True
+            for _mut_564, _expect_564 in (
+                (lambda q: q["counts"].__setitem__("page_freshness_diffs", 2),
+                 "page_freshness：diffs 不得超过 leaves"),
+                (lambda q: q["infos"].__setitem__(4, q["infos"][4].replace("差异 1 处", "差异 0 处", 1)),
+                 "counts.page_freshness_diffs=1"),
+            ):
+                _d_564 = json.loads(json.dumps(_q_u_564))
+                _mut_564(_d_564)
+                _joined_564 = " ".join(_quality_report_contract_issues(_d_564))
+                if _expect_564 not in _joined_564:
+                    _qr_drift_ok_564 = False
+                    print("quality_audit: selftest round564 contract miss %s -> %s"
+                          % (_expect_564, _joined_564[:240]))
+            _rr_drift_564 = json.loads(json.dumps(_rr_u_564))
+            _rr_drift_564["data/page_freshness_report.json"]["diff_count"] = 2
+            _joined_564 = " ".join(_closing_counts_crosscheck_issues(
+                _cc_u_564, _rr_drift_564, _ccx_ss_533))
+            if "page_freshness_diffs 须与 page_freshness_report.diff_count 一致" not in _joined_564:
+                _qr_drift_ok_564 = False
+                print("quality_audit: selftest round564 crosscheck miss -> %s" % _joined_564[:240])
+            _cc_drift_564 = json.loads(json.dumps(_cc_u_564))
+            _cc_drift_564["page_freshness_leaves"] = 1
+            _joined_564 = " ".join(_closing_counts_crosscheck_issues(
+                _cc_drift_564, _rr_u_564, _ccx_ss_533))
+            if "page_freshness_leaves 须与 page_freshness_report.leaf_count 一致" not in _joined_564:
+                _qr_drift_ok_564 = False
+                print("quality_audit: selftest round564 crosscheck miss -> %s" % _joined_564[:240])
+            resident_root_ok_564 = _qr_drift_ok_564
+
+            _line_u_564 = _page_freshness_info_line(_pf_u_564)
+            _line_m_564 = _page_freshness_info_line(_pf_m_564)
+            _sc_stale_564 = {
+                "page": "docs/index.html", "ok": False, "version": "0.9.000",
+                "top_keys": 19, "leaf_count": 1, "ignored": ["meta/generated_at"], "diff_count": 1,
+                "site_copy": {
+                    "path": "../dota2-kb-site/index.html", "dir": "../dota2-kb-site",
+                    "present": True, "same": False, "site_bytes": 5, "repo_bytes": 9,
+                    "extras": ["build.py", "template.html"],
+                    "extras_detail": [
+                        {"kind": "docs-shadow", "same_as_docs": False},
+                        {"kind": "docs-shadow", "same_as_docs": True},
+                    ],
+                },
+            }
+            _line_s_564 = _page_freshness_info_line(_sc_stale_564)
+            _need_u_564 = (
+                "page_freshness: docs/index.html 与现源一致=否（版本 None，比对 0 个顶层键、0 个叶值，忽略 meta/generated_at；差异 1 处）",
+                "发布副本 ../dota2-kb-site/index.html 与仓库页逐字节一致（",
+                "副本目录无额外文件",
+            )
+            _need_m_564 = (
+                "page_freshness: docs/index.html 与现源一致=否（版本 None，比对 0 个顶层键、0 个叶值，忽略 meta/generated_at；差异 1 处）",
+                "发布副本 ../dota2-kb-site/index.html 未见（未比对）",
+                "副本目录无额外文件",
+            )
+            _need_s_564 = (
+                "发布副本 ../dota2-kb-site/index.html 落后于仓库页（仓库 9 字节 vs 副本 5 字节）",
+                "副本目录 ../dota2-kb-site 另有 2 个额外文件不在比对内（build.py、template.html）",
+                "其中 2 个与 docs/ 同名（字节与 docs/ 不同 1 个、相同 1 个）、无同名 0 个",
+            )
+            _leaks_564 = _path_leaks("\n".join((_line_u_564, _line_m_564, _line_s_564)),
+                                     (td, os.path.abspath(td)))
+            formatter_ok_564 = (
+                all(tok in _line_u_564 for tok in _need_u_564)
+                and all(tok in _line_m_564 for tok in _need_m_564)
+                and all(tok in _line_s_564 for tok in _need_s_564)
+                and _leaks_564 == []
+            )
+            if not formatter_ok_564:
+                print("quality_audit: selftest round564 formatter failed leaks=%r" % _leaks_564)
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round564 resident regression error %s: %s"
+                  % (type(_e).__name__, _e))
+        record("resident-broken-page-real-build-report-passes-main-contract-and-crosscheck-with-drifts",
+               resident_root_ok_564)
+        record("page-freshness-info-formatter-keeps-three-site-branches-and-path-hygiene",
+               formatter_ok_564)
 
     fails = sum(1 for _, ok in results if not ok)
     print("quality_audit: selftest %d/%d passed" % (len(results) - fails, len(results)))
@@ -18657,42 +18867,11 @@ def main():
         _pf_site_extras_shadow_differs = sum(
             1 for d in _extras_shadow if d.get("same_as_docs") is False
         )
-        if _extras:
-            _extra_text = "；副本目录 %s 另有 %d 个额外文件不在比对内（%s）——不归 git 管，勿在该目录执行旧构建器以免覆盖副本" % (
-                _sc.get("dir", "../dota2-kb-site"), len(_extras), "、".join(_extras))
-            if _extras_detail:
-                _extra_text += "；其中 %d 个与 docs/ 同名（字节与 docs/ 不同 %d 个、相同 %d 个）、无同名 %d 个" % (
-                    _pf_site_extras_shadow,
-                    _pf_site_extras_shadow_differs,
-                    _pf_site_extras_shadow - _pf_site_extras_shadow_differs,
-                    len(_extras_detail) - _pf_site_extras_shadow,
-                )
-        else:
-            _extra_text = "；副本目录无额外文件"
         if not _sc.get("present"):
             _pf_site_same = None
-            _site_text = "发布副本 %s 未见（未比对）" % _sc.get("path")
         else:
             _pf_site_same = bool(_sc.get("same"))
-            if _pf_site_same:
-                _site_text = "发布副本 %s 与仓库页逐字节一致（%d 字节）" % (_sc["path"], _sc.get("site_bytes", 0))
-            else:
-                _site_text = "发布副本 %s 落后于仓库页（仓库 %s 字节 vs 副本 %s 字节）" % (
-                    _sc["path"], _sc.get("repo_bytes"), _sc.get("site_bytes"))
-        INFO.append(
-            "page_freshness: %s 与现源一致=%s（版本 %s，比对 %d 个顶层键、%d 个叶值，忽略 %s；差异 %d 处）；%s%s"
-            % (
-                _pf_report["page"],
-                "是" if _pf_report["ok"] else "否",
-                _pf_report.get("version"),
-                _pf_report["top_keys"],
-                _pf_report["leaf_count"],
-                ", ".join(_pf_report["ignored"]),
-                _pf_report["diff_count"],
-                _site_text,
-                _extra_text,
-            )
-        )
+        INFO.append(_page_freshness_info_line(_pf_report))
         for _d in _pf_report["diffs"]:
             warn(
                 "page_freshness %s %s | page=%s | fresh=%s"

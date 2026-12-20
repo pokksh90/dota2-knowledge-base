@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-21 14:25"
+    "last_updated": "2026-12-21 15:25"
   },
   "inferences": [
     {
@@ -15732,6 +15732,123 @@
       "derivation": "本轮新增 9 条 verified 定理（1202→1211），每条含 6 个标量字段与 3 条 premises 共 9 个叶值，页面叶值分母增加 9×9=81，从 81,147 增至 81,228；主审计自检 153→155、七套合计 293→295，info 仍 17 条、counts 仍 57 键，版本从 0.9.290 升至 0.9.291。",
       "conclusion": "第563轮版本为 0.9.291，定理层 1211 条，主审计自检 155 条，页面叶值分母 81,228。",
       "application": "收尾构建后由 page_freshness_report 实测叶值 81,228 对齐本定理，README/index/backlog 同步版本与计数。",
+      "confidence": "verified"
+    },
+    {
+      "id": "page-freshness-info-line-extracted-as-shared-pure-formatter",
+      "title": "page_freshness info 行抽成共享纯函数，主审计与自检共用同一文案口径",
+      "premises": [
+        "broken-page-main-audit-contract-no-false-positive-after-root-failure-fix",
+        "root-failure-exception-remains-guarded-by-semantics-crosscheck-and-info-body",
+        "round563-audit-root-failure-contract-bump-version-to-0.9.291-and-leaf-count-to-81228"
+      ],
+      "derivation": "第564轮在 scripts/quality_audit.py 新增纯函数 _page_freshness_info_line(report)：按 report 的 page/ok/version/top_keys/leaf_count/ignored/diff_count 与 site_copy 的 present/same/bytes/extras/extras_detail 拼出完整 info 行，main() 的 INFO.append 改调该函数；抽取后对磁盘真实 page_freshness_report 的输出与旧内联文案逐字一致。",
+      "conclusion": "page_freshness info 行成为单一共享格式化入口，主审计与常驻回归自检共享同一文案口径，不再各自拼装。",
+      "application": "后续修改 page_freshness 明细或根失败文案时只改 _page_freshness_info_line，主审计输出与自检断言同步生效。",
+      "confidence": "verified"
+    },
+    {
+      "id": "resident-broken-page-regression-uses-real-build-report-in-process",
+      "title": "常驻坏页回归在进程内调用真实 build_report，不复制仓库也不启子进程",
+      "premises": [
+        "page-freshness-root-failure-early-returns-one-root-diff-zero-leaves",
+        "root-failure-exception-remains-guarded-by-semantics-crosscheck-and-info-body",
+        "round563-root-failure-contract-selftests-raise-main-audit-to-155-and-total-to-295"
+      ],
+      "derivation": "第564轮新增主审计自检 resident-broken-page-real-build-report-passes-main-contract-and-crosscheck-with-drifts：仅用 TemporaryDirectory 建两套临时页面夹具，直接 import check_page_freshness.build_report() 生成不可解析页与缺页报告，不再 copytree 仓库或启动 subprocess，运行时只增加毫秒级临时文件读写。",
+      "conclusion": "坏页根失败链路具备轻量常驻回归，不再依赖第563轮临时副本人工子进程验收或第562轮重型复制仓库夹具。",
+      "application": "主审计 --selftest 每次都会真实走一遍 build_report 根失败分支，同时不拉长收尾同分钟稳定窗口。",
+      "confidence": "verified"
+    },
+    {
+      "id": "real-unparsable-page-same-copy-report-passes-contract-and-crosscheck",
+      "title": "真实不可解析页同字节副本报告经共享格式化后通过主审计契约与跨报告计数核对",
+      "premises": [
+        "resident-broken-page-regression-uses-real-build-report-in-process",
+        "quality-report-contract-allows-only-exact-one-diff-zero-leaves-exception",
+        "closing-counts-crosscheck-page-freshness-denominators"
+      ],
+      "derivation": "自检把临时 docs/index.html 与发布副本 index.html 写成同一段坏字节，调用真实 build_report 得到 ok=false/diff_count=1/leaf_count=0/top_keys=0/version=None/无 page_chars/kind=unparsable-page 且 site_copy present=true/same=true；用 _page_freshness_info_line 写入质量报告夹具、counts 对齐同源字段后，_quality_report_contract_issues 与 _closing_counts_crosscheck_issues 均返回空问题表。",
+      "conclusion": "不可解析页根失败在副本同字节分支下与 1/0 例外、info 正文、跨报告计数三层契约完全一致。",
+      "application": "真实坏页不会让主审计产生契约误报，副本一致状态仍按布尔 true 正常核对。",
+      "confidence": "verified"
+    },
+    {
+      "id": "real-missing-page-absent-copy-report-uses-null-site-same-and-passes",
+      "title": "真实缺页且发布目录缺失的根失败报告使用 null 副本状态并通过全部核对",
+      "premises": [
+        "resident-broken-page-regression-uses-real-build-report-in-process",
+        "quality-report-contract-allows-only-exact-one-diff-zero-leaves-exception",
+        "root-failure-exception-remains-guarded-by-semantics-crosscheck-and-info-body"
+      ],
+      "derivation": "自检在临时目录不创建 docs/index.html 且让发布目录不存在，真实 build_report 返回 ok=false/diff_count=1/leaf_count=0/top_keys=0/version=None/无 page_chars/kind=missing-page，site_copy 仅 present=false 且无 same 键；共享格式化文案输出「未见（未比对）」，counts 的 page_freshness_site_copy_same 置 null、extras 三项为 0，报告契约与跨报告计数核对均零问题。",
+      "conclusion": "缺页根失败在发布副本不可见分支下保持 present=false 与 counts null 语义，不会误报副本状态或叶值分母。",
+      "application": "缺页与不可解析页两类早退分支均被常驻回归覆盖，后续复制或发布目录缺失场景可直接由自检兜底。",
+      "confidence": "verified"
+    },
+    {
+      "id": "broken-page-resident-regression-covers-missing-and-unparsable-at-once",
+      "title": "同一常驻坏页回归夹具同时覆盖缺页与不可解析页两条根失败分支",
+      "premises": [
+        "resident-broken-page-regression-uses-real-build-report-in-process",
+        "page-freshness-root-failure-early-returns-one-root-diff-zero-leaves",
+        "broken-page-main-audit-contract-no-false-positive-after-root-failure-fix"
+      ],
+      "derivation": "常驻回归在同一临时根下分别构造 unparsable 与 missing 两套夹具，依次调用 build_report 并断言前者的 diffs[0].kind=unparsable-page、后者的 diffs[0].kind=missing-page，两份报告都满足 diff_count=1/leaf_count=0/top_keys=0/version=None/无 page_chars，并分别以 present=true/same=true 与 present=false 覆盖发布副本的两条分支。",
+      "conclusion": "单条常驻回归记录即可覆盖缺页与不可解析页两类早退根失败及其副本同字节、副本缺失两种状态。",
+      "application": "后续回归无需分别添加两条用例，任一分支形状或副本字段退化都会让同一条自检变红。",
+      "confidence": "verified"
+    },
+    {
+      "id": "resident-broken-page-regression-rejects-two-contract-and-two-crosscheck-drifts",
+      "title": "常驻坏页回归在正向放行之外拒绝两项主契约漂移与两项跨核对漂移",
+      "premises": [
+        "real-unparsable-page-same-copy-report-passes-contract-and-crosscheck",
+        "root-failure-contract-selftest-accepts-exact-fixture-and-rejects-three-drifts",
+        "closing-counts-crosscheck-root-failure-selftest-binds-one-diff-zero-leaves-and-rejects-two-drifts"
+      ],
+      "derivation": "常驻回归在同一真实报告夹具上分别注入四类漂移：counts.page_freshness_diffs 改为 2 时契约命中「page_freshness：diffs 不得超过 leaves」；info 第 5 条「差异 1 处」改为 0 时契约命中「counts.page_freshness_diffs=1」；page_freshness_report.diff_count 改为 2 时跨核对命中「page_freshness_diffs 须与 page_freshness_report.diff_count 一致」；counts.page_freshness_leaves 改为 1 时跨核对命中「page_freshness_leaves 须与 page_freshness_report.leaf_count 一致」。",
+      "conclusion": "真实根失败报告进入主契约与跨核对后既能零误报通过，也能在分母或文案任一处漂移时立即变红。",
+      "application": "根失败 1/0 例外不是宽松放行：任何扩大 diff 数、篡改 info 正文或让 counts 与报告脱钩都会使自检失败。",
+      "confidence": "verified"
+    },
+    {
+      "id": "page-freshness-info-formatter-keeps-three-site-branches-and-zero-path-leaks",
+      "title": "共享格式化函数保留副本一致、落后含 extras 分类与未见三分支且不泄漏临时路径",
+      "premises": [
+        "page-freshness-info-line-extracted-as-shared-pure-formatter",
+        "real-unparsable-page-same-copy-report-passes-contract-and-crosscheck",
+        "real-missing-page-absent-copy-report-uses-null-site-same-and-passes"
+      ],
+      "derivation": "新增自检 page-freshness-info-formatter-keeps-three-site-branches-and-path-hygiene：对真实不可解析页报告断言输出「与仓库页逐字节一致（」与「副本目录无额外文件」；对真实缺页报告断言「未见（未比对）」；对合成落后+两件 docs-shadow 报告断言「落后于仓库页（仓库 9 字节 vs 副本 5 字节）」与「其中 2 个与 docs/ 同名（字节与 docs/ 不同 1 个、相同 1 个）、无同名 0 个」；三条文本拼接后经 _path_leaks 对临时目录零命中。",
+      "conclusion": "抽取共享格式化函数未改变三种副本状态与 extras 分类的既有文案，且输出保持相对路径与单行卫生。",
+      "application": "主审计成功页、落后副本、缺页/坏页根失败及 extras 分类的 info 文案由同一纯函数统一产出并可被自检直接核对。",
+      "confidence": "verified"
+    },
+    {
+      "id": "resident-broken-page-regression-raises-main-audit-to-157-and-total-to-297",
+      "title": "三条新增条目中的两条常驻坏页自检使主审计 155→157、七套合计 295→297",
+      "premises": [
+        "round563-root-failure-contract-selftests-raise-main-audit-to-155-and-total-to-295",
+        "page-freshness-info-line-extracted-as-shared-pure-formatter",
+        "resident-broken-page-regression-uses-real-build-report-in-process"
+      ],
+      "derivation": "在 quality_audit selftest() 末尾、fails 汇总前新增两条 record：resident-broken-page-real-build-report-passes-main-contract-and-crosscheck-with-drifts 与 page-freshness-info-formatter-keeps-three-site-branches-and-path-hygiene；主审计自检由 155 增至 157，七套合计由 295 增至 297（19/11/12/13/52/33/157），其他六套数量、info 17 条与 counts 57 键不变。",
+      "conclusion": "第564轮后主审计自检数为 157，七套用例总数为 297（19/11/12/13/52/33/157）。",
+      "application": "收尾时 --write-selftest-report 与主审计实时七套聚合须输出 297/297 与主审计 157 条。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round564-broken-page-resident-regression-bump-version-to-0.9.292-and-leaf-count-to-81309",
+      "title": "第564轮常驻坏页回归与九条定理将版本升至 0.9.292、页面叶值增至 81,309",
+      "premises": [
+        "round563-audit-root-failure-contract-bump-version-to-0.9.291-and-leaf-count-to-81228",
+        "resident-broken-page-regression-raises-main-audit-to-157-and-total-to-297",
+        "page-freshness-info-formatter-keeps-three-site-branches-and-zero-path-leaks"
+      ],
+      "derivation": "本轮新增 9 条 verified 定理（1211→1220），每条含 6 个标量字段与 3 条 premises 共 9 个叶值，页面叶值分母增加 9×9=81，从 81,228 增至 81,309；主审计自检 155→157、七套合计 295→297，info 仍 17 条、counts 仍 57 键，版本从 0.9.291 升至 0.9.292。",
+      "conclusion": "第564轮版本为 0.9.292，定理层 1220 条，主审计自检 157 条，页面叶值分母 81,309。",
+      "application": "收尾构建后由 page_freshness_report 实测叶值 81,309 对齐本定理，README/index/backlog 同步版本与计数。",
       "confidence": "verified"
     }
   ]
