@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-21 06:25"
+    "last_updated": "2026-12-21 07:25"
   },
   "inferences": [
     {
@@ -14796,6 +14796,123 @@
       "derivation": "本轮新增 9 条 verified 定理（1130→1139），每条含 6 个标量字段与 3 条 premises 共 9 个叶值，页面叶值增加 9×9=81，从 80,499 增至 80,580；主审计新增正例边界与十五漂移负例两条自检（137→139，七套合计 277→279），info 仍 17 条、counts 仍 57 键，版本从 0.9.282 升至 0.9.283。",
       "conclusion": "第555轮版本为 0.9.283，定理层 1139 条，主审计自检 139 条，页面叶值分母 80,580。",
       "application": "收尾构建后由 page_freshness_report 实测叶值 80,580 对齐本定理，README/index/backlog 同步该版本与计数。",
+      "confidence": "verified"
+    },
+    {
+      "id": "crosscheck-inventory-partitions-undocumented-must-follow-actual-order",
+      "title": "script_inventory 各分区 undocumented 须等于 actual 中未见于 documented 的名字",
+      "premises": [
+        "closing-counts-crosscheck-main-wiring-and-info-line",
+        "closing-counts-crosscheck-count-claims-denominators",
+        "closing-counts-crosscheck-selftest-rejects-ten-drifts"
+      ],
+      "derivation": "check_script_inventory 对目录树声明名与实际文件名做有序双向差集：undocumented=[n for n in actual if n not in documented]；此前主审计只比各数组长度，不验证差集内容，名单被替换成等长但错误的名字也能通过。",
+      "conclusion": "顶层与 data/docs/schema/top/top_dirs 五分区，只要 documented/actual/undocumented/ghost 均为非空字符串数组，undocumented 就必须逐项等于 actual 按原顺序过滤掉 documented 中已有名字后的列表。",
+      "application": "在主审计 closing_counts_crosscheck 通道中 fail-closed，封住用等长错名替换差集名单的漂移。",
+      "confidence": "verified"
+    },
+    {
+      "id": "crosscheck-inventory-partitions-ghost-must-follow-documented-order",
+      "title": "script_inventory 各分区 ghost 须等于 documented 中未见于 actual 的名字",
+      "premises": [
+        "closing-counts-crosscheck-main-wiring-and-info-line",
+        "closing-counts-crosscheck-count-claims-denominators",
+        "closing-counts-crosscheck-selftest-rejects-ten-drifts"
+      ],
+      "derivation": "check_script_inventory 的 ghost 按 documented 的顺序列出其中不在 actual 的名字：ghost=[n for n in documented if n not in actual]；长度相等不能保证名单与顺序正确。",
+      "conclusion": "顶层与五分区 ghost 须逐项等于 documented 按原顺序排除 actual 中已有名字后的列表。",
+      "application": "与 undocumented 规则一起把双向差集从计数核对升级为内容与顺序核对。",
+      "confidence": "verified"
+    },
+    {
+      "id": "crosscheck-inventory-annotations-commented-and-prefixed-conserve-entries",
+      "title": "annotations 的 commented 与 prefixed 须与 entries 及各未注释/缺前缀数组长度守恒",
+      "premises": [
+        "closing-counts-crosscheck-count-claims-denominators",
+        "closing-counts-crosscheck-prefix-preserves-8-57-17",
+        "closing-counts-crosscheck-main-wiring-and-info-line"
+      ],
+      "derivation": "check_script_inventory 中有 entries 个文件行：uncommented 记无注释行，commented=entries- len(uncommented)；带注释行再分为 prefix_missing、prefix_unknown 与合法 prefixed，prefixed=entries-len(uncommented)-len(prefix_missing)-len(prefix_unknown)，等价于 commented=prefixed+len(prefix_missing)+len(prefix_unknown)。",
+      "conclusion": "annotations.entries/commented/prefixed 须为非负整数且满足三条守恒等式，违者报问题。",
+      "application": "防止只改 entries 或注释分项计数却不动对应名单长度。",
+      "confidence": "verified"
+    },
+    {
+      "id": "crosscheck-inventory-annotations-prefix-counts-and-generated-conserve-totals",
+      "title": "annotations 的 prefix_counts 之和与 generated 分项须守恒",
+      "premises": [
+        "closing-counts-crosscheck-count-claims-denominators",
+        "closing-counts-crosscheck-prefix-preserves-8-57-17",
+        "closing-counts-crosscheck-audit-selftest-seventeen-drifts"
+      ],
+      "derivation": "合法职责前缀计数 prefix_counts 每累加一个 prefixed 行一次，故各前缀正整数计数之和必须等于 prefixed；生成物行 generated 被分为写对脚本名的 generated_named 与缺失真实脚本名的 generated_missing_script，故 generated=generated_named+len(generated_missing_script)。",
+      "conclusion": "prefix_counts 之和等于 prefixed，generated 等于 generated_named 加 generated_missing_script 长度。",
+      "application": "把注释统计的汇总数与明细表绑定，防止汇总被单独改写。",
+      "confidence": "verified"
+    },
+    {
+      "id": "crosscheck-inventory-annotations-reject-bool-and-nonpositive-counts",
+      "title": "annotations 计数拒绝布尔冒充整数与非正整数前缀计数",
+      "premises": [
+        "closing-counts-crosscheck-count-claims-denominators",
+        "closing-counts-crosscheck-prefix-preserves-8-57-17",
+        "closing-counts-crosscheck-selftest-rejects-ten-drifts"
+      ],
+      "derivation": "Python 中 True 是 int 子类，直接比较可让布尔冒充 1；prefix_counts 的计数若为零或负数则与「该前缀至少出现一行」语义矛盾。",
+      "conclusion": "entries/commented/prefixed/generated/generated_named 须通过 _is_int_not_bool 且大于等于零；prefix_counts 的键须非空字符串、值须为非 bool 正整数。",
+      "application": "使清单报告内部的类型与范围校验收敛到与 counts 相同的严格口径。",
+      "confidence": "verified"
+    },
+    {
+      "id": "crosscheck-inventory-runbook-prose-only-and-all-mentioned-merge",
+      "title": "runbook 的 prose_only 与 all_mentioned 须为正文名单与提及名单的集合运算结果",
+      "premises": [
+        "closing-counts-crosscheck-main-wiring-and-info-line",
+        "closing-counts-crosscheck-page-freshness-denominators",
+        "closing-counts-crosscheck-prefix-preserves-8-57-17"
+      ],
+      "derivation": "check_script_inventory 从口径表/命令块抽 mentioned，从说明正文抽 prose_mentioned，并令 prose_only=[n for n in prose_mentioned if n not in mentioned]，all_mentioned 为 mentioned 依次追加未出现的 prose_mentioned 元素后的去重合并。",
+      "conclusion": "runbook.prose_only 须逐项等于 prose_mentioned 中未见于 mentioned 的名字（保持顺序）；all_mentioned 须逐项等于 mentioned 接 prose_mentioned 去重合并。",
+      "application": "防止正文独有名单被删空或 all_mentioned 漏并正文脚本名而绕过幽灵核对。",
+      "confidence": "verified"
+    },
+    {
+      "id": "crosscheck-inventory-runbook-missing-ghost-and-expected-subset-actual",
+      "title": "runbook 的 missing/ghost/expected 须与顶层 actual 及提及集合一致",
+      "premises": [
+        "closing-counts-crosscheck-page-freshness-denominators",
+        "closing-counts-crosscheck-prefix-preserves-8-57-17",
+        "closing-counts-crosscheck-selftest-rejects-ten-drifts"
+      ],
+      "derivation": "check_script_inventory 令 expected 为职责属运行手册三类的实际脚本，missing=[n for n in expected if n not in mentioned]，ghost=[n for n in all_mentioned if n not in actual]；expected 来自 actual 过滤，故每项必在顶层 actual 中。",
+      "conclusion": "missing 须等于 expected 中未见于 mentioned 的名字，ghost 须等于 all_mentioned 中未见于顶层 actual 的名字，expected 每项须在顶层 actual 中。",
+      "application": "锁住 runbook 的三组差集与归属关系，避免用改名单的方式隐藏漏提或幽灵脚本。",
+      "confidence": "verified"
+    },
+    {
+      "id": "crosscheck-inventory-conservation-selftest-rejects-fifteen-drifts",
+      "title": "script_inventory 守恒负例自检覆盖十五种单点漂移",
+      "premises": [
+        "closing-counts-crosscheck-selftest-rejects-ten-drifts",
+        "closing-counts-crosscheck-audit-selftest-seventeen-drifts",
+        "closing-counts-crosscheck-prefix-selftest-twelve-drifts"
+      ],
+      "derivation": "自检逐项篡改：annotations.entries、commented、prefixed、prefix_counts 之和、generated 五项守恒漂移，entries 置 True；顶层 undocumented、ghost 两项；data 分区 undocumented、ghost 两项；runbook prose_only、all_mentioned、missing、ghost、expected 越出 actual 五项，共十五种，每种断言命中对应诊断文案。",
+      "conclusion": "closing-inventory-conservation-rejects-fifteen-drifts 在十五种漂移下逐一失败并命中预期文案。",
+      "application": "与正例边界自检共同锁住守恒规则，后续重构若放宽任一条都会立即红灯。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round556-audit-inventory-conservation-bump-version-to-0.9.284-and-leaf-count-to-80661",
+      "title": "第556轮 script_inventory 守恒核对与九条定理将版本升至 0.9.284、页面叶值增至 80,661",
+      "premises": [
+        "round555-audit-index-version-and-disk-fingerprints-bump-version-to-0.9.283-and-leaf-count-to-80580",
+        "crosscheck-cross-report-denominators-keep-17-infos-and-57-counts",
+        "closing-counts-crosscheck-prefix-preserves-8-57-17"
+      ],
+      "derivation": "本轮新增 9 条 verified 定理（1139→1148），每条含 6 个标量字段与 3 条 premises 共 9 个叶值，页面叶值增加 9×9=81，从 80,580 增至 80,661；主审计新增正例两边角与十五漂移负例两条自检（139→141，七套合计 279→281），info 仍 17 条、counts 仍 57 键，版本从 0.9.283 升至 0.9.284。",
+      "conclusion": "第556轮版本为 0.9.284，定理层 1148 条，主审计自检 141 条，页面叶值分母 80,661。",
+      "application": "收尾构建后由 page_freshness_report 实测叶值 80,661 对齐本定理，README/index/backlog 同步该版本与计数。",
       "confidence": "verified"
     }
   ]

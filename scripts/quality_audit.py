@@ -754,6 +754,30 @@ closing-index-align-page-version-and-disk-fingerprints-rejects-fifteen-drifts（
 磁盘 SHA 非法、页面通过但版本为 null、磁盘字节为 bool、present 非布尔十五种漂移逐一命中）。主审计自检
 137→139 条、七套合计 277→279 条；新增 9 条 verified 定理（1130→1139），版本升至 0.9.283、页面叶值
 80,499→80,580。
+第 556 轮：补 closing_counts_crosscheck 的 script_inventory_report 内部守恒。此前交叉核对只核了
+script_inventory 报告各数组的长度是否等于 counts，未核 documented/actual 与 undocumented/ghost
+是否真为双向有序差集，也未核 annotations 的 entries/commented/prefixed/generated 相互守恒与
+runbook 的 prose_only/all_mentioned/missing/ghost 集合运算。本轮新增只读函数
+_closing_inventory_conservation_issues(reports)：顶层与 data/docs/schema/top/top_dirs 五分区的
+undocumented 须等于 actual 中未见于 documented 的名字（保持 actual 顺序）、ghost 须等于 documented
+中未见于 actual 的名字（保持 documented 顺序）；annotations 的 entries/commented/prefixed/generated/
+generated_named 须为非负整数（拒 bool），commented=entries 减 uncommented 长度，
+prefixed=entries 减 uncommented/prefix_missing/prefix_unknown 长度，commented=prefixed 加
+prefix_missing/prefix_unknown 长度，prefix_counts 各值为正整数且之和=prefixed，
+generated=generated_named 加 generated_missing_script 长度；runbook 的 prose_only 须等于
+prose_mentioned 中未见于 mentioned 的名字（保持顺序），all_mentioned 须等于 mentioned 与
+prose_mentioned 去重合并，missing 等于 expected 中未见于 mentioned，ghost 等于 all_mentioned 中
+未见于顶层 actual，expected 每项须在顶层 actual 中。main() 把结果并入同一 closing_counts_crosscheck
+错误前缀，info 仍 17 条、counts 仍 57 键；成功 info 正文补记「注释与说明正文守恒」。新增两条主审计
+自检：closing-inventory-conservation-accepts-boundaries（合法夹具零误报，边界一多位数计数
+entries=47/commented=46/prefixed=44/generated=7 与非空差集/正文独有名单/生成物缺名通过，边界二
+全空集合与零计数通过）与 closing-inventory-conservation-rejects-fifteen-drifts（entries 漂移、
+commented 漂移、prefixed 漂移、prefix_counts 和漂移、generated 漂移、entries 为 bool、顶层
+undocumented 漂移、顶层 ghost 漂移、data undocumented 漂移、data ghost 漂移、runbook prose_only
+漂移、all_mentioned 漂移、missing 漂移、ghost 漂移、expected 越出 actual 十五种漂移逐一命中）。
+主审计自检 139→141 条、七套合计 279→281 条；新增 9 条 verified 定理（1139→1148），版本升至
+0.9.284、页面叶值 80,580→80,661。
+
 """
 import hashlib
 import importlib
@@ -2951,6 +2975,162 @@ def _closing_index_align_issues(reports, index_doc, disk_fps):
     else:
         if disk["site_bytes"] is not None:
             issues.append("page_freshness_report.site_copy.present 为假但磁盘发布副本存在")
+    return issues
+
+
+def _closing_inventory_conservation_issues(reports):
+    """第556轮：只读核对 script_inventory_report 的差集守恒、注释计数与口径表集合运算。
+
+    - 顶层 scripts 与 data/docs/schema/top/top_dirs 五分区：documented/actual 为名数组时，
+      undocumented 须等于 actual 中未见于 documented 的名字（保持 actual 顺序），
+      ghost 须等于 documented 中未见于 actual 的名字（保持 documented 顺序）；
+    - annotations：entries/commented/prefixed/generated/generated_named 须为非负整数（拒 bool），
+      commented=entries-uncommented 长度，prefixed=entries-uncommented-prefix_missing-prefix_unknown 长度，
+      prefix_counts 各值为正整数且之和=prefixed，generated=generated_named+generated_missing_script 长度；
+    - runbook：prose_only 须为 prose_mentioned 中未见于 mentioned 的名字（保持顺序），
+      all_mentioned 须为 mentioned 接 prose_mentioned 去重合并，missing 须为 expected 中未见于 mentioned，
+      ghost 须为 all_mentioned 中未见于顶层 actual，expected 每项须在顶层 actual 中。
+    """
+    issues = []
+    if not isinstance(reports, dict):
+        return ["实时报告集合须为对象"]
+    si = reports.get("data/script_inventory_report.json")
+    if not isinstance(si, dict):
+        return ["缺少实时报告 data/script_inventory_report.json"]
+
+    def _names_ok(val):
+        return isinstance(val, list) and all(
+            isinstance(x, str) and x.strip() for x in val)
+
+    def _nonneg_int(val):
+        return _is_int_not_bool(val) and val >= 0
+
+    root_actual = si.get("actual") if _names_ok(si.get("actual")) else None
+    partitions = [(None, si)] + [
+        (part, si.get(part)) for part in ("data", "docs", "schema", "top", "top_dirs")
+    ]
+    for part, pdoc in partitions:
+        where = "script_inventory_report" if part is None else (
+            "script_inventory_report.%s" % part)
+        if not isinstance(pdoc, dict):
+            issues.append("%s 须为对象" % where)
+            continue
+        doc = pdoc.get("documented")
+        act = pdoc.get("actual")
+        und = pdoc.get("undocumented")
+        gho = pdoc.get("ghost")
+        for fname, fval in (("documented", doc), ("actual", act),
+                            ("undocumented", und), ("ghost", gho)):
+            if not _names_ok(fval):
+                issues.append("%s.%s 须为脚本名数组" % (where, fname))
+        if not (_names_ok(doc) and _names_ok(act) and _names_ok(und) and _names_ok(gho)):
+            continue
+        if und != [n for n in act if n not in doc]:
+            issues.append(
+                "%s.undocumented 须等于 actual 中未见于 documented 的名字（按 actual 顺序）"
+                % where)
+        if gho != [n for n in doc if n not in act]:
+            issues.append(
+                "%s.ghost 须等于 documented 中未见于 actual 的名字（按 documented 顺序）"
+                % where)
+
+    anno = si.get("annotations")
+    if not isinstance(anno, dict):
+        issues.append("script_inventory_report.annotations 须为对象")
+    else:
+        for fname in ("uncommented", "prefix_missing", "prefix_unknown",
+                      "prefix_scope_invalid", "generated_missing_script"):
+            if not isinstance(anno.get(fname), list):
+                issues.append("script_inventory_report.annotations.%s 须为数组" % fname)
+        ints = {}
+        for fname in ("entries", "commented", "prefixed", "generated", "generated_named"):
+            val = anno.get(fname)
+            if not _nonneg_int(val):
+                issues.append(
+                    "script_inventory_report.annotations.%s 须为非负整数" % fname)
+            else:
+                ints[fname] = val
+        arrays_ok = all(isinstance(anno.get(f), list) for f in (
+            "uncommented", "prefix_missing", "prefix_unknown",
+            "prefix_scope_invalid", "generated_missing_script"))
+        if arrays_ok:
+            n_unc = len(anno["uncommented"])
+            n_pm = len(anno["prefix_missing"])
+            n_pk = len(anno["prefix_unknown"])
+            n_gm = len(anno["generated_missing_script"])
+            if "entries" in ints and "commented" in ints \
+                    and ints["commented"] != ints["entries"] - n_unc:
+                issues.append(
+                    "script_inventory_report.annotations.commented 须等于 entries 减 uncommented 长度")
+            if "entries" in ints and "prefixed" in ints \
+                    and ints["prefixed"] != ints["entries"] - n_unc - n_pm - n_pk:
+                issues.append(
+                    "script_inventory_report.annotations.prefixed 须等于 entries 减 uncommented/prefix_missing/prefix_unknown 长度")
+            if "commented" in ints and "prefixed" in ints \
+                    and "prefix_missing" in ints \
+                    and ints["prefixed"] != ints["commented"] - n_pm - n_pk:
+                issues.append(
+                    "script_inventory_report.annotations.commented 须等于 prefixed 加 prefix_missing/prefix_unknown 长度")
+            if "generated" in ints and "generated_named" in ints \
+                    and ints["generated"] != ints["generated_named"] + n_gm:
+                issues.append(
+                    "script_inventory_report.annotations.generated 须等于 generated_named 加 generated_missing_script 长度")
+            pcx = anno.get("prefix_counts")
+            if not isinstance(pcx, dict):
+                issues.append("script_inventory_report.annotations.prefix_counts 须为对象")
+            else:
+                pv_ok = all(
+                    isinstance(pk, str) and pk.strip()
+                    and _is_int_not_bool(pv) and pv > 0
+                    for pk, pv in pcx.items())
+                if not pv_ok:
+                    issues.append(
+                        "script_inventory_report.annotations.prefix_counts 每项计数须为正整数")
+                elif "prefixed" in ints and sum(pcx.values()) != ints["prefixed"]:
+                    issues.append(
+                        "script_inventory_report.annotations.prefix_counts 之和须等于 prefixed")
+
+    rb = si.get("runbook")
+    if not isinstance(rb, dict):
+        issues.append("script_inventory_report.runbook 须为对象")
+    else:
+        rb_fields = {
+            "expected": rb.get("expected"), "mentioned": rb.get("mentioned"),
+            "prose_mentioned": rb.get("prose_mentioned"),
+            "prose_only": rb.get("prose_only"),
+            "all_mentioned": rb.get("all_mentioned"),
+            "missing": rb.get("missing"), "ghost": rb.get("ghost"),
+        }
+        for fname, fval in rb_fields.items():
+            if not _names_ok(fval):
+                issues.append("script_inventory_report.runbook.%s 须为脚本名数组" % fname)
+        if not isinstance(rb.get("role_mismatch"), list):
+            issues.append("script_inventory_report.runbook.role_mismatch 须为数组")
+        if all(_names_ok(v) for v in rb_fields.values()):
+            exp = rb_fields["expected"]
+            men = rb_fields["mentioned"]
+            prose = rb_fields["prose_mentioned"]
+            want_prose_only = [n for n in prose if n not in men]
+            if rb_fields["prose_only"] != want_prose_only:
+                issues.append(
+                    "script_inventory_report.runbook.prose_only 须等于 prose_mentioned 中未见于 mentioned 的名字（按 prose_mentioned 顺序）")
+            want_all = list(men)
+            for n in prose:
+                if n not in want_all:
+                    want_all.append(n)
+            if rb_fields["all_mentioned"] != want_all:
+                issues.append(
+                    "script_inventory_report.runbook.all_mentioned 须等于 mentioned 与 prose_mentioned 去重合并")
+            if rb_fields["missing"] != [n for n in exp if n not in men]:
+                issues.append(
+                    "script_inventory_report.runbook.missing 须等于 expected 中未见于 mentioned 的名字")
+            if root_actual is not None:
+                if rb_fields["ghost"] != [n for n in rb_fields["all_mentioned"] if n not in root_actual]:
+                    issues.append(
+                        "script_inventory_report.runbook.ghost 须等于 all_mentioned 中未见于顶层 actual 的名字")
+                if any(n not in root_actual for n in exp):
+                    issues.append(
+                        "script_inventory_report.runbook.expected 每项须在 script_inventory_report.actual 中")
     return issues
 
 
@@ -9540,6 +9720,159 @@ def selftest():
             print("quality_audit: selftest round555 negative error %s: %s" % (type(_e).__name__, _e))
         record("closing-index-align-page-version-and-disk-fingerprints-rejects-fifteen-drifts",
                cca_index_reject_ok_555)
+
+        # 第556轮：script_inventory_report 的差集守恒、注释计数与口径表集合运算。
+        cic_accept_ok_556 = False
+        try:
+            def _cic_base_556():
+                return {"data/script_inventory_report.json": {
+                    "documented": ["a.py", "b.py", "quality_audit.py", "check_script_inventory.py",
+                                   "sync_site.py", "fetch_data.py"],
+                    "actual": ["a.py", "b.py", "quality_audit.py", "check_script_inventory.py",
+                               "sync_site.py", "fetch_data.py"],
+                    "undocumented": [], "ghost": [],
+                    "data": {"documented": ["d.json"], "actual": ["d.json"],
+                             "undocumented": [], "ghost": []},
+                    "docs": {"documented": ["m.md"], "actual": ["m.md"],
+                             "undocumented": [], "ghost": []},
+                    "schema": {"documented": ["s.json"], "actual": ["s.json"],
+                               "undocumented": [], "ghost": []},
+                    "top": {"documented": ["README.md"], "actual": ["README.md"],
+                            "undocumented": [], "ghost": []},
+                    "top_dirs": {"documented": ["data/"], "actual": ["data/"],
+                                 "undocumented": [], "ghost": []},
+                    "annotations": {
+                        "entries": 5, "commented": 5, "uncommented": [], "prefixed": 5,
+                        "prefix_missing": [], "prefix_unknown": [],
+                        "prefix_scope_invalid": [], "prefix_counts": {"审计": 2, "数据": 3},
+                        "generated": 2, "generated_named": 2,
+                        "generated_missing_script": [],
+                    },
+                    "runbook": {
+                        "expected": ["quality_audit.py", "check_script_inventory.py", "sync_site.py"],
+                        "mentioned": ["quality_audit.py", "check_script_inventory.py", "sync_site.py"],
+                        "prose_mentioned": ["sync_site.py", "fetch_data.py"],
+                        "prose_only": ["fetch_data.py"],
+                        "all_mentioned": ["quality_audit.py", "check_script_inventory.py",
+                                          "sync_site.py", "fetch_data.py"],
+                        "missing": [], "ghost": [], "role_mismatch": [],
+                    },
+                }}
+
+            _c0_556 = _cic_base_556()
+            _n0_556 = _closing_inventory_conservation_issues(_c0_556)
+            _ok_556 = not _n0_556
+            if _n0_556:
+                print("quality_audit: selftest round556 base inventory rejected %s"
+                      % (" | ".join(_n0_556)[:240]))
+            # 边界一：多位数计数与非空差集/正文独有名单/生成物缺名。
+            _c1_556 = _cic_base_556()
+            _si1_556 = _c1_556["data/script_inventory_report.json"]
+            _si1_556["annotations"].update({
+                "entries": 47, "commented": 46, "uncommented": ["u1"], "prefixed": 44,
+                "prefix_missing": ["m1"], "prefix_unknown": ["k1"],
+                "prefix_counts": {"审计": 40, "数据": 4},
+                "generated": 7, "generated_named": 6, "generated_missing_script": ["g1"],
+            })
+            _si1_556["runbook"].update({
+                "mentioned": ["quality_audit.py", "sync_site.py"],
+                "prose_mentioned": ["fetch_data.py", "removed.py"],
+                "prose_only": ["fetch_data.py", "removed.py"],
+                "all_mentioned": ["quality_audit.py", "sync_site.py",
+                                  "fetch_data.py", "removed.py"],
+                "missing": ["check_script_inventory.py"],
+                "ghost": ["removed.py"],
+                "role_mismatch": [{"file": "fetch_data.py", "role": "数据"}],
+            })
+            _n1_556 = _closing_inventory_conservation_issues(_c1_556)
+            # 边界二：全空集合与零计数。
+            _c2_556 = _cic_base_556()
+            _si2_556 = _c2_556["data/script_inventory_report.json"]
+            for _k2_556 in ("documented", "actual", "undocumented", "ghost"):
+                _si2_556[_k2_556] = []
+            for _p2_556 in ("data", "docs", "schema", "top", "top_dirs"):
+                _si2_556[_p2_556] = {"documented": [], "actual": [],
+                                      "undocumented": [], "ghost": []}
+            _si2_556["annotations"] = {
+                "entries": 0, "commented": 0, "uncommented": [], "prefixed": 0,
+                "prefix_missing": [], "prefix_unknown": [], "prefix_scope_invalid": [],
+                "prefix_counts": {}, "generated": 0, "generated_named": 0,
+                "generated_missing_script": [],
+            }
+            _si2_556["runbook"] = {
+                "expected": [], "mentioned": [], "prose_mentioned": [], "prose_only": [],
+                "all_mentioned": [], "missing": [], "ghost": [], "role_mismatch": [],
+            }
+            _n2_556 = _closing_inventory_conservation_issues(_c2_556)
+            if _n1_556 or _n2_556:
+                _ok_556 = False
+                print("quality_audit: selftest round556 positive edges rejected %s | %s"
+                      % (" ".join(_n1_556)[:120], " ".join(_n2_556)[:120]))
+            cic_accept_ok_556 = _ok_556
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round556 positive error %s: %s" % (type(_e).__name__, _e))
+        record("closing-inventory-conservation-accepts-boundaries",
+               cic_accept_ok_556)
+
+        cic_reject_ok_556 = False
+        try:
+            def _cic_mut_556(fn):
+                _d = _cic_base_556()
+                fn(_d["data/script_inventory_report.json"])
+                return " ".join(_closing_inventory_conservation_issues(_d))
+
+            def _cic_rm_556(si):
+                return si["runbook"]
+
+            _cic_cases_556 = (
+                (lambda si: si["annotations"].__setitem__("entries", 6),
+                 "annotations.commented 须等于 entries 减 uncommented 长度"),
+                (lambda si: si["annotations"].__setitem__("commented", 4),
+                 "annotations.commented 须等于 entries 减 uncommented 长度"),
+                (lambda si: si["annotations"].__setitem__("prefixed", 4),
+                 "annotations.prefixed 须等于 entries 减 uncommented/prefix_missing/prefix_unknown 长度"),
+                (lambda si: si["annotations"]["prefix_counts"].__setitem__("数据", 2),
+                 "annotations.prefix_counts 之和须等于 prefixed"),
+                (lambda si: si["annotations"].__setitem__("generated", 3),
+                 "annotations.generated 须等于 generated_named 加 generated_missing_script 长度"),
+                (lambda si: si["annotations"].__setitem__("entries", True),
+                 "annotations.entries 须为非负整数"),
+                (lambda si: si.update({"documented": ["a.py", "c.py"]}),
+                 "script_inventory_report.undocumented 须等于 actual 中未见于 documented"),
+                (lambda si: si.__setitem__("ghost", ["quality_audit.py"]),
+                 "script_inventory_report.ghost 须等于 documented 中未见于 actual"),
+                (lambda si: si["data"].update({"actual": ["d.json", "e.json"]}),
+                 "script_inventory_report.data.undocumented 须等于 actual 中未见于 documented"),
+                (lambda si: si["data"].__setitem__("ghost", ["d.json"]),
+                 "script_inventory_report.data.ghost 须等于 documented 中未见于 actual"),
+                (lambda si: _cic_rm_556(si).__setitem__("prose_only", []),
+                 "runbook.prose_only 须等于 prose_mentioned 中未见于 mentioned"),
+                (lambda si: _cic_rm_556(si)["all_mentioned"].pop(),
+                 "runbook.all_mentioned 须等于 mentioned 与 prose_mentioned 去重合并"),
+                (lambda si: _cic_rm_556(si)["mentioned"].pop(),
+                 "runbook.missing 须等于 expected 中未见于 mentioned"),
+                (lambda si: (_cic_rm_556(si)["prose_mentioned"].append("removed.py"),
+                             _cic_rm_556(si)["prose_only"].append("removed.py"),
+                             _cic_rm_556(si)["all_mentioned"].append("removed.py")),
+                 "runbook.ghost 须等于 all_mentioned 中未见于顶层 actual"),
+                (lambda si: (_cic_rm_556(si)["expected"].append("ghost_tool.py"),
+                             _cic_rm_556(si)["missing"].append("ghost_tool.py")),
+                 "runbook.expected 每项须在 script_inventory_report.actual 中"),
+            )
+            for _mut_556, _expect_556 in _cic_cases_556:
+                _joined_556 = _cic_mut_556(_mut_556)
+                if _expect_556 not in _joined_556:
+                    _ok_556 = False
+                    print("quality_audit: selftest round556 miss %s -> %s"
+                          % (_expect_556, _joined_556[:240]))
+                    break
+            else:
+                _ok_556 = True
+            cic_reject_ok_556 = _ok_556
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round556 negative error %s: %s" % (type(_e).__name__, _e))
+        record("closing-inventory-conservation-rejects-fifteen-drifts",
+               cic_reject_ok_556)
 
         # 第514轮追加两条：评估共享模块抽离风险后不改结构，改为七支脚本本地路径守卫与异常摘要的差分一致性测试，
         # 以及成功行/失败恢复路径的绝对路径排查夹具。
@@ -17348,6 +17681,7 @@ def main():
         _disk_fp_555[_fp_nm + "_sha256"] = _fp_s
     _xc_issues_533 = _closing_counts_crosscheck_issues(_counts_533, _lr_lives, _ss_live)
     _xc_issues_533 += _closing_index_align_issues(_lr_lives, idx, _disk_fp_555)
+    _xc_issues_533 += _closing_inventory_conservation_issues(_lr_lives)
     if _xc_issues_533:
         for _xci in _xc_issues_533:
             ERRORS.append("closing_counts_crosscheck: %s" % _xci)
@@ -17358,7 +17692,7 @@ def main():
     else:
         INFO.append(
             "closing_counts_crosscheck: 五份收尾报告与自检汇总同 counts 分源计数交叉核对一致"
-            "（count_claim/page_freshness/script_inventory 五分区与注释与说明正文/skill_plan_audit/leveling_budget/selftest/index 版本与磁盘页指纹；问题 0）"
+            "（count_claim/page_freshness/script_inventory 五分区与注释与说明正文守恒/skill_plan_audit/leveling_budget/selftest/index 版本与磁盘页指纹；问题 0）"
         )
 
     INFO.append(

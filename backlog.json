@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-21 06:25",
+    "updated_at": "2026-12-21 07:25",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第555轮已给主审计 crosscheck 补 page_freshness 版本对齐 index.meta.version 与磁盘页指纹独立复算并配两条自检；下一步候选：异常分支在真实故障注入下的端到端演练（如发布副本缺失/坏页/自检套件失败注入走一遍收尾链路），以及历史债务（extras_detail 两件旧 docs-shadow、skill_plan 5 套 legacy、三塔/四级塔/遗迹血甲 pending、兵营反补线 pending、页面浏览器截图实测）择机推进。"
+    "next": "第556轮已给主审计 crosscheck 补 script_inventory_report 的差集与注释/口径表守恒并配两条自检；下一步候选：异常分支在真实故障注入下的端到端演练（发布副本缺失/坏页/自检套件失败注入走收尾链路），以及历史债务（extras_detail 两件旧 docs-shadow、skill_plan 5 套 legacy、三塔/四级塔/遗迹血甲 pending、兵营反补线 pending、页面浏览器截图实测）择机推进。"
   },
   "queue": [
     {
@@ -7092,6 +7092,30 @@
       "unit": "counts",
       "status": "done",
       "at": "2026-12-21 06:25"
+    },
+    {
+      "id": "audit-round556-script-inventory-conservation",
+      "target": {
+        "matchups": 555,
+        "inference": 592,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "current": {
+        "matchups": 555,
+        "inference": 1148,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "unit": "counts",
+      "status": "done",
+      "at": "2026-12-21 07:25"
     }
   ],
   "completed": [],
@@ -12217,8 +12241,31 @@
       },
       "at": "2026-12-21 06:25",
       "summary": "给 closing_counts_crosscheck 补 page_freshness 版本对齐 index.meta.version 与磁盘页指纹独立复算（新增 _closing_index_align_issues：present=true 时 repo/site 的 bytes/SHA256 须等于磁盘实测，present=false 时磁盘副本须不可见，磁盘指纹拒 bool 与非法十六进制），新增正例两边角与十五漂移负例两条主审计自检，主审计自检 137→139、七套 277→279；info 17 条、counts 57 键；新增 9 条 verified 定理（1130→1139），版本 0.9.283、页面叶值 80,580。"
+    },
+    {
+      "round": 556,
+      "target": {
+        "matchups": 555,
+        "inference": 592,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "current": {
+        "matchups": 555,
+        "inference": 1148,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "at": "2026-12-21 07:25",
+      "summary": "给 closing_counts_crosscheck 补 script_inventory_report 内部守恒（新增 _closing_inventory_conservation_issues：五分区 undocumented/ghost 双向有序差集、annotations 的 commented/prefixed/prefix_counts/generated 守恒、runbook 的 prose_only/all_mentioned/missing/ghost 与 expected 归属），新增正例两边角与十五漂移负例两条主审计自检，主审计自检 139→141、七套 279→281；info 17 条、counts 57 键；新增 9 条 verified 定理（1139→1148），版本 0.9.284、页面叶值 80,661。"
     }
   ],
   "next": "第550轮已给五份收尾报告实时漂移比较补顶层键序契约并补五真实报告正例与倒序/缺键/多键/值差/同序/非对象负例；下一步候选：核对主审计 closing_reports/selftest_summary 接入异常失败通道（异常分支 INFO 与 counts 分母）与剩余跨报告字段边界，以及历史债务（extras_detail 两件旧 docs-shadow、skill_plan 5 套 legacy、三塔/四级塔/遗迹血甲 pending、兵营反补线 pending）择机推进。",
-  "updated_at": "2026-12-21 01:25"
+  "updated_at": "2026-12-21 07:25"
 }
