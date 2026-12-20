@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-21 13:25"
+    "last_updated": "2026-12-21 14:25"
   },
   "inferences": [
     {
@@ -12055,13 +12055,13 @@
     },
     {
       "id": "quality-report-contract-page-freshness-extras-and-diff-conservation",
-      "title": "页面新鲜度计数满足 diffs≤leaves、shadow≤extras、shadow_differs≤shadow 三条包含关系",
+      "title": "正常逐叶比对满足 diffs≤leaves、shadow≤extras、shadow_differs≤shadow；缺页/不可解析页根失败 1/0 为唯一例外",
       "premises": [
         "quality-report-contract-counts-arithmetic-fields-are-nonnegative-ints-not-bools"
       ],
-      "derivation": "page_freshness 中 diffs 是差异数、leaves 是参与比对的叶值数，差异只能来自叶值，故 diffs ≤ leaves；extras 是发布副本目录额外文件数，shadow 是其中与 docs/ 同名的 docs-shadow 数，shadow_differs 是 shadow 中字节不同数，三者是逐层子集，故 shadow ≤ extras 且 shadow_differs ≤ shadow。三项都是非负整数时，违反任一不等式即计数失真。",
-      "conclusion": "page_freshness 的四个计数必须同时满足 diffs≤leaves、shadow≤extras、shadow_differs≤shadow。",
-      "application": "页面新鲜度或发布副本异常时先用包含关系判断汇总计数是否可信；若 extras 增加而 shadow 不变，应检查 classify_extra() 分类是否漏算。",
+      "derivation": "page_freshness 中 diffs 是差异数、leaves 是参与比对的叶值数，正常逐叶比对时差异只能来自叶值（或整棵子树折叠），故 diffs ≤ leaves；extras 是发布副本目录额外文件数，shadow 是其中与 docs/ 同名的 docs-shadow 数，shadow_differs 是 shadow 中字节不同数，三者是逐层子集，故 shadow ≤ extras 且 shadow_differs ≤ shadow。第563轮修正：check_page_freshness.build_report() 在缺页/不可解析页早退时只产出一条根差异且 top_keys 与 leaf_count 均为 0，因此该根失败形状 diff_count=1 > leaf_count=0 是合法例外，「diffs≤leaves」只作为正常逐叶比对的包含关系使用，唯一放行 (diffs=1, leaves=0)，其余 diffs>leaves 仍视为计数失真。",
+      "conclusion": "正常逐叶比对须满足 diffs≤leaves、shadow≤extras、shadow_differs≤shadow；缺页/不可解析页根失败的 (diffs=1, leaves=0) 是唯一例外，其余 diffs>leaves 一律拒绝。",
+      "application": "页面新鲜度或发布副本异常时先用包含关系判断汇总计数是否可信；若 extras 增加而 shadow 不变，应检查 classify_extra() 分类是否漏算；若 diffs>leaves，先判断是否为缺页/不可解析页的单根差异 1/0 早退形状，再决定是否报契约错误。",
       "confidence": "verified"
     },
     {
@@ -15615,6 +15615,123 @@
       "derivation": "本轮新增 9 条 verified 定理（1193→1202），每条含 id/title/derivation/conclusion/application/confidence 六个标量字段与 3 条 premises 共 9 个叶值，页面叶值分母增加 9×9=81，从 81,066 增至 81,147；主审计自检 151→153、七套合计 291→293，info 仍 17 条、counts 仍 57 键，版本从 0.9.289 升至 0.9.290。",
       "conclusion": "第562轮版本为 0.9.290，定理层 1202 条，主审计自检 153 条，页面叶值分母 81,147。",
       "application": "收尾构建后由 page_freshness_report 实测叶值 81,147 对齐本定理，README/index/backlog 同步版本与计数。 第562轮收尾验收以 page_freshness_report.leaf_count=81147 与 version=0.9.290 为准。",
+      "confidence": "verified"
+    },
+    {
+      "id": "page-freshness-root-failure-early-returns-one-root-diff-zero-leaves",
+      "title": "缺页与不可解析页早退路径只产出一条根差异，top_keys 与 leaf_count 均为 0",
+      "premises": [
+        "diffs-truncation-keeps-full-diff-count-leaf-count-and-version",
+        "missing-marker-and-broken-json-both-surface-as-unparsable-page-with-type-prefix",
+        "page-freshness-directory-page-branches-follow-absent-and-no-repo-layouts"
+      ],
+      "derivation": "check_page_freshness.build_report() 在逐叶 compare() 之前先检查仓库页存在性与可解析性：页面缺失写入单条 missing-page，JSON/数据标记解析失败写入单条 unparsable-page，两者都走早退分支，将 diff_count 置 1、top_keys 与 leaf_count 置 0、version 与 page_chars 置空；只有解析成功路径才调用 compare() 得到逐叶差异与 leaves。",
+      "conclusion": "缺页或不可解析页的根失败报告形状固定为 diff_count=1、top_keys=0、leaf_count=0、单条根差异，且不携带有效 version/page_chars。",
+      "application": "审计坏页报告时应按根失败形状读取 1/0 分母，而不是按逐叶比对的差异≤叶值去判定。",
+      "confidence": "verified"
+    },
+    {
+      "id": "quality-report-contract-diffs-le-leaves-only-for-normal-leaf-comparisons",
+      "title": "diffs≤leaves 只适用于正常逐叶比对，根失败 1/0 是唯一例外",
+      "premises": [
+        "quality-report-contract-page-freshness-extras-and-diff-conservation",
+        "page-freshness-root-failure-early-returns-one-root-diff-zero-leaves",
+        "quality-report-contract-counts-arithmetic-fields-are-nonnegative-ints-not-bools"
+      ],
+      "derivation": "正常逐叶比对中每处差异至少消耗一个叶值（子树折叠也只合并计数），故 diffs≤leaves 成立；但缺页/不可解析页早退时唯一差异是根失败标记、与叶值集合不相交，同时 leaf_count=0，故出现 diff_count=1 > leaf_count=0。原契约把正常路径的包含关系当成全称不变量，未区分这两条分支，才把合法根失败误判为计数失真。",
+      "conclusion": "主审计报告契约必须把 diffs≤leaves 限定在正常逐叶比对，并对缺页/不可解析页根失败精确放行 (diff_count=1, leaf_count=0)。",
+      "application": "修订 _quality_report_contract_issues() 的 page_freshness 包含关系时，不能直接删除比较，而应只增加 1/0 这一条根失败例外。",
+      "confidence": "verified"
+    },
+    {
+      "id": "quality-report-contract-allows-only-exact-one-diff-zero-leaves-exception",
+      "title": "主审计报告契约把 diffs>leaves 的放行范围收窄为恰好 1/0 根失败形状",
+      "premises": [
+        "quality-report-contract-diffs-le-leaves-only-for-normal-leaf-comparisons",
+        "quality-report-contract-selftest-rejects-eight-report-drifts",
+        "subprocess-page-freshness-cli-reports-clean-stale-missing-deploy-copy"
+      ],
+      "derivation": "修订后的判定为：若 diffs>leaves 且不满足 (diffs=1 且 leaves=0)，才追加「page_freshness：diffs 不得超过 leaves」。因此 (1,0) 通过，而 (2,0)、(2,1)、(3,2) 等所有其他越过 leaves 的组合仍被拒绝，正常成功路径 (0,N) 与 (1,N≥1) 保持通过。",
+      "conclusion": "主审计报告契约只放行精确的 diff_count=1、leaf_count=0，不放行一般性的 diffs>leaves。",
+      "application": "坏页走完整主审计链路时不再产生 quality_report_contract 的 diffs/leaves 误报，而真正的多差异零叶值失真仍被拦截。",
+      "confidence": "verified"
+    },
+    {
+      "id": "root-failure-exception-remains-guarded-by-semantics-crosscheck-and-info-body",
+      "title": "根失败 1/0 例外仍受页报告语义、跨报告计数同源与 info 正文三层约束",
+      "premises": [
+        "freshness-unparsable-page-diff-must-use-sanitized-exception-summary",
+        "closing-counts-crosscheck-page-freshness-denominators",
+        "quality-info-body-contract-page-freshness-leaves-diffs-site-extras"
+      ],
+      "derivation": "契约例外本身只检查 counts 的 diffs/leaves 数值；同一报告链条另有 page_freshness 语义校验强制 missing-page/unparsable-page 单条根差异、top_keys/leaf_count 清零、version 与 page_chars 为空；closing_counts_crosscheck 又要求 counts.page_freshness_diffs/leaves 与 page_freshness_report.diff_count/leaf_count 逐项相等；info 正文正则再把正文中的叶值与差异数反向对回 counts。三层同时成立时，任何伪造 1/0 却带多余根差异、非零顶层键或正文/报告不一致的夹具都会被其他通道拒绝。",
+      "conclusion": "(diffs=1, leaves=0) 例外只对真正的根失败报告开放，不会成为掩盖其他页报告漂移的漏洞。",
+      "application": "评估契约放宽风险时，以语义、计数同源、info 正文三层交叉核对作为安全边界，无需在契约里重复解析 diffs 条目。",
+      "confidence": "verified"
+    },
+    {
+      "id": "broken-page-main-audit-contract-no-false-positive-after-root-failure-fix",
+      "title": "坏页走完整主审计链路不再因根失败 1/0 误报契约错误，仅保留根差异警告",
+      "premises": [
+        "quality-report-contract-allows-only-exact-one-diff-zero-leaves-exception",
+        "root-failure-exception-remains-guarded-by-semantics-crosscheck-and-info-body",
+        "round562-audit-subprocess-e2e-bump-version-to-0.9.290-and-leaf-count-to-81147"
+      ],
+      "derivation": "把仓库页与发布副本同时写为不可解析内容后，check_page_freshness --write-report 输出 ok=false、diff_count=1、top_keys=0、leaf_count=0、version=null、diffs 唯一条 kind=unparsable-page，且副本同字节为 true；主审计把该分母写入 counts.page_freshness_diffs=1、page_freshness_leaves=0，并生成「与现源一致=否（版本 None，比对 0 个顶层键、0 个叶值…差异 1 处）」的 info 与一条 page_freshness unparsable-page 警告。契约放行精确 1/0，跨报告同源与 info 正文均一致，且修正后的两处真实页面/磁盘报告键序自检接受根失败 10 键与 1/0，因此坏页场景实时自检仍 155/155 通过，报告不出现 quality_report_contract 的 diffs 超过 leaves 错误与 selftest_summary 异常，错误数为 0、退出码为 0。",
+      "conclusion": "修正后坏页主审计链路以零错误完成，把页面不可解析如实呈现在 page_freshness 汇总、单条警告与 counts 中，而不会升级成报告契约错误。",
+      "application": "第563轮在临时副本用真实子进程 check_page_freshness 与 quality_audit 复现坏页链路，断言零错误、仅一条根差异警告且 stdout 与磁盘报告一致。",
+      "confidence": "verified"
+    },
+    {
+      "id": "root-failure-contract-selftest-accepts-exact-fixture-and-rejects-three-drifts",
+      "title": "根失败契约自检确认 1/0 夹具零误报，并逐一拒绝 2/0、2/1、3/2 三种越界",
+      "premises": [
+        "quality-report-contract-allows-only-exact-one-diff-zero-leaves-exception",
+        "quality-report-contract-selftest-rejects-eight-report-drifts",
+        "quality-report-contract-diffs-le-leaves-only-for-normal-leaf-comparisons"
+      ],
+      "derivation": "新增主审计自检 quality-report-contract-root-failure-zero-leaves-accepts-exact-and-rejects-three-drifts：把合法报告夹具改为 diffs=1、leaves=0、版本 None、0 个顶层键、0 个叶值、差异 1 处，调用 _quality_report_contract_issues 断言零问题；再分别注入 diffs=2/leaves=0、diffs=2/leaves=1、diffs=3/leaves=2，断言三者都命中「page_freshness：diffs 不得超过 leaves」。",
+      "conclusion": "契约边界自检覆盖精确根失败正例与三组 diffs 超过 leaves 的负例，改动若放宽过度或恢复旧误报都会失败。",
+      "application": "--selftest 与主审计实时自检中都会运行该用例，保证报告契约不再回退。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-counts-crosscheck-root-failure-selftest-binds-one-diff-zero-leaves-and-rejects-two-drifts",
+      "title": "跨报告计数自检接受 1/0 同源根失败，并拒绝 diff_count 与 leaf_count 两项各自漂移",
+      "premises": [
+        "closing-counts-crosscheck-page-freshness-denominators",
+        "root-failure-exception-remains-guarded-by-semantics-crosscheck-and-info-body",
+        "round562-audit-subprocess-e2e-bump-version-to-0.9.290-and-leaf-count-to-81147"
+      ],
+      "derivation": "新增主审计自检 closing-counts-crosscheck-root-failure-zero-leaves-stays-consistent-and-rejects-two-drifts：把交叉核对夹具的 counts 与 page_freshness_report 同时改为 diff_count=1、leaf_count=0，断言 _closing_counts_crosscheck_issues 零问题；再分别把报告的 diff_count 改为 2、leaf_count 改为 1，断言命中「page_freshness_diffs 须与 page_freshness_report.diff_count 一致」与「page_freshness_leaves 须与 page_freshness_report.leaf_count 一致」。",
+      "conclusion": "跨报告计数契约对根失败 1/0 双向同源放行，并能在报告两项分母任一漂移时立即报错。",
+      "application": "根失败例外在 counts 与收尾报告之间保持严格相等绑定，任何一侧被改坏都会被 closing_counts_crosscheck 捕获。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round563-root-failure-contract-selftests-raise-main-audit-to-155-and-total-to-295",
+      "title": "两条根失败契约自检并入后主审计自检 153→155、七套合计 293→295",
+      "premises": [
+        "subprocess-e2e-fault-injection-selftests-raise-main-audit-to-153-and-total-to-293",
+        "quality-report-contract-selftest-rejects-eight-report-drifts",
+        "closing-counts-crosscheck-page-freshness-denominators"
+      ],
+      "derivation": "在 quality_audit selftest() 末尾新增两条 record：报告契约根失败正反例一条、跨报告计数根失败正反例一条；每条恰增加 1 个用例，主审计自检由 153 增至 155，七套合计由 293 增至 295（19/11/12/13/52/33/155），其他六套数量、info 17 条与 counts 57 键均不变。",
+      "conclusion": "第563轮后主审计自检数为 155，七套用例总数为 295（19/11/12/13/52/33/155）。",
+      "application": "收尾时 --write-selftest-report 与主审计实时七套聚合须输出 295/295 与主审计 155 条。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round563-audit-root-failure-contract-bump-version-to-0.9.291-and-leaf-count-to-81228",
+      "title": "第563轮根失败契约修正与九条定理将版本升至 0.9.291、页面叶值增至 81,228",
+      "premises": [
+        "round562-audit-subprocess-e2e-bump-version-to-0.9.290-and-leaf-count-to-81147",
+        "round563-root-failure-contract-selftests-raise-main-audit-to-155-and-total-to-295",
+        "root-failure-exception-remains-guarded-by-semantics-crosscheck-and-info-body"
+      ],
+      "derivation": "本轮新增 9 条 verified 定理（1202→1211），每条含 6 个标量字段与 3 条 premises 共 9 个叶值，页面叶值分母增加 9×9=81，从 81,147 增至 81,228；主审计自检 153→155、七套合计 293→295，info 仍 17 条、counts 仍 57 键，版本从 0.9.290 升至 0.9.291。",
+      "conclusion": "第563轮版本为 0.9.291，定理层 1211 条，主审计自检 155 条，页面叶值分母 81,228。",
+      "application": "收尾构建后由 page_freshness_report 实测叶值 81,228 对齐本定理，README/index/backlog 同步版本与计数。",
       "confidence": "verified"
     }
   ]

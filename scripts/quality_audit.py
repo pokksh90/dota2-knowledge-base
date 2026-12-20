@@ -889,6 +889,24 @@ counts 的 page_freshness_site_copy_same 与 selftest_summary_ok 均为 false，
 保持单行且 stdout/stderr/报告零临时路径。主审计自检 151→153 条、七套合计 291→293 条；
 info 仍 17 条、counts 仍 57 键；新增 9 条 verified 定理（1193→1202），版本升至 0.9.290、
 页面叶值 81,066→81,147。
+
+第 563 轮：修正主审计报告契约把「diffs 不得超过 leaves」误用到缺页/不可解析页早退根路径的
+边界缺陷。check_page_freshness.build_report() 在页面缺失或不可解析时只输出一条根差异
+（missing-page/unparsable-page），同时 top_keys 与 leaf_count 为 0、diff_count 为 1，因此
+diff_count=1 > leaf_count=0 是合法的根失败形状；旧 _quality_report_contract_issues() 对该形状
+误报「page_freshness：diffs 不得超过 leaves」，使坏页走完整主审计链路时多出契约错误。
+本轮把包含关系改为：正常逐叶比对仍须 diffs≤leaves，唯一例外是 (diff_count=1, leaf_count=0)
+的根失败早退形状；其余 diffs>leaves 一律继续拒绝。页报告自身语义（单条根差异、top_keys/
+leaf_count 清零、version/page_chars 空）与 closing_counts_crosscheck 对报告字段的同源核对
+继续约束该例外不被滥用。同步修正两处假设仓库页必定可解析的自检：closing-semantics-accepts-real-and-rich-count-and-page-key-order-fixtures
+在仓库页损坏时接受真实 build_report() 的根失败 10 键与 diff_count=1/leaf_count=0，
+closing-reports-top-level-key-order-contract-accepts-real-disk-and-live-copies 对磁盘 page_freshness
+根失败报告按十键（无 page_chars）核对键序；两处修正使坏页场景下实时自检仍 155/155 通过，
+主审计只保留根差异警告。新增两条主审计自检：
+quality-report-contract-root-failure-zero-leaves-accepts-exact-and-rejects-three-drifts 与
+closing-counts-crosscheck-root-failure-zero-leaves-stays-consistent-and-rejects-two-drifts。
+主审计自检 153→155 条、七套合计 293→295 条；info 仍 17 条、counts 仍 57 键；
+新增 9 条 verified 定理（1202→1211），版本升至 0.9.291、页面叶值 81,147→81,228。
 """
 import hashlib
 import importlib
@@ -4914,7 +4932,12 @@ def _quality_report_contract_issues(report):
         if counts["count_claims_untagged"] + counts["count_claims_unresolved"] > counts["count_claims"]:
             issues.append("count_claims：untagged 与 unresolved 之和不得超过 claim_count")
     if all(_int_ok(k) for k in ("page_freshness_diffs", "page_freshness_leaves")):
-        if counts["page_freshness_diffs"] > counts["page_freshness_leaves"]:
+        # 第563轮：正常逐叶比对每处差异至少对应一个叶值（diffs≤leaves）；
+        # 缺页/不可解析页早退只发一条根差异且 top_keys/leaf_count 为 0，
+        # 故唯一允许的例外是 (diffs=1, leaves=0)，其余 diffs>leaves 仍拒绝。
+        _pf_d = counts["page_freshness_diffs"]
+        _pf_l = counts["page_freshness_leaves"]
+        if _pf_d > _pf_l and not (_pf_d == 1 and _pf_l == 0):
             issues.append("page_freshness：diffs 不得超过 leaves")
     if all(_int_ok(k) for k in (
             "page_freshness_site_extras", "page_freshness_site_extras_shadow",
@@ -7420,12 +7443,23 @@ def selftest():
             rich_pf_525["site_copy"]["extras_detail"] = [orphan_b_517, shadow_ok_517]
             issues_rich_cc_525 = _closing_report_semantics("data/count_claim_report.json", rich_cc_525)
             issues_rich_pf_525 = _closing_report_semantics("data/page_freshness_report.json", rich_pf_525)
+            # 第563轮：仓库页可能处于缺页/不可解析页根失败态，真实 build_report() 走早退分支
+            # （10 键无 page_chars、diff_count=1、leaf_count=0）；自检不再假设仓库页必定可解析，
+            # 按成功/根失败两条真实形状分别核对键序，仍要求页语义零问题。
+            _real_pf_ok_525 = not issues_built_pf_525
+            if (built_pf_525.get("diff_count") == 1
+                    and built_pf_525.get("leaf_count") == 0):
+                _real_pf_ok_525 = _real_pf_ok_525 and (
+                    built_pf_525.get("ok") is False
+                    and tuple(built_pf_525) == _SEM_PAGE_TOP_BASE_KEYS)
+            else:
+                _real_pf_ok_525 = _real_pf_ok_525 and (
+                    tuple(built_pf_525) == _SEM_PAGE_TOP_BASE_KEYS + ("page_chars",))
             cc_pg_ok_525 = (
-                not issues_built_cc_525 and not issues_built_pf_525
+                not issues_built_cc_525 and _real_pf_ok_525
                 and not issues_rich_cc_525 and not issues_rich_pf_525
                 and tuple(built_cc_525) == _SEM_COUNT_TOP_KEYS
                 and tuple(built_cc_525["actual"]) == _SEM_COUNT_ACTUAL_KEYS
-                and tuple(built_pf_525) == _SEM_PAGE_TOP_BASE_KEYS + ("page_chars",)
                 and tuple(built_pf_525["site_copy"]) == _SEM_PAGE_SITE_FULL_KEYS
                 and all(tuple(it) == _SEM_PAGE_EXTRA_KEYS
                         for it in built_pf_525["site_copy"]["extras_detail"])
@@ -9615,7 +9649,15 @@ def selftest():
             _cr_labels_550 = [label for label, _ in CLOSING_REPORT_SPECS]
             for _label_550 in _cr_labels_550:
                 _disk_550 = json.load(open(os.path.join(D, os.path.basename(_label_550)), encoding="utf-8"))
-                if list(_disk_550.keys()) != list(base_510[_label_550].keys()):
+                # 第563轮：page_freshness 报告在缺页/不可解析页根失败时只有十键（无 page_chars），
+                # 正例键序须接受这条真实失败形状，而不是固定按成功路径夹具的十一键要求。
+                _expect_keys_550 = list(base_510[_label_550].keys())
+                if (_label_550 == "data/page_freshness_report.json"
+                        and _disk_550.get("ok") is False
+                        and _disk_550.get("diff_count") == 1
+                        and _disk_550.get("leaf_count") == 0):
+                    _expect_keys_550 = list(_SEM_PAGE_TOP_BASE_KEYS)
+                if list(_disk_550.keys()) != _expect_keys_550:
                     cr_key_order_ok_550 = False
                     print("quality_audit: selftest round550 fixture key order differs from disk %s" % _label_550)
                     break
@@ -11314,6 +11356,89 @@ def selftest():
         record("subprocess-main-audit-surfaces-stale-copy-and-selftest-suite-failure",
                e2e_main_ok_562)
 
+
+        # 第563轮追加两条：缺页/不可解析页早退根失败形状 (diffs=1, leaves=0)
+        # 对主审计报告契约与 closing_counts_crosscheck 的边界契约。
+        qr_root_ok_563 = False
+        try:
+            _qr_root_563 = json.loads(json.dumps(_qb_base_536))
+            _qr_root_563["counts"]["page_freshness_diffs"] = 1
+            _qr_root_563["counts"]["page_freshness_leaves"] = 0
+            _pf_line_563 = _qr_root_563["infos"][4]
+            if ("一致=是（版本 0.9.000，比对 19 个顶层键、78673 个叶值"
+                    not in _pf_line_563 or "差异 0 处" not in _pf_line_563):
+                raise AssertionError("round563 base info4 shape changed")
+            _qr_root_563["infos"][4] = (
+                _pf_line_563.replace("一致=是", "一致=否", 1)
+                .replace("版本 0.9.000，比对 19 个顶层键、78673 个叶值",
+                         "版本 None，比对 0 个顶层键、0 个叶值", 1)
+                .replace("差异 0 处", "差异 1 处", 1))
+            _qr_root_issues_563 = _quality_report_contract_issues(_qr_root_563)
+            _ok_563 = not _qr_root_issues_563
+            if _qr_root_issues_563:
+                print("quality_audit: selftest round563 root failure rejected %s"
+                      % (" | ".join(_qr_root_issues_563)[:240]))
+            _qr_root_drifts_563 = (
+                (lambda d: d["counts"].__setitem__("page_freshness_diffs", 2),
+                 "page_freshness：diffs 不得超过 leaves"),
+                (lambda d: (d["counts"].__setitem__("page_freshness_diffs", 2),
+                            d["counts"].__setitem__("page_freshness_leaves", 1)),
+                 "page_freshness：diffs 不得超过 leaves"),
+                (lambda d: (d["counts"].__setitem__("page_freshness_diffs", 3),
+                            d["counts"].__setitem__("page_freshness_leaves", 2)),
+                 "page_freshness：diffs 不得超过 leaves"),
+            )
+            for _mut_563, _expect_563 in _qr_root_drifts_563:
+                _d_563 = json.loads(json.dumps(_qr_root_563))
+                _mut_563(_d_563)
+                _joined_563 = " ".join(_quality_report_contract_issues(_d_563))
+                if _expect_563 not in _joined_563:
+                    _ok_563 = False
+                    print("quality_audit: selftest round563 miss %s -> %s"
+                          % (_expect_563, _joined_563[:240]))
+                    break
+            qr_root_ok_563 = _ok_563
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round563 contract error %s: %s"
+                  % (type(_e).__name__, _e))
+        record("quality-report-contract-root-failure-zero-leaves-accepts-exact-and-rejects-three-drifts",
+               qr_root_ok_563)
+
+        cc_root_ok_563 = False
+        try:
+            _ccx_root_counts_563 = json.loads(json.dumps(_ccx_counts_533))
+            _ccx_root_reports_563 = json.loads(json.dumps(_ccx_reports_533))
+            _ccx_root_counts_563["page_freshness_diffs"] = 1
+            _ccx_root_counts_563["page_freshness_leaves"] = 0
+            _ccx_root_reports_563["data/page_freshness_report.json"]["diff_count"] = 1
+            _ccx_root_reports_563["data/page_freshness_report.json"]["leaf_count"] = 0
+            _ccx_root_issues_563 = _closing_counts_crosscheck_issues(
+                _ccx_root_counts_563, _ccx_root_reports_563, _ccx_ss_533)
+            _ok_563 = not _ccx_root_issues_563
+            if _ccx_root_issues_563:
+                print("quality_audit: selftest round563 crosscheck root rejected %s"
+                      % (" | ".join(_ccx_root_issues_563)[:240]))
+            for _mut_563, _expect_563 in (
+                (lambda r: r["data/page_freshness_report.json"].__setitem__("diff_count", 2),
+                 "page_freshness_diffs 须与 page_freshness_report.diff_count 一致"),
+                (lambda r: r["data/page_freshness_report.json"].__setitem__("leaf_count", 1),
+                 "page_freshness_leaves 须与 page_freshness_report.leaf_count 一致"),
+            ):
+                _r_563 = json.loads(json.dumps(_ccx_root_reports_563))
+                _mut_563(_r_563)
+                _joined_563 = " ".join(_closing_counts_crosscheck_issues(
+                    _ccx_root_counts_563, _r_563, _ccx_ss_533))
+                if _expect_563 not in _joined_563:
+                    _ok_563 = False
+                    print("quality_audit: selftest round563 crosscheck miss %s -> %s"
+                          % (_expect_563, _joined_563[:240]))
+                    break
+            cc_root_ok_563 = _ok_563
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round563 crosscheck error %s: %s"
+                  % (type(_e).__name__, _e))
+        record("closing-counts-crosscheck-root-failure-zero-leaves-stays-consistent-and-rejects-two-drifts",
+               cc_root_ok_563)
 
     fails = sum(1 for _, ok in results if not ok)
     print("quality_audit: selftest %d/%d passed" % (len(results) - fails, len(results)))
