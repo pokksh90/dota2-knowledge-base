@@ -3,7 +3,7 @@
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
     "updated_at": "2026-12-21 18:25",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第567轮已给 leveling_budget_report 的 checked_strict 补两条上界守恒只读语义契约（不得小于 variants 条数，也不得小于 errors 去重 hero 数；同英雄多条 L3 错误按 hero 去重计数；语义关系 107→109，relation_matrix 同步），新增两条常驻自检用真实磁盘报告与边界夹具验证，主审计 161→163、七套 301→303（19/11/12/13/52/33/163），info 17 条、counts 57 键；新增 9 条 verified 定理（1238→1247），版本 0.9.295、页面叶值 81,552。下一步候选：清理 extras_detail 两件旧 docs-shadow 或改为明示归档、升级 skill_plan 剩余 5 套 legacy、补 necrophos/clockwerk ability_base 空白与页面浏览器截图实测。"
+    "next": "第568轮：给 count_claim_report 的 name_claims 与 untagged 补 UNTAGGED .name 条目双向多重集镜像只读语义契约（非 .name 的 untagged 行无需镜像），语义关系 109→111 并补两条负面 mutator，新增两条常驻自检，主审计 163→165、七套 303→305（19/11/12/13/52/33/165），info 17 条、counts 57 键；新增 9 条 verified 定理（1247→1256），版本 0.9.296、页面叶值 81,633。 下一步候选：清理 extras_detail 两件旧 docs-shadow 或改为明示归档、升级 skill_plan 剩余 5 套 legacy、补 necrophos/clockwerk ability_base 空白与页面浏览器截图实测。"
   },
   "queue": [
     {
@@ -7380,6 +7380,30 @@
       "unit": "counts",
       "status": "done",
       "at": "2026-12-21 18:25"
+    },
+    {
+      "id": "audit-round568-count-untagged-name-mirror",
+      "target": {
+        "matchups": 555,
+        "inference": 592,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "current": {
+        "matchups": 555,
+        "inference": 1256,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "unit": "counts",
+      "status": "done",
+      "at": "2026-12-21 18:25"
     }
   ],
   "completed": [],
@@ -12781,8 +12805,31 @@
       },
       "at": "2026-12-21 18:25",
       "summary": "第567轮：给 leveling_budget_report 的 checked_strict 补两条上界守恒只读语义契约（不得小于 variants 条数，也不得小于 errors 去重 hero 数；同英雄多条 L3 错误按 hero 去重计数），CLOSING_SEMANTIC_RELATIONS 107→109（新增 leveling-checked-strict-covers-variants、leveling-checked-strict-covers-error-heroes），relation_matrix 同步两条负面 mutator；新增两条主审计自检覆盖真实磁盘报告与边界夹具，并把第566轮对关系清单长度的硬编码改为成员与相对顺序校验；主审计 161→163、七套 301→303（19/11/12/13/52/33/163），info 17 条、counts 57 键；新增 9 条 verified 定理（1238→1247），版本 0.9.295、页面叶值 81,552。"
+    },
+    {
+      "round": 568,
+      "target": {
+        "matchups": 555,
+        "inference": 592,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "current": {
+        "matchups": 555,
+        "inference": 1256,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "at": "2026-12-21 18:25",
+      "summary": "第568轮：给 count_claim_report 的 name_claims 与 untagged 补 UNTAGGED .name 条目双向多重集镜像只读语义契约（非 .name 的 untagged 行无需镜像），语义关系 109→111 并补两条负面 mutator，新增两条常驻自检，主审计 163→165、七套 303→305（19/11/12/13/52/33/165），info 17 条、counts 57 键；新增 9 条 verified 定理（1247→1256），版本 0.9.296、页面叶值 81,633。"
     }
   ],
-  "next": "第567轮已给 leveling_budget_report 的 checked_strict 补两条上界守恒只读语义契约（不得小于 variants 条数，也不得小于 errors 去重 hero 数；同英雄多条 L3 错误按 hero 去重计数；语义关系 107→109，relation_matrix 同步），新增两条常驻自检用真实磁盘报告与边界夹具验证，主审计 161→163、七套 301→303（19/11/12/13/52/33/163），info 17 条、counts 57 键；新增 9 条 verified 定理（1238→1247），版本 0.9.295、页面叶值 81,552。下一步候选：清理 extras_detail 两件旧 docs-shadow 或改为明示归档、升级 skill_plan 剩余 5 套 legacy、补 necrophos/clockwerk ability_base 空白与页面浏览器截图实测。",
+  "next": "第568轮：给 count_claim_report 的 name_claims 与 untagged 补 UNTAGGED .name 条目双向多重集镜像只读语义契约（非 .name 的 untagged 行无需镜像），语义关系 109→111 并补两条负面 mutator，新增两条常驻自检，主审计 163→165、七套 303→305（19/11/12/13/52/33/165），info 17 条、counts 57 键；新增 9 条 verified 定理（1247→1256），版本 0.9.296、页面叶值 81,633。 下一步候选：清理 extras_detail 两件旧 docs-shadow 或改为明示归档、升级 skill_plan 剩余 5 套 legacy、补 necrophos/clockwerk ability_base 空白与页面浏览器截图实测。",
   "updated_at": "2026-12-21 18:25"
 }

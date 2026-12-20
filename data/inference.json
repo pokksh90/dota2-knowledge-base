@@ -16201,6 +16201,123 @@
       "conclusion": "第567轮版本为 0.9.295，定理层 1247 条，主审计自检 163 条，七套合计 303 条，页面叶值分母 81,552。",
       "application": "收尾重建页面并刷新报告后，由 page_freshness_report 实测叶值 81,552 对齐本定理，README、index、backlog 同步版本与计数。",
       "confidence": "verified"
+    },
+    {
+      "id": "count-name-untagged-mirror-bidirectional-multiset",
+      "title": "count_claim_report 的 name_claims 与 untagged 在 UNTAGGED 条目上互为五元组多重集",
+      "premises": [
+        "count-claim-untagged-n-must-differ-from-actual",
+        "count-claim-name-claims-status-counts-bounded-by-counts",
+        "closing-semantic-untagged-and-name-claims-must-carry-claim-keys"
+      ],
+      "derivation": "生成器对每一条主张按统一流程计算 status，并在 path 以 .name 结尾时同时写入 claims 与 name_claims；untagged 取自 claims 中 status 为 UNTAGGED 的子集，因此两侧 UNTAGGED 的 .name 条目共享同一 path/claim/n/owner/actual 五元组。",
+      "conclusion": "name_claims 中 status=UNTAGGED 的条目多重集，必等于 untagged 中 path 以 .name 结尾的条目多重集（按 path/claim/n/owner/actual 投影）。",
+      "application": "语义审计可同时校验两个方向：任一方向出现缺失或重复计数不一致即拒绝，防止手工改写报告后两侧脱节。",
+      "confidence": "verified"
+    },
+    {
+      "id": "count-name-untagged-mirror-generated-by-single-append-path",
+      "title": "name_claims 与 untagged 的镜像源于同一次主张循环与同一 status 判定",
+      "premises": [
+        "count-name-untagged-mirror-bidirectional-multiset",
+        "closing-semantic-count-claim-name-claims-path-must-end-with-name-suffix",
+        "count-claim-name-claims-count-bounded-by-claim-count"
+      ],
+      "derivation": "build_report 遍历 found 主张，先构造九键 claim 字典 c 并按 status 分类，再在 is_name 时追加六键 name_claim；UNMARKED 判定只在 tagged_at/NAME_STAMP 之后发生一次，两侧不可能出现不同 status。",
+      "conclusion": "镜像约束是生成器结构的直接不变量，非样本巧合；除非报告生成后被外部改写，否则永远成立。",
+      "application": "作为只读语义规则加入收尾报告审计，用于捕获后处理或手工编辑引入的 name_claims/untagged 不一致。",
+      "confidence": "verified"
+    },
+    {
+      "id": "count-name-untagged-mirror-direction-one-name-requires-untagged",
+      "title": "任一 UNTAGGED name_claim 必须在 untagged 中有同五元组条目",
+      "premises": [
+        "count-name-untagged-mirror-bidirectional-multiset",
+        "count-claim-untagged-owner-actual-cross-field-contract",
+        "count-claim-name-claims-status-counts-bounded-by-counts"
+      ],
+      "derivation": "若 name_claims 某条 status 为 UNTAGGED，它来自 path 以 .name 结尾且无时刻标记的主张；同一主张以相同字段进入 claims 并按 UNTAGGED 过滤入 untagged。",
+      "conclusion": "对每个 UNTAGGED name_claim，untagged 中必存在 path/claim/n/owner/actual 全同的条目；缺失即违反生成器不变量。",
+      "application": "语义校验用 Counter(name_claims 的 UNTAGGED 五元组) 减去 Counter(untagged 的 .name 五元组)，非空则报 name_claims 方向诊断。",
+      "confidence": "verified"
+    },
+    {
+      "id": "count-name-untagged-mirror-direction-two-untagged-name-requires-name-claim",
+      "title": "任一 path 以 .name 结尾的 UNTAGGED 行必须在 name_claims 中有同五元组条目",
+      "premises": [
+        "count-name-untagged-mirror-bidirectional-multiset",
+        "count-name-untagged-mirror-direction-one-name-requires-untagged",
+        "closing-semantic-count-claim-untagged-entries-have-fixed-nine-key-order"
+      ],
+      "derivation": "untagged 的每一行都来自 claims，而 claims 仅在 is_name 为真时追加 name_claims；path 以 .name 结尾即 is_name 为真，故必有一条同名五元组进入 name_claims。",
+      "conclusion": "对 untagged 中 path 以 .name 结尾的每行，name_claims 中必存在 path/claim/n/owner/actual 全同的条目；缺失即违反镜像。",
+      "application": "语义校验用反向 Counter 减法检查，非空则报 untagged 方向诊断，与方向一共同构成双向守恒。",
+      "confidence": "verified"
+    },
+    {
+      "id": "count-name-untagged-mirror-ignores-non-name-untagged-rows",
+      "title": "非 .name 路径的 UNTAGGED 行不要求出现在 name_claims 中",
+      "premises": [
+        "count-name-untagged-mirror-generated-by-single-append-path",
+        "closing-semantic-count-claim-untagged-entries-have-fixed-nine-key-order",
+        "count-claim-untagged-scope-and-text-fields-contract"
+      ],
+      "derivation": "name_claims 只在 path.endswith('.name') 时追加；untagged 则收纳所有 status=UNTAGGED 的 claims，包括 note、source 等非 name 字段。",
+      "conclusion": "反向镜像只筛 untagged 中 path 以 .name 结尾的行；非 .name 的 UNTAGGED 行允许不出现在 name_claims，双方计数本来就不相等。",
+      "application": "自检用 .objectives[0].note 的 UNTAGGED 行验证零误报，避免把普通字段的未标记计数误判为缺少 name_claims 镜像。",
+      "confidence": "verified"
+    },
+    {
+      "id": "count-name-untagged-mirror-multiset-counts-duplicates",
+      "title": "镜像守恒按多重集计数而非集合去重，重复条目会导致失衡",
+      "premises": [
+        "count-name-untagged-mirror-bidirectional-multiset",
+        "count-name-untagged-mirror-direction-two-untagged-name-requires-name-claim",
+        "closing-semantic-untagged-and-name-claims-must-carry-claim-keys"
+      ],
+      "derivation": "同一主张在生成器只追加一次，但若报告被改写为把同一 name_claim 复制两份而 untagged 仅一条，集合视角会误判相等，多重集视角则多出一条。",
+      "conclusion": "必须用 Counter 差判断双向镜像；同名五元组重复次数不一致即视为漂移，不得用 set 掩盖。",
+      "application": "自检构造两条相同 UNTAGGED name_claims 配一条 untagged，验证正向 Counter 差非空并命中诊断。",
+      "confidence": "verified"
+    },
+    {
+      "id": "count-name-untagged-mirror-relations-raise-semantic-rules-from-109-to-111",
+      "title": "双向镜像契约将 CLOSING_SEMANTIC_RELATIONS 从 109 条扩至 111 条",
+      "premises": [
+        "count-name-untagged-mirror-bidirectional-multiset",
+        "count-name-untagged-mirror-direction-one-name-requires-untagged",
+        "count-name-untagged-mirror-direction-two-untagged-name-requires-name-claim"
+      ],
+      "derivation": "每条独立诊断对应一条语义关系：正向缺失报 name_claims 方向、反向缺失报 untagged 方向，均挂在 data/count_claim_report.json 标签下并登记到 CLOSING_SEMANTIC_RELATIONS。",
+      "conclusion": "关系清单由 109 条增至 111 条，新增 count-name-claims-untagged-mirror 与 count-untagged-name-rows-mirror，并在 relation_matrix 配两条负面 mutator。",
+      "application": "closing-semantics 的矩阵覆盖自检会核对每条关系都有负面夹具，确保两条新诊断可被真实触发。",
+      "confidence": "verified"
+    },
+    {
+      "id": "count-name-untagged-mirror-selftests-raise-main-audit-to-165-and-total-to-305",
+      "title": "双向镜像新增两条常驻自检，主审计自检 163→165、七套合计 303→305",
+      "premises": [
+        "count-name-untagged-mirror-relations-raise-semantic-rules-from-109-to-111",
+        "count-name-untagged-mirror-generated-by-single-append-path",
+        "count-name-untagged-mirror-multiset-counts-duplicates"
+      ],
+      "derivation": "两条自检分别覆盖真实报告与干净镜像夹具、两向抽条漂移，以及非 .name 忽略与重复多重集失衡；原主审计自检 163 条、七套 303 条，各增 2。",
+      "conclusion": "主审计自检 165 条，七套合计 305 条（19/11/12/13/52/33/165）；info 仍 17 条、counts 仍 57 键。",
+      "application": "收尾运行 quality_audit.py --selftest 验证 165/165、七套 305/305，再刷新汇总报告。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round568-count-untagged-mirror-contract-bumps-version-to-0.9.296-and-leaves-to-81633",
+      "title": "第568轮镜像契约与九条定理将版本升至 0.9.296、页面叶值增至 81,633",
+      "premises": [
+        "count-name-untagged-mirror-selftests-raise-main-audit-to-165-and-total-to-305",
+        "count-name-untagged-mirror-relations-raise-semantic-rules-from-109-to-111",
+        "count-name-untagged-mirror-ignores-non-name-untagged-rows"
+      ],
+      "derivation": "本轮新增 9 条 verified 定理（1247→1256），每条含 3 条 premises 与 6 个标量字段共 9 个叶值，页面叶值分母增加 9×9=81，从 81,552 增至 81,633；版本从 0.9.295 升至 0.9.296。",
+      "conclusion": "第568轮版本为 0.9.296，定理层 1256 条，主审计自检 165 条，七套合计 305 条，页面叶值分母 81,633。",
+      "application": "收尾重建页面并刷新报告后，由 page_freshness_report 实测叶值 81,633 对齐本定理，README、index、backlog 同步版本与计数。",
+      "confidence": "verified"
     }
   ]
 }

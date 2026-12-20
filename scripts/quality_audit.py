@@ -959,6 +959,18 @@ leveling-checked-strict-covers-error-heroes-counts-distinct-not-rows 验证 chec
 L3 错误（error_count=3）仍通过、两个不同 hero 才被拒，并核对 variants 条数边界恰为 checked_strict 及
 语义关系清单 109 条唯一。主审计自检 161→163 条、七套合计 301→303 条（19/11/12/13/52/33/163）；
 info 仍 17 条、counts 仍 57 键；新增 9 条 verified 定理（1238→1247），版本升至 0.9.295、页面叶值 81,471→81,552。
+
+第 568 轮：给 count_claim_report 的 name_claims 与 untagged 补「同名 UNTAGGED 条目双向镜像」只读语义契约
+（生成器对 path 以 .name 结尾的 UNTAGGED 主张同时追加到 untagged 与 name_claims，二者五元组
+path/claim/n/owner/actual 必互为多重集；非 .name 的 untagged 行不要求出现在 name_claims）。
+CLOSING_SEMANTIC_RELATIONS 由 109 条扩为 111 条（新增 count-name-claims-untagged-mirror 与
+count-untagged-name-rows-mirror），relation_matrix 同步补两条负面 mutator。新增两条主审计自检：
+count-name-claims-untagged-mirror-accepts-real-and-clean-and-rejects-two-drifts 用真实磁盘报告与带镜像
+UNTAGGED 条目的干净合成夹具零误报，并断言抽掉 untagged 或抽掉 name_claims 分别命中对应诊断；
+count-untagged-name-rows-ignore-non-name-paths-and-multiset-duplicates-flag 验证非 .name 路径的 UNTAGGED
+行无需镜像、重复 name_claims 无对应 untagged 时被多重集差拒绝，并核对语义关系清单唯一与相对顺序。
+主审计自检 163→165 条、七套合计 303→305 条（19/11/12/13/52/33/165）；info 仍 17 条、
+counts 仍 57 键；新增 9 条 verified 定理（1247→1256），版本升至 0.9.296、页面叶值 81,552→81,633。
 """
 import hashlib
 import importlib
@@ -1619,6 +1631,8 @@ CLOSING_SEMANTIC_RELATIONS = (
     {"id": "count-actual-keys-order", "label": "data/count_claim_report.json", "description": "actual 键集与顺序须恰为九项板块键后接九个固定键"},
     {"id": "count-untagged-entry-key-order", "label": "data/count_claim_report.json", "description": "untagged 每项须恰含 file/path/claim/n/scope/owner/actual/status/context 九键且按此顺序"},
     {"id": "count-name-claims-entry-key-order", "label": "data/count_claim_report.json", "description": "name_claims 每项须恰含 path/claim/n/owner/actual/status 六键且按此顺序"},
+    {"id": "count-name-claims-untagged-mirror", "label": "data/count_claim_report.json", "description": "name_claims 中 UNTAGGED 项须在 untagged 中有同 path/claim/n/owner/actual 条目"},
+    {"id": "count-untagged-name-rows-mirror", "label": "data/count_claim_report.json", "description": "untagged 中 .name 行须在 name_claims 中有同 path/claim/n/owner/actual 条目"},
 
     {"id": "page-toplevel-keys-order", "label": "data/page_freshness_report.json", "description": "顶层键集与顺序须恰为固定十键（解析成功时末尾可接 page_chars）"},
     {"id": "page-site-copy-keys-order", "label": "data/page_freshness_report.json", "description": "site_copy 存在时 present 为假须为前五键顺序、为真须为固定十键顺序（仓库页缺失时允许八键省 repo 指纹）"},
@@ -2092,6 +2106,30 @@ def _closing_report_semantics(label, doc):
                         if nm_status_count > counts[status_key]:
                             bad("name_claims",
                                 "的 %s 条数不得大于 counts.%s" % (status_key, status_key))
+        if isinstance(name_claims, list) and isinstance(untagged, list):
+            def _count_name_mirror_key(item):
+                if not isinstance(item, dict):
+                    return None
+                pth = item.get("path")
+                clm = item.get("claim")
+                own = item.get("owner")
+                nv = item.get("n")
+                av = item.get("actual")
+                if not (isinstance(pth, str) and isinstance(clm, str) and isinstance(own, str)
+                        and _sem_nonneg_int(nv) and _sem_nonneg_int(av)):
+                    return None
+                return (pth, clm, nv, own, av)
+            _nc_untagged = [_count_name_mirror_key(item) for item in name_claims
+                            if isinstance(item, dict) and item.get("status") == "UNTAGGED"]
+            _nc_untagged = [k for k in _nc_untagged if k is not None]
+            _ut_name = [_count_name_mirror_key(item) for item in untagged
+                        if isinstance(item, dict) and isinstance(item.get("path"), str)
+                        and item["path"].endswith(".name")]
+            _ut_name = [k for k in _ut_name if k is not None]
+            if Counter(_nc_untagged) - Counter(_ut_name):
+                bad("name_claims", "中 UNTAGGED 项须在 untagged 中有同 path/claim/n/owner/actual 条目")
+            if Counter(_ut_name) - Counter(_nc_untagged):
+                bad("untagged", "中 .name 行须在 name_claims 中有同 path/claim/n/owner/actual 条目")
         unresolved = doc.get("unresolved")
         if isinstance(unresolved, list):
             for idx, item in enumerate(unresolved):
@@ -6676,6 +6714,8 @@ def selftest():
             "count-actual-keys-order": ("data/count_claim_report.json", mut_set("actual", dict(reversed(list(sem_copy("data/count_claim_report.json")["actual"].items())))), "键集与顺序须恰为九项板块键"),
             "count-untagged-entry-key-order": ("data/count_claim_report.json", mut_count_untagged_swap_525, "untagged[0] 键集与顺序须恰为 file/path/claim/n/scope/owner/actual/status/context"),
             "count-name-claims-entry-key-order": ("data/count_claim_report.json", mut_count_name_claims_swap_525, "name_claims[0] 键集与顺序须恰为 path/claim/n/owner/actual/status"),
+            "count-name-claims-untagged-mirror": ("data/count_claim_report.json", lambda d: d.update({"name_claims": [{"path": ".objectives[0].name", "claim": "13 条 principles", "n": 13, "owner": "teamfight.principles", "actual": 5, "status": "UNTAGGED"}], "untagged": [], "counts": {"OK": 132, "SNAPSHOT": 77, "UNTAGGED": 0}}), "name_claims 中 UNTAGGED 项须在 untagged 中有同 path/claim/n/owner/actual 条目"),
+            "count-untagged-name-rows-mirror": ("data/count_claim_report.json", lambda d: d.update({"untagged": [{"file": "tactics", "path": ".objectives[0].name", "claim": "13 条 principles", "n": 13, "scope": "", "owner": "teamfight.principles", "actual": 5, "status": "UNTAGGED", "context": "ctx"}], "counts": {"OK": 132, "SNAPSHOT": 76, "UNTAGGED": 1}}), "untagged 中 .name 行须在 name_claims 中有同 path/claim/n/owner/actual 条目"),
             "page-diffs-truncation": ("data/page_freshness_report.json", mut_many(mut_set("diff_count", 1), mut_set("diffs", [])), "截断后长度须等于 min(diff_count, 200)"),
             "page-ok-matches-diff-count": ("data/page_freshness_report.json", mut_many(mut_set("diff_count", 1), mut_set("diffs", ["x"]), mut_set("ok", True)), "ok 须等于 (diff_count == 0)"),
             "page-version-nullable-string": ("data/page_freshness_report.json", mut_many(mut_set("ok", False), mut_set("diff_count", 1), mut_set("diffs", ["x"]), mut_set("version", 1)), "version 须为字符串或 null"),
@@ -11966,10 +12006,11 @@ def selftest():
                 and "checked_strict 不得小于 errors 的不同 hero 数" in _lv_two_issues_567
                 and _closing_report_semantics(_lv_label_567, _lv_bound_ok_567) == []
                 and "checked_strict 不得小于 variants 条数" in _lv_bound_bad_issues_567
-                and len(_rels_567) == 109
-                and len(set(_rels_567)) == 109
+                and len(set(_rels_567)) == len(_rels_567)
                 and "leveling-checked-strict-covers-variants" in _rels_567
                 and "leveling-checked-strict-covers-error-heroes" in _rels_567
+                and _rels_567.index("leveling-checked-strict-covers-variants")
+                < _rels_567.index("leveling-checked-strict-covers-error-heroes")
             )
             if not lv_cover_edge_ok_567:
                 print("quality_audit: selftest round567 edge failed same=%s two=%r bound_ok=%s bound_bad=%r rels=%d"
@@ -11983,6 +12024,73 @@ def selftest():
                lv_cover_real_ok_567)
         record("leveling-checked-strict-covers-error-heroes-counts-distinct-not-rows",
                lv_cover_edge_ok_567)
+
+        # 第568轮：count_claim_report 的 name_claims 与 untagged 双向镜像契约：
+        # UNTAGGED 的 name_claims 必在 untagged 中有同五元组条目；untagged 的 .name 行也必回指 name_claims。
+        cnt_mirror_real_ok_568 = False
+        cnt_mirror_edge_ok_568 = False
+        try:
+            _cnt_label_568 = "data/count_claim_report.json"
+            with open(os.path.join(ROOT, "data", "count_claim_report.json"), encoding="utf-8") as _f568:
+                _cnt_disk_568 = json.load(_f568)
+            _cnt_base_568 = json.loads(json.dumps(_cnt_disk_568))
+            _nc_u_568 = {"path": ".objectives[0].name", "claim": "13 条 principles", "n": 13,
+                         "owner": "teamfight.principles", "actual": 5, "status": "UNTAGGED"}
+            _ut_u_568 = {"file": "tactics", "path": ".objectives[0].name", "claim": "13 条 principles",
+                         "n": 13, "scope": "", "owner": "teamfight.principles", "actual": 5,
+                         "status": "UNTAGGED", "context": "ctx"}
+            _cnt_clean_568 = json.loads(json.dumps(_cnt_base_568))
+            _cnt_clean_568["counts"] = {"OK": 132, "SNAPSHOT": 76, "UNTAGGED": 1}
+            _cnt_clean_568["untagged"] = [json.loads(json.dumps(_ut_u_568))]
+            _cnt_clean_568["name_claims"] = [json.loads(json.dumps(_nc_u_568))]
+            _clean_issues_568 = _closing_report_semantics(_cnt_label_568, _cnt_clean_568)
+            _miss_ut_568 = json.loads(json.dumps(_cnt_clean_568))
+            _miss_ut_568["untagged"] = []
+            _miss_ut_568["counts"] = {"OK": 132, "SNAPSHOT": 77, "UNTAGGED": 0}
+            _miss_ut_txt_568 = " ".join(_closing_report_semantics(_cnt_label_568, _miss_ut_568))
+            _miss_nc_568 = json.loads(json.dumps(_cnt_clean_568))
+            _miss_nc_568["name_claims"] = []
+            _miss_nc_txt_568 = " ".join(_closing_report_semantics(_cnt_label_568, _miss_nc_568))
+            cnt_mirror_real_ok_568 = (
+                _closing_report_semantics(_cnt_label_568, _cnt_disk_568) == []
+                and _clean_issues_568 == []
+                and "name_claims 中 UNTAGGED 项须在 untagged 中有同 path/claim/n/owner/actual 条目" in _miss_ut_txt_568
+                and "untagged 中 .name 行须在 name_claims 中有同 path/claim/n/owner/actual 条目" in _miss_nc_txt_568
+            )
+            if not cnt_mirror_real_ok_568:
+                print("quality_audit: selftest round568 mirror failed clean=%r miss_ut=%r miss_nc=%r"
+                      % (" ".join(_clean_issues_568)[:160], _miss_ut_txt_568[:200], _miss_nc_txt_568[:200]))
+
+            _cnt_note_568 = json.loads(json.dumps(_cnt_base_568))
+            _ut_note_568 = json.loads(json.dumps(_ut_u_568))
+            _ut_note_568["path"] = ".objectives[0].note"
+            _cnt_note_568["counts"] = {"OK": 132, "SNAPSHOT": 76, "UNTAGGED": 1}
+            _cnt_note_568["untagged"] = [_ut_note_568]
+            _cnt_note_568["name_claims"] = []
+            _note_issues_568 = _closing_report_semantics(_cnt_label_568, _cnt_note_568)
+            _dup_568 = json.loads(json.dumps(_cnt_clean_568))
+            _dup_568["name_claims"] = [json.loads(json.dumps(_nc_u_568)), json.loads(json.dumps(_nc_u_568))]
+            _dup_txt_568 = " ".join(_closing_report_semantics(_cnt_label_568, _dup_568))
+            _rels_568 = [r["id"] for r in CLOSING_SEMANTIC_RELATIONS]
+            cnt_mirror_edge_ok_568 = (
+                _note_issues_568 == []
+                and "name_claims 中 UNTAGGED 项须在 untagged 中有同 path/claim/n/owner/actual 条目" in _dup_txt_568
+                and len(set(_rels_568)) == len(_rels_568)
+                and "count-name-claims-untagged-mirror" in _rels_568
+                and "count-untagged-name-rows-mirror" in _rels_568
+                and _rels_568.index("count-name-claims-untagged-mirror")
+                < _rels_568.index("count-untagged-name-rows-mirror")
+            )
+            if not cnt_mirror_edge_ok_568:
+                print("quality_audit: selftest round568 edge failed note=%r dup=%r"
+                      % (" ".join(_note_issues_568)[:160], _dup_txt_568[:200]))
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round568 count mirror error %s: %s"
+                  % (type(_e).__name__, _e))
+        record("count-name-claims-untagged-mirror-accepts-real-and-clean-and-rejects-two-drifts",
+               cnt_mirror_real_ok_568)
+        record("count-untagged-name-rows-ignore-non-name-paths-and-multiset-duplicates-flag",
+               cnt_mirror_edge_ok_568)
 
     fails = sum(1 for _, ok in results if not ok)
     print("quality_audit: selftest %d/%d passed" % (len(results) - fails, len(results)))
