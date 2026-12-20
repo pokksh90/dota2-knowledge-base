@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-21 09:25"
+    "last_updated": "2026-12-21 10:25"
   },
   "inferences": [
     {
@@ -15147,6 +15147,123 @@
       "derivation": "本轮新增 9 条 verified 定理（1157→1166），每条含 6 个标量字段与 3 条 premises 共 9 个叶值，页面叶值增加 9×9=81，从 80,742 增至 80,823；主审计新增正例两边角与十五漂移负例两条自检（143→145，七套合计 283→285），info 仍 17 条、counts 仍 57 键，版本从 0.9.285 升至 0.9.286。",
       "conclusion": "第558轮版本为 0.9.286，定理层 1166 条，主审计自检 145 条，页面叶值分母 80,823。",
       "application": "收尾构建后由 page_freshness_report 实测叶值 80,823 对齐本定理，README/index/backlog 同步该版本与计数。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-crosscheck-info-fixed-nine-items-in-order",
+      "title": "main 交叉核对成功 info 正文固定九项斜杠清单且按登记顺序",
+      "premises": [
+        "closing-counts-crosscheck-page-freshness-denominators",
+        "index-modules-fixed-fifteen-files-in-order",
+        "backlog-index-updated-at-and-version-alignment"
+      ],
+      "derivation": "模块级 _CLOSING_CROSSCHECK_ITEMS 按既有检查接入顺序登记九项：count_claim、page_freshness、script_inventory 五分区与注释与说明正文守恒、skill_plan_audit、leveling_budget、selftest、index 版本与磁盘页指纹、backlog 末轮与 index/counts 同源、index 模块表与实时分母同源；_CLOSING_CROSSCHECK_SUCCESS_BODY 以斜杠连接，main() 与 _quality_info_body_issues() 共用同一常量。",
+      "conclusion": "成功行括号内的核对项清单必须逐字等于九个固定项按序斜杠拼接，删项、调序、重复或追加均违约。",
+      "application": "防止后续新增或重构收尾核对时只改代码不改说明，或把已完成核对项从成功正文中悄悄省略。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-crosscheck-info-full-sentence-anchors",
+      "title": "交叉核对 info 成功与失败分支均须整句锚定且单中文括号收尾",
+      "premises": [
+        "closing-crosscheck-info-fixed-nine-items-in-order",
+        "round558-audit-index-modules-bump-version-to-0.9.286-and-leaf-count-to-80823",
+        "closing-counts-crosscheck-page-freshness-denominators"
+      ],
+      "derivation": "成功分支须匹配固定前缀加「（九项清单；问题 整数）」至行尾，失败分支须匹配固定未通过前缀加「（整数 项问题）」至行尾；前缀不匹配、缺右括号或句尾夹带多余字符都会拒绝，旧短句与非清单文本不再被宽松子串搜索放过。",
+      "conclusion": "交叉核对两个分支都只能输出登记过的固定整句，无法用额外文字或旧格式蒙混。",
+      "application": "让主审计报告文本契约与生成文案一一对应，报告被外部改写或缺项时立即在自校核阶段报错。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-crosscheck-info-success-problem-count-must-be-zero",
+      "title": "成功分支的问题数只能为 0 且与该前缀错误条数为零一致",
+      "premises": [
+        "closing-crosscheck-info-full-sentence-anchors",
+        "closing-crosscheck-info-fixed-nine-items-in-order",
+        "closing-counts-crosscheck-page-freshness-denominators"
+      ],
+      "derivation": "_quality_info_body_issues() 仍统计 errors 中以 closing_counts_crosscheck: 开头的条数并与正文「问题 整数」比对；成功分支表示交叉核对零问题，因此该前缀错误条数必须为 0，同时允许 errors 中保留其他前缀的无关错误；若成功行写非零问题数或该前缀存在错误即追加问题。",
+      "conclusion": "成功行携带非零问题数或前缀错误条数非零均不通过，而无前缀无关错误不影响成功行。",
+      "application": "避免把其他模块的错误误算进交叉核对，也避免交叉核对已有错误却仍打印一致成功文案。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-crosscheck-info-failure-problem-count-equals-error-prefix",
+      "title": "失败分支的问题数须等于 errors 中交叉核对前缀条数",
+      "premises": [
+        "closing-crosscheck-info-full-sentence-anchors",
+        "closing-counts-crosscheck-page-freshness-denominators",
+        "backlog-run-log-last-matches-last-queue-and-timestamp"
+      ],
+      "derivation": "失败行「（N 项问题）」里的 N 被解析为整数后与 errors 中前缀为 closing_counts_crosscheck: 的条目数严格相等；重复、漏记或前缀漂移都会被计数比对与成败比对同时捕获。",
+      "conclusion": "失败分支的问题数是 errors 同前缀条数的精确投影，不能独立填写。",
+      "application": "保证报告读到的失败问题数可以直接回指 errors 明细条数，便于定位漏报或多报。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-crosscheck-info-outcome-matches-error-prefix-count",
+      "title": "交叉核对 info 成败自洽于 errors 同前缀条数是否为零",
+      "premises": [
+        "closing-crosscheck-info-success-problem-count-must-be-zero",
+        "closing-crosscheck-info-failure-problem-count-equals-error-prefix",
+        "closing-crosscheck-info-full-sentence-anchors"
+      ],
+      "derivation": "校验器以是否出现前缀错误决定应有分支：前缀条数为 0 时必须是成功整句，前缀条数大于 0 时必须是失败整句；成功句配非零前缀或失败句配零前缀均报「交叉核对成败与 errors 前缀条数不一致」。",
+      "conclusion": "成功/失败文案与 errors 明细必须同源一致，任一侧单改都会报错。",
+      "application": "堵住只改 info 文案或只清 errors 明细就能伪装通过的单边漂移。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-crosscheck-selftest-boundaries-unrelated-errors-and-failure",
+      "title": "交叉核对正文正例自检覆盖无关错误与失败整句两个边界",
+      "premises": [
+        "closing-crosscheck-info-success-problem-count-must-be-zero",
+        "closing-crosscheck-info-failure-problem-count-equals-error-prefix",
+        "round558-audit-index-modules-bump-version-to-0.9.286-and-leaf-count-to-80823"
+      ],
+      "derivation": "quality-report-info-body-closing-crosscheck-segments-accepts-boundaries 以合法夹具为基线验证零误报，再追加 12 条 heroes.json 前缀无关错误保持成功行零问题，另构造五条交叉核对前缀错误配固定失败整句，两种边界都必须零问题。",
+      "conclusion": "该正例自检在无关错误并存和五行失败输入下均零误报，证明前缀隔离与失败分支契约成立。",
+      "application": "与负例自检共同锁住交叉核对 info 文本验收边界，防止后续修改误伤无关错误或失败通道。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-crosscheck-selftest-rejects-seventeen-drifts",
+      "title": "交叉核对正文负例自检逐一拒绝十七种单点漂移",
+      "premises": [
+        "closing-crosscheck-info-fixed-nine-items-in-order",
+        "closing-crosscheck-info-full-sentence-anchors",
+        "closing-crosscheck-info-outcome-matches-error-prefix-count"
+      ],
+      "derivation": "quality-report-info-body-closing-crosscheck-segments-rejects-seventeen-drifts 逐一注入清单调序、删项、重复、追加、分隔符缺失、成功句尾多余、成功问题数漂移、失败句尾多余、失败问题数漂移、失败配零前缀、失败前缀套成功正文、缺右括号、旧短句、非清单文本、末尾斜杠、清空前缀后成功问题数漂移、清空前缀后失败零问题，并断言命中对应诊断文案。",
+      "conclusion": "十七种单点漂移均被拒绝且诊断信息可定位，任何放宽都会使该自检红灯。",
+      "application": "作为主审计自检套件新增用例，把固定九项清单与成败闭合规则变成可回归的执行测试。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-crosscheck-shared-constant-single-source-main-and-contract",
+      "title": "交叉核对成功正文由单一常量同时供 main 与文本契约使用",
+      "premises": [
+        "closing-crosscheck-info-fixed-nine-items-in-order",
+        "round558-audit-index-modules-bump-version-to-0.9.286-and-leaf-count-to-80823",
+        "closing-counts-crosscheck-page-freshness-denominators"
+      ],
+      "derivation": "_CLOSING_CROSSCHECK_SUCCESS_LEAD、_CLOSING_CROSSCHECK_ITEMS 与 _CLOSING_CROSSCHECK_SUCCESS_BODY 定义在模块级，main() 用其格式化成功行，_quality_info_body_issues() 用其比对正文，不再各自硬编码同一句长文本。",
+      "conclusion": "生成端与校验端同源引用固定清单常量，新增核对项时只改一处并同步登记即可。",
+      "application": "降低主审计成功文案与契约漂移的概率，同时为后续轮次扩展核对项保留单一维护入口。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round559-audit-closing-crosscheck-info-contract-bump-version-to-0.9.287-and-leaf-count-to-80904",
+      "title": "第559轮交叉核对正文契约与九条定理将版本升至 0.9.287、页面叶值增至 80,904",
+      "premises": [
+        "round558-audit-index-modules-bump-version-to-0.9.286-and-leaf-count-to-80823",
+        "closing-crosscheck-info-fixed-nine-items-in-order",
+        "closing-crosscheck-selftest-rejects-seventeen-drifts"
+      ],
+      "derivation": "本轮新增 9 条 verified 定理（1166→1175），每条含 6 个标量字段与 3 条 premises 共 9 个叶值，页面叶值增加 9×9=81，从 80,823 增至 80,904；主审计新增三边界正例与十七漂移负例两条自检（145→147，七套合计 285→287），info 仍 17 条、counts 仍 57 键，版本从 0.9.286 升至 0.9.287。",
+      "conclusion": "第559轮版本为 0.9.287，定理层 1175 条，主审计自检 147 条，页面叶值分母 80,904。",
+      "application": "收尾构建后由 page_freshness_report 实测叶值 80,904 对齐本定理，README/index/backlog 同步该版本与计数。",
       "confidence": "verified"
     }
   ]

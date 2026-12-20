@@ -819,6 +819,25 @@ bool、count 为负数、count 漂移、实时计数非对象、实时计数坏�
 主审计自检 143→145 条、七套合计 283→285 条；新增 9 条 verified 定理（1157→1166），版本
 升至 0.9.286、页面叶值 80,742→80,823。
 
+
+第 559 轮：给主审计报告 closing_counts_crosscheck 条 info 正文补固定九项核对清单与整句契约。
+此前 _quality_info_body_issues() 对该行只用「交叉核对一致（.+；问题 整数）」宽松搜索，
+正文里核对项被删、调序、重复或句尾塞多余文字都能通过，失败分支也只做子串搜索。本轮在
+模块级新增 _CLOSING_CROSSCHECK_SUCCESS_LEAD / _CLOSING_CROSSCHECK_FAIL_LEAD /
+_CLOSING_CROSSCHECK_ITEMS（count_claim、page_freshness、script_inventory 五分区与注释与
+说明正文守恒、skill_plan_audit、leveling_budget、selftest、index 版本与磁盘页指纹、backlog
+末轮与 index/counts 同源、index 模块表与实时分母同源共九项）与 _CLOSING_CROSSCHECK_SUCCESS_BODY，
+main() 与校验共用同一常量；_quality_info_body_issues() 要求成功行以固定前缀起、整句恰为
+「…一致（固定斜杠清单；问题 整数）」且清单逐字等于固定体、失败行恰为「…未通过（整数 项问题）」，
+问题数仍与 errors 前缀条数相等并与成败自洽。新增两条主审计自检：
+quality-report-info-body-closing-crosscheck-segments-accepts-boundaries（合法夹具零误报，含
+零问题成功行附 12 条无关前缀错误与 5 项问题失败行两个边界）与
+quality-report-info-body-closing-crosscheck-segments-rejects-seventeen-drifts（清单调序、删项、
+重复、追加、分隔符缺失、成功句尾多余字符、成功问题数漂移、失败句尾多余、失败问题数漂移、
+失败文案配零前缀、失败前缀套成功正文、缺右括号收尾、旧短句、非清单文本、清单末尾斜杠、
+清空前缀后成功问题数漂移、清空前缀后失败零问题十七种单点漂移逐一命中）。主审计自检 145→147 条、七套合计 285→287 条；info 仍 17 条、
+counts 仍 57 键；新增 9 条 verified 定理（1166→1175），版本升至 0.9.287、页面叶值
+80,823→80,904。
 """
 import hashlib
 import importlib
@@ -3453,6 +3472,24 @@ _QUALITY_REPORT_TOP_KEYS = (
     "generated_by", "error_count", "warning_count", "info_count",
     "errors", "warnings", "infos", "counts",
 )
+_CLOSING_CROSSCHECK_SUCCESS_LEAD = (
+    "closing_counts_crosscheck: 五份收尾报告与自检汇总同 counts 分源计数交叉核对一致"
+)
+_CLOSING_CROSSCHECK_FAIL_LEAD = (
+    "closing_counts_crosscheck: 五份收尾报告与自检汇总同 counts 分源计数交叉核对未通过"
+)
+_CLOSING_CROSSCHECK_ITEMS = (
+    "count_claim",
+    "page_freshness",
+    "script_inventory 五分区与注释与说明正文守恒",
+    "skill_plan_audit",
+    "leveling_budget",
+    "selftest",
+    "index 版本与磁盘页指纹",
+    "backlog 末轮与 index/counts 同源",
+    "index 模块表与实时分母同源",
+)
+_CLOSING_CROSSCHECK_SUCCESS_BODY = "/".join(_CLOSING_CROSSCHECK_ITEMS)
 _QUALITY_COUNTS_KEYS = (
     "heroes", "rules", "inference",
     "count_claims", "count_claims_untagged", "count_claims_unresolved",
@@ -4658,27 +4695,46 @@ def _quality_info_body_issues(report):
             _check_int(14, "漂移报告数", int(_m.group(3)), "closing_reports_drifted")
             _check_int(14, "语义问题数", int(_m.group(4)), "closing_reports_semantic")
 
-    # 15 closing_counts_crosscheck：问题数 ← errors 中该前缀条数
+    # 15 closing_counts_crosscheck：固定九项核对清单/整句，问题数 ← errors 中该前缀条数
     _xc = infos[15]
-    _m = re.search(r"交叉核对一致（.+；问题 (\d+)）", _xc)
-    _xc_failed = False
-    if not _m:
-        _m = re.search(r"交叉核对未通过（(\d+) 项问题）", _xc)
-        _xc_failed = True
-    if not _m:
-        issues.append("infos 第 %d 条（%s）正文缺少交叉核对问题数" % (16, _label(15)))
+    _xc_want = sum(1 for _e in errors if isinstance(_e, str)
+                   and _e.startswith("closing_counts_crosscheck:"))
+    _xc_success = _xc.startswith(_CLOSING_CROSSCHECK_SUCCESS_LEAD + "（")
+    _xc_failed = not _xc_success
+    _xc_got = None
+    if _xc_success:
+        _m = re.match(
+            r"^" + re.escape(_CLOSING_CROSSCHECK_SUCCESS_LEAD)
+            + r"（(.*)；问题 (\d+)）$", _xc)
+        if not _m:
+            issues.append(
+                "infos 第 %d 条（%s）正文成功文案须为固定整句（九项核对斜杠清单；问题 数）且末尾无多余字符"
+                % (16, _label(15)))
+        else:
+            _xc_body = _m.group(1)
+            _xc_got = int(_m.group(2))
+            if _xc_body != _CLOSING_CROSSCHECK_SUCCESS_BODY:
+                issues.append(
+                    "infos 第 %d 条（%s）正文九项核对清单须按固定顺序且逐项完整"
+                    % (16, _label(15)))
     else:
-        _got = int(_m.group(1))
-        _want = sum(1 for _e in errors if isinstance(_e, str)
-                    and _e.startswith("closing_counts_crosscheck:"))
-        if _got != _want:
+        _m = re.match(
+            r"^" + re.escape(_CLOSING_CROSSCHECK_FAIL_LEAD)
+            + r"（(\d+) 项问题）$", _xc)
+        if not _m:
             issues.append(
-                "infos 第 %d 条（%s）正文问题数须等于 errors 前缀条数=%d（实得 %d）"
-                % (16, _label(15), _want, _got))
-        if (_want > 0) != _xc_failed:
-            issues.append(
-                "infos 第 %d 条（%s）正文交叉核对成败与 errors 前缀条数=%d 不一致"
-                % (16, _label(15), _want))
+                "infos 第 %d 条（%s）正文须为固定成功整句（九项核对斜杠清单；问题 数）或固定未通过整句（问题 数）"
+                % (16, _label(15)))
+        else:
+            _xc_got = int(_m.group(1))
+    if _xc_got is not None and _xc_got != _xc_want:
+        issues.append(
+            "infos 第 %d 条（%s）正文问题数须等于 errors 前缀条数=%d（实得 %d）"
+            % (16, _label(15), _xc_want, _xc_got))
+    if (_xc_want > 0) != _xc_failed:
+        issues.append(
+            "infos 第 %d 条（%s）正文交叉核对成败与 errors 前缀条数=%d 不一致"
+            % (16, _label(15), _xc_want))
 
     # 16 quality_report_contract：自指顶层键 / counts 键 / 标签序列 / 问题数
     _qc = infos[16]
@@ -7756,7 +7812,8 @@ def selftest():
                     "script_inventory: README 口径表与收尾命令块提及 scripts/ 脚本 7 支、说明正文另提及 4 支（其中仅正文 0 支）；目录树职责属审计/软检查/收尾同步的实际脚本 7 支（未提及 0、幽灵 0、角色不符 0；幽灵与角色不符含正文提及）",
                     "selftest_summary: 夹具汇总与实时七套聚合一致（套件 7、用例 244、ok=true）",
                     "closing_reports: 五份收尾软检查报告与实时重算及关键分母语义校验一致（count_claim_report、page_freshness_report、script_inventory_report、leveling_budget_report、skill_plan_audit；顶层键 10/11/17/5/8；语义问题 0）",
-                    "closing_counts_crosscheck: 五份报告交叉核对一致（分源计数；问题 0）",
+                    "closing_counts_crosscheck: 五份收尾报告与自检汇总同 counts 分源计数交叉核对一致"
+                    "（count_claim/page_freshness/script_inventory 五分区与注释与说明正文守恒/skill_plan_audit/leveling_budget/selftest/index 版本与磁盘页指纹/backlog 末轮与 index/counts 同源/index 模块表与实时分母同源；问题 0）",
                     "quality_report_contract: 自校核本报告顶层 8 键、counts %d 键、info 标签序列 %d 条、info 正文分母同源与列表行格式（问题 0）"
                     % (len(_QUALITY_COUNTS_KEYS), len(_QUALITY_INFO_LABEL_SEQUENCE)),
                 ]
@@ -8039,7 +8096,8 @@ def selftest():
                 (_qn_info_537(15, "（2 项问题", "（1 项问题"),
                  "errors 前缀条数=2（实得 1）"),
                 (lambda d: d["infos"].__setitem__(
-                    15, "closing_counts_crosscheck: 五份报告交叉核对一致（分源计数；问题 0）"),
+                    15, _CLOSING_CROSSCHECK_SUCCESS_LEAD + "（"
+                    + _CLOSING_CROSSCHECK_SUCCESS_BODY + "；问题 0）"),
                  "交叉核对成败与 errors 前缀条数=2 不一致"),
                 (lambda d: (_qn_errors_clear_537(d),
                             _qn_info_537(15, "（2 项问题", "（0 项问题")(d)),
@@ -10403,6 +10461,129 @@ def selftest():
             print("quality_audit: selftest round558 negative error %s: %s"
                   % (type(_e).__name__, _e))
         record("index-modules-alignment-rejects-fifteen-drifts", cim_reject_ok_558)
+
+        # 第559轮：closing_counts_crosscheck info 正文固定九项清单与整句契约，三边界正例与十六漂移负例。
+        qri_crosscheck_accept_ok_559 = False
+        try:
+            _qxc_base_559 = json.loads(json.dumps(_qb_base_536))
+            _qxc0_559 = _quality_report_contract_issues(_qxc_base_559)
+            _ok_559 = not _qxc0_559
+            if _qxc0_559:
+                print("quality_audit: selftest round559 base rejected %s"
+                      % (" | ".join(_qxc0_559)[:240]))
+            # 边界一：零问题成功行（真实夹具）；边界二：12 项问题成功行；边界三：5 项问题失败行。
+            _qxc_many_559 = json.loads(json.dumps(_qxc_base_559))
+            _qxc_many_559["errors"] = _qxc_many_559["errors"] + [
+                "heroes.json: 示例无关问题 %d" % i for i in range(1, 13)]
+            _qxc_many_559["error_count"] = len(_qxc_many_559["errors"])
+            _qxc_many_issues_559 = _quality_report_contract_issues(_qxc_many_559)
+            _qxc_fail_559 = json.loads(json.dumps(_qxc_base_559))
+            _qxc_fail_559["errors"] = _qxc_fail_559["errors"] + [
+                "closing_counts_crosscheck: 失败示例 %d" % i for i in range(1, 6)]
+            _qxc_fail_559["error_count"] = len(_qxc_fail_559["errors"])
+            _qxc_fail_559["infos"][15] = (
+                _CLOSING_CROSSCHECK_FAIL_LEAD + "（5 项问题）")
+            _qxc_fail_issues_559 = _quality_report_contract_issues(_qxc_fail_559)
+            if _qxc_many_issues_559 or _qxc_fail_issues_559:
+                _ok_559 = False
+                print("quality_audit: selftest round559 edges rejected %s | %s"
+                      % (" ".join(_qxc_many_issues_559)[:120],
+                         " ".join(_qxc_fail_issues_559)[:120]))
+            qri_crosscheck_accept_ok_559 = _ok_559
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round559 positive error %s: %s" % (type(_e).__name__, _e))
+        record("quality-report-info-body-closing-crosscheck-segments-accepts-boundaries",
+               qri_crosscheck_accept_ok_559)
+
+        qri_crosscheck_reject_ok_559 = False
+        try:
+            def _qxc_mut_body_559(old, new):
+                def _f(d):
+                    t = d["infos"][15]
+                    if old not in t:
+                        raise AssertionError("round559 info15 missing %r" % (old,))
+                    d["infos"][15] = t.replace(old, new, 1)
+                return _f
+
+            def _qxc_fail_mut_559(old, new):
+                def _f(d):
+                    d["errors"] = d["errors"] + [
+                        "closing_counts_crosscheck: 失败示例 %d" % i for i in range(1, 6)]
+                    d["error_count"] = len(d["errors"])
+                    t = _CLOSING_CROSSCHECK_FAIL_LEAD + "（5 项问题）"
+                    if old not in t:
+                        raise AssertionError("round559 fail info15 missing %r" % (old,))
+                    d["infos"][15] = t.replace(old, new, 1)
+                return _f
+
+            _qxc_cases_559 = (
+                (_qxc_mut_body_559("count_claim/page_freshness",
+                                   "page_freshness/count_claim"),
+                 "正文九项核对清单须按固定顺序且逐项完整"),
+                (_qxc_mut_body_559("/leveling_budget", ""),
+                 "正文九项核对清单须按固定顺序且逐项完整"),
+                (_qxc_mut_body_559("/selftest", "/selftest/selftest"),
+                 "正文九项核对清单须按固定顺序且逐项完整"),
+                (_qxc_mut_body_559("index 模块表与实时分母同源", "index 模块表与实时分母同源/额外项"),
+                 "正文九项核对清单须按固定顺序且逐项完整"),
+                (_qxc_mut_body_559("同源/index 模块表", "同源index 模块表"),
+                 "正文九项核对清单须按固定顺序且逐项完整"),
+                (lambda d: d["infos"].__setitem__(15, d["infos"][15] + "x"),
+                 "成功文案须为固定整句（九项核对斜杠清单；问题 数）且末尾无多余字符"),
+                (_qxc_mut_body_559("问题 0", "问题 1"), "正文问题数须等于 errors 前缀条数=0（实得 1）"),
+            )
+            # 单独处理基于失败行的变体。
+            _qxc_cases_559 = _qxc_cases_559[:7] + (
+                (_qxc_fail_mut_559("（5 项问题）", "（5 项问题）x"),
+                 "固定未通过整句（问题 数）"),
+                (_qxc_fail_mut_559("（5 项问题）", "（4 项问题）"),
+                 "正文问题数须等于 errors 前缀条数=5（实得 4）"),
+                (lambda d: d["infos"].__setitem__(
+                    15, _CLOSING_CROSSCHECK_FAIL_LEAD + "（2 项问题）"),
+                 "交叉核对成败与 errors 前缀条数=0 不一致"),
+                (lambda d: d["infos"].__setitem__(
+                    15, _CLOSING_CROSSCHECK_FAIL_LEAD + "（"
+                    + _CLOSING_CROSSCHECK_SUCCESS_BODY + "；问题 0）"),
+                 "固定成功整句（九项核对斜杠清单；问题 数）或固定未通过整句（问题 数）"),
+                (lambda d: d["infos"].__setitem__(
+                    15, _CLOSING_CROSSCHECK_SUCCESS_LEAD + "（"
+                    + _CLOSING_CROSSCHECK_SUCCESS_BODY + "；问题 0"),
+                 "成功文案须为固定整句（九项核对斜杠清单；问题 数）且末尾无多余字符"),
+                (lambda d: d["infos"].__setitem__(
+                    15, "closing_counts_crosscheck: 五份报告交叉核对一致（分源计数；问题 0）"),
+                 "固定成功整句（九项核对斜杠清单；问题 数）或固定未通过整句（问题 数）"),
+                (lambda d: d["infos"].__setitem__(
+                    15, _CLOSING_CROSSCHECK_SUCCESS_LEAD + "（不是固定清单；问题 0）"),
+                 "正文九项核对清单须按固定顺序且逐项完整"),
+                (lambda d: d["infos"].__setitem__(
+                    15, _CLOSING_CROSSCHECK_SUCCESS_LEAD + "（"
+                    + _CLOSING_CROSSCHECK_SUCCESS_BODY + "/；问题 0）"),
+                 "正文九项核对清单须按固定顺序且逐项完整"),
+                (lambda d: (_qn_errors_clear_537(d),
+                            d["infos"].__setitem__(
+                                15, _CLOSING_CROSSCHECK_SUCCESS_LEAD + "（"
+                                + _CLOSING_CROSSCHECK_SUCCESS_BODY + "；问题 2）")),
+                 "正文问题数须等于 errors 前缀条数=0（实得 2）"),
+                (lambda d: (_qn_errors_clear_537(d),
+                            d["infos"].__setitem__(
+                                15, _CLOSING_CROSSCHECK_FAIL_LEAD + "（0 项问题）")),
+                 "正文交叉核对成败与 errors 前缀条数=0 不一致"),
+            )
+            _qxc_ok_559 = True
+            for _mut_559, _expect_559 in _qxc_cases_559:
+                _d_559 = json.loads(json.dumps(_qxc_base_559))
+                _mut_559(_d_559)
+                _joined_559 = " ".join(_quality_report_contract_issues(_d_559))
+                if _expect_559 not in _joined_559:
+                    _qxc_ok_559 = False
+                    print("quality_audit: selftest round559 miss %s -> %s"
+                          % (_expect_559, _joined_559[:240]))
+                    break
+            qri_crosscheck_reject_ok_559 = _qxc_ok_559
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round559 negative error %s: %s" % (type(_e).__name__, _e))
+        record("quality-report-info-body-closing-crosscheck-segments-rejects-seventeen-drifts",
+               qri_crosscheck_reject_ok_559)
 
         # 第514轮追加两条：评估共享模块抽离风险后不改结构，改为七支脚本本地路径守卫与异常摘要的差分一致性测试，
         # 以及成功行/失败恢复路径的绝对路径排查夹具。
@@ -18283,8 +18464,8 @@ def main():
         )
     else:
         INFO.append(
-            "closing_counts_crosscheck: 五份收尾报告与自检汇总同 counts 分源计数交叉核对一致"
-            "（count_claim/page_freshness/script_inventory 五分区与注释与说明正文守恒/skill_plan_audit/leveling_budget/selftest/index 版本与磁盘页指纹/backlog 末轮与 index/counts 同源/index 模块表与实时分母同源；问题 0）"
+            "%s（%s；问题 0）"
+            % (_CLOSING_CROSSCHECK_SUCCESS_LEAD, _CLOSING_CROSSCHECK_SUCCESS_BODY)
         )
 
     INFO.append(

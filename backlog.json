@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-21 09:25",
+    "updated_at": "2026-12-21 10:25",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第558轮已给主审计补 index.json 模块表只读对齐并配两条自检；下一步候选：异常分支在真实故障注入下的端到端演练（发布副本缺失/坏页/自检套件失败注入走收尾链路），以及历史债务（extras_detail 两件旧 docs-shadow、skill_plan 5 套 legacy、三塔/四级塔/遗迹血甲 pending、兵营反补线 pending、页面浏览器截图实测）择机推进。"
+    "next": "第559轮已给主审计 closing_counts_crosscheck info 正文补固定九项清单与整句契约并配两条自检；下一步候选：异常分支在真实故障注入下的端到端演练（发布副本缺失/坏页/自检套件失败注入走收尾链路），以及历史债务（extras_detail 两件旧 docs-shadow、skill_plan 5 套 legacy、三塔/四级塔/遗迹血甲 pending、兵营反补线 pending、页面浏览器截图实测）择机推进。"
   },
   "queue": [
     {
@@ -7164,6 +7164,30 @@
       "unit": "counts",
       "status": "done",
       "at": "2026-12-21 09:25"
+    },
+    {
+      "id": "audit-round559-closing-crosscheck-info-contract",
+      "target": {
+        "matchups": 555,
+        "inference": 592,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "current": {
+        "matchups": 555,
+        "inference": 1175,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "unit": "counts",
+      "status": "done",
+      "at": "2026-12-21 10:25"
     }
   ],
   "completed": [],
@@ -12358,8 +12382,31 @@
       },
       "at": "2026-12-21 09:25",
       "summary": "给 closing_counts_crosscheck 补 index.json 模块表只读对齐（新增 _closing_index_modules_issues：15 项固定顺序与五键条目契约、title/note 非空、status 两档、count 非负整数且逐项等于 15 项实时分母、fetch_data 固定 1、tactics 顶层非 meta 七节、talents/neutral options 总数），新增正例两边角与十五漂移负例两条主审计自检，主审计自检 143→145、七套 283→285；info 17 条、counts 57 键；新增 9 条 verified 定理（1157→1166），版本 0.9.286、页面叶值 80,823。"
+    },
+    {
+      "round": 559,
+      "target": {
+        "matchups": 555,
+        "inference": 592,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "current": {
+        "matchups": 555,
+        "inference": 1175,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "at": "2026-12-21 10:25",
+      "summary": "给 closing_counts_crosscheck 条 info 正文补固定九项核对清单与整句契约（新增模块级常量与共用成功体，成功行零问题、失败行问题数等于 errors 前缀条数、成败与前缀条数自洽），新增三边界正例与十七漂移负例两条主审计自检，主审计自检 145→147、七套 285→287；info 17 条、counts 57 键；新增 9 条 verified 定理（1166→1175），版本 0.9.287、页面叶值 80,904。"
     }
   ],
   "next": "第550轮已给五份收尾报告实时漂移比较补顶层键序契约并补五真实报告正例与倒序/缺键/多键/值差/同序/非对象负例；下一步候选：核对主审计 closing_reports/selftest_summary 接入异常失败通道（异常分支 INFO 与 counts 分母）与剩余跨报告字段边界，以及历史债务（extras_detail 两件旧 docs-shadow、skill_plan 5 套 legacy、三塔/四级塔/遗迹血甲 pending、兵营反补线 pending）择机推进。",
-  "updated_at": "2026-12-21 09:25"
+  "updated_at": "2026-12-21 10:25"
 }
