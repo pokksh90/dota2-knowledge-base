@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-21 02:20"
+    "last_updated": "2026-12-21 03:25"
   },
   "inferences": [
     {
@@ -16554,16 +16554,16 @@
       "confidence": "verified"
     },
     {
-      "id": "leveling-errors-at-most-one-per-hero-by-loop-exit",
-      "title": "同一 strict 套最多写入一条 error，故 errors 的 hero 不得重复",
+      "id": "leveling-multi-over-errors-allowed-by-over-loop",
+      "title": "L3 越档检查遍历 over 列表，同一 hero 可连续写入多条 L3 错误",
       "premises": [
         "leveling-variant-and-error-hero-sets-are-disjoint-by-continue",
         "round570-leveling-disjoint-union-contract-bumps-version-to-0.9.298-and-leaves-to-81795",
         "leveling-disjoint-union-selftests-raise-main-audit-to-169-and-total-to-309"
       ],
-      "derivation": "build_report() 对每个 strict 英雄只执行一次循环体：L1 覆盖失败 append 后 continue；L2 找名失败 break 后 if not ok continue；L3a 越档 append 后 if over continue；L3 合计失败 append 后 continue；最后的 18 级第三档检查位于循环体末尾，append 后也直接结束本轮。所有错误分支都在本套处理结束前退出，因此任一 hero 最多产生一条 error。",
-      "conclusion": "leveling_budget_report.errors 中同一 hero 至多出现一条，errors 的 hero 列表必须无重复。",
-      "application": "quality_audit 的只读语义校验新增 errors hero 去重诊断，防止合成或漂移报告为同一 strict 套伪造多条错误。",
+      "derivation": "build_report() 对每个 strict 英雄只在 L1/L2/L3 合计/18 级分支用 continue 保证本套提前结束；但 L3a 先计算 over=[(skill,total,cap) for skill in total if 越档]，随后 for s,got,cap in over 循环逐个 append L3「越档」错误，循环内没有 break，直到整个 over 列表处理完才 if over: continue。因此同一 hero 若有两个以上技能越档，就会产生多条 L3 错误。",
+      "conclusion": "leveling_budget_report.errors 中同一 hero 可因多个越档技能出现多条错误，且这些错误的说明均以「越档 」开头；errors 的 hero 不得重复这一旧命题不成立。",
+      "application": "第575轮把过强的去重契约替换为 leveling-multi-error-hero-only-over，并按生成器循环语义校正自检与定理；真实报告 error_count=0 仍零误报。",
       "confidence": "verified"
     },
     {
@@ -16580,51 +16580,51 @@
       "confidence": "verified"
     },
     {
-      "id": "leveling-new-unique-error-and-not-three-contracts-strengthen-570-without-conflict",
-      "title": "第571轮两条新契约与第570轮互斥及并集上界兼容，可同时约束合法报告",
+      "id": "leveling-round571-over-loop-correction-and-not-three-compatible-with-570",
+      "title": "第575轮按越档循环纠正第571轮唯一性误判，变体禁三仍与第570轮兼容",
       "premises": [
-        "leveling-errors-at-most-one-per-hero-by-loop-exit",
+        "leveling-multi-over-errors-allowed-by-over-loop",
         "leveling-variant-only-when-four-tier-count-not-three",
         "leveling-checked-strict-covers-union-not-just-separate-bounds"
       ],
-      "derivation": "第570轮约束 errors 与 variants 的 hero 不重叠且 checked_strict 覆盖合并去重 hero 数；第571轮进一步要求 errors 内 hero 不重复、variants 的 4 档数不为 3。真实报告 errors=0、variants 只有 1 条 4 档数=1，四条规则同时成立，互不冲突。",
-      "conclusion": "leveling_budget_report 语义契约形成互斥、并集覆盖、错误唯一、变体禁三四重约束且真实数据零误报。",
-      "application": "新增自检用 errors 两个不同 hero、variants 两条 4 档数为 1/2、checked_strict 等于并集大小的干净夹具验证四条规则可同时通过。",
+      "derivation": "第571轮误以为每个 strict 套最多一条错误；核对 build_report() 可见只有 L3 越档循环可对多个技能连续 append，其余分支均 continue。第570轮 errors/variants 英雄互斥与并集覆盖仍成立，因为越档后 if over: continue 仍跳过变体；variants 4 档数不为 3 也保持不变。",
+      "conclusion": "第575轮修正只放宽同 hero 多条越档错误这一真实生成器行为，第570轮互斥、并集覆盖与第571轮变体禁三契约继续成立且零误报。",
+      "application": "自检以真实报告、同 hero 两条「越档 」合法夹具与两条非越档非法夹具验证新旧契约兼容。",
       "confidence": "verified"
     },
     {
-      "id": "leveling-round571-fixtures-corrected-to-unique-errors-and-five-checked",
-      "title": "第571轮新契约迫使第524与567轮历史合成夹具校正取值",
+      "id": "leveling-round571-fixtures-corrected-and-round575-realigned",
+      "title": "第524/567轮夹具经第571轮校正后，第575轮按越档多条语义重新对齐",
       "premises": [
-        "leveling-errors-at-most-one-per-hero-by-loop-exit",
+        "leveling-multi-over-errors-allowed-by-over-loop",
         "leveling-variant-only-when-four-tier-count-not-three",
         "leveling-round570-fixtures-corrected-to-disjoint-and-union-constraints"
       ],
-      "derivation": "第524轮 _rich_lvl_524 原先把 clinkz 写两条 L3 错误，违反每个 hero 至多一条错误；改为 clinkz 与 dragon-knight 两条，并把 checked_strict 由 4 提到 5 以覆盖 beastmaster/clinkz/dragon-knight/broodmother/dark-willow 五个不同 hero。第567轮同 hero 三条 L3 夹具改为验新唯一性诊断，另设单条错误夹具证明 checked_strict=1 合法。",
-      "conclusion": "两处历史夹具只改取值以符合生成器控制流，不放宽任何校验规则、不改真实报告。",
-      "application": "自检继续以校正后的富夹具验证零误报，同时以旧形态触发唯一性诊断证明契约生效。",
+      "derivation": "第571轮把第524轮富夹具从同 hero 两条 L3 改为不同 hero，并调整 checked_strict；第575轮确认同 hero 多条「越档 」错误合法，保留第524轮不同 hero 的干净夹具，同时把第567轮同 hero 三条非越档错误期望改为命中「多条须均为越档」诊断，并把第571轮自检的重复夹具改为非越档负例、另加两条「越档 」合法正例。",
+      "conclusion": "夹具调整只对齐生成器控制流与修正后的语义契约，不改真实报告，也不放宽对非越档重复的约束。",
+      "application": "自检继续以真实报告与合法夹具零误报，并用非越档多条与重复说明触发诊断。",
       "confidence": "verified"
     },
     {
       "id": "leveling-round571-relations-raise-semantic-rules-from-115-to-117",
-      "title": "第571轮两条 leveling 契约把收尾语义关系清单由 115 条扩至 117 条",
+      "title": "第571轮两条 leveling 契约把收尾语义关系清单由 115 条扩至 117 条（唯一性项已于第575轮替换）",
       "premises": [
-        "leveling-errors-at-most-one-per-hero-by-loop-exit",
+        "leveling-multi-over-errors-allowed-by-over-loop",
         "leveling-variant-only-when-four-tier-count-not-three",
         "leveling-disjoint-union-relations-raise-semantic-rules-from-113-to-115"
       ],
-      "derivation": "在 CLOSING_SEMANTIC_RELATIONS 的 115 条基础上新增 leveling-errors-unique-hero 与 leveling-variant-four-tier-count-not-three 两条，并在 relation_matrix 各配一负面 mutator；关系总数 115+2=117。",
-      "conclusion": "CLOSING_SEMANTIC_RELATIONS 由 115 条扩为 117 条，新增 id 相对顺序相邻且唯一。",
-      "application": "relation_matrix 全覆盖自检要求每条关系都有能触发其预期诊断的漂移夹具，117/117 通过。",
+      "derivation": "第571轮在 CLOSING_SEMANTIC_RELATIONS 的 115 条基础上新增 leveling-errors-unique-hero 与 leveling-variant-four-tier-count-not-three 两条并在 relation_matrix 各配一负面 mutator，当轮关系总数 115+2=117。第575轮核对生成器后把过强的 leveling-errors-unique-hero 替换为 leveling-multi-error-hero-only-over，并新增 leveling-errors-detail-unique-per-hero，当前关系总数 125。",
+      "conclusion": "第571轮当时关系数由 115 扩至 117；第575轮修正后当前关系数为 125，保留变体禁三并纠正同 hero 多错误语义。",
+      "application": "relation_matrix 全覆盖自检持续要求每条关系都有能触发其预期诊断的漂移夹具，当前 125/125 通过。",
       "confidence": "verified"
     },
     {
       "id": "leveling-round571-selftests-raise-main-audit-to-171-and-total-to-311",
       "title": "第571轮两条 leveling 自检使主审计自检 169→171、七套合计 309→311",
       "premises": [
-        "leveling-new-unique-error-and-not-three-contracts-strengthen-570-without-conflict",
+        "leveling-round571-over-loop-correction-and-not-three-compatible-with-570",
         "leveling-disjoint-union-selftests-raise-main-audit-to-169-and-total-to-309",
-        "leveling-round571-fixtures-corrected-to-unique-errors-and-five-checked"
+        "leveling-round571-fixtures-corrected-and-round575-realigned"
       ],
       "derivation": "selftest() 末尾新增两条常驻自检：一条验真实报告与唯一错误/禁三变体干净夹具零误报，一条验重复 hero 错误与 4 档数=3 变体分别命中两条新诊断并核对关系顺序。主审计自检 169+2=171；其他六套 19/11/12/13/52/33 不变，七套合计 171+138=309+2=311。",
       "conclusion": "主审计自检 171 条、七套合计 311 条，分布 19/11/12/13/52/33/171。",
@@ -16637,7 +16637,7 @@
       "premises": [
         "leveling-round571-relations-raise-semantic-rules-from-115-to-117",
         "leveling-disjoint-union-contract-preserves-info17-and-counts57",
-        "leveling-new-unique-error-and-not-three-contracts-strengthen-570-without-conflict"
+        "leveling-round571-over-loop-correction-and-not-three-compatible-with-570"
       ],
       "derivation": "两条新规则写入既有 leveling 语义分支和关系清单，不新增报告顶层键、不新增 info 行类别、不改变 closing_counts_crosscheck 的键集合。因此 quality_report 仍为 0 error / 0 warning / 17 info，counts 仍 57 键。",
       "conclusion": "第571轮终态质量报告 info 17 条、counts 57 键、error 0、warning 0。",
@@ -16658,16 +16658,16 @@
       "confidence": "verified"
     },
     {
-      "id": "round571-leveling-unique-error-and-not-three-contract-bumps-version-to-0.9.299-and-leaves-to-81876",
-      "title": "第571轮契约与九条定理将版本升至 0.9.299、页面叶值增至 81,876",
+      "id": "round571-leveling-not-three-and-historical-unique-contract-bumps-version-to-0.9.299-and-leaves-to-81876",
+      "title": "第571轮变体禁三与当时唯一性契约将版本升至 0.9.299、页面叶值增至 81,876（唯一性已于第575轮纠正）",
       "premises": [
         "leveling-round571-selftests-raise-main-audit-to-171-and-total-to-311",
         "leveling-round571-contract-preserves-info17-and-counts57",
         "leveling-round571-relations-raise-semantic-rules-from-115-to-117"
       ],
-      "derivation": "本轮新增 9 条 verified 定理（1274→1283），每条 3 条 premises 加 6 个标量字段共 9 叶值，页面叶值分母从 81,795 增加 9×9=81 至 81,876；版本从 0.9.298 升至 0.9.299。",
-      "conclusion": "第571轮版本为 0.9.299，定理层 1283 条，主审计自检 171 条，七套合计 311 条，页面叶值分母 81,876。",
-      "application": "收尾重建页面并刷新报告后，由 page_freshness_report 实测叶值 81,876 对齐本定理，README、index、backlog 同步版本与计数。",
+      "derivation": "第571轮新增 9 条定理（1274→1283），每条 3 premises 加 6 标量共 9 叶值，叶值 81,795→81,876，版本 0.9.298→0.9.299；其中唯一性契约 leveling-errors-unique-hero 与生成器越档循环矛盾，第575轮已替换为 leveling-multi-error-hero-only-over 并重写本组相关定理。",
+      "conclusion": "第571轮当时版本为 0.9.299、定理 1283、主审计 171、七套 311、叶值 81,876；唯一性契约已被第575轮纠正，历史版本与叶值记录保留。",
+      "application": "版本与叶值作为历史轨迹保留，当前口径以第575轮版本 0.9.303、定理 1319、自检 179/319、叶值 82,200 为准。",
       "confidence": "verified"
     },
     {
@@ -17019,6 +17019,123 @@
       "derivation": "本轮新增 9 条 verified 定理（1301→1310），每条 3 条 premises 加 6 个标量字段共 9 叶值，页面叶值分母从 82,038 增加 9×9=81 至 82,119；版本从 0.9.301 升至 0.9.302。",
       "conclusion": "第574轮版本为 0.9.302，定理层 1310 条，主审计自检 177 条，七套合计 317 条，页面叶值分母 82,119。",
       "application": "收尾重建页面并刷新报告后，由 page_freshness_report 实测叶值 82,119 对齐本定理，README、index、backlog 同步版本与计数。",
+      "confidence": "verified"
+    },
+    {
+      "id": "leveling-over-loop-allows-multiple-errors-for-same-hero",
+      "title": "L3 越档循环可为同一 hero 追加多条越档错误",
+      "premises": [
+        "leveling-multi-over-errors-allowed-by-over-loop",
+        "leveling-variant-and-error-hero-sets-are-disjoint-by-continue",
+        "leveling-errors-upper-bound-uses-distinct-heroes-not-error-rows"
+      ],
+      "derivation": "over 列表收集所有 cap 越界技能；for s,got,cap in over 循环逐个 append L3 错误且无 break，循环结束才 if over: continue。因此同 hero 多技能越档时 errors 可含多条该 hero 行，而错误后仍不会追加 variant。",
+      "conclusion": "同一 strict hero 的 errors 行数可以大于 1，但多条全部来自同一越档循环。",
+      "application": "leveling-multi-error-hero-only-over 以「多条说明须均以越档 开头」替代旧的 hero 去重。",
+      "confidence": "verified"
+    },
+    {
+      "id": "leveling-over-loop-produces-distinct-error-details-per-skill",
+      "title": "同一 hero 的多条越档错误按技能逐一追加，说明互不重复",
+      "premises": [
+        "leveling-over-loop-allows-multiple-errors-for-same-hero",
+        "leveling-variants-count-cannot-exceed-checked-strict-heroes",
+        "leveling-errors-upper-bound-uses-distinct-heroes-not-error-rows"
+      ],
+      "derivation": "over 由遍历 total 字典得到，每个技能键 s 唯一；L3 越档错误说明格式为「越档 %s：order %d + then %d = %d，cap %d」，首段技能名 s 不同，故同一 hero 的越档错误说明必互异。非越档分支在 append 后 continue，不会与越档错误并存于同一 hero。",
+      "conclusion": "errors 中同一 hero 的多条错误不仅须全部以「越档 」开头，其说明也不得重复。",
+      "application": "quality_audit 新增 leveling-errors-detail-unique-per-hero 只读契约，防止合成或漂移报告为同一 hero 复制同一条越档错误。",
+      "confidence": "verified"
+    },
+    {
+      "id": "skill-plan-empty-error-details-are-limited-to-three-generator-checks",
+      "title": "audit_skill_plans 仅对 then.no-budget-math、then.no-lv18、pending.empty 写入空 detail",
+      "premises": [
+        "closing-semantic-skill-plan-messages-are-hero-check-detail-objects-with-known-checks",
+        "skill-error-warning-check-sets-are-disjoint-partitions",
+        "skill-plan-errors-are-appended-in-sorted-hero-order"
+      ],
+      "derivation": "audit_skill_plans.build_report() 在 strict 分支中：BUDGET 不匹配时 append (slug, then.no-budget-math, \"\")；then 不含「18 级」时 append (slug, then.no-lv18, \"\")；pending 中存在非字符串或空串时 append (slug, pending.empty, \"\")。其余 errors 与全部 warnings 的 detail 均由格式化字符串生成，非空。",
+      "conclusion": "skill_plan_audit.errors 的 detail 可为空，但仅限 then.no-budget-math、then.no-lv18、pending.empty 三项检查；warnings 的 detail 始终非空。",
+      "application": "quality_audit 将 entry-order 契约改为 hero/check 与 warnings.detail 非空，并新增 skill-empty-detail-only-three-checks 白名单契约，三处空 detail 合法、其余空串被拒。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round575-corrects-two-overstrict-contracts-by-generator-control-flow",
+      "title": "第575轮按生成器控制流纠正 leveling 唯一性与 skill 全非空两条过强契约",
+      "premises": [
+        "leveling-over-loop-allows-multiple-errors-for-same-hero",
+        "leveling-over-loop-produces-distinct-error-details-per-skill",
+        "skill-plan-empty-error-details-are-limited-to-three-generator-checks"
+      ],
+      "derivation": "leveling 侧 build_report() 的 L3 越档 for 循环允许同 hero 多条 L3 错误，故把 leveling-errors-unique-hero 替换为 leveling-multi-error-hero-only-over 并新增 leveling-errors-detail-unique-per-hero；skill 侧 build_report() 对 then.no-budget-math/then.no-lv18/pending.empty 写空 detail，故把 skill-error-warning-entry-order 放宽为 hero/check 与 warnings.detail 非空，并新增 skill-empty-detail-only-three-checks。",
+      "conclusion": "两条与生成器矛盾的过强契约被纠正，同时新增两条精确刻画越档多错误与空 detail 白名单的控制流契约。",
+      "application": "quality_audit 的诊断、relation_matrix mutator、历史第523/567/571轮夹具与自检期望全部按生成器真实行为对齐。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round575-relations-replace-one-and-add-two-to-reach-125",
+      "title": "第575轮替换 1 条并新增 2 条语义关系，收尾语义清单由 123 扩至 125 条",
+      "premises": [
+        "round575-corrects-two-overstrict-contracts-by-generator-control-flow",
+        "page-round574-relations-raise-semantic-rules-from-121-to-123",
+        "leveling-round571-relations-raise-semantic-rules-from-115-to-117"
+      ],
+      "derivation": "在第574轮 123 条关系基础上：用 leveling-multi-error-hero-only-over 原位替换 leveling-errors-unique-hero（净 0），新增 leveling-errors-detail-unique-per-hero（+1），新增 skill-empty-detail-only-three-checks（+1），共 123+2=125；relation_matrix 同步改 1 补 2。",
+      "conclusion": "CLOSING_SEMANTIC_RELATIONS 当前为 125 条，关系 id 唯一且新旧顺序固定。",
+      "application": "relation_matrix 全覆盖自检验证 125 条关系各有负面 mutator 触发预期诊断。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round575-fixtures-and-mutators-cover-corrected-leveling-and-skill-contracts",
+      "title": "第575轮夹具与 mutator 覆盖两条纠正契约和两条新增契约",
+      "premises": [
+        "round575-corrects-two-overstrict-contracts-by-generator-control-flow",
+        "page-round574-fixtures-and-mutators-cover-two-new-contracts",
+        "leveling-round571-fixtures-corrected-and-round575-realigned"
+      ],
+      "derivation": "relation_matrix 为 leveling-multi-error-hero-only-over 配同 hero 两条非越档错误、为 leveling-errors-detail-unique-per-hero 配同 hero 重复「越档 a」、为 skill-empty-detail-only-three-checks 配 keys 空 detail；历史第523轮空 detail 期望改白名单诊断，第567/571轮同 hero 多错误夹具按越档多条语义重写。",
+      "conclusion": "四类契约（2 纠正 + 2 新增）均有负面夹具触发预期诊断，历史夹具只改取值不改真实报告。",
+      "application": "主审计 relation_matrix 与第575轮合成夹具自检均零误报、正负例全部命中。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round575-selftests-raise-main-audit-to-179-and-total-to-319",
+      "title": "第575轮新增两条常驻自检，主审计 177→179、七套合计 317→319",
+      "premises": [
+        "round575-relations-replace-one-and-add-two-to-reach-125",
+        "page-round574-selftests-raise-main-audit-to-177-and-total-to-317",
+        "round575-fixtures-and-mutators-cover-corrected-leveling-and-skill-contracts"
+      ],
+      "derivation": "在 selftest() 末尾新增 skill-empty-detail-whitelist-and-entry-order-accept-real-and-allowed-empties-reject-unknown-empty 与 leveling-multi-over-and-distinct-over-details-accept-real-and-synthetic-reject-nonover-multi-and-duplicate-detail，主审计自检 177+2=179；七套分布 19/11/12/13/52/33/179，合计 319。",
+      "conclusion": "主审计自检 179 条、七套合计 319 条且 all passed。",
+      "application": "--selftest 实测 179/179、319/319，--write-selftest-report 更新汇总报告为 7 套 319 条。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round575-contract-preserves-info17-and-counts57-and-keeps-labels",
+      "title": "第575轮语义契约保持 info 17 条、counts 57 键，关系仍归属 leveling 与 skill_plan 报告标签",
+      "premises": [
+        "round575-relations-replace-one-and-add-two-to-reach-125",
+        "page-round574-contract-preserves-info17-and-counts57",
+        "round575-selftests-raise-main-audit-to-179-and-total-to-319"
+      ],
+      "derivation": "本轮只改 CLOSING_SEMANTIC_RELATIONS 与主审计自检，不新增 info 行或 counts 键；leveling 三条与 skill 两条关系仍分别标注 data/leveling_budget_report.json 与 data/skill_plan_audit.json，与五份收尾报告花名册一致。",
+      "conclusion": "info 仍 17 条、counts 仍 57 键，新增/替换关系均归属原报告标签。",
+      "application": "主审计报告契约与 closing_counts_crosscheck 继续以 17 条 info、57 键 counts 和 5 份收尾报告零问题通过。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round575-bumps-version-to-0.9.303-and-page-leaves-to-82200",
+      "title": "第575轮九条定理与契约修正将版本升至 0.9.303、页面叶值增至 82,200",
+      "premises": [
+        "round575-selftests-raise-main-audit-to-179-and-total-to-319",
+        "round575-contract-preserves-info17-and-counts57-and-keeps-labels",
+        "round574-page-unparsable-format-and-length-inequality-bump-version-to-0.9.302-and-leaves-to-82119"
+      ],
+      "derivation": "本轮新增 9 条 verified 定理（1310→1319），每条 3 premises 加 6 标量字段共 9 叶值，页面叶值分母 82,119+9×9=82,200；版本由 0.9.302 升至 0.9.303。",
+      "conclusion": "当前版本 0.9.303，定理层 1319 条，主审计自检 179 条，七套合计 319 条，页面叶值分母 82,200。",
+      "application": "收尾重建页面并刷新报告后，由 page_freshness_report 实测叶值 82,200 对齐本定理，README/index/backlog 同步版本与计数。",
       "confidence": "verified"
     }
   ]

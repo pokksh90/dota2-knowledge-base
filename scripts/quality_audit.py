@@ -1056,6 +1056,23 @@ page-diffs-length-unequal-accept-real-and-length-drift-and-reject-equal-values �
 差异的合法夹具零误报，拒绝 length 条目两端相等。主审计自检 175→177 条、七套合计 315→317 条
 （19/11/12/13/52/33/177）；info 仍 17 条、counts 仍 57 键；新增 9 条 verified 定理（1301→1310），
 版本升至 0.9.302、页面叶值 82,038→82,119。
+
+第 575 轮：核对两条历史过强语义契约并按生成器控制流纠正：check_leveling_budget.build_report()
+的 L3 越档检查遍历 over 列表，可对同一 hero 的多个越档技能各追加一条 L3 错误，第571轮
+leveling-errors-unique-hero 与生成器矛盾，替换为 leveling-multi-error-hero-only-over（同一 hero 的 errors
+有多条时每条说明须以「越档 」开头；仅越档循环可连续追加，其余分支均 continue），同时补
+leveling-errors-detail-unique-per-hero（越档循环按技能逐一追加说明，同一 hero 的说明不得重复）；
+audit_skill_plans.build_report() 在 then.no-budget-math/then.no-lv18/pending.empty 三处写入空 detail，
+第523轮 skill-error-warning-entry-order 的「三者非空」过强，改为 hero/check 与 warnings.detail 非空，并新增
+skill-empty-detail-only-three-checks（errors.detail 为空仅允许上述三项检查）。CLOSING_SEMANTIC_RELATIONS
+由 123 条扩为 125 条（替换 1 条、新增 2 条），relation_matrix 同步调整并补两条负面 mutator，历史第523轮
+空 detail 漂移期望与第567/571轮同 hero 多错误夹具按纠正后的语义对齐。新增两条主审计自检：
+skill-empty-detail-whitelist-and-entry-order-accept-real-and-allowed-empties-reject-unknown-empty 用真实
+报告、三条允许空 detail 的合成夹具零误报，拒绝非白名单检查项空 detail、空 hero 与空 warnings detail；
+leveling-multi-over-and-distinct-over-details-accept-real-and-synthetic-reject-nonover-multi-and-duplicate-detail
+用真实报告与同 hero 两条「越档 」错误夹具零误报，拒绝同 hero 含非越档多条错误与重复说明，并核对关系
+清单唯一与相对顺序。主审计自检 177→179 条、七套合计 317→319 条（19/11/12/13/52/33/179）；info 仍 17 条、
+counts 仍 57 键；新增 9 条 verified 定理（1310→1319），版本升至 0.9.303、页面叶值 82,119→82,200。
 """
 import hashlib
 import importlib
@@ -1805,7 +1822,8 @@ CLOSING_SEMANTIC_RELATIONS = (
     {"id": "leveling-checked-strict-covers-error-heroes", "label": "data/leveling_budget_report.json", "description": "checked_strict 须不小于 errors 的不同 hero 数"},
     {"id": "leveling-variant-heroes-disjoint-from-errors", "label": "data/leveling_budget_report.json", "description": "variants 的 slug 不得出现在 errors 的 hero 中（命中错误的 strict 套不再记变体）"},
     {"id": "leveling-checked-strict-covers-error-and-variant-hero-union", "label": "data/leveling_budget_report.json", "description": "checked_strict 须不小于 errors 与 variants 合并去重后的 hero 数"},
-    {"id": "leveling-errors-unique-hero", "label": "data/leveling_budget_report.json", "description": "errors 的 hero 不得重复（每个 strict 套最多记录一条错误）"},
+    {"id": "leveling-multi-error-hero-only-over", "label": "data/leveling_budget_report.json", "description": "errors 中同一 hero 的多条错误须均为 L3 越档（说明以「越档 」开头；仅越档循环可连续追加）"},
+    {"id": "leveling-errors-detail-unique-per-hero", "label": "data/leveling_budget_report.json", "description": "errors 中同一 hero 的说明不得重复（越档循环按技能逐一追加，各技能说明首段不同）"},
     {"id": "leveling-variant-four-tier-count-not-three", "label": "data/leveling_budget_report.json", "description": "variants 的 4 档技能数不得为 3（4 档数等于 3 的正常套不记变体）"},
 
     {"id": "skill-checked-sums-conventions", "label": "data/skill_plan_audit.json", "description": "checked 等于 strict_convention 加 legacy_convention"},
@@ -1816,7 +1834,8 @@ CLOSING_SEMANTIC_RELATIONS = (
     {"id": "skill-legacy-heroes-sorted-unique", "label": "data/skill_plan_audit.json", "description": "legacy_heroes 须为严格升序且不重复的字符串序列"},
     {"id": "skill-error-warning-item-shape", "label": "data/skill_plan_audit.json", "description": "errors 与 warnings 每项含 hero/check/detail 三字符串"},
     {"id": "skill-toplevel-keys-order", "label": "data/skill_plan_audit.json", "description": "顶层键集与顺序须恰为 build_report 返回的固定八键"},
-    {"id": "skill-error-warning-entry-order", "label": "data/skill_plan_audit.json", "description": "errors/warnings 每项须恰含 hero/check/detail 三键且按此顺序、三者非空"},
+    {"id": "skill-error-warning-entry-order", "label": "data/skill_plan_audit.json", "description": "errors/warnings 每项须恰含 hero/check/detail 三键且按此顺序、hero 与 check 非空且 warnings 的 detail 非空"},
+    {"id": "skill-empty-detail-only-three-checks", "label": "data/skill_plan_audit.json", "description": "errors 的 detail 为空仅允许 then.no-budget-math/then.no-lv18/pending.empty 三项检查"},
     {"id": "skill-error-warning-check-whitelist", "label": "data/skill_plan_audit.json", "description": "errors/warnings 每项 check 须属生成器 21 个已知检查项白名单"},
     {"id": "skill-data-gaps-entry-exact-keys", "label": "data/skill_plan_audit.json", "description": "data_gaps 每项须恰含 hero/skill 两非空字符串键且按此顺序"},
     {"id": "skill-data-gaps-sorted-unique", "label": "data/skill_plan_audit.json", "description": "data_gaps 的 hero 须非降序且 hero/skill 组合不得重复"},
@@ -1924,6 +1943,7 @@ _SEM_SKILL_CHECK_NAMES = (
 # 其余 18 项检查只写入 errors，故 errors 与 warnings 的 check 取值是互斥的两个子集，并为 21 项白名单。
 _SEM_SKILL_WARNING_CHECKS = ("order.why.short", "talents.swap.short", "talents.why.short")
 _SEM_SKILL_ERROR_CHECKS = tuple(n for n in _SEM_SKILL_CHECK_NAMES if n not in _SEM_SKILL_WARNING_CHECKS)
+_SEM_SKILL_EMPTY_DETAIL_CHECKS = ("then.no-budget-math", "then.no-lv18", "pending.empty")
 
 # check_leveling_budget.build_report() 同样按固定键序构造：顶层五键、errors 每项 [slug, 阶段, 说明]
 # （外层 for slug in sorted(hb) 使 errors 的 hero 非降序；同一 hero 在 L1/L2 后即 continue，L3 越档循环后
@@ -2772,15 +2792,25 @@ def _closing_report_semantics(label, doc):
             if len(err_heroes) == len(errors) and any(
                     err_heroes[i] > err_heroes[i + 1] for i in range(len(err_heroes) - 1)):
                 bad("errors", "的 hero 须非降序")
-            if len(err_heroes) == len(errors) and len(set(err_heroes)) != len(err_heroes):
-                bad("errors", "的 hero 不得重复（每个 strict 套最多记录一条错误）")
             stages_by_hero = {}
+            details_by_hero = {}
             for it in errors:
-                if isinstance(it, list) and len(it) == 3 and isinstance(it[0], str) and isinstance(it[1], str):
+                if isinstance(it, list) and len(it) == 3 and isinstance(it[0], str) \
+                        and isinstance(it[1], str) and isinstance(it[2], str):
                     stages_by_hero.setdefault(it[0], []).append(it[1])
+                    details_by_hero.setdefault(it[0], []).append(it[2])
             for hero, stages in stages_by_hero.items():
                 if len(set(stages)) > 1 or (len(stages) > 1 and any(st != "L3" for st in stages)):
                     bad("errors", "中同一 hero 的阶段须全同且多条时仅可为 L3（%s）" % hero)
+            for hero, details in details_by_hero.items():
+                if len(details) > 1 and any(not d.startswith("越档 ") for d in details):
+                    bad("errors",
+                        "中同一 hero 的多条错误须均为 L3 越档（说明以「越档 」开头；仅越档循环可连续追加：%s）"
+                        % hero)
+                if len(details) > 1 and len(set(details)) != len(details):
+                    bad("errors",
+                        "中同一 hero 的说明不得重复（越档循环按技能逐一追加，各技能说明首段不同：%s）"
+                        % hero)
         if isinstance(variants, list):
             if vcnt is not None and vcnt != len(variants):
                 bad("variant_count", "须等于 variants 长度")
@@ -2877,9 +2907,19 @@ def _closing_report_semantics(label, doc):
                     if list(item.keys()) != list(_SEM_SKILL_MESSAGE_KEYS):
                         bad("%s[%d]" % (key, idx), "键集与顺序须恰为 hero/check/detail")
                     if all(k in item for k in _SEM_SKILL_MESSAGE_KEYS) and all(
-                            isinstance(item.get(k), str) for k in _SEM_SKILL_MESSAGE_KEYS) and any(
-                            not item.get(k).strip() for k in _SEM_SKILL_MESSAGE_KEYS):
-                        bad("%s[%d]" % (key, idx), "hero/check/detail 须均为非空字符串")
+                            isinstance(item.get(k), str) for k in _SEM_SKILL_MESSAGE_KEYS):
+                        _hero_i = item.get("hero", "")
+                        _check_i = item.get("check", "")
+                        _detail_i = item.get("detail", "")
+                        if not _hero_i.strip() or not _check_i.strip() \
+                                or (key == "warnings" and not _detail_i.strip()):
+                            bad("%s[%d]" % (key, idx),
+                                "hero/check 须非空且 warnings 的 detail 须非空")
+                        elif key == "errors" and not _detail_i.strip() \
+                                and _check_i not in _SEM_SKILL_EMPTY_DETAIL_CHECKS:
+                            bad("%s[%d]" % (key, idx),
+                                "detail 为空仅允许 then.no-budget-math/then.no-lv18/pending.empty（检查项：%s）"
+                                % _check_i)
                     chk = item.get("check")
                     if isinstance(chk, str) and chk not in _SEM_SKILL_CHECK_NAMES:
                         bad("%s[%d].check" % (key, idx),
@@ -6969,7 +7009,8 @@ def selftest():
             "leveling-checked-strict-covers-error-heroes": ("data/leveling_budget_report.json", lambda d: d.update({"checked_strict": 0, "error_count": 2, "errors": [["a", "L3", "x"], ["a", "L3", "y"]]}), "checked_strict 不得小于 errors 的不同 hero 数"),
             "leveling-variant-heroes-disjoint-from-errors": ("data/leveling_budget_report.json", lambda d: d.update({"checked_strict": 2, "error_count": 1, "errors": [["a", "L3", "x"]], "variant_count": 1, "variants": [["a", "4档技能 1 个", {"a": 4, "b": 3, "c": 3, "d": 2, "e": 2}]]}), "variants 的 hero 不得出现在 errors 中"),
             "leveling-checked-strict-covers-error-and-variant-hero-union": ("data/leveling_budget_report.json", lambda d: d.update({"checked_strict": 2, "error_count": 2, "errors": [["a", "L3", "x"], ["b", "L3", "y"]], "variant_count": 1, "variants": [["c", "4档技能 1 个", {"a": 4, "b": 3, "c": 3, "d": 2, "e": 2}]]}), "checked_strict 不得小于 errors 与 variants 合并去重后的 hero 数"),
-            "leveling-errors-unique-hero": ("data/leveling_budget_report.json", lambda d: d.update({"checked_strict": 2, "error_count": 2, "errors": [["a", "L3", "x"], ["a", "L3", "y"]]}), "errors 的 hero 不得重复"),
+            "leveling-multi-error-hero-only-over": ("data/leveling_budget_report.json", lambda d: d.update({"checked_strict": 2, "error_count": 2, "errors": [["a", "L3", "x"], ["a", "L3", "y"]]}), "errors 中同一 hero 的多条错误须均为 L3 越档（说明以「越档 」开头；仅越档循环可连续追加"),
+            "leveling-errors-detail-unique-per-hero": ("data/leveling_budget_report.json", lambda d: d.update({"checked_strict": 2, "error_count": 2, "errors": [["a", "L3", "越档 a"], ["a", "L3", "越档 a"]]}), "errors 中同一 hero 的说明不得重复（越档循环按技能逐一追加，各技能说明首段不同"),
             "leveling-variant-four-tier-count-not-three": ("data/leveling_budget_report.json", lambda d: d.update({"checked_strict": 1, "variant_count": 1, "variants": [["a", "4档技能 3 个", {"a": 4, "b": 4, "c": 4, "d": 2}]]}), "的 4 档技能数不得为 3"),
             "skill-checked-sums-conventions": ("data/skill_plan_audit.json", mut_set("strict_convention", 1), "checked 须等于 strict_convention 加 legacy_convention"),
             "skill-legacy-count-length": ("data/skill_plan_audit.json", mut_set("legacy_convention", 1), "legacy_convention 须等于 legacy_heroes 长度"),
@@ -6980,6 +7021,7 @@ def selftest():
             "skill-error-warning-item-shape": ("data/skill_plan_audit.json", mut_set("errors", [{"hero": "a", "check": "b"}]), "errors[0] 须含 hero/check/detail 三字符串"),
             "skill-toplevel-keys-order": ("data/skill_plan_audit.json", mut_skill_top_swap_523, "顶层键集与顺序须恰为 checked/strict_convention/legacy_convention/legacy_heroes/data_gaps/errors/warnings/counts"),
             "skill-error-warning-entry-order": ("data/skill_plan_audit.json", mut_set("errors", [{"check": "keys", "hero": "a", "detail": "x"}]), "errors[0] 键集与顺序须恰为 hero/check/detail"),
+            "skill-empty-detail-only-three-checks": ("data/skill_plan_audit.json", mut_set("errors", [{"hero": "a", "check": "keys", "detail": ""}]), "detail 为空仅允许 then.no-budget-math/then.no-lv18/pending.empty"),
             "skill-error-warning-check-whitelist": ("data/skill_plan_audit.json", mut_set("warnings", [{"hero": "a", "check": "bogus", "detail": "x"}]), "warnings[0].check 须属生成器检查项白名单（未知检查项：bogus）"),
             "skill-data-gaps-entry-exact-keys": ("data/skill_plan_audit.json", mut_set("data_gaps", [{"hero": "a", "skill": "x", "extra": 1}]), "data_gaps[0] 须恰含 hero/skill 两字符串键且按此顺序"),
             "skill-data-gaps-sorted-unique": ("data/skill_plan_audit.json", mut_set("data_gaps", [{"hero": "b", "skill": "x"}, {"hero": "a", "skill": "y"}]), "data_gaps hero 须非降序"),
@@ -7667,7 +7709,7 @@ def selftest():
             (lambda d: d.__setitem__("warnings", [{"hero": "broodmother", "check": "bogus", "detail": "short"}]),
              "warnings[0].check 须属生成器检查项白名单（未知检查项：bogus）"),
             (lambda d: d.__setitem__("errors", [{"hero": "beastmaster", "check": "keys", "detail": ""}]),
-             "errors[0] hero/check/detail 须均为非空字符串"),
+             "errors[0] detail 为空仅允许 then.no-budget-math/then.no-lv18/pending.empty"),
             (lambda d: d["data_gaps"][0].__setitem__("extra", 1),
              "data_gaps[0] 须恰含 hero/skill 两字符串键且按此顺序"),
             (lambda d: d.__setitem__("data_gaps", [{"hero": "dragon-knight", "skill": "x"}, {"hero": "beastmaster", "skill": "y"}]),
@@ -12195,7 +12237,7 @@ def selftest():
             _lv_bound_bad_issues_567 = " ".join(_closing_report_semantics(_lv_label_567, _lv_bound_bad_567))
             _rels_567 = [r["id"] for r in CLOSING_SEMANTIC_RELATIONS]
             lv_cover_edge_ok_567 = (
-                "errors 的 hero 不得重复（每个 strict 套最多记录一条错误）" in " ".join(_lv_same_issues_567)
+                "errors 中同一 hero 的多条错误须均为 L3 越档（说明以「越档 」开头；仅越档循环可连续追加" in " ".join(_lv_same_issues_567)
                 and _closing_report_semantics(_lv_label_567, _lv_one_hero_567) == []
                 and "checked_strict 不得小于 errors 的不同 hero 数" in _lv_two_issues_567
                 and _closing_report_semantics(_lv_label_567, _lv_bound_ok_567) == []
@@ -12441,10 +12483,14 @@ def selftest():
             _lv_dup_571 = json.loads(json.dumps(_lv_clean_571))
             _lv_dup_571.update({
                 "checked_strict": 2, "error_count": 2,
-                "errors": [["a-hero", "L3", "越档 a"], ["a-hero", "L3", "越档 b"]],
+                "errors": [["a-hero", "L3", "x"], ["a-hero", "L3", "y"]],
                 "variant_count": 0, "variants": [],
             })
             _dup_txt_571 = " ".join(_closing_report_semantics(_lv_label_571, _lv_dup_571))
+            _lv_multi_571 = json.loads(json.dumps(_lv_dup_571))
+            _lv_multi_571["errors"] = [["a-hero", "L3", "越档 a"], ["a-hero", "L3", "越档 b"]]
+            _lv_multi_issues_571 = _closing_report_semantics(_lv_label_571, _lv_multi_571)
+            lv_unique_real_ok_571 = lv_unique_real_ok_571 and _lv_multi_issues_571 == []
             _lv_three_571 = json.loads(json.dumps(_lv_clean_571))
             _lv_three_571.update({
                 "checked_strict": 1, "error_count": 0, "errors": [],
@@ -12454,12 +12500,12 @@ def selftest():
             _three_txt_571 = " ".join(_closing_report_semantics(_lv_label_571, _lv_three_571))
             _rels_571 = [r["id"] for r in CLOSING_SEMANTIC_RELATIONS]
             lv_unique_edge_ok_571 = (
-                "errors 的 hero 不得重复（每个 strict 套最多记录一条错误）" in _dup_txt_571
+                "errors 中同一 hero 的多条错误须均为 L3 越档（说明以「越档 」开头；仅越档循环可连续追加" in _dup_txt_571
                 and "的 4 档技能数不得为 3（4 档数等于 3 的正常套不记变体）" in _three_txt_571
                 and len(set(_rels_571)) == len(_rels_571)
-                and "leveling-errors-unique-hero" in _rels_571
+                and "leveling-multi-error-hero-only-over" in _rels_571
                 and "leveling-variant-four-tier-count-not-three" in _rels_571
-                and _rels_571.index("leveling-errors-unique-hero")
+                and _rels_571.index("leveling-multi-error-hero-only-over")
                 < _rels_571.index("leveling-variant-four-tier-count-not-three")
             )
             if not lv_unique_edge_ok_571:
@@ -12468,9 +12514,9 @@ def selftest():
         except Exception as _e:  # noqa: BLE001
             print("quality_audit: selftest round571 leveling unique error %s: %s"
                   % (type(_e).__name__, _e))
-        record("leveling-unique-error-hero-and-variant-not-three-accept-real-and-clean-fixture",
+        record("leveling-multi-over-error-hero-and-variant-not-three-accept-real-and-clean-fixture",
                lv_unique_real_ok_571)
-        record("leveling-duplicate-error-hero-and-three-four-tier-variant-reject-two-drifts",
+        record("leveling-non-over-duplicate-error-hero-and-three-four-tier-variant-reject-two-drifts",
                lv_unique_edge_ok_571)
 
         # 第572轮：page_freshness_report 补「非失败路径 top_keys/leaf_count 为正整数」与「diffs 路径唯一」两条只读契约。
@@ -12753,6 +12799,98 @@ def selftest():
                   % (type(_e).__name__, _e))
         record("page-diffs-length-unequal-accept-real-and-length-drift-and-reject-equal-values",
                pf_len_real_ok_574 and pf_len_edge_ok_574)
+
+        # 第575轮：纠正第571/523轮两条过强契约（leveling L3 越档可同 hero 多条、skill 三检查可空 detail），
+        # 并补「同 hero 多错误仅越档+说明不重复」「errors 空 detail 白名单」两条控制流语义契约。
+        sk_empty_ok_575 = False
+        try:
+            _sk_label_575 = "data/skill_plan_audit.json"
+            with open(os.path.join(ROOT, "data", "skill_plan_audit.json"), encoding="utf-8") as _f575s:
+                _sk_disk_575 = json.load(_f575s)
+            _sk_ok_575 = json.loads(json.dumps(base_510[_sk_label_575]))
+            _sk_ok_575["errors"] = [
+                {"hero": "a-hero", "check": "then.no-budget-math", "detail": ""},
+                {"hero": "a-hero", "check": "then.no-lv18", "detail": ""},
+                {"hero": "a-hero", "check": "pending.empty", "detail": ""},
+            ]
+            _sk_ok_issues_575 = _closing_report_semantics(_sk_label_575, _sk_ok_575)
+            _sk_bad_empty_575 = json.loads(json.dumps(_sk_ok_575))
+            _sk_bad_empty_575["errors"][0] = {"hero": "a-hero", "check": "keys", "detail": ""}
+            _bad_empty_txt_575 = " ".join(_closing_report_semantics(_sk_label_575, _sk_bad_empty_575))
+            _sk_bad_hero_575 = json.loads(json.dumps(_sk_ok_575))
+            _sk_bad_hero_575["errors"][0] = {"hero": "", "check": "keys", "detail": "x"}
+            _bad_hero_txt_575 = " ".join(_closing_report_semantics(_sk_label_575, _sk_bad_hero_575))
+            _sk_bad_warn_575 = json.loads(json.dumps(_sk_ok_575))
+            _sk_bad_warn_575["warnings"] = [
+                {"hero": "a-hero", "check": "order.why.short", "detail": ""}
+            ]
+            _bad_warn_txt_575 = " ".join(_closing_report_semantics(_sk_label_575, _sk_bad_warn_575))
+            _rels_575 = [r["id"] for r in CLOSING_SEMANTIC_RELATIONS]
+            sk_empty_ok_575 = (
+                _closing_report_semantics(_sk_label_575, _sk_disk_575) == []
+                and _sk_ok_issues_575 == []
+                and "detail 为空仅允许 then.no-budget-math/then.no-lv18/pending.empty" in _bad_empty_txt_575
+                and "hero/check 须非空且 warnings 的 detail 须非空" in _bad_hero_txt_575
+                and "warnings[0] hero/check 须非空且 warnings 的 detail 须非空" in _bad_warn_txt_575
+                and len(set(_rels_575)) == len(_rels_575)
+                and "skill-error-warning-entry-order" in _rels_575
+                and "skill-empty-detail-only-three-checks" in _rels_575
+                and _rels_575.index("skill-error-warning-entry-order")
+                < _rels_575.index("skill-empty-detail-only-three-checks")
+            )
+            if not sk_empty_ok_575:
+                print("quality_audit: selftest round575 skill empty detail miss disk_ok=%s clean=%r bad_empty=%r bad_hero=%r bad_warn=%r"
+                      % (_closing_report_semantics(_sk_label_575, _sk_disk_575) == [],
+                         " | ".join(_sk_ok_issues_575)[:180], _bad_empty_txt_575[:180],
+                         _bad_hero_txt_575[:180], _bad_warn_txt_575[:180]))
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round575 skill empty detail error %s: %s"
+                  % (type(_e).__name__, _e))
+        record("skill-empty-detail-whitelist-and-entry-order-accept-real-and-allowed-empties-reject-unknown-empty",
+               sk_empty_ok_575)
+
+        lv_multi_ok_575 = False
+        try:
+            _lv_label_575 = "data/leveling_budget_report.json"
+            with open(os.path.join(ROOT, "data", "leveling_budget_report.json"), encoding="utf-8") as _f575l:
+                _lv_disk_575 = json.load(_f575l)
+            _lv_ok_575 = json.loads(json.dumps(base_510[_lv_label_575]))
+            _lv_ok_575.update({
+                "checked_strict": 1, "error_count": 2,
+                "errors": [["a-hero", "L3", "越档 a"], ["a-hero", "L3", "越档 b"]],
+                "variant_count": 0, "variants": [],
+            })
+            _lv_ok_issues_575 = _closing_report_semantics(_lv_label_575, _lv_ok_575)
+            _lv_bad_multi_575 = json.loads(json.dumps(_lv_ok_575))
+            _lv_bad_multi_575["errors"] = [["a-hero", "L3", "x"], ["a-hero", "L3", "y"]]
+            _bad_multi_txt_575 = " ".join(_closing_report_semantics(_lv_label_575, _lv_bad_multi_575))
+            _lv_bad_dup_575 = json.loads(json.dumps(_lv_ok_575))
+            _lv_bad_dup_575["errors"] = [["a-hero", "L3", "越档 a"], ["a-hero", "L3", "越档 a"]]
+            _bad_dup_txt_575 = " ".join(_closing_report_semantics(_lv_label_575, _lv_bad_dup_575))
+            _rels_575l = [r["id"] for r in CLOSING_SEMANTIC_RELATIONS]
+            lv_multi_ok_575 = (
+                _closing_report_semantics(_lv_label_575, _lv_disk_575) == []
+                and _lv_ok_issues_575 == []
+                and "errors 中同一 hero 的多条错误须均为 L3 越档（说明以「越档 」开头；仅越档循环可连续追加" in _bad_multi_txt_575
+                and "errors 中同一 hero 的说明不得重复（越档循环按技能逐一追加，各技能说明首段不同" in _bad_dup_txt_575
+                and len(set(_rels_575l)) == len(_rels_575l)
+                and "leveling-multi-error-hero-only-over" in _rels_575l
+                and "leveling-errors-detail-unique-per-hero" in _rels_575l
+                and "leveling-variant-four-tier-count-not-three" in _rels_575l
+                and _rels_575l.index("leveling-multi-error-hero-only-over")
+                < _rels_575l.index("leveling-errors-detail-unique-per-hero")
+                < _rels_575l.index("leveling-variant-four-tier-count-not-three")
+            )
+            if not lv_multi_ok_575:
+                print("quality_audit: selftest round575 leveling multi-error miss disk_ok=%s clean=%r bad_multi=%r bad_dup=%r"
+                      % (_closing_report_semantics(_lv_label_575, _lv_disk_575) == [],
+                         " | ".join(_lv_ok_issues_575)[:180], _bad_multi_txt_575[:180],
+                         _bad_dup_txt_575[:180]))
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round575 leveling multi-error error %s: %s"
+                  % (type(_e).__name__, _e))
+        record("leveling-multi-over-and-distinct-over-details-accept-real-and-synthetic-reject-nonover-multi-and-duplicate-detail",
+               lv_multi_ok_575)
 
     fails = sum(1 for _, ok in results if not ok)
     print("quality_audit: selftest %d/%d passed" % (len(results) - fails, len(results)))
