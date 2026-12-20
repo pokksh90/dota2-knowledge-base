@@ -16318,6 +16318,123 @@
       "conclusion": "第568轮版本为 0.9.296，定理层 1256 条，主审计自检 165 条，七套合计 305 条，页面叶值分母 81,633。",
       "application": "收尾重建页面并刷新报告后，由 page_freshness_report 实测叶值 81,633 对齐本定理，README、index、backlog 同步版本与计数。",
       "confidence": "verified"
+    },
+    {
+      "id": "skill-warnings-strict-only-generated-in-strict-branch",
+      "title": "约定告警只在 strict 分支生成，故 warnings 的 hero 必不属于 legacy_heroes",
+      "premises": [
+        "skill-plan-warnings-share-the-same-sorted-hero-order",
+        "skill-plan-errors-are-appended-in-sorted-hero-order",
+        "count-name-untagged-mirror-generated-by-single-append-path"
+      ],
+      "derivation": "audit_skill_plans.build_report() 在遍历 sorted(hero_builds.heroes) 时，仅当段内含 15~17 级 3 点结构性不可用时 is_strict 为真并累加 strict_n，三项告警 order.why.short/talents.why.short/talents.swap.short 全部写在 is_strict 条件内；无该标记的英雄只追加到 legacy_heroes，不产出任何 warning。",
+      "conclusion": "报告里 warnings 的每一项 hero 都不在 legacy_heroes 中，二者无交集。",
+      "application": "quality_audit 在 skill_plan_audit 语义层对 warnings[].hero 与 legacy_heroes 做交集检查，命中即报只读契约问题。",
+      "confidence": "verified"
+    },
+    {
+      "id": "skill-error-warning-check-sets-are-disjoint-partitions",
+      "title": "errors 与 warnings 的 check 分属 21 项白名单中互斥的两个子集",
+      "premises": [
+        "skill-plan-hero-order-contract-keeps-existing-check-whitelist-and-shape-rules",
+        "skill-plan-warnings-share-the-same-sorted-hero-order",
+        "skill-plan-errors-are-appended-in-sorted-hero-order"
+      ],
+      "derivation": "build_report() 的 errors 追加调用使用的检查名共 18 项（keys/confidence/caveat/order.len/order.levels/order.skill.missing/order.skill.not-in-slots/order.over-level/then.budget-math/then.no-budget-math/then.no-lv18/pending.len/talents.len/talents.levels/talents.pick.missing/talents.text_zh/talents.confidence/pending.empty），warnings 只用另外 3 项（order.why.short/talents.why.short/talents.swap.short），两组无交且并为 21 项 _SEM_SKILL_CHECK_NAMES 白名单。",
+      "conclusion": "_SEM_SKILL_WARNING_CHECKS 为 3 项告警检查集，_SEM_SKILL_ERROR_CHECKS 为白名单去掉这 3 项后的 18 项硬错集，errors 只可出现硬错检查、warnings 只可出现告警检查。",
+      "application": "语义校验在原有白名单之外再按列表归属判定：硬错行带告警检查项或告警行带硬错检查项均报错。",
+      "confidence": "verified"
+    },
+    {
+      "id": "skill-warning-check-whitelist-18-plus-3-equals-21",
+      "title": "21 项检查项白名单可精确拆成 18 项硬错检查与 3 项约定告警检查",
+      "premises": [
+        "skill-error-warning-check-sets-are-disjoint-partitions",
+        "skill-warnings-strict-only-generated-in-strict-branch",
+        "skill-plan-hero-order-contract-keeps-existing-check-whitelist-and-shape-rules"
+      ],
+      "derivation": "_SEM_SKILL_CHECK_NAMES 共 21 项；_SEM_SKILL_WARNING_CHECKS 显式列 3 项；由白名单按成员过滤得到 _SEM_SKILL_ERROR_CHECKS，长度 21-3=18，二者并集等于原白名单、交集为空。",
+      "conclusion": "检查项分区是白名单的精确划分，不新增也不遗漏任何检查名。",
+      "application": "后续若生成器新增检查项，必须同时决定它属于 errors 还是 warnings，否则语义层会以白名单或分区诊断拒绝。",
+      "confidence": "verified"
+    },
+    {
+      "id": "skill-warning-contract-relations-raise-semantic-rules-from-111-to-113",
+      "title": "第569轮新增两条 skill 告警语义关系，CLOSING_SEMANTIC_RELATIONS 由 111 扩为 113 条",
+      "premises": [
+        "skill-warnings-strict-only-generated-in-strict-branch",
+        "skill-error-warning-check-sets-are-disjoint-partitions",
+        "count-name-untagged-mirror-relations-raise-semantic-rules-from-109-to-111"
+      ],
+      "derivation": "原关系清单 111 条；新增 skill-warnings-strict-heroes-only 与 skill-error-warning-check-partitions 两条，分别覆盖 legacy 排除与检查项分区；relation_matrix 同步为两条新 id 各补一条负面 mutator，保持矩阵与关系清单一一对应。",
+      "conclusion": "CLOSING_SEMANTIC_RELATIONS 共 113 条，两条新关系位于 skill-warnings-sorted-by-hero 之后、skill-counts-keys-order 之前。",
+      "application": "quality_audit --selftest 中关系负面夹具矩阵逐条断言新关系被对应诊断拒绝，并检查 id 唯一与相对顺序。",
+      "confidence": "verified"
+    },
+    {
+      "id": "skill-warning-old-fixtures-corrected-to-generator-behavior",
+      "title": "第518/523/566轮合成夹具按生成器约束校正，避免旧例与新契约冲突",
+      "premises": [
+        "skill-warnings-strict-only-generated-in-strict-branch",
+        "skill-error-warning-check-sets-are-disjoint-partitions",
+        "skill-warning-contract-relations-raise-semantic-rules-from-111-to-113"
+      ],
+      "derivation": "第518轮 spa_518 与第523轮 _rich_spa_523 的 warnings 原用 legacy 英雄 broodmother，改为不在各自 legacy_heroes 列表中的 dragon-knight；第566轮 warnings 夹具原复用硬错检查 keys，改为约定告警检查 order.why.short，errors 夹具保持 keys。",
+      "conclusion": "历史夹具校正后与真实生成器输出一致，新契约不产生误报，旧断言仍全部通过。",
+      "application": "回归运行 quality_audit.py --selftest，确认第518、523、566轮自检与新加两条自检同时通过。",
+      "confidence": "verified"
+    },
+    {
+      "id": "skill-warning-contract-selftests-raise-main-audit-to-167-and-total-to-307",
+      "title": "两条新自检使主审计自检 165→167、七套合计 305→307",
+      "premises": [
+        "skill-warning-contract-relations-raise-semantic-rules-from-111-to-113",
+        "skill-warning-old-fixtures-corrected-to-generator-behavior",
+        "count-name-untagged-mirror-selftests-raise-main-audit-to-165-and-total-to-305"
+      ],
+      "derivation": "新增真实磁盘+干净合成夹具零误报自检，以及 legacy 告警、硬错写告警检查、告警写硬错检查及混合夹具四类漂移拒绝自检；主审计原 165 条、七套原 305 条，各加 2。",
+      "conclusion": "主审计自检 167 条，七套合计 307 条（19/11/12/13/52/33/167）。",
+      "application": "收尾运行 quality_audit.py --selftest 验证 167/167 与七套 307/307，再生成 selftest_summary_report。",
+      "confidence": "verified"
+    },
+    {
+      "id": "skill-warning-contract-preserves-info17-and-counts57",
+      "title": "第569轮契约升级不改变 info 17 条与 counts 57 键口径",
+      "premises": [
+        "skill-warning-contract-selftests-raise-main-audit-to-167-and-total-to-307",
+        "round568-count-untagged-mirror-contract-bumps-version-to-0.9.296-and-leaves-to-81633",
+        "count-name-untagged-mirror-relations-raise-semantic-rules-from-109-to-111"
+      ],
+      "derivation": "本轮仅在 skill_plan_audit 语义分支增加只读校验与常驻自检，没有新增数据文件、字段规则或信息级提示，也没有增删跨报告 counts 键；因此报告形状口径保持上一轮终态。",
+      "conclusion": "主审计报告仍为 0 error / 0 warning / 17 info，counts 仍 57 键。",
+      "application": "收尾检查 quality_report.json 的 info 数与 counts 键数未被本轮改动意外扰动。",
+      "confidence": "verified"
+    },
+    {
+      "id": "skill-warning-contract-genuine-audit-relations-count",
+      "title": "第569轮两条关系均落在 skill_plan_audit 报告标签下，保持五报告语义标签全覆盖",
+      "premises": [
+        "skill-warning-contract-relations-raise-semantic-rules-from-111-to-113",
+        "skill-warnings-strict-only-generated-in-strict-branch",
+        "skill-error-warning-check-sets-are-disjoint-partitions"
+      ],
+      "derivation": "两条新关系 label 均为 data/skill_plan_audit.json，与已有 skill 关系同标签；五份收尾报告各自的字段与关系规则仍覆盖该标签集合。",
+      "conclusion": "CLOSING_SEMANTIC_RELATIONS 的 label 集仍恰为五份收尾报告，skill_plan_audit 语义关系条数继续增加且仍归属该报告。",
+      "application": "schema 清单自检断言 label 集合等于五份报告并继续通过。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round569-skill-warning-contract-bumps-version-to-0.9.297-and-leaves-to-81714",
+      "title": "第569轮告警契约与九条定理将版本升至 0.9.297、页面叶值增至 81,714",
+      "premises": [
+        "skill-warning-contract-selftests-raise-main-audit-to-167-and-total-to-307",
+        "skill-warning-contract-relations-raise-semantic-rules-from-111-to-113",
+        "skill-warnings-strict-only-generated-in-strict-branch"
+      ],
+      "derivation": "本轮新增 9 条 verified 定理（1256→1265），每条含 3 条 premises 与 6 个标量字段共 9 个叶值，页面叶值分母增加 9×9=81，从 81,633 增至 81,714；版本从 0.9.296 升至 0.9.297。",
+      "conclusion": "第569轮版本为 0.9.297，定理层 1265 条，主审计自检 167 条，七套合计 307 条，页面叶值分母 81,714。",
+      "application": "收尾重建页面并刷新报告后，由 page_freshness_report 实测叶值 81,714 对齐本定理，README、index、backlog 同步版本与计数。",
+      "confidence": "verified"
     }
   ]
 }

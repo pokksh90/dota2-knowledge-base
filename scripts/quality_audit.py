@@ -971,6 +971,21 @@ count-untagged-name-rows-ignore-non-name-paths-and-multiset-duplicates-flag 验�
 行无需镜像、重复 name_claims 无对应 untagged 时被多重集差拒绝，并核对语义关系清单唯一与相对顺序。
 主审计自检 163→165 条、七套合计 303→305 条（19/11/12/13/52/33/165）；info 仍 17 条、
 counts 仍 57 键；新增 9 条 verified 定理（1247→1256），版本升至 0.9.296、页面叶值 81,552→81,633。
+
+第 569 轮：给 skill_plan_audit 的 warnings 补两条生成器可推导的只读语义契约：约定告警只在 is_strict 分支
+追加，故 warnings 的 hero 不得出现在 legacy_heroes；三项约定告警检查 order.why.short/talents.swap.short/
+talents.why.short 只写入 warnings，其余 18 项检查只写入 errors，故 errors 与 warnings 的 check 取值须分属
+互斥的两个子集（并为 21 项白名单）。新增 _SEM_SKILL_WARNING_CHECKS 与由白名单差集得到的
+_SEM_SKILL_ERROR_CHECKS。CLOSING_SEMANTIC_RELATIONS 由 111 条扩为 113 条（新增
+skill-warnings-strict-heroes-only 与 skill-error-warning-check-partitions），relation_matrix 同步补两条负面
+mutator，并把第 518/523/566 轮合成夹具里误用 legacy 英雄产出 warnings、或用硬错检查项充当 warning check
+的旧例校正为符合生成器行为的取值。新增两条主审计自检：
+skill-warning-legacy-exclusion-and-check-partition-accept-real-and-clean-fixture 用真实磁盘报告与合法合成
+夹具（legacy 英雄只出现在 errors、strict 英雄三条告警覆盖全部三项约定检查）零误报；
+skill-warning-contract-rejects-legacy-warning-error-check-and-warning-hard-check-mixes 验证 legacy 英雄告警、
+硬错检查写进 errors、约定检查写进 warnings 与混合夹具均被对应诊断拒绝，并核对关系清单唯一与相对顺序。
+主审计自检 165→167 条、七套合计 305→307 条（19/11/12/13/52/33/167）；info 仍 17 条、counts 仍 57 键；
+新增 9 条 verified 定理（1256→1265），版本升至 0.9.297、页面叶值 81,633→81,714。
 """
 import hashlib
 import importlib
@@ -1727,6 +1742,8 @@ CLOSING_SEMANTIC_RELATIONS = (
     {"id": "skill-data-gaps-sorted-unique", "label": "data/skill_plan_audit.json", "description": "data_gaps 的 hero 须非降序且 hero/skill 组合不得重复"},
     {"id": "skill-errors-sorted-by-hero", "label": "data/skill_plan_audit.json", "description": "errors 的 hero 须非降序"},
     {"id": "skill-warnings-sorted-by-hero", "label": "data/skill_plan_audit.json", "description": "warnings 的 hero 须非降序"},
+    {"id": "skill-warnings-strict-heroes-only", "label": "data/skill_plan_audit.json", "description": "warnings 每项 hero 不得出现在 legacy_heroes 中（legacy 旧格式不产出约定告警）"},
+    {"id": "skill-error-warning-check-partitions", "label": "data/skill_plan_audit.json", "description": "errors 的 check 须属 18 项硬错检查集、warnings 的 check 须属 3 项约定告警检查集（两集不交且并为 21 项白名单）"},
     {"id": "skill-counts-keys-order", "label": "data/skill_plan_audit.json", "description": "counts 键集与顺序须恰为 heroes/plans"},
 )
 
@@ -1823,6 +1840,10 @@ _SEM_SKILL_CHECK_NAMES = (
     "talents.pick.missing", "talents.swap.short", "talents.text_zh", "talents.why.short",
     "then.budget-math", "then.no-budget-math", "then.no-lv18",
 )
+# audit_skill_plans.build_report() 只在 is_strict 分支追加三项约定告警，legacy 不加；
+# 其余 18 项检查只写入 errors，故 errors 与 warnings 的 check 取值是互斥的两个子集，并为 21 项白名单。
+_SEM_SKILL_WARNING_CHECKS = ("order.why.short", "talents.swap.short", "talents.why.short")
+_SEM_SKILL_ERROR_CHECKS = tuple(n for n in _SEM_SKILL_CHECK_NAMES if n not in _SEM_SKILL_WARNING_CHECKS)
 
 # check_leveling_budget.build_report() 同样按固定键序构造：顶层五键、errors 每项 [slug, 阶段, 说明]
 # （外层 for slug in sorted(hb) 使 errors 的 hero 非降序；同一 hero 在 L1/L2 后即 continue，L3 越档循环后
@@ -2730,12 +2751,28 @@ def _closing_report_semantics(label, doc):
                     if isinstance(chk, str) and chk not in _SEM_SKILL_CHECK_NAMES:
                         bad("%s[%d].check" % (key, idx),
                             "须属生成器检查项白名单（未知检查项：%s）" % chk)
+                    elif isinstance(chk, str) and key == "errors" and chk in _SEM_SKILL_WARNING_CHECKS:
+                        bad("%s[%d].check" % (key, idx),
+                            "须属硬错检查集（不得使用仅约定告警检查项：%s）" % chk)
+                    elif isinstance(chk, str) and key == "warnings" and chk in _SEM_SKILL_ERROR_CHECKS:
+                        bad("%s[%d].check" % (key, idx),
+                            "须属约定告警检查集（order.why.short/talents.swap.short/talents.why.short）")
             # 第566轮：生成器按 sorted(hero_builds.heroes) 逐英雄追加 messages，hero 必非降序。
             if isinstance(items, list) and all(
                     isinstance(item, dict) and isinstance(item.get("hero"), str) for item in items):
                 _heroes = [item["hero"] for item in items]
                 if any(_heroes[i] > _heroes[i + 1] for i in range(len(_heroes) - 1)):
                     bad(key, "的 hero 须非降序")
+        # 第569轮：约定告警只在 is_strict 分支追加，legacy_heroes 中的英雄不可能出现在 warnings。
+        legacy_heroes = doc.get("legacy_heroes")
+        warnings = doc.get("warnings")
+        if isinstance(legacy_heroes, list) and isinstance(warnings, list):
+            _leg_set = set(x for x in legacy_heroes if isinstance(x, str))
+            for idx, item in enumerate(warnings):
+                if isinstance(item, dict) and isinstance(item.get("hero"), str) \
+                        and item["hero"] in _leg_set:
+                    bad("warnings[%d].hero" % idx,
+                        "不得出现在 legacy_heroes 中（legacy 旧格式不产出约定告警）")
         gaps = doc.get("data_gaps")
         if not isinstance(gaps, list) or any(
                 not (isinstance(g, dict) and isinstance(g.get("hero"), str) and isinstance(g.get("skill"), str))
@@ -6805,6 +6842,8 @@ def selftest():
             "skill-data-gaps-sorted-unique": ("data/skill_plan_audit.json", mut_set("data_gaps", [{"hero": "b", "skill": "x"}, {"hero": "a", "skill": "y"}]), "data_gaps hero 须非降序"),
             "skill-errors-sorted-by-hero": ("data/skill_plan_audit.json", mut_set("errors", [{"hero": "b", "check": "keys", "detail": "x"}, {"hero": "a", "check": "keys", "detail": "y"}]), "errors 的 hero 须非降序"),
             "skill-warnings-sorted-by-hero": ("data/skill_plan_audit.json", mut_set("warnings", [{"hero": "b", "check": "keys", "detail": "x"}, {"hero": "a", "check": "keys", "detail": "y"}]), "warnings 的 hero 须非降序"),
+            "skill-warnings-strict-heroes-only": ("data/skill_plan_audit.json", lambda d: d.update({"legacy_heroes": ["beastmaster"], "legacy_convention": 1, "strict_convention": 1, "warnings": [{"hero": "beastmaster", "check": "order.why.short", "detail": "x"}]}), "warnings[0].hero 不得出现在 legacy_heroes 中"),
+            "skill-error-warning-check-partitions": ("data/skill_plan_audit.json", mut_set("errors", [{"hero": "a", "check": "order.why.short", "detail": "x"}]), "errors[0].check 须属硬错检查集"),
             "skill-counts-keys-order": ("data/skill_plan_audit.json", mut_skill_counts_swap_523, "counts 键集与顺序须恰为 heroes/plans"),
         }
         matrix_ok = (set(relation_matrix) == set(rel_ids) and len(relations) == len(rel_ids))
@@ -7015,7 +7054,7 @@ def selftest():
         spa_518["checked"] = 3
         spa_518["counts"]["plans"] = 3
         spa_518["errors"] = [{"hero": "beastmaster", "check": "keys", "detail": "x"}]
-        spa_518["warnings"] = [{"hero": "broodmother", "check": "order.why.short", "detail": "y"}]
+        spa_518["warnings"] = [{"hero": "dragon-knight", "check": "order.why.short", "detail": "y"}]
         accept_518 = []
         for label_518, doc_518 in (
             ("data/count_claim_report.json", cc_518),
@@ -7439,7 +7478,7 @@ def selftest():
                     {"hero": "dragon-knight", "skill": "dragon_knight_dragon_blood"},
                 ],
                 "errors": [{"hero": "beastmaster", "check": "keys", "detail": "bad"}],
-                "warnings": [{"hero": "broodmother", "check": "order.why.short", "detail": "short"}],
+                "warnings": [{"hero": "dragon-knight", "check": "order.why.short", "detail": "short"}],
                 "counts": {"heroes": 7, "plans": 5},
             })
             return doc_523
@@ -11868,14 +11907,19 @@ def selftest():
             _base_sk_566 = json.loads(json.dumps(base_510[_sk_label_566]))
             _msg_a_566 = {"hero": "a-hero", "check": "keys", "detail": "x"}
             _msg_b_566 = {"hero": "b-hero", "check": "keys", "detail": "y"}
+            _wmsg_a_566 = {"hero": "a-hero", "check": "order.why.short", "detail": "x"}
+            _wmsg_b_566 = {"hero": "b-hero", "check": "order.why.short", "detail": "y"}
             _sorted_sk_566 = json.loads(json.dumps(_base_sk_566))
             _sorted_sk_566["errors"] = [dict(_msg_a_566), dict(_msg_b_566)]
-            _sorted_sk_566["warnings"] = [dict(_msg_a_566), dict(_msg_b_566)]
+            _sorted_sk_566["warnings"] = [dict(_wmsg_a_566), dict(_wmsg_b_566)]
             _sorted_issues_566 = _closing_report_semantics(_sk_label_566, _sorted_sk_566)
             _drifts_ok_566 = True
             for _key_566 in ("errors", "warnings"):
                 _bad_sk_566 = json.loads(json.dumps(_sorted_sk_566))
-                _bad_sk_566[_key_566] = [dict(_msg_b_566), dict(_msg_a_566)]
+                if _key_566 == "errors":
+                    _bad_sk_566[_key_566] = [dict(_msg_b_566), dict(_msg_a_566)]
+                else:
+                    _bad_sk_566[_key_566] = [dict(_wmsg_b_566), dict(_wmsg_a_566)]
                 _joined_566 = " ".join(_closing_report_semantics(_sk_label_566, _bad_sk_566))
                 if ("%s 的 hero 须非降序" % _key_566) not in _joined_566:
                     _drifts_ok_566 = False
@@ -11895,12 +11939,12 @@ def selftest():
             _edge_ok_566 = True
             for _e566, _w566, _need_566 in (
                 ([], [], None),
-                ([dict(_msg_a_566)], [dict(_msg_b_566)], None),
-                ([dict(_msg_a_566), dict(_msg_a_566)], [dict(_msg_b_566), dict(_msg_b_566)], None),
+                ([dict(_msg_a_566)], [dict(_wmsg_b_566)], None),
+                ([dict(_msg_a_566), dict(_msg_a_566)], [dict(_wmsg_b_566), dict(_wmsg_b_566)], None),
                 ([dict(_msg_a_566), dict(_msg_a_566), dict(_msg_b_566)],
-                 [dict(_msg_b_566), dict(_msg_a_566)], "warnings 的 hero 须非降序"),
+                 [dict(_wmsg_b_566), dict(_wmsg_a_566)], "warnings 的 hero 须非降序"),
                 ([dict(_msg_a_566), dict(_msg_b_566), dict(_msg_a_566)],
-                 [dict(_msg_b_566)], "errors 的 hero 须非降序"),
+                 [dict(_wmsg_b_566)], "errors 的 hero 须非降序"),
             ):
                 _edge_doc_566 = json.loads(json.dumps(_base_sk_566))
                 _edge_doc_566["errors"] = json.loads(json.dumps(_e566))
@@ -12091,6 +12135,72 @@ def selftest():
                cnt_mirror_real_ok_568)
         record("count-untagged-name-rows-ignore-non-name-paths-and-multiset-duplicates-flag",
                cnt_mirror_edge_ok_568)
+
+        # 第569轮：skill_plan_audit 的 warnings 补「只属 strict 英雄」与「errors/warnings 检查项分区」两条只读契约：
+        # warnings 的 hero 不得出现在 legacy_heroes 中；errors 的 check 须属 18 项硬错集、warnings 须属 3 项约定告警集。
+        skill_warn_real_ok_569 = False
+        skill_warn_edge_ok_569 = False
+        try:
+            _sk_label_569 = "data/skill_plan_audit.json"
+            with open(os.path.join(ROOT, "data", "skill_plan_audit.json"), encoding="utf-8") as _f569:
+                _sk_disk_569 = json.load(_f569)
+            _sk_base_569 = json.loads(json.dumps(base_510[_sk_label_569]))
+            _sk_clean_569 = json.loads(json.dumps(_sk_base_569))
+            _sk_clean_569.update({
+                "checked": 2, "strict_convention": 1, "legacy_convention": 1,
+                "legacy_heroes": ["beastmaster"], "data_gaps": [],
+                "errors": [{"hero": "beastmaster", "check": "caveat", "detail": "x"}],
+                "warnings": [
+                    {"hero": "clinkz", "check": "order.why.short", "detail": "x"},
+                    {"hero": "clinkz", "check": "talents.swap.short", "detail": "y"},
+                    {"hero": "clinkz", "check": "talents.why.short", "detail": "z"},
+                ],
+                "counts": {"heroes": 2, "plans": 2},
+            })
+            _sk_clean_issues_569 = _closing_report_semantics(_sk_label_569, _sk_clean_569)
+            skill_warn_real_ok_569 = (
+                _closing_report_semantics(_sk_label_569, _sk_disk_569) == []
+                and _sk_clean_issues_569 == []
+            )
+            if not skill_warn_real_ok_569:
+                print("quality_audit: selftest round569 clean skill warning rejected %s"
+                      % (" | ".join(_sk_clean_issues_569)[:240] or "real disk mismatch"))
+
+            _sk_leg_569 = json.loads(json.dumps(_sk_clean_569))
+            _sk_leg_569["warnings"] = [{"hero": "beastmaster", "check": "order.why.short", "detail": "x"}]
+            _leg_txt_569 = " ".join(_closing_report_semantics(_sk_label_569, _sk_leg_569))
+            _sk_ec_569 = json.loads(json.dumps(_sk_clean_569))
+            _sk_ec_569["errors"] = [{"hero": "beastmaster", "check": "order.why.short", "detail": "x"}]
+            _ec_txt_569 = " ".join(_closing_report_semantics(_sk_label_569, _sk_ec_569))
+            _sk_wc_569 = json.loads(json.dumps(_sk_clean_569))
+            _sk_wc_569["warnings"] = [{"hero": "clinkz", "check": "keys", "detail": "x"}]
+            _wc_txt_569 = " ".join(_closing_report_semantics(_sk_label_569, _sk_wc_569))
+            _sk_both_569 = json.loads(json.dumps(_sk_leg_569))
+            _sk_both_569["warnings"].append({"hero": "clinkz", "check": "keys", "detail": "y"})
+            _both_txt_569 = " ".join(_closing_report_semantics(_sk_label_569, _sk_both_569))
+            _rels_569 = [r["id"] for r in CLOSING_SEMANTIC_RELATIONS]
+            skill_warn_edge_ok_569 = (
+                "warnings[0].hero 不得出现在 legacy_heroes 中（legacy 旧格式不产出约定告警）" in _leg_txt_569
+                and "errors[0].check 须属硬错检查集（不得使用仅约定告警检查项：order.why.short）" in _ec_txt_569
+                and "warnings[0].check 须属约定告警检查集（order.why.short/talents.swap.short/talents.why.short）" in _wc_txt_569
+                and "warnings[1].check 须属约定告警检查集" in _both_txt_569
+                and len(set(_rels_569)) == len(_rels_569)
+                and "skill-warnings-strict-heroes-only" in _rels_569
+                and "skill-error-warning-check-partitions" in _rels_569
+                and _rels_569.index("skill-warnings-strict-heroes-only")
+                < _rels_569.index("skill-error-warning-check-partitions")
+                < _rels_569.index("skill-counts-keys-order")
+            )
+            if not skill_warn_edge_ok_569:
+                print("quality_audit: selftest round569 drift miss leg=%r ec=%r wc=%r both=%r"
+                      % (_leg_txt_569[:160], _ec_txt_569[:160], _wc_txt_569[:160], _both_txt_569[:160]))
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round569 skill warning error %s: %s"
+                  % (type(_e).__name__, _e))
+        record("skill-warning-legacy-exclusion-and-check-partition-accept-real-and-clean-fixture",
+               skill_warn_real_ok_569)
+        record("skill-warning-contract-rejects-legacy-warning-error-check-and-warning-hard-check-mixes",
+               skill_warn_edge_ok_569)
 
     fails = sum(1 for _, ok in results if not ok)
     print("quality_audit: selftest %d/%d passed" % (len(results) - fails, len(results)))
