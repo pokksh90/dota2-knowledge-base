@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-21 04:21"
+    "last_updated": "2026-12-21 05:21"
   },
   "inferences": [
     {
@@ -17253,6 +17253,123 @@
       "derivation": "本轮新增 9 条 verified 定理（1319→1328），每条 3 premises 加 6 标量字段共 9 叶值，页面叶值分母 82,200+9×9=82,281；版本由 0.9.303 升至 0.9.304。",
       "conclusion": "当前版本 0.9.304，定理层 1328 条，主审计自检 181 条，七套合计 321 条，页面叶值分母 82,281。",
       "application": "收尾重建页面并刷新报告后，由 page_freshness_report 实测叶值 82,281 对齐本定理，README/index/backlog 同步版本与计数。",
+      "confidence": "verified"
+    },
+    {
+      "id": "leveling-variant-tier-map-sorted-by-skill-id",
+      "title": "加点变体档位表按键字典序严格升序且不重复",
+      "premises": [
+        "leveling-variant-only-when-four-tier-count-not-three",
+        "leveling-multi-over-errors-allowed-by-over-loop",
+        "round575-relations-replace-one-and-add-two-to-reach-125"
+      ],
+      "derivation": "check_leveling_budget.build_report() 以 {s: total[s] for s in sorted(total) if total[s]} 构造变体档位表：sorted(total) 先按技能 id 升序排序，字典键天然唯一，过滤仅去掉值为 0 的项而不改变剩余键的相对顺序。",
+      "conclusion": "variants 每项档位表的键必为非空且按字典序严格升序的技能 id 序列，同一键不会重复。",
+      "application": "教练与审计可假定变体档位表稳定有序；quality_audit 以 leveling-variant-tier-keys-strictly-sorted 拒绝倒序、乱序或重复键。",
+      "confidence": "verified"
+    },
+    {
+      "id": "leveling-variant-desc-uses-ascii-decimal-format",
+      "title": "变体描述由 %d 格式化产出规范 ASCII 十进制计数",
+      "premises": [
+        "leveling-variant-only-when-four-tier-count-not-three",
+        "leveling-variant-tier-map-sorted-by-skill-id",
+        "round571-leveling-not-three-and-historical-unique-contract-bumps-version-to-0.9.299-and-leaves-to-81876"
+      ],
+      "derivation": "build_report() 仅在 4 档技能数不等于 3 时追加 variants，描述写作 '4档技能 %d 个' % len([s for s, v in total.items() if v == 4])；Python 的 %d 输出无前导零、无空白的 ASCII 十进制整数。",
+      "conclusion": "variants 每项 desc 必严格匹配「4档技能 N 个」，其中 N 为 0 或首位非零的 ASCII 十进制整数，不含正负号、前导零或非 ASCII 数字。",
+      "application": "审计以 leveling-variant-desc-canonical-ascii-count 拒绝「02」「٢」等非规范描述，避免字符串比较与解析歧义。",
+      "confidence": "verified"
+    },
+    {
+      "id": "leveling-variant-tier-keys-and-desc-close-round577-contract-gaps",
+      "title": "档位表键序与描述规范格式补齐第577轮两条语义契约",
+      "premises": [
+        "leveling-variant-tier-map-sorted-by-skill-id",
+        "leveling-variant-desc-uses-ascii-decimal-format",
+        "round576-bumps-version-to-0.9.304-and-page-leaves-to-82281"
+      ],
+      "derivation": "既有关系已约束 variants 形状、非空、slug 升序、档位之和 14 与 4 档计数一致，但未把生成器 sorted(total) 的键序与 %d 的规范格式登记为独立可测关系；本轮补两条只读契约。",
+      "conclusion": "leveling-variant-tier-keys-strictly-sorted 与 leveling-variant-desc-canonical-ascii-count 补齐这两处空白，且对真实 leveling_budget_report 零误报。",
+      "application": "两条关系加入 CLOSING_SEMANTIC_RELATIONS 并各配一条负面 mutator，由收尾语义校验与主审计自检共同守护。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round577-adds-two-leveling-semantic-contracts-to-reach-129-relations",
+      "title": "第577轮新增两条 leveling 语义契约使关系总数达到 129",
+      "premises": [
+        "leveling-variant-tier-keys-and-desc-close-round577-contract-gaps",
+        "round576-adds-two-page-semantic-contracts-to-reach-127-relations",
+        "round575-relations-replace-one-and-add-two-to-reach-125"
+      ],
+      "derivation": "第576轮结束时 CLOSING_SEMANTIC_RELATIONS 为 127 条；本轮新增 2 条且不删除旧条，127+2=129。",
+      "conclusion": "CLOSING_SEMANTIC_RELATIONS 现为 129 条，新增项紧随 leveling-variant-four-tier-count-not-three 之后。",
+      "application": "主审计关系清单、负面 mutator 矩阵与主审计自检均以 129 条关系为当前分母。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round577-relation-matrix-and-fixtures-cover-two-leveling-contracts",
+      "title": "第577轮关系矩阵与既有夹具覆盖两条新 leveling 契约",
+      "premises": [
+        "round577-adds-two-leveling-semantic-contracts-to-reach-129-relations",
+        "round576-relation-matrix-and-historical-fixture-aligned-to-sha-only-same",
+        "round575-fixtures-and-mutators-cover-corrected-leveling-and-skill-contracts"
+      ],
+      "derivation": "relation_matrix 为两条新关系分别提供倒序档位表键与前导零描述两类负面 mutator；base_510 及历史夹具的变体档位表键已按字典序、desc 已为规范 ASCII，不会被新契约误伤。",
+      "conclusion": "两条新关系在真实报告与既有合成夹具上零误报，并分别命中预期诊断子串。",
+      "application": "关系矩阵自检可逐条验证新关系必被对应漂移触发，保持 README 与测试口径一致。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round577-selftests-raise-main-audit-to-183-and-total-to-323",
+      "title": "第577轮两条常驻自检使主审计 183 条、七套合计 323 条",
+      "premises": [
+        "round577-relation-matrix-and-fixtures-cover-two-leveling-contracts",
+        "round576-selftests-raise-main-audit-to-181-and-total-to-321",
+        "round575-selftests-raise-main-audit-to-179-and-total-to-319"
+      ],
+      "derivation": "第576轮主审计自检 181、七套合计 321；本轮在 selftest() 追加两条常驻用例，181+2=183、321+2=323，七套分布保持 19/11/12/13/52/33/183。",
+      "conclusion": "quality_audit --selftest 实测 183/183、七套 323/323、readonly 8/8。",
+      "application": "自检汇总报告记录 case_total=323、quality_audit 套件 183，供收尾跨报告计数核对。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round577-contract-preserves-info17-and-counts57",
+      "title": "第577轮新增两条关系保持 info 17 条与 counts 57 键",
+      "premises": [
+        "round577-selftests-raise-main-audit-to-183-and-total-to-323",
+        "round576-corrected-sha-only-contract-and-summary80-preserve-info17-counts57",
+        "round575-contract-preserves-info17-and-counts57-and-keeps-labels"
+      ],
+      "derivation": "本轮只修改 leveling 语义分支、关系清单、mutator 与自检，不追加 info 行或 counts 键；两条新关系均标注 data/leveling_budget_report.json。",
+      "conclusion": "info 仍 17 条、counts 仍 57 键，新增关系归属 leveling_budget_report 标签，与五份收尾报告花名册一致。",
+      "application": "主审计报告契约继续以 17 条 info、57 键 counts 与五份收尾报告零问题通过。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round577-relations-belong-to-leveling-report-label",
+      "title": "第577轮两条新关系均归属 data/leveling_budget_report.json 标签",
+      "premises": [
+        "round577-adds-two-leveling-semantic-contracts-to-reach-129-relations",
+        "round577-contract-preserves-info17-and-counts57",
+        "leveling-round571-relations-belong-to-leveling-report-label"
+      ],
+      "derivation": "两条新关系的 label 字段均填 data/leveling_budget_report.json，与 check_leveling_budget.py 的输出报告路径一致。",
+      "conclusion": "两条新关系参与 leveling_budget_report 的关闭语义校验，不跨挂其他四份报告标签。",
+      "application": "收尾语义校验按报告标签分组执行时两条新规则都会被 leveling 分支调用。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round577-bumps-version-to-0.9.305-and-page-leaves-to-82362",
+      "title": "第577轮九条定理与两条契约将版本升至 0.9.305、页面叶值增至 82,362",
+      "premises": [
+        "round577-selftests-raise-main-audit-to-183-and-total-to-323",
+        "round577-contract-preserves-info17-and-counts57",
+        "round576-bumps-version-to-0.9.304-and-page-leaves-to-82281"
+      ],
+      "derivation": "本轮新增 9 条 verified 定理（1328→1337），每条 3 premises 加 6 标量字段共 9 叶值，页面叶值分母 82,281+9×9=82,362；版本由 0.9.304 升至 0.9.305。",
+      "conclusion": "当前版本 0.9.305，定理层 1337 条，主审计自检 183 条，七套合计 323 条，页面叶值分母 82,362。",
+      "application": "收尾重建页面并刷新报告后，由 page_freshness_report 实测叶值 82,362 对齐本定理，README/index/backlog 同步版本与计数。",
       "confidence": "verified"
     }
   ]

@@ -1089,6 +1089,17 @@ page-unparsable-summary-80-accept-real-and-length80-and-reject-overlong-or-empty
 摘要夹具零误报，拒绝 81 字符摘要与空异常类型名，并核对关系清单唯一与相对顺序。主审计自检 179→181 条、七套
 合计 319→321 条（19/11/12/13/52/33/181）；info 仍 17 条、counts 仍 57 键；新增 9 条 verified 定理（1319→1328），
 版本升至 0.9.304、页面叶值 82,200→82,281。
+
+第 577 轮：给 leveling_budget_report 补两条由 check_leveling_budget.build_report() 控制流推导的只读语义契约：
+变体档位表用 `{s: total[s] for s in sorted(total) if total[s]}` 构造，非零档技能键天然按字典序严格升序且不重复；
+变体描述由 `'4档技能 %d 个' % count` 格式化，数字为无前导零 ASCII 十进制整数。CLOSING_SEMANTIC_RELATIONS
+由 127 条扩为 129 条（新增 leveling-variant-tier-keys-strictly-sorted 与
+leveling-variant-desc-canonical-ascii-count），relation_matrix 同步补两条负面 mutator。新增两条主审计自检：
+leveling-variant-tier-keys-sorted-accept-real-and-synthetic-reject-unsorted 用真实磁盘报告、base_510 夹具与合法
+边界夹具零误报，拒绝档位表键倒序与乱序；leveling-variant-desc-canonical-ascii-count-accept-real-and-synthetic-reject-leading-zero
+用真实磁盘报告与 0/1 个 4 档技能夹具零误报，拒绝前导零与非 ASCII 数字描述，并核对关系清单唯一与相对顺序。
+主审计自检 181→183 条、七套合计 321→323 条（19/11/12/13/52/33/183）；info 仍 17 条、counts 仍 57 键；
+新增 9 条 verified 定理（1328→1337），版本升至 0.9.305、页面叶值 82,281→82,362。
 """
 import hashlib
 import importlib
@@ -1843,6 +1854,8 @@ CLOSING_SEMANTIC_RELATIONS = (
     {"id": "leveling-multi-error-hero-only-over", "label": "data/leveling_budget_report.json", "description": "errors 中同一 hero 的多条错误须均为 L3 越档（说明以「越档 」开头；仅越档循环可连续追加）"},
     {"id": "leveling-errors-detail-unique-per-hero", "label": "data/leveling_budget_report.json", "description": "errors 中同一 hero 的说明不得重复（越档循环按技能逐一追加，各技能说明首段不同）"},
     {"id": "leveling-variant-four-tier-count-not-three", "label": "data/leveling_budget_report.json", "description": "variants 的 4 档技能数不得为 3（4 档数等于 3 的正常套不记变体）"},
+    {"id": "leveling-variant-tier-keys-strictly-sorted", "label": "data/leveling_budget_report.json", "description": "variants 每项档位表的键须按字典序严格升序且不重复（生成器对 sorted(total) 建表）"},
+    {"id": "leveling-variant-desc-canonical-ascii-count", "label": "data/leveling_budget_report.json", "description": "variants 每项 desc 须严格为「4档技能 N 个」（N 为无前导零 ASCII 十进制整数）"},
 
     {"id": "skill-checked-sums-conventions", "label": "data/skill_plan_audit.json", "description": "checked 等于 strict_convention 加 legacy_convention"},
     {"id": "skill-legacy-count-length", "label": "data/skill_plan_audit.json", "description": "legacy_convention 等于 legacy_heroes 长度"},
@@ -7042,6 +7055,8 @@ def selftest():
             "leveling-multi-error-hero-only-over": ("data/leveling_budget_report.json", lambda d: d.update({"checked_strict": 2, "error_count": 2, "errors": [["a", "L3", "x"], ["a", "L3", "y"]]}), "errors 中同一 hero 的多条错误须均为 L3 越档（说明以「越档 」开头；仅越档循环可连续追加"),
             "leveling-errors-detail-unique-per-hero": ("data/leveling_budget_report.json", lambda d: d.update({"checked_strict": 2, "error_count": 2, "errors": [["a", "L3", "越档 a"], ["a", "L3", "越档 a"]]}), "errors 中同一 hero 的说明不得重复（越档循环按技能逐一追加，各技能说明首段不同"),
             "leveling-variant-four-tier-count-not-three": ("data/leveling_budget_report.json", lambda d: d.update({"checked_strict": 1, "variant_count": 1, "variants": [["a", "4档技能 3 个", {"a": 4, "b": 4, "c": 4, "d": 2}]]}), "的 4 档技能数不得为 3"),
+            "leveling-variant-tier-keys-strictly-sorted": ("data/leveling_budget_report.json", mut_set("variants", [["dark-willow", "4档技能 2 个", {"b": 4, "a": 4, "c": 3, "d": 2, "e": 1}]]), "variants[0] 的档位表键须按字典序严格升序"),
+            "leveling-variant-desc-canonical-ascii-count": ("data/leveling_budget_report.json", mut_set("variants", [["dark-willow", "4档技能 02 个", {"a": 4, "b": 4, "c": 3, "d": 2, "e": 1}]]), "variants[0] 描述须为「4档技能 N 个」"),
             "skill-checked-sums-conventions": ("data/skill_plan_audit.json", mut_set("strict_convention", 1), "checked 须等于 strict_convention 加 legacy_convention"),
             "skill-legacy-count-length": ("data/skill_plan_audit.json", mut_set("legacy_convention", 1), "legacy_convention 须等于 legacy_heroes 长度"),
             "skill-counts-plans": ("data/skill_plan_audit.json", mut_set("counts.plans", 1), "counts.plans 须等于 checked"),
@@ -13006,6 +13021,89 @@ def selftest():
                   % (type(_e).__name__, _e))
         record("page-unparsable-summary-80-accept-real-and-length80-and-reject-overlong-or-empty-type",
                pg_unp80_ok_576)
+
+        # 第577轮：补 leveling_budget_report 两条生成器正向构造契约（档位表键有序、desc 规范 ASCII 计数）。
+        lv_keys_ok_577 = False
+        try:
+            _lv_label_577 = "data/leveling_budget_report.json"
+            with open(os.path.join(ROOT, "data", "leveling_budget_report.json"), encoding="utf-8") as _f577l:
+                _lv_disk_577 = json.load(_f577l)
+            _lv_base_577 = json.loads(json.dumps(base_510[_lv_label_577]))
+            _lv_ok_issues_577 = _closing_report_semantics(_lv_label_577, _lv_base_577)
+            _lv_rev_577 = json.loads(json.dumps(_lv_base_577))
+            _lv_rev_577["variants"] = [["dark-willow", "4档技能 2 个", {"c": 3, "b": 4, "a": 4, "e": 1, "d": 2}]]
+            _lv_rev_txt_577 = " ".join(_closing_report_semantics(_lv_label_577, _lv_rev_577))
+            _lv_unsorted_577 = json.loads(json.dumps(_lv_base_577))
+            _lv_unsorted_577["variants"] = [["dark-willow", "4档技能 2 个", {"a": 4, "c": 3, "b": 4, "d": 2, "e": 1}]]
+            _lv_unsorted_txt_577 = " ".join(_closing_report_semantics(_lv_label_577, _lv_unsorted_577))
+            _rels_577 = [r["id"] for r in CLOSING_SEMANTIC_RELATIONS]
+            lv_keys_ok_577 = (
+                _closing_report_semantics(_lv_label_577, _lv_disk_577) == []
+                and _lv_ok_issues_577 == []
+                and "variants[0] 的档位表键须按字典序严格升序" in _lv_rev_txt_577
+                and "variants[0] 的档位表键须按字典序严格升序" in _lv_unsorted_txt_577
+                and len(set(_rels_577)) == len(_rels_577)
+                and "leveling-variant-four-tier-count-not-three" in _rels_577
+                and "leveling-variant-tier-keys-strictly-sorted" in _rels_577
+                and "leveling-variant-desc-canonical-ascii-count" in _rels_577
+                and _rels_577.index("leveling-variant-four-tier-count-not-three")
+                < _rels_577.index("leveling-variant-tier-keys-strictly-sorted")
+                < _rels_577.index("leveling-variant-desc-canonical-ascii-count")
+            )
+            if not lv_keys_ok_577:
+                print("quality_audit: selftest round577 tier keys miss disk_ok=%s base=%r rev=%r unsorted=%r"
+                      % (_closing_report_semantics(_lv_label_577, _lv_disk_577) == [],
+                         " | ".join(_lv_ok_issues_577)[:160], _lv_rev_txt_577[:160],
+                         _lv_unsorted_txt_577[:160]))
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round577 tier keys error %s: %s" % (type(_e).__name__, _e))
+        record("leveling-variant-tier-keys-sorted-accept-real-and-synthetic-reject-unsorted",
+               lv_keys_ok_577)
+
+        lv_desc_ok_577 = False
+        try:
+            _lv_label_577d = "data/leveling_budget_report.json"
+            with open(os.path.join(ROOT, "data", "leveling_budget_report.json"), encoding="utf-8") as _f577d:
+                _lv_disk_577d = json.load(_f577d)
+            _lv_desc_base_577 = json.loads(json.dumps(base_510[_lv_label_577d]))
+            _lv_desc_ok_issues_577 = _closing_report_semantics(_lv_label_577d, _lv_desc_base_577)
+            _lv_zero_577 = json.loads(json.dumps(_lv_desc_base_577))
+            _lv_zero_577["variant_count"] = 1
+            _lv_zero_577["variants"] = [["dark-willow", "4档技能 0 个", {"a": 3, "b": 3, "c": 3, "d": 3, "e": 2}]]
+            _lv_one_577 = json.loads(json.dumps(_lv_desc_base_577))
+            _lv_one_577["variant_count"] = 1
+            _lv_one_577["variants"] = [["dark-willow", "4档技能 1 个", {"a": 4, "b": 3, "c": 3, "d": 2, "e": 2}]]
+            _lv_zero_issues_577 = _closing_report_semantics(_lv_label_577d, _lv_zero_577)
+            _lv_one_issues_577 = _closing_report_semantics(_lv_label_577d, _lv_one_577)
+            _lv_zero_bad_577 = json.loads(json.dumps(_lv_base_577))
+            _lv_zero_bad_577["variants"] = [["dark-willow", "4档技能 02 个", {"a": 4, "b": 4, "c": 3, "d": 2, "e": 1}]]
+            _lv_zero_bad_txt_577 = " ".join(_closing_report_semantics(_lv_label_577d, _lv_zero_bad_577))
+            _lv_nonascii_577 = json.loads(json.dumps(_lv_base_577))
+            _lv_nonascii_577["variants"] = [["dark-willow", "4档技能 ٢ 个", {"a": 4, "b": 4, "c": 3, "d": 2, "e": 1}]]
+            _lv_nonascii_txt_577 = " ".join(_closing_report_semantics(_lv_label_577d, _lv_nonascii_577))
+            _rels_577d = [r["id"] for r in CLOSING_SEMANTIC_RELATIONS]
+            lv_desc_ok_577 = (
+                _closing_report_semantics(_lv_label_577d, _lv_disk_577d) == []
+                and _lv_desc_ok_issues_577 == []
+                and _lv_zero_issues_577 == [] and _lv_one_issues_577 == []
+                and "variants[0] 描述须为「4档技能 N 个」" in _lv_zero_bad_txt_577
+                and "variants[0] 描述须为「4档技能 N 个」" in _lv_nonascii_txt_577
+                and len(set(_rels_577d)) == len(_rels_577d)
+                and "leveling-variant-tier-keys-strictly-sorted" in _rels_577d
+                and "leveling-variant-desc-canonical-ascii-count" in _rels_577d
+                and _rels_577d.index("leveling-variant-tier-keys-strictly-sorted")
+                < _rels_577d.index("leveling-variant-desc-canonical-ascii-count")
+            )
+            if not lv_desc_ok_577:
+                print("quality_audit: selftest round577 desc miss disk_ok=%s base=%r zero=%r one=%r leadzero=%r nonascii=%r"
+                      % (_closing_report_semantics(_lv_label_577d, _lv_disk_577d) == [],
+                         " | ".join(_lv_desc_ok_issues_577)[:140], " | ".join(_lv_zero_issues_577)[:140],
+                         " | ".join(_lv_one_issues_577)[:140], _lv_zero_bad_txt_577[:140],
+                         _lv_nonascii_txt_577[:140]))
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round577 desc error %s: %s" % (type(_e).__name__, _e))
+        record("leveling-variant-desc-canonical-ascii-count-accept-real-and-synthetic-reject-leading-zero",
+               lv_desc_ok_577)
 
     fails = sum(1 for _, ok in results if not ok)
     print("quality_audit: selftest %d/%d passed" % (len(results) - fails, len(results)))
