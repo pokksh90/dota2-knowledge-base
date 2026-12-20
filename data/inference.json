@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-21 01:20"
+    "last_updated": "2026-12-21 02:20"
   },
   "inferences": [
     {
@@ -16902,6 +16902,123 @@
       "derivation": "本轮新增 9 条 verified 定理（1292→1301），每条 3 条 premises 加 6 个标量字段共 9 叶值，页面叶值分母从 81,957 增加 9×9=81 至 82,038；版本从 0.9.300 升至 0.9.301。",
       "conclusion": "第573轮版本为 0.9.301，定理层 1301 条，主审计自检 175 条，七套合计 315 条，页面叶值分母 82,038。",
       "application": "收尾重建页面并刷新报告后，由 page_freshness_report 实测叶值 82,038 对齐本定理，README、index、backlog 同步版本与计数。",
+      "confidence": "verified"
+    },
+    {
+      "id": "page-unparsable-page-excerpt-contains-colon-separator-by-formatting",
+      "title": "unparsable-page 条目的 page 字符串由异常类型与摘要用冒号空格拼接，必含「: 」",
+      "premises": [
+        "page-early-failure-omits-page-chars-key-by-early-return",
+        "page-early-failure-and-utf8-bounds-close-round573-contract-gaps",
+        "page-round573-contract-preserves-info17-and-counts57"
+      ],
+      "derivation": "check_page_freshness.build_report() 在 read_page_payload() 抛异常时把 page 写成 \"%s: %s\" % (type(e).__name__, 单行摘要)，异常类型名非空且格式化模板固定包含冒号加空格；missing-page 分支则把 page 置为 null。",
+      "conclusion": "unparsable-page 差异的 page 必为非空字符串且包含「: 」分隔符；missing-page 的 page 必为 null。",
+      "application": "quality_audit 在 page_freshness_report 语义校验中新增该只读契约，并配负面 mutator（把 ValueError: x 改为无冒号的 ValueError）验证可拒绝。",
+      "confidence": "verified"
+    },
+    {
+      "id": "page-length-diff-requires-unequal-sequence-lengths-by-early-return",
+      "title": "length 差异只在 len(a) != len(b) 时产生且两端整数必不相等",
+      "premises": [
+        "page-diffs-paths-unique-by-single-tree-walk",
+        "page-round572-fixtures-and-mutators-cover-two-new-contracts",
+        "page-round573-fixtures-and-mutators-cover-two-new-contracts"
+      ],
+      "derivation": "compare() 的列表分支先比较 len(a) 与 len(b)，仅当两者不等时追加 kind=length 且 page=len(a)、fresh=len(b) 的差异并立即 return；相等时改用 zip 逐项下钻，不写 length 差异。",
+      "conclusion": "length 条目的 page 与 fresh 必为不等的非负整数，相等值的 length 条目不可能由生成器控制流产生。",
+      "application": "quality_audit 在 length 类型校验后追加 pg != fr 约束，并配负面 mutator（page=fresh=112）验证可拒绝。",
+      "confidence": "verified"
+    },
+    {
+      "id": "page-unparsable-format-and-length-inequality-close-round574-contract-gaps",
+      "title": "冒号格式与长度不等两条契约补齐 page_freshness_report 的两处控制流语义缺口",
+      "premises": [
+        "page-unparsable-page-excerpt-contains-colon-separator-by-formatting",
+        "page-length-diff-requires-unequal-sequence-lengths-by-early-return",
+        "page-early-failure-and-utf8-bounds-close-round573-contract-gaps"
+      ],
+      "derivation": "第573轮已覆盖早退省略 page_chars 键与 page_chars 不超过 repo_bytes；本轮从同一 build_report()/compare() 控制流再推出 unparsable-page 的冒号拼接格式与 length 差异两端不等，两条均不依赖磁盘数据，是生成器结构决定的只读不变量。",
+      "conclusion": "本轮新增两条 page 语义契约均为 verified 控制流不变量，与既有 page 关系互补且不冲突。",
+      "application": "作为第574轮 quality-audit 契约增量的逻辑依据写入定理层，供后续审查追溯。",
+      "confidence": "verified"
+    },
+    {
+      "id": "page-round574-fixtures-and-mutators-cover-two-new-contracts",
+      "title": "第574轮两条新契约各有负面 mutator 与两条常驻自检覆盖",
+      "premises": [
+        "page-unparsable-page-excerpt-contains-colon-separator-by-formatting",
+        "page-length-diff-requires-unequal-sequence-lengths-by-early-return",
+        "page-round573-fixtures-and-mutators-cover-two-new-contracts"
+      ],
+      "derivation": "relation_matrix 为 page-unparsable-page-has-colon-separator 与 page-diffs-length-unequal 各配一个负面 mutator；selftest 新增两条自检，分别用真实磁盘报告、真实 build_report() 缺页/不可解析页夹具与合法 length 夹具验证零误报，再注入无冒号/等值漂移验证拒绝。",
+      "conclusion": "两条新契约均具备负面夹具矩阵覆盖与真实输出零误报的双重自检。",
+      "application": "quality_audit --selftest 常驻校验新契约，防止后续重构回退生成器格式或长度比较语义。",
+      "confidence": "verified"
+    },
+    {
+      "id": "page-round574-relations-raise-semantic-rules-from-121-to-123",
+      "title": "第574轮两条 page 契约使收尾报告语义关系由 121 条增至 123 条",
+      "premises": [
+        "page-unparsable-format-and-length-inequality-close-round574-contract-gaps",
+        "page-round573-relations-raise-semantic-rules-from-119-to-121",
+        "page-round573-contract-preserves-info17-and-counts57"
+      ],
+      "derivation": "CLOSING_SEMANTIC_RELATIONS 在 page-diffs-failure-single-root 之后相邻新增 page-diffs-length-unequal 与 page-unparsable-page-has-colon-separator 两条，关系总数从 121 增至 123；其余四份报告关系数不变。",
+      "conclusion": "收尾报告语义关系总数为 123 条，page_freshness_report 关系集合新增两条控制流契约。",
+      "application": "关系清单唯一性、与 relation_matrix 全等及相对顺序断言继续由主审计自检验证。",
+      "confidence": "verified"
+    },
+    {
+      "id": "page-round574-selftests-raise-main-audit-to-177-and-total-to-317",
+      "title": "第574轮新增两条自检使主审计由 175 条增至 177 条、七套合计 315→317 条",
+      "premises": [
+        "page-round574-relations-raise-semantic-rules-from-121-to-123",
+        "page-round573-selftests-raise-main-audit-to-175-and-total-to-315",
+        "page-round574-fixtures-and-mutators-cover-two-new-contracts"
+      ],
+      "derivation": "quality_audit.selftest() 末尾新增两条 record：不可解析页冒号正反例与 length 两端不等正反例，主审计自检数 175→177；其余六套自检数不变（19/11/12/13/52/33），七套合计 315→317。",
+      "conclusion": "本轮终态主审计自检 177 条，七套自检合计 317 条（19/11/12/13/52/33/177）。",
+      "application": "selftest_summary_report 与 quality_report 的计数同步到 177/317，供收尾交叉核对。",
+      "confidence": "verified"
+    },
+    {
+      "id": "page-round574-contract-preserves-info17-and-counts57",
+      "title": "第574轮只增语义关系与自检，info 仍 17 条、counts 仍 57 键",
+      "premises": [
+        "page-round574-relations-raise-semantic-rules-from-121-to-123",
+        "page-round573-contract-preserves-info17-and-counts57",
+        "page-round574-selftests-raise-main-audit-to-177-and-total-to-317"
+      ],
+      "derivation": "本轮修改仅落在 page_freshness 语义诊断、关系清单、relation_matrix 与 selftest，不新增 INFO.append 项，也不改动 counts 字典键集合。",
+      "conclusion": "主审计 info 条数保持 17，counts 键数保持 57。",
+      "application": "收尾 quality_report 继续满足 info=17、counts=57 的既有验收口径。",
+      "confidence": "verified"
+    },
+    {
+      "id": "page-round574-relations-belong-to-page-freshness-report-label",
+      "title": "第574轮两条新关系同属 page_freshness_report 标签，五份报告标签保持全覆盖",
+      "premises": [
+        "page-round574-relations-raise-semantic-rules-from-121-to-123",
+        "page-round573-relations-belong-to-page-freshness-report-label",
+        "page-round574-contract-preserves-info17-and-counts57"
+      ],
+      "derivation": "两条新增关系均显式登记 label=data/page_freshness_report.json 且相邻排列；page 关系数增加 2，其余四份报告关系数与五份标签集合不变。",
+      "conclusion": "page_freshness_report 继续拥有独立语义关系集合，五份收尾报告标签保持全覆盖。",
+      "application": "关系标签集合自检与五份报告零语义问题断言继续通过。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round574-page-unparsable-format-and-length-inequality-bump-version-to-0.9.302-and-leaves-to-82119",
+      "title": "第574轮契约与九条定理将版本升至 0.9.302、页面叶值增至 82,119",
+      "premises": [
+        "page-round574-selftests-raise-main-audit-to-177-and-total-to-317",
+        "page-round574-contract-preserves-info17-and-counts57",
+        "page-round574-relations-belong-to-page-freshness-report-label"
+      ],
+      "derivation": "本轮新增 9 条 verified 定理（1301→1310），每条 3 条 premises 加 6 个标量字段共 9 叶值，页面叶值分母从 82,038 增加 9×9=81 至 82,119；版本从 0.9.301 升至 0.9.302。",
+      "conclusion": "第574轮版本为 0.9.302，定理层 1310 条，主审计自检 177 条，七套合计 317 条，页面叶值分母 82,119。",
+      "application": "收尾重建页面并刷新报告后，由 page_freshness_report 实测叶值 82,119 对齐本定理，README、index、backlog 同步版本与计数。",
       "confidence": "verified"
     }
   ]

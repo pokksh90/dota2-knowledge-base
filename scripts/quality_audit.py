@@ -1044,6 +1044,18 @@ page-chars-within-repo-bytes-accept-real-and-equal-copy-absent-and-reject-overfl
 page_chars==repo_bytes 边界、副本缺失无 repo_bytes 夹具验证零误报，并拒绝 page_chars>repo_bytes，同时核对
 关系清单唯一与相对顺序。主审计自检 173→175 条、七套合计 313→315 条（19/11/12/13/52/33/175）；info 仍 17 条、
 counts 仍 57 键；新增 9 条 verified 定理（1292→1301），版本升至 0.9.301、页面叶值 81,957→82,038。
+
+第 574 轮：给 page_freshness_report 补两条由 build_report()/compare() 控制流推出的只读语义契约：
+unparsable-page 分支的 page 由 `%s: %s` 拼出异常类型名与单行摘要，必含「: 」分隔符；compare() 的 length
+差异只在 len(a) != len(b) 时写入一条后提前返回，故 length 条目的 page 与 fresh 须为不等的非负整数。
+CLOSING_SEMANTIC_RELATIONS 由 121 条扩为 123 条（新增 page-unparsable-page-has-colon-separator 与
+page-diffs-length-unequal），relation_matrix 同步补两条负面 mutator。新增两条主审计自检：
+page-unparsable-page-colon-accept-real-and-failure-and-reject-missing-colon 用真实磁盘报告、真实
+build_report() 缺页/不可解析页夹具与含冒号失败样例零误报，拒绝缺少「: 」的不可解析页条目；
+page-diffs-length-unequal-accept-real-and-length-drift-and-reject-equal-values 用真实磁盘报告、含不等长度
+差异的合法夹具零误报，拒绝 length 条目两端相等。主审计自检 175→177 条、七套合计 315→317 条
+（19/11/12/13/52/33/177）；info 仍 17 条、counts 仍 57 键；新增 9 条 verified 定理（1301→1310），
+版本升至 0.9.302、页面叶值 82,038→82,119。
 """
 import hashlib
 import importlib
@@ -1737,6 +1749,8 @@ CLOSING_SEMANTIC_RELATIONS = (
     {"id": "page-diffs-null-pairing", "label": "data/page_freshness_report.json", "description": "missing-in-page 的 page 须为 null、extra-in-page 的 fresh 须为 null、missing-page/unparsable-page 的 path 须为空串且 fresh 为 null"},
     {"id": "page-diffs-value-and-length-types", "label": "data/page_freshness_report.json", "description": "value/type 的 page 与 fresh 须为非空字符串、length 的两端须为非负整数，且 path 均非空"},
     {"id": "page-diffs-failure-single-root", "label": "data/page_freshness_report.json", "description": "出现 missing-page/unparsable-page 时 diff_count 须为 1 且 diffs 仅一条"},
+    {"id": "page-diffs-length-unequal", "label": "data/page_freshness_report.json", "description": "length 条目 page 与 fresh 须为非负整数且不相等（长度比较只在 len(a) != len(b) 时写差异）"},
+    {"id": "page-unparsable-page-has-colon-separator", "label": "data/page_freshness_report.json", "description": "unparsable-page 条目的 page 须含「: 」分隔符（异常类型名与摘要以冒号空格拼接）"},
 
     {"id": "inventory-part-diff-sets", "label": "data/script_inventory_report.json", "description": "六个分区的 documented/actual 差集等于 undocumented/ghost"},
     {"id": "inventory-part-ok-formula", "label": "data/script_inventory_report.json", "description": "五个子分区的 ok 须与各自 parse_error 及未登记/幽灵条目一致（顶层 ok 由总公式覆盖）"},
@@ -2308,6 +2322,9 @@ def _closing_report_semantics(label, doc):
                     if path != "" or fr is not None or not page_ok:
                         bad("diffs[%d]" % idx,
                             "missing-page/unparsable-page 条目 path 须为空串、fresh 须为 null 且 page 分别为 null/非空字符串")
+                    if kind == "unparsable-page" and isinstance(pg, str) and ": " not in pg:
+                        bad("diffs[%d]" % idx,
+                            "unparsable-page 条目的 page 须含「: 」分隔符（异常类型名与摘要以冒号空格拼接）")
                     continue
                 if not (isinstance(path, str) and path):
                     bad("diffs[%d].path" % idx, "须为非空字符串")
@@ -2320,6 +2337,8 @@ def _closing_report_semantics(label, doc):
                 elif kind == "length":
                     if not (_sem_nonneg_int(pg) and _sem_nonneg_int(fr)):
                         bad("diffs[%d]" % idx, "length 条目 page 与 fresh 须为非负整数")
+                    elif pg == fr:
+                        bad("diffs[%d]" % idx, "length 条目 page 与 fresh 须不相等（长度比较只在 len(a) != len(b) 时写差异）")
                 else:
                     if not (isinstance(pg, str) and pg and isinstance(fr, str) and fr):
                         bad("diffs[%d]" % idx, "value/type 条目 page 与 fresh 须为非空字符串")
@@ -6893,6 +6912,8 @@ def selftest():
             "page-diffs-null-pairing": ("data/page_freshness_report.json", mut_many(mut_set("ok", False), mut_set("diff_count", 1), mut_set("diffs", [{"path": "a", "kind": "missing-in-page", "page": "x", "fresh": "y"}])), "missing-in-page 条目 page 须为 null 且 fresh 为非空字符串"),
             "page-diffs-value-and-length-types": ("data/page_freshness_report.json", mut_many(mut_set("ok", False), mut_set("diff_count", 1), mut_set("diffs", [{"path": "a", "kind": "length", "page": "x", "fresh": 2}])), "length 条目 page 与 fresh 须为非负整数"),
             "page-diffs-failure-single-root": ("data/page_freshness_report.json", mut_many(mut_set("ok", False), mut_set("diff_count", 2), mut_set("top_keys", 0), mut_set("leaf_count", 0), mut_set("version", None), mut_set("page_chars", None), mut_set("diffs", [{"path": "", "kind": "missing-page", "page": None, "fresh": None}])), "出现 missing-page/unparsable-page 时 diff_count 须为 1 且 diffs 仅一条"),
+            "page-diffs-length-unequal": ("data/page_freshness_report.json", lambda d: d.update({"ok": False, "diff_count": 1, "diffs": [{"path": "items", "kind": "length", "page": 112, "fresh": 112}]}), "length 条目 page 与 fresh 须不相等（长度比较只在 len(a) != len(b) 时写差异）"),
+            "page-unparsable-page-has-colon-separator": ("data/page_freshness_report.json", lambda d: (d.update({"ok": False, "diff_count": 1, "top_keys": 0, "leaf_count": 0, "version": None, "diffs": [{"path": "", "kind": "unparsable-page", "page": "ValueError", "fresh": None}]}), d.pop("page_chars", None)), "unparsable-page 条目的 page 须含「: 」分隔符（异常类型名与摘要以冒号空格拼接）"),
             "page-toplevel-keys-order": ("data/page_freshness_report.json", _swap_first_two_items_525, "顶层键集与顺序须恰为 generated_by/page/ok/diff_count/top_keys/leaf_count/ignored/diffs/version/site_copy"),
             "page-site-copy-keys-order": ("data/page_freshness_report.json", mut_page_site_copy_swap_525, "present 为真时键集与顺序须恰为 path/dir/present/extras/extras_detail/site_sha256/site_bytes/repo_sha256/repo_bytes/same"),
             "page-extras-detail-entry-key-order": ("data/page_freshness_report.json", mut_page_extra_swap_525, "键集与顺序须恰为 name/bytes/sha256/kind/docs_path/docs_bytes/docs_sha256/same_as_docs"),
@@ -12624,6 +12645,114 @@ def selftest():
                   % (type(_e).__name__, _e))
         record("page-chars-within-repo-bytes-accept-real-and-equal-copy-absent-and-reject-overflow",
                pf_bytes_real_ok_573 and pf_bytes_edge_ok_573)
+
+        # 第574轮：page_freshness_report 补「unparsable-page 的 page 含冒号空格」与「length 差异两端不等」两条只读契约。
+        pf_colon_real_ok_574 = False
+        pf_colon_edge_ok_574 = False
+        try:
+            _pf_label_574 = "data/page_freshness_report.json"
+            with open(os.path.join(ROOT, "data", "page_freshness_report.json"), encoding="utf-8") as _f574:
+                _pf_disk_574 = json.load(_f574)
+            _pf_base_574 = json.loads(json.dumps(base_510[_pf_label_574]))
+            _pf_unp_574 = json.loads(json.dumps(_pf_base_574))
+            _pf_unp_574.update({
+                "ok": False, "diff_count": 1, "top_keys": 0, "leaf_count": 0,
+                "version": None,
+                "diffs": [{"path": "", "kind": "unparsable-page", "page": "ValueError: x", "fresh": None}],
+            })
+            _pf_unp_574.pop("page_chars", None)
+            _pf_miss_574 = json.loads(json.dumps(_pf_unp_574))
+            _pf_miss_574["diffs"] = [{"path": "", "kind": "missing-page", "page": None, "fresh": None}]
+            _unp_issues_574 = _closing_report_semantics(_pf_label_574, _pf_unp_574)
+            _miss_issues_574 = _closing_report_semantics(_pf_label_574, _pf_miss_574)
+            if page_mod_517 is None:
+                raise ValueError("page module unavailable")
+            _fx_574 = os.path.join(td, "round574-colon")
+            _docs_missing_574 = os.path.join(_fx_574, "repo-missing", "docs")
+            os.makedirs(_docs_missing_574, exist_ok=True)
+            _site_missing_574 = os.path.join(_fx_574, "site-missing")
+            _real_miss_574 = page_mod_517.build_report(
+                page_path=os.path.join(_docs_missing_574, "index.html"),
+                site_copy=os.path.join(_site_missing_574, "index.html"),
+                site_dir=_site_missing_574, docs_dir=_docs_missing_574)
+            _docs_bad_574 = os.path.join(_fx_574, "repo-bad", "docs")
+            os.makedirs(_docs_bad_574, exist_ok=True)
+            with open(os.path.join(_docs_bad_574, "index.html"), "w", encoding="utf-8") as _fb:
+                _fb.write("<html>no data marker</html>")
+            _site_bad_574 = os.path.join(_fx_574, "site-bad")
+            _real_bad_574 = page_mod_517.build_report(
+                page_path=os.path.join(_docs_bad_574, "index.html"),
+                site_copy=os.path.join(_site_bad_574, "index.html"),
+                site_dir=_site_bad_574, docs_dir=_docs_bad_574)
+            _real_miss_issues_574 = _closing_report_semantics(_pf_label_574, _real_miss_574)
+            _real_bad_issues_574 = _closing_report_semantics(_pf_label_574, _real_bad_574)
+            pf_colon_real_ok_574 = (
+                _closing_report_semantics(_pf_label_574, _pf_disk_574) == []
+                and _unp_issues_574 == [] and _miss_issues_574 == []
+                and _real_miss_issues_574 == [] and _real_bad_issues_574 == []
+                and _real_bad_574["diffs"][0]["kind"] == "unparsable-page"
+                and ": " in _real_bad_574["diffs"][0]["page"]
+            )
+            if not pf_colon_real_ok_574:
+                print("quality_audit: selftest round574 colon valid rejected unp=%r miss=%r real_bad=%r"
+                      % (" | ".join(_unp_issues_574)[:160], " | ".join(_miss_issues_574)[:160],
+                         " | ".join(_real_bad_issues_574)[:160] or repr(_real_bad_574["diffs"][0])))
+
+            _pf_nocolon_574 = json.loads(json.dumps(_pf_unp_574))
+            _pf_nocolon_574["diffs"][0]["page"] = "ValueError"
+            _nocolon_txt_574 = " ".join(_closing_report_semantics(_pf_label_574, _pf_nocolon_574))
+            _rels_574 = [r["id"] for r in CLOSING_SEMANTIC_RELATIONS]
+            pf_colon_edge_ok_574 = (
+                "unparsable-page 条目的 page 须含「: 」分隔符（异常类型名与摘要以冒号空格拼接）" in _nocolon_txt_574
+                and len(set(_rels_574)) == len(_rels_574)
+                and "page-unparsable-page-has-colon-separator" in _rels_574
+                and _rels_574.index("page-diffs-failure-single-root")
+                < _rels_574.index("page-diffs-length-unequal")
+                < _rels_574.index("page-unparsable-page-has-colon-separator")
+            )
+            if not pf_colon_edge_ok_574:
+                print("quality_audit: selftest round574 missing colon drift missed %r" % _nocolon_txt_574[:200])
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round574 unparsable colon error %s: %s"
+                  % (type(_e).__name__, _e))
+        record("page-unparsable-page-colon-accept-real-and-failure-and-reject-missing-colon",
+               pf_colon_real_ok_574 and pf_colon_edge_ok_574)
+
+        pf_len_real_ok_574 = False
+        pf_len_edge_ok_574 = False
+        try:
+            _pf_label_574b = "data/page_freshness_report.json"
+            with open(os.path.join(ROOT, "data", "page_freshness_report.json"), encoding="utf-8") as _f574b:
+                _pf_disk_574b = json.load(_f574b)
+            _pf_base_574b = json.loads(json.dumps(base_510[_pf_label_574b]))
+            _pf_len_574 = json.loads(json.dumps(_pf_base_574b))
+            _pf_len_574.update({
+                "ok": False, "diff_count": 1, "version": "0.9.301",
+                "diffs": [{"path": "items", "kind": "length", "page": 112, "fresh": 111}],
+            })
+            _len_issues_574 = _closing_report_semantics(_pf_label_574b, _pf_len_574)
+            pf_len_real_ok_574 = (
+                _closing_report_semantics(_pf_label_574b, _pf_disk_574b) == []
+                and _len_issues_574 == []
+            )
+            if not pf_len_real_ok_574:
+                print("quality_audit: selftest round574 length valid rejected %r"
+                      % " | ".join(_len_issues_574)[:200])
+
+            _pf_eqlen_574 = json.loads(json.dumps(_pf_len_574))
+            _pf_eqlen_574["diffs"][0]["fresh"] = 112
+            _eqlen_txt_574 = " ".join(_closing_report_semantics(_pf_label_574b, _pf_eqlen_574))
+            pf_len_edge_ok_574 = (
+                "length 条目 page 与 fresh 须不相等（长度比较只在 len(a) != len(b) 时写差异）" in _eqlen_txt_574
+                and len(set(r["id"] for r in CLOSING_SEMANTIC_RELATIONS)) == len(CLOSING_SEMANTIC_RELATIONS)
+            )
+            if not pf_len_edge_ok_574:
+                print("quality_audit: selftest round574 equal length drift missed %r" % _eqlen_txt_574[:200])
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round574 length unequal error %s: %s"
+                  % (type(_e).__name__, _e))
+        record("page-diffs-length-unequal-accept-real-and-length-drift-and-reject-equal-values",
+               pf_len_real_ok_574 and pf_len_edge_ok_574)
 
     fails = sum(1 for _, ok in results if not ok)
     print("quality_audit: selftest %d/%d passed" % (len(results) - fails, len(results)))
