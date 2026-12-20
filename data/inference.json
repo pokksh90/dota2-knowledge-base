@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-21 08:25"
+    "last_updated": "2026-12-21 09:25"
   },
   "inferences": [
     {
@@ -15030,6 +15030,123 @@
       "derivation": "本轮新增 9 条 verified 定理（1148→1157），每条含 6 个标量字段与 3 条 premises 共 9 个叶值，页面叶值增加 9×9=81，从 80,661 增至 80,742；主审计新增正例两边角与十五漂移负例两条自检（141→143，七套合计 281→283），info 仍 17 条、counts 仍 57 键，版本从 0.9.284 升至 0.9.285。",
       "conclusion": "第557轮版本为 0.9.285，定理层 1157 条，主审计自检 143 条，页面叶值分母 80,742。",
       "application": "收尾构建后由 page_freshness_report 实测叶值 80,742 对齐本定理，README/index/backlog 同步该版本与计数。",
+      "confidence": "verified"
+    },
+    {
+      "id": "index-modules-fixed-fifteen-files-in-order",
+      "title": "index.json.modules 须为固定十五模块的有序表",
+      "premises": [
+        "backlog-index-updated-at-and-version-alignment",
+        "backlog-top-level-meta-updated-at-and-next-contract",
+        "round557-audit-backlog-round-alignment-bump-version-to-0.9.285-and-leaf-count-to-80742"
+      ],
+      "derivation": "_INDEX_MODULE_FILES 固定 15 项顺序（rules/inference/heroes/items/hero_builds/matchups/fetch_data/tactics/hero_base/ability_base/item_base/talents/neutral_items/matchup_stats/patch_stats）；index.json.modules 须为数组且长度恰为 15，每项 file 非空、不重复并逐位等于该清单。",
+      "conclusion": "index.json.modules 是长度 15、顺序固定且 file 不重复的模块表，缺项、增项或换位立即报错。",
+      "application": "防止索引静默丢板块或调换数据文件映射，保证 LLM 与页面按固定入口查找知识库。",
+      "confidence": "verified"
+    },
+    {
+      "id": "index-module-entry-five-keys-title-note-and-status",
+      "title": "index.json 模块条目须恰为五键且标题/备注非空、状态属两档",
+      "premises": [
+        "backlog-queue-ids-unique-and-status-domain",
+        "backlog-top-level-meta-updated-at-and-next-contract",
+        "backlog-index-updated-at-and-version-alignment"
+      ],
+      "derivation": "_INDEX_MODULE_KEYS 固定为 file/title/count/status/note 且键序须逐项一致；每项 title 与 note 须为非空字符串；status 须属于 _INDEX_MODULE_STATUSES 的 verified-partial 或 stable。",
+      "conclusion": "每个模块条目严格五键同序，title/note 非空，status 只允许 verified-partial/stable。",
+      "application": "把索引条目的结构与状态词表收进只读审计，避免出现空标题、空备注或自造状态值。",
+      "confidence": "verified"
+    },
+    {
+      "id": "index-module-count-nonneg-int-and-live-match",
+      "title": "index.json 模块 count 须为非负整数且逐项等于实时分母",
+      "premises": [
+        "backlog-last-queue-done-target-current-order-and-monotonic",
+        "backlog-live-metrics-and-counts-inference-same-source",
+        "backlog-round-alignment-selftest-rejects-fifteen-drifts"
+      ],
+      "derivation": "每个模块的 count 须通过 _is_int_not_bool 且不小于 0；对固定清单中的每个 file，count 须等于 live_counts[file]（同样须为非负整数）；不相等的模块按 file 逐项报出双方数值。",
+      "conclusion": "模块 count 不得为布尔、负数或与实时分母不一致的旧值。",
+      "application": "让 index 展示的条目数始终与实际数据文件和审计器现场统计同源，不再依赖人工手改。",
+      "confidence": "verified"
+    },
+    {
+      "id": "index-module-live-denominators-fifteen-items",
+      "title": "index 模块实时分母须覆盖全部十五个固定模块且缺项 fail-closed",
+      "premises": [
+        "backlog-index-updated-at-and-version-alignment",
+        "round557-audit-backlog-round-alignment-bump-version-to-0.9.285-and-leaf-count-to-80742",
+        "backlog-live-metrics-and-counts-inference-same-source"
+      ],
+      "derivation": "调用 _closing_index_modules_issues 时 live_counts 须为对象，且 _INDEX_MODULE_FILES 的 15 项逐项存在、为非负整数（拒 bool）；任一模块实时值缺失或非法即追加诊断，不允许跳过比对。",
+      "conclusion": "15 项实时分母必须完整合法，缺失或坏值直接失败而不是默认放行。",
+      "application": "把索引模块表的输入分母纳入 fail-closed 契约，避免磁盘数据缺失时索引核对静默通过。",
+      "confidence": "verified"
+    },
+    {
+      "id": "index-fetch-data-module-count-is-one",
+      "title": "scripts/fetch_data.py 模块计数固定为 1 并纳入模块表核对",
+      "premises": [
+        "backlog-last-queue-done-target-current-order-and-monotonic",
+        "backlog-live-metrics-and-counts-inference-same-source",
+        "round557-audit-backlog-round-alignment-bump-version-to-0.9.285-and-leaf-count-to-80742"
+      ],
+      "derivation": "index.json.modules 中 scripts/fetch_data.py 不是数据数组而是单个数值抓取脚本，主审计构造实时分母时固定给 1；该值进入 _index_live_558 后与模块 count 比对。",
+      "conclusion": "scripts/fetch_data.py 模块的 count 须等于 1，写成 0 或其他数会被模块表核对拒绝。",
+      "application": "锁住索引里唯一的脚本类模块口径，防止它被误当作条目列表或漏算。",
+      "confidence": "verified"
+    },
+    {
+      "id": "index-tactics-module-counts-seven-sections",
+      "title": "tactics 模块 count 按顶层分节数（排除 meta）计为 7",
+      "premises": [
+        "backlog-live-metrics-and-counts-inference-same-source",
+        "backlog-round-alignment-selftest-rejects-fifteen-drifts",
+        "backlog-index-updated-at-and-version-alignment"
+      ],
+      "derivation": "tactics.json 顶层含 meta 与 laning/timings/objectives/teamfight/draft/decisions/support_vision 七节；实时分母取 len([k for k in tactics if k != 'meta'])，即 7，而非任意子数组长度。",
+      "conclusion": "index.json 的 data/tactics.json 模块 count 须等于 7，与顶层非 meta 分节数同源。",
+      "application": "固定战术层索引入口口径，新增或删除分节时必须同步更新索引计数。",
+      "confidence": "verified"
+    },
+    {
+      "id": "index-base-and-derived-module-counters",
+      "title": "基础数据与派生模块按各自真实集合形态计数",
+      "premises": [
+        "backlog-queue-ids-unique-and-status-domain",
+        "backlog-top-level-meta-updated-at-and-next-contract",
+        "round557-audit-backlog-round-alignment-bump-version-to-0.9.285-and-leaf-count-to-80742"
+      ],
+      "derivation": "主审计按字段形态现场取数：列表型规则/定理/英雄/装备/对位/补丁统计取对应数组长度；字典型英雄基础/技能/道具/出装/对位统计取键数；talents 与 neutral_items 按 options 总数；任何非预期容器类型记 0 并触发模块计数不符。",
+      "conclusion": "12 个数据模块的实时分母由各文件真实集合形态决定并逐项对齐 index.modules.count。",
+      "application": "统一索引计数口径，避免列表长度与字典键数、嵌套 options 数混用导致漂移。",
+      "confidence": "verified"
+    },
+    {
+      "id": "index-modules-alignment-selftest-rejects-fifteen-drifts",
+      "title": "index 模块表对齐负例自检覆盖十五种单点漂移",
+      "premises": [
+        "backlog-round-alignment-selftest-rejects-fifteen-drifts",
+        "round557-audit-backlog-round-alignment-bump-version-to-0.9.285-and-leaf-count-to-80742",
+        "backlog-index-updated-at-and-version-alignment"
+      ],
+      "derivation": "index-modules-alignment-rejects-fifteen-drifts 逐一注入 index 非对象、modules 非数组、长度不符、键序漂移、file 为空、file 重复、file 错位、title 为空、note 为空、status 非法、count 为 bool、count 为负数、count 漂移、实时计数非对象、实时计数坏值十五种单点漂移，并断言命中对应诊断文案。",
+      "conclusion": "index-modules-alignment-rejects-fifteen-drifts 在十五种漂移下逐一失败并命中预期文案。",
+      "application": "与正例两边角自检共同锁住 index 模块表规则，任何放宽或漏判都会立即红灯。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round558-audit-index-modules-bump-version-to-0.9.286-and-leaf-count-to-80823",
+      "title": "第558轮 index 模块表对齐与九条定理将版本升至 0.9.286、页面叶值增至 80,823",
+      "premises": [
+        "round557-audit-backlog-round-alignment-bump-version-to-0.9.285-and-leaf-count-to-80742",
+        "closing-counts-crosscheck-page-freshness-denominators",
+        "crosscheck-cross-report-denominators-keep-17-infos-and-57-counts"
+      ],
+      "derivation": "本轮新增 9 条 verified 定理（1157→1166），每条含 6 个标量字段与 3 条 premises 共 9 个叶值，页面叶值增加 9×9=81，从 80,742 增至 80,823；主审计新增正例两边角与十五漂移负例两条自检（143→145，七套合计 283→285），info 仍 17 条、counts 仍 57 键，版本从 0.9.285 升至 0.9.286。",
+      "conclusion": "第558轮版本为 0.9.286，定理层 1166 条，主审计自检 145 条，页面叶值分母 80,823。",
+      "application": "收尾构建后由 page_freshness_report 实测叶值 80,823 对齐本定理，README/index/backlog 同步该版本与计数。",
       "confidence": "verified"
     }
   ]

@@ -801,6 +801,24 @@ counts.inference 漂移、index 时间戳漂移十五种单点漂移逐一命中
 七套合计 281→283 条；新增 9 条 verified 定理（1148→1157），版本升至 0.9.285、页面叶值
 80,661→80,742。
 
+
+第 558 轮：补 index.json 模块表的只读对齐。此前主审计只在 main() 对已存在模块做一次
+count 与 actual 的比对，缺失模块、模块顺序改变、条目键序/类型/状态非法、标题或备注为空、
+count 为 bool/负数、fetch_data 模块计数漂移都无人发现。本轮新增常量 _INDEX_MODULE_FILES
+（15 个固定模块顺序）、_INDEX_MODULE_KEYS 与 _INDEX_MODULE_STATUSES，并新增只读函数
+_closing_index_modules_issues(index_doc, live_counts)：index.json 须为对象，modules 须为长度
+恰 15 的数组；每项须为对象且键序为 file/title/count/status/note，file 非空不重复且逐位
+等于固定清单，title/note 非空字符串，status 属 verified-partial/stable，count 非负整数且
+逐项等于实时计数；实时计数映射须为对象且 15 项均为非负整数；缺失模块逐项报告。main() 现场
+统计 15 项数据分母并接入同一 closing_counts_crosscheck 错误前缀，info 仍 17 条、counts 仍
+57 键，成功 info 正文补记「index 模块表与实时分母同源」。新增两条主审计自检：
+index-modules-alignment-accepts-boundaries（合法夹具零误报，含全零分母与多位数分母两个边界）
+与 index-modules-alignment-rejects-fifteen-drifts（index 非对象、modules 非数组、长度不符、
+键序漂移、file 为空、file 重复、file 错位、title 为空、note 为空、status 非法、count 为
+bool、count 为负数、count 漂移、实时计数非对象、实时计数坏值十五种单点漂移逐一命中）。
+主审计自检 143→145 条、七套合计 283→285 条；新增 9 条 verified 定理（1157→1166），版本
+升至 0.9.286、页面叶值 80,742→80,823。
+
 """
 import hashlib
 import importlib
@@ -3338,6 +3356,98 @@ def _backlog_round_alignment_issues(backlog_doc, index_doc, counts, live_metrics
             issues.append("index.json 的 updated_at 须等于 backlog.updated_at")
     return issues
 
+
+
+_INDEX_MODULE_FILES = (
+    "data/rules.json",
+    "data/inference.json",
+    "data/heroes.json",
+    "data/items.json",
+    "data/hero_builds.json",
+    "data/matchups.json",
+    "scripts/fetch_data.py",
+    "data/tactics.json",
+    "data/hero_base.json",
+    "data/ability_base.json",
+    "data/item_base.json",
+    "data/talents.json",
+    "data/neutral_items.json",
+    "data/matchup_stats.json",
+    "data/patch_stats.json",
+)
+_INDEX_MODULE_KEYS = ("file", "title", "count", "status", "note")
+_INDEX_MODULE_STATUSES = ("verified-partial", "stable")
+
+
+def _closing_index_modules_issues(index_doc, live_counts):
+    """第558轮：只读核对 index.json.modules 的固定清单、条目契约与实时分母。
+
+    - index.json 须为对象；modules 须为长度恰 15 的数组；
+    - 每项须为对象且键序为 file/title/count/status/note；file 须为非空字符串、不重复，且
+      逐位等于 _INDEX_MODULE_FILES；title/note 须为非空字符串；status 须属
+      verified-partial/stable；count 须为非负整数（拒 bool）；
+    - live_counts 须为对象且 15 个固定模块均为非负整数（拒 bool），模块 count 逐项等于它。
+    """
+    issues = []
+    if not isinstance(index_doc, dict):
+        return ["index.json 须为对象"]
+    mods = index_doc.get("modules")
+    if not isinstance(mods, list):
+        return ["index.json.modules 须为数组"]
+    if len(mods) != len(_INDEX_MODULE_FILES):
+        issues.append(
+            "index.json.modules 长度须为 %d（实际 %d）"
+            % (len(_INDEX_MODULE_FILES), len(mods)))
+    live = {}
+    if not isinstance(live_counts, dict):
+        issues.append("index 实时计数须为对象")
+    else:
+        for fname in _INDEX_MODULE_FILES:
+            val = live_counts.get(fname)
+            if not _is_int_not_bool(val) or val < 0:
+                issues.append("index 实时计数 %s 须为非负整数" % fname)
+            else:
+                live[fname] = val
+    seen = set()
+    for i, mod in enumerate(mods):
+        if not isinstance(mod, dict):
+            issues.append("index.json.modules[%d] 须为对象" % i)
+            continue
+        if list(mod.keys()) != list(_INDEX_MODULE_KEYS):
+            issues.append(
+                "index.json.modules[%d] 键序须为 file/title/count/status/note" % i)
+        fname = mod.get("file")
+        if not isinstance(fname, str) or not fname.strip():
+            issues.append("index.json.modules[%d].file 须为非空字符串" % i)
+        elif fname in seen:
+            issues.append("index.json.modules.file 须不重复（%s）" % fname)
+        else:
+            seen.add(fname)
+        if i < len(_INDEX_MODULE_FILES) and isinstance(fname, str) \
+                and fname != _INDEX_MODULE_FILES[i]:
+            issues.append(
+                "index.json.modules[%d].file 须为 %s（实际 %r）"
+                % (i, _INDEX_MODULE_FILES[i], fname))
+        for key in ("title", "note"):
+            val = mod.get(key)
+            if not isinstance(val, str) or not val.strip():
+                issues.append(
+                    "index.json.modules[%d].%s 须为非空字符串" % (i, key))
+        status = mod.get("status")
+        if not isinstance(status, str) or status not in _INDEX_MODULE_STATUSES:
+            issues.append(
+                "index.json.modules[%d].status 须为 verified-partial/stable" % i)
+        count = mod.get("count")
+        if not _is_int_not_bool(count) or count < 0:
+            issues.append("index.json.modules[%d].count 须为非负整数" % i)
+        elif isinstance(fname, str) and fname in live and count != live[fname]:
+            issues.append(
+                "index.json.modules[%s].count 须等于实时计数（%r≠%r）"
+                % (fname, count, live[fname]))
+    for fname in _INDEX_MODULE_FILES:
+        if fname not in seen:
+            issues.append("index.json.modules 缺少模块 %s" % fname)
+    return issues
 
 _QUALITY_REPORT_TOP_KEYS = (
     "generated_by", "error_count", "warning_count", "info_count",
@@ -10193,6 +10303,106 @@ def selftest():
             print("quality_audit: selftest round557 negative error %s: %s"
                   % (type(_e).__name__, _e))
         record("backlog-round-alignment-rejects-fifteen-drifts", bra_reject_ok_557)
+
+        cim_accept_ok_558 = False
+        try:
+            def _cim_fixture_558(zeros=False):
+                live = {}
+                mods = []
+                for i, fname in enumerate(_INDEX_MODULE_FILES):
+                    val = 0 if zeros else (i + 1) * 17
+                    live[fname] = val
+                    mods.append({
+                        "file": fname,
+                        "title": "t" if zeros else ("板块%d" % (i + 1)),
+                        "count": val,
+                        "status": "stable" if i % 2 == 0 else "verified-partial",
+                        "note": "n" if zeros else ("说明%d" % (i + 1)),
+                    })
+                if not zeros:
+                    live["data/inference.json"] = 1157
+                    mods[1]["count"] = 1157
+                return {"modules": mods}, live
+
+            _ix1_558, _lc1_558 = _cim_fixture_558(False)
+            _ix2_558, _lc2_558 = _cim_fixture_558(True)
+            _p1_558 = _closing_index_modules_issues(_ix1_558, _lc1_558)
+            _p2_558 = _closing_index_modules_issues(_ix2_558, _lc2_558)
+            if _p1_558 or _p2_558:
+                print("quality_audit: selftest round558 positive edges rejected %s | %s"
+                      % (" ".join(_p1_558)[:160], " ".join(_p2_558)[:160]))
+            else:
+                cim_accept_ok_558 = True
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round558 positive error %s: %s"
+                  % (type(_e).__name__, _e))
+        record("index-modules-alignment-accepts-boundaries", cim_accept_ok_558)
+
+        cim_reject_ok_558 = False
+        try:
+            def _cim_mut_558(fn):
+                idx, live = _cim_fixture_558(False)
+                fn(idx, live)
+                return " ".join(_closing_index_modules_issues(idx, live))
+
+            _cim_ok_558 = True
+            for _got_558, _expect_558 in (
+                (" ".join(_closing_index_modules_issues(None, {})), "index.json 须为对象"),
+                (" ".join(_closing_index_modules_issues({"modules": []}, [])), "index 实时计数须为对象"),
+            ):
+                if _expect_558 not in _got_558:
+                    _cim_ok_558 = False
+                    print("quality_audit: selftest round558 miss %s -> %s"
+                          % (_expect_558, _got_558[:260]))
+
+            def _cim_keys_out_of_order_558(ix, lc):
+                m = ix["modules"][0]
+                ix["modules"][0] = {
+                    "file": m["file"], "title": m["title"], "note": m["note"],
+                    "count": m["count"], "status": m["status"],
+                }
+
+            _cim_cases_558 = (
+                (lambda ix, lc: ix.__setitem__("modules", {}),
+                 "index.json.modules 须为数组"),
+                (lambda ix, lc: ix["modules"].pop(),
+                 "index.json.modules 长度须为 15"),
+                (_cim_keys_out_of_order_558,
+                 "键序须为 file/title/count/status/note"),
+                (lambda ix, lc: ix["modules"][0].__setitem__("file", " "),
+                 "modules[0].file 须为非空字符串"),
+                (lambda ix, lc: ix["modules"][1].__setitem__("file", _INDEX_MODULE_FILES[0]),
+                 "index.json.modules.file 须不重复"),
+                (lambda ix, lc: ix["modules"][0].__setitem__("file", _INDEX_MODULE_FILES[1]),
+                 "modules[0].file 须为 data/rules.json"),
+                (lambda ix, lc: ix["modules"][0].__setitem__("title", ""),
+                 "modules[0].title 须为非空字符串"),
+                (lambda ix, lc: ix["modules"][0].__setitem__("note", ""),
+                 "modules[0].note 须为非空字符串"),
+                (lambda ix, lc: ix["modules"][0].__setitem__("status", "draft"),
+                 "modules[0].status 须为 verified-partial/stable"),
+                (lambda ix, lc: ix["modules"][0].__setitem__("count", True),
+                 "modules[0].count 须为非负整数"),
+                (lambda ix, lc: ix["modules"][0].__setitem__("count", -1),
+                 "modules[0].count 须为非负整数"),
+                (lambda ix, lc: lc.__setitem__(_INDEX_MODULE_FILES[0], 999),
+                 "index.json.modules[data/rules.json].count 须等于实时计数"),
+                (lambda ix, lc: lc.__setitem__("data/inference.json", "x"),
+                 "index 实时计数 data/inference.json 须为非负整数"),
+            )
+            for _mut_558, _expect_558 in _cim_cases_558:
+                _joined_558 = _cim_mut_558(_mut_558)
+                if _expect_558 not in _joined_558:
+                    _cim_ok_558 = False
+                    print("quality_audit: selftest round558 miss %s -> %s"
+                          % (_expect_558, _joined_558[:260]))
+                    break
+            _ok_558 = _cim_ok_558
+            cim_reject_ok_558 = _ok_558
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round558 negative error %s: %s"
+                  % (type(_e).__name__, _e))
+        record("index-modules-alignment-rejects-fifteen-drifts", cim_reject_ok_558)
 
         # 第514轮追加两条：评估共享模块抽离风险后不改结构，改为七支脚本本地路径守卫与异常摘要的差分一致性测试，
         # 以及成功行/失败恢复路径的绝对路径排查夹具。
@@ -18023,6 +18233,47 @@ def main():
         "draft.combos": len(_drf_557.get("combos", [])) if isinstance(_drf_557.get("combos"), list) else 0,
     }
     _xc_issues_533 += _backlog_round_alignment_issues(backlog, idx, _counts_533, _live_round_metrics_557)
+    _tc_558 = 0
+    if isinstance(talents, dict) and isinstance(talents.get("heroes"), dict):
+        for _tv_558 in talents["heroes"].values():
+            if isinstance(_tv_558, dict) and isinstance(_tv_558.get("levels"), list):
+                _tc_558 += sum(
+                    len(_lv_558.get("options", []))
+                    for _lv_558 in _tv_558["levels"] if isinstance(_lv_558, dict))
+    _nc_558 = 0
+    if isinstance(neutral, dict) and isinstance(neutral.get("classes"), dict):
+        for _nv_558 in neutral["classes"].values():
+            _ngs_558 = _nv_558 if isinstance(_nv_558, list) else (
+                _nv_558.get("groups", []) if isinstance(_nv_558, dict) else [])
+            _nc_558 += sum(
+                len(_gv_558.get("options", []))
+                for _gv_558 in _ngs_558 if isinstance(_gv_558, dict))
+
+    def _lcnt_558(doc, key, kind, default_key="heroes"):
+        if kind == "list":
+            return len(doc.get(key, [])) if isinstance(doc, dict) and isinstance(doc.get(key, []), list) else 0
+        if kind == "dict":
+            return len(doc.get(key, {})) if isinstance(doc, dict) and isinstance(doc.get(key, {}), dict) else 0
+        return 0
+
+    _index_live_558 = {
+        "data/rules.json": _lcnt_558(rules, "principles", "list"),
+        "data/inference.json": _lcnt_558(inference, "inferences", "list"),
+        "data/heroes.json": _lcnt_558(heroes, "heroes", "list"),
+        "data/items.json": _lcnt_558(items, "items", "list"),
+        "data/hero_builds.json": _lcnt_558(hero_builds, "heroes", "dict"),
+        "data/matchups.json": _lcnt_558(matchups, "matchups", "list"),
+        "scripts/fetch_data.py": 1,
+        "data/tactics.json": len([k for k in tactics if k != "meta"]) if isinstance(tactics, dict) else 0,
+        "data/hero_base.json": _lcnt_558(hero_base, "heroes", "dict"),
+        "data/ability_base.json": _lcnt_558(ability_base, "abilities", "dict"),
+        "data/item_base.json": _lcnt_558(item_base, "items", "dict"),
+        "data/talents.json": _tc_558,
+        "data/neutral_items.json": _nc_558,
+        "data/matchup_stats.json": _lcnt_558(matchup_stats, "heroes", "dict"),
+        "data/patch_stats.json": _lcnt_558(patch_stats, "heroes", "list"),
+    }
+    _xc_issues_533 += _closing_index_modules_issues(idx, _index_live_558)
     if _xc_issues_533:
         for _xci in _xc_issues_533:
             ERRORS.append("closing_counts_crosscheck: %s" % _xci)
@@ -18033,7 +18284,7 @@ def main():
     else:
         INFO.append(
             "closing_counts_crosscheck: 五份收尾报告与自检汇总同 counts 分源计数交叉核对一致"
-            "（count_claim/page_freshness/script_inventory 五分区与注释与说明正文守恒/skill_plan_audit/leveling_budget/selftest/index 版本与磁盘页指纹/backlog 末轮与 index/counts 同源；问题 0）"
+            "（count_claim/page_freshness/script_inventory 五分区与注释与说明正文守恒/skill_plan_audit/leveling_budget/selftest/index 版本与磁盘页指纹/backlog 末轮与 index/counts 同源/index 模块表与实时分母同源；问题 0）"
         )
 
     INFO.append(
