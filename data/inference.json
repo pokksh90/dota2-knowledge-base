@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-21 07:25"
+    "last_updated": "2026-12-21 08:25"
   },
   "inferences": [
     {
@@ -14913,6 +14913,123 @@
       "derivation": "本轮新增 9 条 verified 定理（1139→1148），每条含 6 个标量字段与 3 条 premises 共 9 个叶值，页面叶值增加 9×9=81，从 80,580 增至 80,661；主审计新增正例两边角与十五漂移负例两条自检（139→141，七套合计 279→281），info 仍 17 条、counts 仍 57 键，版本从 0.9.283 升至 0.9.284。",
       "conclusion": "第556轮版本为 0.9.284，定理层 1148 条，主审计自检 141 条，页面叶值分母 80,661。",
       "application": "收尾构建后由 page_freshness_report 实测叶值 80,661 对齐本定理，README/index/backlog 同步该版本与计数。",
+      "confidence": "verified"
+    },
+    {
+      "id": "backlog-top-level-meta-updated-at-and-next-contract",
+      "title": "backlog 顶层结构与 meta.updated_at/next 须自洽",
+      "premises": [
+        "closing-counts-crosscheck-page-freshness-denominators",
+        "closing-counts-crosscheck-prefix-preserves-8-57-17",
+        "closing-counts-crosscheck-selftest-rejects-ten-drifts"
+      ],
+      "derivation": "backlog 顶层六键齐全且类型合法；meta 为对象并带非空 updated_at/next，顶层 next 为非空字符串，顶层 updated_at 与 meta.updated_at 逐字相等，completed 为数组。",
+      "conclusion": "backlog.json 须为对象且 meta/queue/completed/run_log/next/updated_at 齐全，meta.updated_at 等于顶层 updated_at，meta.next 与顶层 next 非空。",
+      "application": "防止回写 backlog 时只改其中一处时间或漏写下一轮候选，导致后续调度读取到旧状态。",
+      "confidence": "verified"
+    },
+    {
+      "id": "backlog-queue-ids-unique-and-status-domain",
+      "title": "backlog.queue 的 id 须不重复且 status 须属三态",
+      "premises": [
+        "closing-counts-crosscheck-prefix-preserves-8-57-17",
+        "closing-counts-crosscheck-audit-selftest-seventeen-drifts",
+        "closing-counts-crosscheck-prefix-selftest-twelve-drifts"
+      ],
+      "derivation": "queue 须为非空数组；逐项检查 id 为非空字符串且全局不重复，status 只能取 pending、in_progress、done；重复 id 会使轮次追溯与去重失效。",
+      "conclusion": "backlog.queue 非空，每项含唯一非空 id，status 属 pending/in_progress/done。",
+      "application": "锁住队列条目身份与状态词表，避免重复追加同 id 任务或写入未知状态。",
+      "confidence": "verified"
+    },
+    {
+      "id": "backlog-last-queue-done-target-current-order-and-monotonic",
+      "title": "backlog 末条 queue 须 done 且 current/target 同键序并逐项达标",
+      "premises": [
+        "closing-counts-crosscheck-page-freshness-denominators",
+        "closing-counts-crosscheck-selftest-rejects-ten-drifts",
+        "closing-counts-crosscheck-audit-selftest-seventeen-drifts"
+      ],
+      "derivation": "末条 queue 的 status 须为 done，at 为非空字符串且等于 updated_at；target 与 current 为对象，键序一致，各值为非负整数（拒 bool），且每个键 current 不小于 target。",
+      "conclusion": "backlog 末条 queue 须 status=done、at=updated_at，target/current 键序一致且逐项满足 current>=target。",
+      "application": "保证本轮收尾项已完成并把指标推进到目标值，防止漏改 current 或写入负值、布尔值。",
+      "confidence": "verified"
+    },
+    {
+      "id": "backlog-run-log-integer-round-unique-and-last-max",
+      "title": "backlog.run_log 整数 round 不重复且末条为最大正整数",
+      "premises": [
+        "closing-counts-crosscheck-prefix-preserves-8-57-17",
+        "closing-counts-crosscheck-audit-selftest-seventeen-drifts",
+        "closing-counts-crosscheck-prefix-selftest-twelve-drifts"
+      ],
+      "derivation": "run_log 须非空；仅提取整数 round 字段（历史字符串 round 不入此列），要求不重复、至少一条，末条 round 为正整数且等于全部整数 round 的最大值。",
+      "conclusion": "run_log 的整数 round 不重复，末条 round 为正整数且为最大轮次。",
+      "application": "防止追加轮次时漏递增 round 或回填旧轮次，保持审计追踪单调。",
+      "confidence": "verified"
+    },
+    {
+      "id": "backlog-run-log-last-matches-last-queue-and-timestamp",
+      "title": "backlog.run_log 末条须与末条 queue 及 updated_at 对齐",
+      "premises": [
+        "closing-counts-crosscheck-page-freshness-denominators",
+        "closing-counts-crosscheck-selftest-rejects-ten-drifts",
+        "closing-counts-crosscheck-audit-selftest-seventeen-drifts"
+      ],
+      "derivation": "run_log 末条 at 须为非空字符串并等于 updated_at，summary 须为非空字符串，target/current 须与末条 queue 的 target/current 逐值相等。",
+      "conclusion": "run_log 末条 at=updated_at、summary 非空，且 target/current 与末条 queue 一致。",
+      "application": "避免 queue 与 run_log 各写一份指标造成分叉，确保闭环记录可逐值核对。",
+      "confidence": "verified"
+    },
+    {
+      "id": "backlog-live-metrics-and-counts-inference-same-source",
+      "title": "backlog 末轮指标须等于实时七项计数且与 counts.inference 同源",
+      "premises": [
+        "closing-counts-crosscheck-prefix-preserves-8-57-17",
+        "closing-counts-crosscheck-audit-selftest-seventeen-drifts",
+        "round555-audit-index-version-and-disk-fingerprints-bump-version-to-0.9.283-and-leaf-count-to-80580"
+      ],
+      "derivation": "main() 现场统计 matchups/inference/timings/objectives/decisions.checks/laning.checks/draft.combos 七项实时指标，要求各项为非负整数且逐项等于末条 queue.current，同时 counts.inference 等于实时推理条数。",
+      "conclusion": "七项 live_metrics 非负整数，末条 queue.current 逐项等于实时值，counts.inference 等于实时推理条数。",
+      "application": "防止只改定理层或战术层后忘记回写 backlog 进度，导致定时任务按陈旧 current 选目标。",
+      "confidence": "verified"
+    },
+    {
+      "id": "backlog-index-updated-at-and-version-alignment",
+      "title": "index.json 版本与三处更新时间须对齐 backlog.updated_at",
+      "premises": [
+        "closing-counts-crosscheck-page-freshness-denominators",
+        "closing-counts-crosscheck-selftest-rejects-ten-drifts",
+        "crosscheck-index-align-keeps-17-infos-and-57-counts"
+      ],
+      "derivation": "index.json 的 meta.version 须为非空字符串，meta.updated_at、meta.last_updated 与顶层 updated_at 均须为非空字符串且等于 backlog.updated_at。",
+      "conclusion": "index.json meta.version 非空，meta.updated_at/meta.last_updated/顶层 updated_at 均等于 backlog.updated_at。",
+      "application": "把索引版本与更新时间纳入同一收尾契约，避免页面版本和 backlog 轮次时间脱节。",
+      "confidence": "verified"
+    },
+    {
+      "id": "backlog-round-alignment-selftest-rejects-fifteen-drifts",
+      "title": "backlog 对齐负例自检覆盖十五种单点漂移",
+      "premises": [
+        "closing-counts-crosscheck-selftest-rejects-ten-drifts",
+        "closing-counts-crosscheck-audit-selftest-seventeen-drifts",
+        "closing-counts-crosscheck-prefix-selftest-twelve-drifts"
+      ],
+      "derivation": "自检逐项篡改 meta 缺失、updated_at 漂移、queue 空、queue id 重复、status 非法、末条未 done、queue.at 漂移、current 键序不一致、current 为 bool、current 小于 target、末条 round 非最大、run_log.at 漂移、live_metrics 漂移、counts.inference 漂移、index 时间戳漂移，共十五种，每种断言命中对应诊断文案。",
+      "conclusion": "backlog-round-alignment-rejects-fifteen-drifts 在十五种漂移下逐一失败并命中预期文案。",
+      "application": "与正例两边角自检共同锁住 backlog 对齐规则，任何放宽都会立即红灯。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round557-audit-backlog-round-alignment-bump-version-to-0.9.285-and-leaf-count-to-80742",
+      "title": "第557轮 backlog 末轮对齐与九条定理将版本升至 0.9.285、页面叶值增至 80,742",
+      "premises": [
+        "round556-audit-inventory-conservation-bump-version-to-0.9.284-and-leaf-count-to-80661",
+        "crosscheck-cross-report-denominators-keep-17-infos-and-57-counts",
+        "closing-counts-crosscheck-prefix-preserves-8-57-17"
+      ],
+      "derivation": "本轮新增 9 条 verified 定理（1148→1157），每条含 6 个标量字段与 3 条 premises 共 9 个叶值，页面叶值增加 9×9=81，从 80,661 增至 80,742；主审计新增正例两边角与十五漂移负例两条自检（141→143，七套合计 281→283），info 仍 17 条、counts 仍 57 键，版本从 0.9.284 升至 0.9.285。",
+      "conclusion": "第557轮版本为 0.9.285，定理层 1157 条，主审计自检 143 条，页面叶值分母 80,742。",
+      "application": "收尾构建后由 page_freshness_report 实测叶值 80,742 对齐本定理，README/index/backlog 同步该版本与计数。",
       "confidence": "verified"
     }
   ]

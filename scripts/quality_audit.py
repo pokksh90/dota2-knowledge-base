@@ -778,6 +778,29 @@ undocumented 漂移、顶层 ghost 漂移、data undocumented 漂移、data ghos
 主审计自检 139→141 条、七套合计 279→281 条；新增 9 条 verified 定理（1139→1148），版本升至
 0.9.284、页面叶值 80,580→80,661。
 
+第 557 轮：补 backlog.json 末轮记录与 index.json、实时数据的只读对齐。此前主审计只检查
+README/index/数据文件与生成的收尾报告，从不读取 backlog.json，因此 queue 末条 current、
+run_log 末条轮次与时间戳、index 更新时间、实时推理条数任一处漏改或漂移都无人发现。本轮新增
+只读函数 _backlog_round_alignment_issues(backlog_doc, index_doc, counts, live_metrics)：
+backlog 顶层 meta/queue/completed/run_log/next/updated_at 齐全且类型合法，meta.updated_at 与
+顶层 updated_at 相等；queue 为非空数组、id 不重复非空、status 属 pending/in_progress/done，
+末条须 done 且 at 等于 updated_at，target/current 为同键序非负整数对象且逐项 current 不小于
+target；run_log 非空、整数 round 不重复，末条 round 为正整数且为最大轮次、at 等于 updated_at、
+summary 非空、target/current 与末条 queue 逐值相等；七项轮次指标 live_metrics 均为非负整数且
+逐项等于末条 queue.current，counts.inference 等于实时推理条数；index.json 的 meta.version
+非空，meta.updated_at/meta.last_updated 与顶层 updated_at 均等于 backlog.updated_at。
+main() 现场读取 backlog.json 与实时 tactics/matchups/inference 计数，把结果并入同一
+closing_counts_crosscheck 错误前缀，info 仍 17 条、counts 仍 57 键；成功 info 正文补记
+「backlog 末轮与 index/counts 同源」。新增两条主审计自检：
+backlog-round-alignment-accepts-boundaries（合法夹具零误报，边界一多位数指标 1148 与前轮整数
+round 连续递增通过，边界二单 queue/单 run_log 全零指标通过）与
+backlog-round-alignment-rejects-fifteen-drifts（meta 缺失、updated_at 漂移、queue 空、queue id
+重复、status 非法、末条未 done、queue.at 漂移、current 键序不一致、current 为 bool、
+current 小于 target、run_log 末条 round 非最大、run_log.at 漂移、live_metrics 漂移、
+counts.inference 漂移、index 时间戳漂移十五种单点漂移逐一命中）。主审计自检 141→143 条、
+七套合计 281→283 条；新增 9 条 verified 定理（1148→1157），版本升至 0.9.285、页面叶值
+80,661→80,742。
+
 """
 import hashlib
 import importlib
@@ -3131,6 +3154,188 @@ def _closing_inventory_conservation_issues(reports):
                 if any(n not in root_actual for n in exp):
                     issues.append(
                         "script_inventory_report.runbook.expected 每项须在 script_inventory_report.actual 中")
+    return issues
+
+
+_BACKLOG_ROUND_METRIC_KEYS = (
+    "matchups", "inference", "timings", "objectives",
+    "decisions.checks", "laning.checks", "draft.combos",
+)
+
+
+def _backlog_round_alignment_issues(backlog_doc, index_doc, counts, live_metrics):
+    """第557轮：只读核对 backlog.json 末轮记录与 index.json、实时数据的对齐。
+
+    - backlog 须为对象并含 meta/queue/completed/run_log/next/updated_at；meta 须为对象且
+      updated_at/next 为非空字符串；顶层 next/updated_at 为非空字符串且 updated_at 与
+      meta.updated_at 逐字相等；completed 为数组；
+    - queue 为非空数组，每项含不重复非空字符串 id 与合法 status；末项须 status=done 并带
+      at（等于 updated_at），target/current 为同键序的非负整数对象且逐项 current 不小于 target；
+    - run_log 非空，整数 round 不重复，末条 round 为正整数且为最大轮次，at 等于 updated_at，
+      summary 非空，target/current 与末条 queue 逐值相等；
+    - live_metrics 须为含七项轮次指标的非负整数对象，末条 queue.current 逐项等于实时值，
+      counts.inference 等于实时推理条数；
+    - index_doc.meta.version 非空，meta.last_updated/meta.updated_at 与顶层 updated_at 均等于
+      backlog.updated_at。
+    """
+    issues = []
+    if not isinstance(backlog_doc, dict):
+        return ["backlog.json 须为对象"]
+    for key in ("meta", "queue", "completed", "run_log", "next", "updated_at"):
+        if key not in backlog_doc:
+            issues.append("backlog.json 缺少顶层键 %s" % key)
+
+    meta = backlog_doc.get("meta")
+    if not isinstance(meta, dict):
+        issues.append("backlog.meta 须为对象")
+    updated_at = backlog_doc.get("updated_at")
+    if not isinstance(updated_at, str) or not updated_at.strip():
+        issues.append("backlog.updated_at 须为非空字符串")
+        updated_at = None
+    if isinstance(meta, dict):
+        meta_updated = meta.get("updated_at")
+        if not isinstance(meta_updated, str) or not meta_updated.strip():
+            issues.append("backlog.meta.updated_at 须为非空字符串")
+        elif updated_at is not None and meta_updated != updated_at:
+            issues.append("backlog.meta.updated_at 须等于 backlog.updated_at")
+        meta_next = meta.get("next")
+        if not isinstance(meta_next, str) or not meta_next.strip():
+            issues.append("backlog.meta.next 须为非空字符串")
+    top_next = backlog_doc.get("next")
+    if not isinstance(top_next, str) or not top_next.strip():
+        issues.append("backlog.next 须为非空字符串")
+    if not isinstance(backlog_doc.get("completed"), list):
+        issues.append("backlog.completed 须为数组")
+
+    queue = backlog_doc.get("queue")
+    last_q = None
+    if not isinstance(queue, list) or not queue:
+        issues.append("backlog.queue 须为非空数组")
+        queue = []
+    seen_ids = set()
+    for idx, item in enumerate(queue):
+        if not isinstance(item, dict):
+            issues.append("backlog.queue[%d] 须为对象" % idx)
+            continue
+        qid = item.get("id")
+        if not isinstance(qid, str) or not qid.strip():
+            issues.append("backlog.queue[%d].id 须为非空字符串" % idx)
+        elif qid in seen_ids:
+            issues.append("backlog.queue id 须不重复（重复：%s）" % qid)
+        else:
+            seen_ids.add(qid)
+        if item.get("status") not in ("pending", "in_progress", "done"):
+            issues.append("backlog.queue[%d].status 须为 pending/in_progress/done" % idx)
+    if queue:
+        last_q = queue[-1]
+    if isinstance(last_q, dict):
+        if last_q.get("status") != "done":
+            issues.append("backlog 末条 queue 须为 done")
+        q_at = last_q.get("at")
+        if not isinstance(q_at, str) or not q_at.strip():
+            issues.append("backlog 末条 queue.at 须为非空字符串")
+        elif updated_at is not None and q_at != updated_at:
+            issues.append("backlog 末条 queue.at 须等于 backlog.updated_at")
+        tgt = last_q.get("target")
+        cur = last_q.get("current")
+        if not isinstance(tgt, dict):
+            issues.append("backlog 末条 queue.target 须为对象")
+        if not isinstance(cur, dict):
+            issues.append("backlog 末条 queue.current 须为对象")
+        if isinstance(tgt, dict) and isinstance(cur, dict):
+            if list(tgt.keys()) != list(cur.keys()):
+                issues.append("backlog 末条 queue.current 与 target 键序须一致")
+            for k, v in tgt.items():
+                if not isinstance(k, str) or not k.strip() or not _is_int_not_bool(v) or v < 0:
+                    issues.append("backlog 末条 queue.target.%s 须为非负整数" % k)
+            for k, v in cur.items():
+                if not isinstance(k, str) or not k.strip() or not _is_int_not_bool(v) or v < 0:
+                    issues.append("backlog 末条 queue.current.%s 须为非负整数" % k)
+            for k, tv in tgt.items():
+                cv = cur.get(k)
+                if k in cur and _is_int_not_bool(tv) and _is_int_not_bool(cv) and cv < tv:
+                    issues.append("backlog 末条 queue.current.%s 须不小于 target" % k)
+
+    run_log = backlog_doc.get("run_log")
+    last_r = None
+    if not isinstance(run_log, list) or not run_log:
+        issues.append("backlog.run_log 须为非空数组")
+        run_log = []
+    else:
+        last_r = run_log[-1]
+    if run_log:
+        int_rounds = [
+            x.get("round") for x in run_log
+            if isinstance(x, dict) and _is_int_not_bool(x.get("round"))
+        ]
+        if len(int_rounds) != len(set(int_rounds)):
+            issues.append("backlog.run_log 的整数 round 须不重复")
+        if not int_rounds:
+            issues.append("backlog.run_log 须含整数 round 的轮次记录")
+        elif not isinstance(last_r, dict) or not _is_int_not_bool(last_r.get("round")) \
+                or last_r.get("round") <= 0:
+            issues.append("backlog.run_log 末条 round 须为正整数")
+        elif last_r.get("round") != max(int_rounds):
+            issues.append("backlog.run_log 末条 round 须为最大轮次")
+    if isinstance(last_r, dict):
+        r_at = last_r.get("at")
+        if not isinstance(r_at, str) or not r_at.strip():
+            issues.append("backlog.run_log 末条 at 须为非空字符串")
+        elif updated_at is not None and r_at != updated_at:
+            issues.append("backlog.run_log 末条 at 须等于 backlog.updated_at")
+        rsum = last_r.get("summary")
+        if not isinstance(rsum, str) or not rsum.strip():
+            issues.append("backlog.run_log 末条 summary 须为非空字符串")
+        if isinstance(last_q, dict) and (
+                last_r.get("target") != last_q.get("target")
+                or last_r.get("current") != last_q.get("current")):
+            issues.append("backlog.run_log 末条 target/current 须与末条 queue 一致")
+
+    if not isinstance(live_metrics, dict):
+        issues.append("实时轮次计数须为对象")
+    else:
+        for key in _BACKLOG_ROUND_METRIC_KEYS:
+            val = live_metrics.get(key)
+            if not _is_int_not_bool(val) or val < 0:
+                issues.append("实时轮次计数 %s 须为非负整数" % key)
+                continue
+            if isinstance(last_q, dict) and isinstance(last_q.get("current"), dict):
+                got = last_q["current"].get(key)
+                if not _is_int_not_bool(got) or got != val:
+                    issues.append(
+                        "backlog 末条 queue.current.%s 须等于实时计数（%r≠%r）"
+                        % (key, got, val))
+        if not isinstance(counts, dict):
+            issues.append("counts 须为对象")
+        else:
+            live_inf = live_metrics.get("inference")
+            if _is_int_not_bool(live_inf) and live_inf >= 0:
+                got = counts.get("inference")
+                if not _is_int_not_bool(got) or got != live_inf:
+                    issues.append(
+                        "counts.inference 须等于实时推理条数（%r≠%r）" % (got, live_inf))
+
+    if not isinstance(index_doc, dict):
+        issues.append("index.json 须为对象")
+    else:
+        imeta = index_doc.get("meta")
+        if not isinstance(imeta, dict):
+            issues.append("index.json 的 meta 须为对象")
+        else:
+            ver = imeta.get("version")
+            if not isinstance(ver, str) or not ver.strip():
+                issues.append("index.json 的 meta.version 须为非空字符串")
+            for key in ("updated_at", "last_updated"):
+                val = imeta.get(key)
+                if not isinstance(val, str) or not val.strip():
+                    issues.append("index.json 的 meta.%s 须为非空字符串" % key)
+                elif updated_at is not None and val != updated_at:
+                    issues.append("index.json 的 meta.%s 须等于 backlog.updated_at" % key)
+        iat = index_doc.get("updated_at")
+        if not isinstance(iat, str) or not iat.strip():
+            issues.append("index.json 的 updated_at 须为非空字符串")
+        elif updated_at is not None and iat != updated_at:
+            issues.append("index.json 的 updated_at 须等于 backlog.updated_at")
     return issues
 
 
@@ -9874,6 +10079,121 @@ def selftest():
         record("closing-inventory-conservation-rejects-fifteen-drifts",
                cic_reject_ok_556)
 
+        bra_accept_ok_557 = False
+        try:
+            _bra_metrics_557 = _BACKLOG_ROUND_METRIC_KEYS
+
+            def _bra_fixture_557(zeros=False):
+                ts = "2026-12-21 08:25"
+                if zeros:
+                    live = {k: 0 for k in _bra_metrics_557}
+                    tgt = {k: 0 for k in _bra_metrics_557}
+                else:
+                    live = {"matchups": 555, "inference": 1148, "timings": 23,
+                            "objectives": 28, "decisions.checks": 30,
+                            "laning.checks": 12, "draft.combos": 45}
+                    tgt = {"matchups": 555, "inference": 592, "timings": 23,
+                           "objectives": 28, "decisions.checks": 30,
+                           "laning.checks": 12, "draft.combos": 45}
+                cur = dict(live)
+                q_last = {"id": "audit-round557-backlog-alignment",
+                          "target": dict(tgt), "current": dict(cur), "unit": "counts",
+                          "status": "done", "at": ts}
+                q_list = [{"id": "legacy-item", "status": "done"}] if not zeros else []
+                q_list.append(q_last)
+                r_prev = [] if zeros else [{"round": 556, "at": "2026-12-21 07:25",
+                                            "summary": "prior"}]
+                r_list = list(r_prev) + [{"round": 1 if zeros else 557,
+                                          "target": dict(tgt), "current": dict(cur),
+                                          "at": ts, "summary": "backlog alignment"}]
+                backlog = {
+                    "meta": {"purpose": "x", "updated_at": ts,
+                             "how_to_use": "x", "next": "next"},
+                    "queue": q_list,
+                    "completed": [],
+                    "run_log": r_list,
+                    "next": "next",
+                    "updated_at": ts,
+                }
+                index = {
+                    "meta": {"version": "0.0.1" if zeros else "0.9.285",
+                             "last_updated": ts, "updated_at": ts},
+                    "updated_at": ts,
+                }
+                counts = {"inference": live["inference"]}
+                return backlog, index, counts, live
+
+            _b1, _i1, _c1, _l1 = _bra_fixture_557(False)
+            _b2, _i2, _c2, _l2 = _bra_fixture_557(True)
+            _p1_557 = _backlog_round_alignment_issues(_b1, _i1, _c1, _l1)
+            _p2_557 = _backlog_round_alignment_issues(_b2, _i2, _c2, _l2)
+            if _p1_557 or _p2_557:
+                print("quality_audit: selftest round557 positive edges rejected %s | %s"
+                      % (" ".join(_p1_557)[:160], " ".join(_p2_557)[:160]))
+            else:
+                bra_accept_ok_557 = True
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round557 positive error %s: %s"
+                  % (type(_e).__name__, _e))
+        record("backlog-round-alignment-accepts-boundaries", bra_accept_ok_557)
+
+        bra_reject_ok_557 = False
+        try:
+            def _bra_clone_557():
+                return _bra_fixture_557(False)
+
+            def _bra_mut_557(fn):
+                b, idx, c, live = _bra_clone_557()
+                fn(b, idx, c, live)
+                return " ".join(_backlog_round_alignment_issues(b, idx, c, live))
+
+            _bra_cases_557 = (
+                (lambda b, i, c, l: b.pop("meta"),
+                 "backlog.meta 须为对象"),
+                (lambda b, i, c, l: b.__setitem__("updated_at", "bad"),
+                 "backlog.meta.updated_at 须等于 backlog.updated_at"),
+                (lambda b, i, c, l: b.__setitem__("queue", []),
+                 "backlog.queue 须为非空数组"),
+                (lambda b, i, c, l: b["queue"][-1].__setitem__("id", b["queue"][0]["id"]),
+                 "backlog.queue id 须不重复"),
+                (lambda b, i, c, l: b["queue"][-1].__setitem__("status", "blocked"),
+                 "backlog.queue[1].status 须为 pending/in_progress/done"),
+                (lambda b, i, c, l: b["queue"][-1].__setitem__("status", "pending"),
+                 "backlog 末条 queue 须为 done"),
+                (lambda b, i, c, l: b["queue"][-1].__setitem__("at", "bad"),
+                 "backlog 末条 queue.at 须等于 backlog.updated_at"),
+                (lambda b, i, c, l: b["queue"][-1].__setitem__(
+                    "current", {k: b["queue"][-1]["current"][k] for k in reversed(list(b["queue"][-1]["current"]))}),
+                 "backlog 末条 queue.current 与 target 键序须一致"),
+                (lambda b, i, c, l: b["queue"][-1]["current"].__setitem__("inference", True),
+                 "backlog 末条 queue.current.inference 须为非负整数"),
+                (lambda b, i, c, l: b["queue"][-1]["target"].__setitem__("inference", 2000),
+                 "backlog 末条 queue.current.inference 须不小于 target"),
+                (lambda b, i, c, l: b["run_log"][-1].__setitem__("round", 500),
+                 "backlog.run_log 末条 round 须为最大轮次"),
+                (lambda b, i, c, l: b["run_log"][-1].__setitem__("at", "bad"),
+                 "backlog.run_log 末条 at 须等于 backlog.updated_at"),
+                (lambda b, i, c, l: l.__setitem__("inference", 1149),
+                 "backlog 末条 queue.current.inference 须等于实时计数"),
+                (lambda b, i, c, l: c.__setitem__("inference", 1147),
+                 "counts.inference 须等于实时推理条数"),
+                (lambda b, i, c, l: i["meta"].__setitem__("updated_at", "bad"),
+                 "index.json 的 meta.updated_at 须等于 backlog.updated_at"),
+            )
+            _ok_557 = True
+            for _mut_557, _expect_557 in _bra_cases_557:
+                _joined_557 = _bra_mut_557(_mut_557)
+                if _expect_557 not in _joined_557:
+                    _ok_557 = False
+                    print("quality_audit: selftest round557 miss %s -> %s"
+                          % (_expect_557, _joined_557[:260]))
+                    break
+            bra_reject_ok_557 = _ok_557
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round557 negative error %s: %s"
+                  % (type(_e).__name__, _e))
+        record("backlog-round-alignment-rejects-fifteen-drifts", bra_reject_ok_557)
+
         # 第514轮追加两条：评估共享模块抽离风险后不改结构，改为七支脚本本地路径守卫与异常摘要的差分一致性测试，
         # 以及成功行/失败恢复路径的绝对路径排查夹具。
         import importlib.util
@@ -10495,6 +10815,13 @@ def main():
 
     # ---- index 计数同步 ----
     idx = json.loads((Path(ROOT) / "index.json").read_text(encoding="utf-8")) if os.path.exists(os.path.join(ROOT, "index.json")) else None
+    backlog = None
+    _backlog_path_557 = os.path.join(ROOT, "backlog.json")
+    if os.path.exists(_backlog_path_557):
+        try:
+            backlog = json.loads(Path(_backlog_path_557).read_text(encoding="utf-8"))
+        except Exception:  # noqa: BLE001
+            backlog = None
     hero_base = load("hero_base.json")
     ability_base = load("ability_base.json")
     item_base = load("item_base.json")
@@ -17682,6 +18009,20 @@ def main():
     _xc_issues_533 = _closing_counts_crosscheck_issues(_counts_533, _lr_lives, _ss_live)
     _xc_issues_533 += _closing_index_align_issues(_lr_lives, idx, _disk_fp_555)
     _xc_issues_533 += _closing_inventory_conservation_issues(_lr_lives)
+    _tac_557 = tactics if isinstance(tactics, dict) else {}
+    _dec_557 = _tac_557.get("decisions") if isinstance(_tac_557.get("decisions"), dict) else {}
+    _lan_557 = _tac_557.get("laning") if isinstance(_tac_557.get("laning"), dict) else {}
+    _drf_557 = _tac_557.get("draft") if isinstance(_tac_557.get("draft"), dict) else {}
+    _live_round_metrics_557 = {
+        "matchups": len(matchups.get("matchups", [])) if isinstance(matchups, dict) and isinstance(matchups.get("matchups"), list) else 0,
+        "inference": len(inf_ids),
+        "timings": len(_tac_557.get("timings", [])) if isinstance(_tac_557.get("timings"), list) else 0,
+        "objectives": len(_tac_557.get("objectives", [])) if isinstance(_tac_557.get("objectives"), list) else 0,
+        "decisions.checks": len(_dec_557.get("checks", [])) if isinstance(_dec_557.get("checks"), list) else 0,
+        "laning.checks": len(_lan_557.get("checks", [])) if isinstance(_lan_557.get("checks"), list) else 0,
+        "draft.combos": len(_drf_557.get("combos", [])) if isinstance(_drf_557.get("combos"), list) else 0,
+    }
+    _xc_issues_533 += _backlog_round_alignment_issues(backlog, idx, _counts_533, _live_round_metrics_557)
     if _xc_issues_533:
         for _xci in _xc_issues_533:
             ERRORS.append("closing_counts_crosscheck: %s" % _xci)
@@ -17692,7 +18033,7 @@ def main():
     else:
         INFO.append(
             "closing_counts_crosscheck: 五份收尾报告与自检汇总同 counts 分源计数交叉核对一致"
-            "（count_claim/page_freshness/script_inventory 五分区与注释与说明正文守恒/skill_plan_audit/leveling_budget/selftest/index 版本与磁盘页指纹；问题 0）"
+            "（count_claim/page_freshness/script_inventory 五分区与注释与说明正文守恒/skill_plan_audit/leveling_budget/selftest/index 版本与磁盘页指纹/backlog 末轮与 index/counts 同源；问题 0）"
         )
 
     INFO.append(
