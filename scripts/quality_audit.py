@@ -1002,6 +1002,20 @@ variants 被互斥诊断拒绝、以及 checked_strict=2 恰覆盖 errors 两英
 三英雄越界被合并诊断拒绝，并核对关系清单唯一与相对顺序。
 主审计自检 167→169 条、七套合计 307→309 条（19/11/12/13/52/33/169）；info 仍 17 条、counts 仍 57 键；
 新增 9 条 verified 定理（1265→1274），版本升至 0.9.298、页面叶值 81,714→81,795。
+
+第 571 轮：给 leveling_budget_report 补两条由 build_report() 循环控制流直接推出的只读语义契约：
+每个 strict 套无论命中哪一条错误分支，本套处理都会在该轮结束前退出（L1/L2/L3a/L3 合计/18 级第三档），
+故同一 hero 在 errors 中至多出现一条、errors 的 hero 不得重复；变体只在 4 档技能数不等于 3 时追加，
+故 variants 描述中的 4 档技能数不得为 3。CLOSING_SEMANTIC_RELATIONS 由 115 条扩为 117 条（新增
+leveling-errors-unique-hero 与 leveling-variant-four-tier-count-not-three），relation_matrix 同步补两条
+负面 mutator，并校正第524轮富夹具（两条 L3 由同 clinkz 改为 clinkz/dragon-knight、checked_strict 4→5）
+与第567轮同英雄多条错误夹具（改为验新去重诊断并补一条单错误合法夹具）。新增两条主审计自检：
+leveling-unique-error-hero-and-variant-not-three-accept-real-and-clean-fixture 用真实磁盘报告与 errors 两个
+不同 hero、variants 的 4 档数为 1/2、checked_strict 恰等于合并去重 hero 数的合法合成夹具零误报；
+leveling-duplicate-error-hero-and-three-four-tier-variant-reject-two-drifts 验证同 hero 两条 L3 错误命中去重
+诊断、4 档数为 3 的变体命中禁三诊断，并核对关系清单唯一与相对顺序。
+主审计自检 169→171 条、七套合计 309→311 条（19/11/12/13/52/33/171）；info 仍 17 条、counts 仍 57 键；
+新增 9 条 verified 定理（1274→1283），版本升至 0.9.299、页面叶值 81,795→81,876。
 """
 import hashlib
 import importlib
@@ -1745,6 +1759,8 @@ CLOSING_SEMANTIC_RELATIONS = (
     {"id": "leveling-checked-strict-covers-error-heroes", "label": "data/leveling_budget_report.json", "description": "checked_strict 须不小于 errors 的不同 hero 数"},
     {"id": "leveling-variant-heroes-disjoint-from-errors", "label": "data/leveling_budget_report.json", "description": "variants 的 slug 不得出现在 errors 的 hero 中（命中错误的 strict 套不再记变体）"},
     {"id": "leveling-checked-strict-covers-error-and-variant-hero-union", "label": "data/leveling_budget_report.json", "description": "checked_strict 须不小于 errors 与 variants 合并去重后的 hero 数"},
+    {"id": "leveling-errors-unique-hero", "label": "data/leveling_budget_report.json", "description": "errors 的 hero 不得重复（每个 strict 套最多记录一条错误）"},
+    {"id": "leveling-variant-four-tier-count-not-three", "label": "data/leveling_budget_report.json", "description": "variants 的 4 档技能数不得为 3（4 档数等于 3 的正常套不记变体）"},
 
     {"id": "skill-checked-sums-conventions", "label": "data/skill_plan_audit.json", "description": "checked 等于 strict_convention 加 legacy_convention"},
     {"id": "skill-legacy-count-length", "label": "data/skill_plan_audit.json", "description": "legacy_convention 等于 legacy_heroes 长度"},
@@ -2684,6 +2700,8 @@ def _closing_report_semantics(label, doc):
             if len(err_heroes) == len(errors) and any(
                     err_heroes[i] > err_heroes[i + 1] for i in range(len(err_heroes) - 1)):
                 bad("errors", "的 hero 须非降序")
+            if len(err_heroes) == len(errors) and len(set(err_heroes)) != len(err_heroes):
+                bad("errors", "的 hero 不得重复（每个 strict 套最多记录一条错误）")
             stages_by_hero = {}
             for it in errors:
                 if isinstance(it, list) and len(it) == 3 and isinstance(it[0], str) and isinstance(it[1], str):
@@ -2722,6 +2740,9 @@ def _closing_report_semantics(label, doc):
                         and int(noted.group(1)) == sum(1 for v in tiers.values() if v == 4)):
                     bad("variants[%d]" % idx,
                         "描述里的 4 档个数须等于档位表内值为 4 的技能数、档位表之和为 14 且每值 1~4")
+                if int(noted.group(1)) == 3:
+                    bad("variants[%d]" % idx,
+                        "的 4 档技能数不得为 3（4 档数等于 3 的正常套不记变体）")
             var_slugs = [it[0] for it in variants if isinstance(it, list) and len(it) == 3 and isinstance(it[0], str)]
             if len(var_slugs) == len(variants) and any(
                     var_slugs[i] >= var_slugs[i + 1] for i in range(len(var_slugs) - 1)):
@@ -6870,6 +6891,8 @@ def selftest():
             "leveling-checked-strict-covers-error-heroes": ("data/leveling_budget_report.json", lambda d: d.update({"checked_strict": 0, "error_count": 2, "errors": [["a", "L3", "x"], ["a", "L3", "y"]]}), "checked_strict 不得小于 errors 的不同 hero 数"),
             "leveling-variant-heroes-disjoint-from-errors": ("data/leveling_budget_report.json", lambda d: d.update({"checked_strict": 2, "error_count": 1, "errors": [["a", "L3", "x"]], "variant_count": 1, "variants": [["a", "4档技能 1 个", {"a": 4, "b": 3, "c": 3, "d": 2, "e": 2}]]}), "variants 的 hero 不得出现在 errors 中"),
             "leveling-checked-strict-covers-error-and-variant-hero-union": ("data/leveling_budget_report.json", lambda d: d.update({"checked_strict": 2, "error_count": 2, "errors": [["a", "L3", "x"], ["b", "L3", "y"]], "variant_count": 1, "variants": [["c", "4档技能 1 个", {"a": 4, "b": 3, "c": 3, "d": 2, "e": 2}]]}), "checked_strict 不得小于 errors 与 variants 合并去重后的 hero 数"),
+            "leveling-errors-unique-hero": ("data/leveling_budget_report.json", lambda d: d.update({"checked_strict": 2, "error_count": 2, "errors": [["a", "L3", "x"], ["a", "L3", "y"]]}), "errors 的 hero 不得重复"),
+            "leveling-variant-four-tier-count-not-three": ("data/leveling_budget_report.json", lambda d: d.update({"checked_strict": 1, "variant_count": 1, "variants": [["a", "4档技能 3 个", {"a": 4, "b": 4, "c": 4, "d": 2}]]}), "的 4 档技能数不得为 3"),
             "skill-checked-sums-conventions": ("data/skill_plan_audit.json", mut_set("strict_convention", 1), "checked 须等于 strict_convention 加 legacy_convention"),
             "skill-legacy-count-length": ("data/skill_plan_audit.json", mut_set("legacy_convention", 1), "legacy_convention 须等于 legacy_heroes 长度"),
             "skill-counts-plans": ("data/skill_plan_audit.json", mut_set("counts.plans", 1), "counts.plans 须等于 checked"),
@@ -7600,9 +7623,9 @@ def selftest():
         def _rich_lvl_524():
             doc_524 = sem_copy("data/leveling_budget_report.json")
             doc_524.update({
-                "checked_strict": 4, "error_count": 3,
+                "checked_strict": 5, "error_count": 3,
                 "errors": [["beastmaster", "L1", "等级覆盖 [9]"],
-                           ["clinkz", "L3", "越档 x"], ["clinkz", "L3", "越档 y"]],
+                           ["clinkz", "L3", "越档 x"], ["dragon-knight", "L3", "越档 y"]],
                 "variant_count": 2,
                 "variants": [
                     ["broodmother", "4档技能 1 个", {"a": 4, "b": 3, "c": 3, "d": 2, "e": 2}],
@@ -12075,7 +12098,11 @@ def selftest():
                                        "errors": [["a-hero", "L3", "x"], ["a-hero", "L3", "y"], ["a-hero", "L3", "z"]],
                                        "variant_count": 0, "variants": []})
             _lv_same_issues_567 = _closing_report_semantics(_lv_label_567, _lv_same_hero_567)
-            _lv_two_heroes_567 = json.loads(json.dumps(_lv_same_hero_567))
+            _lv_one_hero_567 = json.loads(json.dumps(_lv_base_567))
+            _lv_one_hero_567.update({"checked_strict": 1, "error_count": 1,
+                                     "errors": [["a-hero", "L3", "x"]],
+                                     "variant_count": 0, "variants": []})
+            _lv_two_heroes_567 = json.loads(json.dumps(_lv_one_hero_567))
             _lv_two_heroes_567["error_count"] = 2
             _lv_two_heroes_567["errors"] = [["a-hero", "L3", "x"], ["b-hero", "L3", "y"]]
             _lv_two_issues_567 = " ".join(_closing_report_semantics(_lv_label_567, _lv_two_heroes_567))
@@ -12088,7 +12115,8 @@ def selftest():
             _lv_bound_bad_issues_567 = " ".join(_closing_report_semantics(_lv_label_567, _lv_bound_bad_567))
             _rels_567 = [r["id"] for r in CLOSING_SEMANTIC_RELATIONS]
             lv_cover_edge_ok_567 = (
-                _lv_same_issues_567 == []
+                "errors 的 hero 不得重复（每个 strict 套最多记录一条错误）" in " ".join(_lv_same_issues_567)
+                and _closing_report_semantics(_lv_label_567, _lv_one_hero_567) == []
                 and "checked_strict 不得小于 errors 的不同 hero 数" in _lv_two_issues_567
                 and _closing_report_semantics(_lv_label_567, _lv_bound_ok_567) == []
                 and "checked_strict 不得小于 variants 条数" in _lv_bound_bad_issues_567
@@ -12303,6 +12331,67 @@ def selftest():
                lv_disjoint_real_ok_570)
         record("leveling-variant-error-overlap-and-union-overshoot-reject-two-drifts",
                lv_disjoint_edge_ok_570)
+
+        # 第571轮：leveling_budget_report 补「errors 每个 hero 至多一条」与「variants 的 4 档技能数不得为 3」。
+        lv_unique_real_ok_571 = False
+        lv_unique_edge_ok_571 = False
+        try:
+            _lv_label_571 = "data/leveling_budget_report.json"
+            with open(os.path.join(ROOT, "data", "leveling_budget_report.json"), encoding="utf-8") as _f571:
+                _lv_disk_571 = json.load(_f571)
+            _lv_clean_571 = json.loads(json.dumps(base_510[_lv_label_571]))
+            _lv_clean_571.update({
+                "checked_strict": 4, "error_count": 2,
+                "errors": [["a-hero", "L3", "越档 a"], ["b-hero", "L3", "越档 b"]],
+                "variant_count": 2,
+                "variants": [
+                    ["d-hero", "4档技能 1 个", {"a": 4, "b": 3, "c": 3, "d": 2, "e": 2}],
+                    ["e-hero", "4档技能 2 个", {"a": 4, "b": 4, "c": 3, "d": 2, "e": 1}],
+                ],
+            })
+            _lv_clean_issues_571 = _closing_report_semantics(_lv_label_571, _lv_clean_571)
+            lv_unique_real_ok_571 = (
+                _closing_report_semantics(_lv_label_571, _lv_disk_571) == []
+                and _lv_clean_issues_571 == []
+            )
+            if not lv_unique_real_ok_571:
+                print("quality_audit: selftest round571 clean leveling rejected %s"
+                      % (" | ".join(_lv_clean_issues_571)[:240] or "real disk mismatch"))
+
+            _lv_dup_571 = json.loads(json.dumps(_lv_clean_571))
+            _lv_dup_571.update({
+                "checked_strict": 2, "error_count": 2,
+                "errors": [["a-hero", "L3", "越档 a"], ["a-hero", "L3", "越档 b"]],
+                "variant_count": 0, "variants": [],
+            })
+            _dup_txt_571 = " ".join(_closing_report_semantics(_lv_label_571, _lv_dup_571))
+            _lv_three_571 = json.loads(json.dumps(_lv_clean_571))
+            _lv_three_571.update({
+                "checked_strict": 1, "error_count": 0, "errors": [],
+                "variant_count": 1,
+                "variants": [["a-hero", "4档技能 3 个", {"a": 4, "b": 4, "c": 4, "d": 2}]],
+            })
+            _three_txt_571 = " ".join(_closing_report_semantics(_lv_label_571, _lv_three_571))
+            _rels_571 = [r["id"] for r in CLOSING_SEMANTIC_RELATIONS]
+            lv_unique_edge_ok_571 = (
+                "errors 的 hero 不得重复（每个 strict 套最多记录一条错误）" in _dup_txt_571
+                and "的 4 档技能数不得为 3（4 档数等于 3 的正常套不记变体）" in _three_txt_571
+                and len(set(_rels_571)) == len(_rels_571)
+                and "leveling-errors-unique-hero" in _rels_571
+                and "leveling-variant-four-tier-count-not-three" in _rels_571
+                and _rels_571.index("leveling-errors-unique-hero")
+                < _rels_571.index("leveling-variant-four-tier-count-not-three")
+            )
+            if not lv_unique_edge_ok_571:
+                print("quality_audit: selftest round571 drift miss dup=%r three=%r"
+                      % (_dup_txt_571[:180], _three_txt_571[:180]))
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round571 leveling unique error %s: %s"
+                  % (type(_e).__name__, _e))
+        record("leveling-unique-error-hero-and-variant-not-three-accept-real-and-clean-fixture",
+               lv_unique_real_ok_571)
+        record("leveling-duplicate-error-hero-and-three-four-tier-variant-reject-two-drifts",
+               lv_unique_edge_ok_571)
 
     fails = sum(1 for _, ok in results if not ok)
     print("quality_audit: selftest %d/%d passed" % (len(results) - fails, len(results)))
