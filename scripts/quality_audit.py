@@ -936,6 +936,17 @@ site-copy-report-odd-valid-basenames-pass-basename-contract-without-index-or-dir
 extras、名字升序、三项均 orphan 且经 _closing_report_semantics 零问题。
 主审计自检 157→159 条、七套合计 297→299 条（19/11/12/13/52/33/159）；info 仍 17 条、
 counts 仍 57 键；新增 9 条 verified 定理（1220→1229），版本升至 0.9.293、页面叶值 81,309→81,390。
+
+第 566 轮：给 skill_plan_audit 的 errors 与 warnings 补「hero 须非降序」只读语义契约（生成器按
+sorted(hero_builds.heroes) 逐英雄追加诊断，同一英雄多条诊断必须连续且英雄名不回退；空数组与单条
+恒通过）。CLOSING_SEMANTIC_RELATIONS 由 105 条扩为 107 条（新增 skill-errors-sorted-by-hero 与
+skill-warnings-sorted-by-hero），relation_matrix 同步补两条负面 mutator。新增两条主审计自检：
+skill-plan-errors-warnings-hero-order-contract-accepts-real-and-sorted-rejects-two-drifts 用真实磁盘
+报告与排好序的合成诊断零误报，并断言 errors/warnings 各自倒序被对应诊断拒绝；
+skill-plan-hero-order-contract-allows-empty-single-and-equal-hero-and-rejects-mixed-hero-drop 验证
+空表、单条、同一 hero 多条重复（非降序）零误报，以及同一 hero 之后出现更小 hero 被拒。
+主审计自检 159→161 条、七套合计 299→301 条（19/11/12/13/52/33/161）；info 仍 17 条、
+counts 仍 57 键；新增 9 条 verified 定理（1229→1238），版本升至 0.9.294、页面叶值 81,390→81,471。
 """
 import hashlib
 import importlib
@@ -1686,6 +1697,8 @@ CLOSING_SEMANTIC_RELATIONS = (
     {"id": "skill-error-warning-check-whitelist", "label": "data/skill_plan_audit.json", "description": "errors/warnings 每项 check 须属生成器 21 个已知检查项白名单"},
     {"id": "skill-data-gaps-entry-exact-keys", "label": "data/skill_plan_audit.json", "description": "data_gaps 每项须恰含 hero/skill 两非空字符串键且按此顺序"},
     {"id": "skill-data-gaps-sorted-unique", "label": "data/skill_plan_audit.json", "description": "data_gaps 的 hero 须非降序且 hero/skill 组合不得重复"},
+    {"id": "skill-errors-sorted-by-hero", "label": "data/skill_plan_audit.json", "description": "errors 的 hero 须非降序"},
+    {"id": "skill-warnings-sorted-by-hero", "label": "data/skill_plan_audit.json", "description": "warnings 的 hero 须非降序"},
     {"id": "skill-counts-keys-order", "label": "data/skill_plan_audit.json", "description": "counts 键集与顺序须恰为 heroes/plans"},
 )
 
@@ -2656,6 +2669,12 @@ def _closing_report_semantics(label, doc):
                     if isinstance(chk, str) and chk not in _SEM_SKILL_CHECK_NAMES:
                         bad("%s[%d].check" % (key, idx),
                             "须属生成器检查项白名单（未知检查项：%s）" % chk)
+            # 第566轮：生成器按 sorted(hero_builds.heroes) 逐英雄追加 messages，hero 必非降序。
+            if isinstance(items, list) and all(
+                    isinstance(item, dict) and isinstance(item.get("hero"), str) for item in items):
+                _heroes = [item["hero"] for item in items]
+                if any(_heroes[i] > _heroes[i + 1] for i in range(len(_heroes) - 1)):
+                    bad(key, "的 hero 须非降序")
         gaps = doc.get("data_gaps")
         if not isinstance(gaps, list) or any(
                 not (isinstance(g, dict) and isinstance(g.get("hero"), str) and isinstance(g.get("skill"), str))
@@ -6719,6 +6738,8 @@ def selftest():
             "skill-error-warning-check-whitelist": ("data/skill_plan_audit.json", mut_set("warnings", [{"hero": "a", "check": "bogus", "detail": "x"}]), "warnings[0].check 须属生成器检查项白名单（未知检查项：bogus）"),
             "skill-data-gaps-entry-exact-keys": ("data/skill_plan_audit.json", mut_set("data_gaps", [{"hero": "a", "skill": "x", "extra": 1}]), "data_gaps[0] 须恰含 hero/skill 两字符串键且按此顺序"),
             "skill-data-gaps-sorted-unique": ("data/skill_plan_audit.json", mut_set("data_gaps", [{"hero": "b", "skill": "x"}, {"hero": "a", "skill": "y"}]), "data_gaps hero 须非降序"),
+            "skill-errors-sorted-by-hero": ("data/skill_plan_audit.json", mut_set("errors", [{"hero": "b", "check": "keys", "detail": "x"}, {"hero": "a", "check": "keys", "detail": "y"}]), "errors 的 hero 须非降序"),
+            "skill-warnings-sorted-by-hero": ("data/skill_plan_audit.json", mut_set("warnings", [{"hero": "b", "check": "keys", "detail": "x"}, {"hero": "a", "check": "keys", "detail": "y"}]), "warnings 的 hero 须非降序"),
             "skill-counts-keys-order": ("data/skill_plan_audit.json", mut_skill_counts_swap_523, "counts 键集与顺序须恰为 heroes/plans"),
         }
         matrix_ok = (set(relation_matrix) == set(rel_ids) and len(relations) == len(rel_ids))
@@ -11770,6 +11791,89 @@ def selftest():
                page_extras_basename_ok_565)
         record("site-copy-report-odd-valid-basenames-pass-basename-contract-without-index-or-directories",
                page_extras_real_enum_ok_565)
+
+        # 第566轮：skill_plan_audit 的 errors/warnings 补 hero 非降序契约，验证真实报告与有序合成夹具零误报，
+        # 以及倒序漂移被对应诊断拒绝；第二条覆盖空表、单条、同 hero 多条与同 hero 后回退。
+        skill_order_real_ok_566 = False
+        skill_order_edge_ok_566 = False
+        try:
+            _sk_label_566 = "data/skill_plan_audit.json"
+            with open(os.path.join(ROOT, "data", "skill_plan_audit.json"), encoding="utf-8") as _f566:
+                _sk_disk_566 = json.load(_f566)
+            _base_sk_566 = json.loads(json.dumps(base_510[_sk_label_566]))
+            _msg_a_566 = {"hero": "a-hero", "check": "keys", "detail": "x"}
+            _msg_b_566 = {"hero": "b-hero", "check": "keys", "detail": "y"}
+            _sorted_sk_566 = json.loads(json.dumps(_base_sk_566))
+            _sorted_sk_566["errors"] = [dict(_msg_a_566), dict(_msg_b_566)]
+            _sorted_sk_566["warnings"] = [dict(_msg_a_566), dict(_msg_b_566)]
+            _sorted_issues_566 = _closing_report_semantics(_sk_label_566, _sorted_sk_566)
+            _drifts_ok_566 = True
+            for _key_566 in ("errors", "warnings"):
+                _bad_sk_566 = json.loads(json.dumps(_sorted_sk_566))
+                _bad_sk_566[_key_566] = [dict(_msg_b_566), dict(_msg_a_566)]
+                _joined_566 = " ".join(_closing_report_semantics(_sk_label_566, _bad_sk_566))
+                if ("%s 的 hero 须非降序" % _key_566) not in _joined_566:
+                    _drifts_ok_566 = False
+                    print("quality_audit: selftest round566 order drift missed %s -> %s"
+                          % (_key_566, _joined_566[:240]))
+                    break
+            skill_order_real_ok_566 = (
+                _closing_report_semantics(_sk_label_566, _sk_disk_566) == []
+                and _sorted_issues_566 == []
+                and _drifts_ok_566
+            )
+            if not skill_order_real_ok_566:
+                print("quality_audit: selftest round566 real/sorted contract failed real=%d sorted=%s drifts=%r"
+                      % (len(_closing_report_semantics(_sk_label_566, _sk_disk_566)),
+                         " ".join(_sorted_issues_566)[:160], _drifts_ok_566))
+
+            _edge_ok_566 = True
+            for _e566, _w566, _need_566 in (
+                ([], [], None),
+                ([dict(_msg_a_566)], [dict(_msg_b_566)], None),
+                ([dict(_msg_a_566), dict(_msg_a_566)], [dict(_msg_b_566), dict(_msg_b_566)], None),
+                ([dict(_msg_a_566), dict(_msg_a_566), dict(_msg_b_566)],
+                 [dict(_msg_b_566), dict(_msg_a_566)], "warnings 的 hero 须非降序"),
+                ([dict(_msg_a_566), dict(_msg_b_566), dict(_msg_a_566)],
+                 [dict(_msg_b_566)], "errors 的 hero 须非降序"),
+            ):
+                _edge_doc_566 = json.loads(json.dumps(_base_sk_566))
+                _edge_doc_566["errors"] = json.loads(json.dumps(_e566))
+                _edge_doc_566["warnings"] = json.loads(json.dumps(_w566))
+                _edge_joined_566 = " ".join(_closing_report_semantics(_sk_label_566, _edge_doc_566))
+                if _need_566 is None:
+                    if _edge_joined_566:
+                        _edge_ok_566 = False
+                        print("quality_audit: selftest round566 false positive -> %s"
+                              % _edge_joined_566[:200])
+                        break
+                elif _need_566 not in _edge_joined_566:
+                    _edge_ok_566 = False
+                    print("quality_audit: selftest round566 edge miss %s -> %s"
+                          % (_need_566, _edge_joined_566[:200]))
+                    break
+            _rels_566 = list(CLOSING_SEMANTIC_RELATIONS)
+            _rel_ids_566 = [r["id"] for r in _rels_566]
+            skill_order_edge_ok_566 = (
+                _edge_ok_566
+                and len(_rels_566) == 107
+                and len(set(_rel_ids_566)) == 107
+                and _rel_ids_566[-3:] == [
+                    "skill-errors-sorted-by-hero",
+                    "skill-warnings-sorted-by-hero",
+                    "skill-counts-keys-order",
+                ]
+            )
+            if not skill_order_edge_ok_566:
+                print("quality_audit: selftest round566 edge/registry failed edges=%r rels=%d"
+                      % (_edge_ok_566, len(_rels_566)))
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round566 skill order error %s: %s"
+                  % (type(_e).__name__, _e))
+        record("skill-plan-errors-warnings-hero-order-contract-accepts-real-and-sorted-rejects-two-drifts",
+               skill_order_real_ok_566)
+        record("skill-plan-hero-order-contract-allows-empty-single-and-equal-hero-and-rejects-mixed-hero-drop",
+               skill_order_edge_ok_566)
 
     fails = sum(1 for _, ok in results if not ok)
     print("quality_audit: selftest %d/%d passed" % (len(results) - fails, len(results)))

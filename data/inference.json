@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-21 16:25"
+    "last_updated": "2026-12-21 17:25"
   },
   "inferences": [
     {
@@ -15966,6 +15966,123 @@
       "derivation": "本轮新增 9 条 verified 定理（1220→1229），每条含 3 条 premises 与 6 个标量字段共 9 个叶值，页面叶值分母增加 9×9=81，从 81,309 增至 81,390；版本从 0.9.292 升至 0.9.293。",
       "conclusion": "第565轮版本为 0.9.293，定理层 1229 条，主审计自检 159 条，七套合计 299 条，页面叶值分母 81,390。",
       "application": "收尾重建页面并刷新报告后，由 page_freshness_report 实测叶值 81,390 对齐本定理，README、index、backlog 同步版本与计数。",
+      "confidence": "verified"
+    },
+    {
+      "id": "skill-plan-errors-are-appended-in-sorted-hero-order",
+      "title": "skill_plan_audit 的 errors 按英雄名非降序生成，同一英雄的多条错误连续排列",
+      "premises": [
+        "closing-semantic-leveling-errors-are-nonempty-tuples-sorted-by-hero",
+        "closing-semantic-skill-plan-messages-are-hero-check-detail-objects-with-known-checks",
+        "semantic-report-rules-must-be-single-enumerable-manifest-not-ad-hoc-branches"
+      ],
+      "derivation": "audit_skill_plans.build_report() 外层循环为 for slug in sorted(hb['heroes'])，每个英雄的诊断在当次迭代内按检查顺序追加，之后才进入下一个更大的 slug，因此 errors 的 hero 序列非降序且同一 hero 的条目相邻。",
+      "conclusion": "skill_plan_audit.errors 的 hero 序列必非降序；出现更小 hero 排在更大 hero 之后即为生成器契约漂移。",
+      "application": "收尾语义校验对 errors 逐项核对 hero 非降序，空数组与单条恒通过，诊断文本固定为「errors 的 hero 须非降序」。",
+      "confidence": "verified"
+    },
+    {
+      "id": "skill-plan-warnings-share-the-same-sorted-hero-order",
+      "title": "skill_plan_audit 的 warnings 与 errors 共享同一外层排序，hero 序列同样非降序",
+      "premises": [
+        "skill-plan-errors-are-appended-in-sorted-hero-order",
+        "closing-semantic-skill-plan-messages-are-hero-check-detail-objects-with-known-checks",
+        "closing-semantic-tightening-a-rule-requires-updating-legal-fixtures-not-only-negative-ones"
+      ],
+      "derivation": "warnings 在同一个 sorted(hb['heroes']) 循环内追加（order.why.short、talents.why.short、talents.swap.short 等分支），不会跨英雄重排；因此 warnings hero 序列与 errors 一样非降序。",
+      "conclusion": "skill_plan_audit.warnings 的 hero 序列必非降序，可独立作为一条只读语义规则校验。",
+      "application": "语义引擎对 warnings 单独核对非降序并报「warnings 的 hero 须非降序」，与 errors 规则互不替代。",
+      "confidence": "verified"
+    },
+    {
+      "id": "nondecreasing-hero-order-keeps-same-hero-diagnostics-contiguous",
+      "title": "hero 非降序等价于同一英雄的诊断条目在数组中连续出现",
+      "premises": [
+        "skill-plan-errors-are-appended-in-sorted-hero-order",
+        "skill-plan-warnings-share-the-same-sorted-hero-order",
+        "closing-semantic-leveling-errors-are-nonempty-tuples-sorted-by-hero"
+      ],
+      "derivation": "若序列非降序，则某个 hero 的所有出现位置只能构成一段连续区间，否则中间夹着不同 hero 必然出现一次回退；反之若同一 hero 的条目被夹断成两段，中间必有其他 hero 且第二段造成回退。",
+      "conclusion": "非降序检查同时保证同一英雄的多条诊断连续，便于按 hero 聚合并防止乱序插入。",
+      "application": "LLM 教练或人工按 hero 读取 skill_plan_audit 诊断时可直接取连续片段，无需担心同名条目分散在数组两端。",
+      "confidence": "verified"
+    },
+    {
+      "id": "skill-plan-hero-order-contract-rejects-only-backward-hero-steps",
+      "title": "skill_plan_audit 的 hero 顺序契约只拒绝向后回退，不拒绝同名重复或前进",
+      "premises": [
+        "skill-plan-errors-are-appended-in-sorted-hero-order",
+        "nondecreasing-hero-order-keeps-same-hero-diagnostics-contiguous",
+        "closing-semantic-required-field-rules-must-reject-deleted-keys"
+      ],
+      "derivation": "实现只在相邻两项满足 heroes[i] > heroes[i+1] 时报错；相等（同一 hero 多条）与严格递增（不同 hero）都不触发。仅当所有条目都是含字符串 hero 的对象时才检查，畸形条目由既有形状规则负责。",
+      "conclusion": "该契约不会误伤同一英雄多条错误或告警，也不会把类型畸形重复报成顺序问题。",
+      "application": "新增合法夹具可包含空表、单条、同 hero 重复与升序多 hero；负面夹具只需构造一次 hero 回退。",
+      "confidence": "verified"
+    },
+    {
+      "id": "skill-plan-hero-order-contract-accepts-empty-single-and-equal-hero-lists",
+      "title": "skill_plan_audit 的 hero 顺序契约对空表、单条、同英雄重复与升序多英雄均零误报",
+      "premises": [
+        "skill-plan-hero-order-contract-rejects-only-backward-hero-steps",
+        "nondecreasing-hero-order-keeps-same-hero-diagnostics-contiguous",
+        "closing-semantic-tightening-a-rule-requires-updating-legal-fixtures-not-only-negative-ones"
+      ],
+      "derivation": "长度为 0 或 1 的列表没有相邻对，不会触发 heroes[i] > heroes[i+1]；同英雄重复满足相等，升序多英雄满足小于；真实磁盘 skill_plan_audit 的 errors/warnings 当前均为空，也满足零问题。",
+      "conclusion": "新增顺序规则在真实报告与五类边界夹具上均零误报，只对构造出的 hero 回退报错。",
+      "application": "自检同时使用真实磁盘报告与合成有序诊断，覆盖空/单条/同 hero 重复/升序/回退五类情形。",
+      "confidence": "verified"
+    },
+    {
+      "id": "skill-plan-hero-order-relations-raise-closing-semantic-rules-from-105-to-107",
+      "title": "skill_plan_audit 的 errors 与 warnings 两条顺序规则把语义关系清单由 105 条扩到 107 条",
+      "premises": [
+        "skill-plan-errors-are-appended-in-sorted-hero-order",
+        "skill-plan-warnings-share-the-same-sorted-hero-order",
+        "semantic-report-rules-must-be-single-enumerable-manifest-not-ad-hoc-branches"
+      ],
+      "derivation": "CLOSING_SEMANTIC_RELATIONS 原含 105 条单一可枚举关系；本轮新增 skill-errors-sorted-by-hero 与 skill-warnings-sorted-by-hero 两条，分别对应 errors 与 warnings 的 hero 非降序检查，relation_matrix 同步补两条负面 mutator。",
+      "conclusion": "CLOSING_SEMANTIC_RELATIONS 由 105 条扩为 107 条，且每条都有独立负面夹具验证命中对应诊断。",
+      "application": "语义关系覆盖自检以 107 条及末段 id 顺序断言规则注册完整，防止新增分支未登记或重复登记。",
+      "confidence": "verified"
+    },
+    {
+      "id": "skill-plan-hero-order-selftests-raise-main-audit-to-161-and-total-to-301",
+      "title": "第566轮两条顺序自检把主审计自检升至 161 条、七套合计升至 301 条",
+      "premises": [
+        "skill-plan-hero-order-relations-raise-closing-semantic-rules-from-105-to-107",
+        "skill-plan-hero-order-contract-accepts-empty-single-and-equal-hero-lists",
+        "skill-plan-errors-are-appended-in-sorted-hero-order"
+      ],
+      "derivation": "新增两条主审计自检后，quality_audit 套件由 159 条升至 161 条；其余六套仍为 19/11/12/13/52/33，七套合计由 299 升至 301 条。info 仍 17 条、counts 仍 57 键。",
+      "conclusion": "第566轮主审计自检 161/161、七套 301/301，语义关系规则 107 条，info 与 counts 键数不变。",
+      "application": "收尾运行 quality_audit.py --write-selftest-report 时用 161/301 校验，并让 selftest_summary 报告与 counts 交叉核对同源。",
+      "confidence": "verified"
+    },
+    {
+      "id": "skill-plan-hero-order-contract-keeps-existing-check-whitelist-and-shape-rules",
+      "title": "新增 hero 顺序契约复用既有条目形状与检查项白名单，不改变原有诊断口径",
+      "premises": [
+        "closing-semantic-skill-plan-messages-are-hero-check-detail-objects-with-known-checks",
+        "skill-plan-hero-order-contract-rejects-only-backward-hero-steps",
+        "semantic-field-rules-must-skip-children-when-container-invalid-to-avoid-cascade-noise"
+      ],
+      "derivation": "顺序检查只在 errors/warnings 是列表且所有条目均为含字符串 hero 的对象时执行；条目键序、非空字符串与 21 项检查白名单仍由原有循环逐项校验，因此畸形条目不会额外产生顺序噪声，合法条目也不会因新增规则失去原有校验。",
+      "conclusion": "新增规则只增加一条独立的 hero 排序不变量，原有形状、白名单与键序规则及其诊断文本保持不变。",
+      "application": "对同一份含倒序合法诊断的合成文档，语义引擎只新增顺序诊断，不误报白名单或键序问题。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round566-skill-hero-order-contract-bumps-version-to-0.9.294-and-leaves-to-81471",
+      "title": "第566轮顺序契约与九条定理将版本升至 0.9.294、页面叶值增至 81,471",
+      "premises": [
+        "skill-plan-hero-order-selftests-raise-main-audit-to-161-and-total-to-301",
+        "skill-plan-hero-order-relations-raise-closing-semantic-rules-from-105-to-107",
+        "skill-plan-hero-order-contract-keeps-existing-check-whitelist-and-shape-rules"
+      ],
+      "derivation": "本轮新增 9 条 verified 定理（1229→1238），每条含 3 条 premises 与 6 个标量字段共 9 个叶值，页面叶值分母增加 9×9=81，从 81,390 增至 81,471；版本从 0.9.293 升至 0.9.294。",
+      "conclusion": "第566轮版本为 0.9.294，定理层 1238 条，主审计自检 161 条，七套合计 301 条，页面叶值分母 81,471。",
+      "application": "收尾重建页面并刷新报告后，由 page_freshness_report 实测叶值 81,471 对齐本定理，README、index、backlog 同步版本与计数。",
       "confidence": "verified"
     }
   ]
