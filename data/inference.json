@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-21 18:25"
+    "last_updated": "2026-12-21 00:21"
   },
   "inferences": [
     {
@@ -16668,6 +16668,123 @@
       "derivation": "本轮新增 9 条 verified 定理（1274→1283），每条 3 条 premises 加 6 个标量字段共 9 叶值，页面叶值分母从 81,795 增加 9×9=81 至 81,876；版本从 0.9.298 升至 0.9.299。",
       "conclusion": "第571轮版本为 0.9.299，定理层 1283 条，主审计自检 171 条，七套合计 311 条，页面叶值分母 81,876。",
       "application": "收尾重建页面并刷新报告后，由 page_freshness_report 实测叶值 81,876 对齐本定理，README、index、backlog 同步版本与计数。",
+      "confidence": "verified"
+    },
+    {
+      "id": "page-nonfailure-positive-top-keys-leaf-count-derived-from-parsed-fresh-payload",
+      "title": "非缺页/不可解析路径时 top_keys 与 leaf_count 必为正整数，零分母只属根失败分支",
+      "premises": [
+        "page-freshness-success-branch-requires-positive-top-keys-leaf-count-and-page-chars",
+        "page-freshness-root-failure-early-returns-one-root-diff-zero-leaves",
+        "closing-semantic-page-diff-failure-branch-emits-single-root-entry"
+      ],
+      "derivation": "check_page_freshness.build_report() 在解析成功路径用 len(fresh) 与 compare() 的叶计数写 top_keys/leaf_count；fresh 载荷由 build_payload() 生成且含多个顶层键与叶值。只有 missing-page/unparsable-page 两条早退路径把两者置 0 并单发一条根差异，故非根失败路径（包括 ok=false 的落后页比对）两者都必须为正整数。第572轮把该约束从 ok=true 分支扩展到 not _early_failure 分支。",
+      "conclusion": "page_freshness_report 仅在根失败分支允许 top_keys=leaf_count=0；解析成功的正常或落后比对报告须同时满足 top_keys>0 与 leaf_count>0。",
+      "application": "主审计在 page 语义分支拒绝非缺页/不可解析路径上的零分母报告，同时保留缺页/坏页早退的零分母豁免。",
+      "confidence": "verified"
+    },
+    {
+      "id": "page-diffs-paths-unique-by-single-tree-walk",
+      "title": "逐步树遍历每个路径至多产生一条差异，diffs 的 path 必唯一",
+      "premises": [
+        "compare-returns-all-diffs-while-truncation-belongs-to-report-serialization",
+        "missing-extra-and-type-diffs-report-a-subtree-once-without-counting-its-leaves",
+        "closing-semantic-page-diff-failure-branch-emits-single-root-entry"
+      ],
+      "derivation": "compare() 按树递归，每个字典键或数组下标路径只访问一次；类型、长度、missing-in-page、extra-in-page 与标量值差异都在该唯一节点追加一条后停止向该分支深入。根失败早退只写一条 path 为空串的条目；build_report() 只对 diffs 做前 200 条切片，不复制条目。因此任何生成报告的 diffs 中字符串 path 都不会重复。",
+      "conclusion": "page_freshness_report 的 diffs 每条 path 唯一：正常逐叶比对路径互不重复，根失败分支仅有单条空路径条目。",
+      "application": "主审计拒绝同路径重复差异条目，防止合并或手改报告伪造两个互相矛盾的同路径诊断。",
+      "confidence": "verified"
+    },
+    {
+      "id": "page-positive-denominators-and-unique-diff-paths-close-round572-contract-gaps",
+      "title": "正整数分母与差异路径唯一两条契约补齐 page_freshness 的非成功与重复条目盲区",
+      "premises": [
+        "page-nonfailure-positive-top-keys-leaf-count-derived-from-parsed-fresh-payload",
+        "page-diffs-paths-unique-by-single-tree-walk",
+        "page-freshness-success-branch-requires-positive-top-keys-leaf-count-and-page-chars"
+      ],
+      "derivation": "此前 page 语义只对 ok=true 要求 top_keys/leaf_count 为正，落后但解析成功的报告允许零分母；同时 diffs 条目分别约束键序、类型和失败分支单条，却未禁止两条合法条目复用同一 path。两条新契约分别由 build_report() 的早退分支位置与 compare() 的唯一树遍历推出，并对既有关系保持兼容。",
+      "conclusion": "page_freshness_report 的语义校验覆盖非成功解析路径的正分母与差异条目路径唯一性，且不改变既有关系含义。",
+      "application": "真实磁盘报告、落后夹具与缺页夹具均零误报，零分母落后夹具和重复路径夹具被精确拒绝。",
+      "confidence": "verified"
+    },
+    {
+      "id": "page-round572-fixtures-and-mutators-cover-two-new-contracts",
+      "title": "第572轮为两条 page 契约各配一条负面 mutator 与双自检并保持关系矩阵满覆盖",
+      "premises": [
+        "page-positive-denominators-and-unique-diff-paths-close-round572-contract-gaps",
+        "closing-semantics-page-identity-and-same-branch-selftest-nineteen-drifts",
+        "negative-relation-fixture-matrix-must-map-every-relation-id-to-one-witness"
+      ],
+      "derivation": "两条新关系均登记在 CLOSING_SEMANTIC_RELATIONS 的 page 标签下且相邻，relation_matrix 为各自新增一条可复现对应诊断的负面 mutator；新增两条主审计自检分别用真实磁盘页面报告、合法落后夹具与缺页夹具验证零误报，并注入零分母与重复 path 两种漂移逐一命中对应诊断。",
+      "conclusion": "关系清单、负面夹具矩阵与两条新自检三方一致，覆盖两条新增 page 契约。",
+      "application": "quality_audit --selftest 通过关系矩阵完整性检查和两条新自检，防止契约与测试脱节。",
+      "confidence": "verified"
+    },
+    {
+      "id": "page-round572-relations-raise-semantic-rules-from-117-to-119",
+      "title": "第572轮将 CLOSING_SEMANTIC_RELATIONS 从 117 条增至 119 条且仍只覆盖五份收尾报告",
+      "premises": [
+        "page-round572-fixtures-and-mutators-cover-two-new-contracts",
+        "leveling-round571-relations-raise-semantic-rules-from-115-to-117",
+        "semantic-report-rules-must-be-single-enumerable-manifest-not-ad-hoc-branches"
+      ],
+      "derivation": "在既有 117 条语义关系清单中新增 page-nonfailure-top-keys-leaf-count-positive 与 page-diffs-paths-unique 两条，总数变为 119；两条都标注 data/page_freshness_report.json，其他报告标签与关系数不变。",
+      "conclusion": "语义关系总数为 119 条，page_freshness 报告关系数增加 2 条，五份收尾报告标签集合仍完整。",
+      "application": "关系 id 唯一性、顺序相邻性与负面 mutator 全映射自检继续通过。",
+      "confidence": "verified"
+    },
+    {
+      "id": "page-round572-selftests-raise-main-audit-to-173-and-total-to-313",
+      "title": "第572轮两条新自检将主审计自检升至 173 条、七套合计升至 313 条",
+      "premises": [
+        "page-round572-relations-raise-semantic-rules-from-117-to-119",
+        "leveling-round571-selftests-raise-main-audit-to-171-and-total-to-311",
+        "aggregator-default-specs-must-list-seven-suites-with-quality-audit-last"
+      ],
+      "derivation": "在主审计 selftest() 末尾新增 page-nonfailure-positive-denominators-accept-real-clean-and-failure-and-reject-zero-stale 与 page-diffs-unique-paths-accept-real-and-clean-and-reject-duplicate-path-drift 两条，主审计套件用例由 171 增至 173；其余六套分布 19/11/12/13/52/33 不变，七套合计由 311 增至 313。",
+      "conclusion": "主审计自检 173 条，七套合计 313 条（19/11/12/13/52/33/173），只读哨兵仍 8/8。",
+      "application": "--selftest 与 --write-selftest-report 输出 173/173、313/313 与七套全绿，汇总报告同步记录新分母。",
+      "confidence": "verified"
+    },
+    {
+      "id": "page-round572-contract-preserves-info17-and-counts57",
+      "title": "第572轮两条 page 契约不改 info 标签序列与 counts 键数",
+      "premises": [
+        "page-round572-selftests-raise-main-audit-to-173-and-total-to-313",
+        "leveling-round571-contract-preserves-info17-and-counts57",
+        "quality-report-text-contract-info-label-sequence-and-format"
+      ],
+      "derivation": "本轮只在 page 语义分支新增诊断与两条内部关系，不增删 info 行，也不增删 quality_report.counts 键；因此 info 仍为固定 17 条标签序列，counts 仍为固定 57 键。",
+      "conclusion": "第572轮报告结构保持 info 17 条与 counts 57 键不变。",
+      "application": "主审计报告契约自检与计数主张检查在收尾重建后保持 0 error / 0 warning 与既有 info 条数。",
+      "confidence": "verified"
+    },
+    {
+      "id": "page-round572-relations-belong-to-page-freshness-report-label",
+      "title": "两条第572轮关系同属 page_freshness_report 标签，收尾报告语义标签保持全覆盖",
+      "premises": [
+        "page-round572-contract-preserves-info17-and-counts57",
+        "leveling-round571-relations-belong-to-leveling-report-label",
+        "semantic-report-rules-must-be-single-enumerable-manifest-not-ad-hoc-branches"
+      ],
+      "derivation": "两条新关系均显式登记 label=data/page_freshness_report.json，与既有 page 关系同标签且相邻；page 语义关系数增加 2，其余四份报告的关系数与五份报告标签集合不变。",
+      "conclusion": "page_freshness 报告继续拥有独立的语义关系集合，五份收尾报告标签保持全覆盖。",
+      "application": "关系标签集合自检与五份报告零语义问题断言继续通过。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round572-page-positive-and-unique-diff-paths-bump-version-to-0.9.300-and-leaves-to-81957",
+      "title": "第572轮契约与九条定理将版本升至 0.9.300、页面叶值增至 81,957",
+      "premises": [
+        "page-round572-selftests-raise-main-audit-to-173-and-total-to-313",
+        "page-round572-contract-preserves-info17-and-counts57",
+        "page-round572-relations-raise-semantic-rules-from-117-to-119"
+      ],
+      "derivation": "本轮新增 9 条 verified 定理（1283→1292），每条 3 条 premises 加 6 个标量字段共 9 叶值，页面叶值分母从 81,876 增加 9×9=81 至 81,957；版本从 0.9.299 升至 0.9.300。",
+      "conclusion": "第572轮版本为 0.9.300，定理层 1292 条，主审计自检 173 条，七套合计 313 条，页面叶值分母 81,957。",
+      "application": "收尾重建页面并刷新报告后，由 page_freshness_report 实测叶值 81,957 对齐本定理，README、index、backlog 同步版本与计数。",
       "confidence": "verified"
     }
   ]

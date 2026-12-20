@@ -1016,6 +1016,19 @@ leveling-duplicate-error-hero-and-three-four-tier-variant-reject-two-drifts 验�
 诊断、4 档数为 3 的变体命中禁三诊断，并核对关系清单唯一与相对顺序。
 主审计自检 169→171 条、七套合计 309→311 条（19/11/12/13/52/33/171）；info 仍 17 条、counts 仍 57 键；
 新增 9 条 verified 定理（1274→1283），版本升至 0.9.299、页面叶值 81,795→81,876。
+
+第 572 轮：给 page_freshness_report 补两条由 build_report()/compare() 控制流推出的只读语义契约：
+非缺页/不可解析路径时 top_keys 与 leaf_count 须均为正整数（解析成功且 fresh 载荷非空，正常逐叶比对
+不会出现零叶）；diffs 的 path 不得重复（compare() 按树遍历，每个路径至多追加一条差异，失败分支仅单条
+根差异，截断只取前 200 条不改变路径唯一性）。CLOSING_SEMANTIC_RELATIONS 由 117 条扩为 119 条（新增
+page-nonfailure-top-keys-leaf-count-positive 与 page-diffs-paths-unique），relation_matrix 同步补两条
+负面 mutator。新增两条主审计自检：
+page-nonfailure-positive-denominators-accept-real-clean-and-failure-and-reject-zero-stale 用真实磁盘报告、
+ok=false 但 top_keys/leaf_count 为正的合法落后夹具及缺页零分母分支零误报，拒绝非失败路径零分母；
+page-diffs-unique-paths-accept-real-and-clean-and-reject-duplicate-path-drift 用两条不同路径差异的合法夹具
+零误报，拒绝同路径重复差异，并核对关系清单唯一与相对顺序。
+主审计自检 171→173 条、七套合计 311→313 条（19/11/12/13/52/33/173）；info 仍 17 条、counts 仍 57 键；
+新增 9 条 verified 定理（1283→1292），版本升至 0.9.300、页面叶值 81,876→81,957。
 """
 import hashlib
 import importlib
@@ -1699,6 +1712,8 @@ CLOSING_SEMANTIC_RELATIONS = (
     {"id": "page-extras-detail-orphan-branch", "label": "data/page_freshness_report.json", "description": "orphan 项 docs_path/docs_bytes/docs_sha256/same_as_docs 须全为 null"},
     {"id": "page-site-absent-no-fingerprints", "label": "data/page_freshness_report.json", "description": "site_copy.present 为假时不得带非空 site/repo 指纹与 same 标志"},
     {"id": "page-failure-branch-summary", "label": "data/page_freshness_report.json", "description": "missing-page/unparsable-page 分支 top_keys 与 leaf_count 须为 0、version 与 page_chars 须为空或缺失"},
+    {"id": "page-nonfailure-top-keys-leaf-count-positive", "label": "data/page_freshness_report.json", "description": "非缺页/不可解析路径时 top_keys 与 leaf_count 须为正整数（正常解析与逐叶比对成功路径不含零叶）"},
+    {"id": "page-diffs-paths-unique", "label": "data/page_freshness_report.json", "description": "diffs 的 path 不得重复（逐叶比对每个路径至多产生一条差异，根失败仅单条）"},
     {"id": "page-site-fingerprint-hex64", "label": "data/page_freshness_report.json", "description": "present 为真时 site/repo 的 sha256 须为 64 位小写十六进制"},
     {"id": "page-diffs-entry-key-order", "label": "data/page_freshness_report.json", "description": "每条 diff 须恰含 path/kind/page/fresh 四键且按此顺序"},
     {"id": "page-diffs-kind-enum", "label": "data/page_freshness_report.json", "description": "diff 的 kind 须属 value/type/missing-in-page/extra-in-page/length/missing-page/unparsable-page 七种"},
@@ -2238,9 +2253,17 @@ def _closing_report_semantics(label, doc):
                 bad("diffs", "missing-page/unparsable-page 分支 top_keys/leaf_count 须为 0、version 与 page_chars 须为空或缺失")
         if not _early_failure and not (_sem_nonneg_int(pc) and pc > 0):
             bad("page_chars", "解析成功路径须带正整数 page_chars")
+        if not _early_failure:
+            _tk_nf = doc.get("top_keys")
+            _lc_nf = doc.get("leaf_count")
+            if not (_sem_nonneg_int(_tk_nf) and _tk_nf > 0
+                    and _sem_nonneg_int(_lc_nf) and _lc_nf > 0):
+                bad("top-level", "非缺页/不可解析路径时 top_keys 与 leaf_count 须为正整数")
         _dfx = doc.get("diffs")
         if isinstance(_dfx, list):
             failure_seen = 0
+            _seen_diff_paths = set()
+            _dup_diff_paths = []
             for idx, item in enumerate(_dfx):
                 if not isinstance(item, dict):
                     bad("diffs[%d]" % idx, "须为含 path/kind/page/fresh 四键的对象")
@@ -2249,6 +2272,11 @@ def _closing_report_semantics(label, doc):
                     bad("diffs[%d]" % idx, "键集与顺序须为 path/kind/page/fresh")
                 kind = item.get("kind")
                 path = item.get("path")
+                if isinstance(path, str):
+                    if path in _seen_diff_paths:
+                        _dup_diff_paths.append(path)
+                    else:
+                        _seen_diff_paths.add(path)
                 pg = item.get("page")
                 fr = item.get("fresh")
                 if kind not in _SEM_PAGE_DIFF_KINDS:
@@ -2278,6 +2306,8 @@ def _closing_report_semantics(label, doc):
                         bad("diffs[%d]" % idx, "value/type 条目 page 与 fresh 须为非空字符串")
             if failure_seen and (diff_count != 1 or len(_dfx) != 1):
                 bad("diffs", "出现 missing-page/unparsable-page 时 diff_count 须为 1 且 diffs 仅一条")
+            if _dup_diff_paths:
+                bad("diffs", "的 path 不得重复（逐叶比对每个路径至多产生一条差异）")
         sc = doc.get("site_copy")
         if isinstance(sc, dict):
             if (sc.get("path") != _SEM_PAGE_SITE_REL_PATH
@@ -6830,6 +6860,8 @@ def selftest():
             "page-extras-detail-orphan-branch": ("data/page_freshness_report.json", mut_extras_517([dict(orphan_a_517, docs_path="docs/a.bin")]), "orphan 分支 docs_path/docs_bytes/docs_sha256/same_as_docs 须全为 null"),
             "page-site-absent-no-fingerprints": ("data/page_freshness_report.json", mut_set("site_copy.present", False), "present 为假时不得带非空指纹或 same 标志"),
             "page-failure-branch-summary": ("data/page_freshness_report.json", mut_many(mut_set("diffs", [{"path": "", "kind": "missing-page", "page": None, "fresh": None}]), mut_set("diff_count", 1), mut_set("ok", False), mut_set("leaf_count", 1)), "missing-page/unparsable-page 分支 top_keys/leaf_count 须为 0、version 与 page_chars 须为空或缺失"),
+            "page-nonfailure-top-keys-leaf-count-positive": ("data/page_freshness_report.json", lambda d: d.update({"ok": False, "diff_count": 1, "top_keys": 0, "leaf_count": 0, "diffs": [{"path": "a", "kind": "value", "page": "x", "fresh": "y"}]}), "非缺页/不可解析路径时 top_keys 与 leaf_count 须为正整数"),
+            "page-diffs-paths-unique": ("data/page_freshness_report.json", lambda d: d.update({"ok": False, "diff_count": 2, "diffs": [{"path": "a", "kind": "value", "page": "x", "fresh": "y"}, {"path": "a", "kind": "type", "page": "int", "fresh": "str"}]}), "diffs 的 path 不得重复（逐叶比对每个路径至多产生一条差异）"),
             "page-site-fingerprint-hex64": ("data/page_freshness_report.json", mut_set("site_copy.site_sha256", "A" * 64), "site_copy.site_sha256 须为 64 位小写十六进制"),
             "page-diffs-entry-key-order": ("data/page_freshness_report.json", mut_many(mut_set("ok", False), mut_set("diff_count", 1), mut_set("diffs", [{"path": "a", "kind": "value", "page": "x", "fresh": "y", "extra": 1}])), "键集与顺序须为 path/kind/page/fresh"),
             "page-diffs-kind-enum": ("data/page_freshness_report.json", mut_many(mut_set("ok", False), mut_set("diff_count", 1), mut_set("diffs", [{"path": "a", "kind": "bogus", "page": "x", "fresh": "y"}])), "须属 value/type/missing-in-page/extra-in-page/length/missing-page/unparsable-page"),
@@ -12392,6 +12424,78 @@ def selftest():
                lv_unique_real_ok_571)
         record("leveling-duplicate-error-hero-and-three-four-tier-variant-reject-two-drifts",
                lv_unique_edge_ok_571)
+
+        # 第572轮：page_freshness_report 补「非失败路径 top_keys/leaf_count 为正整数」与「diffs 路径唯一」两条只读契约。
+        pf_pos_real_ok_572 = False
+        pf_pos_edge_ok_572 = False
+        try:
+            _pf_label_572 = "data/page_freshness_report.json"
+            with open(os.path.join(ROOT, "data", "page_freshness_report.json"), encoding="utf-8") as _f572:
+                _pf_disk_572 = json.load(_f572)
+            _pf_base_572 = json.loads(json.dumps(base_510[_pf_label_572]))
+            _pf_clean_572 = json.loads(json.dumps(_pf_base_572))
+            _pf_clean_572.update({
+                "ok": False, "diff_count": 1, "top_keys": 2, "leaf_count": 2,
+                "diffs": [{"path": "meta/version", "kind": "value", "page": "0.9.299", "fresh": "0.9.300"}],
+            })
+            _pf_clean_issues_572 = _closing_report_semantics(_pf_label_572, _pf_clean_572)
+            _pf_fail_572 = json.loads(json.dumps(_pf_base_572))
+            _pf_fail_572.update({
+                "ok": False, "diff_count": 1, "top_keys": 0, "leaf_count": 0,
+                "version": None, "page_chars": None,
+                "diffs": [{"path": "", "kind": "missing-page", "page": None, "fresh": None}],
+            })
+            _pf_fail_issues_572 = _closing_report_semantics(_pf_label_572, _pf_fail_572)
+            pf_pos_real_ok_572 = (
+                _closing_report_semantics(_pf_label_572, _pf_disk_572) == []
+                and _pf_clean_issues_572 == []
+                and _pf_fail_issues_572 == []
+            )
+            if not pf_pos_real_ok_572:
+                print("quality_audit: selftest round572 page clean/failure rejected clean=%r fail=%r"
+                      % (" | ".join(_pf_clean_issues_572)[:180], " | ".join(_pf_fail_issues_572)[:180]))
+            _pf_zero_572 = json.loads(json.dumps(_pf_clean_572))
+            _pf_zero_572.update({"top_keys": 0, "leaf_count": 0})
+            _pf_zero_txt_572 = " ".join(_closing_report_semantics(_pf_label_572, _pf_zero_572))
+            pf_pos_edge_ok_572 = (
+                "非缺页/不可解析路径时 top_keys 与 leaf_count 须为正整数" in _pf_zero_txt_572
+            )
+            if not pf_pos_edge_ok_572:
+                print("quality_audit: selftest round572 zero stale missed %r" % _pf_zero_txt_572[:200])
+
+            _pf_two_572 = json.loads(json.dumps(_pf_base_572))
+            _pf_two_572.update({
+                "ok": False, "diff_count": 2, "top_keys": 2, "leaf_count": 2,
+                "diffs": [
+                    {"path": "meta/version", "kind": "value", "page": "0.9.299", "fresh": "0.9.300"},
+                    {"path": "meta/status", "kind": "type", "page": "str", "fresh": "int"},
+                ],
+            })
+            _pf_two_issues_572 = _closing_report_semantics(_pf_label_572, _pf_two_572)
+            _pf_dup_572 = json.loads(json.dumps(_pf_two_572))
+            _pf_dup_572["diffs"][1]["path"] = "meta/version"
+            _pf_dup_txt_572 = " ".join(_closing_report_semantics(_pf_label_572, _pf_dup_572))
+            _rels_572 = [r["id"] for r in CLOSING_SEMANTIC_RELATIONS]
+            pf_pos_edge_ok_572 = (
+                pf_pos_edge_ok_572
+                and _pf_two_issues_572 == []
+                and "diffs 的 path 不得重复（逐叶比对每个路径至多产生一条差异）" in _pf_dup_txt_572
+                and len(set(_rels_572)) == len(_rels_572)
+                and "page-nonfailure-top-keys-leaf-count-positive" in _rels_572
+                and "page-diffs-paths-unique" in _rels_572
+                and _rels_572.index("page-nonfailure-top-keys-leaf-count-positive")
+                + 1 == _rels_572.index("page-diffs-paths-unique")
+            )
+            if not pf_pos_edge_ok_572:
+                print("quality_audit: selftest round572 two/dup failed two=%r dup=%r"
+                      % (" | ".join(_pf_two_issues_572)[:160], _pf_dup_txt_572[:200]))
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round572 page contract error %s: %s"
+                  % (type(_e).__name__, _e))
+        record("page-nonfailure-positive-denominators-accept-real-clean-and-failure-and-reject-zero-stale",
+               pf_pos_real_ok_572)
+        record("page-diffs-unique-paths-accept-real-and-clean-and-reject-duplicate-path-drift",
+               pf_pos_edge_ok_572)
 
     fails = sum(1 for _, ok in results if not ok)
     print("quality_audit: selftest %d/%d passed" % (len(results) - fails, len(results)))
