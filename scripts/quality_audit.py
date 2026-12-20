@@ -854,6 +854,18 @@ counts 仍 57 键。新增两条主审计自检：closing-report-hygiene-accepts
 closing-report-hygiene-rejects-ten-path-and-control-drifts（五份报告与自检汇总的嵌套与顶层字符串中，/home/、/tmp/、盘符反斜杠、file://、
 /root/、/opt/、中文逗号后的绝对路径及换行/制表符十种漂移逐一命中）。主审计自检 147→149 条、七套合计 287→289 条；新增 9 条
 verified 定理（1175→1184），版本升至 0.9.288、页面叶值 80,904→80,985。
+
+
+第 561 轮：给收尾链路补真实故障注入的端到端自检。本轮不改生产校验逻辑，新增两条主审计自检：
+closing-reports-fault-injection-temp-fixtures-stay-sanitized-and-counted 把五份真实收尾报告
+复制到临时目录，依次注入缺文件、坏 JSON、顶层非对象、loader 抛含换行与临时绝对路径的异常，
+核对 _closing_reports_check 的 ok/checked/drifted/semantic/problems 计数及净化诊断单行零路径泄漏，
+并核对 _closing_reports_intake_failure 的守恒零分母与固定文案；
+selftest-summary-fault-injection-temp-fixtures-stay-sanitized-and-counted 对自检汇总临时副本
+注入缺文件、坏 JSON、实时汇总 drift、loader 异常，核对 _selftest_summary_report_check 的
+ok/drift/suite_total/case_total 与净化诊断，并核对 _selftest_summary_intake_failure 的 0/0/1
+守恒与文案。主审计自检 149→151 条、七套合计 289→291 条；info 仍 17 条、counts 仍 57 键；
+新增 9 条 verified 定理（1184→1193），版本升至 0.9.289、页面叶值 80,985→81,066。
 """
 import hashlib
 import importlib
@@ -10905,6 +10917,164 @@ def selftest():
                     and _path_leaks(both_515, (td_abs_514, root_abs_514)) == [td_abs_514, root_abs_514]
                 )
         record("write-report-failure-channels-are-probed-through-real-module-outputs", failure_channel_ok_515)
+
+        # 第561轮追加两条：对五份收尾报告与自检汇总的临时副本做真实故障注入，
+        # 走完整读取/解析/漂移/语义/聚合/接入失败链路，断言计数守恒、文案单行且零路径泄漏。
+        import copy as _copy_561
+
+        crf_ok_561 = False
+        try:
+            _crf_lives_561 = {}
+            for _lab_561, _fn_561 in CLOSING_REPORT_SPECS:
+                with open(os.path.join(D, _fn_561), encoding="utf-8") as _f_561:
+                    _crf_lives_561[_lab_561] = json.load(_f_561)
+            _crf_dir_561 = os.path.join(td, "closing-fault-561")
+            os.makedirs(_crf_dir_561, exist_ok=True)
+
+            def _crf_write_561():
+                for _lab_561, _fn_561 in CLOSING_REPORT_SPECS:
+                    with open(os.path.join(_crf_dir_561, _fn_561), "w", encoding="utf-8") as _f_561:
+                        json.dump(_crf_lives_561[_lab_561], _f_561, ensure_ascii=False, indent=2)
+
+            def _crf_clean_561(text):
+                return isinstance(text, str) and "\n" not in text and "\r" not in text and _path_leaks(text, (td,)) == []
+
+            _crf_write_561()
+            _crf_ok_run = _closing_reports_check(_crf_lives_561, root=_crf_dir_561)
+            if not (_crf_ok_run["ok"] is True and _crf_ok_run["checked"] == 5
+                    and _crf_ok_run["drifted"] == 0 and _crf_ok_run["semantic"] == 0
+                    and _crf_ok_run["problems"] == []):
+                raise ValueError("clean closing fixtures not accepted")
+
+            os.remove(os.path.join(_crf_dir_561, "page_freshness_report.json"))
+            _crf_missing = _closing_reports_check(_crf_lives_561, root=_crf_dir_561)
+            _crf_missing_text = " ".join(_crf_missing["problems"])
+            if not (_crf_missing["ok"] is False and _crf_missing["checked"] == 5
+                    and _crf_missing["drifted"] == 0 and _crf_missing["semantic"] == 0
+                    and len(_crf_missing["problems"]) == 1
+                    and "page_freshness_report.json" in _crf_missing_text
+                    and "读取/解析失败" in _crf_missing_text
+                    and _crf_clean_561(_crf_missing_text)):
+                raise ValueError("missing report fault not counted/sanitized")
+
+            with open(os.path.join(_crf_dir_561, "skill_plan_audit.json"), "w", encoding="utf-8") as _f_561:
+                _f_561.write("{broken-json-561")
+            _crf_badjson = _closing_reports_check(_crf_lives_561, root=_crf_dir_561)
+            _crf_badjson_text = " ".join(_crf_badjson["problems"])
+            if not (_crf_badjson["ok"] is False and len(_crf_badjson["problems"]) >= 2
+                    and "skill_plan_audit.json" in _crf_badjson_text
+                    and "读取/解析失败" in _crf_badjson_text
+                    and _crf_clean_561(_crf_badjson_text)):
+                raise ValueError("bad json fault not counted/sanitized")
+
+            with open(os.path.join(_crf_dir_561, "script_inventory_report.json"), "w", encoding="utf-8") as _f_561:
+                json.dump([], _f_561)
+            _crf_notobj = _closing_reports_check(_crf_lives_561, root=_crf_dir_561)
+            _crf_notobj_text = " ".join(_crf_notobj["problems"])
+            if not (_crf_notobj["ok"] is False
+                    and "script_inventory_report.json 顶层不是 JSON 对象" in _crf_notobj_text
+                    and _crf_clean_561(_crf_notobj_text)):
+                raise ValueError("non-object fault not counted/sanitized")
+
+            _crf_first_lab, _crf_first_fn = CLOSING_REPORT_SPECS[0]
+
+            def _crf_bad_loader_561(_p):
+                raise RuntimeError("fault-line\n" + os.path.join(_crf_dir_561, "secret.json"))
+
+            _crf_loader_res = _closing_report_check(
+                _crf_first_lab, os.path.join(_crf_dir_561, _crf_first_fn),
+                _crf_lives_561[_crf_first_lab], loader=_crf_bad_loader_561)
+            _crf_loader_text = " ".join(_crf_loader_res["problems"])
+            if not (_crf_loader_res["ok"] is False and len(_crf_loader_res["problems"]) == 1
+                    and "fault-line" in _crf_loader_text and "读取/解析失败" in _crf_loader_text
+                    and _crf_clean_561(_crf_loader_text)):
+                raise ValueError("loader exception not sanitized")
+
+            _crf_exc = RuntimeError("intake-fault\n" + os.path.join(ROOT, "data", "x-561.json"))
+            _crf_fail = _closing_reports_intake_failure(_crf_exc)
+            if not (_crf_fail["ok"] is False and _crf_fail["checked"] == 0
+                    and _crf_fail["drifted"] == 0 and _crf_fail["semantic"] == 0
+                    and _crf_fail["problems"] == 1
+                    and _crf_fail["info"].startswith("closing_reports: 收尾一致性检查未通过（1 项问题；")
+                    and "closing_reports: 接入运行失败 RuntimeError: intake-fault" in _crf_fail["error"]
+                    and _crf_clean_561(_crf_fail["info"]) and _crf_clean_561(_crf_fail["error"])
+                    and _path_leaks(_crf_fail["error"], (ROOT,)) == []):
+                raise ValueError("closing intake failure conservation/sanitize broken")
+            crf_ok_561 = True
+        except Exception as _e_561:  # noqa: BLE001
+            print("quality_audit: selftest round561 closing fault error %s: %s" % (type(_e_561).__name__, _e_561))
+        record("closing-reports-fault-injection-temp-fixtures-stay-sanitized-and-counted", crf_ok_561)
+
+        ssf_ok_561 = False
+        try:
+            with open(os.path.join(D, "selftest_summary_report.json"), encoding="utf-8") as _f_561:
+                _ssf_doc_561 = json.load(_f_561)
+            _ssf_path_561 = os.path.join(td, "selftest-summary-fault-561.json")
+
+            def _ssf_write_561(doc):
+                with open(_ssf_path_561, "w", encoding="utf-8") as _f_561:
+                    json.dump(doc, _f_561, ensure_ascii=False, indent=2)
+
+            _ssf_write_561(_ssf_doc_561)
+            _ssf_ok_run = _selftest_summary_report_check(_ssf_path_561, live_summary=_ssf_doc_561)
+            if not (_ssf_ok_run["ok"] is True and _ssf_ok_run["drift"] is False
+                    and _ssf_ok_run["suite_total"] == _ssf_doc_561["suite_total"]
+                    and _ssf_ok_run["case_total"] == _ssf_doc_561["case_total"]
+                    and _ssf_ok_run["problems"] == []):
+                raise ValueError("clean selftest summary not accepted")
+
+            _ssf_missing = _selftest_summary_report_check(
+                os.path.join(td, "missing-summary-561.json"), live_summary=_ssf_doc_561)
+            _ssf_missing_text = " ".join(_ssf_missing["problems"])
+            if not (_ssf_missing["ok"] is False and _ssf_missing["suite_total"] is None
+                    and _ssf_missing["case_total"] is None
+                    and "selftest_summary_report.json 读取/解析失败" in _ssf_missing_text
+                    and _crf_clean_561(_ssf_missing_text)):
+                raise ValueError("missing summary fault not sanitized")
+
+            with open(_ssf_path_561, "w", encoding="utf-8") as _f_561:
+                _f_561.write("{broken-summary-561")
+            _ssf_badjson = _selftest_summary_report_check(_ssf_path_561, live_summary=_ssf_doc_561)
+            _ssf_badjson_text = " ".join(_ssf_badjson["problems"])
+            if not (_ssf_badjson["ok"] is False and "读取/解析失败" in _ssf_badjson_text
+                    and _crf_clean_561(_ssf_badjson_text)):
+                raise ValueError("bad summary json not sanitized")
+
+            _ssf_write_561(_ssf_doc_561)
+            _ssf_live_drift = _copy_561.deepcopy(_ssf_doc_561)
+            _ssf_live_drift["case_total"] += 1
+            _ssf_drift_res = _selftest_summary_report_check(_ssf_path_561, live_summary=_ssf_live_drift)
+            _ssf_drift_text = " ".join(_ssf_drift_res["problems"])
+            if not (_ssf_drift_res["ok"] is False and _ssf_drift_res["drift"] is True
+                    and "case_total" in _ssf_drift_res["diffs"]
+                    and "与实时聚合输出不一致" in _ssf_drift_text
+                    and _crf_clean_561(_ssf_drift_text)):
+                raise ValueError("summary drift fault not counted/sanitized")
+
+            def _ssf_bad_loader_561(_p):
+                raise PermissionError("denied-line\n" + os.path.join(td, "secret-561.json"))
+
+            _ssf_loader_res = _selftest_summary_report_check(
+                _ssf_path_561, live_summary=_ssf_doc_561, loader=_ssf_bad_loader_561)
+            _ssf_loader_text = " ".join(_ssf_loader_res["problems"])
+            if not (_ssf_loader_res["ok"] is False and "denied-line" in _ssf_loader_text
+                    and "读取/解析失败" in _ssf_loader_text
+                    and _crf_clean_561(_ssf_loader_text)):
+                raise ValueError("summary loader exception not sanitized")
+
+            _ssf_exc = RuntimeError("summary-fault\n" + os.path.join(ROOT, "x-561.json"))
+            _ssf_fail = _selftest_summary_intake_failure(_ssf_exc)
+            if not (_ssf_fail["ok"] is False and _ssf_fail["suite_total"] == 0
+                    and _ssf_fail["case_total"] == 0 and _ssf_fail["problems"] == 1
+                    and _ssf_fail["info"].startswith("selftest_summary: data/selftest_summary_report.json 一致性检查未通过（1 项问题；")
+                    and "selftest_summary: 接入运行失败 RuntimeError: summary-fault" in _ssf_fail["error"]
+                    and _crf_clean_561(_ssf_fail["info"]) and _crf_clean_561(_ssf_fail["error"])
+                    and _path_leaks(_ssf_fail["error"], (ROOT,)) == []):
+                raise ValueError("summary intake failure conservation/sanitize broken")
+            ssf_ok_561 = True
+        except Exception as _e_561:  # noqa: BLE001
+            print("quality_audit: selftest round561 summary fault error %s: %s" % (type(_e_561).__name__, _e_561))
+        record("selftest-summary-fault-injection-temp-fixtures-stay-sanitized-and-counted", ssf_ok_561)
 
 
     fails = sum(1 for _, ok in results if not ok)

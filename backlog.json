@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-21 11:25",
+    "updated_at": "2026-12-21 12:25",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第560轮已给五份收尾报告与自检汇总补路径与控制字符卫生校验并扩为十项交叉核对清单（自检 149、七套 289）；下一步候选：异常分支在真实故障注入下的端到端演练（发布副本缺失/坏页/自检套件失败注入走收尾链路），以及历史债务（extras_detail 两件旧 docs-shadow、skill_plan 5 套 legacy、三塔/四级塔/遗迹血甲 pending、兵营反补线 pending、页面浏览器截图实测）择机推进。"
+    "next": "第561轮已给收尾链路补齐缺文件/坏 JSON/顶层非对象/loader 异常与自检汇总漂移的真实临时夹具故障注入自检（自检 151、七套 291）；下一步候选：在仓库副本上做子进程级端到端故障注入（发布副本缺失/坏页/自检套件失败注入走完整主审计收尾链路），以及历史债务（extras_detail 两件旧 docs-shadow、skill_plan 5 套 legacy、三塔/四级塔/遗迹血甲 pending、兵营反补线 pending、necrophos/clockwerk ability_base 空白、页面浏览器截图实测）择机推进。"
   },
   "queue": [
     {
@@ -7212,6 +7212,30 @@
       "unit": "counts",
       "status": "done",
       "at": "2026-12-21 11:25"
+    },
+    {
+      "id": "audit-round561-closing-fault-injection-selftests",
+      "target": {
+        "matchups": 555,
+        "inference": 592,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "current": {
+        "matchups": 555,
+        "inference": 1193,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "unit": "counts",
+      "status": "done",
+      "at": "2026-12-21 12:25"
     }
   ],
   "completed": [],
@@ -12452,8 +12476,31 @@
       },
       "at": "2026-12-21 11:25",
       "summary": "给五份收尾报告与自检汇总补全部字符串叶值的路径与控制字符卫生校验（新增 _CLOSING_REPORT_LOCAL_PATH_RE 与 _closing_report_hygiene_issues，递归检查本机绝对路径与换行/回车/制表符，缺失报告跳过；交叉核对成功 info 清单扩为十项并追加「收尾报告路径卫生」），新增正例与十漂移负例两条主审计自检（147→149、七套 287→289），info 仍 17 条、counts 仍 57 键；新增 9 条 verified 定理（1175→1184），版本 0.9.288、页面叶值 80,985。"
+    },
+    {
+      "round": 561,
+      "target": {
+        "matchups": 555,
+        "inference": 592,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "current": {
+        "matchups": 555,
+        "inference": 1193,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "at": "2026-12-21 12:25",
+      "summary": "给收尾链路补真实故障注入端到端自检：临时目录复制五份真实报告并逐一注入缺文件、坏 JSON、顶层非对象、loader 含换行与临时绝对路径异常，另对自检汇总临时副本注入缺文件、坏 JSON、实时 case_total 漂移、loader 异常，断言计数守恒、诊断单行零路径泄漏；新增两条主审计自检（149→151、七套 289→291），info 仍 17 条、counts 仍 57 键；新增 9 条 verified 定理（1184→1193），版本 0.9.289、页面叶值 81,066。"
     }
   ],
   "next": "第550轮已给五份收尾报告实时漂移比较补顶层键序契约并补五真实报告正例与倒序/缺键/多键/值差/同序/非对象负例；下一步候选：核对主审计 closing_reports/selftest_summary 接入异常失败通道（异常分支 INFO 与 counts 分母）与剩余跨报告字段边界，以及历史债务（extras_detail 两件旧 docs-shadow、skill_plan 5 套 legacy、三塔/四级塔/遗迹血甲 pending、兵营反补线 pending）择机推进。",
-  "updated_at": "2026-12-21 11:25"
+  "updated_at": "2026-12-21 12:25"
 }

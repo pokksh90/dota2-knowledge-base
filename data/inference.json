@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-21 11:25"
+    "last_updated": "2026-12-21 12:25"
   },
   "inferences": [
     {
@@ -15381,6 +15381,123 @@
       "derivation": "本轮新增 9 条 verified 定理（1175→1184），每条含 6 个标量字段与 3 条 premises 共 9 个叶值，页面叶值增加 9×9=81，从 80,904 增至 80,985；主审计新增正例与十漂移负例两条自检（147→149，七套合计 287→289），info 仍 17 条、counts 仍 57 键，版本从 0.9.287 升至 0.9.288。",
       "conclusion": "第560轮版本为 0.9.288，定理层 1184 条，主审计自检 149 条，页面叶值分母 80,985。",
       "application": "收尾构建后由 page_freshness_report 实测叶值 80,985 对齐本定理，README/index/backlog 同步该版本与计数。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-fault-injection-copies-real-five-reports-to-temp-fixture",
+      "title": "收尾故障注入自检以真实五份报告临时副本建立可复现基线",
+      "premises": [
+        "closing-report-hygiene-scans-all-strings-in-six-reports",
+        "crosscheck-inventory-conservation-selftest-rejects-fifteen-drifts",
+        "closing-report-hygiene-main-integrates-without-changing-info-or-counts"
+      ],
+      "derivation": "自检读取磁盘上 count_claim/page_freshness/script_inventory/leveling_budget/skill_plan_audit 五份真实报告，复制到临时目录后调用 _closing_reports_check，用相同 live_by_label 复算得到 ok=true、checked=5、drifted=0、semantic=0、problems=[]。",
+      "conclusion": "五份真实报告经临时目录重放仍与实时重算一致，可作为后续注入单个故障的干净基线。",
+      "application": "后续故障注入只需在临时副本上改一个文件或换 loader，不触碰仓库真实报告与只读哨兵。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-fault-injection-missing-file-reports-one-read-problem-and-zero-drift-semantic",
+      "title": "收尾故障注入缺一份报告时守恒为 5 查/0 漂移/0 语义/1 问题",
+      "premises": [
+        "closing-fault-injection-copies-real-five-reports-to-temp-fixture",
+        "closing-report-hygiene-skips-missing-reports-and-preserves-other-channels",
+        "closing-report-drift-must-report-top-level-key-order-when-keysets-equal"
+      ],
+      "derivation": "从临时目录删除 page_freshness_report.json 后，_closing_report_check 捕获读取异常并返回 ok=false、drift=false、semantic=false，_closing_reports_check 仍遍历固定五份，故 checked=5、drifted=0、semantic=0、problems 恰为 1 条且含文件名与「读取/解析失败」。",
+      "conclusion": "缺文件只进入读取失败通道，不会误记漂移或语义问题，聚合已查份数保持固定五份。",
+      "application": "收尾巡检若发现 checked 不是 5 或 drifted/semantic 被读取故障污染，可据此定位聚合器回归。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-fault-injection-bad-json-and-wrong-top-level-are-counted",
+      "title": "坏 JSON 与顶层非对象分别按读取解析失败和结构失败计数",
+      "premises": [
+        "closing-fault-injection-copies-real-five-reports-to-temp-fixture",
+        "closing-report-hygiene-rejects-absolute-local-path-patterns",
+        "crosscheck-inventory-conservation-selftest-rejects-fifteen-drifts"
+      ],
+      "derivation": "写入截断 JSON 的 skill_plan_audit.json 触发读取/解析失败且与既有缺页问题合并为至少 2 条；写入空数组的 script_inventory_report.json 触发「顶层不是 JSON 对象」且语义函数跳过非对象，不额外放大。",
+      "conclusion": "两类坏报告都返回 ok=false 并带稳定可定位文案，诊断合并后仍为单行且零临时路径泄漏。",
+      "application": "故障注入自检同时守护 JSON 解析分支与结构分支的报错粒度，防止笼统吞错或路径泄露。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-fault-injection-loader-exception-summary-is-single-line-without-temp-path",
+      "title": "loader 抛含换行与临时绝对路径的异常时收尾诊断净化为单行零泄漏",
+      "premises": [
+        "closing-fault-injection-copies-real-five-reports-to-temp-fixture",
+        "closing-report-hygiene-rejects-multiline-and-tab-control-chars",
+        "crosscheck-actual-and-skill-heroes-boundaries-accept-multidigit-and-zero-gap"
+      ],
+      "derivation": "注入 loader 抛出 RuntimeError(\"fault-line\\n\"+临时目录/secret.json)，_closing_report_check 以报告所在临时目录为 base 调用 _exception_summary，将绝对路径替换为 <file> 并压成单行，problems 恰为 1 条。",
+      "conclusion": "即使异常来自注入 loader，读取失败诊断也不含换行或临时目录绝对路径，同时保留原始故障关键词。",
+      "application": "真实运行中任何 loader 或异常源都沿同一净化通道进入收尾错误前缀，页面与报告不会回写本机路径。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-intake-failure-preserves-zero-denominators-and-sanitizes-root-path",
+      "title": "收尾接入异常分支保持已查漂移语义三零与问题一，并净化仓库根路径",
+      "premises": [
+        "closing-fault-injection-loader-exception-summary-is-single-line-without-temp-path",
+        "closing-crosscheck-info-success-problem-count-must-be-zero",
+        "crosscheck-actual-and-skill-heroes-rejects-bool-and-missing-keys"
+      ],
+      "derivation": "_closing_reports_intake_failure 接收含换行和仓库根路径的 RuntimeError，固定返回 ok=false、checked=0、drifted=0、semantic=0、problems=1，info 以「1 项问题；已查 0 份、漂移 0 份、语义问题 0 份」守恒，error 由 _exception_summary 净化掉仓库根。",
+      "conclusion": "接入级异常仍满足分母守恒和单行零根路径泄漏，info 与 error 文案与正常未通过分支可区分。",
+      "application": "当收尾检查整段抛异常时，主审计错误前缀仍只有一条且可追溯到异常类型，不会残留绝对路径。",
+      "confidence": "verified"
+    },
+    {
+      "id": "selftest-summary-fault-injection-cleans-missing-and-bad-json-reports",
+      "title": "自检汇总故障注入在缺文件与坏 JSON 下返回空计数与净化读取失败诊断",
+      "premises": [
+        "closing-fault-injection-missing-file-reports-one-read-problem-and-zero-drift-semantic",
+        "selftest-summary-top-level-key-order-pinned-to-ten-keys",
+        "selftest-summary-live-and-key-order-selftest-rejects-ten-drifts"
+      ],
+      "derivation": "将真实 selftest_summary_report.json 复制到临时路径，缺文件与截断 JSON 均使 _selftest_summary_report_check 捕获读取异常，返回 ok=false、suite_total=None、case_total=None，problems 含「selftest_summary_report.json 读取/解析失败」且单行无临时路径。",
+      "conclusion": "自检汇总读取故障在报告检查入口被统一净化，不泄露临时目录也不伪造套件或用例分母。",
+      "application": "收尾阶段若汇总文件缺失或损坏，主审计 selftest_summary 通道输出可定位诊断而非路径或堆栈。",
+      "confidence": "verified"
+    },
+    {
+      "id": "selftest-summary-fault-injection-detects-live-drift-without-path-leak",
+      "title": "自检汇总实时聚合漂移一例即报 case_total 差异且诊断不含临时路径",
+      "premises": [
+        "selftest-summary-fault-injection-cleans-missing-and-bad-json-reports",
+        "selftest-summary-suite-roster-rejects-removal-insertion-reorder-and-rename",
+        "crosscheck-actual-and-skill-heroes-boundaries-accept-multidigit-and-zero-gap"
+      ],
+      "derivation": "把 live_summary 的 case_total 加一后调用 _selftest_summary_report_check，drift=true、ok=false、diffs 含 case_total，problems 含「与实时聚合输出不一致」；loader 抛含换行与临时路径异常时诊断同样单行零泄漏。",
+      "conclusion": "从缺文件、坏 JSON 到实时值漂移再到 loader 异常，自检汇总检查的四类故障均被稳定计数与净化。",
+      "application": "自检报告任何字段被篡改或读取通道故障都会使收尾一致性变红，而不会污染报告内容。",
+      "confidence": "verified"
+    },
+    {
+      "id": "fault-injection-selftests-raise-main-audit-to-151-and-total-to-291",
+      "title": "两条故障注入自检使主审计自检增至 151 条、七套合计增至 291 条",
+      "premises": [
+        "closing-fault-injection-bad-json-and-wrong-top-level-are-counted",
+        "closing-intake-failure-preserves-zero-denominators-and-sanitizes-root-path",
+        "selftest-summary-fault-injection-detects-live-drift-without-path-leak"
+      ],
+      "derivation": "在 quality_audit selftest() 末尾新增 closing-reports-fault-injection-temp-fixtures-stay-sanitized-and-counted 与 selftest-summary-fault-injection-temp-fixtures-stay-sanitized-and-counted 两条 record，主审计由 149 增至 151，七套由 289 增至 291，且不改变 info 17 条与 counts 57 键。",
+      "conclusion": "故障注入演练以两条新增自检固化，不增加主审计输出条目或 counts 键，仅提升回归覆盖。",
+      "application": "selftest_summary_report.json 的 quality_audit=151、case_total=291 与主审计实测一致。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round561-audit-fault-injection-bump-version-to-0.9.289-and-leaf-count-to-81066",
+      "title": "第561轮故障注入自检与九条定理将版本升至 0.9.289、页面叶值增至 81,066",
+      "premises": [
+        "round560-audit-closing-report-hygiene-bump-version-to-0.9.288-and-leaf-count-to-80985",
+        "fault-injection-selftests-raise-main-audit-to-151-and-total-to-291",
+        "selftest-summary-fault-injection-cleans-missing-and-bad-json-reports"
+      ],
+      "derivation": "本轮新增 9 条 verified 定理（1184→1193），每条含 6 个标量字段与 3 条 premises 共 9 个叶值，页面叶值增加 9×9=81，从 80,985 增至 81,066；主审计自检 149→151、七套合计 289→291，info 仍 17 条、counts 仍 57 键，版本从 0.9.288 升至 0.9.289。",
+      "conclusion": "第561轮版本为 0.9.289，定理层 1193 条，主审计自检 151 条，页面叶值分母 81,066。",
+      "application": "收尾构建后由 page_freshness_report 实测叶值 81,066 对齐本定理，README/index/backlog 同步版本与计数。",
       "confidence": "verified"
     }
   ]
