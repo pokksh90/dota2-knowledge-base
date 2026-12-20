@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-21 10:25"
+    "last_updated": "2026-12-21 11:25"
   },
   "inferences": [
     {
@@ -15264,6 +15264,123 @@
       "derivation": "本轮新增 9 条 verified 定理（1166→1175），每条含 6 个标量字段与 3 条 premises 共 9 个叶值，页面叶值增加 9×9=81，从 80,823 增至 80,904；主审计新增三边界正例与十七漂移负例两条自检（145→147，七套合计 285→287），info 仍 17 条、counts 仍 57 键，版本从 0.9.286 升至 0.9.287。",
       "conclusion": "第559轮版本为 0.9.287，定理层 1175 条，主审计自检 147 条，页面叶值分母 80,904。",
       "application": "收尾构建后由 page_freshness_report 实测叶值 80,904 对齐本定理，README/index/backlog 同步该版本与计数。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-report-hygiene-scans-all-strings-in-six-reports",
+      "title": "收尾报告卫生检查递归遍历五份收尾报告与自检汇总的全部字符串叶值",
+      "premises": [
+        "round559-audit-closing-crosscheck-info-contract-bump-version-to-0.9.287-and-leaf-count-to-80904",
+        "closing-crosscheck-shared-constant-single-source-main-and-contract",
+        "closing-crosscheck-selftest-rejects-seventeen-drifts"
+      ],
+      "derivation": "主审计已将五份收尾报告与自检汇总纳入 closing_counts_crosscheck 单一错误前缀；卫生函数以固定 CLOSING_REPORT_SPECS 五标签加 SELFTEST_SUMMARY_LABEL 为根，递归处理 dict/list 直到字符串叶值，使任意嵌套位置都被同一规则覆盖。",
+      "conclusion": "六份报告中的全部字符串叶值都进入路径与控制字符卫生检查，不存在只查顶层而漏掉嵌套诊断或备注的盲区。",
+      "application": "任何生成报告在深层列表或对象写入本机路径或多行文本都会进入主审计错误通道，供收尾构建定位。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-report-hygiene-rejects-absolute-local-path-patterns",
+      "title": "收尾报告字符串禁止出现本机绝对路径特征",
+      "premises": [
+        "round559-audit-closing-crosscheck-info-contract-bump-version-to-0.9.287-and-leaf-count-to-80904",
+        "closing-crosscheck-selftest-rejects-seventeen-drifts",
+        "closing-crosscheck-shared-constant-single-source-main-and-contract"
+      ],
+      "derivation": "_CLOSING_REPORT_LOCAL_PATH_RE 匹配路径边界后的 /home/、/Users/、/tmp/、/var/、/private/、/root/、/opt/、/etc/、/usr/、/mnt/、/srv/、盘符反斜杠或 file:// 前缀；命中即报「不得包含本机绝对路径」，相对路径、http 链接与普通斜杠不命中。",
+      "conclusion": "报告若泄漏本机目录或文件 URL 会被判定为卫生问题，且合法相对路径说明不受影响。",
+      "application": "线上 raw 文件与本地生成报告保持可移植、可公开，不泄露开发机目录结构。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-report-hygiene-rejects-multiline-and-tab-control-chars",
+      "title": "收尾报告字符串须为单行且不得含回车换行或制表符",
+      "premises": [
+        "round559-audit-closing-crosscheck-info-contract-bump-version-to-0.9.287-and-leaf-count-to-80904",
+        "closing-crosscheck-shared-constant-single-source-main-and-contract",
+        "closing-crosscheck-selftest-rejects-seventeen-drifts"
+      ],
+      "derivation": "卫生遍历对每个字符串叶值检查是否含回车、换行或制表符，命中即报「须为单行（不得含换行、回车或制表符）」；该规则独立于路径匹配，二者可同时命中。",
+      "conclusion": "任何多行错误栈或带制表符的片段写入报告都会使交叉核对失败，保证报告文本单行可审。",
+      "application": "与主审计 errors/warnings/infos 的单行要求一致，防止收尾 JSON 诊断文本破坏页面与行式检索。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-report-hygiene-skips-missing-reports-and-preserves-other-channels",
+      "title": "卫生检查跳过缺失报告并由既有通道继续报告缺失",
+      "premises": [
+        "round559-audit-closing-crosscheck-info-contract-bump-version-to-0.9.287-and-leaf-count-to-80904",
+        "closing-crosscheck-selftest-rejects-seventeen-drifts",
+        "closing-crosscheck-selftest-boundaries-unrelated-errors-and-failure"
+      ],
+      "derivation": "_closing_report_hygiene_issues 对 reports 中标签取值与 selftest_report 为 None 时跳过递归，不重复报缺失；缺失实时报告与对象类型问题仍由 _closing_counts_crosscheck_issues 的既有分支逐项报告。",
+      "conclusion": "卫生检查只负责已存在报告的字符串内容，不改变缺失报告诊断与计数，避免同一缺失被重复计数。",
+      "application": "保持既有收尾报告缺失处理与主审计问题数语义不变，新增卫生检查属于正交增量。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-crosscheck-checklist-expanded-to-ten-items-with-hygiene-last",
+      "title": "交叉核对成功 info 清单扩展为十项且位于末尾",
+      "premises": [
+        "closing-crosscheck-info-fixed-nine-items-in-order",
+        "round559-audit-closing-crosscheck-info-contract-bump-version-to-0.9.287-and-leaf-count-to-80904",
+        "closing-crosscheck-shared-constant-single-source-main-and-contract"
+      ],
+      "derivation": "_CLOSING_CROSSCHECK_ITEMS 在原有九项之后追加「收尾报告路径卫生」，_CLOSING_CROSSCHECK_SUCCESS_BODY 由该元组自动生成，main() 与 info 正文契约共用同一常量，因此清单顺序必为原九项后接卫生项。",
+      "conclusion": "成功 info 正文固定为十项斜杠清单且卫生项居末，任何删改或调序都会被 info 契约拒绝。",
+      "application": "后续新增核对项只需向常量追加并同步文档，main 与校验端无需重复硬编码长句。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-report-hygiene-selftest-accepts-clean-and-relative-path-boundaries",
+      "title": "收尾报告卫生正例自检覆盖合法相对路径与空嵌套边界",
+      "premises": [
+        "closing-crosscheck-selftest-boundaries-unrelated-errors-and-failure",
+        "round559-audit-closing-crosscheck-info-contract-bump-version-to-0.9.287-and-leaf-count-to-80904",
+        "closing-crosscheck-selftest-rejects-seventeen-drifts"
+      ],
+      "derivation": "closing-report-hygiene-accepts-clean-and-relative-path-boundaries 构造五份收尾报告与自检汇总的合法夹具，含相对路径说明、http 链接、空对象/空数组、空字符串与多位数计数，断言零问题；普通夹具同样零问题。",
+      "conclusion": "合法报告与相对说明不会被误报为路径泄漏，正例边界得到回归保护。",
+      "application": "新增卫生检查可以安全落到真实报告上，且自检可防止正则收紧后误伤正常相对路径。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-report-hygiene-selftest-rejects-ten-path-and-control-drifts",
+      "title": "收尾报告卫生负例自检逐一拒绝十种路径与控制字符漂移",
+      "premises": [
+        "closing-crosscheck-selftest-rejects-seventeen-drifts",
+        "round559-audit-closing-crosscheck-info-contract-bump-version-to-0.9.287-and-leaf-count-to-80904",
+        "closing-crosscheck-selftest-boundaries-unrelated-errors-and-failure"
+      ],
+      "derivation": "closing-report-hygiene-rejects-ten-path-and-control-drifts 在五份报告与自检汇总的嵌套及顶层字符串中注入 /home/、/tmp/、盘符反斜杠、file://、/root/、/opt/、中文逗号后的绝对路径、换行与制表符十种单点漂移，并断言每次均命中对应路径或单行诊断文案。",
+      "conclusion": "十种漂移全部被拒绝且诊断可定位，卫生规则退化为只查部分报告或部分字符会立即使自检失败。",
+      "application": "作为主审计自检套件新增用例，将报告卫生契约固化为可重复执行的回归门槛。",
+      "confidence": "verified"
+    },
+    {
+      "id": "closing-report-hygiene-main-integrates-without-changing-info-or-counts",
+      "title": "收尾报告卫生并入既有交叉核对通道且不改 info 条数与 counts 键数",
+      "premises": [
+        "round559-audit-closing-crosscheck-info-contract-bump-version-to-0.9.287-and-leaf-count-to-80904",
+        "closing-crosscheck-shared-constant-single-source-main-and-contract",
+        "closing-crosscheck-selftest-boundaries-unrelated-errors-and-failure"
+      ],
+      "derivation": "main() 在既有 _lr_lives 与 _ss_live 上追加调用 _closing_report_hygiene_issues，并把返回问题并入同一 closing_counts_crosscheck 错误前缀；info 仍固定 17 条、counts 仍 57 键，只是成功正文清单由九项变十项。",
+      "conclusion": "新增卫生契约不增加 info 行或 counts 键，保持主审计输出结构与既有报告契约兼容。",
+      "application": "收尾构建无需调整 info 标签表与 counts 键表，仅通过标准错误前缀即可定位卫生问题。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round560-audit-closing-report-hygiene-bump-version-to-0.9.288-and-leaf-count-to-80985",
+      "title": "第560轮收尾报告卫生契约与九条定理将版本升至 0.9.288、页面叶值增至 80,985",
+      "premises": [
+        "round559-audit-closing-crosscheck-info-contract-bump-version-to-0.9.287-and-leaf-count-to-80904",
+        "closing-crosscheck-shared-constant-single-source-main-and-contract",
+        "closing-crosscheck-selftest-rejects-seventeen-drifts"
+      ],
+      "derivation": "本轮新增 9 条 verified 定理（1175→1184），每条含 6 个标量字段与 3 条 premises 共 9 个叶值，页面叶值增加 9×9=81，从 80,904 增至 80,985；主审计新增正例与十漂移负例两条自检（147→149，七套合计 287→289），info 仍 17 条、counts 仍 57 键，版本从 0.9.287 升至 0.9.288。",
+      "conclusion": "第560轮版本为 0.9.288，定理层 1184 条，主审计自检 149 条，页面叶值分母 80,985。",
+      "application": "收尾构建后由 page_freshness_report 实测叶值 80,985 对齐本定理，README/index/backlog 同步该版本与计数。",
       "confidence": "verified"
     }
   ]

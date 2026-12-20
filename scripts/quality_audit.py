@@ -838,6 +838,22 @@ quality-report-info-body-closing-crosscheck-segments-rejects-seventeen-drifts（
 清空前缀后成功问题数漂移、清空前缀后失败零问题十七种单点漂移逐一命中）。主审计自检 145→147 条、七套合计 285→287 条；info 仍 17 条、
 counts 仍 57 键；新增 9 条 verified 定理（1166→1175），版本升至 0.9.287、页面叶值
 80,823→80,904。
+
+
+第 560 轮：给五份收尾报告与自检汇总补字符串叶值的路径与控制字符卫生契约。本轮新增常量
+_CLOSING_REPORT_LOCAL_PATH_RE 与只读函数 _closing_report_hygiene_issues(reports,
+selftest_report=None)：对五份收尾报告（count_claim_report、page_freshness_report、
+script_inventory_report、leveling_budget_report、skill_plan_audit）及 selftest_summary_report
+递归遍历全部字符串叶值，含换行/回车/制表符即报「须为单行」，含本机绝对路径特征（/home/、
+/Users/、/tmp/、/var/、/private/、/root/、/opt/、/etc/、/usr/、/mnt/、/srv/、盘符反斜杠或
+file://）即报「不得包含本机绝对路径」；缺失报告仍由既有通道报告，本函数跳过 None。
+_CLOSING_CROSSCHECK_ITEMS 末尾追加第十项「收尾报告路径卫生」，main() 把结果并入同一
+closing_counts_crosscheck 错误前缀，info 正文格式跟随常量变为十项清单，info 仍 17 条、
+counts 仍 57 键。新增两条主审计自检：closing-report-hygiene-accepts-clean-and-relative-path-boundaries
+（合法夹具零误报，含相对路径、http 链接、空容器与多位数计数两个边界）与
+closing-report-hygiene-rejects-ten-path-and-control-drifts（五份报告与自检汇总的嵌套与顶层字符串中，/home/、/tmp/、盘符反斜杠、file://、
+/root/、/opt/、中文逗号后的绝对路径及换行/制表符十种漂移逐一命中）。主审计自检 147→149 条、七套合计 287→289 条；新增 9 条
+verified 定理（1175→1184），版本升至 0.9.288、页面叶值 80,904→80,985。
 """
 import hashlib
 import importlib
@@ -2682,6 +2698,38 @@ def _closing_reports_intake_failure(exc):
     }
 
 
+_CLOSING_REPORT_LOCAL_PATH_RE = re.compile(
+    r"(?:^|[\s\"\'(=，;；|])(?:/(?:home|Users|tmp|var|private|root|opt|etc|usr|mnt|srv)/|[A-Za-z]:\\|file://)")
+
+
+def _closing_report_hygiene_issues(reports, selftest_report=None):
+    """第560轮：核对五份收尾报告与自检汇总全部字符串叶值的绝对路径与控制字符卫生。"""
+    issues = []
+    if not isinstance(reports, dict):
+        return ["实时收尾报告集合须为对象"]
+    docs = [(label, reports.get(label)) for label, _fname in CLOSING_REPORT_SPECS]
+    docs.append((SELFTEST_SUMMARY_LABEL, selftest_report))
+
+    def _walk(label, value, path):
+        where = path or "(顶层)"
+        if isinstance(value, str):
+            if any(ch in value for ch in "\r\n\t"):
+                issues.append("%s 的 %s 须为单行（不得含换行、回车或制表符）" % (label, where))
+            if _CLOSING_REPORT_LOCAL_PATH_RE.search(value):
+                issues.append("%s 的 %s 不得包含本机绝对路径" % (label, where))
+        elif isinstance(value, dict):
+            for k, v in value.items():
+                _walk(label, v, ("%s.%s" % (path, k)) if path else str(k))
+        elif isinstance(value, list):
+            for i, v in enumerate(value):
+                _walk(label, v, ("%s[%d]" % (path, i)) if path else "[%d]" % i)
+
+    for label, doc in docs:
+        if doc is not None:
+            _walk(label, doc, "")
+    return issues
+
+
 def _closing_counts_crosscheck_issues(counts, reports, selftest_report=None):
     """只读核对主审计 counts 分源计数与五份实时收尾报告、自检汇总报告是否同源一致。"""
     issues = []
@@ -3488,6 +3536,7 @@ _CLOSING_CROSSCHECK_ITEMS = (
     "index 版本与磁盘页指纹",
     "backlog 末轮与 index/counts 同源",
     "index 模块表与实时分母同源",
+    "收尾报告路径卫生",
 )
 _CLOSING_CROSSCHECK_SUCCESS_BODY = "/".join(_CLOSING_CROSSCHECK_ITEMS)
 _QUALITY_COUNTS_KEYS = (
@@ -4695,7 +4744,7 @@ def _quality_info_body_issues(report):
             _check_int(14, "漂移报告数", int(_m.group(3)), "closing_reports_drifted")
             _check_int(14, "语义问题数", int(_m.group(4)), "closing_reports_semantic")
 
-    # 15 closing_counts_crosscheck：固定九项核对清单/整句，问题数 ← errors 中该前缀条数
+    # 15 closing_counts_crosscheck：固定十项核对清单/整句，问题数 ← errors 中该前缀条数
     _xc = infos[15]
     _xc_want = sum(1 for _e in errors if isinstance(_e, str)
                    and _e.startswith("closing_counts_crosscheck:"))
@@ -4708,14 +4757,14 @@ def _quality_info_body_issues(report):
             + r"（(.*)；问题 (\d+)）$", _xc)
         if not _m:
             issues.append(
-                "infos 第 %d 条（%s）正文成功文案须为固定整句（九项核对斜杠清单；问题 数）且末尾无多余字符"
+                "infos 第 %d 条（%s）正文成功文案须为固定整句（十项核对斜杠清单；问题 数）且末尾无多余字符"
                 % (16, _label(15)))
         else:
             _xc_body = _m.group(1)
             _xc_got = int(_m.group(2))
             if _xc_body != _CLOSING_CROSSCHECK_SUCCESS_BODY:
                 issues.append(
-                    "infos 第 %d 条（%s）正文九项核对清单须按固定顺序且逐项完整"
+                    "infos 第 %d 条（%s）正文十项核对清单须按固定顺序且逐项完整"
                     % (16, _label(15)))
     else:
         _m = re.match(
@@ -4723,7 +4772,7 @@ def _quality_info_body_issues(report):
             + r"（(\d+) 项问题）$", _xc)
         if not _m:
             issues.append(
-                "infos 第 %d 条（%s）正文须为固定成功整句（九项核对斜杠清单；问题 数）或固定未通过整句（问题 数）"
+                "infos 第 %d 条（%s）正文须为固定成功整句（十项核对斜杠清单；问题 数）或固定未通过整句（问题 数）"
                 % (16, _label(15)))
         else:
             _xc_got = int(_m.group(1))
@@ -7812,8 +7861,8 @@ def selftest():
                     "script_inventory: README 口径表与收尾命令块提及 scripts/ 脚本 7 支、说明正文另提及 4 支（其中仅正文 0 支）；目录树职责属审计/软检查/收尾同步的实际脚本 7 支（未提及 0、幽灵 0、角色不符 0；幽灵与角色不符含正文提及）",
                     "selftest_summary: 夹具汇总与实时七套聚合一致（套件 7、用例 244、ok=true）",
                     "closing_reports: 五份收尾软检查报告与实时重算及关键分母语义校验一致（count_claim_report、page_freshness_report、script_inventory_report、leveling_budget_report、skill_plan_audit；顶层键 10/11/17/5/8；语义问题 0）",
-                    "closing_counts_crosscheck: 五份收尾报告与自检汇总同 counts 分源计数交叉核对一致"
-                    "（count_claim/page_freshness/script_inventory 五分区与注释与说明正文守恒/skill_plan_audit/leveling_budget/selftest/index 版本与磁盘页指纹/backlog 末轮与 index/counts 同源/index 模块表与实时分母同源；问题 0）",
+                    _CLOSING_CROSSCHECK_SUCCESS_LEAD + "（"
+                    + _CLOSING_CROSSCHECK_SUCCESS_BODY + "；问题 0）",
                     "quality_report_contract: 自校核本报告顶层 8 键、counts %d 键、info 标签序列 %d 条、info 正文分母同源与列表行格式（问题 0）"
                     % (len(_QUALITY_COUNTS_KEYS), len(_QUALITY_INFO_LABEL_SEQUENCE)),
                 ]
@@ -10519,17 +10568,17 @@ def selftest():
             _qxc_cases_559 = (
                 (_qxc_mut_body_559("count_claim/page_freshness",
                                    "page_freshness/count_claim"),
-                 "正文九项核对清单须按固定顺序且逐项完整"),
+                 "正文十项核对清单须按固定顺序且逐项完整"),
                 (_qxc_mut_body_559("/leveling_budget", ""),
-                 "正文九项核对清单须按固定顺序且逐项完整"),
+                 "正文十项核对清单须按固定顺序且逐项完整"),
                 (_qxc_mut_body_559("/selftest", "/selftest/selftest"),
-                 "正文九项核对清单须按固定顺序且逐项完整"),
+                 "正文十项核对清单须按固定顺序且逐项完整"),
                 (_qxc_mut_body_559("index 模块表与实时分母同源", "index 模块表与实时分母同源/额外项"),
-                 "正文九项核对清单须按固定顺序且逐项完整"),
+                 "正文十项核对清单须按固定顺序且逐项完整"),
                 (_qxc_mut_body_559("同源/index 模块表", "同源index 模块表"),
-                 "正文九项核对清单须按固定顺序且逐项完整"),
+                 "正文十项核对清单须按固定顺序且逐项完整"),
                 (lambda d: d["infos"].__setitem__(15, d["infos"][15] + "x"),
-                 "成功文案须为固定整句（九项核对斜杠清单；问题 数）且末尾无多余字符"),
+                 "成功文案须为固定整句（十项核对斜杠清单；问题 数）且末尾无多余字符"),
                 (_qxc_mut_body_559("问题 0", "问题 1"), "正文问题数须等于 errors 前缀条数=0（实得 1）"),
             )
             # 单独处理基于失败行的变体。
@@ -10544,21 +10593,21 @@ def selftest():
                 (lambda d: d["infos"].__setitem__(
                     15, _CLOSING_CROSSCHECK_FAIL_LEAD + "（"
                     + _CLOSING_CROSSCHECK_SUCCESS_BODY + "；问题 0）"),
-                 "固定成功整句（九项核对斜杠清单；问题 数）或固定未通过整句（问题 数）"),
+                 "固定成功整句（十项核对斜杠清单；问题 数）或固定未通过整句（问题 数）"),
                 (lambda d: d["infos"].__setitem__(
                     15, _CLOSING_CROSSCHECK_SUCCESS_LEAD + "（"
                     + _CLOSING_CROSSCHECK_SUCCESS_BODY + "；问题 0"),
-                 "成功文案须为固定整句（九项核对斜杠清单；问题 数）且末尾无多余字符"),
+                 "成功文案须为固定整句（十项核对斜杠清单；问题 数）且末尾无多余字符"),
                 (lambda d: d["infos"].__setitem__(
                     15, "closing_counts_crosscheck: 五份报告交叉核对一致（分源计数；问题 0）"),
-                 "固定成功整句（九项核对斜杠清单；问题 数）或固定未通过整句（问题 数）"),
+                 "固定成功整句（十项核对斜杠清单；问题 数）或固定未通过整句（问题 数）"),
                 (lambda d: d["infos"].__setitem__(
                     15, _CLOSING_CROSSCHECK_SUCCESS_LEAD + "（不是固定清单；问题 0）"),
-                 "正文九项核对清单须按固定顺序且逐项完整"),
+                 "正文十项核对清单须按固定顺序且逐项完整"),
                 (lambda d: d["infos"].__setitem__(
                     15, _CLOSING_CROSSCHECK_SUCCESS_LEAD + "（"
                     + _CLOSING_CROSSCHECK_SUCCESS_BODY + "/；问题 0）"),
-                 "正文九项核对清单须按固定顺序且逐项完整"),
+                 "正文十项核对清单须按固定顺序且逐项完整"),
                 (lambda d: (_qn_errors_clear_537(d),
                             d["infos"].__setitem__(
                                 15, _CLOSING_CROSSCHECK_SUCCESS_LEAD + "（"
@@ -10584,6 +10633,95 @@ def selftest():
             print("quality_audit: selftest round559 negative error %s: %s" % (type(_e).__name__, _e))
         record("quality-report-info-body-closing-crosscheck-segments-rejects-seventeen-drifts",
                qri_crosscheck_reject_ok_559)
+
+        # 第560轮：收尾报告路径与控制字符卫生（五份收尾报告 + 自检汇总）正例与十种漂移负例。
+        crh_accept_ok_560 = False
+        try:
+            def _crh_fixture_560(edge=False):
+                rep = {}
+                for i, label in enumerate(k for k, _f in CLOSING_REPORT_SPECS):
+                    if edge:
+                        rep[label] = {
+                            "generated_by": "scripts/quality_audit.py",
+                            "nested": {"empty": {}, "items": [], "n": i * 10},
+                            "note": "相对路径 data/page_freshness_report.json 与 http://example.com/a 合法",
+                        }
+                    else:
+                        rep[label] = {"pad": "说明 %d" % (i + 1), "flag": i % 2 == 0, "n": i}
+                ss = {
+                    "generated_by": SELFTEST_SUMMARY_GENERATED_BY,
+                    "suites": [{"name": "quality_audit", "note": "a/b 相对说明"}],
+                }
+                if edge:
+                    ss = {"generated_by": SELFTEST_SUMMARY_GENERATED_BY, "suites": [], "nested": {"k": ""}}
+                return rep, ss
+
+            _crh0, _crhs0 = _crh_fixture_560(False)
+            _crh1, _crhs1 = _crh_fixture_560(True)
+            _crh_p0 = _closing_report_hygiene_issues(_crh0, _crhs0)
+            _crh_p1 = _closing_report_hygiene_issues(_crh1, _crhs1)
+            if _crh_p0 or _crh_p1:
+                print("quality_audit: selftest round560 positive rejected %s | %s"
+                      % (" ".join(_crh_p0)[:160], " ".join(_crh_p1)[:160]))
+            else:
+                crh_accept_ok_560 = True
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round560 positive error %s: %s" % (type(_e).__name__, _e))
+        record("closing-report-hygiene-accepts-clean-and-relative-path-boundaries",
+               crh_accept_ok_560)
+
+        crh_reject_ok_560 = False
+        try:
+            _CCL_560 = "data/count_claim_report.json"
+            _CPF_560 = "data/page_freshness_report.json"
+            _CSI_560 = "data/script_inventory_report.json"
+            _CLB_560 = "data/leveling_budget_report.json"
+            _CSP_560 = "data/skill_plan_audit.json"
+
+            def _crh_mut_560(label, fn, use_ss=False):
+                rep, ss = _crh_fixture_560(False)
+                if use_ss:
+                    fn(ss)
+                else:
+                    fn(rep[label])
+                return " ".join(_closing_report_hygiene_issues(rep, ss))
+
+            _crh_cases_560 = (
+                (lambda: _crh_mut_560(_CCL_560, lambda d: d.__setitem__("note", "/home/user/secret.txt")),
+                 "不得包含本机绝对路径"),
+                (lambda: _crh_mut_560(_CPF_560, lambda d: d.__setitem__("note", "见 /tmp/page.html 说明")),
+                 "不得包含本机绝对路径"),
+                (lambda: _crh_mut_560(_CSI_560, lambda d: d.__setitem__("note", "C:\\Users\\demo\\index.html")),
+                 "不得包含本机绝对路径"),
+                (lambda: _crh_mut_560(_CLB_560, lambda d: d.__setitem__("note", "file:///var/tmp/x")),
+                 "不得包含本机绝对路径"),
+                (lambda: _crh_mut_560(_CSP_560, lambda d: d.__setitem__("note", "第一行\n第二行")),
+                 "须为单行（不得含换行、回车或制表符）"),
+                (lambda: _crh_mut_560(_CCL_560, lambda d: d.__setitem__("note", "含制表符\t文本")),
+                 "须为单行（不得含换行、回车或制表符）"),
+                (lambda: _crh_mut_560(_CPF_560, lambda d: d.__setitem__("note", "/root/secret")),
+                 "不得包含本机绝对路径"),
+                (lambda: _crh_mut_560(_CSI_560, lambda d: d.__setitem__("note", "前缀 /opt/app/x 后缀")),
+                 "不得包含本机绝对路径"),
+                (lambda: _crh_mut_560(_CSP_560, lambda d: d.__setitem__("note", "错误，/home/u/x")),
+                 "不得包含本机绝对路径"),
+                (lambda: _crh_mut_560(None, lambda d: d.__setitem__("generated_by", "file:///x"),
+                                      use_ss=True),
+                 "不得包含本机绝对路径"),
+            )
+            _crh_ok_560 = True
+            for _mut_560, _expect_560 in _crh_cases_560:
+                _joined_560 = _mut_560()
+                if _expect_560 not in _joined_560:
+                    _crh_ok_560 = False
+                    print("quality_audit: selftest round560 miss %s -> %s"
+                          % (_expect_560, _joined_560[:260]))
+                    break
+            crh_reject_ok_560 = _crh_ok_560
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round560 negative error %s: %s" % (type(_e).__name__, _e))
+        record("closing-report-hygiene-rejects-ten-path-and-control-drifts",
+               crh_reject_ok_560)
 
         # 第514轮追加两条：评估共享模块抽离风险后不改结构，改为七支脚本本地路径守卫与异常摘要的差分一致性测试，
         # 以及成功行/失败恢复路径的绝对路径排查夹具。
@@ -18400,6 +18538,7 @@ def main():
     _xc_issues_533 = _closing_counts_crosscheck_issues(_counts_533, _lr_lives, _ss_live)
     _xc_issues_533 += _closing_index_align_issues(_lr_lives, idx, _disk_fp_555)
     _xc_issues_533 += _closing_inventory_conservation_issues(_lr_lives)
+    _xc_issues_533 += _closing_report_hygiene_issues(_lr_lives, _ss_live)
     _tac_557 = tactics if isinstance(tactics, dict) else {}
     _dec_557 = _tac_557.get("decisions") if isinstance(_tac_557.get("decisions"), dict) else {}
     _lan_557 = _tac_557.get("laning") if isinstance(_tac_557.get("laning"), dict) else {}
