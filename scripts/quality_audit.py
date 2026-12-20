@@ -921,6 +921,21 @@ page-freshness-info-formatter-keeps-three-site-branches-and-path-hygiene 断言�
 副本一致/落后含 extras 分类/未见三分支的固定文案与零临时路径泄漏。
 主审计自检 155→157 条、七套合计 295→297 条（19/11/12/13/52/33/157）；info 仍 17 条、
 counts 仍 57 键；新增 9 条 verified 定理（1211→1220），版本升至 0.9.292、页面叶值 81,228→81,309。
+
+第 565 轮：给 page_freshness_report 的 extras 与 extras_detail 名字补安全 basename 只读契约：
+新增 _sem_extra_basename_problem(name)，要求名字为非空字符串且不得为 . / ..、不得含 / 或 \、
+不得含控制字符、不得为 index.html；site_copy.extras 逐项与 extras_detail[i].name 分别 fail-closed
+报错，CLOSING_SEMANTIC_RELATIONS 由 103 条扩为 105 条（新增 page-extras-names-basename 与
+page-extras-detail-names-basename 两条，防 docs/<name> 拼接越界或把受排除的 index.html 重新列为
+额外文件）。新增两条主审计自检：
+page-extras-basename-contract-accepts-real-and-valid-weird-and-rejects-seven-drifts 用真实磁盘
+页面报告与合法奇怪基名（..double/.hidden/含空格名）零误报，并断言空串、.、..、index.html、
+sub/x、反斜杠、换行七种名字漂移同时命中 extras 与 extras_detail 两处诊断；
+site-copy-report-odd-valid-basenames-pass-basename-contract-without-index-or-directories 在临时目录
+用真实 check_page_freshness.site_copy_report() 枚举上述奇怪但合法文件，断言 index.html 与目录不进
+extras、名字升序、三项均 orphan 且经 _closing_report_semantics 零问题。
+主审计自检 157→159 条、七套合计 297→299 条（19/11/12/13/52/33/159）；info 仍 17 条、
+counts 仍 57 键；新增 9 条 verified 定理（1220→1229），版本升至 0.9.293、页面叶值 81,309→81,390。
 """
 import hashlib
 import importlib
@@ -1596,6 +1611,8 @@ CLOSING_SEMANTIC_RELATIONS = (
     {"id": "page-site-same-fingerprints", "label": "data/page_freshness_report.json", "description": "same 为真时 site 与 repo 的 bytes/sha256 必须相等"},
     {"id": "page-extras-detail-sorted-unique", "label": "data/page_freshness_report.json", "description": "extras 与 extras_detail 名字须为严格升序且不重复的字符串序列"},
     {"id": "page-extras-detail-item-shape", "label": "data/page_freshness_report.json", "description": "extras_detail 每项须含固定八键且字段类型与 kind 枚举合法"},
+    {"id": "page-extras-names-basename", "label": "data/page_freshness_report.json", "description": "extras 每项须为非空安全 basename（不得为 . 或 ..、不得含 / 或 \\、不得含控制字符、不得为 index.html）"},
+    {"id": "page-extras-detail-names-basename", "label": "data/page_freshness_report.json", "description": "extras_detail 每项 name 须满足同一安全 basename 约束"},
     {"id": "page-extras-detail-shadow-branch", "label": "data/page_freshness_report.json", "description": "docs-shadow 项 docs_path 须为 docs/<name>、docs_bytes/docs_sha256 有效且 same_as_docs 与指纹一致"},
     {"id": "page-extras-detail-orphan-branch", "label": "data/page_freshness_report.json", "description": "orphan 项 docs_path/docs_bytes/docs_sha256/same_as_docs 须全为 null"},
     {"id": "page-site-absent-no-fingerprints", "label": "data/page_freshness_report.json", "description": "site_copy.present 为假时不得带非空 site/repo 指纹与 same 标志"},
@@ -1821,6 +1838,21 @@ def _sem_nonneg_int(value):
 def _sem_hex64(value):
     """64 位小写十六进制 SHA256 字符串（与 hashlib.hexdigest() 口径一致）。"""
     return isinstance(value, str) and re.fullmatch(r"[0-9a-f]{64}", value) is not None
+
+
+def _sem_extra_basename_problem(name):
+    """第565轮：extras/extras_detail 的名字必须是可直接拼进 docs/<name> 的安全 basename。"""
+    if not isinstance(name, str) or not name:
+        return "须为非空字符串"
+    if name in (".", ".."):
+        return "不得为 . 或 .."
+    if "/" in name or "\\" in name:
+        return "不得含路径分隔符 / 或 \\"
+    if name == "index.html":
+        return "不得为 index.html"
+    if any(ord(ch) < 32 or ord(ch) == 127 for ch in name):
+        return "不得含控制字符"
+    return None
 
 
 def _sem_count_actual_key_ok(key):
@@ -2149,6 +2181,10 @@ def _closing_report_semantics(label, doc):
                 if (any(not isinstance(x, str) for x in extras)
                         or any(extras[i] >= extras[i + 1] for i in range(len(extras) - 1))):
                     bad("site_copy.extras", "须为严格升序且不重复的字符串数组")
+                for _eidx, _ename in enumerate(extras):
+                    if _sem_extra_basename_problem(_ename) is not None:
+                        bad("site_copy.extras[%d]" % _eidx,
+                            "须为非空安全 basename（不得为 . 或 ..、不得含 / 或 \\、不得含控制字符、不得为 index.html）")
                 fixed_keys = ("name", "bytes", "sha256", "kind", "docs_path",
                               "docs_bytes", "docs_sha256", "same_as_docs")
                 dnames = []
@@ -2174,6 +2210,9 @@ def _closing_report_semantics(label, doc):
                     )
                     if not shape_ok:
                         bad("site_copy.extras_detail[%d]" % idx, "须含固定八键且字段类型与 kind 枚举合法")
+                    if _sem_extra_basename_problem(name) is not None:
+                        bad("site_copy.extras_detail[%d].name" % idx,
+                            "须为非空安全 basename（不得为 . 或 ..、不得含 / 或 \\、不得含控制字符、不得为 index.html）")
                     kind = item.get("kind")
                     if kind == "docs-shadow":
                         expect_path = ("docs/" + name) if isinstance(name, str) else None
@@ -6605,6 +6644,8 @@ def selftest():
             "page-site-same-fingerprints": ("data/page_freshness_report.json", mut_set("site_copy.repo_sha256", "bb"), "same 为真时 site_sha256 须等于 repo_sha256"),
             "page-extras-detail-sorted-unique": ("data/page_freshness_report.json", mut_extras_517([orphan_b_517, orphan_a_517]), "严格升序且不重复"),
             "page-extras-detail-item-shape": ("data/page_freshness_report.json", mut_extras_517([_mk_extra_517("a.bin", "a" * 64, "weird", size=3)]), "固定八键且字段类型与 kind 枚举合法"),
+            "page-extras-names-basename": ("data/page_freshness_report.json", mut_extras_517([_mk_extra_517("index.html", "a" * 64, "orphan", size=2)]), "site_copy.extras[0] 须为非空安全 basename"),
+            "page-extras-detail-names-basename": ("data/page_freshness_report.json", mut_extras_517([_mk_extra_517("sub/x", "a" * 64, "orphan", size=2)]), "site_copy.extras_detail[0].name 须为非空安全 basename"),
             "page-extras-detail-shadow-branch": ("data/page_freshness_report.json", mut_extras_517([dict(shadow_ok_517, same_as_docs=False)]), "docs-shadow 分支 docs_path/docs_bytes/docs_sha256/same_as_docs 须与指纹一致"),
             "page-extras-detail-orphan-branch": ("data/page_freshness_report.json", mut_extras_517([dict(orphan_a_517, docs_path="docs/a.bin")]), "orphan 分支 docs_path/docs_bytes/docs_sha256/same_as_docs 须全为 null"),
             "page-site-absent-no-fingerprints": ("data/page_freshness_report.json", mut_set("site_copy.present", False), "present 为假时不得带非空指纹或 same 标志"),
@@ -11649,6 +11690,86 @@ def selftest():
                resident_root_ok_564)
         record("page-freshness-info-formatter-keeps-three-site-branches-and-path-hygiene",
                formatter_ok_564)
+
+        # 第565轮：extras/extras_detail 名字补安全 basename 契约，并验证真实枚举的奇怪但合法基名。
+        page_extras_basename_ok_565 = False
+        page_extras_real_enum_ok_565 = False
+        try:
+            _pf_label_565 = "data/page_freshness_report.json"
+            with open(os.path.join(ROOT, "data", "page_freshness_report.json"), encoding="utf-8") as _f565:
+                _pf_disk_565 = json.load(_f565)
+            _base_pf_565 = json.loads(json.dumps(base_510[_pf_label_565]))
+
+            def _orphan_565(name):
+                return {"name": name, "bytes": 3, "sha256": "a" * 64, "kind": "orphan",
+                        "docs_path": None, "docs_bytes": None, "docs_sha256": None,
+                        "same_as_docs": None}
+
+            _valid_names_565 = ["..double", ".hidden", "a b.bin"]
+            _good_pf_565 = json.loads(json.dumps(_base_pf_565))
+            _good_pf_565["site_copy"]["extras"] = list(_valid_names_565)
+            _good_pf_565["site_copy"]["extras_detail"] = [_orphan_565(n) for n in _valid_names_565]
+            _good_issues_565 = _closing_report_semantics(_pf_label_565, _good_pf_565)
+            _drift_names_565 = ["", ".", "..", "index.html", "sub/x", "a\\b", "bad\nname"]
+            _drifts_ok_565 = True
+            for _nm_565 in _drift_names_565:
+                _bad_pf_565 = json.loads(json.dumps(_good_pf_565))
+                _bad_pf_565["site_copy"]["extras"] = [_nm_565]
+                _bad_pf_565["site_copy"]["extras_detail"] = [_orphan_565(_nm_565)]
+                _joined_565 = " ".join(_closing_report_semantics(_pf_label_565, _bad_pf_565))
+                if ("site_copy.extras[0] 须为非空安全 basename" not in _joined_565
+                        or "site_copy.extras_detail[0].name 须为非空安全 basename" not in _joined_565):
+                    _drifts_ok_565 = False
+                    print("quality_audit: selftest round565 basename drift missed %r -> %s"
+                          % (_nm_565, _joined_565[:240]))
+                    break
+            page_extras_basename_ok_565 = (
+                _closing_report_semantics(_pf_label_565, _pf_disk_565) == []
+                and _good_issues_565 == []
+                and _drifts_ok_565
+            )
+            if not page_extras_basename_ok_565:
+                print("quality_audit: selftest round565 basename contract failed len=%d drifts=%r"
+                      % (len(_good_issues_565), _drifts_ok_565))
+
+            import check_page_freshness as _cpf_565
+
+            with tempfile.TemporaryDirectory() as _td_565:
+                _sdir_565 = os.path.join(_td_565, "site")
+                _ddir_565 = os.path.join(_td_565, "docs")
+                os.makedirs(_sdir_565)
+                os.makedirs(_ddir_565)
+                _page_565 = os.path.join(_ddir_565, "index.html")
+                _copy_565 = os.path.join(_sdir_565, "index.html")
+                with open(_page_565, "wb") as _f565:
+                    _f565.write(b"<html>ok</html>")
+                with open(_copy_565, "wb") as _f565:
+                    _f565.write(b"<html>ok</html>")
+                for _nm_565 in _valid_names_565:
+                    with open(os.path.join(_sdir_565, _nm_565), "wb") as _f565:
+                        _f565.write(_nm_565.encode("utf-8"))
+                _sc_565 = _cpf_565.site_copy_report(
+                    _page_565, site_copy=_copy_565, site_dir=_sdir_565, docs_dir=_ddir_565)
+                _enum_doc_565 = json.loads(json.dumps(_base_pf_565))
+                _enum_doc_565["site_copy"] = _sc_565
+                _enum_issues_565 = _closing_report_semantics(_pf_label_565, _enum_doc_565)
+                page_extras_real_enum_ok_565 = (
+                    _sc_565["present"] is True and _sc_565["same"] is True
+                    and _sc_565["extras"] == _valid_names_565
+                    and [d["name"] for d in _sc_565["extras_detail"]] == _valid_names_565
+                    and all(d["kind"] == "orphan" for d in _sc_565["extras_detail"])
+                    and _enum_issues_565 == []
+                )
+                if not page_extras_real_enum_ok_565:
+                    print("quality_audit: selftest round565 enumeration failed extras=%r issues=%s"
+                          % (_sc_565.get("extras"), " ".join(_enum_issues_565)[:200]))
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round565 extras basename error %s: %s"
+                  % (type(_e).__name__, _e))
+        record("page-extras-basename-contract-accepts-real-and-valid-weird-and-rejects-seven-drifts",
+               page_extras_basename_ok_565)
+        record("site-copy-report-odd-valid-basenames-pass-basename-contract-without-index-or-directories",
+               page_extras_real_enum_ok_565)
 
     fails = sum(1 for _, ok in results if not ok)
     print("quality_audit: selftest %d/%d passed" % (len(results) - fails, len(results)))

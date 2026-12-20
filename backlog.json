@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-21 15:25",
+    "updated_at": "2026-12-21 16:25",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第564轮已把坏页根失败链路补成进程内轻量常驻回归（真实 check_page_freshness.build_report 生成缺页/不可解析页根报告，经共享 _page_freshness_info_line 进入主报告契约与 closing_counts_crosscheck，并拒绝四类漂移，不复制仓库不启子进程）；下一步候选：清理 extras_detail 两件旧 docs-shadow 或改为明示归档、升级 skill_plan 剩余 5 套 legacy、补 necrophos/clockwerk ability_base 空白与页面浏览器截图实测。"
+    "next": "第565轮已给 page_freshness_report 的 extras/extras_detail 名字补安全 basename 只读契约（空串、.、..、路径分隔符、控制字符、index.html 全拒绝，语义关系 103→105），两条常驻自检用真实磁盘报告与真实 site_copy_report 临时目录验证合法奇怪基名零误报、七种坏名双处拒绝，不复制仓库不启子进程；主审计 157→159、七套 297→299。下一步候选：清理 extras_detail 两件旧 docs-shadow 或改为明示归档、升级 skill_plan 剩余 5 套 legacy、补 necrophos/clockwerk ability_base 空白与页面浏览器截图实测。"
   },
   "queue": [
     {
@@ -7308,6 +7308,30 @@
       "unit": "counts",
       "status": "done",
       "at": "2026-12-21 15:25"
+    },
+    {
+      "id": "audit-round565-page-extras-basename-contract",
+      "target": {
+        "matchups": 555,
+        "inference": 592,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "current": {
+        "matchups": 555,
+        "inference": 1229,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "unit": "counts",
+      "status": "done",
+      "at": "2026-12-21 16:25"
     }
   ],
   "completed": [],
@@ -12640,8 +12664,31 @@
       },
       "at": "2026-12-21 15:25",
       "summary": "第564轮：新增共享纯函数 _page_freshness_info_line 抽取 page_freshness info 行（与旧文案逐字一致），新增两条进程内常驻回归直接调用真实 check_page_freshness.build_report() 生成不可解析页（同字节副本 present=true/same=true）与缺页（发布目录缺失 present=false）根失败报告，经共享格式化进入主报告契约与 closing_counts_crosscheck 均零问题并拒绝 diffs 2/0、info 差异数漂移、report.diff_count 2、counts.leaf_count 1 四类漂移；覆盖副本一致/落后含 extras 分类/未见三分支及零临时路径泄漏；主审计自检 155→157、七套 295→297（19/11/12/13/52/33/157），info 17 条、counts 57 键不变；新增 9 条 verified 定理（1211→1220），版本 0.9.292、页面叶值 81,228→81,309。"
+    },
+    {
+      "round": 565,
+      "target": {
+        "matchups": 555,
+        "inference": 592,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "current": {
+        "matchups": 555,
+        "inference": 1229,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "at": "2026-12-21 16:25",
+      "summary": "第565轮：给 page_freshness_report extras/extras_detail 名字补安全 basename 只读契约（空串、.、..、含 / 或反斜杠、控制字符、index.html 全拒绝），CLOSING_SEMANTIC_RELATIONS 103→105；新增两条常驻自检用真实磁盘报告与真实 site_copy_report 临时目录验证合法奇怪基名零误报与七种坏名在名单/明细双处拒绝；主审计自检 157→159、七套 297→299（19/11/12/13/52/33/159），info 17 条、counts 57 键不变；新增 9 条 verified 定理（1220→1229），版本 0.9.293、页面叶值 81,390。"
     }
   ],
-  "next": "第564轮已把坏页根失败链路补成进程内轻量常驻回归（真实 check_page_freshness.build_report 生成缺页/不可解析页根报告，经共享 _page_freshness_info_line 进入主报告契约与 closing_counts_crosscheck，并拒绝四类漂移，不复制仓库不启子进程）；下一步候选：清理 extras_detail 两件旧 docs-shadow 或改为明示归档、升级 skill_plan 剩余 5 套 legacy、补 necrophos/clockwerk ability_base 空白与页面浏览器截图实测。",
-  "updated_at": "2026-12-21 15:25"
+  "next": "第565轮已给 page_freshness_report 的 extras/extras_detail 名字补安全 basename 只读契约（空串、.、..、路径分隔符、控制字符、index.html 全拒绝，语义关系 103→105），两条常驻自检用真实磁盘报告与真实 site_copy_report 临时目录验证合法奇怪基名零误报、七种坏名双处拒绝，不复制仓库不启子进程；主审计 157→159、七套 297→299。下一步候选：清理 extras_detail 两件旧 docs-shadow 或改为明示归档、升级 skill_plan 剩余 5 套 legacy、补 necrophos/clockwerk ability_base 空白与页面浏览器截图实测。",
+  "updated_at": "2026-12-21 16:25"
 }

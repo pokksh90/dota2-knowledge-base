@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-21 15:25"
+    "last_updated": "2026-12-21 16:25"
   },
   "inferences": [
     {
@@ -15849,6 +15849,123 @@
       "derivation": "本轮新增 9 条 verified 定理（1211→1220），每条含 6 个标量字段与 3 条 premises 共 9 个叶值，页面叶值分母增加 9×9=81，从 81,228 增至 81,309；主审计自检 155→157、七套合计 295→297，info 仍 17 条、counts 仍 57 键，版本从 0.9.291 升至 0.9.292。",
       "conclusion": "第564轮版本为 0.9.292，定理层 1220 条，主审计自检 157 条，页面叶值分母 81,309。",
       "application": "收尾构建后由 page_freshness_report 实测叶值 81,309 对齐本定理，README/index/backlog 同步版本与计数。",
+      "confidence": "verified"
+    },
+    {
+      "id": "page-extras-names-must-be-safe-basenames-not-paths-or-index",
+      "title": "page_freshness 的 extras 名字必须是可以安全拼进 docs/<name> 的 basename",
+      "premises": [
+        "page-freshness-info-line-extracted-as-shared-pure-formatter",
+        "page-freshness-info-formatter-keeps-three-site-branches-and-zero-path-leaks",
+        "resident-broken-page-regression-uses-real-build-report-in-process"
+      ],
+      "derivation": "site_copy_report() 用 os.listdir 枚举副本目录并排除 index.html；classify_extra() 对 docs-shadow 用 DOCS_REL + '/' + name 拼出 docs_path。名字若为空、含路径分隔符或控制字符，拼出的路径可越出 docs/ 或污染单行报告；名字若为 index.html，会把被明确排除的主页重新列为额外文件。",
+      "conclusion": "extras 与 extras_detail 每个 name 都必须是非空安全 basename，不得为 . 或 ..、不得含 / 或反斜杠、不得含控制字符、不得为 index.html。",
+      "application": "_closing_report_semantics 在核对排序与条目形状之外逐项调用 _sem_extra_basename_problem，非法名字 fail-closed 进入收尾语义问题。",
+      "confidence": "verified"
+    },
+    {
+      "id": "page-extras-name-rule-applies-to-both-list-and-detail",
+      "title": "安全 basename 契约必须同时覆盖 extras 名单与 extras_detail 条目名",
+      "premises": [
+        "page-extras-names-must-be-safe-basenames-not-paths-or-index",
+        "resident-broken-page-regression-rejects-two-contract-and-two-crosscheck-drifts",
+        "page-freshness-info-formatter-keeps-three-site-branches-and-zero-path-leaks"
+      ],
+      "derivation": "报告里同一份名字出现两次：extras 是字符串数组，extras_detail 是对象数组的 name 字段。此前只校验两者升序、非空与名字顺序相等，若仅在一处加约束，伪造报告可让其中一处带非法名而在另一处匹配，或读方取用未被约束的字段。",
+      "conclusion": "extras[i] 与 extras_detail[i].name 都必须分别过同一安全基名规则，任一不合法都应产生带各自点路径的语义问题。",
+      "application": "语义校验在 extras 循环报 site_copy.extras[i]，在 extras_detail 循环报 site_copy.extras_detail[i].name；自检对七种坏名字同时断言两处诊断命中。",
+      "confidence": "verified"
+    },
+    {
+      "id": "site-copy-report-listdir-excludes-index-and-directories",
+      "title": "site_copy_report 的 extras 只收副本目录中除 index.html 外的普通文件",
+      "premises": [
+        "resident-broken-page-regression-uses-real-build-report-in-process",
+        "real-missing-page-absent-copy-report-uses-null-site-same-and-passes",
+        "page-freshness-info-line-extracted-as-shared-pure-formatter"
+      ],
+      "derivation": "site_copy_report() 先判断 site_dir 是否存在，再对 os.listdir 结果排序，过滤条件为 name != index.html 且 os.path.isfile(site_dir/name)。因此目录、坏链接与 index.html 不会进入 extras，也不会出现在 extras_detail。",
+      "conclusion": "真实枚举出来的 extras 名字天然满足非空、非 . / ..、不含路径分隔符且不等于 index.html，只可能因控制字符等极端文件名触碰安全基名契约。",
+      "application": "新基名契约与真实枚举规则方向一致；自检用临时目录验证 index.html 与子目录不进 extras，奇怪但合法基名原样保留。",
+      "confidence": "verified"
+    },
+    {
+      "id": "odd-but-valid-basenames-survive-real-enumeration-and-semantic-check",
+      "title": "点隐藏名、双点前缀名与含空格基名能通过真实枚举与语义校验",
+      "premises": [
+        "site-copy-report-listdir-excludes-index-and-directories",
+        "page-extras-names-must-be-safe-basenames-not-paths-or-index",
+        "page-extras-name-rule-applies-to-both-list-and-detail"
+      ],
+      "derivation": "安全基名规则只排除空串、.、..、路径分隔符、控制字符与 index.html；..double、.hidden、a b.bin 都不在排除集合内。临时目录实测 site_copy_report() 按字典序返回三项、均为 orphan，嵌入 page_freshness 报告后 _closing_report_semantics 返回空问题列表。",
+      "conclusion": "契约对合法但少见的文件名保持零误报，不会把点前缀或空格误判为路径穿越。",
+      "application": "第二条第565轮自检固定这三项为合法样例，防止后续把基名规则收紧成 ASCII 白名单而误杀真实副本文件。",
+      "confidence": "verified"
+    },
+    {
+      "id": "page-extras-basename-contract-rejects-seven-name-drifts",
+      "title": "安全基名契约同时拒绝空串、.、..、index.html、斜杠、反斜杠与换行七种名字",
+      "premises": [
+        "page-extras-names-must-be-safe-basenames-not-paths-or-index",
+        "page-extras-name-rule-applies-to-both-list-and-detail",
+        "resident-broken-page-regression-rejects-two-contract-and-two-crosscheck-drifts"
+      ],
+      "derivation": "_sem_extra_basename_problem 对空串返回非空字符串错误，对 . 与 .. 返回禁止项错误，对 / 与反斜杠返回路径分隔符错误，对 index.html 返回主页排除错误，对换行等控制字符返回控制字符错误。每种坏名字在测试夹具中同时写入 extras 与 extras_detail，诊断必须分别包含两处点路径。",
+      "conclusion": "七种名字漂移全部被语义层拒绝，且拒绝信息能定位到名单项或明细项，不会静默通过。",
+      "application": "第一条第565轮自检遍历七种坏名字并断言两处诊断子串；后续扩展名字白名单前必须先更新该负例矩阵。",
+      "confidence": "verified"
+    },
+    {
+      "id": "extra-basename-rejection-covers-empty-dotdot-index-separators-and-controls",
+      "title": "额外文件基名边界覆盖空值、目录别名、主页名、路径分隔符与控制字符五族",
+      "premises": [
+        "page-extras-basename-contract-rejects-seven-name-drifts",
+        "page-extras-names-must-be-safe-basenames-not-paths-or-index",
+        "page-freshness-info-formatter-keeps-three-site-branches-and-zero-path-leaks"
+      ],
+      "derivation": "五族边界各有独立危害：空值无法命名文件；. 与 .. 指向目录；index.html 是报告明确排除的比对本页；斜杠与反斜杠可把 docs/<name> 拼成跨目录路径；换行等控制字符会破坏报告 hygiene 的单行文本假设。",
+      "conclusion": "基名检查必须逐族显式拒绝而不是只做非空判断，才能同时覆盖路径越界与报告文本污染两类风险。",
+      "application": "_sem_extra_basename_problem 按五族顺序判定并返回第一处原因，报告契约与自检夹具共用同一函数。",
+      "confidence": "verified"
+    },
+    {
+      "id": "extra-name-contract-keeps-docs-path-joins-confined-to-docs-dir",
+      "title": "限制额外文件名后，docs-shadow 的 docs_path 恒为 docs/ 下的直接子文件",
+      "premises": [
+        "extra-basename-rejection-covers-empty-dotdot-index-separators-and-controls",
+        "closing-semantic-extras-detail-must-enforce-sorted-unique-and-branch-fingerprints",
+        "page-extras-names-must-be-safe-basenames-not-paths-or-index"
+      ],
+      "derivation": "docs-shadow 分支已要求 docs_path 精确等于 docs/ 加 name；名字不含 / 或反斜杠、不等于 . 或 .. 后，该拼接结果只能落在 docs/ 目录的第一层且不会指向 docs/ 之外。orphan 分支四项全为 null，不受拼接影响。",
+      "conclusion": "安全基名契约与既有 docs_path 等式共同保证：docs-shadow 的 docs_path 永远是 docs/<单段文件名>，不可能借名字绕出 docs/。",
+      "application": "审计报告中的额外文件分类可被 LLM 与人工安全引用，无需再对 docs_path 做二次路径规范化。",
+      "confidence": "verified"
+    },
+    {
+      "id": "page-extras-basename-selftests-raise-main-audit-to-159-and-total-to-299",
+      "title": "第565轮两条基名自检把主审计自检升至 159 条、七套合计升至 299 条",
+      "premises": [
+        "page-extras-names-must-be-safe-basenames-not-paths-or-index",
+        "page-extras-name-rule-applies-to-both-list-and-detail",
+        "odd-but-valid-basenames-survive-real-enumeration-and-semantic-check"
+      ],
+      "derivation": "新增两条主审计自检后，quality_audit 套件由 157 条升至 159 条；其余六套仍为 19/11/12/13/52/33，七套合计由 297 升至 299 条。CLOSING_SEMANTIC_RELATIONS 由 103 条扩为 105 条，info 仍 17 条、counts 仍 57 键。",
+      "conclusion": "第565轮主审计自检 159/159、七套 299/299，语义关系规则 105 条，info 与 counts 键数不变。",
+      "application": "收尾运行 quality_audit.py --selftest 与 --write-selftest-report 时用 159/299 校验，并让 selftest_summary 报告与 counts 交叉核对同源。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round565-page-extras-basename-contract-bump-version-to-0.9.293-and-leaf-count-to-81390",
+      "title": "第565轮基名契约与九条定理将版本升至 0.9.293、页面叶值增至 81,390",
+      "premises": [
+        "page-extras-basename-selftests-raise-main-audit-to-159-and-total-to-299",
+        "page-extras-basename-contract-rejects-seven-name-drifts",
+        "extra-name-contract-keeps-docs-path-joins-confined-to-docs-dir"
+      ],
+      "derivation": "本轮新增 9 条 verified 定理（1220→1229），每条含 3 条 premises 与 6 个标量字段共 9 个叶值，页面叶值分母增加 9×9=81，从 81,309 增至 81,390；版本从 0.9.292 升至 0.9.293。",
+      "conclusion": "第565轮版本为 0.9.293，定理层 1229 条，主审计自检 159 条，七套合计 299 条，页面叶值分母 81,390。",
+      "application": "收尾重建页面并刷新报告后，由 page_freshness_report 实测叶值 81,390 对齐本定理，README、index、backlog 同步版本与计数。",
       "confidence": "verified"
     }
   ]
