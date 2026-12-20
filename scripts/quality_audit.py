@@ -565,6 +565,8 @@ docs/index.html、ignored 恰为 ["meta/generated_at"]；ok=true 时 top_keys/le
 closing-semantics-page-freshness-identity-and-same-branch-rejects-nineteen-drifts，以真实合法
 夹具与两个合法分支零误报，再逐一注入十九种漂移。主审计自检 117→118 条、七套合计 254→255 条；
 info 仍 17 条、counts 仍 57 键；新增 9 条 verified 定理（1013→1022），版本升至 0.9.270。
+第576轮核对 site_copy_report() 控制流后修正：same 仅由 site_sha256 与 repo_sha256 是否相等决定，
+字节数字段只作展示，不参与 same 判定（原第542轮把同真条件并入字节相等）。
 
 第 543 轮：给 selftest_summary_report 补键序、has_cases 守恒与 ok 成功分支只读契约。
 此前 _selftest_summary_problems() 只查必填键与逐套汇总算术，不校验顶层/逐套键集与顺序，
@@ -1073,6 +1075,20 @@ leveling-multi-over-and-distinct-over-details-accept-real-and-synthetic-reject-n
 用真实报告与同 hero 两条「越档 」错误夹具零误报，拒绝同 hero 含非越档多条错误与重复说明，并核对关系
 清单唯一与相对顺序。主审计自检 177→179 条、七套合计 317→319 条（19/11/12/13/52/33/179）；info 仍 17 条、
 counts 仍 57 键；新增 9 条 verified 定理（1310→1319），版本升至 0.9.303、页面叶值 82,119→82,200。
+
+第 576 轮：给 page_freshness_report 补两条由 site_copy_report()/build_report() 控制流推出的只读语义契约：
+site_copy_report() 的 same 只由 `info["repo_sha256"] == info["site_sha256"]` 判定，不比字节数，故带 repo 指纹时
+same 必须与两条 SHA256 是否相等严格一致（SHA 相等时不得为 false，即使伪造字节数不同；SHA 不等时不得为 true）；
+build_report() 的 unparsable-page 条目用 `"%s: %s" % (type(e).__name__, 摘要[:80])` 拼装，故 page 须含非空异常
+类型名、": " 分隔符且摘要不超过 80 字符。CLOSING_SEMANTIC_RELATIONS 由 125 条扩为 127 条（新增
+page-site-same-flag-tracks-sha256-only 与 page-unparsable-summary-at-most-80-chars），relation_matrix 同步补两条
+负面 mutator。新增两条主审计自检：
+page-site-same-sha256-only-accept-real-and-synthetic-reject-false-when-sha-equal 用真实磁盘报告、sha 与字节均相等
+夹具零误报，接受 sha 不等且字节不同、same 为 false 的合法夹具，拒绝 sha 相等却将 same 写 false（字节数不同）；
+page-unparsable-summary-80-accept-real-and-length80-and-reject-overlong-or-empty-type 用真实磁盘报告与恰 80 字符
+摘要夹具零误报，拒绝 81 字符摘要与空异常类型名，并核对关系清单唯一与相对顺序。主审计自检 179→181 条、七套
+合计 319→321 条（19/11/12/13/52/33/181）；info 仍 17 条、counts 仍 57 键；新增 9 条 verified 定理（1319→1328），
+版本升至 0.9.304、页面叶值 82,200→82,281。
 """
 import hashlib
 import importlib
@@ -1747,7 +1763,7 @@ CLOSING_SEMANTIC_RELATIONS = (
     {"id": "page-extras-order", "label": "data/page_freshness_report.json", "description": "extras_detail 的名字顺序等于 extras"},
     {"id": "page-site-same-flag", "label": "data/page_freshness_report.json", "description": "site_copy 存在时 same 须为布尔值"},
     {"id": "page-site-present-fields", "label": "data/page_freshness_report.json", "description": "site_copy 存在时 site_bytes/site_sha256 与 same 为真时的 repo 指纹须有效"},
-    {"id": "page-site-same-fingerprints", "label": "data/page_freshness_report.json", "description": "same 为真时 site 与 repo 的 bytes/sha256 必须相等"},
+    {"id": "page-site-same-fingerprints", "label": "data/page_freshness_report.json", "description": "same 为真时 site 与 repo 的 sha256 必须相等（字节数不参与 same 判定）"},
     {"id": "page-extras-detail-sorted-unique", "label": "data/page_freshness_report.json", "description": "extras 与 extras_detail 名字须为严格升序且不重复的字符串序列"},
     {"id": "page-extras-detail-item-shape", "label": "data/page_freshness_report.json", "description": "extras_detail 每项须含固定八键且字段类型与 kind 枚举合法"},
     {"id": "page-extras-names-basename", "label": "data/page_freshness_report.json", "description": "extras 每项须为非空安全 basename（不得为 . 或 ..、不得含 / 或 \\、不得含控制字符、不得为 index.html）"},
@@ -1768,6 +1784,8 @@ CLOSING_SEMANTIC_RELATIONS = (
     {"id": "page-diffs-failure-single-root", "label": "data/page_freshness_report.json", "description": "出现 missing-page/unparsable-page 时 diff_count 须为 1 且 diffs 仅一条"},
     {"id": "page-diffs-length-unequal", "label": "data/page_freshness_report.json", "description": "length 条目 page 与 fresh 须为非负整数且不相等（长度比较只在 len(a) != len(b) 时写差异）"},
     {"id": "page-unparsable-page-has-colon-separator", "label": "data/page_freshness_report.json", "description": "unparsable-page 条目的 page 须含「: 」分隔符（异常类型名与摘要以冒号空格拼接）"},
+    {"id": "page-site-same-flag-tracks-sha256-only", "label": "data/page_freshness_report.json", "description": "present 为真且带 repo 指纹时 same 须仅由 site_sha256 与 repo_sha256 是否相等决定（SHA 相等时不得为 false，即使字节数不同）"},
+    {"id": "page-unparsable-summary-at-most-80-chars", "label": "data/page_freshness_report.json", "description": "unparsable-page 条目的 page 须为「<非空异常类型名>: <摘要>」且摘要至多 80 字符（生成器对摘要做 [:80] 截断）"},
 
     {"id": "inventory-part-diff-sets", "label": "data/script_inventory_report.json", "description": "六个分区的 documented/actual 差集等于 undocumented/ghost"},
     {"id": "inventory-part-ok-formula", "label": "data/script_inventory_report.json", "description": "五个子分区的 ok 须与各自 parse_error 及未登记/幽灵条目一致（顶层 ok 由总公式覆盖）"},
@@ -2342,9 +2360,18 @@ def _closing_report_semantics(label, doc):
                     if path != "" or fr is not None or not page_ok:
                         bad("diffs[%d]" % idx,
                             "missing-page/unparsable-page 条目 path 须为空串、fresh 须为 null 且 page 分别为 null/非空字符串")
-                    if kind == "unparsable-page" and isinstance(pg, str) and ": " not in pg:
-                        bad("diffs[%d]" % idx,
-                            "unparsable-page 条目的 page 须含「: 」分隔符（异常类型名与摘要以冒号空格拼接）")
+                    if kind == "unparsable-page" and isinstance(pg, str):
+                        if ": " not in pg:
+                            bad("diffs[%d]" % idx,
+                                "unparsable-page 条目的 page 须含「: 」分隔符（异常类型名与摘要以冒号空格拼接）")
+                        else:
+                            _unp_typ, _unp_sum = pg.split(": ", 1)
+                            if not _unp_typ:
+                                bad("diffs[%d]" % idx,
+                                    "unparsable-page 条目的 page 须含非空异常类型名与至多 80 字符摘要（以「: 」拼接）")
+                            elif len(_unp_sum) > 80:
+                                bad("diffs[%d]" % idx,
+                                    "unparsable-page 条目的 page 摘要须至多 80 字符（生成器对摘要做 [:80] 截断）")
                     continue
                 if not (isinstance(path, str) and path):
                     bad("diffs[%d].path" % idx, "须为非空字符串")
@@ -2479,10 +2506,11 @@ def _closing_report_semantics(label, doc):
                         fp_equal = bytes_equal and sha_equal
                         if same is True and not sha_equal:
                             bad("site_copy", "same 为真时 site_sha256 须等于 repo_sha256")
-                        if same is True and not bytes_equal:
-                            bad("site_copy", "same 为真时 site_bytes 须等于 repo_bytes")
                         if same is False and fp_equal:
                             bad("site_copy", "same 为假时 site 与 repo 指纹须至少一项不同")
+                        if same is False and sha_equal and not bytes_equal:
+                            bad("site_copy.same",
+                                "same 须仅由 site_sha256 与 repo_sha256 是否相等决定（SHA 相等时不得为 false，即使字节数不同）")
             if (not _early_failure and _sem_nonneg_int(pc)
                     and present is True and _sem_nonneg_int(sc.get("repo_bytes"))
                     and pc > sc.get("repo_bytes")):
@@ -6954,6 +6982,8 @@ def selftest():
             "page-diffs-failure-single-root": ("data/page_freshness_report.json", mut_many(mut_set("ok", False), mut_set("diff_count", 2), mut_set("top_keys", 0), mut_set("leaf_count", 0), mut_set("version", None), mut_set("page_chars", None), mut_set("diffs", [{"path": "", "kind": "missing-page", "page": None, "fresh": None}])), "出现 missing-page/unparsable-page 时 diff_count 须为 1 且 diffs 仅一条"),
             "page-diffs-length-unequal": ("data/page_freshness_report.json", lambda d: d.update({"ok": False, "diff_count": 1, "diffs": [{"path": "items", "kind": "length", "page": 112, "fresh": 112}]}), "length 条目 page 与 fresh 须不相等（长度比较只在 len(a) != len(b) 时写差异）"),
             "page-unparsable-page-has-colon-separator": ("data/page_freshness_report.json", lambda d: (d.update({"ok": False, "diff_count": 1, "top_keys": 0, "leaf_count": 0, "version": None, "diffs": [{"path": "", "kind": "unparsable-page", "page": "ValueError", "fresh": None}]}), d.pop("page_chars", None)), "unparsable-page 条目的 page 须含「: 」分隔符（异常类型名与摘要以冒号空格拼接）"),
+            "page-site-same-flag-tracks-sha256-only": ("data/page_freshness_report.json", lambda d: d["site_copy"].update({"same": False, "site_bytes": d["site_copy"]["site_bytes"] + 1}), "same 须仅由 site_sha256 与 repo_sha256 是否相等决定"),
+            "page-unparsable-summary-at-most-80-chars": ("data/page_freshness_report.json", lambda d: (d.update({"ok": False, "diff_count": 1, "top_keys": 0, "leaf_count": 0, "version": None, "diffs": [{"path": "", "kind": "unparsable-page", "page": "ValueError: " + "x" * 81, "fresh": None}]}), d.pop("page_chars", None)), "unparsable-page 条目的 page 摘要须至多 80 字符"),
             "page-toplevel-keys-order": ("data/page_freshness_report.json", _swap_first_two_items_525, "顶层键集与顺序须恰为 generated_by/page/ok/diff_count/top_keys/leaf_count/ignored/diffs/version/site_copy"),
             "page-site-copy-keys-order": ("data/page_freshness_report.json", mut_page_site_copy_swap_525, "present 为真时键集与顺序须恰为 path/dir/present/extras/extras_detail/site_sha256/site_bytes/repo_sha256/repo_bytes/same"),
             "page-extras-detail-entry-key-order": ("data/page_freshness_report.json", mut_page_extra_swap_525, "键集与顺序须恰为 name/bytes/sha256/kind/docs_path/docs_bytes/docs_sha256/same_as_docs"),
@@ -9277,8 +9307,9 @@ def selftest():
                 (lambda d: d["site_copy"].__setitem__("same", False), _same_false_err_542),
                 (lambda d: d["site_copy"].__setitem__("repo_sha256", "b" * 64),
                  "same 为真时 site_sha256 须等于 repo_sha256"),
-                (lambda d: d["site_copy"].__setitem__("repo_bytes", 11),
-                 "same 为真时 site_bytes 须等于 repo_bytes"),
+                (lambda d: (d["site_copy"].__setitem__("repo_bytes", 11),
+                            d["site_copy"].__setitem__("same", False)),
+                 "same 须仅由 site_sha256 与 repo_sha256 是否相等决定"),
                 (lambda d: (d["site_copy"].__setitem__("repo_sha256", ""),
                             d["site_copy"].__setitem__("same", False)),
                  "site_copy.repo_sha256 须为非空字符串"),
@@ -12891,6 +12922,90 @@ def selftest():
                   % (type(_e).__name__, _e))
         record("leveling-multi-over-and-distinct-over-details-accept-real-and-synthetic-reject-nonover-multi-and-duplicate-detail",
                lv_multi_ok_575)
+
+        # 第576轮：补 page_freshness_report 两条控制流精确契约（same 只看 SHA256、unparsable 摘要 [:80] 截断）。
+        pg_same_ok_576 = False
+        try:
+            _pg_label_576 = "data/page_freshness_report.json"
+            with open(os.path.join(ROOT, "data", "page_freshness_report.json"), encoding="utf-8") as _f576p:
+                _pg_disk_576 = json.load(_f576p)
+            _pg_base_576 = json.loads(json.dumps(base_510[_pg_label_576]))
+            _pg_base_issues_576 = _closing_report_semantics(_pg_label_576, _pg_base_576)
+            _pg_diffsha_576 = json.loads(json.dumps(_pg_base_576))
+            _pg_diffsha_576["site_copy"].update({"repo_sha256": "b" * 64, "repo_bytes": 11, "same": False})
+            _pg_diffsha_issues_576 = _closing_report_semantics(_pg_label_576, _pg_diffsha_576)
+            _pg_diffbytes_576 = json.loads(json.dumps(_pg_base_576))
+            _pg_diffbytes_576["site_copy"]["site_bytes"] = 11
+            _pg_diffbytes_issues_576 = _closing_report_semantics(_pg_label_576, _pg_diffbytes_576)
+            _pg_bad_same_576 = json.loads(json.dumps(_pg_base_576))
+            _pg_bad_same_576["site_copy"].update({"site_bytes": 11, "same": False})
+            _pg_bad_same_txt_576 = " ".join(_closing_report_semantics(_pg_label_576, _pg_bad_same_576))
+            _rels_576 = [r["id"] for r in CLOSING_SEMANTIC_RELATIONS]
+            pg_same_ok_576 = (
+                _closing_report_semantics(_pg_label_576, _pg_disk_576) == []
+                and _pg_base_issues_576 == []
+                and _pg_diffsha_issues_576 == []
+                and _pg_diffbytes_issues_576 == []
+                and "same 须仅由 site_sha256 与 repo_sha256 是否相等决定（SHA 相等时不得为 false，即使字节数不同）"
+                in _pg_bad_same_txt_576
+                and len(set(_rels_576)) == len(_rels_576)
+                and "page-site-same-flag-tracks-sha256-only" in _rels_576
+                and _rels_576.index("page-unparsable-page-has-colon-separator")
+                < _rels_576.index("page-site-same-flag-tracks-sha256-only")
+            )
+            if not pg_same_ok_576:
+                print("quality_audit: selftest round576 page same sha-only miss disk_ok=%s base=%r diffsha=%r diffbytes=%r bad_same=%r"
+                      % (_closing_report_semantics(_pg_label_576, _pg_disk_576) == [],
+                         " | ".join(_pg_base_issues_576)[:160],
+                         " | ".join(_pg_diffsha_issues_576)[:160],
+                         " | ".join(_pg_diffbytes_issues_576)[:160], _pg_bad_same_txt_576[:200]))
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round576 page same sha-only error %s: %s"
+                  % (type(_e).__name__, _e))
+        record("page-site-same-sha256-only-accept-real-and-synthetic-reject-false-when-sha-equal",
+               pg_same_ok_576)
+
+        pg_unp80_ok_576 = False
+        try:
+            _pg_label_576b = "data/page_freshness_report.json"
+            with open(os.path.join(ROOT, "data", "page_freshness_report.json"), encoding="utf-8") as _f576pb:
+                _pg_disk_576b = json.load(_f576pb)
+            _pg_unp_base_576 = json.loads(json.dumps(base_510[_pg_label_576b]))
+            _pg_unp_base_576.update({
+                "ok": False, "diff_count": 1, "top_keys": 0, "leaf_count": 0,
+                "version": None,
+                "diffs": [{"path": "", "kind": "unparsable-page",
+                           "page": "ValueError: " + "x" * 80, "fresh": None}],
+            })
+            _pg_unp_base_576.pop("page_chars", None)
+            _pg_unp80_issues_576 = _closing_report_semantics(_pg_label_576b, _pg_unp_base_576)
+            _pg_unp81_576 = json.loads(json.dumps(_pg_unp_base_576))
+            _pg_unp81_576["diffs"][0]["page"] = "ValueError: " + "x" * 81
+            _pg_unp81_txt_576 = " ".join(_closing_report_semantics(_pg_label_576b, _pg_unp81_576))
+            _pg_unpempty_576 = json.loads(json.dumps(_pg_unp_base_576))
+            _pg_unpempty_576["diffs"][0]["page"] = ": " + "x" * 80
+            _pg_unpempty_txt_576 = " ".join(_closing_report_semantics(_pg_label_576b, _pg_unpempty_576))
+            _rels_576b = [r["id"] for r in CLOSING_SEMANTIC_RELATIONS]
+            pg_unp80_ok_576 = (
+                _closing_report_semantics(_pg_label_576b, _pg_disk_576b) == []
+                and _pg_unp80_issues_576 == []
+                and "unparsable-page 条目的 page 摘要须至多 80 字符（生成器对摘要做 [:80] 截断）" in _pg_unp81_txt_576
+                and "unparsable-page 条目的 page 须含非空异常类型名与至多 80 字符摘要（以「: 」拼接）" in _pg_unpempty_txt_576
+                and len(set(_rels_576b)) == len(_rels_576b)
+                and "page-unparsable-summary-at-most-80-chars" in _rels_576b
+                and _rels_576b.index("page-site-same-flag-tracks-sha256-only")
+                < _rels_576b.index("page-unparsable-summary-at-most-80-chars")
+            )
+            if not pg_unp80_ok_576:
+                print("quality_audit: selftest round576 unparsable 80 miss disk_ok=%s base=%r over=%r empty=%r"
+                      % (_closing_report_semantics(_pg_label_576b, _pg_disk_576b) == [],
+                         " | ".join(_pg_unp80_issues_576)[:160],
+                         _pg_unp81_txt_576[:180], _pg_unpempty_txt_576[:180]))
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round576 unparsable 80 error %s: %s"
+                  % (type(_e).__name__, _e))
+        record("page-unparsable-summary-80-accept-real-and-length80-and-reject-overlong-or-empty-type",
+               pg_unp80_ok_576)
 
     fails = sum(1 for _, ok in results if not ok)
     print("quality_audit: selftest %d/%d passed" % (len(results) - fails, len(results)))

@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-21 03:25"
+    "last_updated": "2026-12-21 04:21"
   },
   "inferences": [
     {
@@ -13265,14 +13265,14 @@
     },
     {
       "id": "page-freshness-same-flag-iff-fingerprints-equal-in-full-layout",
-      "title": "十键布局下 same 必须精确等价于 site/repo 指纹与字节逐项相等",
+      "title": "十键布局下 same 仅等价于 site/repo 的 SHA256 相等（字节数不参与判定）",
       "premises": [
         "page-freshness-full-site-copy-layout-validates-repo-fingerprint-regardless-of-same",
         "a-page-payload-must-be-compared-after-decoding-not-as-raw-text"
       ],
-      "derivation": "site_copy_report() 在有仓库页时用 repo_sha256 == site_sha256 计算 same，且同文件同字节使字节数也相等；若 same=false 而两项指纹与字节完全相同，或 same=true 而任一项不同，都自相矛盾。第542轮要求 same 与（site_sha256==repo_sha256 且 site_bytes==repo_bytes）双向一致，反向矛盾单独给出 same 为假但指纹全同的诊断。",
-      "conclusion": "site_copy 十键布局中 same=true 当且仅当 site 与 repo 的 sha256 及 bytes 全部相等",
-      "application": "副本一致性不能只看 same 一个布尔值，必须同时核对两端指纹；same=false 且指纹全同应视为报告损坏。",
+      "derivation": "site_copy_report() 在有仓库页时直接写 same = info[\"repo_sha256\"] == info[\"site_sha256\"]，站点与仓库字节数虽同时记录，但不进入布尔判定；第542轮曾把字节数相等并入同真条件，第576轮按控制流修正：SHA 相等即 same=true，SHA 不等即 same=false。",
+      "conclusion": "site_copy 十键布局中 same=true 当且仅当 site_sha256 等于 repo_sha256；SHA 相等时 same 不得为 false（字节数不同也不改变判定）。",
+      "application": "副本一致性以 SHA256 等值为唯一 same 判据，字节数字段用类型与正负校验，不再作为 same 的额外充要条件。",
       "confidence": "verified"
     },
     {
@@ -17136,6 +17136,123 @@
       "derivation": "本轮新增 9 条 verified 定理（1310→1319），每条 3 premises 加 6 标量字段共 9 叶值，页面叶值分母 82,119+9×9=82,200；版本由 0.9.302 升至 0.9.303。",
       "conclusion": "当前版本 0.9.303，定理层 1319 条，主审计自检 179 条，七套合计 319 条，页面叶值分母 82,200。",
       "application": "收尾重建页面并刷新报告后，由 page_freshness_report 实测叶值 82,200 对齐本定理，README/index/backlog 同步版本与计数。",
+      "confidence": "verified"
+    },
+    {
+      "id": "page-site-same-flag-is-sha256-equality-only",
+      "title": "页面副本 same 标志仅由 site/repo 两条 SHA256 是否相等决定",
+      "premises": [
+        "page-freshness-same-flag-iff-fingerprints-equal-in-full-layout",
+        "page-freshness-same-branch-drift-fail-closed-in-closing-semantics-channel",
+        "page-freshness-full-site-copy-layout-validates-repo-fingerprint-regardless-of-same"
+      ],
+      "derivation": "site_copy_report() 在副本存在且仓库页存在时计算 info[\"same\"] = info[\"repo_sha256\"] == info[\"site_sha256\"]，随后才把同一批字节数写入字段；判定表达式里没有任何 bytes 比较。",
+      "conclusion": "present=true 且带 repo 指纹的十键布局中，same=true 当且仅当 site_sha256 == repo_sha256，SHA 相等时 same=false 即报告损坏，即使 site_bytes 与 repo_bytes 被写成不同值。",
+      "application": "只读语义契约把 SHA 等值作为 same 的唯一充要条件，并允许字节数差异不影响 same 的控制流形貌；真实报告中 SHA 相等同时字节相等仍是常态。",
+      "confidence": "verified"
+    },
+    {
+      "id": "page-freshness-round542-same-contract-corrected-to-sha-only",
+      "title": "第542轮 same 与字节的耦合过强，第576轮按生成器控制流修正为 SHA 单判据",
+      "premises": [
+        "page-freshness-same-flag-iff-fingerprints-equal-in-full-layout",
+        "round542-audit-page-identity-and-same-branch-bump-version-to-0.9.270-and-leaf-count-79573",
+        "page-freshness-same-branch-drift-fail-closed-in-closing-semantics-channel"
+      ],
+      "derivation": "第542轮把 same=true 额外要求 site_bytes==repo_bytes，并把 same=false 仅当指纹与字节全同才拒绝；生成器实际只按 SHA 相等写 same，故 same 为假且 SHA 相等、字节不同也能漏过。第576轮删除 same=true 的字节强校验并新增 same=false 且 SHA 相等即拒绝。",
+      "conclusion": "第542轮语义契约已对齐到生成器：same 只跟踪 SHA256 等值，字节数不参与 same 判定，历史自检中的对应漂移用例也改测 same=false 且 SHA 相等。",
+      "application": "后续评审不得再把“字节数相等”加回 same 的充要条件，只以 SHA256 关系校验 same，同时保留字节字段独立类型检查。",
+      "confidence": "verified"
+    },
+    {
+      "id": "page-unparsable-summary-truncated-to-80-chars-with-nonempty-type",
+      "title": "unparsable-page 摘要被 [:80] 截断且异常类型名非空",
+      "premises": [
+        "page-unparsable-page-excerpt-contains-colon-separator-by-formatting",
+        "page-unparsable-format-and-length-inequality-close-round574-contract-gaps",
+        "page-freshness-root-failure-early-returns-one-root-diff-zero-leaves"
+      ],
+      "derivation": "build_report() 的异常分支写 page = \"%s: %s\" % (type(e).__name__, _exception_summary(...)[:80])：type(e).__name__ 必非空，摘要经切片至多 80 字符，随后用 \": \" 拼接。",
+      "conclusion": "unparsable-page 条目的 page 须含 \": \" 分隔符，分隔符前异常类型名非空，分隔符后摘要长度不超过 80 字符（可为空串）。",
+      "application": "语义审计对 unparsable-page 进一步校验类型前缀非空与摘要长度上限，防止旧摘要未截断或丢失异常类型时以普通字符串混过。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round576-adds-two-page-semantic-contracts-to-reach-127-relations",
+      "title": "第576轮新增 same SHA 单判据与 unparsable 摘要 80 字符两条契约，语义关系 125→127",
+      "premises": [
+        "page-site-same-flag-is-sha256-equality-only",
+        "page-unparsable-summary-truncated-to-80-chars-with-nonempty-type",
+        "page-round574-relations-raise-semantic-rules-from-121-to-123"
+      ],
+      "derivation": "本轮在 CLOSING_SEMANTIC_RELATIONS 末尾追加 page-site-same-flag-tracks-sha256-only 与 page-unparsable-summary-at-most-80-chars，并把原 page-site-same-fingerprints 描述修正为只约束 SHA256；关系数由 125 增至 127。",
+      "conclusion": "报告语义关系清单共 127 条且 id 唯一，两条新关系紧随 page-unparsable-page-has-colon-separator 之后，分别对应 same 的 SHA 单判据与摘要 80 字符上限。",
+      "application": "closing report 语义校验按 127 条关系执行，后续改动不得删除两条新关系或回退 same 的字节耦合。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round576-relation-matrix-and-historical-fixture-aligned-to-sha-only-same",
+      "title": "第576轮 relation_matrix 补两条负面 mutator 并把第542轮字节漂移夹具改测 SHA 单判据",
+      "premises": [
+        "round576-adds-two-page-semantic-contracts-to-reach-127-relations",
+        "page-round574-fixtures-and-mutators-cover-two-new-contracts",
+        "page-freshness-same-flag-iff-fingerprints-equal-in-full-layout"
+      ],
+      "derivation": "relation_matrix 为两条新关系分别添加 same=false 且 SHA 相等（字节改大）和摘要 81 字符的负面 mutator；原第542轮 selftest 的 repo_bytes=11/same=true 夹具改为 repo_bytes=11/same=false，并复用新诊断断言，保持 19 条漂移测试数量不变。",
+      "conclusion": "每条语义关系都有对应负面 mutator 可击穿，历史 19 条漂移夹具与新控制流一致且无过强字节断言残留。",
+      "application": "quality_audit --selftest 逐关系矩阵核对全部通过，防止新增或修正契约缺少负面样例。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round576-selftests-raise-main-audit-to-181-and-total-to-321",
+      "title": "第576轮新增两条常驻自检，主审计 179→181、七套合计 319→321",
+      "premises": [
+        "round576-relation-matrix-and-historical-fixture-aligned-to-sha-only-same",
+        "round575-selftests-raise-main-audit-to-179-and-total-to-319",
+        "page-round574-selftests-raise-main-audit-to-177-and-total-to-317"
+      ],
+      "derivation": "主审计 selftest() 追加 page-site-same-sha256-only-accept-real-and-synthetic-reject-false-when-sha-equal 与 page-unparsable-summary-80-accept-real-and-length80-and-reject-overlong-or-empty-type 两条记录，主审计从 179 条增至 181 条，七套分布变为 19/11/12/13/52/33/181 合计 321。",
+      "conclusion": "主审计自检 181/181、七套 321/321 且只读哨兵 8/8 不变，新增用例同时覆盖真实报告、合法边界与两类负面漂移。",
+      "application": "收尾运行 --selftest 与 --write-selftest-report，由自检汇总报告记录 7 套 321/321 与主审计 181。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round576-corrected-sha-only-contract-and-summary80-preserve-info17-counts57",
+      "title": "第576轮契约修正与两条新关系保持 info 17 条、counts 57 键",
+      "premises": [
+        "round576-selftests-raise-main-audit-to-181-and-total-to-321",
+        "page-round574-contract-preserves-info17-and-counts57",
+        "round575-contract-preserves-info17-and-counts57-and-keeps-labels"
+      ],
+      "derivation": "本轮只修改 page_freshness 语义分支、关系清单、mutator 与自检，不新增 info 行或 counts 键；两条新关系均标注 data/page_freshness_report.json。",
+      "conclusion": "info 仍 17 条、counts 仍 57 键，新增关系归属 page_freshness_report 标签，与收尾报告花名册一致。",
+      "application": "主审计报告契约继续以 17 条 info、57 键 counts 与五份收尾报告零问题通过。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round576-relations-belong-to-page-freshness-report-label",
+      "title": "第576轮两条新关系均归属 data/page_freshness_report.json 标签",
+      "premises": [
+        "round576-adds-two-page-semantic-contracts-to-reach-127-relations",
+        "page-round574-relations-belong-to-page-freshness-report-label",
+        "round576-corrected-sha-only-contract-and-summary80-preserve-info17-counts57"
+      ],
+      "derivation": "page-site-same-flag-tracks-sha256-only 与 page-unparsable-summary-at-most-80-chars 的 label 字段都填 data/page_freshness_report.json，与 check_page_freshness.py 输出的报告路径一致。",
+      "conclusion": "两条新关系参与 page_freshness_report 的关闭语义校验，不跨挂其他四份报告标签。",
+      "application": "收尾语义校验按报告标签分组执行时两条新规则都会被 page_freshness 分支调用。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round576-bumps-version-to-0.9.304-and-page-leaves-to-82281",
+      "title": "第576轮九条定理与契约修正将版本升至 0.9.304、页面叶值增至 82,281",
+      "premises": [
+        "round576-selftests-raise-main-audit-to-181-and-total-to-321",
+        "round576-corrected-sha-only-contract-and-summary80-preserve-info17-counts57",
+        "round575-bumps-version-to-0.9.303-and-page-leaves-to-82200"
+      ],
+      "derivation": "本轮新增 9 条 verified 定理（1319→1328），每条 3 premises 加 6 标量字段共 9 叶值，页面叶值分母 82,200+9×9=82,281；版本由 0.9.303 升至 0.9.304。",
+      "conclusion": "当前版本 0.9.304，定理层 1328 条，主审计自检 181 条，七套合计 321 条，页面叶值分母 82,281。",
+      "application": "收尾重建页面并刷新报告后，由 page_freshness_report 实测叶值 82,281 对齐本定理，README/index/backlog 同步版本与计数。",
       "confidence": "verified"
     }
   ]
