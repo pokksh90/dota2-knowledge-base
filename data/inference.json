@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-21 00:21"
+    "last_updated": "2026-12-21 01:20"
   },
   "inferences": [
     {
@@ -16785,6 +16785,123 @@
       "derivation": "本轮新增 9 条 verified 定理（1283→1292），每条 3 条 premises 加 6 个标量字段共 9 叶值，页面叶值分母从 81,876 增加 9×9=81 至 81,957；版本从 0.9.299 升至 0.9.300。",
       "conclusion": "第572轮版本为 0.9.300，定理层 1292 条，主审计自检 173 条，七套合计 313 条，页面叶值分母 81,957。",
       "application": "收尾重建页面并刷新报告后，由 page_freshness_report 实测叶值 81,957 对齐本定理，README、index、backlog 同步版本与计数。",
+      "confidence": "verified"
+    },
+    {
+      "id": "page-early-failure-omits-page-chars-key-by-early-return",
+      "title": "缺页与不可解析页早退路径不执行 report.update，报告必省略 page_chars 键",
+      "premises": [
+        "page-nonfailure-positive-top-keys-leaf-count-derived-from-parsed-fresh-payload",
+        "page-positive-denominators-and-unique-diff-paths-close-round572-contract-gaps",
+        "page-round572-fixtures-and-mutators-cover-two-new-contracts"
+      ],
+      "derivation": "check_page_freshness.build_report() 先按字面量构造十个顶层键，缺页分支与不可解析分支在 return 前只覆盖 diffs 与 diff_count，均不会执行成功路径的 report.update()；page_chars 只在 report.update() 中写入，因此早退报告顶层恰为十键且没有 page_chars，存在但值为 null 也不符合控制流。",
+      "conclusion": "missing-page/unparsable-page 分支必须省略 page_chars 键；凡带 page_chars 键的报告必属解析成功路径且该值须为正整数。",
+      "application": "收尾语义契约 page-early-failure-omits-page-chars-key 对早退报告显式携带 page_chars:null 判错，并允许真实 build_report() 的十键早退报告零误报。",
+      "confidence": "verified"
+    },
+    {
+      "id": "page-page-chars-not-exceeding-repo-bytes-from-utf8-encoding",
+      "title": "同一页的 UTF-8 字符数不超过其字节数，page_chars 必不超过 site_copy.repo_bytes",
+      "premises": [
+        "page-nonfailure-positive-top-keys-leaf-count-derived-from-parsed-fresh-payload",
+        "page-diffs-paths-unique-by-single-tree-walk",
+        "page-early-failure-omits-page-chars-key-by-early-return"
+      ],
+      "derivation": "read_page_payload() 以 UTF-8 严格解码整页并返回 len(html) 作为 page_chars（按 Unicode 码点计），site_copy.repo_bytes 由 os.path.getsize 读取同一个 docs/index.html 的字节长度；UTF-8 中每个字符编码为 1~4 字节，故合法解码后字符数必不超过字节数。副本缺失时报告没有 repo 指纹，该不等式无定义也不应判定。",
+      "conclusion": "当 site_copy 提供 repo_bytes（仓库页存在）时，page_chars 必须不超过 repo_bytes；副本缺失的无 repo_bytes 报告不受此约束。",
+      "application": "收尾语义契约 page-page-chars-within-repo-bytes 校验字符数与同页字节数的跨字段上界，真实页与 page_chars==repo_bytes 边界均零误报。",
+      "confidence": "verified"
+    },
+    {
+      "id": "page-early-failure-and-utf8-bounds-close-round573-contract-gaps",
+      "title": "早退省略 page_chars 键与字符数不超过字节数两条契约补齐 page 报告的键存在性与跨字段盲区",
+      "premises": [
+        "page-early-failure-omits-page-chars-key-by-early-return",
+        "page-page-chars-not-exceeding-repo-bytes-from-utf8-encoding",
+        "page-positive-denominators-and-unique-diff-paths-close-round572-contract-gaps"
+      ],
+      "derivation": "第572轮前的 page 契约只约束 page_chars 存在时为正整数或在成功路径必须存在，未区分早退路径显式 page_chars:null 与省略键；也从未把字符计数与同页字节指纹做跨字段上界比较。两条新契约直接由早退控制流与 UTF-8 编码长度性质推出，不增加新字段。",
+      "conclusion": "第573轮两条 page_freshness 语义契约覆盖早退分支键省略与 page_chars/repo_bytes 上界，报告契约的键存在性与跨字段维度均闭合。",
+      "application": "quality_audit 的 page 语义分支新增两条独立诊断，收尾扫描与负夹具均能稳定命中。",
+      "confidence": "verified"
+    },
+    {
+      "id": "page-round573-fixtures-and-mutators-cover-two-new-contracts",
+      "title": "第573轮为两条 page 契约各配一条负面 mutator，并校正历史失败夹具与基底页字符数",
+      "premises": [
+        "page-early-failure-and-utf8-bounds-close-round573-contract-gaps",
+        "page-round572-fixtures-and-mutators-cover-two-new-contracts",
+        "page-round572-relations-raise-semantic-rules-from-117-to-119"
+      ],
+      "derivation": "relation_matrix 为早退省略键 mutator 构造 missing-page 且保留 page_chars 的报告，为字节上界 mutator 把基底 page_chars 设为 repo_bytes+1；同时把第510轮基底夹具的 page_chars 从 100 校正为 8（不超过 repo_bytes=10），并让第520/572轮失败分支夹具去掉 page_chars 键以贴合真实 build_report()。",
+      "conclusion": "两条新关系在关系负夹具矩阵中各有专属漂移命中，历史零误报夹具经校正后继续代表真实成功/失败形状。",
+      "application": "closing-semantics-relation-negative-fixture-matrix-covers-all-rules 在 121 条关系上保持满覆盖且其余自检零误报。",
+      "confidence": "verified"
+    },
+    {
+      "id": "page-round573-relations-raise-semantic-rules-from-119-to-121",
+      "title": "第573轮将 CLOSING_SEMANTIC_RELATIONS 从 119 条增至 121 条且仍只覆盖五份收尾报告",
+      "premises": [
+        "page-early-failure-and-utf8-bounds-close-round573-contract-gaps",
+        "page-round572-relations-raise-semantic-rules-from-117-to-119",
+        "page-round572-relations-belong-to-page-freshness-report-label"
+      ],
+      "derivation": "在 page_freshness_report 关系段 page-diffs-paths-unique 之后相邻登记 page-early-failure-omits-page-chars-key 与 page-page-chars-within-repo-bytes 两条，均显式标注 data/page_freshness_report.json 标签，其余四份报告关系清单不动。",
+      "conclusion": "收尾报告语义关系总数由 119 条升至 121 条，五份报告标签集合与各自关系归属保持不变。",
+      "application": "关系清单唯一性、矩阵满覆盖与五份报告零语义问题断言在 121 条关系下继续通过。",
+      "confidence": "verified"
+    },
+    {
+      "id": "page-round573-selftests-raise-main-audit-to-175-and-total-to-315",
+      "title": "第573轮两条新自检将主审计自检升至 175 条、七套合计升至 315 条",
+      "premises": [
+        "page-round573-fixtures-and-mutators-cover-two-new-contracts",
+        "page-round572-selftests-raise-main-audit-to-173-and-total-to-313",
+        "page-round573-relations-raise-semantic-rules-from-119-to-121"
+      ],
+      "derivation": "quality_audit.selftest() 末尾新增两条主审计自检：一条用真实磁盘报告、真实 build_report() 缺页合成夹具及 page_chars:null 漂移验证省略键契约并核对关系唯一与相邻顺序；另一条用真实报告、page_chars==repo_bytes 边界、副本缺失夹具与 repo_bytes+1 漂移验证上界契约。主审计 173→175，七套合计 313→315（19/11/12/13/52/33/175）。",
+      "conclusion": "主审计自检 175 条、七套合计 315 条，分布为 19/11/12/13/52/33/175。",
+      "application": "--selftest 在 175/175 与 315/315 通过后写入新的 selftest_summary_report.json。",
+      "confidence": "verified"
+    },
+    {
+      "id": "page-round573-contract-preserves-info17-and-counts57",
+      "title": "第573轮两条 page 契约不改 info 标签序列与 counts 键数",
+      "premises": [
+        "page-round572-contract-preserves-info17-and-counts57",
+        "page-round573-relations-raise-semantic-rules-from-119-to-121",
+        "page-round573-selftests-raise-main-audit-to-175-and-total-to-315"
+      ],
+      "derivation": "两条新关系只增加收尾报告语义诊断分支与关系清单条目，不新增 info 文案标签、不新增 counts 统计键；主审计报告继续保有 17 条 info 与 57 个 counts 键。",
+      "conclusion": "info 保持 17 条、counts 保持 57 键，与第572轮口径一致。",
+      "application": "quality_report 契约与 info/counts 计数断言零漂移，收尾重建页面后内联载荷计数不变。",
+      "confidence": "verified"
+    },
+    {
+      "id": "page-round573-relations-belong-to-page-freshness-report-label",
+      "title": "两条第573轮关系同属 page_freshness_report 标签，收尾报告语义标签保持全覆盖",
+      "premises": [
+        "page-round573-relations-raise-semantic-rules-from-119-to-121",
+        "page-round572-relations-belong-to-page-freshness-report-label",
+        "page-round573-contract-preserves-info17-and-counts57"
+      ],
+      "derivation": "两条新关系均显式登记 label=data/page_freshness_report.json，且相邻排在既有 page 关系之后；page 关系数增加 2，其余四份报告关系数与五份标签集合不变。",
+      "conclusion": "page_freshness 报告继续拥有独立语义关系集合，五份收尾报告标签保持全覆盖。",
+      "application": "关系标签集合自检与五份报告零语义问题断言继续通过。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round573-page-chars-branch-and-utf8-bounds-bump-version-to-0.9.301-and-leaves-to-82038",
+      "title": "第573轮契约与九条定理将版本升至 0.9.301、页面叶值增至 82,038",
+      "premises": [
+        "page-round573-selftests-raise-main-audit-to-175-and-total-to-315",
+        "page-round573-contract-preserves-info17-and-counts57",
+        "page-round573-relations-raise-semantic-rules-from-119-to-121"
+      ],
+      "derivation": "本轮新增 9 条 verified 定理（1292→1301），每条 3 条 premises 加 6 个标量字段共 9 叶值，页面叶值分母从 81,957 增加 9×9=81 至 82,038；版本从 0.9.300 升至 0.9.301。",
+      "conclusion": "第573轮版本为 0.9.301，定理层 1301 条，主审计自检 175 条，七套合计 315 条，页面叶值分母 82,038。",
+      "application": "收尾重建页面并刷新报告后，由 page_freshness_report 实测叶值 82,038 对齐本定理，README、index、backlog 同步版本与计数。",
       "confidence": "verified"
     }
   ]

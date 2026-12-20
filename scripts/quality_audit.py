@@ -1029,6 +1029,21 @@ page-diffs-unique-paths-accept-real-and-clean-and-reject-duplicate-path-drift �
 零误报，拒绝同路径重复差异，并核对关系清单唯一与相对顺序。
 主审计自检 171→173 条、七套合计 311→313 条（19/11/12/13/52/33/173）；info 仍 17 条、counts 仍 57 键；
 新增 9 条 verified 定理（1283→1292），版本升至 0.9.300、页面叶值 81,876→81,957。
+
+第 573 轮：再给 page_freshness_report 补两条由 build_report()/read_page_payload() 控制流推出的只读语义契约：
+missing-page/unparsable-page 早退分支在构造十键报告后直接 return，不会执行 report.update() 追加
+page_chars，故该分支必须省略 page_chars 键（不是存在但为 null）；解析成功路径的 page_chars 是
+read_page_payload() 按 UTF-8 解码后的字符数，site_copy.repo_bytes 是同一页按字节计的 SHA256 文件长度，
+UTF-8 每个字符编码为 1~4 字节，故仓库页存在时 page_chars 不得超过 repo_bytes。
+CLOSING_SEMANTIC_RELATIONS 由 119 条扩为 121 条（新增 page-early-failure-omits-page-chars-key 与
+page-page-chars-within-repo-bytes），relation_matrix 同步补两条负面 mutator，并校正第520/572轮合成夹具
+（失败分支去掉 page_chars 键）、第510轮页面基底夹具（page_chars 100→8，不超过 repo_bytes=10）。新增两条
+主审计自检：page-early-failure-omits-page-chars-key-accept-real-and-failure-and-reject-present-null
+用真实磁盘报告、真实 build_report() 缺页合成夹具及显式 page_chars:null 漂移验证省略键契约；
+page-chars-within-repo-bytes-accept-real-and-equal-copy-absent-and-reject-overflow 用真实磁盘报告、
+page_chars==repo_bytes 边界、副本缺失无 repo_bytes 夹具验证零误报，并拒绝 page_chars>repo_bytes，同时核对
+关系清单唯一与相对顺序。主审计自检 173→175 条、七套合计 313→315 条（19/11/12/13/52/33/175）；info 仍 17 条、
+counts 仍 57 键；新增 9 条 verified 定理（1292→1301），版本升至 0.9.301、页面叶值 81,957→82,038。
 """
 import hashlib
 import importlib
@@ -1714,6 +1729,8 @@ CLOSING_SEMANTIC_RELATIONS = (
     {"id": "page-failure-branch-summary", "label": "data/page_freshness_report.json", "description": "missing-page/unparsable-page 分支 top_keys 与 leaf_count 须为 0、version 与 page_chars 须为空或缺失"},
     {"id": "page-nonfailure-top-keys-leaf-count-positive", "label": "data/page_freshness_report.json", "description": "非缺页/不可解析路径时 top_keys 与 leaf_count 须为正整数（正常解析与逐叶比对成功路径不含零叶）"},
     {"id": "page-diffs-paths-unique", "label": "data/page_freshness_report.json", "description": "diffs 的 path 不得重复（逐叶比对每个路径至多产生一条差异，根失败仅单条）"},
+    {"id": "page-early-failure-omits-page-chars-key", "label": "data/page_freshness_report.json", "description": "missing-page/unparsable-page 分支须省略 page_chars 键（顶层恰为固定十键，仅解析成功才在末尾追加）"},
+    {"id": "page-page-chars-within-repo-bytes", "label": "data/page_freshness_report.json", "description": "site_copy 带 repo_bytes 时 page_chars 须不超过 repo_bytes（UTF-8 字符数不超过同一页字节数）"},
     {"id": "page-site-fingerprint-hex64", "label": "data/page_freshness_report.json", "description": "present 为真时 site/repo 的 sha256 须为 64 位小写十六进制"},
     {"id": "page-diffs-entry-key-order", "label": "data/page_freshness_report.json", "description": "每条 diff 须恰含 path/kind/page/fresh 四键且按此顺序"},
     {"id": "page-diffs-kind-enum", "label": "data/page_freshness_report.json", "description": "diff 的 kind 须属 value/type/missing-in-page/extra-in-page/length/missing-page/unparsable-page 七种"},
@@ -2253,6 +2270,8 @@ def _closing_report_semantics(label, doc):
                 bad("diffs", "missing-page/unparsable-page 分支 top_keys/leaf_count 须为 0、version 与 page_chars 须为空或缺失")
         if not _early_failure and not (_sem_nonneg_int(pc) and pc > 0):
             bad("page_chars", "解析成功路径须带正整数 page_chars")
+        if _early_failure and "page_chars" in doc:
+            bad("top-level", "missing-page/unparsable-page 分支须省略 page_chars 键（仅解析成功路径追加该键）")
         if not _early_failure:
             _tk_nf = doc.get("top_keys")
             _lc_nf = doc.get("leaf_count")
@@ -2425,6 +2444,10 @@ def _closing_report_semantics(label, doc):
                             bad("site_copy", "same 为真时 site_bytes 须等于 repo_bytes")
                         if same is False and fp_equal:
                             bad("site_copy", "same 为假时 site 与 repo 指纹须至少一项不同")
+            if (not _early_failure and _sem_nonneg_int(pc)
+                    and present is True and _sem_nonneg_int(sc.get("repo_bytes"))
+                    and pc > sc.get("repo_bytes")):
+                bad("page_chars", "须不超过 site_copy.repo_bytes（UTF-8 字符数不超过同一页字节数）")
 
     elif label == "data/script_inventory_report.json":
         if tuple(doc) != _SEM_INVENTORY_TOP_KEYS:
@@ -6310,7 +6333,7 @@ def selftest():
                         "site_sha256": "a" * 64, "site_bytes": 10,
                         "repo_sha256": "a" * 64, "repo_bytes": 10, "same": True,
                     },
-                    "page_chars": 100,
+                    "page_chars": 8,
                 },
                 "data/script_inventory_report.json": {
                     "generated_by": "scripts/check_script_inventory.py",
@@ -6862,6 +6885,8 @@ def selftest():
             "page-failure-branch-summary": ("data/page_freshness_report.json", mut_many(mut_set("diffs", [{"path": "", "kind": "missing-page", "page": None, "fresh": None}]), mut_set("diff_count", 1), mut_set("ok", False), mut_set("leaf_count", 1)), "missing-page/unparsable-page 分支 top_keys/leaf_count 须为 0、version 与 page_chars 须为空或缺失"),
             "page-nonfailure-top-keys-leaf-count-positive": ("data/page_freshness_report.json", lambda d: d.update({"ok": False, "diff_count": 1, "top_keys": 0, "leaf_count": 0, "diffs": [{"path": "a", "kind": "value", "page": "x", "fresh": "y"}]}), "非缺页/不可解析路径时 top_keys 与 leaf_count 须为正整数"),
             "page-diffs-paths-unique": ("data/page_freshness_report.json", lambda d: d.update({"ok": False, "diff_count": 2, "diffs": [{"path": "a", "kind": "value", "page": "x", "fresh": "y"}, {"path": "a", "kind": "type", "page": "int", "fresh": "str"}]}), "diffs 的 path 不得重复（逐叶比对每个路径至多产生一条差异）"),
+            "page-early-failure-omits-page-chars-key": ("data/page_freshness_report.json", lambda d: d.update({"ok": False, "diff_count": 1, "top_keys": 0, "leaf_count": 0, "version": None, "diffs": [{"path": "", "kind": "missing-page", "page": None, "fresh": None}]}), "missing-page/unparsable-page 分支须省略 page_chars 键（仅解析成功路径追加该键）"),
+            "page-page-chars-within-repo-bytes": ("data/page_freshness_report.json", lambda d: d.update({"page_chars": d["site_copy"]["repo_bytes"] + 1}), "page_chars 须不超过 site_copy.repo_bytes（UTF-8 字符数不超过同一页字节数）"),
             "page-site-fingerprint-hex64": ("data/page_freshness_report.json", mut_set("site_copy.site_sha256", "A" * 64), "site_copy.site_sha256 须为 64 位小写十六进制"),
             "page-diffs-entry-key-order": ("data/page_freshness_report.json", mut_many(mut_set("ok", False), mut_set("diff_count", 1), mut_set("diffs", [{"path": "a", "kind": "value", "page": "x", "fresh": "y", "extra": 1}])), "键集与顺序须为 path/kind/page/fresh"),
             "page-diffs-kind-enum": ("data/page_freshness_report.json", mut_many(mut_set("ok", False), mut_set("diff_count", 1), mut_set("diffs", [{"path": "a", "kind": "bogus", "page": "x", "fresh": "y"}])), "须属 value/type/missing-in-page/extra-in-page/length/missing-page/unparsable-page"),
@@ -7302,15 +7327,17 @@ def selftest():
             fail_520 = sem_copy("data/page_freshness_report.json")
             fail_520.update({
                 "ok": False, "diff_count": 1, "top_keys": 0, "leaf_count": 0,
-                "version": None, "page_chars": None,
+                "version": None,
                 "diffs": [{"path": "", "kind": "unparsable-page", "page": "ValueError: x", "fresh": None}],
             })
+            fail_520.pop("page_chars", None)
             miss_520 = sem_copy("data/page_freshness_report.json")
             miss_520.update({
                 "ok": False, "diff_count": 1, "top_keys": 0, "leaf_count": 0,
-                "version": None, "page_chars": None,
+                "version": None,
                 "diffs": [{"path": "", "kind": "missing-page", "page": None, "fresh": None}],
             })
+            miss_520.pop("page_chars", None)
             issues_rich_520 = _closing_report_semantics("data/page_freshness_report.json", rich_520)
             issues_fail_520 = _closing_report_semantics("data/page_freshness_report.json", fail_520)
             issues_miss_520 = _closing_report_semantics("data/page_freshness_report.json", miss_520)
@@ -12442,9 +12469,10 @@ def selftest():
             _pf_fail_572 = json.loads(json.dumps(_pf_base_572))
             _pf_fail_572.update({
                 "ok": False, "diff_count": 1, "top_keys": 0, "leaf_count": 0,
-                "version": None, "page_chars": None,
+                "version": None,
                 "diffs": [{"path": "", "kind": "missing-page", "page": None, "fresh": None}],
             })
+            _pf_fail_572.pop("page_chars", None)
             _pf_fail_issues_572 = _closing_report_semantics(_pf_label_572, _pf_fail_572)
             pf_pos_real_ok_572 = (
                 _closing_report_semantics(_pf_label_572, _pf_disk_572) == []
@@ -12496,6 +12524,106 @@ def selftest():
                pf_pos_real_ok_572)
         record("page-diffs-unique-paths-accept-real-and-clean-and-reject-duplicate-path-drift",
                pf_pos_edge_ok_572)
+
+        # 第573轮：page_freshness_report 补「早退分支省略 page_chars 键」与「page_chars 不超过 repo_bytes」两条只读契约。
+        pf_early_real_ok_573 = False
+        pf_early_edge_ok_573 = False
+        try:
+            _pf_label_573 = "data/page_freshness_report.json"
+            with open(os.path.join(ROOT, "data", "page_freshness_report.json"), encoding="utf-8") as _f573:
+                _pf_disk_573 = json.load(_f573)
+            _pf_base_573 = json.loads(json.dumps(base_510[_pf_label_573]))
+            _pf_fail_573 = json.loads(json.dumps(_pf_base_573))
+            _pf_fail_573.update({
+                "ok": False, "diff_count": 1, "top_keys": 0, "leaf_count": 0,
+                "version": None,
+                "diffs": [{"path": "", "kind": "missing-page", "page": None, "fresh": None}],
+            })
+            _pf_fail_573.pop("page_chars", None)
+            _pf_fail_issues_573 = _closing_report_semantics(_pf_label_573, _pf_fail_573)
+            _real_missing_issues_573 = None
+            if page_mod_517 is None:
+                raise ValueError("page module unavailable")
+            _fx_573 = os.path.join(td, "round573-missing")
+            _docs_573 = os.path.join(_fx_573, "repo", "docs")
+            os.makedirs(_docs_573, exist_ok=True)
+            _site_573 = os.path.join(_fx_573, "site-absent")
+            _real_missing_573 = page_mod_517.build_report(
+                page_path=os.path.join(_docs_573, "index.html"),
+                site_copy=os.path.join(_site_573, "index.html"),
+                site_dir=_site_573, docs_dir=_docs_573)
+            _real_missing_issues_573 = _closing_report_semantics(_pf_label_573, _real_missing_573)
+            pf_early_real_ok_573 = (
+                _closing_report_semantics(_pf_label_573, _pf_disk_573) == []
+                and _pf_fail_issues_573 == []
+                and _real_missing_issues_573 == []
+                and "page_chars" not in _real_missing_573
+            )
+            if not pf_early_real_ok_573:
+                print("quality_audit: selftest round573 early failure rejected fail=%r real=%r"
+                      % (" | ".join(_pf_fail_issues_573)[:180],
+                         " | ".join(_real_missing_issues_573)[:180] or "real missing mismatch"))
+
+            _pf_null_573 = json.loads(json.dumps(_pf_fail_573))
+            _pf_null_573["page_chars"] = None
+            _null_txt_573 = " ".join(_closing_report_semantics(_pf_label_573, _pf_null_573))
+            _rels_573 = [r["id"] for r in CLOSING_SEMANTIC_RELATIONS]
+            pf_early_edge_ok_573 = (
+                "missing-page/unparsable-page 分支须省略 page_chars 键（仅解析成功路径追加该键）" in _null_txt_573
+                and len(set(_rels_573)) == len(_rels_573)
+                and "page-early-failure-omits-page-chars-key" in _rels_573
+                and "page-page-chars-within-repo-bytes" in _rels_573
+                and _rels_573.index("page-diffs-paths-unique")
+                < _rels_573.index("page-early-failure-omits-page-chars-key")
+                < _rels_573.index("page-page-chars-within-repo-bytes")
+            )
+            if not pf_early_edge_ok_573:
+                print("quality_audit: selftest round573 present-null drift missed %r" % _null_txt_573[:200])
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round573 early failure contract error %s: %s"
+                  % (type(_e).__name__, _e))
+        record("page-early-failure-omits-page-chars-key-accept-real-and-failure-and-reject-present-null",
+               pf_early_real_ok_573 and pf_early_edge_ok_573)
+
+        pf_bytes_real_ok_573 = False
+        pf_bytes_edge_ok_573 = False
+        try:
+            _pf_label_573b = "data/page_freshness_report.json"
+            _pf_base_573b = json.loads(json.dumps(base_510[_pf_label_573b]))
+            _rb_573 = _pf_base_573b["site_copy"]["repo_bytes"]
+            _pf_eq_573 = json.loads(json.dumps(_pf_base_573b))
+            _pf_eq_573["page_chars"] = _rb_573
+            _pf_eq_issues_573 = _closing_report_semantics(_pf_label_573b, _pf_eq_573)
+            _pf_absent_573 = json.loads(json.dumps(_pf_base_573b))
+            _pf_absent_573["site_copy"] = {
+                "path": "../dota2-kb-site/index.html", "dir": "../dota2-kb-site",
+                "present": False, "extras": [], "extras_detail": [],
+            }
+            _pf_absent_573["page_chars"] = 100000
+            _pf_absent_issues_573 = _closing_report_semantics(_pf_label_573b, _pf_absent_573)
+            pf_bytes_real_ok_573 = (
+                _closing_report_semantics(_pf_label_573b, _pf_disk_573) == []
+                and _pf_eq_issues_573 == []
+                and _pf_absent_issues_573 == []
+            )
+            if not pf_bytes_real_ok_573:
+                print("quality_audit: selftest round573 page_chars valid rejected eq=%r absent=%r"
+                      % (" | ".join(_pf_eq_issues_573)[:180],
+                         " | ".join(_pf_absent_issues_573)[:180]))
+
+            _pf_over_573 = json.loads(json.dumps(_pf_base_573b))
+            _pf_over_573["page_chars"] = _rb_573 + 1
+            _over_txt_573 = " ".join(_closing_report_semantics(_pf_label_573b, _pf_over_573))
+            pf_bytes_edge_ok_573 = (
+                "page_chars 须不超过 site_copy.repo_bytes（UTF-8 字符数不超过同一页字节数）" in _over_txt_573
+            )
+            if not pf_bytes_edge_ok_573:
+                print("quality_audit: selftest round573 overflow drift missed %r" % _over_txt_573[:200])
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round573 page_chars/repo_bytes error %s: %s"
+                  % (type(_e).__name__, _e))
+        record("page-chars-within-repo-bytes-accept-real-and-equal-copy-absent-and-reject-overflow",
+               pf_bytes_real_ok_573 and pf_bytes_edge_ok_573)
 
     fails = sum(1 for _, ok in results if not ok)
     print("quality_audit: selftest %d/%d passed" % (len(results) - fails, len(results)))
