@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-21 05:21",
+    "updated_at": "2026-12-21 06:21",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第577轮：依据 check_leveling_budget.build_report() 控制流，给 leveling_budget_report 补两条只读语义契约（变体档位表按 sorted(total) 构造，键须字典序严格升序且不重复；变体 desc 由 %d 格式化为规范 ASCII 十进制计数），语义关系 127→129 并补两条负面 mutator，新增两条常驻自检，主审计 181→183、七套 321→323（19/11/12/13/52/33/183），info 17 条、counts 57 键；新增 9 条 verified 定理（1328→1337），版本 0.9.305、页面叶值 82,362。 下一步候选：清理 extras_detail 两件旧 docs-shadow 或改为明示归档、升级 skill_plan 剩余 5 套 legacy、补 necrophos/clockwerk ability_base 空白与页面浏览器截图实测。"
+    "next": "第578轮：依据 audit_skill_plans.build_report() 控制流，给 skill_plan_audit 补两条只读语义契约（keys子键不符即 continue，故 check=keys 必为对应 hero 唯一错误且不在 legacy_heroes；三项约定告警 detail 为「<键> <长度>」且阈值 order.why.short/talents.why.short < 40、talents.swap.short < 20，talents 键为规范 ASCII 整数），语义关系 129→131 并补两条负面 mutator、校正历史夹具，新增两条常驻自检，主审计 183→185、七套 323→325（19/11/12/13/52/33/185），info 17 条、counts 57 键；新增 9 条 verified 定理（1337→1346），版本 0.9.306、页面叶值 82,443。 下一步候选：清理 extras_detail 两件旧 docs-shadow 或改为明示归档、升级 skill_plan 剩余 5 套 legacy、补 necrophos/clockwerk ability_base 空白与页面浏览器截图实测。"
   },
   "queue": [
     {
@@ -7620,6 +7620,30 @@
       "unit": "counts",
       "status": "done",
       "at": "2026-12-21 05:21"
+    },
+    {
+      "id": "audit-round578-skill-keys-exclusive-and-warning-detail-format",
+      "target": {
+        "matchups": 555,
+        "inference": 592,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "current": {
+        "matchups": 555,
+        "inference": 1346,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "unit": "counts",
+      "status": "done",
+      "at": "2026-12-21 06:21"
     }
   ],
   "completed": [],
@@ -13251,8 +13275,31 @@
       },
       "at": "2026-12-21 05:21",
       "summary": "第577轮：依据 check_leveling_budget.build_report() 控制流，给 leveling_budget_report 补两条只读语义契约（变体档位表按 sorted(total) 构造，键须字典序严格升序且不重复；变体 desc 由 %d 格式化为规范 ASCII 十进制计数），语义关系 127→129 并补两条负面 mutator，新增两条常驻自检，主审计 181→183、七套 321→323（19/11/12/13/52/33/183），info 17 条、counts 57 键；新增 9 条 verified 定理（1328→1337），版本 0.9.305、页面叶值 82,362。"
+    },
+    {
+      "round": 578,
+      "target": {
+        "matchups": 555,
+        "inference": 592,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "current": {
+        "matchups": 555,
+        "inference": 1346,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "at": "2026-12-21 06:21",
+      "summary": "第578轮：依据 audit_skill_plans.build_report() 控制流，给 skill_plan_audit 补两条只读语义契约（keys子键不符即 continue，故 check=keys 必为对应 hero 唯一错误且不在 legacy_heroes；三项约定告警 detail 为「<键> <长度>」且阈值 order.why.short/talents.why.short < 40、talents.swap.short < 20，talents 键为规范 ASCII 整数），语义关系 129→131 并补两条负面 mutator、校正历史夹具，新增两条常驻自检，主审计 183→185、七套 323→325（19/11/12/13/52/33/185），info 17 条、counts 57 键；新增 9 条 verified 定理（1337→1346），版本 0.9.306、页面叶值 82,443。"
     }
   ],
-  "next": "第577轮：依据 check_leveling_budget.build_report() 控制流，给 leveling_budget_report 补两条只读语义契约（变体档位表按 sorted(total) 构造，键须字典序严格升序且不重复；变体 desc 由 %d 格式化为规范 ASCII 十进制计数），语义关系 127→129 并补两条负面 mutator，新增两条常驻自检，主审计 181→183、七套 321→323（19/11/12/13/52/33/183），info 17 条、counts 57 键；新增 9 条 verified 定理（1328→1337），版本 0.9.305、页面叶值 82,362。 下一步候选：清理 extras_detail 两件旧 docs-shadow 或改为明示归档、升级 skill_plan 剩余 5 套 legacy、补 necrophos/clockwerk ability_base 空白与页面浏览器截图实测。",
-  "updated_at": "2026-12-21 05:21"
+  "next": "第578轮：依据 audit_skill_plans.build_report() 控制流，给 skill_plan_audit 补两条只读语义契约（keys子键不符即 continue，故 check=keys 必为对应 hero 唯一错误且不在 legacy_heroes；三项约定告警 detail 为「<键> <长度>」且阈值 order.why.short/talents.why.short < 40、talents.swap.short < 20，talents 键为规范 ASCII 整数），语义关系 129→131 并补两条负面 mutator、校正历史夹具，新增两条常驻自检，主审计 183→185、七套 323→325（19/11/12/13/52/33/185），info 17 条、counts 57 键；新增 9 条 verified 定理（1337→1346），版本 0.9.306、页面叶值 82,443。 下一步候选：清理 extras_detail 两件旧 docs-shadow 或改为明示归档、升级 skill_plan 剩余 5 套 legacy、补 necrophos/clockwerk ability_base 空白与页面浏览器截图实测。",
+  "updated_at": "2026-12-21 06:21"
 }
