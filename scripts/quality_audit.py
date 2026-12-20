@@ -866,6 +866,29 @@ selftest-summary-fault-injection-temp-fixtures-stay-sanitized-and-counted 对自
 ok/drift/suite_total/case_total 与净化诊断，并核对 _selftest_summary_intake_failure 的 0/0/1
 守恒与文案。主审计自检 149→151 条、七套合计 289→291 条；info 仍 17 条、counts 仍 57 键；
 新增 9 条 verified 定理（1184→1193），版本升至 0.9.289、页面叶值 80,985→81,066。
+
+
+第 562 轮：补子进程级端到端故障注入自检。本轮不改生产校验逻辑，在 selftest() 末尾新增
+两条自检，把仓库（排除 .git/__pycache__）与同级发布目录复制到临时根，先在副本里重建页面，
+再用真实 subprocess 调用脚本：
+subprocess-page-freshness-and-sync-site-cli-handle-clean-stale-missing-copy 对
+check_page_freshness.py --write-report 与 sync_site.py [--check] 依次演练：干净副本页
+FRESH/副本 SAME；写坏副本后 check 报告 ok=true/diff=0/present=true/same=false，--check 返 1
+含 differs，写模式 synced 后 --check 返 0 含 already-same 且两侧逐字节一致；删除副本文件后
+check 报告 present=false 且 site_copy 恰为前五键，--check 返 2 含「副本文件缺失」，写模式
+create/synced 补齐并逐字节一致；删除发布目录后 --check 与写模式都返 2 含「目录缺失」且不自动
+新建。全部子进程输出与报告 JSON 均 _path_leaks 零临时路径。
+subprocess-main-audit-surfaces-stale-copy-and-selftest-suite-failure 在同一类临时副本上注入
+副本落后与 scripts/sync_site.py 的 selftest 恒返 1（子进程以 DOTA2_KB_E2E_CHILD_562=1
+环境变量让嵌套自检跳过本轮重活但照常记 PASS，防递归），先跑 check_page_freshness.py
+--write-report 再跑 quality_audit.py --write-report：断言子进程退出码恰为 1、stdout 是无
+噪声 JSON 且与磁盘 quality_report.json 逐值相等、errors 含 closing_counts_crosscheck 的
+selftest_summary 问题、warnings 含「page_freshness 发布副本落后」与「selftest_summary 异常」、
+page_freshness info 含「落后于仓库页」、selftest_summary info 含「一致性检查未通过」、
+counts 的 page_freshness_site_copy_same 与 selftest_summary_ok 均为 false，而诊断字符串
+保持单行且 stdout/stderr/报告零临时路径。主审计自检 151→153 条、七套合计 291→293 条；
+info 仍 17 条、counts 仍 57 键；新增 9 条 verified 定理（1193→1202），版本升至 0.9.290、
+页面叶值 81,066→81,147。
 """
 import hashlib
 import importlib
@@ -11075,6 +11098,221 @@ def selftest():
         except Exception as _e_561:  # noqa: BLE001
             print("quality_audit: selftest round561 summary fault error %s: %s" % (type(_e_561).__name__, _e_561))
         record("selftest-summary-fault-injection-temp-fixtures-stay-sanitized-and-counted", ssf_ok_561)
+
+        # 第562轮追加两条：子进程级端到端故障注入——把仓库与发布目录复制到临时根，
+        # 用真实 subprocess 调用 check_page_freshness.py / sync_site.py / quality_audit.py，
+        # 覆盖副本干净/落后/缺失/目录缺失与主审计收尾链路遇副本落后+自检套件失败。
+        import shutil as _shutil_562
+        import subprocess as _sub_562
+
+        e2e_guard_562 = os.environ.get("DOTA2_KB_E2E_CHILD_562") == "1"
+
+        def _clean_562(text):
+            return (isinstance(text, str) and "\n" not in text and "\r" not in text
+                    and _path_leaks(text, (td, os.path.abspath(td))) == [])
+
+        e2e_pf_ok_562 = False
+        if e2e_guard_562:
+            e2e_pf_ok_562 = True
+        else:
+            try:
+                _fx_pf_562 = os.path.join(td, "e2e-pf-562")
+                os.makedirs(_fx_pf_562, exist_ok=True)
+                _repo_pf_562 = os.path.join(_fx_pf_562, "repo")
+                _site_pf_562 = os.path.join(_fx_pf_562, "dota2-kb-site")
+                _shutil_562.copytree(ROOT, _repo_pf_562,
+                                     ignore=_shutil_562.ignore_patterns(".git", "__pycache__"))
+                _shutil_562.copytree(os.path.join(os.path.dirname(ROOT), "dota2-kb-site"), _site_pf_562)
+                _env_pf_562 = dict(os.environ)
+                _env_pf_562["DOTA2_KB_E2E_CHILD_562"] = "1"
+                _env_pf_562["PYTHONDONTWRITEBYTECODE"] = "1"
+
+                def _run_pf_562(args):
+                    return _sub_562.run(
+                        [sys.executable] + args, cwd=_repo_pf_562, stdout=_sub_562.PIPE,
+                        stderr=_sub_562.STDOUT, text=True, timeout=120, env=_env_pf_562)
+
+                _pf_outs_562 = []
+                _bld_pf_562 = _run_pf_562(["docs/build.py"])
+                if _bld_pf_562.returncode != 0:
+                    raise ValueError("fixture build failed")
+                _page_pf_562 = os.path.join(_repo_pf_562, "docs", "index.html")
+                _site_page_pf_562 = os.path.join(_site_pf_562, "index.html")
+                _shutil_562.copyfile(_page_pf_562, _site_page_pf_562)
+
+                def _pf_rep_562():
+                    with open(os.path.join(_repo_pf_562, "data", "page_freshness_report.json"),
+                              encoding="utf-8") as _f562:
+                        return json.load(_f562)
+
+                _pf_r1_562 = _run_pf_562(["scripts/check_page_freshness.py", "--write-report"])
+                _pf_outs_562.append(_pf_r1_562.stdout)
+                _pf_rep1_562 = _pf_rep_562()
+                if not (_pf_r1_562.returncode == 0 and _pf_rep1_562["ok"] is True
+                        and _pf_rep1_562["diff_count"] == 0
+                        and _pf_rep1_562["site_copy"]["present"] is True
+                        and _pf_rep1_562["site_copy"]["same"] is True):
+                    raise ValueError("clean subprocess page_freshness not accepted")
+
+                with open(_site_page_pf_562, "wb") as _f562:
+                    _f562.write(b"stale-copy-562")
+                _pf_r2_562 = _run_pf_562(["scripts/check_page_freshness.py", "--write-report"])
+                _pf_outs_562.append(_pf_r2_562.stdout)
+                _pf_rep2_562 = _pf_rep_562()
+                if not (_pf_r2_562.returncode == 0 and _pf_rep2_562["ok"] is True
+                        and _pf_rep2_562["diff_count"] == 0
+                        and _pf_rep2_562["site_copy"]["present"] is True
+                        and _pf_rep2_562["site_copy"]["same"] is False):
+                    raise ValueError("stale subprocess page_freshness not detected")
+                _pf_r3_562 = _run_pf_562(["scripts/sync_site.py", "--check"])
+                _pf_outs_562.append(_pf_r3_562.stdout)
+                if not (_pf_r3_562.returncode == 1 and "differs" in _pf_r3_562.stdout):
+                    raise ValueError("sync --check stale exit code/diagnostic mismatch")
+                _pf_r4_562 = _run_pf_562(["scripts/sync_site.py"])
+                _pf_outs_562.append(_pf_r4_562.stdout)
+                _pf_r5_562 = _run_pf_562(["scripts/sync_site.py", "--check"])
+                _pf_outs_562.append(_pf_r5_562.stdout)
+                with open(_page_pf_562, "rb") as _f562:
+                    _repo_bytes_pf_562 = _f562.read()
+                with open(_site_page_pf_562, "rb") as _f562:
+                    _site_bytes_pf_562 = _f562.read()
+                if not (_pf_r4_562.returncode == 0 and "synced" in _pf_r4_562.stdout
+                        and _pf_r5_562.returncode == 0 and "already-same" in _pf_r5_562.stdout
+                        and _site_bytes_pf_562 == _repo_bytes_pf_562):
+                    raise ValueError("sync repair stale not byte-identical")
+
+                os.remove(_site_page_pf_562)
+                _pf_r6_562 = _run_pf_562(["scripts/check_page_freshness.py", "--write-report"])
+                _pf_outs_562.append(_pf_r6_562.stdout)
+                _pf_rep6_562 = _pf_rep_562()
+                if not (_pf_r6_562.returncode == 0 and _pf_rep6_562["ok"] is True
+                        and _pf_rep6_562["diff_count"] == 0
+                        and _pf_rep6_562["site_copy"]["present"] is False
+                        and tuple(_pf_rep6_562["site_copy"]) == _SEM_PAGE_SITE_BASE_KEYS):
+                    raise ValueError("missing-copy subprocess page_freshness not absent")
+                _pf_r7_562 = _run_pf_562(["scripts/sync_site.py", "--check"])
+                _pf_outs_562.append(_pf_r7_562.stdout)
+                if not (_pf_r7_562.returncode == 2 and "副本文件缺失" in _pf_r7_562.stdout):
+                    raise ValueError("sync --check missing file exit code/diagnostic mismatch")
+                _pf_r8_562 = _run_pf_562(["scripts/sync_site.py"])
+                _pf_outs_562.append(_pf_r8_562.stdout)
+                _pf_r9_562 = _run_pf_562(["scripts/sync_site.py", "--check"])
+                _pf_outs_562.append(_pf_r9_562.stdout)
+                with open(_site_page_pf_562, "rb") as _f562:
+                    _site_bytes_pf_562 = _f562.read()
+                if not (_pf_r8_562.returncode == 0 and "create" in _pf_r8_562.stdout
+                        and "synced" in _pf_r8_562.stdout
+                        and _pf_r9_562.returncode == 0 and "already-same" in _pf_r9_562.stdout
+                        and _site_bytes_pf_562 == _repo_bytes_pf_562):
+                    raise ValueError("sync repair missing file not byte-identical")
+
+                _shutil_562.rmtree(_site_pf_562)
+                _pf_r10_562 = _run_pf_562(["scripts/sync_site.py", "--check"])
+                _pf_outs_562.append(_pf_r10_562.stdout)
+                _pf_r11_562 = _run_pf_562(["scripts/sync_site.py"])
+                _pf_outs_562.append(_pf_r11_562.stdout)
+                if not (_pf_r10_562.returncode == 2 and "目录缺失" in _pf_r10_562.stdout
+                        and _pf_r11_562.returncode == 2 and "目录缺失" in _pf_r11_562.stdout
+                        and not os.path.exists(_site_pf_562)):
+                    raise ValueError("sync missing deploy dir exit code/recreation mismatch")
+                if _path_leaks("\n".join(_pf_outs_562), (td, os.path.abspath(td))) != []:
+                    raise ValueError("subprocess output leaks temp path")
+                _pf_reports_text_562 = "".join(
+                    json.dumps(_x, ensure_ascii=False) for _x in (_pf_rep1_562, _pf_rep2_562, _pf_rep6_562))
+                if _path_leaks(_pf_reports_text_562, (td, os.path.abspath(td))) != []:
+                    raise ValueError("subprocess report leaks temp path")
+                e2e_pf_ok_562 = True
+            except Exception as _e_562:  # noqa: BLE001
+                print("quality_audit: selftest round562 page-freshness subprocess error %s: %s"
+                      % (type(_e_562).__name__, _e_562))
+        record("subprocess-page-freshness-and-sync-site-cli-handle-clean-stale-missing-copy",
+               e2e_pf_ok_562)
+
+        e2e_main_ok_562 = False
+        if e2e_guard_562:
+            e2e_main_ok_562 = True
+        else:
+            try:
+                _fx_562 = os.path.join(td, "e2e-main-562")
+                os.makedirs(_fx_562, exist_ok=True)
+                _repo_562 = os.path.join(_fx_562, "repo")
+                _site_562 = os.path.join(_fx_562, "dota2-kb-site")
+                _shutil_562.copytree(ROOT, _repo_562,
+                                     ignore=_shutil_562.ignore_patterns(".git", "__pycache__"))
+                _shutil_562.copytree(os.path.join(os.path.dirname(ROOT), "dota2-kb-site"), _site_562)
+                _env_562 = dict(os.environ)
+                _env_562["DOTA2_KB_E2E_CHILD_562"] = "1"
+                _env_562["PYTHONDONTWRITEBYTECODE"] = "1"
+
+                def _run_562(args, timeout=240):
+                    return _sub_562.run(
+                        [sys.executable] + args, cwd=_repo_562, stdout=_sub_562.PIPE,
+                        stderr=_sub_562.PIPE, text=True, timeout=timeout, env=_env_562)
+
+                _bld_562 = _run_562(["docs/build.py"], timeout=120)
+                if _bld_562.returncode != 0:
+                    raise ValueError("main fixture build failed")
+                _shutil_562.copyfile(os.path.join(_repo_562, "docs", "index.html"),
+                                     os.path.join(_site_562, "index.html"))
+                with open(os.path.join(_site_562, "index.html"), "wb") as _f562:
+                    _f562.write(b"stale-copy-main-562")
+                with open(os.path.join(_repo_562, "scripts", "sync_site.py"), "w",
+                          encoding="utf-8") as _f562:
+                    _f562.write("def selftest():\n    return 1\n")
+                _pf_main_run_562 = _run_562(["scripts/check_page_freshness.py", "--write-report"], timeout=120)
+                if _pf_main_run_562.returncode != 0:
+                    raise ValueError("main fixture page_freshness failed")
+                with open(os.path.join(_repo_562, "data", "page_freshness_report.json"),
+                          encoding="utf-8") as _f562:
+                    _pf_main_562 = json.load(_f562)
+                if not (_pf_main_562["ok"] is True and _pf_main_562["diff_count"] == 0
+                        and _pf_main_562["site_copy"]["present"] is True
+                        and _pf_main_562["site_copy"]["same"] is False):
+                    raise ValueError("main fixture page_freshness not stale-copy state")
+                _qa_run_562 = _run_562(["scripts/quality_audit.py", "--write-report"], timeout=240)
+                if _qa_run_562.returncode != 1:
+                    raise ValueError("main subprocess returncode %r" % _qa_run_562.returncode)
+                try:
+                    _qa_parsed_562 = json.loads(_qa_run_562.stdout)
+                except Exception as _err_562:  # noqa: BLE001
+                    raise ValueError("main subprocess stdout not JSON: %s" % type(_err_562).__name__)
+                with open(os.path.join(_repo_562, "data", "quality_report.json"),
+                          encoding="utf-8") as _f562:
+                    _qa_disk_562 = json.load(_f562)
+                if _qa_parsed_562 != _qa_disk_562:
+                    raise ValueError("main subprocess stdout differs from disk report")
+                _qa_err_text_562 = "\n".join(_qa_parsed_562.get("errors") or [])
+                _qa_warn_text_562 = "\n".join(_qa_parsed_562.get("warnings") or [])
+                _qa_infos_562 = _qa_parsed_562.get("infos") or []
+                _qa_pf_info_562 = next((x for x in _qa_infos_562 if x.startswith("page_freshness: ")), "")
+                _qa_ss_info_562 = next((x for x in _qa_infos_562 if x.startswith("selftest_summary: ")), "")
+                if not (
+                    _qa_parsed_562.get("error_count", 0) >= 1
+                    and any(e.startswith("closing_counts_crosscheck:") and "selftest_summary" in e
+                            for e in (_qa_parsed_562.get("errors") or []))
+                    and "page_freshness 发布副本落后" in _qa_warn_text_562
+                    and "selftest_summary 异常" in _qa_warn_text_562
+                    and "落后于仓库页" in _qa_pf_info_562
+                    and "一致性检查未通过" in _qa_ss_info_562
+                    and _qa_parsed_562.get("counts", {}).get("page_freshness_site_copy_same") is False
+                    and _qa_parsed_562.get("counts", {}).get("selftest_summary_ok") is False
+                ):
+                    raise ValueError("main subprocess fault assertions failed")
+                _qa_diag_entries_562 = (
+                    list(_qa_parsed_562.get("errors") or [])
+                    + list(_qa_parsed_562.get("warnings") or [])
+                    + list(_qa_parsed_562.get("infos") or []))
+                if not all(_clean_562(_x) for _x in _qa_diag_entries_562):
+                    raise ValueError("main subprocess diagnostics multiline or path leak")
+                if _path_leaks(_qa_run_562.stdout + "\n" + _qa_run_562.stderr,
+                               (td, os.path.abspath(td))) != []:
+                    raise ValueError("main subprocess stdout/stderr leaks temp path")
+                e2e_main_ok_562 = True
+            except Exception as _e_562:  # noqa: BLE001
+                print("quality_audit: selftest round562 main subprocess error %s: %s"
+                      % (type(_e_562).__name__, _e_562))
+        record("subprocess-main-audit-surfaces-stale-copy-and-selftest-suite-failure",
+               e2e_main_ok_562)
 
 
     fails = sum(1 for _, ok in results if not ok)

@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-21 12:25"
+    "last_updated": "2026-12-21 13:25"
   },
   "inferences": [
     {
@@ -15498,6 +15498,123 @@
       "derivation": "本轮新增 9 条 verified 定理（1184→1193），每条含 6 个标量字段与 3 条 premises 共 9 个叶值，页面叶值增加 9×9=81，从 80,985 增至 81,066；主审计自检 149→151、七套合计 289→291，info 仍 17 条、counts 仍 57 键，版本从 0.9.288 升至 0.9.289。",
       "conclusion": "第561轮版本为 0.9.289，定理层 1193 条，主审计自检 151 条，页面叶值分母 81,066。",
       "application": "收尾构建后由 page_freshness_report 实测叶值 81,066 对齐本定理，README/index/backlog 同步版本与计数。",
+      "confidence": "verified"
+    },
+    {
+      "id": "subprocess-e2e-fixture-copies-repo-without-git-and-sibling-deploy-dir",
+      "title": "子进程级端到端夹具必须复制仓库主体与同级发布目录，并重建页面后再注入故障",
+      "premises": [
+        "round561-audit-fault-injection-bump-version-to-0.9.289-and-leaf-count-to-81066",
+        "closing-report-hygiene-scans-all-strings-in-six-reports",
+        "fault-injection-selftests-raise-main-audit-to-151-and-total-to-291"
+      ],
+      "derivation": "check_page_freshness.py 与 sync_site.py 都以脚本所在仓库的父目录定位 ../dota2-kb-site；只在单目录放脚本会使副本判定恒定缺席，先复制 docs/data/scripts/README/index/backlog 并排除 .git 与 __pycache__，再在副本内运行 docs/build.py 重建 docs/index.html 并复制到副本发布目录，可让初始态与真实仓库一致；随后注入副本落后或缺失才只改变目标故障，不引入页面过期噪声。",
+      "conclusion": "子进程端到端故障注入的合法基线是临时根下 repo 与 dota2-kb-site 两个同级目录，且页面先由副本现源重建。",
+      "application": "第562轮两条主审计自检都按此布局搭夹具：A 走 check_page_freshness/sync_site 子进程，B 在同类副本上走主审计子进程。 第562轮已实测：临时副本 clean 态 check_page_freshness 报告 ok=true、diff_count=0、site_copy.same=true。",
+      "confidence": "verified"
+    },
+    {
+      "id": "subprocess-page-freshness-cli-reports-clean-stale-missing-deploy-copy",
+      "title": "check_page_freshness 子进程在干净、副本落后、副本缺失三态下分别给出可判定报告",
+      "premises": [
+        "round561-audit-fault-injection-bump-version-to-0.9.289-and-leaf-count-to-81066",
+        "closing-fault-injection-missing-file-reports-one-read-problem-and-zero-drift-semantic",
+        "subprocess-e2e-fixture-copies-repo-without-git-and-sibling-deploy-dir"
+      ],
+      "derivation": "该脚本是软检查，正常与 --write-report 均返回 0；其报告字段来自 build_report()：页面与现源一致时 ok=true、diff_count=0；site_copy 随副本文件存在性给出 present 与 same。因此干净副本应为 present=true/same=true，写坏副本只改变 same=false 而页面仍 ok=true，删除副本文件则 present=false 且 site_copy 退化为 path/dir/present/extras/extras_detail 前五键。",
+      "conclusion": "同一检查器在三种发布副本状态下分别输出 SAME、落后（present=true/same=false）与 ABSENT（present=false 五键）三种稳定形状。",
+      "application": "第562轮子进程自检用真实 check_page_freshness.py --write-report 依次断言这三态及报告零临时路径。 第562轮已实测：落后态报告 diff_count=0、same=false；缺失态报告 site_copy 恰为五键。",
+      "confidence": "verified"
+    },
+    {
+      "id": "subprocess-sync-site-cli-distinguishes-stale-missing-file-and-missing-dir",
+      "title": "sync_site 子进程的 --check 与写模式对落后副本、缺失副本文件、缺失发布目录给出不同退出码与诊断",
+      "premises": [
+        "subprocess-page-freshness-cli-reports-clean-stale-missing-deploy-copy",
+        "closing-report-hygiene-selftest-rejects-ten-path-and-control-drifts",
+        "round560-audit-closing-report-hygiene-bump-version-to-0.9.288-and-leaf-count-to-80985"
+      ],
+      "derivation": "sync_site.sync_page() 的返回码契约是：已一致 0、落后且只检查 1、副本文件缺失而只检查 2、写入后不一致 1、源/目录/副本缺失或不可读 2；缺失副本文件时写模式会 create 并 synced，缺失发布目录时写模式不自动新建并返 2。故 --check 在落后态必返 1 且含 differs，缺失文件返 2 含「副本文件缺失」，缺失目录返 2 含「目录缺失」且目录仍不存在。",
+      "conclusion": "子进程调用 sync_site.py 时三类故障可由退出码 1/2/2 与稳定诊断文案区分，且缺目录不会被静默重建。",
+      "application": "第562轮子进程自检逐态断言退出码与诊断子串，并断言缺失发布目录在写模式后仍不存在。 第562轮已实测：落后态 --check 返 1，缺失文件 --check 返 2，缺失目录 --check/写模式均返 2。",
+      "confidence": "verified"
+    },
+    {
+      "id": "subprocess-sync-site-cli-restores-byte-identical-copy-and-is-idempotent",
+      "title": "sync_site 写模式在副本落后或缺失文件后恢复为与仓库页逐字节一致，再检为 already-same",
+      "premises": [
+        "closing-report-hygiene-selftest-rejects-ten-path-and-control-drifts",
+        "closing-fault-injection-missing-file-reports-one-read-problem-and-zero-drift-semantic",
+        "subprocess-sync-site-cli-distinguishes-stale-missing-file-and-missing-dir"
+      ],
+      "derivation": "sync_page() 写路径在写入后重新读取源页与副本的字节数和 SHA256，只有两侧相等才打印 synced 并返回 0；下一次 --check 读到的指纹相等则打印 already-same 并返回 0。由于比对是整文件字节指纹，恢复后的副本必与仓库 docs/index.html 逐字节相同，而不是仅 JSON 等价。",
+      "conclusion": "一次写模式同步即可把落后或缺失的发布副本恢复为逐字节部署物，且随后 --check 幂等返回 0。",
+      "application": "第562轮子进程自检在写模式后比较两份文件字节，并要求 --check 返回 0 且输出 already-same。 第562轮已实测：落后态与缺文件态修复后副本字节均等于临时仓库页。",
+      "confidence": "verified"
+    },
+    {
+      "id": "main-audit-child-e2e-uses-environment-guard-to-avoid-recursive-selftest",
+      "title": "主审计子进程端到端自检必须以环境变量守卫跳过嵌套重活但保持用例计数不变",
+      "premises": [
+        "selftest-summary-fault-injection-cleans-missing-and-bad-json-reports",
+        "fault-injection-selftests-raise-main-audit-to-151-and-total-to-291",
+        "subprocess-e2e-fixture-copies-repo-without-git-and-sibling-deploy-dir"
+      ],
+      "derivation": "quality_audit.py 的 main() 在每轮审计中都会调用 _run_selftest_all() 生成实时七套汇总；若第562轮新增的两条子进程自检不设守卫，子进程 quality_audit 又会复制仓库并再起子进程，形成无界递归。让父进程在为嵌套子进程设置 DOTA2_KB_E2E_CHILD_562=1，子进程 selftest 见到该变量时直接对两条自检记 PASS 而不复制/起进程，既终止递归又保持主审计自检 153 条与七套 293 条的计数一致。",
+      "conclusion": "环境守卫把子进程端到端自检限制在单层：嵌套调用保留 PASS 记录、不复制仓库、不再起子进程，避免递归与耗时爆炸。",
+      "application": "第562轮主审计自检父进程只在真实 quality_audit --selftest/主审计运行时执行重活，嵌套子进程靠环境变量短路。 第562轮已实测：--selftest 在 30 秒内完成 293/293，七套全部返回 0。",
+      "confidence": "verified"
+    },
+    {
+      "id": "main-audit-subprocess-reports-stale-copy-as-warning-and-sets-site-copy-same-false",
+      "title": "主审计子进程遇副本落后时在 page_freshness 汇总与警告通道显式报告，并把 counts 副本同字节标志置 false",
+      "premises": [
+        "round561-audit-fault-injection-bump-version-to-0.9.289-and-leaf-count-to-81066",
+        "subprocess-page-freshness-cli-reports-clean-stale-missing-deploy-copy",
+        "subprocess-sync-site-cli-restores-byte-identical-copy-and-is-idempotent"
+      ],
+      "derivation": "main() 读取实时 page_freshness 报告后把 site_copy.same 写入 counts.page_freshness_site_copy_same，并在 present=true 且 same=false 时追加两条：info 行写「发布副本 … 落后于仓库页（仓库 X 字节 vs 副本 Y 字节）」，warnings 追加「page_freshness 发布副本落后 … 仓库/副本字节与 sha 前缀」。因此副本落后不会静默：它使 counts 标志为 false，并同时出现在 info 与 warnings。",
+      "conclusion": "主审计子进程能通过 page_freshness info、warnings 前缀与 counts.page_freshness_site_copy_same=false 三处一致暴露发布副本落后。",
+      "application": "第562轮主审计子进程自检在落后副本夹具上断言 info 含「落后于仓库页」、warnings 含「page_freshness 发布副本落后」且 counts 对应标志为 false。 第562轮已实测：落后副本夹具下子进程报告满足上述三处断言。",
+      "confidence": "verified"
+    },
+    {
+      "id": "main-audit-subprocess-reports-selftest-suite-failure-as-closing-crosscheck-error",
+      "title": "主审计子进程遇自检套件失败时把实时汇总与磁盘报告漂移升级为 closing_counts_crosscheck 错误",
+      "premises": [
+        "selftest-summary-fault-injection-cleans-missing-and-bad-json-reports",
+        "main-audit-child-e2e-uses-environment-guard-to-avoid-recursive-selftest",
+        "main-audit-subprocess-reports-stale-copy-as-warning-and-sets-site-copy-same-false"
+      ],
+      "derivation": "main() 实时重跑七套自检得到 _ss_live，并与磁盘 selftest_summary_report.json 比较：实时汇总的 ok、套件返回码或 case_total 变化会形成 selftest_summary 异常 warnings；随后 _closing_counts_crosscheck_issues() 要求 counts.selftest_summary_cases 等于报告 case_total，失败时把带「closing_counts_crosscheck」前缀的错误写入 ERRORS，使主审计返回码变 1 且 info 显示一致性检查未通过。因此人为让 sync_site.selftest 恒返 1 会端到端触发错误通道。",
+      "conclusion": "子进程主审计对自检套件失败给出非零退出码与 closing_counts_crosscheck 错误，并在 selftest_summary info 与 counts.selftest_summary_ok=false 同步反映。",
+      "application": "第562轮主审计子进程自检在临时副本把 scripts/sync_site.py 的 selftest 改成恒返 1，断言子进程退出码 1、stdout 与磁盘报告相等、错误前缀与 info 文案命中。 第562轮已实测：注入自检套件失败后子进程退出码为 1，stdout JSON 与磁盘 quality_report.json 逐值一致。",
+      "confidence": "verified"
+    },
+    {
+      "id": "subprocess-e2e-fault-injection-selftests-raise-main-audit-to-153-and-total-to-293",
+      "title": "两条子进程级端到端自检并入后主审计自检 151→153、七套合计 291→293",
+      "premises": [
+        "subprocess-e2e-fixture-copies-repo-without-git-and-sibling-deploy-dir",
+        "subprocess-page-freshness-cli-reports-clean-stale-missing-deploy-copy",
+        "main-audit-subprocess-reports-selftest-suite-failure-as-closing-crosscheck-error"
+      ],
+      "derivation": "原主审计自检 151 条、七套合计 291 条（19/11/12/13/52/33/151）。本轮在 selftest() 末尾追加两条 record：子进程 page_freshness/sync_site 三态与修复链一条、子进程主审计副本落后加自检套件失败一条；每条记录恰增加 1 个用例，因此主审计 151→153，七套合计 291→293，其他六套数量与 info 17 条、counts 57 键不变。",
+      "conclusion": "第562轮后主审计自检数为 153，七套用例总数为 293（19/11/12/13/52/33/153）。",
+      "application": "收尾时 quality_audit.py --write-selftest-report 与主审计实时七套聚合均须输出 293/293 与主审计 153 条。 第562轮已实测：--selftest 输出 selftest-cases 293/293 cases passed across 7 suites，quality_audit=0。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round562-audit-subprocess-e2e-bump-version-to-0.9.290-and-leaf-count-to-81147",
+      "title": "第562轮子进程端到端自检与九条定理将版本升至 0.9.290、页面叶值增至 81,147",
+      "premises": [
+        "round561-audit-fault-injection-bump-version-to-0.9.289-and-leaf-count-to-81066",
+        "subprocess-e2e-fault-injection-selftests-raise-main-audit-to-153-and-total-to-293",
+        "main-audit-subprocess-reports-selftest-suite-failure-as-closing-crosscheck-error"
+      ],
+      "derivation": "本轮新增 9 条 verified 定理（1193→1202），每条含 id/title/derivation/conclusion/application/confidence 六个标量字段与 3 条 premises 共 9 个叶值，页面叶值分母增加 9×9=81，从 81,066 增至 81,147；主审计自检 151→153、七套合计 291→293，info 仍 17 条、counts 仍 57 键，版本从 0.9.289 升至 0.9.290。",
+      "conclusion": "第562轮版本为 0.9.290，定理层 1202 条，主审计自检 153 条，页面叶值分母 81,147。",
+      "application": "收尾构建后由 page_freshness_report 实测叶值 81,147 对齐本定理，README/index/backlog 同步版本与计数。 第562轮收尾验收以 page_freshness_report.leaf_count=81147 与 version=0.9.290 为准。",
       "confidence": "verified"
     }
   ]
