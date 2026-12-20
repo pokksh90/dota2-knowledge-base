@@ -16435,6 +16435,123 @@
       "conclusion": "第569轮版本为 0.9.297，定理层 1265 条，主审计自检 167 条，七套合计 307 条，页面叶值分母 81,714。",
       "application": "收尾重建页面并刷新报告后，由 page_freshness_report 实测叶值 81,714 对齐本定理，README、index、backlog 同步版本与计数。",
       "confidence": "verified"
+    },
+    {
+      "id": "leveling-variant-and-error-hero-sets-are-disjoint-by-continue",
+      "title": "checked_strict 命中任一错误即 continue，故 variants 与 errors 的 hero 集合必然互斥",
+      "premises": [
+        "leveling-checked-strict-bounds-variants-and-error-heroes",
+        "leveling-variants-count-cannot-exceed-checked-strict-heroes",
+        "leveling-checked-strict-cover-rules-keep-valid-fixtures-and-real-report-clean"
+      ],
+      "derivation": "check_leveling_budget.build_report() 对每个 strict 英雄顺序执行 L1/L2/L3；任一 L1/L2/L3 分支追加 errors 后立即 continue，跳过后续 L3b 的 variants.append；只有全部检查通过且 4 档技能数不等于 3 时才追加 variants，因此同一 hero 不可能同时出现在两张表中。",
+      "conclusion": "leveling_budget_report 中 variants 每项 slug 不得出现在 errors 任一条的 hero 中，两集合交集为空。",
+      "application": "quality_audit 的 leveling 只读语义层拒绝同一 hero 同时出现在 errors 与 variants 的报告，避免错误与变体重复记账。",
+      "confidence": "verified"
+    },
+    {
+      "id": "leveling-checked-strict-covers-union-not-just-separate-bounds",
+      "title": "checked_strict 还须覆盖 errors 与 variants 的合并去重 hero 数，而不只是两类各自上界",
+      "premises": [
+        "leveling-checked-strict-bounds-variants-and-error-heroes",
+        "leveling-variant-and-error-hero-sets-are-disjoint-by-continue",
+        "leveling-checked-strict-cover-rules-reject-only-out-of-bound-counts"
+      ],
+      "derivation": "checked_strict 累加所有进入 strict 检查的英雄数；凡产生 errors 的 hero 或产生 variants 的 hero 都来自这同一批 strict 英雄，且两类 hero 互斥。故 checked_strict 必不小于 |errors.hero ∪ variants.slug|，这是分别检查 |variants| 与 |errors.hero| 的更强守恒。",
+      "conclusion": "leveling_budget_report 的 checked_strict 须不小于 errors 与 variants 合并去重后的 hero 数，否则即为计数越界漂移。",
+      "application": "quality_audit 在分别上界之外新增合并并集上界诊断，捕获「两类各自不越界但合起来超过 checked_strict」的伪造报告。",
+      "confidence": "verified"
+    },
+    {
+      "id": "leveling-union-cover-is-strictly-stronger-than-two-separate-bounds",
+      "title": "两个分别上界同时满足仍可能违反并集上界，故并集契约不是冗余规则",
+      "premises": [
+        "leveling-checked-strict-covers-union-not-just-separate-bounds",
+        "leveling-variant-and-error-hero-sets-are-disjoint-by-continue",
+        "leveling-checked-strict-cover-rules-keep-valid-fixtures-and-real-report-clean"
+      ],
+      "derivation": "取 checked_strict=2、errors 为两个不同 hero a/b、variants 为一个不同 hero c：|variants|=1≤2 且 |errors.hero|=2≤2，两个第567轮分别上界均满足；但 |{a,b}∪{c}|=3>2，违反并集上界。",
+      "conclusion": "分别上界不能推出并集上界；必须把 errors 与 variants 的 hero 并集规模纳入 checked_strict 约束。",
+      "application": "第570轮负面自检与 relation_matrix 用该三英雄夹具证明仅靠旧两条上界会漏报，新并集诊断能命中。",
+      "confidence": "verified"
+    },
+    {
+      "id": "leveling-disjoint-union-relations-raise-semantic-rules-from-113-to-115",
+      "title": "第570轮两条 leveling 契约把收尾语义关系清单由 113 条扩至 115 条",
+      "premises": [
+        "leveling-variant-and-error-hero-sets-are-disjoint-by-continue",
+        "leveling-checked-strict-covers-union-not-just-separate-bounds",
+        "leveling-union-cover-is-strictly-stronger-than-two-separate-bounds"
+      ],
+      "derivation": "CLOSING_SEMANTIC_RELATIONS 新增 leveling-variant-heroes-disjoint-from-errors 与 leveling-checked-strict-covers-error-and-variant-hero-union 两条，label 均为 data/leveling_budget_report.json；旧清单为 113 条且两 id 不重复。",
+      "conclusion": "CLOSING_SEMANTIC_RELATIONS 共 115 条且 id 唯一，relation_matrix 为两条新规则各配一条负面 mutator。",
+      "application": "主审计自检逐条断言关系唯一、两条新 id 存在且相对顺序相邻，schema 与关系矩阵全量覆盖。",
+      "confidence": "verified"
+    },
+    {
+      "id": "leveling-round570-fixtures-corrected-to-disjoint-and-union-constraints",
+      "title": "第570轮新契约迫使两处历史合成夹具校正才能继续作为零误报样本",
+      "premises": [
+        "leveling-variant-and-error-hero-sets-are-disjoint-by-continue",
+        "leveling-checked-strict-covers-union-not-just-separate-bounds",
+        "leveling-disjoint-union-relations-raise-semantic-rules-from-113-to-115"
+      ],
+      "derivation": "第518轮合成夹具同时让 dark-willow 出现在 errors 与 variants，违反互斥；将变体英雄改为 broodmother 后两表无交集。第524轮富夹具 checked_strict=3，errors 含 beastmaster/clinkz、variants 含 broodmother/dark-willow，并集 4>3；将 checked_strict 改为 4 后满足并集上界且不改变其结构化测试意图。",
+      "conclusion": "第518/524轮旧夹具分别改为变体 hero broodmother 与 checked_strict=4 后，所有历史零误报自检重新通过。",
+      "application": "新增语义契约时同步复查历史合成夹具，只校正夹具取值而非放宽规则或改动真实报告。",
+      "confidence": "verified"
+    },
+    {
+      "id": "leveling-disjoint-union-selftests-raise-main-audit-to-169-and-total-to-309",
+      "title": "第570轮两条 leveling 自检使主审计自检 167→169、七套合计 307→309",
+      "premises": [
+        "leveling-variant-and-error-hero-sets-are-disjoint-by-continue",
+        "leveling-checked-strict-covers-union-not-just-separate-bounds",
+        "leveling-disjoint-union-relations-raise-semantic-rules-from-113-to-115"
+      ],
+      "derivation": "主审计 selftest 末尾新增两条用例：真实报告与干净夹具零误报；重叠 hero 与并集越界分别命中诊断并核对关系唯一与顺序。原主审计 167 条、七套合计 307 条，各 +2。",
+      "conclusion": "quality_audit 自检 169/169 通过，七套合计 309/309，套件分布为 19/11/12/13/52/33/169。",
+      "application": "运行 quality_audit.py --selftest 验证 169 条与七套 309 条全部通过且只读哨兵 8/8 不变。",
+      "confidence": "verified"
+    },
+    {
+      "id": "leveling-disjoint-union-contract-preserves-info17-and-counts57",
+      "title": "第570轮新增 leveling 语义契约不改变 quality_report 的 info 17 条与 counts 57 键",
+      "premises": [
+        "leveling-disjoint-union-relations-raise-semantic-rules-from-113-to-115",
+        "leveling-disjoint-union-selftests-raise-main-audit-to-169-and-total-to-309",
+        "skill-warning-contract-preserves-info17-and-counts57"
+      ],
+      "derivation": "本轮只扩充 closing_reports 已有语义诊断与自检用例数，不新增 INFO 行标签、不增删 quality_report counts 键；semantic 问题数仍计入既有 closing_reports_semantic 与 quality_report_contract_problems。",
+      "conclusion": "quality_report 仍为 0 error / 0 warning / 17 info / 57 counts 键，self-test cases 变为 309。",
+      "application": "quality_report_contract 与 info 正文分母同源检查继续通过，无需改 counts 键表或 info 标签序列。",
+      "confidence": "verified"
+    },
+    {
+      "id": "leveling-disjoint-union-relations-belong-to-leveling-report-label",
+      "title": "两条新关系同属 data/leveling_budget_report.json 标签，五份收尾报告语义标签保持全覆盖",
+      "premises": [
+        "leveling-disjoint-union-relations-raise-semantic-rules-from-113-to-115",
+        "leveling-variant-and-error-hero-sets-are-disjoint-by-continue",
+        "leveling-checked-strict-covers-union-not-just-separate-bounds"
+      ],
+      "derivation": "两条新关系显式登记 label=data/leveling_budget_report.json，与既有 13 条 leveling 关系同标签；五份报告标签集合不变，leveling 语义关系数 13→15，总关系数 115。",
+      "conclusion": "CLOSING_SEMANTIC_RELATIONS 的 label 集仍恰为五份收尾报告，新增规则全部归属 leveling_budget_report。",
+      "application": "schema 语义清单自检验证标签集合等于五报告并继续通过，closing_reports 语义问题保持 0。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round570-leveling-disjoint-union-contract-bumps-version-to-0.9.298-and-leaves-to-81795",
+      "title": "第570轮契约与九条定理将版本升至 0.9.298、页面叶值增至 81,795",
+      "premises": [
+        "leveling-disjoint-union-selftests-raise-main-audit-to-169-and-total-to-309",
+        "leveling-disjoint-union-relations-raise-semantic-rules-from-113-to-115",
+        "leveling-disjoint-union-contract-preserves-info17-and-counts57"
+      ],
+      "derivation": "本轮新增 9 条 verified 定理（1265→1274），每条 3 条 premises 加 6 个标量字段共 9 叶值，页面叶值分母从 81,714 增加 9×9=81 至 81,795；版本从 0.9.297 升至 0.9.298。",
+      "conclusion": "第570轮版本为 0.9.298，定理层 1274 条，主审计自检 169 条，七套合计 309 条，页面叶值分母 81,795。",
+      "application": "收尾重建页面并刷新报告后，由 page_freshness_report 实测叶值 81,795 对齐本定理，README、index、backlog 同步版本与计数。",
+      "confidence": "verified"
     }
   ]
 }

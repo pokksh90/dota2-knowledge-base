@@ -986,6 +986,22 @@ skill-warning-contract-rejects-legacy-warning-error-check-and-warning-hard-check
 硬错检查写进 errors、约定检查写进 warnings 与混合夹具均被对应诊断拒绝，并核对关系清单唯一与相对顺序。
 主审计自检 165→167 条、七套合计 305→307 条（19/11/12/13/52/33/167）；info 仍 17 条、counts 仍 57 键；
 新增 9 条 verified 定理（1256→1265），版本升至 0.9.297、页面叶值 81,633→81,714。
+
+第 570 轮：给 leveling_budget_report 补两条由 build_report() 控制流直接推出的只读语义契约：
+命中任一 L1/L2/L3 错误后生成器立即 continue，故同一 hero 不可能既出现在 errors 又出现在 variants
+（两类 hero 集合互斥）；且 checked_strict 代表进入检查的全部 strict 英雄数，须不小于 errors 与
+variants 合并去重后的 hero 数（第 567 轮的两个分别上界合起来仍可能漏掉「两边各占一批不同英雄」的越界）。
+CLOSING_SEMANTIC_RELATIONS 由 113 条扩为 115 条（新增 leveling-variant-heroes-disjoint-from-errors 与
+leveling-checked-strict-covers-error-and-variant-hero-union），relation_matrix 同步补两条负面 mutator，
+并校正第 518/524 轮合成夹具（第518轮变体英雄改为不与 errors 重叠的 broodmother，第524轮富夹具 checked_strict 3→4）。
+新增两条主审计自检：
+leveling-variant-error-disjointness-and-union-cover-accept-real-and-clean-fixture 用真实磁盘报告与
+errors/variants 分属不同 hero 且 checked_strict 恰等于合并去重 hero 数的合法合成夹具零误报；
+leveling-variant-error-overlap-and-union-overshoot-reject-two-drifts 验证同一 hero 同时出现在 errors 与
+variants 被互斥诊断拒绝、以及 checked_strict=2 恰覆盖 errors 两英雄与 variants 一英雄各自上界但合并
+三英雄越界被合并诊断拒绝，并核对关系清单唯一与相对顺序。
+主审计自检 167→169 条、七套合计 307→309 条（19/11/12/13/52/33/169）；info 仍 17 条、counts 仍 57 键；
+新增 9 条 verified 定理（1265→1274），版本升至 0.9.298、页面叶值 81,714→81,795。
 """
 import hashlib
 import importlib
@@ -1727,6 +1743,8 @@ CLOSING_SEMANTIC_RELATIONS = (
     {"id": "leveling-variant-fields-nonempty", "label": "data/leveling_budget_report.json", "description": "variants 每项的 slug/desc 须为非空字符串且档位表键须为非空字符串"},
     {"id": "leveling-checked-strict-covers-variants", "label": "data/leveling_budget_report.json", "description": "checked_strict 须不小于 variants 条数"},
     {"id": "leveling-checked-strict-covers-error-heroes", "label": "data/leveling_budget_report.json", "description": "checked_strict 须不小于 errors 的不同 hero 数"},
+    {"id": "leveling-variant-heroes-disjoint-from-errors", "label": "data/leveling_budget_report.json", "description": "variants 的 slug 不得出现在 errors 的 hero 中（命中错误的 strict 套不再记变体）"},
+    {"id": "leveling-checked-strict-covers-error-and-variant-hero-union", "label": "data/leveling_budget_report.json", "description": "checked_strict 须不小于 errors 与 variants 合并去重后的 hero 数"},
 
     {"id": "skill-checked-sums-conventions", "label": "data/skill_plan_audit.json", "description": "checked 等于 strict_convention 加 legacy_convention"},
     {"id": "skill-legacy-count-length", "label": "data/skill_plan_audit.json", "description": "legacy_convention 等于 legacy_heroes 长度"},
@@ -2717,6 +2735,28 @@ def _closing_report_semantics(label, doc):
                        if isinstance(it, list) and len(it) == 3 and isinstance(it[0], str)]
                 if len(_eh) == len(errors) and checked_n < len(set(_eh)):
                     bad("checked_strict", "不得小于 errors 的不同 hero 数")
+        # 第570轮：build_report() 在 L1/L2/L3 任一错误后立即 continue，跳过 variants 追加；
+        # 且 checked_strict 是进入 strict 检查的英雄数，errors 与 variants 的 hero 都来自这批英雄。
+        _lv_err_heroes_570 = set()
+        _lv_var_heroes_570 = set()
+        if isinstance(errors, list):
+            for it in errors:
+                if isinstance(it, list) and len(it) == 3 and isinstance(it[0], str) and it[0].strip():
+                    _lv_err_heroes_570.add(it[0])
+        if isinstance(variants, list):
+            for it in variants:
+                if isinstance(it, list) and len(it) == 3 and isinstance(it[0], str) and it[0].strip():
+                    _lv_var_heroes_570.add(it[0])
+            if any(isinstance(it, list) and len(it) == 3 and isinstance(it[0], str)
+                   for it in variants):
+                _overlap_570 = sorted(_lv_err_heroes_570 & _lv_var_heroes_570)
+                if _overlap_570:
+                    bad("variants", "的 hero 不得出现在 errors 中（命中错误的 strict 套不再记变体：%s）"
+                        % "/".join(_overlap_570))
+        if checked_n is not None and _lv_err_heroes_570 | _lv_var_heroes_570:
+            _union_570 = _lv_err_heroes_570 | _lv_var_heroes_570
+            if checked_n < len(_union_570):
+                bad("checked_strict", "不得小于 errors 与 variants 合并去重后的 hero 数")
 
     elif label == "data/skill_plan_audit.json":
         if tuple(doc) != _SEM_SKILL_TOP_KEYS:
@@ -6828,6 +6868,8 @@ def selftest():
             "leveling-variant-fields-nonempty": ("data/leveling_budget_report.json", mut_set("variants", [["", "4档技能 1 个", {"": 4, "b": 3, "c": 3, "d": 2, "e": 2}]]), "variants[0] 的 slug/desc 须为非空字符串且档位表键须为非空字符串"),
             "leveling-checked-strict-covers-variants": ("data/leveling_budget_report.json", lambda d: d.update({"checked_strict": 0, "variant_count": 1, "variants": [["a", "4档技能 2 个", {"a": 4, "b": 4, "c": 3, "d": 2, "e": 1}]]}), "checked_strict 不得小于 variants 条数"),
             "leveling-checked-strict-covers-error-heroes": ("data/leveling_budget_report.json", lambda d: d.update({"checked_strict": 0, "error_count": 2, "errors": [["a", "L3", "x"], ["a", "L3", "y"]]}), "checked_strict 不得小于 errors 的不同 hero 数"),
+            "leveling-variant-heroes-disjoint-from-errors": ("data/leveling_budget_report.json", lambda d: d.update({"checked_strict": 2, "error_count": 1, "errors": [["a", "L3", "x"]], "variant_count": 1, "variants": [["a", "4档技能 1 个", {"a": 4, "b": 3, "c": 3, "d": 2, "e": 2}]]}), "variants 的 hero 不得出现在 errors 中"),
+            "leveling-checked-strict-covers-error-and-variant-hero-union": ("data/leveling_budget_report.json", lambda d: d.update({"checked_strict": 2, "error_count": 2, "errors": [["a", "L3", "x"], ["b", "L3", "y"]], "variant_count": 1, "variants": [["c", "4档技能 1 个", {"a": 4, "b": 3, "c": 3, "d": 2, "e": 2}]]}), "checked_strict 不得小于 errors 与 variants 合并去重后的 hero 数"),
             "skill-checked-sums-conventions": ("data/skill_plan_audit.json", mut_set("strict_convention", 1), "checked 须等于 strict_convention 加 legacy_convention"),
             "skill-legacy-count-length": ("data/skill_plan_audit.json", mut_set("legacy_convention", 1), "legacy_convention 须等于 legacy_heroes 长度"),
             "skill-counts-plans": ("data/skill_plan_audit.json", mut_set("counts.plans", 1), "counts.plans 须等于 checked"),
@@ -7043,7 +7085,7 @@ def selftest():
         pf_518["site_copy"]["site_sha256"] = "c" * 64
         pf_518["site_copy"]["repo_sha256"] = "c" * 64
         lv_518 = sem_copy("data/leveling_budget_report.json")
-        lv_518["variants"] = [["dark-willow", "4档技能 2 个", {"a": 4, "b": 4, "c": 3, "d": 2, "e": 1}]]
+        lv_518["variants"] = [["broodmother", "4档技能 2 个", {"a": 4, "b": 4, "c": 3, "d": 2, "e": 1}]]
         lv_518["variant_count"] = 1
         lv_518["errors"] = [["dark-willow", "L3", "加点合计 inc 6 / total 14"]]
         lv_518["error_count"] = 1
@@ -7558,7 +7600,7 @@ def selftest():
         def _rich_lvl_524():
             doc_524 = sem_copy("data/leveling_budget_report.json")
             doc_524.update({
-                "checked_strict": 3, "error_count": 3,
+                "checked_strict": 4, "error_count": 3,
                 "errors": [["beastmaster", "L1", "等级覆盖 [9]"],
                            ["clinkz", "L3", "越档 x"], ["clinkz", "L3", "越档 y"]],
                 "variant_count": 2,
@@ -12201,6 +12243,66 @@ def selftest():
                skill_warn_real_ok_569)
         record("skill-warning-contract-rejects-legacy-warning-error-check-and-warning-hard-check-mixes",
                skill_warn_edge_ok_569)
+
+        # 第570轮：leveling_budget_report 补「variants 与 errors 的 hero 互斥」与「checked_strict 须覆盖两类合并去重 hero」。
+        lv_disjoint_real_ok_570 = False
+        lv_disjoint_edge_ok_570 = False
+        try:
+            _lv_label_570 = "data/leveling_budget_report.json"
+            with open(os.path.join(ROOT, "data", "leveling_budget_report.json"), encoding="utf-8") as _f570:
+                _lv_disk_570 = json.load(_f570)
+            _lv_base_570 = json.loads(json.dumps(base_510[_lv_label_570]))
+            _lv_var_b_570 = ["b-hero", "4档技能 1 个", {"a": 4, "b": 3, "c": 3, "d": 2, "e": 2}]
+            _lv_var_c_570 = ["c-hero", "4档技能 1 个", {"a": 4, "b": 3, "c": 3, "d": 2, "e": 2}]
+            _lv_clean_570 = json.loads(json.dumps(_lv_base_570))
+            _lv_clean_570.update({
+                "checked_strict": 3, "error_count": 1, "errors": [["a-hero", "L3", "越档 a"]],
+                "variant_count": 2,
+                "variants": [json.loads(json.dumps(_lv_var_b_570)), json.loads(json.dumps(_lv_var_c_570))],
+            })
+            _lv_clean_issues_570 = _closing_report_semantics(_lv_label_570, _lv_clean_570)
+            lv_disjoint_real_ok_570 = (
+                _closing_report_semantics(_lv_label_570, _lv_disk_570) == []
+                and _lv_clean_issues_570 == []
+            )
+            if not lv_disjoint_real_ok_570:
+                print("quality_audit: selftest round570 clean leveling rejected %s"
+                      % (" | ".join(_lv_clean_issues_570)[:240] or "real disk mismatch"))
+
+            _lv_overlap_570 = json.loads(json.dumps(_lv_clean_570))
+            _lv_overlap_570.update({
+                "error_count": 1, "errors": [["c-hero", "L3", "越档 c"]],
+                "variant_count": 2,
+                "variants": [json.loads(json.dumps(_lv_var_b_570)), json.loads(json.dumps(_lv_var_c_570))],
+            })
+            _overlap_txt_570 = " ".join(_closing_report_semantics(_lv_label_570, _lv_overlap_570))
+            _lv_union_570 = json.loads(json.dumps(_lv_clean_570))
+            _lv_union_570.update({
+                "checked_strict": 2, "error_count": 2,
+                "errors": [["a-hero", "L3", "越档 a"], ["b-hero", "L3", "越档 b"]],
+                "variant_count": 1, "variants": [json.loads(json.dumps(_lv_var_c_570))],
+            })
+            _union_txt_570 = " ".join(_closing_report_semantics(_lv_label_570, _lv_union_570))
+            _rels_570 = [r["id"] for r in CLOSING_SEMANTIC_RELATIONS]
+            lv_disjoint_edge_ok_570 = (
+                "variants 的 hero 不得出现在 errors 中（命中错误的 strict 套不再记变体：c-hero）" in _overlap_txt_570
+                and "checked_strict 不得小于 errors 与 variants 合并去重后的 hero 数" in _union_txt_570
+                and len(set(_rels_570)) == len(_rels_570)
+                and "leveling-variant-heroes-disjoint-from-errors" in _rels_570
+                and "leveling-checked-strict-covers-error-and-variant-hero-union" in _rels_570
+                and _rels_570.index("leveling-variant-heroes-disjoint-from-errors")
+                < _rels_570.index("leveling-checked-strict-covers-error-and-variant-hero-union")
+            )
+            if not lv_disjoint_edge_ok_570:
+                print("quality_audit: selftest round570 drift miss overlap=%r union=%r"
+                      % (_overlap_txt_570[:180], _union_txt_570[:180]))
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round570 leveling disjoint error %s: %s"
+                  % (type(_e).__name__, _e))
+        record("leveling-variant-error-disjointness-and-union-cover-accept-real-and-clean-fixture",
+               lv_disjoint_real_ok_570)
+        record("leveling-variant-error-overlap-and-union-overshoot-reject-two-drifts",
+               lv_disjoint_edge_ok_570)
 
     fails = sum(1 for _, ok in results if not ok)
     print("quality_audit: selftest %d/%d passed" % (len(results) - fails, len(results)))
