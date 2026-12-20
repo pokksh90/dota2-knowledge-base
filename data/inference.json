@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-21 17:25"
+    "last_updated": "2026-12-21 18:25"
   },
   "inferences": [
     {
@@ -16083,6 +16083,123 @@
       "derivation": "本轮新增 9 条 verified 定理（1229→1238），每条含 3 条 premises 与 6 个标量字段共 9 个叶值，页面叶值分母增加 9×9=81，从 81,390 增至 81,471；版本从 0.9.293 升至 0.9.294。",
       "conclusion": "第566轮版本为 0.9.294，定理层 1238 条，主审计自检 161 条，七套合计 301 条，页面叶值分母 81,471。",
       "application": "收尾重建页面并刷新报告后，由 page_freshness_report 实测叶值 81,471 对齐本定理，README、index、backlog 同步版本与计数。",
+      "confidence": "verified"
+    },
+    {
+      "id": "leveling-checked-strict-bounds-variants-and-error-heroes",
+      "title": "leveling_budget_report 的 checked_strict 必须同时覆盖 variants 条数与 errors 去重 hero 数",
+      "premises": [
+        "closing-semantic-leveling-variants-are-strictly-sorted-unique-slugs",
+        "closing-semantic-leveling-errors-are-nonempty-tuples-sorted-by-hero",
+        "closing-semantic-leveling-top-level-keys-are-fixed-five-in-order"
+      ],
+      "derivation": "check_leveling_budget.build_report() 只遍历 strict 口径下的英雄：每个英雄最多追加一条 variant，且每个报错英雄都来自同一批被检查英雄；因此 variants 条数 <= checked_strict，errors 去重后的 hero 数 <= checked_strict。",
+      "conclusion": "checked_strict 不得小于 variants 条数，也不得小于 errors 的不同 hero 数；违反任一上界即说明报告被伪造、重复或统计口径漂移。",
+      "application": "收尾语义校验在 leveling_budget_report 分支对 checked_strict 设两条上界守恒诊断，分别对应 variants 越界与去重错误英雄越界。",
+      "confidence": "verified"
+    },
+    {
+      "id": "leveling-variants-count-cannot-exceed-checked-strict-heroes",
+      "title": "variants 条数上界由 checked_strict 英雄数决定，且 variants 已按 slug 严格升序不重复",
+      "premises": [
+        "leveling-checked-strict-bounds-variants-and-error-heroes",
+        "closing-semantic-leveling-variants-are-strictly-sorted-unique-slugs",
+        "closing-semantic-leveling-variant-must-match-fours-and-fourteen"
+      ],
+      "derivation": "variants 来自通过 strict 检查且 4 档技能数不为 3 的英雄，每个英雄只在循环末尾追加一次；叠加 slug 严格升序不重复，variants 条数不会超过被检查英雄总数 checked_strict。",
+      "conclusion": "variants 条数超过 checked_strict 必为非法报告；恰好相等（如 checked_strict=2 且两条合法 variant）合法。",
+      "application": "语义规则 leveling-checked-strict-covers-variants 在 len(variants) > checked_strict 时报「checked_strict 不得小于 variants 条数」，边界等号通过。",
+      "confidence": "verified"
+    },
+    {
+      "id": "leveling-errors-upper-bound-uses-distinct-heroes-not-error-rows",
+      "title": "errors 对 checked_strict 的上界按去重 hero 计数，不按错误行数计数",
+      "premises": [
+        "leveling-checked-strict-bounds-variants-and-error-heroes",
+        "closing-semantic-leveling-errors-share-stage-per-hero",
+        "closing-semantic-leveling-errors-are-nonempty-tuples-sorted-by-hero"
+      ],
+      "derivation": "同一英雄可在 L3 阶段因多个技能档位各追加一条错误，且多条错误时仅可为 L3；因此 error_count 可以大于 checked_strict，但去重后的 hero 集合大小仍不超过 checked_strict。",
+      "conclusion": "checked_strict=1 时同一英雄三条 L3 错误（error_count=3）仍合法；两个不同 hero 才触发「checked_strict 不得小于 errors 的不同 hero 数」。",
+      "application": "实现先收集 errors 中形状合法的 slug 列表，全部条目合法时用 set 去重后与 checked_strict 比较，避免把多行错误误判为多个英雄。",
+      "confidence": "verified"
+    },
+    {
+      "id": "leveling-checked-strict-cover-rules-reject-only-out-of-bound-counts",
+      "title": "checked_strict 上界规则只在条数越界时触发，不改变 errors 与 variants 的既有形状检查",
+      "premises": [
+        "leveling-variants-count-cannot-exceed-checked-strict-heroes",
+        "leveling-errors-upper-bound-uses-distinct-heroes-not-error-rows",
+        "closing-semantic-required-field-rules-must-reject-deleted-keys"
+      ],
+      "derivation": "两条规则分别以 checked_n < len(variants) 和 checked_n < len(set(err_heroes)) 为唯一触发条件；形状畸形错误已由 errors/variants 逐项校验负责，且当 errors 含畸形项时跳过错误英雄上界比较。",
+      "conclusion": "新增规则只拒绝数量越界，不重复报形状或阶段问题，也不会因畸形条目产生级联误报。",
+      "application": "负面夹具可分别只构造 variants 条数越界与 errors 去重 hero 数越界，断言各自命中对应诊断。",
+      "confidence": "verified"
+    },
+    {
+      "id": "leveling-checked-strict-cover-rules-keep-valid-fixtures-and-real-report-clean",
+      "title": "checked_strict 上界规则对真实磁盘报告与合法边界夹具零误报",
+      "premises": [
+        "leveling-checked-strict-cover-rules-reject-only-out-of-bound-counts",
+        "leveling-variants-count-cannot-exceed-checked-strict-heroes",
+        "closing-semantic-tightening-a-rule-requires-updating-legal-fixtures-not-only-negative-ones"
+      ],
+      "derivation": "真实 data/leveling_budget_report.json 当前 errors 与 variants 均为空且 checked_strict 为正数；合成夹具 checked_strict=2 配两条合法 variant 或配 checked_strict=1 的三条同英雄 L3 错误均满足上界。",
+      "conclusion": "两条新规则在真实报告、两条合法 variant、同英雄多条错误与等号边界上均零误报。",
+      "application": "两条常驻自检分别验证真实报告与空/单条/重复/升序/越界五类边界，并断言边界越界被对应诊断拒绝。",
+      "confidence": "verified"
+    },
+    {
+      "id": "leveling-checked-strict-cover-relations-raise-semantic-rules-from-107-to-109",
+      "title": "checked_strict 两条上界规则把收尾语义关系清单由 107 条扩到 109 条",
+      "premises": [
+        "leveling-checked-strict-bounds-variants-and-error-heroes",
+        "leveling-checked-strict-cover-rules-reject-only-out-of-bound-counts",
+        "semantic-report-rules-must-be-single-enumerable-manifest-not-ad-hoc-branches"
+      ],
+      "derivation": "CLOSING_SEMANTIC_RELATIONS 原含 107 条单一可枚举关系；本轮新增 leveling-checked-strict-covers-variants 与 leveling-checked-strict-covers-error-heroes，分别对应 variants 条数上界与 errors 去重 hero 数上界，relation_matrix 同步补两条负面 mutator。",
+      "conclusion": "CLOSING_SEMANTIC_RELATIONS 由 107 条扩为 109 条，且每条新关系都有独立负面夹具触发对应诊断文本。",
+      "application": "自检断言关系清单长度与去重后数量均为 109，并确认新增两条 id 已登记。",
+      "confidence": "verified"
+    },
+    {
+      "id": "leveling-checked-strict-cover-selftests-raise-main-audit-to-163-and-total-to-303",
+      "title": "第567轮两条上界自检把主审计自检升至 163 条、七套合计升至 303 条",
+      "premises": [
+        "leveling-checked-strict-cover-relations-raise-semantic-rules-from-107-to-109",
+        "leveling-checked-strict-cover-rules-keep-valid-fixtures-and-real-report-clean",
+        "leveling-errors-upper-bound-uses-distinct-heroes-not-error-rows"
+      ],
+      "derivation": "新增两条主审计自检后，quality_audit 套件由 161 条升至 163 条；其余六套仍为 19/11/12/13/52/33，七套合计由 301 升至 303 条；info 仍 17 条、counts 仍 57 键。",
+      "conclusion": "第567轮主审计自检 163/163、七套 303/303，语义关系规则 109 条，info 与 counts 键数不变。",
+      "application": "收尾运行 quality_audit.py --write-selftest-report 时用 163/303 校验，并让 selftest_summary 报告与 counts 交叉核对同源。",
+      "confidence": "verified"
+    },
+    {
+      "id": "leveling-checked-strict-cover-rules-complement-counts-crosscheck-without-duplication",
+      "title": "checked_strict 上界语义规则与 counts 交叉核对互补：前者约束单份报告内部，后者约束报告之间",
+      "premises": [
+        "closing-counts-crosscheck-leveling-budget-report-denominators",
+        "closing-counts-crosscheck-leveling-strict-equals-skill-strict",
+        "leveling-checked-strict-bounds-variants-and-error-heroes"
+      ],
+      "derivation": "counts 交叉核对已约束 leveling_budget.variants 计数不超过 counts 层的 checked_strict 且 checked_strict 等于 skill_plan_audit.strict_convention；但若直接对单份 leveling 报告调用语义校验，报告内 checked_strict 与列表实际长度可能脱节。",
+      "conclusion": "在 _closing_report_semantics 内直接比较 checked_strict 与 len(variants)、len(set(err_heroes))，使单份报告自洽而不依赖 counts 层，与跨报告核对形成双层保障。",
+      "application": "即使绕过 counts 交叉核对单独校验 leveling 报告，variants 或 errors 去重 hero 数越界也会被语义引擎直接拒绝。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round567-leveling-strict-cover-contract-bumps-version-to-0.9.295-and-leaves-to-81552",
+      "title": "第567轮上界契约与九条定理将版本升至 0.9.295、页面叶值增至 81,552",
+      "premises": [
+        "leveling-checked-strict-cover-selftests-raise-main-audit-to-163-and-total-to-303",
+        "leveling-checked-strict-cover-relations-raise-semantic-rules-from-107-to-109",
+        "leveling-checked-strict-cover-rules-complement-counts-crosscheck-without-duplication"
+      ],
+      "derivation": "本轮新增 9 条 verified 定理（1238→1247），每条含 3 条 premises 与 6 个标量字段共 9 个叶值，页面叶值分母增加 9×9=81，从 81,471 增至 81,552；版本从 0.9.294 升至 0.9.295。",
+      "conclusion": "第567轮版本为 0.9.295，定理层 1247 条，主审计自检 163 条，七套合计 303 条，页面叶值分母 81,552。",
+      "application": "收尾重建页面并刷新报告后，由 page_freshness_report 实测叶值 81,552 对齐本定理，README、index、backlog 同步版本与计数。",
       "confidence": "verified"
     }
   ]
