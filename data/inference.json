@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-21 06:21"
+    "last_updated": "2026-12-21 07:20"
   },
   "inferences": [
     {
@@ -17487,6 +17487,123 @@
       "derivation": "本轮新增 9 条 verified 定理（1337→1346），每条 3 premises 加 6 标量字段共 9 叶值，页面叶值分母 82,362+9×9=82,443；版本由 0.9.305 升至 0.9.306。",
       "conclusion": "当前版本 0.9.306，定理层 1346 条，主审计自检 185 条，七套合计 325 条，页面叶值分母 82,443。",
       "application": "收尾重建页面并刷新报告后，由 page_freshness_report 实测叶值 82,443 对齐本定理，README/index/backlog 同步版本与计数。",
+      "confidence": "verified"
+    },
+    {
+      "id": "inventory-tree-parse-error-codes-fixed-by-node",
+      "title": "check_script_inventory 的树解析错误码按节点位置固定",
+      "premises": [
+        "closing-semantic-inventory-runbook-keys-are-fixed-eleven-in-order",
+        "closing-semantic-inventory-runbook-expected-is-strictly-sorted-unique",
+        "round578-adds-two-skill-semantic-contracts-to-reach-131-relations"
+      ],
+      "derivation": "_documented() 仅在缺围栏树块或缺目标节点时返回 no-tree-block 或 no-<node>-node；documented_top/documented_top_dirs 与 _annotations() 不查节点，只返回 no-tree-block，故各分区 parse_error 取值域逐位置收敛。",
+      "conclusion": "顶层与 scripts 分区 parse_error 只能是空、no-tree-block 或 no-scripts-node；data/docs/schema 只能是空、no-tree-block 或各自 no-<node>-node；top/top_dirs/annotations 只能是空或 no-tree-block。",
+      "application": "quality_audit 的 inventory 语义分支据此拒绝任何越界 parse_error 字符串，同时接受合法缺块/缺节点边界。",
+      "confidence": "verified"
+    },
+    {
+      "id": "inventory-runbook-parse-error-five-fixed-codes",
+      "title": "check_script_inventory 的 runbook 解析错误只有五个固定码",
+      "premises": [
+        "closing-semantic-inventory-runbook-keys-are-fixed-eleven-in-order",
+        "closing-semantic-inventory-role-mismatch-roles-are-outside-runbook-roles",
+        "inventory-tree-parse-error-codes-fixed-by-node"
+      ],
+      "derivation": "_runbook_mentions() 按 README 缺小节、缺命令锚点、表格不足两行、缺命令围栏依次返回四个码，_runbook_prose_mentions() 复用前两码，_annotated_script_roles() 仅返回 no-tree-block，合并后的 runbook.parse_error 只能落在这五个值或 None。",
+      "conclusion": "runbook.parse_error 须为 null 或 no-runbook-section/no-command-anchor/no-runbook-table/no-command-block/no-tree-block 之一。",
+      "application": "inventory-runbook-parse-error-domain 只读契约据此限制 runbook 分区错误码，空串与未知错误码会被诊断。",
+      "confidence": "verified"
+    },
+    {
+      "id": "inventory-parse-error-domains-close-generator-code-gaps",
+      "title": "两条 parse_error 取值域契约闭合 script_inventory 报告错误码空白",
+      "premises": [
+        "inventory-tree-parse-error-codes-fixed-by-node",
+        "inventory-runbook-parse-error-five-fixed-codes",
+        "round578-adds-two-skill-semantic-contracts-to-reach-131-relations"
+      ],
+      "derivation": "此前 script_inventory 语义契约只校验 parse_error 为可空字符串及 ok 公式，未限定非法字符串；新增两条规则逐位置枚举生成器实际可能产出的错误码，不改变 ok 公式与已有字段。",
+      "conclusion": "script_inventory_report 的顶层、五个分区、annotations 与 runbook 的 parse_error 均被取值域约束且合法非默认分支零误报。",
+      "application": "运行 quality_audit 语义检查时，任何伪造或拼错的 parse_error 都会被拦截，真实缺块/缺节点路径仍通过。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round579-adds-two-inventory-parse-error-contracts-to-reach-133-relations",
+      "title": "第579轮新增两条 script_inventory 语义契约使关系总数达 133",
+      "premises": [
+        "inventory-parse-error-domains-close-generator-code-gaps",
+        "round578-adds-two-skill-semantic-contracts-to-reach-131-relations",
+        "round578-bumps-version-to-0.9.306-and-page-leaves-to-82443"
+      ],
+      "derivation": "CLOSING_SEMANTIC_RELATIONS 在 inventory-runbook-role-mismatch-role-in-prefix-words 后追加两条新关系，131+2=133，label 均为 data/script_inventory_report.json。",
+      "conclusion": "本轮关系总数 131→133，新增 inventory-tree-parse-error-domain 与 inventory-runbook-parse-error-domain。",
+      "application": "relation_matrix 为两条新关系各配一条负面 mutator，并断言关系清单唯一与顺序。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round579-relation-matrix-and-historical-fixture-aligned-to-parse-error-domain",
+      "title": "关系矩阵与历史夹具对齐 parse_error 取值域",
+      "premises": [
+        "round579-adds-two-inventory-parse-error-contracts-to-reach-133-relations",
+        "inventory-tree-parse-error-codes-fixed-by-node",
+        "inventory-runbook-parse-error-five-fixed-codes"
+      ],
+      "derivation": "新增关系需要负面 mutator 才能被矩阵覆盖；同时第517轮历史夹具原以 missing-section-517 等占位串模拟可空字符串，新取值域下须改为对应合法错误码以保持仍是合法的非默认分支。",
+      "conclusion": "relation_matrix 补两条越界码 mutator，第517轮合成夹具改用 no-data-node/no-docs-node/no-schema-node/no-tree-block/no-runbook-section/no-scripts-node。",
+      "application": "自检关系矩阵全部命中且历史分支语义用例恢复零误报。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round579-selftests-raise-main-audit-to-187-and-total-to-327",
+      "title": "第579轮两条常驻自检使主审计 187 条、七套合计 327 条",
+      "premises": [
+        "round579-adds-two-inventory-parse-error-contracts-to-reach-133-relations",
+        "round578-selftests-raise-main-audit-to-185-and-total-to-325",
+        "round579-relation-matrix-and-historical-fixture-aligned-to-parse-error-domain"
+      ],
+      "derivation": "在 selftest 末尾新增两条脚本清单 parse_error 取值域自检，分别使用磁盘报告、base_510 夹具、合法边界码与越界码断言，主审计 185+2=187、七套 325+2=327。",
+      "conclusion": "主审计自检 187/187，七套合计 327/327（19/11/12/13/52/33/187），readonly 8/8 不变。",
+      "application": "--selftest 与 --write-selftest-report 输出 187 条主审计、327 条总计的通过汇总。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round579-contract-preserves-info17-and-counts57",
+      "title": "第579轮契约不改变主报告 info 17 条与 counts 57 键",
+      "premises": [
+        "round579-adds-two-inventory-parse-error-contracts-to-reach-133-relations",
+        "round578-contract-preserves-info17-and-counts57",
+        "round579-selftests-raise-main-audit-to-187-and-total-to-327"
+      ],
+      "derivation": "本轮只扩展 _closing_report_semantics 与 relation_matrix/selftest，不增删主审计 info 段落也不增删报告 counts 字段，故 info 仍 17 条、counts 仍 57 键。",
+      "conclusion": "质量审计主报告保持 0 error/0 warning/17 info、counts 57 键。",
+      "application": "收尾复算 quality_report.json 时 info 与 counts 与上一轮同口径。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round579-relations-belong-to-script-inventory-label",
+      "title": "第579轮两条新关系均归属 data/script_inventory_report.json 标签",
+      "premises": [
+        "round579-adds-two-inventory-parse-error-contracts-to-reach-133-relations",
+        "round578-relations-belong-to-skill-plan-audit-label",
+        "closing-semantic-script-inventory-must-not-recheck-top-level-ok-with-subpart-formula"
+      ],
+      "derivation": "两条新关系都校验 check_script_inventory.build_report() 的报告字段，label 均填 data/script_inventory_report.json，与生成脚本写入的 data/script_inventory_report.json 一致。",
+      "conclusion": "两条新关系只参与 script_inventory 分支的关闭语义校验，不跨挂其他四份报告标签。",
+      "application": "五份收尾报告按 label 分组调用 _closing_report_semantics 时仅脚本清单分支执行这两条规则。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round579-bumps-version-to-0.9.307-and-page-leaves-to-82524",
+      "title": "第579轮九条定理与两条契约将版本升至0.9.307、页面叶值增至82,524",
+      "premises": [
+        "round579-selftests-raise-main-audit-to-187-and-total-to-327",
+        "round579-contract-preserves-info17-and-counts57",
+        "round578-bumps-version-to-0.9.306-and-page-leaves-to-82443"
+      ],
+      "derivation": "本轮新增 9 条 verified 定理（1346→1355），每条 3 premises 加 6 标量字段共 9 叶值，页面叶值分母 82,443+9×9=82,524；版本由 0.9.306 升至 0.9.307。",
+      "conclusion": "当前版本 0.9.307，定理层 1355 条，主审计自检 187 条，七套合计 327 条，页面叶值分母 82,524。",
+      "application": "收尾重建页面并刷新报告后，由 page_freshness_report 实测叶值 82,524 对齐本定理，README/index/backlog 同步版本与计数。",
       "confidence": "verified"
     }
   ]

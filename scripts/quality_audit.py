@@ -1114,6 +1114,20 @@ legacy_heroes；skill-warning-detail-format-and-threshold-accept-real-and-bounda
 用真实磁盘报告与 39/19 边界夹具零误报，拒绝阈值等于上限、非规范整数与非数值技能名，并核对关系清单唯一
 与相对顺序。主审计自检 183→185 条、七套合计 323→325 条（19/11/12/13/52/33/185）；info 仍 17 条、counts 仍
 57 键；新增 9 条 verified 定理（1337→1346），版本升至 0.9.306、页面叶值 82,362→82,443。
+
+第 579 轮：给 script_inventory_report 补两条由 check_script_inventory 控制流推导的 parse_error 取值域契约：
+_documented() 只有 no-tree-block 与 no-<node>-node，顶层与 scripts 分区共用 documented_scripts，
+data/docs/schema 分别只可能带对应节点缺失码；_top_partition/_top_dirs_partition 与 _annotations()
+只产生 no-tree-block，故顶层与五分区及 annotations 的 parse_error 各有固定取值域；_runbook_mentions()/
+_runbook_prose_mentions()/_annotated_script_roles() 只在 README 缺小节/锚点/表/命令块/树块时返回五个固定码。
+CLOSING_SEMANTIC_RELATIONS 由 131 条扩为 133 条（新增 inventory-tree-parse-error-domain 与
+inventory-runbook-parse-error-domain），relation_matrix 同步补两条负面 mutator。新增两条主审计自检：
+inventory-tree-parse-error-domain-accept-real-base-and-boundary-reject-bad-part-code 用真实磁盘报告、
+base_510 夹具与逐位置合法边界码零误报，拒绝顶层 unknown-error、data 的 no-docs-node 等越界码；
+inventory-runbook-parse-error-domain-accept-real-base-and-boundary-reject-bad-code 用真实磁盘报告、
+base_510 夹具与五个合法码边界零误报，拒绝空串与未知错误码，并核对关系清单唯一与相对顺序。
+主审计自检 185→187 条、七套合计 325→327 条（19/11/12/13/52/33/187）；info 仍 17 条、counts 仍 57 键；
+新增 9 条 verified 定理（1346→1355），版本升至 0.9.307、页面叶值 82,443→82,524。
 """
 import hashlib
 import importlib
@@ -1849,6 +1863,8 @@ CLOSING_SEMANTIC_RELATIONS = (
     {"id": "inventory-runbook-mentioned-unique", "label": "data/script_inventory_report.json", "description": "runbook.mentioned 与 prose_mentioned 须为不重复的字符串序列"},
     {"id": "inventory-runbook-role-mismatch-files-in-actual-and-mentioned", "label": "data/script_inventory_report.json", "description": "runbook.role_mismatch 每项 file 须唯一、属顶层 actual 与 all_mentioned，且顺序与 all_mentioned 一致"},
     {"id": "inventory-runbook-role-mismatch-role-in-prefix-words", "label": "data/script_inventory_report.json", "description": "runbook.role_mismatch 每项非空 role 须属十五职责前缀词表"},
+    {"id": "inventory-tree-parse-error-domain", "label": "data/script_inventory_report.json", "description": "顶层与 scripts 分区 parse_error 须为空或 no-tree-block/no-scripts-node，data/docs/schema 分区须为空或 no-tree-block/no-<节点>-node，top/top_dirs/annotations 须为空或仅 no-tree-block"},
+    {"id": "inventory-runbook-parse-error-domain", "label": "data/script_inventory_report.json", "description": "runbook.parse_error 须为空或属 no-runbook-section/no-command-anchor/no-runbook-table/no-command-block/no-tree-block 五个固定码"},
 
     {"id": "leveling-error-count-length", "label": "data/leveling_budget_report.json", "description": "error_count 等于 errors 长度"},
     {"id": "leveling-variant-count-length", "label": "data/leveling_budget_report.json", "description": "variant_count 等于 variants 长度"},
@@ -1960,6 +1976,14 @@ _SEM_INVENTORY_RUNBOOK_KEYS = (
     "all_mentioned", "missing", "ghost", "role_mismatch", "ok",
 )
 _SEM_INVENTORY_RUNBOOK_ROLES = ("审计", "软检查", "收尾同步")
+# check_script_inventory._documented() 只在缺围栏树块或缺对应节点时返回 no-tree-block/no-<node>-node；
+# _top_partition/_top_dirs_partition 与 _annotations() 只返回 no-tree-block；_runbook_partition 的解析错误
+# 来自 _runbook_mentions/_runbook_prose_mentions/_annotated_script_roles 的五个固定码。
+_SEM_INVENTORY_TREE_PARSE_ERRORS = ("no-tree-block", "no-scripts-node", "no-data-node", "no-docs-node", "no-schema-node")
+_SEM_INVENTORY_TREE_PART_NODE_ERRORS = {"data": "no-data-node", "docs": "no-docs-node", "schema": "no-schema-node"}
+_SEM_INVENTORY_RUNBOOK_PARSE_ERRORS = (
+    "no-runbook-section", "no-command-anchor", "no-runbook-table", "no-command-block", "no-tree-block",
+)
 # _annotations() 按 TOP_DIR_RE/TOP_ENTRY_RE 把文件行归入五个作用域，SCOPE_ROLES 声明各作用域允许的职责前缀；
 # prefix_scope_invalid 即「前缀在十五词词表内但不属该作用域允许集合」，scope 为 null 时允许集合按空集处理。
 _SEM_INVENTORY_SCOPE_ROLES = {
@@ -2554,6 +2578,30 @@ def _closing_report_semantics(label, doc):
                 or doc.get("readme") != "README.md"
                 or doc.get("section") != "## 目录结构 / scripts/"):
             bad("top-level", "generated_by/readme/section 须为固定报告身份常量")
+        # 第579轮：parse_error 取值域由 check_script_inventory 的返回分支唯一决定，逐位置限制。
+        def _bad_tree_parse_err(where, val, allowed):
+            if val is not None and val not in allowed:
+                bad(where, "parse_error 须为空或属该位置允许的树解析错误码（%s）" % "/".join(allowed))
+        _bad_tree_parse_err("top-level", doc.get("parse_error"),
+                            ("no-tree-block", "no-scripts-node"))
+        for _part_name in ("data", "docs", "schema"):
+            _part_doc = doc.get(_part_name)
+            if isinstance(_part_doc, dict):
+                _allowed = ("no-tree-block", _SEM_INVENTORY_TREE_PART_NODE_ERRORS[_part_name])
+                _bad_tree_parse_err("%s" % _part_name, _part_doc.get("parse_error"), _allowed)
+        for _part_name in ("top", "top_dirs"):
+            _part_doc = doc.get(_part_name)
+            if isinstance(_part_doc, dict):
+                _bad_tree_parse_err("%s" % _part_name, _part_doc.get("parse_error"), ("no-tree-block",))
+        _anno_doc = doc.get("annotations")
+        if isinstance(_anno_doc, dict):
+            _bad_tree_parse_err("annotations", _anno_doc.get("parse_error"), ("no-tree-block",))
+        _runbook_doc = doc.get("runbook")
+        if isinstance(_runbook_doc, dict):
+            _rb_err = _runbook_doc.get("parse_error")
+            if _rb_err is not None and _rb_err not in _SEM_INVENTORY_RUNBOOK_PARSE_ERRORS:
+                bad("runbook", "parse_error 须为空或属固定五码（%s）"
+                    % "/".join(_SEM_INVENTORY_RUNBOOK_PARSE_ERRORS))
         counts = doc.get("counts")
         if not (isinstance(counts, dict) and all(
                 isinstance(k, str) and _sem_nonneg_int(v) for k, v in counts.items())):
@@ -7002,6 +7050,12 @@ def selftest():
         def mut_inventory_rb_rm_bad_word_527(doc):
             doc["runbook"]["role_mismatch"] = [{"file": "quality_audit.py", "role": "乱写"}]
 
+        def mut_inventory_tree_parse_bad_579(doc):
+            doc["parse_error"] = "unknown-error"
+
+        def mut_inventory_runbook_parse_bad_579(doc):
+            doc["runbook"]["parse_error"] = "unknown-error"
+
         relation_matrix = {
             "count-claims-counts-sum": ("data/count_claim_report.json", mut_set("counts.OK", 1), "三分类之和须等于 claim_count"),
             "count-untagged-length": ("data/count_claim_report.json", mut_many(mut_set("counts.UNTAGGED", 1), mut_set("untagged", [])), "长度须等于 counts.UNTAGGED"),
@@ -7094,6 +7148,8 @@ def selftest():
             "inventory-runbook-mentioned-unique": ("data/script_inventory_report.json", mut_inventory_rb_dup_mentioned_527, "runbook.mentioned 须为不重复的字符串序列"),
             "inventory-runbook-role-mismatch-files-in-actual-and-mentioned": ("data/script_inventory_report.json", mut_inventory_rb_rm_outside_actual_527, "每项 file 须不重复、属顶层 actual 且出现在 all_mentioned 中"),
             "inventory-runbook-role-mismatch-role-in-prefix-words": ("data/script_inventory_report.json", mut_inventory_rb_rm_bad_word_527, "role 须为 null 或十五职责前缀词表之一"),
+            "inventory-tree-parse-error-domain": ("data/script_inventory_report.json", mut_inventory_tree_parse_bad_579, "parse_error 须为空或属该位置允许的树解析错误码"),
+            "inventory-runbook-parse-error-domain": ("data/script_inventory_report.json", mut_inventory_runbook_parse_bad_579, "parse_error 须为空或属固定五码"),
             "leveling-error-count-length": ("data/leveling_budget_report.json", mut_set("error_count", 1), "error_count 须等于 errors 长度"),
             "leveling-variant-count-length": ("data/leveling_budget_report.json", mut_set("variant_count", 2), "variant_count 须等于 variants 长度"),
             "leveling-variant-item-shape": ("data/leveling_budget_report.json", mut_set("variants", [["x"]]), "variants[0] 须为 [slug, desc, dict] 三元数组"),
@@ -7256,17 +7312,19 @@ def selftest():
         inv_parse_ok_517 = True
         si_sub_517 = sem_copy("data/script_inventory_report.json")
         si_sub_517["ok"] = False
+        _part_err_579 = {"data": "no-data-node", "docs": "no-docs-node", "schema": "no-schema-node",
+                         "top": "no-tree-block", "top_dirs": "no-tree-block"}
         for name in ("data", "docs", "schema", "top", "top_dirs"):
             part = si_sub_517[name]
-            part["parse_error"] = "missing-section-517"
+            part["parse_error"] = _part_err_579[name]
             part["ok"] = False
-        si_sub_517["annotations"]["parse_error"] = "missing-annotations-517"
+        si_sub_517["annotations"]["parse_error"] = "no-tree-block"
         si_sub_517["annotations"]["ok"] = False
-        si_sub_517["runbook"]["parse_error"] = "missing-runbook-517"
+        si_sub_517["runbook"]["parse_error"] = "no-runbook-section"
         si_sub_517["runbook"]["ok"] = False
         issues_sub_517 = _closing_report_semantics("data/script_inventory_report.json", si_sub_517)
         si_top_517 = sem_copy("data/script_inventory_report.json")
-        si_top_517["parse_error"] = "no-scripts-section-517"
+        si_top_517["parse_error"] = "no-scripts-node"
         si_top_517["ok"] = False
         issues_top_517 = _closing_report_semantics("data/script_inventory_report.json", si_top_517)
         si_ok_bad_517 = sem_copy("data/script_inventory_report.json")
@@ -13262,6 +13320,91 @@ def selftest():
             print("quality_audit: selftest round578 skill warnings error %s: %s" % (type(_e).__name__, _e))
         record("skill-warning-detail-format-and-threshold-accept-real-and-boundary-and-reject-bad-format-or-limit",
                sk_warn_ok_578)
+
+        # 第579轮：script_inventory parse_error 取值域两条语义契约。
+        inv_tree_ok_579 = False
+        try:
+            _inv_label_579 = "data/script_inventory_report.json"
+            with open(os.path.join(ROOT, "data", "script_inventory_report.json"), encoding="utf-8") as _f579t:
+                _inv_disk_579 = json.load(_f579t)
+            _inv_base_579 = json.loads(json.dumps(base_510[_inv_label_579]))
+            _inv_bound_579 = json.loads(json.dumps(_inv_base_579))
+            _inv_bound_579["parse_error"] = "no-scripts-node"
+            _inv_bound_579["data"]["parse_error"] = "no-data-node"
+            _inv_bound_579["docs"]["parse_error"] = "no-docs-node"
+            _inv_bound_579["schema"]["parse_error"] = "no-schema-node"
+            _inv_bound_579["top"]["parse_error"] = "no-tree-block"
+            _inv_bound_579["top_dirs"]["parse_error"] = "no-tree-block"
+            _inv_bound_579["annotations"]["parse_error"] = "no-tree-block"
+            _inv_bad_579 = json.loads(json.dumps(_inv_base_579))
+            _inv_bad_579["data"]["parse_error"] = "no-docs-node"
+            _inv_roots_579 = _closing_report_semantics(_inv_label_579, _inv_disk_579)
+            _inv_base_579_issues = _closing_report_semantics(_inv_label_579, _inv_base_579)
+            _inv_bound_txt_579 = " ".join(_closing_report_semantics(_inv_label_579, _inv_bound_579))
+            _inv_bad_txt_579 = " ".join(_closing_report_semantics(_inv_label_579, _inv_bad_579))
+            _rels_579 = [r["id"] for r in CLOSING_SEMANTIC_RELATIONS]
+            inv_tree_ok_579 = (
+                _inv_roots_579 == []
+                and _inv_base_579_issues == []
+                and "parse_error 须为空或属该位置允许的树解析错误码" not in _inv_bound_txt_579
+                and "data parse_error 须为空或属该位置允许的树解析错误码" in _inv_bad_txt_579
+                and len(set(_rels_579)) == len(_rels_579)
+                and "inventory-runbook-role-mismatch-role-in-prefix-words" in _rels_579
+                and "inventory-tree-parse-error-domain" in _rels_579
+                and "inventory-runbook-parse-error-domain" in _rels_579
+                and _rels_579.index("inventory-runbook-role-mismatch-role-in-prefix-words")
+                < _rels_579.index("inventory-tree-parse-error-domain")
+                < _rels_579.index("inventory-runbook-parse-error-domain")
+            )
+            if not inv_tree_ok_579:
+                print("quality_audit: selftest round579 inventory tree parse miss disk_ok=%s base=%r bound=%r bad=%r"
+                      % (_inv_roots_579 == [], " | ".join(_inv_base_579_issues)[:140],
+                         _inv_bound_txt_579[:160], _inv_bad_txt_579[:160]))
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round579 inventory tree parse error %s: %s" % (type(_e).__name__, _e))
+        record("inventory-tree-parse-error-domain-accept-real-base-and-boundary-reject-bad-part-code",
+               inv_tree_ok_579)
+
+        inv_rb_ok_579 = False
+        try:
+            _inv_rb_label_579 = "data/script_inventory_report.json"
+            with open(os.path.join(ROOT, "data", "script_inventory_report.json"), encoding="utf-8") as _f579r:
+                _inv_rb_disk_579 = json.load(_f579r)
+            _inv_rb_base_579 = json.loads(json.dumps(base_510[_inv_rb_label_579]))
+            _inv_rb_bound_579 = json.loads(json.dumps(_inv_rb_base_579))
+            _inv_rb_bound_579["runbook"]["parse_error"] = "no-command-block"
+            _inv_rb_bad_579 = json.loads(json.dumps(_inv_rb_base_579))
+            _inv_rb_bad_579["runbook"]["parse_error"] = "unknown-error"
+            _inv_rb_empty_579 = json.loads(json.dumps(_inv_rb_base_579))
+            _inv_rb_empty_579["runbook"]["parse_error"] = ""
+            _inv_rb_disk_issues_579 = _closing_report_semantics(_inv_rb_label_579, _inv_rb_disk_579)
+            _inv_rb_base_issues_579 = _closing_report_semantics(_inv_rb_label_579, _inv_rb_base_579)
+            _inv_rb_bound_txt_579 = " ".join(_closing_report_semantics(_inv_rb_label_579, _inv_rb_bound_579))
+            _inv_rb_bad_txt_579 = " ".join(_closing_report_semantics(_inv_rb_label_579, _inv_rb_bad_579))
+            _inv_rb_empty_txt_579 = " ".join(_closing_report_semantics(_inv_rb_label_579, _inv_rb_empty_579))
+            _rels_579r = [r["id"] for r in CLOSING_SEMANTIC_RELATIONS]
+            inv_rb_ok_579 = (
+                _inv_rb_disk_issues_579 == []
+                and _inv_rb_base_issues_579 == []
+                and "parse_error 须为空或属固定五码" not in _inv_rb_bound_txt_579
+                and "runbook parse_error 须为空或属固定五码" in _inv_rb_bad_txt_579
+                and "runbook parse_error 须为空或属固定五码" in _inv_rb_empty_txt_579
+                and len(set(_rels_579r)) == len(_rels_579r)
+                and "inventory-tree-parse-error-domain" in _rels_579r
+                and "inventory-runbook-parse-error-domain" in _rels_579r
+                and "leveling-error-count-length" in _rels_579r
+                and _rels_579r.index("inventory-tree-parse-error-domain")
+                < _rels_579r.index("inventory-runbook-parse-error-domain")
+                < _rels_579r.index("leveling-error-count-length")
+            )
+            if not inv_rb_ok_579:
+                print("quality_audit: selftest round579 inventory runbook parse miss disk_ok=%s base=%r bound=%r bad=%r empty=%r"
+                      % (_inv_rb_disk_issues_579 == [], " | ".join(_inv_rb_base_issues_579)[:140],
+                         _inv_rb_bound_txt_579[:160], _inv_rb_bad_txt_579[:160], _inv_rb_empty_txt_579[:160]))
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round579 inventory runbook parse error %s: %s" % (type(_e).__name__, _e))
+        record("inventory-runbook-parse-error-domain-accept-real-base-and-boundary-reject-bad-code",
+               inv_rb_ok_579)
 
     fails = sum(1 for _, ok in results if not ok)
     print("quality_audit: selftest %d/%d passed" % (len(results) - fails, len(results)))
