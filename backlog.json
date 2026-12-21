@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-21 08:21",
+    "updated_at": "2026-12-21 09:23",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第580轮：给script_inventory_report的annotations与runbook补两条字符串数组元素类型契约（uncommented/prefix_missing与runbook七个名称清单须全为字符串），语义关系133→135并补两条负面mutator、新增两条常驻自检，主审计187→189、七套327→329（19/11/12/13/52/33/189），info17条、counts57键；新增9条verified定理（1355→1364），版本0.9.308、页面叶值82,605。 下一步候选：升级skill_plan剩余5套legacy、清理extras_detail两件旧docs-shadow或改为明示归档、补necrophos/clockwerk ability_base空白与页面浏览器截图实测。"
+    "next": "第581轮：给script_inventory_report补两条只读语义契约（annotations五类异常文件须匹配目录树文件token形状，runbook.expected须属顶层actual且为*.py/*.sh），语义关系135→137并补两条负面mutator、修正历史合成夹具，新增两条常驻自检，主审计189→191、七套329→331（19/11/12/13/52/33/191），info17条、counts57键；新增9条verified定理（1364→1373），版本0.9.309、页面叶值82,686。 下一步候选：升级skill_plan剩余5套legacy、清理extras_detail两件旧docs-shadow或改为明示归档、补necrophos/clockwerk ability_base空白与页面浏览器截图实测。"
   },
   "queue": [
     {
@@ -7692,6 +7692,30 @@
       "unit": "counts",
       "status": "done",
       "at": "2026-12-21 08:21"
+    },
+    {
+      "id": "audit-round581-inventory-membership",
+      "target": {
+        "matchups": 555,
+        "inference": 592,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "current": {
+        "matchups": 555,
+        "inference": 1373,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "unit": "counts",
+      "status": "done",
+      "at": "2026-12-21 09:23"
     }
   ],
   "completed": [],
@@ -13392,8 +13416,31 @@
       },
       "at": "2026-12-21 08:21",
       "summary": "第580轮：给script_inventory_report的annotations与runbook补两条字符串数组元素类型契约（uncommented/prefix_missing与runbook七个名称清单须全为字符串），语义关系133→135并补两条负面mutator、新增两条常驻自检，主审计187→189、七套327→329（19/11/12/13/52/33/189），info17条、counts57键；新增9条verified定理（1355→1364），版本0.9.308、页面叶值82,605。"
+    },
+    {
+      "round": 581,
+      "target": {
+        "matchups": 555,
+        "inference": 592,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "current": {
+        "matchups": 555,
+        "inference": 1373,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "at": "2026-12-21 09:23",
+      "summary": "第581轮：给script_inventory_report补两条只读语义契约（annotations五类异常文件须匹配目录树文件token形状，runbook.expected须属顶层actual且为*.py/*.sh），语义关系135→137并补两条负面mutator、修正历史合成夹具，新增两条常驻自检，主审计189→191、七套329→331（19/11/12/13/52/33/191），info17条、counts57键；新增9条verified定理（1364→1373），版本0.9.309、页面叶值82,686。"
     }
   ],
-  "next": "第580轮：给script_inventory_report的annotations与runbook补两条字符串数组元素类型契约（uncommented/prefix_missing与runbook七个名称清单须全为字符串），语义关系133→135并补两条负面mutator、新增两条常驻自检，主审计187→189、七套327→329（19/11/12/13/52/33/189），info17条、counts57键；新增9条verified定理（1355→1364），版本0.9.308、页面叶值82,605。 下一步候选：升级skill_plan剩余5套legacy、清理extras_detail两件旧docs-shadow或改为明示归档、补necrophos/clockwerk ability_base空白与页面浏览器截图实测。",
-  "updated_at": "2026-12-21 08:21"
+  "next": "第581轮：给script_inventory_report补两条只读语义契约（annotations五类异常文件须匹配目录树文件token形状，runbook.expected须属顶层actual且为*.py/*.sh），语义关系135→137并补两条负面mutator、修正历史合成夹具，新增两条常驻自检，主审计189→191、七套329→331（19/11/12/13/52/33/191），info17条、counts57键；新增9条verified定理（1364→1373），版本0.9.309、页面叶值82,686。 下一步候选：升级skill_plan剩余5套legacy、清理extras_detail两件旧docs-shadow或改为明示归档、补necrophos/clockwerk ability_base空白与页面浏览器截图实测。",
+  "updated_at": "2026-12-21 09:23"
 }

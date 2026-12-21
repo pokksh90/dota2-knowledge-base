@@ -1138,6 +1138,19 @@ relation_matrix 同步补两条负面 mutator。新增两条主审计自检：an
 分别用真实磁盘报告、base_510 夹具与合法边界夹具零误报，拒绝非字符串元素且不崩溃，并核对关系顺序。
 主审计自检 187→189 条、七套合计 327→329 条（19/11/12/13/52/33/189）；info 仍 17 条、counts 仍 57 键；
 新增 9 条 verified 定理（1355→1364），版本升至 0.9.308、页面叶值 82,524→82,605。
+
+第 581 轮：给 script_inventory_report 补两条由 check_script_inventory 控制流推导的清单元素成员约束：
+_annotations() 只把匹配 FILE_TOKEN_RE 的目录树文件行 token 收入五类异常清单（uncommented/prefix_missing、
+prefix_unknown.file、prefix_scope_invalid.file、generated_missing_script），故这些文件项必为无路径分隔符、
+无空白、非空的目录树文件 token；_runbook_partition() 的 expected 由 sorted(actual_scripts()) 按
+RUNBOOK_ROLES 过滤得到，故 expected 每项既必属顶层 actual 脚本清单、又必匹配 *.py/*.sh 脚本名。
+此前语义校验只要求字符串数组与 expected 升序，未校验 token 形状与 expected 属于 actual。
+CLOSING_SEMANTIC_RELATIONS 由 135 条扩为 137 条（新增 inventory-annotations-file-token-shapes 与
+inventory-runbook-expected-subset-actual），relation_matrix 同步补两条负面 mutator。新增两条主审计自检：
+annotations 五类异常文件 token 契约与 runbook expected 属于 actual 契约分别用真实磁盘报告、base_510
+夹具与合法边界夹具零误报，拒绝路径分隔符/空白 token 与非 actual/非法后缀的 expected，并核对关系顺序。
+主审计自检 189→191 条、七套合计 329→331 条（19/11/12/13/52/33/191）；info 仍 17 条、counts 仍 57 键；
+新增 9 条 verified 定理（1364→1373），版本升至 0.9.309、页面叶值 82,605→82,686。
 """
 import hashlib
 import importlib
@@ -1877,6 +1890,8 @@ CLOSING_SEMANTIC_RELATIONS = (
     {"id": "inventory-runbook-parse-error-domain", "label": "data/script_inventory_report.json", "description": "runbook.parse_error 须为空或属 no-runbook-section/no-command-anchor/no-runbook-table/no-command-block/no-tree-block 五个固定码"},
     {"id": "inventory-annotations-file-list-shapes", "label": "data/script_inventory_report.json", "description": "annotations.uncommented 与 prefix_missing 须为字符串数组"},
     {"id": "inventory-runbook-name-list-shapes", "label": "data/script_inventory_report.json", "description": "runbook 的 expected/mentioned/prose_mentioned/prose_only/all_mentioned/missing/ghost 须均为字符串数组"},
+    {"id": "inventory-annotations-file-token-shapes", "label": "data/script_inventory_report.json", "description": "annotations 的五类异常文件项须匹配目录树文件 token 形状（非空、无空白与路径分隔符）"},
+    {"id": "inventory-runbook-expected-subset-actual", "label": "data/script_inventory_report.json", "description": "runbook.expected 每项须属顶层 actual 且为 *.py/*.sh 脚本名"},
 
     {"id": "leveling-error-count-length", "label": "data/leveling_budget_report.json", "description": "error_count 等于 errors 长度"},
     {"id": "leveling-variant-count-length", "label": "data/leveling_budget_report.json", "description": "variant_count 等于 variants 长度"},
@@ -2002,6 +2017,8 @@ _SEM_INVENTORY_ANNO_NAME_LIST_KEYS = ("uncommented", "prefix_missing")
 _SEM_INVENTORY_RUNBOOK_NAME_LIST_KEYS = (
     "expected", "mentioned", "prose_mentioned", "prose_only", "all_mentioned", "missing", "ghost",
 )
+# 第581轮：check_script_inventory.FILE_TOKEN_RE 同口径的目录树文件 token（可选点前缀加段式文件名）。
+_SEM_INVENTORY_FILE_TOKEN_RE = re.compile(r"^\.?[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*$")
 # _annotations() 按 TOP_DIR_RE/TOP_ENTRY_RE 把文件行归入五个作用域，SCOPE_ROLES 声明各作用域允许的职责前缀；
 # prefix_scope_invalid 即「前缀在十五词词表内但不属该作用域允许集合」，scope 为 null 时允许集合按空集处理。
 _SEM_INVENTORY_SCOPE_ROLES = {
@@ -2693,6 +2710,26 @@ def _closing_report_semantics(label, doc):
             if _bad_anno_lists_580:
                 bad("annotations",
                     "uncommented/prefix_missing 须为字符串数组（异常：%s）" % "/".join(_bad_anno_lists_580))
+            _bad_anno_tokens_581 = []
+            for _k in ("uncommented", "prefix_missing"):
+                _seq = anno.get(_k)
+                if isinstance(_seq, list) and all(isinstance(x, str) for x in _seq):
+                    if any(not _SEM_INVENTORY_FILE_TOKEN_RE.fullmatch(x) for x in _seq):
+                        _bad_anno_tokens_581.append(_k)
+            for _k in ("prefix_unknown", "prefix_scope_invalid"):
+                _seq = anno.get(_k)
+                if isinstance(_seq, list) and all(
+                        isinstance(it, dict) and isinstance(it.get("file"), str) for it in _seq):
+                    if any(not _SEM_INVENTORY_FILE_TOKEN_RE.fullmatch(it["file"]) for it in _seq):
+                        _bad_anno_tokens_581.append(_k + ".file")
+            _gms_tok_581 = anno.get("generated_missing_script")
+            if isinstance(_gms_tok_581, list) and all(isinstance(x, str) for x in _gms_tok_581):
+                if any(not _SEM_INVENTORY_FILE_TOKEN_RE.fullmatch(x) for x in _gms_tok_581):
+                    _bad_anno_tokens_581.append("generated_missing_script")
+            if _bad_anno_tokens_581:
+                bad("annotations",
+                    "五类异常文件须匹配目录树文件 token 形状（异常：%s）"
+                    % "/".join(_bad_anno_tokens_581))
             pc = anno.get("prefix_counts")
             if isinstance(pc, dict) and all(isinstance(k, str) and _sem_nonneg_int(v) for k, v in pc.items()):
                 pck = list(pc.keys())
@@ -2843,6 +2880,18 @@ def _closing_report_semantics(label, doc):
             if isinstance(exp_sorted, list) and all(isinstance(x, str) for x in exp_sorted):
                 if any(exp_sorted[idx] >= exp_sorted[idx + 1] for idx in range(len(exp_sorted) - 1)):
                     bad("runbook.expected", "须按字典序严格升序且不重复")
+                _act_top_581 = doc.get("actual")
+                _act_set_581 = set(x for x in _act_top_581 if isinstance(x, str)) \
+                    if isinstance(_act_top_581, list) else None
+                _bad_exp_581 = [
+                    x for x in exp_sorted
+                    if re.fullmatch(r"[A-Za-z0-9_-]+\.(?:py|sh)", x) is None
+                    or (_act_set_581 is not None and x not in _act_set_581)
+                ]
+                if _bad_exp_581:
+                    bad("runbook.expected",
+                        "每项须属顶层 actual 且为 *.py/*.sh 脚本名（异常：%s）"
+                        % "/".join(_bad_exp_581))
             rkeys = ("expected", "mentioned", "prose_mentioned", "prose_only",
                      "all_mentioned", "missing", "ghost", "role_mismatch")
             if all(isinstance(rb.get(k), list) for k in rkeys):
@@ -7101,6 +7150,12 @@ def selftest():
         def mut_inventory_rb_list_bad_580(doc):
             doc["runbook"]["ghost"] = [{"file": "legacy.py"}]
 
+        def mut_inventory_anno_token_bad_581(doc):
+            doc["annotations"]["uncommented"] = ["sub/x.py"]
+
+        def mut_inventory_rb_expected_outside_actual_581(doc):
+            doc["runbook"]["expected"] = ["quality_audit.py", "ghost.py"]
+
         relation_matrix = {
             "count-claims-counts-sum": ("data/count_claim_report.json", mut_set("counts.OK", 1), "三分类之和须等于 claim_count"),
             "count-untagged-length": ("data/count_claim_report.json", mut_many(mut_set("counts.UNTAGGED", 1), mut_set("untagged", [])), "长度须等于 counts.UNTAGGED"),
@@ -7197,6 +7252,8 @@ def selftest():
             "inventory-runbook-parse-error-domain": ("data/script_inventory_report.json", mut_inventory_runbook_parse_bad_579, "parse_error 须为空或属固定五码"),
             "inventory-annotations-file-list-shapes": ("data/script_inventory_report.json", mut_inventory_anno_list_bad_580, "uncommented/prefix_missing 须为字符串数组"),
             "inventory-runbook-name-list-shapes": ("data/script_inventory_report.json", mut_inventory_rb_list_bad_580, "须均为字符串数组"),
+            "inventory-annotations-file-token-shapes": ("data/script_inventory_report.json", mut_inventory_anno_token_bad_581, "五类异常文件须匹配目录树文件 token 形状"),
+            "inventory-runbook-expected-subset-actual": ("data/script_inventory_report.json", mut_inventory_rb_expected_outside_actual_581, "每项须属顶层 actual 且为 *.py/*.sh 脚本名"),
             "leveling-error-count-length": ("data/leveling_budget_report.json", mut_set("error_count", 1), "error_count 须等于 errors 长度"),
             "leveling-variant-count-length": ("data/leveling_budget_report.json", mut_set("variant_count", 2), "variant_count 须等于 variants 长度"),
             "leveling-variant-item-shape": ("data/leveling_budget_report.json", mut_set("variants", [["x"]]), "variants[0] 须为 [slug, desc, dict] 三元数组"),
@@ -7767,8 +7824,8 @@ def selftest():
             doc_522["annotations"].update({
                 "entries": 3, "commented": 3, "uncommented": [], "prefixed": 2,
                 "prefix_missing": [],
-                "prefix_unknown": [{"file": "docs/build.py", "prefix": "乱写"}],
-                "prefix_scope_invalid": [{"file": "schema/x.py", "prefix": "数据", "scope": "schema"}],
+                "prefix_unknown": [{"file": "build.py", "prefix": "乱写"}],
+                "prefix_scope_invalid": [{"file": "x.py", "prefix": "数据", "scope": "schema"}],
                 "prefix_counts": {"审计": 1, "数据": 1},
                 "generated": 0, "generated_named": 0, "generated_missing_script": [],
                 "ok": False,
@@ -7822,10 +7879,10 @@ def selftest():
             d["counts"] = dict(items)
 
         for mut_522, expect_522 in (
-            (lambda d: d["annotations"].__setitem__("prefix_unknown", [{"file": "docs/build.py"}]),
+            (lambda d: d["annotations"].__setitem__("prefix_unknown", [{"file": "build.py"}]),
              "annotations.prefix_unknown[0] 须恰含 file/prefix 两字符串键且按此顺序"),
             (lambda d: d["annotations"].__setitem__(
-                "prefix_scope_invalid", [{"file": "schema/x.py", "prefix": "数据", "scope": 1}]),
+                "prefix_scope_invalid", [{"file": "x.py", "prefix": "数据", "scope": 1}]),
              "annotations.prefix_scope_invalid[0] 须恰含 file/prefix/scope 三键"),
             (lambda d: d["runbook"].__setitem__("role_mismatch", [{"file": "quality_audit.py"}]),
              "runbook.role_mismatch[0] 须恰含 file/role 两键且 file 为字符串、role 为字符串或 null"),
@@ -8268,24 +8325,24 @@ def selftest():
             doc_527 = _rich_inv_526()
             doc_527["annotations"].update({
                 "entries": 6, "commented": 5,
-                "uncommented": ["docs/x.py"], "prefixed": 3,
-                "prefix_missing": ["scripts/y.py"],
-                "prefix_unknown": [{"file": "docs/build.py", "prefix": "乱写"}],
+                "uncommented": ["u.py"], "prefixed": 3,
+                "prefix_missing": ["m.py"],
+                "prefix_unknown": [{"file": "build.py", "prefix": "乱写"}],
                 "prefix_scope_invalid": [
-                    {"file": "schema/x.py", "prefix": "数据", "scope": "schema"},
-                    {"file": "scripts/z.py", "prefix": "生成物", "scope": "scripts"},
+                    {"file": "x.py", "prefix": "数据", "scope": "schema"},
+                    {"file": "z.py", "prefix": "生成物", "scope": "scripts"},
                 ],
                 "prefix_counts": {"审计": 1, "数据": 1, "生成物": 1},
                 "generated": 1, "generated_named": 1,
                 "generated_missing_script": [], "ok": False,
             })
             doc_527["runbook"].update({
-                "expected": ["audit_skill_plans.py", "quality_audit.py"],
+                "expected": ["quality_audit.py"],
                 "mentioned": ["quality_audit.py", "legacy.py"],
                 "prose_mentioned": ["legacy.py", "quality_audit.py"],
                 "prose_only": [],
                 "all_mentioned": ["quality_audit.py", "legacy.py"],
-                "missing": ["audit_skill_plans.py"],
+                "missing": [],
                 "ghost": ["legacy.py"],
                 "role_mismatch": [{"file": "quality_audit.py", "role": "说明"}],
                 "ok": False,
@@ -8295,8 +8352,8 @@ def selftest():
                 "annotations_prefixed": 3, "annotations_prefix_missing": 1,
                 "annotations_prefix_unknown": 1, "annotations_prefix_scope_invalid": 2,
                 "annotations_generated": 1, "annotations_generated_missing_script": 0,
-                "runbook_expected": 2, "runbook_mentioned": 2,
-                "runbook_missing": 1, "runbook_ghost": 1, "runbook_role_mismatch": 1,
+                "runbook_expected": 1, "runbook_mentioned": 2,
+                "runbook_missing": 0, "runbook_ghost": 1, "runbook_role_mismatch": 1,
             })
             return doc_527
 
@@ -8335,15 +8392,15 @@ def selftest():
                 d["annotations"]["prefix_counts"] = {"审计": 1, "契约": 1, "生成物": 1}
 
             for mut_527, expect_527 in (
-                (lambda d: d["annotations"].__setitem__("uncommented", ["docs/x.py", "docs/x.py"]),
+                (lambda d: d["annotations"].__setitem__("uncommented", ["u.py", "u.py"]),
                  "uncommented/prefix_missing/prefix_unknown 的 file 须各自不重复且两两不交"),
-                (lambda d: d["annotations"].__setitem__("prefix_missing", ["docs/x.py"]),
+                (lambda d: d["annotations"].__setitem__("prefix_missing", ["u.py"]),
                  "uncommented/prefix_missing/prefix_unknown 的 file 须各自不重复且两两不交"),
-                (lambda d: d["annotations"].__setitem__("prefix_unknown", [{"file": "docs/build.py", "prefix": "审计"}]),
+                (lambda d: d["annotations"].__setitem__("prefix_unknown", [{"file": "build.py", "prefix": "审计"}]),
                  "须不在职责前缀词表且不在 prefix_counts 中"),
                 (lambda d: d["annotations"].__setitem__("prefix_scope_invalid", [
-                    {"file": "docs/x.py", "prefix": "数据", "scope": "schema"},
-                    {"file": "schema/x.py", "prefix": "数据", "scope": "schema"}]),
+                    {"file": "x.py", "prefix": "数据", "scope": "schema"},
+                    {"file": "x.py", "prefix": "数据", "scope": "schema"}]),
                  "file 须不重复且不得与未注释/缺前缀/未知前缀文件相交"),
                 (lambda d: d["annotations"].__setitem__("prefix_counts", {"审计": 1, "数据": 0, "生成物": 1}),
                  "每项计数须为正整数"),
@@ -10051,10 +10108,13 @@ def selftest():
                 "actual": ["inference.json", "rules.json"],
                 "undocumented": [], "ghost": [], "ok": True,
             })
+            doc_548["runbook"]["expected"] = ["quality_audit.py", "sync_site.py"]
+            doc_548["runbook"]["missing"] = ["sync_site.py"]
             doc_548["counts"].update({
                 "documented": 2, "actual": 2,
                 "data_documented": 2, "data_actual": 2,
                 "data_undocumented": 0, "data_ghost": 0,
+                "runbook_expected": 2, "runbook_missing": 1,
                 "annotations_generated": 1,
                 "annotations_generated_missing_script": 1,
             })
@@ -13538,6 +13598,93 @@ def selftest():
             print("quality_audit: selftest round580 inventory runbook lists error %s: %s" % (type(_e).__name__, _e))
         record("inventory-runbook-name-list-shapes-accept-real-base-and-boundary-reject-nonstring",
                inv_rb_lists_ok_580)
+
+        # 第581轮：script_inventory annotations 文件 token 与 runbook expected 属于 actual 两条语义契约。
+        inv_anno_token_ok_581 = False
+        try:
+            _inv_at_label_581 = "data/script_inventory_report.json"
+            with open(os.path.join(ROOT, "data", "script_inventory_report.json"), encoding="utf-8") as _f581a:
+                _inv_at_disk_581 = json.load(_f581a)
+            _inv_at_base_581 = json.loads(json.dumps(base_510[_inv_at_label_581]))
+            _inv_at_bound_581 = json.loads(json.dumps(_inv_at_base_581))
+            _inv_at_bound_581["annotations"]["uncommented"] = [".nojekyll"]
+            _inv_at_bound_581["annotations"]["prefix_missing"] = ["a-b.py"]
+            _inv_at_bad_slash_581 = json.loads(json.dumps(_inv_at_base_581))
+            _inv_at_bad_slash_581["annotations"]["uncommented"] = ["sub/x.py"]
+            _inv_at_bad_space_581 = json.loads(json.dumps(_inv_at_base_581))
+            _inv_at_bad_space_581["annotations"]["generated_missing_script"] = ["bad name.py"]
+            _inv_at_disk_issues_581 = _closing_report_semantics(_inv_at_label_581, _inv_at_disk_581)
+            _inv_at_base_issues_581 = _closing_report_semantics(_inv_at_label_581, _inv_at_base_581)
+            _inv_at_bound_txt_581 = " ".join(_closing_report_semantics(_inv_at_label_581, _inv_at_bound_581))
+            _inv_at_bad_slash_txt_581 = " ".join(_closing_report_semantics(_inv_at_label_581, _inv_at_bad_slash_581))
+            _inv_at_bad_space_txt_581 = " ".join(_closing_report_semantics(_inv_at_label_581, _inv_at_bad_space_581))
+            _rels_581a = [r["id"] for r in CLOSING_SEMANTIC_RELATIONS]
+            inv_anno_token_ok_581 = (
+                _inv_at_disk_issues_581 == []
+                and _inv_at_base_issues_581 == []
+                and "五类异常文件须匹配目录树文件 token 形状" not in _inv_at_bound_txt_581
+                and "五类异常文件须匹配目录树文件 token 形状" in _inv_at_bad_slash_txt_581
+                and "五类异常文件须匹配目录树文件 token 形状" in _inv_at_bad_space_txt_581
+                and len(set(_rels_581a)) == len(_rels_581a)
+                and "inventory-runbook-name-list-shapes" in _rels_581a
+                and "inventory-annotations-file-token-shapes" in _rels_581a
+                and "inventory-runbook-expected-subset-actual" in _rels_581a
+                and _rels_581a.index("inventory-runbook-name-list-shapes")
+                < _rels_581a.index("inventory-annotations-file-token-shapes")
+                < _rels_581a.index("inventory-runbook-expected-subset-actual")
+                < _rels_581a.index("leveling-error-count-length")
+            )
+            if not inv_anno_token_ok_581:
+                print("quality_audit: selftest round581 inventory annotations tokens miss disk_ok=%s base=%r bound=%r badslash=%r badspace=%r"
+                      % (_inv_at_disk_issues_581 == [], " | ".join(_inv_at_base_issues_581)[:140],
+                         _inv_at_bound_txt_581[:160], _inv_at_bad_slash_txt_581[:160],
+                         _inv_at_bad_space_txt_581[:160]))
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round581 inventory annotations tokens error %s: %s" % (type(_e).__name__, _e))
+        record("inventory-annotations-file-token-shapes-accept-real-base-and-boundary-reject-bad-token",
+               inv_anno_token_ok_581)
+
+        inv_rb_exp_ok_581 = False
+        try:
+            _inv_re_label_581 = "data/script_inventory_report.json"
+            with open(os.path.join(ROOT, "data", "script_inventory_report.json"), encoding="utf-8") as _f581r:
+                _inv_re_disk_581 = json.load(_f581r)
+            _inv_re_base_581 = json.loads(json.dumps(base_510[_inv_re_label_581]))
+            _inv_re_bound_581 = json.loads(json.dumps(_inv_re_base_581))
+            _inv_re_bound_581["runbook"]["expected"] = ["quality_audit.py"]
+            _inv_re_bad_ghost_581 = json.loads(json.dumps(_inv_re_base_581))
+            _inv_re_bad_ghost_581["runbook"]["expected"] = ["quality_audit.py", "ghost.py"]
+            _inv_re_bad_ext_581 = json.loads(json.dumps(_inv_re_base_581))
+            _inv_re_bad_ext_581["runbook"]["expected"] = ["README.md"]
+            _inv_re_disk_issues_581 = _closing_report_semantics(_inv_re_label_581, _inv_re_disk_581)
+            _inv_re_base_issues_581 = _closing_report_semantics(_inv_re_label_581, _inv_re_base_581)
+            _inv_re_bound_txt_581 = " ".join(_closing_report_semantics(_inv_re_label_581, _inv_re_bound_581))
+            _inv_re_bad_ghost_txt_581 = " ".join(_closing_report_semantics(_inv_re_label_581, _inv_re_bad_ghost_581))
+            _inv_re_bad_ext_txt_581 = " ".join(_closing_report_semantics(_inv_re_label_581, _inv_re_bad_ext_581))
+            _rels_581r = [r["id"] for r in CLOSING_SEMANTIC_RELATIONS]
+            inv_rb_exp_ok_581 = (
+                _inv_re_disk_issues_581 == []
+                and _inv_re_base_issues_581 == []
+                and "每项须属顶层 actual 且为 *.py/*.sh 脚本名" not in _inv_re_bound_txt_581
+                and "每项须属顶层 actual 且为 *.py/*.sh 脚本名" in _inv_re_bad_ghost_txt_581
+                and "每项须属顶层 actual 且为 *.py/*.sh 脚本名" in _inv_re_bad_ext_txt_581
+                and len(set(_rels_581r)) == len(_rels_581r)
+                and "inventory-annotations-file-token-shapes" in _rels_581r
+                and "inventory-runbook-expected-subset-actual" in _rels_581r
+                and "leveling-error-count-length" in _rels_581r
+                and _rels_581r.index("inventory-annotations-file-token-shapes")
+                < _rels_581r.index("inventory-runbook-expected-subset-actual")
+                < _rels_581r.index("leveling-error-count-length")
+            )
+            if not inv_rb_exp_ok_581:
+                print("quality_audit: selftest round581 inventory runbook expected miss disk_ok=%s base=%r bound=%r badghost=%r badext=%r"
+                      % (_inv_re_disk_issues_581 == [], " | ".join(_inv_re_base_issues_581)[:140],
+                         _inv_re_bound_txt_581[:160], _inv_re_bad_ghost_txt_581[:160],
+                         _inv_re_bad_ext_txt_581[:160]))
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round581 inventory runbook expected error %s: %s" % (type(_e).__name__, _e))
+        record("inventory-runbook-expected-subset-actual-accept-real-base-and-boundary-reject-outside",
+               inv_rb_exp_ok_581)
 
     fails = sum(1 for _, ok in results if not ok)
     print("quality_audit: selftest %d/%d passed" % (len(results) - fails, len(results)))

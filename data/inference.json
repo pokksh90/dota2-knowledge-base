@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-21 08:20"
+    "last_updated": "2026-12-21 09:23"
   },
   "inferences": [
     {
@@ -17721,6 +17721,123 @@
       "derivation": "本轮新增 9 条 verified 定理（1355→1364），每条 9 个叶值共增加 81 个叶值，页面叶值由 82,524 升至 82,605；知识库版本由 0.9.307 升至 0.9.308。",
       "conclusion": "index.json 与 README 的版本为 0.9.308，page_freshness 报告的 leaf_count 为 82,605。",
       "application": "收尾重建页面后以 version=0.9.308、leaf_count=82605 核对新鲜度报告与发布副本。",
+      "confidence": "verified"
+    },
+    {
+      "id": "inventory-annotation-files-match-tree-token-shape",
+      "title": "script_inventory 的 annotations 五类异常文件必为目录树文件 token",
+      "premises": [
+        "inventory-annotations-name-lists-are-string-arrays",
+        "round580-normalizes-malformed-annotation-lists-before-set-difference",
+        "round580-adds-two-inventory-list-shapes-contracts-to-reach-135-relations"
+      ],
+      "derivation": "check_script_inventory._annotations() 只在目录树文件行 token 通过 FILE_TOKEN_RE（可选点前缀加字母数字下划线连字符的段式文件名）后才把该 token 追加进 uncommented/prefix_missing/prefix_unknown/file/prefix_scope_invalid/file/generated_missing_script；含路径分隔符、空白或空串的行根本不会进入这些清单。",
+      "conclusion": "annotations 的五类异常文件项必匹配目录树文件 token 形状（非空、无空白、无路径分隔符）。",
+      "application": "关闭语义校验对五类文件项同时核对 token 形状；畸形报告出现 sub/x.py 或含空格文件名时报错。",
+      "confidence": "verified"
+    },
+    {
+      "id": "inventory-runbook-expected-must-be-actual-script",
+      "title": "script_inventory 的 runbook.expected 必为顶层 actual 中的 *.py/*.sh 脚本",
+      "premises": [
+        "inventory-runbook-seven-name-lists-are-string-arrays",
+        "round580-adds-two-inventory-list-shapes-contracts-to-reach-135-relations",
+        "inventory-annotations-name-lists-are-string-arrays"
+      ],
+      "derivation": "_runbook_partition() 以 actual_scripts() 的目录实列为输入，先按目录树职责前缀筛出 RUNBOOK_ROLES 三类脚本，再排序写入 expected；actual_scripts() 只返回 scripts/ 目录里扩展名为 .py 或 .sh 的普通文件，且这些名字同时构成顶层报告 actual。",
+      "conclusion": "runbook.expected 每项都既属于顶层 actual，又匹配 *.py/*.sh 脚本名。",
+      "application": "关闭语义校验要求 expected 是顶层 actual 的子集且每项扩展名为 .py/.sh，幽灵脚本或非脚本文件进入 expected 即报错。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round581-adds-two-inventory-membership-contracts-to-reach-137-relations",
+      "title": "第581轮为 script_inventory 增补两条成员约束，语义关系 135→137",
+      "premises": [
+        "inventory-annotation-files-match-tree-token-shape",
+        "inventory-runbook-expected-must-be-actual-script",
+        "round580-adds-two-inventory-list-shapes-contracts-to-reach-135-relations"
+      ],
+      "derivation": "此前 CLOSING_SEMANTIC_RELATIONS 有 135 条，只检查 annotations 清单是字符串数组、runbook 名称清单是字符串数组及 expected 升序；本轮新增 token 形状与 expected 属于 actual 两条契约，使关系总数增加 2。",
+      "conclusion": "CLOSING_SEMANTIC_RELATIONS 由 135 条扩为 137 条，新增 inventory-annotations-file-token-shapes 与 inventory-runbook-expected-subset-actual。",
+      "application": "关系清单与 page/quality 自检以 137 条关系为基线，负面 mutation 矩阵同时覆盖两条新关系。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round581-fixtures-adjusted-to-valid-tokens-without-real-data-change",
+      "title": "第581轮只修正历史合成夹具的路径式文件名，不改真实报告",
+      "premises": [
+        "round581-adds-two-inventory-membership-contracts-to-reach-137-relations",
+        "round580-normalizes-malformed-annotation-lists-before-set-difference",
+        "round580-relation-matrix-covers-both-list-shape-contracts"
+      ],
+      "derivation": "历史第522/526/527/548轮富夹具曾用 docs/build.py、schema/x.py、docs/x.py 等含斜杠名字代表作用域，并让 expected 出现 actual 之外的 audit_skill_plans.py；按新 token 与子集约束这些合成输入本就不合法，因此只把夹具改成合法 basename 并重算 expected/missing/counts，真实 data/script_inventory_report.json 不动。",
+      "conclusion": "新契约通过真实磁盘报告与 base_510 零误报，同时不污染真实知识库数据。",
+      "application": "后续新增成员约束若命中合成夹具，优先修正夹具取值与派生计数，不修改真实报告或关系语义。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round581-relation-matrix-covers-token-and-expected-contracts",
+      "title": "第581轮负面 mutation 矩阵覆盖两条新成员约束",
+      "premises": [
+        "round581-adds-two-inventory-membership-contracts-to-reach-137-relations",
+        "round580-relation-matrix-covers-both-list-shape-contracts",
+        "round581-fixtures-adjusted-to-valid-tokens-without-real-data-change"
+      ],
+      "derivation": "relation_matrix 为每条 CLOSING_SEMANTIC_RELATIONS 配一个负面 doctored 报告与期望诊断子串；第581轮新增 mut_inventory_anno_token_bad_581 把 uncommented 设为 sub/x.py，新增 mut_inventory_rb_expected_outside_actual_581 把 ghost.py 加进 expected。",
+      "conclusion": "两条新关系各有独立负面变异用例，且诊断子串分别命中「五类异常文件须匹配目录树文件 token 形状」与「每项须属顶层 actual 且为 *.py/*.sh 脚本名」。",
+      "application": "关系完整性测试确保新契约被破坏时必有对应诊断，不允许空转。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round581-selftests-raise-main-audit-to-191-and-total-to-331",
+      "title": "第581轮两条常驻自检使主审计 191 条、七套合计 331 条",
+      "premises": [
+        "round581-relation-matrix-covers-token-and-expected-contracts",
+        "round580-selftests-raise-main-audit-to-189-and-total-to-329",
+        "round581-adds-two-inventory-membership-contracts-to-reach-137-relations"
+      ],
+      "derivation": "在 selftest() 的 fails 统计前追加 annotations token 形状与 runbook expected子集两条自检，主审计自检由 189 增至 191；其余六套自检数不变，七套合计由 329 增至 331，分布为 19/11/12/13/52/33/191。",
+      "conclusion": "quality_audit --selftest 实测 331/331 cases、7/7 suites、readonly 8/8，主审计自检为 191 条。",
+      "application": "收尾时以 selftest_summary_report 的 case_total=331 与 quality_audit 套件 cases=191 核对新基线。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round581-contract-preserves-info17-and-counts57",
+      "title": "第581轮保持 info 17 条与 counts 57 键不变",
+      "premises": [
+        "round581-selftests-raise-main-audit-to-191-and-total-to-331",
+        "round580-contract-preserves-info17-and-counts57",
+        "round581-adds-two-inventory-membership-contracts-to-reach-137-relations"
+      ],
+      "derivation": "本轮只在 _closing_report_semantics 内增加报告字段成员校验，没有新增 quality_audit 的 info 行标签，也没有新增 counts 必填键，因此 info_count 维持 17、counts 键集维持 57。",
+      "conclusion": "新增两条关系不改变 quality_report 顶层信息条数与 counts 键数。",
+      "application": "counts 交叉核对与 quality_report_contract 仍按 57 键和 17 条 info 校验。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round581-relations-belong-to-script-inventory-label",
+      "title": "第581轮两条新关系均归属 data/script_inventory_report.json 标签",
+      "premises": [
+        "round581-adds-two-inventory-membership-contracts-to-reach-137-relations",
+        "round580-relations-belong-to-script-inventory-label",
+        "round581-contract-preserves-info17-and-counts57"
+      ],
+      "derivation": "两条新关系的 label 都填 data/script_inventory_report.json，校验字段分别属于 check_script_inventory.build_report() 的 annotations 与 runbook 分区，与其他四份报告标签无关。",
+      "conclusion": "两条新关系只在 script_inventory 分支的关闭语义校验中生效。",
+      "application": "五份报告按 label 分发语义校验时仅脚本清单分支执行这两条新关系。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round581-bumps-version-to-0.9.309-and-page-leaves-to-82686",
+      "title": "第581轮版本升至 0.9.309，页面叶值 82,605→82,686",
+      "premises": [
+        "round581-selftests-raise-main-audit-to-191-and-total-to-331",
+        "round581-contract-preserves-info17-and-counts57",
+        "round580-bumps-version-to-0.9.308-and-page-leaves-to-82605"
+      ],
+      "derivation": "本轮新增 9 条 verified 定理（1364→1373），每条 9 个叶值共增加 81 个叶值，页面叶值由 82,605 升至 82,686；知识库版本由 0.9.308 升至 0.9.309。",
+      "conclusion": "index.json 与 README 的版本为 0.9.309，page_freshness 报告的 leaf_count 为 82,686。",
+      "application": "收尾重建页面后以 version=0.9.309、leaf_count=82686 核对新鲜度报告与发布副本。",
       "confidence": "verified"
     }
   ]
