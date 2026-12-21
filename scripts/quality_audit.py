@@ -1210,6 +1210,17 @@ relation_matrix 同步补两条负面 mutator。新增两条主审计自检：�
 合法边界夹具零误报，拒绝规范 KEYS 字面量/非法技能键并核对关系顺序。
 主审计自检 199→201 条、七套合计 339→341 条（19/11/12/13/52/33/201）；info 仍 17 条、counts 仍 57 键；
 新增 9 条 verified 定理（1409→1418），版本升至 0.9.314、页面叶值 83,010→83,091。
+第 587 轮：从 scripts/audit_skill_plans.py 补充两类结构性硬错语义契约。每套方案只执行一次的
+singleton 检查（confidence/caveat/order.len/order.levels/then.budget-math/then.no-budget-math/
+then.no-lv18/pending.len/pending.empty/talents.len/talents.levels）对同一 hero 各至多追加一条，
+故 errors 中同 hero 同 check 不得重复；then.budget-math/then.no-budget-math/then.no-lv18/
+pending.len 仅在 is_strict 分支追加，故对应 hero 不得出现在 legacy_heroes 中。CLOSING_SEMANTIC_RELATIONS
+由 147 条扩为 149 条（新增 skill-singleton-checks-once-per-hero 与 skill-strict-only-errors-exclude-legacy），
+relation_matrix 同步补两条负面 mutator；历史第566轮同 hero 多条夹具改用不同单值检查项以保持兼容。
+新增两条主审计自检：分别用真实磁盘报告、base_510 与合法边界夹具零误报，拒绝重复单值检查与 legacy
+hero 命中 strict-only 硬错，并核对关系顺序。
+主审计自检 201→203 条、七套合计 341→343 条（19/11/12/13/52/33/203）；info 仍 17 条、counts 仍 57 键；
+新增 9 条 verified 定理（1418→1427），版本升至 0.9.315、页面叶值 83,091→83,172。
 """
 import hashlib
 import importlib
@@ -2003,6 +2014,8 @@ CLOSING_SEMANTIC_RELATIONS = (
     {"id": "skill-error-confidence-detail-shape", "label": "data/skill_plan_audit.json", "description": "errors 中 check=confidence/talents.confidence 的 detail 须不属于 verified/reasoned/assumption（生成器 str(value)，取值合法时不追加）"},
     {"id": "skill-error-keys-detail-shape", "label": "data/skill_plan_audit.json", "description": "errors 中 check=keys 的 detail 不得等于规范 KEYS 列表字面量（生成器 list(plan.keys()) != KEYS 时追加 str(...)，键序与 KEYS 一致时不追加）"},
     {"id": "skill-error-skill-name-detail-shape", "label": "data/skill_plan_audit.json", "description": "errors 中 check=order.skill.missing/order.skill.not-in-slots 的 detail 须为规范小写 snake_case 技能键（生成器直接写入 order 的 skill 名）"},
+    {"id": "skill-singleton-checks-once-per-hero", "label": "data/skill_plan_audit.json", "description": "errors 中同一 hero 的单项检查 confidence/caveat/order.len/order.levels/then.budget-math/then.no-budget-math/then.no-lv18/pending.len/pending.empty/talents.len/talents.levels 各至多出现一次（生成器对每套方案只追加一次）"},
+    {"id": "skill-strict-only-errors-exclude-legacy", "label": "data/skill_plan_audit.json", "description": "errors 中 check=then.budget-math/then.no-budget-math/then.no-lv18/pending.len 的 hero 不得出现在 legacy_heroes 中（这些硬错仅在 is_strict 分支追加）"},
 )
 
 # check_count_claims.build_report() 里的固定契约：claims_by_source 以 OrderedDict 六源初始化、counts 以
@@ -2154,6 +2167,13 @@ _SEM_SKILL_CONFIDENCE_VALUES = ("verified", "reasoned", "assumption")
 _SEM_SKILL_PLAN_KEYS_LITERAL = "['status', 'confidence', 'caveat', 'order', 'then', 'talents', 'pending']"
 _SEM_SKILL_NAME_CHECKS = ("order.skill.missing", "order.skill.not-in-slots")
 _SEM_SKILL_NAME_RE = re.compile(r"^[a-z][a-z0-9_]*$")
+# build_report() 对每套方案只做一次的单值检查（keys 由既有独占关系覆盖），同一 hero 不得重复出现。
+_SEM_SKILL_ONCE_CHECKS = ("confidence", "caveat", "order.len", "order.levels",
+                          "then.budget-math", "then.no-budget-math", "then.no-lv18",
+                          "pending.len", "pending.empty", "talents.len", "talents.levels")
+# 仅在 is_strict 分支追加的硬错：旧格式 legacy 套不会进入这些检查。
+_SEM_SKILL_STRICT_ONLY_ERROR_CHECKS = ("then.budget-math", "then.no-budget-math",
+                                       "then.no-lv18", "pending.len")
 
 # check_leveling_budget.build_report() 同样按固定键序构造：顶层五键、errors 每项 [slug, 阶段, 说明]
 # （外层 for slug in sorted(hb) 使 errors 的 hero 非降序；同一 hero 在 L1/L2 后即 continue，L3 越档循环后
@@ -3296,6 +3316,31 @@ def _closing_report_semantics(label, doc):
                     if item["hero"] in _legacy_set_578:
                         bad("errors[%d]" % idx,
                             "check 为 keys 的 hero 不得出现在 legacy_heroes 中（键序不符即 continue，不进入 legacy 统计）")
+        # 第587轮：单值检查每套方案只追加一次；then/pending 预算与长度硬错只在 is_strict 分支追加。
+        if isinstance(errors_doc, list):
+            _once_seen_587 = set()
+            _once_dups_587 = []
+            for item in errors_doc:
+                if not (isinstance(item, dict) and isinstance(item.get("hero"), str)
+                        and item.get("check") in _SEM_SKILL_ONCE_CHECKS):
+                    continue
+                _key_once = (item["hero"], item["check"])
+                if _key_once in _once_seen_587 and _key_once not in _once_dups_587:
+                    _once_dups_587.append(_key_once)
+                _once_seen_587.add(_key_once)
+            for _hero_once, _chk_once in _once_dups_587:
+                bad("errors",
+                    "中同一 hero 的单项检查 %s 各至多出现一次（生成器对每套方案只追加一次：%s）"
+                    % ("/".join(_SEM_SKILL_ONCE_CHECKS), _hero_once))
+            _legacy_set_587 = set(x for x in (legacy_heroes or []) if isinstance(x, str)) \
+                if isinstance(legacy_heroes, list) else set()
+            for idx, item in enumerate(errors_doc):
+                if isinstance(item, dict) and isinstance(item.get("hero"), str) \
+                        and item.get("check") in _SEM_SKILL_STRICT_ONLY_ERROR_CHECKS \
+                        and item["hero"] in _legacy_set_587:
+                    bad("errors[%d]" % idx,
+                        "check 为 %s 的 hero 不得出现在 legacy_heroes 中（then/pending 预算与长度硬错仅在 is_strict 分支追加）"
+                        % item["check"])
         # 第578轮：约定告警 detail 由 '%s/%d %d' 拼出，长度阈值在追加分支写死。
         if isinstance(warnings, list):
             for idx, item in enumerate(warnings):
@@ -7513,6 +7558,8 @@ def selftest():
             "skill-error-confidence-detail-shape": ("data/skill_plan_audit.json", mut_set("errors", [{"hero": "a", "check": "confidence", "detail": "verified"}]), "detail 须不属于 verified/reasoned/assumption"),
             "skill-error-keys-detail-shape": ("data/skill_plan_audit.json", mut_set("errors", [{"hero": "a", "check": "keys", "detail": "['status', 'confidence', 'caveat', 'order', 'then', 'talents', 'pending']"}]), "detail 不得等于规范 KEYS 列表字面量"),
             "skill-error-skill-name-detail-shape": ("data/skill_plan_audit.json", mut_set("errors", [{"hero": "a", "check": "order.skill.missing", "detail": "Anti Mage"}]), "detail 须为小写 snake_case 技能键"),
+            "skill-singleton-checks-once-per-hero": ("data/skill_plan_audit.json", mut_set("errors", [{"hero": "a", "check": "caveat", "detail": "901"}, {"hero": "a", "check": "caveat", "detail": "902"}]), "各至多出现一次（生成器对每套方案只追加一次"),
+            "skill-strict-only-errors-exclude-legacy": ("data/skill_plan_audit.json", lambda d: d.update({"legacy_heroes": ["beastmaster"], "legacy_convention": 1, "strict_convention": 1, "errors": [{"hero": "beastmaster", "check": "then.no-lv18", "detail": ""}]}), "then/pending 预算与长度硬错仅在 is_strict 分支追加"),
         }
         matrix_ok = (set(relation_matrix) == set(rel_ids) and len(relations) == len(rel_ids))
         for r in relations:
@@ -12582,6 +12629,8 @@ def selftest():
                 _sk_disk_566 = json.load(_f566)
             _base_sk_566 = json.loads(json.dumps(base_510[_sk_label_566]))
             _msg_a_566 = {"hero": "a-hero", "check": "caveat", "detail": "901"}
+            # 第587轮：同一 hero 的单项检查各至多一次，同 hero 多条夹具改用不同单值检查项。
+            _msg_a2_566 = {"hero": "a-hero", "check": "confidence", "detail": "weird"}
             _msg_b_566 = {"hero": "b-hero", "check": "caveat", "detail": "902"}
             _wmsg_a_566 = {"hero": "a-hero", "check": "order.why.short", "detail": "shadow 10"}
             _wmsg_b_566 = {"hero": "b-hero", "check": "order.why.short", "detail": "shadow 10"}
@@ -12616,10 +12665,10 @@ def selftest():
             for _e566, _w566, _need_566 in (
                 ([], [], None),
                 ([dict(_msg_a_566)], [dict(_wmsg_b_566)], None),
-                ([dict(_msg_a_566), dict(_msg_a_566)], [dict(_wmsg_b_566), dict(_wmsg_b_566)], None),
-                ([dict(_msg_a_566), dict(_msg_a_566), dict(_msg_b_566)],
+                ([dict(_msg_a_566), dict(_msg_a2_566)], [dict(_wmsg_b_566), dict(_wmsg_b_566)], None),
+                ([dict(_msg_a_566), dict(_msg_a2_566), dict(_msg_b_566)],
                  [dict(_wmsg_b_566), dict(_wmsg_a_566)], "warnings 的 hero 须非降序"),
-                ([dict(_msg_a_566), dict(_msg_b_566), dict(_msg_a_566)],
+                ([dict(_msg_a_566), dict(_msg_b_566), dict(_msg_a2_566)],
                  [dict(_wmsg_b_566)], "errors 的 hero 须非降序"),
             ):
                 _edge_doc_566 = json.loads(json.dumps(_base_sk_566))
@@ -14372,6 +14421,108 @@ def selftest():
             print("quality_audit: selftest round586 skill skill-name detail error %s: %s" % (type(_e).__name__, _e))
         record("skill-skill-name-error-detail-shape-accept-real-and-boundary-reject-bad",
                skill_skill_name_detail_ok_586)
+
+        # 第587轮：skill_plan_audit 单值检查每套方案至多一次（同 hero 同 check 不得重复）。
+        skill_singleton_error_ok_587 = False
+        try:
+            _sk_sg_label_587 = "data/skill_plan_audit.json"
+            with open(os.path.join(ROOT, "data", "skill_plan_audit.json"), encoding="utf-8") as _f587g:
+                _sk_sg_disk_587 = json.load(_f587g)
+            _sk_sg_base_587 = json.loads(json.dumps(base_510[_sk_sg_label_587]))
+            _sk_sg_bound_587 = json.loads(json.dumps(_sk_sg_base_587))
+            _sk_sg_bound_587["errors"] = [
+                {"hero": "a", "check": "confidence", "detail": "weird"},
+                {"hero": "a", "check": "caveat", "detail": "901"},
+                {"hero": "a", "check": "order.len", "detail": "7"},
+                {"hero": "a", "check": "order.levels", "detail": "[1]"},
+                {"hero": "a", "check": "then.budget-math", "detail": "1+2=4"},
+                {"hero": "a", "check": "pending.len", "detail": "3"},
+                {"hero": "a", "check": "pending.empty", "detail": ""},
+                {"hero": "a", "check": "talents.len", "detail": "3"},
+                {"hero": "a", "check": "talents.levels", "detail": "[10]"},
+                {"hero": "b", "check": "caveat", "detail": "902"},
+                {"hero": "b", "check": "then.no-budget-math", "detail": ""},
+                {"hero": "b", "check": "then.no-lv18", "detail": ""},
+            ]
+            _sk_sg_bad_587 = json.loads(json.dumps(_sk_sg_base_587))
+            _sk_sg_bad_587["errors"] = [
+                {"hero": "a", "check": "caveat", "detail": "901"},
+                {"hero": "a", "check": "caveat", "detail": "902"},
+                {"hero": "b", "check": "then.budget-math", "detail": "7+8=15"},
+                {"hero": "b", "check": "then.budget-math", "detail": "8+8=16"},
+            ]
+            _sk_sg_disk_issues_587 = _closing_report_semantics(_sk_sg_label_587, _sk_sg_disk_587)
+            _sk_sg_base_issues_587 = _closing_report_semantics(_sk_sg_label_587, _sk_sg_base_587)
+            _sk_sg_bound_txt_587 = " ".join(_closing_report_semantics(_sk_sg_label_587, _sk_sg_bound_587))
+            _sk_sg_bad_txt_587 = " ".join(_closing_report_semantics(_sk_sg_label_587, _sk_sg_bad_587))
+            _rels_587s = [r["id"] for r in CLOSING_SEMANTIC_RELATIONS]
+            skill_singleton_error_ok_587 = (
+                _sk_sg_disk_issues_587 == []
+                and _sk_sg_base_issues_587 == []
+                and _sk_sg_bound_txt_587 == ""
+                and _sk_sg_bad_txt_587.count("各至多出现一次（生成器对每套方案只追加一次") == 2
+                and len(set(_rels_587s)) == len(_rels_587s)
+                and "skill-error-skill-name-detail-shape" in _rels_587s
+                and "skill-singleton-checks-once-per-hero" in _rels_587s
+                and "skill-strict-only-errors-exclude-legacy" in _rels_587s
+                and _rels_587s.index("skill-error-skill-name-detail-shape")
+                < _rels_587s.index("skill-singleton-checks-once-per-hero")
+                < _rels_587s.index("skill-strict-only-errors-exclude-legacy")
+            )
+            if not skill_singleton_error_ok_587:
+                print("quality_audit: selftest round587 skill singleton errors miss disk_ok=%s base=%r bound=%r bad=%r"
+                      % (_sk_sg_disk_issues_587 == [], " | ".join(_sk_sg_base_issues_587)[:140],
+                         _sk_sg_bound_txt_587[:160], _sk_sg_bad_txt_587[:220]))
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round587 skill singleton errors error %s: %s" % (type(_e).__name__, _e))
+        record("skill-singleton-checks-once-per-hero-accept-boundary-reject-dup",
+               skill_singleton_error_ok_587)
+
+        # 第587轮：then/pending 预算与长度硬错仅在 is_strict 分支追加，不得出现在 legacy_heroes 中。
+        skill_strict_legacy_error_ok_587 = False
+        try:
+            _sk_sl_label_587 = "data/skill_plan_audit.json"
+            with open(os.path.join(ROOT, "data", "skill_plan_audit.json"), encoding="utf-8") as _f587l:
+                _sk_sl_disk_587 = json.load(_f587l)
+            _sk_sl_base_587 = json.loads(json.dumps(base_510[_sk_sl_label_587]))
+            _sk_sl_bound_587 = json.loads(json.dumps(_sk_sl_base_587))
+            _sk_sl_bound_587["legacy_heroes"] = ["beastmaster"]
+            _sk_sl_bound_587["legacy_convention"] = 1
+            _sk_sl_bound_587["strict_convention"] = 1
+            _sk_sl_bound_587["errors"] = [
+                {"hero": "a", "check": "then.budget-math", "detail": "7+8=15"},
+                {"hero": "a", "check": "then.no-budget-math", "detail": ""},
+                {"hero": "a", "check": "then.no-lv18", "detail": ""},
+                {"hero": "a", "check": "pending.len", "detail": "3"},
+            ]
+            _sk_sl_bad_587 = json.loads(json.dumps(_sk_sl_base_587))
+            _sk_sl_bad_587["legacy_heroes"] = ["beastmaster"]
+            _sk_sl_bad_587["legacy_convention"] = 1
+            _sk_sl_bad_587["strict_convention"] = 1
+            _sk_sl_bad_587["errors"] = [
+                {"hero": "beastmaster", "check": "then.budget-math", "detail": "7+8=15"},
+                {"hero": "beastmaster", "check": "then.no-budget-math", "detail": ""},
+                {"hero": "beastmaster", "check": "then.no-lv18", "detail": ""},
+                {"hero": "beastmaster", "check": "pending.len", "detail": "3"},
+            ]
+            _sk_sl_disk_issues_587 = _closing_report_semantics(_sk_sl_label_587, _sk_sl_disk_587)
+            _sk_sl_base_issues_587 = _closing_report_semantics(_sk_sl_label_587, _sk_sl_base_587)
+            _sk_sl_bound_txt_587 = " ".join(_closing_report_semantics(_sk_sl_label_587, _sk_sl_bound_587))
+            _sk_sl_bad_txt_587 = " ".join(_closing_report_semantics(_sk_sl_label_587, _sk_sl_bad_587))
+            skill_strict_legacy_error_ok_587 = (
+                _sk_sl_disk_issues_587 == []
+                and _sk_sl_base_issues_587 == []
+                and _sk_sl_bound_txt_587 == ""
+                and _sk_sl_bad_txt_587.count("then/pending 预算与长度硬错仅在 is_strict 分支追加") == 4
+            )
+            if not skill_strict_legacy_error_ok_587:
+                print("quality_audit: selftest round587 skill strict/legacy errors miss disk_ok=%s base=%r bound=%r bad=%r"
+                      % (_sk_sl_disk_issues_587 == [], " | ".join(_sk_sl_base_issues_587)[:140],
+                         _sk_sl_bound_txt_587[:160], _sk_sl_bad_txt_587[:220]))
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round587 skill strict/legacy errors error %s: %s" % (type(_e).__name__, _e))
+        record("skill-strict-only-errors-exclude-legacy-accept-boundary-reject-legacy",
+               skill_strict_legacy_error_ok_587)
 
     fails = sum(1 for _, ok in results if not ok)
     print("quality_audit: selftest %d/%d passed" % (len(results) - fails, len(results)))

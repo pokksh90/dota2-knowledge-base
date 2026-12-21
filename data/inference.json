@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-21 14:20"
+    "last_updated": "2026-12-21 15:21"
   },
   "inferences": [
     {
@@ -18423,6 +18423,123 @@
       "derivation": "本轮新增 9 条 verified 定理（1409→1418），每条 9 个叶值共增加 81 个叶值，页面叶值由 83,010 升至 83,091；知识库版本由 0.9.313 升至 0.9.314。",
       "conclusion": "index.json 与 README 的版本为 0.9.314，page_freshness 报告的 leaf_count 为 83,091。",
       "application": "收尾重建页面后以 version=0.9.314、leaf_count=83091 核对新鲜度报告与发布副本。",
+      "confidence": "verified"
+    },
+    {
+      "id": "skill-singleton-checks-once-per-hero",
+      "title": "skill_plan 单值检查每套方案只追加一次，同一 hero 不得重复",
+      "premises": [
+        "skill-keys-detail-excludes-canonical-plan-key-list",
+        "skill-skill-name-detail-matches-lowercase-ability-token",
+        "round586-fixtures-accept-boundary-details-without-real-data-change"
+      ],
+      "derivation": "audit_skill_plans.build_report() 对每个 hero 的同一套 plan 只执行一次 confidence/caveat/order.len/order.levels/then 预算/长度/pending 长度与空串/talents 长度与 levels 检查，追加分支各自只进入一次，因此同一 hero 的同一单值检查在 errors 中至多出现一条。",
+      "conclusion": "errors 中同一 hero 的 11 项单值检查各至多出现一次，重复同 hero 同 check 违反生成器结构。",
+      "application": "质量审计语义层对每个 hero 统计单值检查出现次数，发现重复即报错；历史合成夹具改用不同检查项保持合法。",
+      "confidence": "verified"
+    },
+    {
+      "id": "skill-strict-only-errors-exclude-legacy",
+      "title": "then/pending 预算与长度硬错仅在 strict 套出现，legacy hero 不在其列",
+      "premises": [
+        "skill-keys-detail-excludes-canonical-plan-key-list",
+        "round586-adds-two-skill-error-detail-contracts-to-reach-147-relations",
+        "round586-relations-belong-to-skill-plan-audit-label"
+      ],
+      "derivation": "audit_skill_plans.build_report() 先以 MARK 是否出现在 then 判断 is_strict；then.budget-math/then.no-budget-math/then.no-lv18 与 pending.len 均写在 if is_strict 内，legacy 套只进入 else 记录 slug，不会追加这些错误。",
+      "conclusion": "若 errors 中存在上述四类检查项，其 hero 必不属于 legacy_heroes。",
+      "application": "语义层读取 legacy_heroes 集合与 errors，命中 legacy hero 的四类 strict-only 硬错即拒绝。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round587-adds-two-skill-structure-contracts-to-reach-149-relations",
+      "title": "第587轮为 skill 报告补两条结构契约，语义关系扩至 149 条",
+      "premises": [
+        "round586-adds-two-skill-error-detail-contracts-to-reach-147-relations",
+        "round586-relation-matrix-covers-keys-and-skill-name-details",
+        "round586-selftests-raise-main-audit-to-201-and-total-to-341"
+      ],
+      "derivation": "在第586轮 147 条关系基础上，新增 skill-singleton-checks-once-per-hero 与 skill-strict-only-errors-exclude-legacy 两条关系，分别约束单值检查唯一性与 strict 分支归属，关系总数变为 149 条。",
+      "conclusion": "CLOSING_SEMANTIC_RELATIONS 含 149 条唯一关系，最后两条为第587轮新增结构契约。",
+      "application": "收尾审计逐条核对关系清单与 relation_matrix 的键集一致，并检查关系顺序。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round587-relation-matrix-covers-singleton-and-strict-only-errors",
+      "title": "第587轮 relation_matrix 新增两条负面 mutator 覆盖结构契约",
+      "premises": [
+        "round586-relation-matrix-covers-keys-and-skill-name-details",
+        "round586-adds-two-skill-error-detail-contracts-to-reach-147-relations",
+        "skill-keys-detail-excludes-canonical-plan-key-list"
+      ],
+      "derivation": "relation_matrix 为每条 CLOSING_SEMANTIC_RELATIONS 配置同标签负面 mutator 与期望诊断子串；第587轮为两条新关系分别构造同 hero 重复 caveat 与 legacy hero 命中 then.no-lv18 的夹具，使语义层返回对应诊断。",
+      "conclusion": "relation_matrix 覆盖全部 149 条关系，新增两项各能以预期诊断命中。",
+      "application": "quality_audit --selftest 的关系矩阵用例逐条执行 mutator 并断言 expected 子串出现在 issues 中。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round587-selftests-raise-main-audit-to-203-and-total-to-343",
+      "title": "第587轮新增两条常驻自检，主审计 203 条、七套合计 343 条",
+      "premises": [
+        "round586-selftests-raise-main-audit-to-201-and-total-to-341",
+        "round586-adds-two-skill-error-detail-contracts-to-reach-147-relations",
+        "round586-contract-preserves-info17-and-counts57"
+      ],
+      "derivation": "主审计 selftest() 在第586轮 201 条基础上追加两条 record()，分别验证单值检查唯一性与 strict-only 错误不得命中 legacy hero，因此主审计增至 203 条、七套合计由 341 增至 343 条。",
+      "conclusion": "quality_audit --selftest 输出 203/203 主审计用例与 343/343 七套合计全部通过。",
+      "application": "收尾流程运行 --selftest 与 --write-selftest-report，将 343 写入自检汇总报告并供质量报告引用。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round587-contract-preserves-info17-and-counts57",
+      "title": "第587轮不新增报告维度，info 仍 17 条、counts 仍 57 键",
+      "premises": [
+        "round586-contract-preserves-info17-and-counts57",
+        "round586-selftests-raise-main-audit-to-201-and-total-to-341",
+        "round586-relations-belong-to-skill-plan-audit-label"
+      ],
+      "derivation": "第587轮只在既有 skill_plan_audit 语义校验内追加两条关系与两条自检，不新增收尾报告、跨核对项或 info/counts 字段，故报告维度和计数键集保持第586轮形态。",
+      "conclusion": "quality_report 仍为 0 error、0 warning、17 条 info 与 57 个 counts 键。",
+      "application": "生成 quality_report 后核对 info_count=17 与 len(counts)=57，保持收尾契约稳定。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round587-relations-belong-to-skill-plan-audit-label",
+      "title": "第587轮两条新关系均归属 data/skill_plan_audit.json 标签",
+      "premises": [
+        "round586-relations-belong-to-skill-plan-audit-label",
+        "round586-adds-two-skill-error-detail-contracts-to-reach-147-relations",
+        "round586-relation-matrix-covers-keys-and-skill-name-details"
+      ],
+      "derivation": "两条新关系的约束对象均为 skill_plan_audit 报告的 errors 与 legacy_heroes 字段，关系 label 必须指向五份收尾报告中的 data/skill_plan_audit.json，才能在 _closing_report_semantics 的 skill 分支执行。",
+      "conclusion": "新增两条关系的 label 均为 data/skill_plan_audit.json，且 schema 清单覆盖五份报告。",
+      "application": "schema 自检核对每条关系的 label 属 CLOSING_REPORT_SPECS 且五份报告均有关系覆盖。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round587-fixtures-accept-boundary-without-real-data-change",
+      "title": "第587轮只用合成夹具验证新契约，兼容历史夹具且不改真实报告",
+      "premises": [
+        "round586-fixtures-accept-boundary-details-without-real-data-change",
+        "round586-selftests-raise-main-audit-to-201-and-total-to-341",
+        "skill-keys-detail-excludes-canonical-plan-key-list"
+      ],
+      "derivation": "真实 data/skill_plan_audit.json 的 errors 为空，天然满足两条新契约；第566轮 hero 顺序夹具中同 hero 重复 caveat 的合成数据改用 confidence 作为第二项不同单值检查，不修改真实报告数据即可保持历史用例语义。",
+      "conclusion": "真实报告与 base_510 对新契约零误报，历史合成夹具仅调整取值类型且真实数据未变。",
+      "application": "每轮回归同时运行真实报告、base_510 与合成边界夹具，确保新增契约不破坏既有自检。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round587-bumps-version-to-0.9.315-and-page-leaves-to-83172",
+      "title": "第587轮版本升至 0.9.315，页面叶值 83,091→83,172",
+      "premises": [
+        "round586-bumps-version-to-0.9.314-and-page-leaves-to-83091",
+        "round586-selftests-raise-main-audit-to-201-and-total-to-341",
+        "round586-contract-preserves-info17-and-counts57"
+      ],
+      "derivation": "本轮新增 9 条 verified 定理（1418→1427），每条 9 个叶值共增加 81 个叶值，页面叶值由 83,091 升至 83,172；知识库版本由 0.9.314 升至 0.9.315。",
+      "conclusion": "index.json 与 README 的版本为 0.9.315，page_freshness 报告的 leaf_count 为 83,172。",
+      "application": "收尾重建页面后以 version=0.9.315、leaf_count=83172 核对新鲜度报告与发布副本。",
       "confidence": "verified"
     }
   ]
