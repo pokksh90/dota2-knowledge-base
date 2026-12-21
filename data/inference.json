@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-21 15:21"
+    "last_updated": "2026-12-21 16:20"
   },
   "inferences": [
     {
@@ -18540,6 +18540,123 @@
       "derivation": "本轮新增 9 条 verified 定理（1418→1427），每条 9 个叶值共增加 81 个叶值，页面叶值由 83,091 升至 83,172；知识库版本由 0.9.314 升至 0.9.315。",
       "conclusion": "index.json 与 README 的版本为 0.9.315，page_freshness 报告的 leaf_count 为 83,172。",
       "application": "收尾重建页面后以 version=0.9.315、leaf_count=83172 核对新鲜度报告与发布副本。",
+      "confidence": "verified"
+    },
+    {
+      "id": "skill-empty-detail-three-checks-must-be-empty",
+      "title": "三项空 detail 硬错检查的 detail 必须为空串",
+      "premises": [
+        "skill-singleton-checks-once-per-hero",
+        "skill-strict-only-errors-exclude-legacy",
+        "round587-adds-two-skill-structure-contracts-to-reach-149-relations"
+      ],
+      "derivation": "scripts/audit_skill_plans.py 在 then 缺少预算正则、缺少「18 级」以及 pending 为空字符串时分别追加 check 为 then.no-budget-math、then.no-lv18、pending.empty 的错误，三次追加的 detail 参数都是空字符串；已有契约只限制「空 detail 只能来自这三项」，反向同样由生成器追加分支直接确定。",
+      "conclusion": "errors 中 check 属于 then.no-budget-math/then.no-lv18/pending.empty 时 detail 必须恰为空串，与空 detail 白名单构成双向约束。",
+      "application": "_closing_report_semantics 在 skill 分支对三项检查的非空 detail 报错，relation_matrix 与常驻自检用合成夹具同时验证合法空串与非法非空串。",
+      "confidence": "verified"
+    },
+    {
+      "id": "skill-keys-error-excludes-warnings-and-gaps",
+      "title": "keys 硬错 hero 不得同时出现在 warnings 或 data_gaps",
+      "premises": [
+        "skill-empty-detail-three-checks-must-be-empty",
+        "skill-strict-only-errors-exclude-legacy",
+        "skill-singleton-checks-once-per-hero"
+      ],
+      "derivation": "audit_skill_plans.build_report() 在 plan 键列表不等于 KEYS 时追加 keys 错误后立即 continue，跳过 order 遍历（data_gaps 在其中收集）以及 is_strict 分支的约定告警追加；因此同一 hero 不可能既有 keys 硬错又产生 warning 或 data_gap。",
+      "conclusion": "errors 中 check=keys 的 hero 不得出现在 warnings 或 data_gaps 中，两类共存即违反生成器早退语义。",
+      "application": "_closing_report_semantics 收集 keys 错误 hero 并拦截其在 warnings/data_gaps 的残留，relation_matrix 用 keys+a 告警+a 缺口的三重合成夹具触发两条诊断。",
+      "confidence": "verified"
+    },
+    {
+      "id": "skill-checked-covers-report-heroes",
+      "title": "checked 必须覆盖报告涉及的 hero 并集",
+      "premises": [
+        "skill-keys-error-excludes-warnings-and-gaps",
+        "skill-empty-detail-three-checks-must-be-empty",
+        "round587-relations-belong-to-skill-plan-audit-label"
+      ],
+      "derivation": "checked 等于 strict_n 加 legacy_heroes 数量，即被检查的方案数；errors/warnings/data_gaps 均在单个已检查方案的循环中追加，legacy_heroes 也只记录这些方案，故四类字段出现的不同 hero 数不可能超过 checked。",
+      "conclusion": "checked 须不小于 errors、warnings、data_gaps 与 legacy_heroes 合并去重后的 hero 数，报告中不可能出现未计入 checked 的 hero。",
+      "application": "_closing_report_semantics 计算报告 hero 并集并与 checked 比较；新增契约后历史夹具中 checked=2 却含 4 个 hero 的合成边界改为 checked=4。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round588-adds-three-skill-contracts-to-reach-152-relations",
+      "title": "第588轮新增三条 skill 契约，语义关系 149→152",
+      "premises": [
+        "skill-empty-detail-three-checks-must-be-empty",
+        "skill-keys-error-excludes-warnings-and-gaps",
+        "skill-checked-covers-report-heroes"
+      ],
+      "derivation": "本轮围绕 audit_skill_plans.py 的早退与汇总语义补三条只读契约：三项空 detail 检查必须为空串、keys 错误 hero 不得出现在 warnings/data_gaps、checked 覆盖四类报告 hero；三条都归属 data/skill_plan_audit.json。",
+      "conclusion": "CLOSING_SEMANTIC_RELATIONS 由 149 条增至 152 条，新增 skill-empty-detail-three-checks-must-be-empty、skill-keys-error-excludes-warnings-and-gaps、skill-checked-covers-report-heroes。",
+      "application": "_closing_report_semantics 在 skill 分支实现三项检查，关系清单与 relation_matrix 同步扩展。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round588-relation-matrix-covers-empty-detail-keys-gap-and-checked",
+      "title": "第588轮负面 mutator 覆盖空 detail、keys 共存与 hero 溢出",
+      "premises": [
+        "round587-relation-matrix-covers-singleton-and-strict-only-errors",
+        "round588-adds-three-skill-contracts-to-reach-152-relations",
+        "skill-checked-covers-report-heroes"
+      ],
+      "derivation": "三条新关系都需要可由诊断子串定位的负面样例：三项空 detail 检查填非空值应产生三条诊断；keys 错误 hero 同时出现在 warnings 与 data_gaps 应产生两条诊断；checked=2 配三个不同 hero 的 caveat 错误应报 hero 并集溢出。",
+      "conclusion": "relation_matrix 同步补三条 mutator，期望子串分别命中「须为空串」「check 为 keys 的 hero 不得出现在 warnings/data_gaps 中」「checked 须不小于 ... 合并去重后的 hero 数」。",
+      "application": "关系矩阵自检逐条核对新关系存在负面样例并命中预期诊断，防止契约无测试覆盖。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round588-selftests-raise-main-audit-to-206-and-total-to-346",
+      "title": "第588轮主审计自检 203→206、七套合计 343→346",
+      "premises": [
+        "round587-selftests-raise-main-audit-to-203-and-total-to-343",
+        "round588-relation-matrix-covers-empty-detail-keys-gap-and-checked",
+        "round588-adds-three-skill-contracts-to-reach-152-relations"
+      ],
+      "derivation": "为三条新契约各加一条常驻自检：分别用真实磁盘报告、base_510 夹具与合法边界夹具断言零问题，再用负面合成夹具核对诊断条数与关系顺序；主审计自检增加 3 条，其余六套不变。",
+      "conclusion": "quality_audit 主审计自检 203→206 条，七套合计 343→346 条，套件分布为 19/11/12/13/52/33/206。",
+      "application": "收尾运行 quality_audit.py --selftest 断言 206/206、346/346 与 readonly 8/8，再写 selftest_summary_report。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round588-contract-preserves-info17-and-counts57",
+      "title": "第588轮新增契约不改变 info 17 条与 counts 57 键",
+      "premises": [
+        "round587-contract-preserves-info17-and-counts57",
+        "round588-selftests-raise-main-audit-to-206-and-total-to-346",
+        "round588-adds-three-skill-contracts-to-reach-152-relations"
+      ],
+      "derivation": "本轮只新增 skill_plan 语义关系与对应自检，没有新增报告分区、数据板块或 info 审计提示；真实报告 errors/warnings 仍为空，info 列表与 counts 字段集合保持不变。",
+      "conclusion": "quality_report 保持 0 error / 0 warning、info 17 条、counts 57 键，新增只读契约不引入额外 info 或 counts 键。",
+      "application": "终态 quality_report 与 page_freshness 报告以 info_count=17、counts 57 键核对回归稳定。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round588-fixtures-adapt-rich-and-detail-cases-without-real-data-change",
+      "title": "第588轮只调整合成夹具的 hero 与 checked，真实报告数据未变",
+      "premises": [
+        "round587-fixtures-accept-boundary-without-real-data-change",
+        "round588-selftests-raise-main-audit-to-206-and-total-to-346",
+        "skill-checked-covers-report-heroes"
+      ],
+      "derivation": "真实 data/skill_plan_audit.json 的 errors/warnings 为空且 legacy 5 个 hero、checked 126，天然满足三条新契约；历史第518/523轮合成夹具中 keys 错误 hero 与 warning/gap 重合或并集超过 checked，第583/584轮 detail 边界夹具含 4 个 hero 而 checked=2，需只改合成夹具的 hero 归属或把 checked/strict/counts 调为 4。",
+      "conclusion": "真实报告与 base_510 对新契约零误报，历史合成夹具仅调整取值且不修改任何真实报告数据。",
+      "application": "回归同时跑真实报告、base_510 与合成边界夹具，未来若成员/并集契约命中历史夹具，只改合成夹具保持测试原意。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round588-bumps-version-to-0.9.316-and-page-leaves-to-83253",
+      "title": "第588轮版本升至 0.9.316，页面叶值 83,172→83,253",
+      "premises": [
+        "round587-bumps-version-to-0.9.315-and-page-leaves-to-83172",
+        "round588-selftests-raise-main-audit-to-206-and-total-to-346",
+        "round588-contract-preserves-info17-and-counts57"
+      ],
+      "derivation": "本轮新增 9 条 verified 定理（1427→1436），每条 9 个叶值共增加 81 个叶值，页面叶值由 83,172 升至 83,253；知识库版本由 0.9.315 升至 0.9.316。",
+      "conclusion": "index.json 与 README 的版本为 0.9.316，page_freshness 报告的 leaf_count 为 83,253。",
+      "application": "收尾重建页面后以 version=0.9.316、leaf_count=83253 核对新鲜度报告与发布副本。",
       "confidence": "verified"
     }
   ]

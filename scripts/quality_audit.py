@@ -1221,6 +1221,18 @@ relation_matrix 同步补两条负面 mutator；历史第566轮同 hero 多条�
 hero 命中 strict-only 硬错，并核对关系顺序。
 主审计自检 201→203 条、七套合计 341→343 条（19/11/12/13/52/33/203）；info 仍 17 条、counts 仍 57 键；
 新增 9 条 verified 定理（1418→1427），版本升至 0.9.315、页面叶值 83,091→83,172。
+第 588 轮：继续从 scripts/audit_skill_plans.py 的早退分支与汇总字段补三类语义契约。
+then.no-budget-math/then.no-lv18/pending.empty 三项检查在生成器里均直接追加空字符串，故 errors 中
+命中这三项检查时 detail 须为空串（与「空 detail 只允许这三项」形成双向约束）；keys 不符即 continue，
+不再进入 order 的 data_gaps 收集与后续约定告警分支，故 errors 中 check=keys 的 hero 不得同时出现在
+warnings 或 data_gaps 中；checked 等于已检查方案数，而 errors/warnings/data_gaps 与 legacy_heroes
+的 hero 都只来自这些方案，故 checked 须不小于四者合并去重后的 hero 数。
+CLOSING_SEMANTIC_RELATIONS 由 149 条扩为 152 条（新增 skill-empty-detail-three-checks-must-be-empty、
+skill-keys-error-excludes-warnings-and-gaps 与 skill-checked-covers-report-heroes），
+relation_matrix 同步补三条负面 mutator。新增三条主审计自检：分别用真实磁盘报告、base_510 与合法边界
+夹具零误报，拒绝三项非空 detail、keys 与 warning/gap 共存、报告 hero 数超过 checked，并核对关系顺序。
+主审计自检 203→206 条、七套合计 343→346 条（19/11/12/13/52/33/206）；info 仍 17 条、counts 仍 57 键；
+新增 9 条 verified 定理（1427→1436），版本升至 0.9.316、页面叶值 83,172→83,253。
 """
 import hashlib
 import importlib
@@ -2016,6 +2028,9 @@ CLOSING_SEMANTIC_RELATIONS = (
     {"id": "skill-error-skill-name-detail-shape", "label": "data/skill_plan_audit.json", "description": "errors 中 check=order.skill.missing/order.skill.not-in-slots 的 detail 须为规范小写 snake_case 技能键（生成器直接写入 order 的 skill 名）"},
     {"id": "skill-singleton-checks-once-per-hero", "label": "data/skill_plan_audit.json", "description": "errors 中同一 hero 的单项检查 confidence/caveat/order.len/order.levels/then.budget-math/then.no-budget-math/then.no-lv18/pending.len/pending.empty/talents.len/talents.levels 各至多出现一次（生成器对每套方案只追加一次）"},
     {"id": "skill-strict-only-errors-exclude-legacy", "label": "data/skill_plan_audit.json", "description": "errors 中 check=then.budget-math/then.no-budget-math/then.no-lv18/pending.len 的 hero 不得出现在 legacy_heroes 中（这些硬错仅在 is_strict 分支追加）"},
+    {"id": "skill-empty-detail-three-checks-must-be-empty", "label": "data/skill_plan_audit.json", "description": "errors 中 check=then.no-budget-math/then.no-lv18/pending.empty 的 detail 须为空串（生成器对应分支直接追加空字符串）"},
+    {"id": "skill-keys-error-excludes-warnings-and-gaps", "label": "data/skill_plan_audit.json", "description": "errors 中 check=keys 的 hero 不得出现在 warnings 或 data_gaps 中（键序不符即 continue，跳过约定告警与 order 缺口收集）"},
+    {"id": "skill-checked-covers-report-heroes", "label": "data/skill_plan_audit.json", "description": "checked 须不小于 errors/warnings/data_gaps/legacy_heroes 合并去重后的 hero 数（报告只为已检查方案产出消息与缺口）"},
 )
 
 # check_count_claims.build_report() 里的固定契约：claims_by_source 以 OrderedDict 六源初始化、counts 以
@@ -3341,6 +3356,50 @@ def _closing_report_semantics(label, doc):
                     bad("errors[%d]" % idx,
                         "check 为 %s 的 hero 不得出现在 legacy_heroes 中（then/pending 预算与长度硬错仅在 is_strict 分支追加）"
                         % item["check"])
+        # 第588轮：三项空 detail 检查须实际为空串；keys 早退不产 warning/gap；checked 覆盖报告涉及的全部 hero。
+        if isinstance(errors_doc, list):
+            for idx, item in enumerate(errors_doc):
+                if isinstance(item, dict) and item.get("check") in _SEM_SKILL_EMPTY_DETAIL_CHECKS \
+                        and isinstance(item.get("detail"), str) and item["detail"] != "":
+                    bad("errors[%d].detail" % idx,
+                        "须为空串（then.no-budget-math/then.no-lv18/pending.empty 生成器直接追加空字符串；检查项：%s）"
+                        % item["check"])
+            _keys_err_heroes_588 = set()
+            for item in errors_doc:
+                if isinstance(item, dict) and item.get("check") == "keys" \
+                        and isinstance(item.get("hero"), str) and item["hero"].strip():
+                    _keys_err_heroes_588.add(item["hero"])
+            if _keys_err_heroes_588:
+                _warn_items_588 = doc.get("warnings")
+                if isinstance(_warn_items_588, list):
+                    for idx, item in enumerate(_warn_items_588):
+                        if isinstance(item, dict) and item.get("hero") in _keys_err_heroes_588:
+                            bad("warnings[%d].hero" % idx,
+                                "check 为 keys 的 hero 不得出现在 warnings/data_gaps 中（键序不符即 continue，跳过约定告警与 order 缺口：%s）"
+                                % item["hero"])
+                _gap_items_588 = doc.get("data_gaps")
+                if isinstance(_gap_items_588, list):
+                    for idx, item in enumerate(_gap_items_588):
+                        if isinstance(item, dict) and item.get("hero") in _keys_err_heroes_588:
+                            bad("data_gaps[%d].hero" % idx,
+                                "check 为 keys 的 hero 不得出现在 warnings/data_gaps 中（键序不符即 continue，跳过约定告警与 order 缺口：%s）"
+                                % item["hero"])
+        if checked is not None:
+            _report_heroes_588 = set()
+            for _src_key_588 in ("errors", "warnings", "data_gaps"):
+                _src_items_588 = doc.get(_src_key_588)
+                if isinstance(_src_items_588, list):
+                    for item in _src_items_588:
+                        if isinstance(item, dict) and isinstance(item.get("hero"), str) and item["hero"].strip():
+                            _report_heroes_588.add(item["hero"])
+            if isinstance(legacy_heroes, list):
+                for _h588 in legacy_heroes:
+                    if isinstance(_h588, str) and _h588.strip():
+                        _report_heroes_588.add(_h588)
+            if checked < len(_report_heroes_588):
+                bad("checked",
+                    "须不小于 errors/warnings/data_gaps/legacy_heroes 合并去重后的 hero 数（所有消息只来自已检查方案：%d < %d）"
+                    % (checked, len(_report_heroes_588)))
         # 第578轮：约定告警 detail 由 '%s/%d %d' 拼出，长度阈值在追加分支写死。
         if isinstance(warnings, list):
             for idx, item in enumerate(warnings):
@@ -7560,6 +7619,9 @@ def selftest():
             "skill-error-skill-name-detail-shape": ("data/skill_plan_audit.json", mut_set("errors", [{"hero": "a", "check": "order.skill.missing", "detail": "Anti Mage"}]), "detail 须为小写 snake_case 技能键"),
             "skill-singleton-checks-once-per-hero": ("data/skill_plan_audit.json", mut_set("errors", [{"hero": "a", "check": "caveat", "detail": "901"}, {"hero": "a", "check": "caveat", "detail": "902"}]), "各至多出现一次（生成器对每套方案只追加一次"),
             "skill-strict-only-errors-exclude-legacy": ("data/skill_plan_audit.json", lambda d: d.update({"legacy_heroes": ["beastmaster"], "legacy_convention": 1, "strict_convention": 1, "errors": [{"hero": "beastmaster", "check": "then.no-lv18", "detail": ""}]}), "then/pending 预算与长度硬错仅在 is_strict 分支追加"),
+            "skill-empty-detail-three-checks-must-be-empty": ("data/skill_plan_audit.json", mut_set("errors", [{"hero": "a", "check": "then.no-budget-math", "detail": "x"}, {"hero": "a", "check": "then.no-lv18", "detail": "18"}, {"hero": "b", "check": "pending.empty", "detail": "x"}]), "须为空串（then.no-budget-math/then.no-lv18/pending.empty 生成器直接追加空字符串"),
+            "skill-keys-error-excludes-warnings-and-gaps": ("data/skill_plan_audit.json", lambda d: d.update({"errors": [{"hero": "a", "check": "keys", "detail": "x"}], "warnings": [{"hero": "a", "check": "order.why.short", "detail": "x 10"}], "data_gaps": [{"hero": "a", "skill": "x"}]}), "check 为 keys 的 hero 不得出现在 warnings/data_gaps 中"),
+            "skill-checked-covers-report-heroes": ("data/skill_plan_audit.json", mut_set("errors", [{"hero": "a", "check": "caveat", "detail": "901"}, {"hero": "b", "check": "caveat", "detail": "901"}, {"hero": "c", "check": "caveat", "detail": "901"}]), "checked 须不小于 errors/warnings/data_gaps/legacy_heroes 合并去重后的 hero 数"),
         }
         matrix_ok = (set(relation_matrix) == set(rel_ids) and len(relations) == len(rel_ids))
         for r in relations:
@@ -7765,13 +7827,13 @@ def selftest():
         lv_518["errors"] = [["dark-willow", "L3", "加点合计 inc 6 / total 14"]]
         lv_518["error_count"] = 1
         spa_518 = sem_copy("data/skill_plan_audit.json")
-        spa_518["legacy_heroes"] = ["beastmaster", "broodmother"]
-        spa_518["legacy_convention"] = 2
-        spa_518["strict_convention"] = 1
+        spa_518["legacy_heroes"] = ["beastmaster"]
+        spa_518["legacy_convention"] = 1
+        spa_518["strict_convention"] = 2
         spa_518["checked"] = 3
         spa_518["counts"]["plans"] = 3
         spa_518["errors"] = [{"hero": "dragon-knight", "check": "keys", "detail": "x"}]
-        spa_518["warnings"] = [{"hero": "dragon-knight", "check": "order.why.short", "detail": "shadow 10"}]
+        spa_518["warnings"] = [{"hero": "puck", "check": "order.why.short", "detail": "shadow 10"}]
         accept_518 = []
         for label_518, doc_518 in (
             ("data/count_claim_report.json", cc_518),
@@ -8196,7 +8258,7 @@ def selftest():
                     {"hero": "beastmaster", "skill": "beastmaster_axes"},
                     {"hero": "dragon-knight", "skill": "dragon_knight_dragon_blood"},
                 ],
-                "errors": [{"hero": "beastmaster", "check": "keys", "detail": "bad"}],
+                "errors": [{"hero": "puck", "check": "keys", "detail": "bad"}],
                 "warnings": [{"hero": "dragon-knight", "check": "order.why.short", "detail": "shadow 10"}],
                 "counts": {"heroes": 7, "plans": 5},
             })
@@ -14119,6 +14181,9 @@ def selftest():
                 _sk_bm_disk_583 = json.load(_f583b)
             _sk_bm_base_583 = json.loads(json.dumps(base_510[_sk_bm_label_583]))
             _sk_bm_bound_583 = json.loads(json.dumps(_sk_bm_base_583))
+            _sk_bm_bound_583["checked"] = 4
+            _sk_bm_bound_583["strict_convention"] = 4
+            _sk_bm_bound_583["counts"] = {"heroes": 4, "plans": 4}
             _sk_bm_bound_583["errors"] = [
                 {"hero": "a", "check": "then.budget-math", "detail": "7+8=15"},
                 {"hero": "b", "check": "then.budget-math", "detail": "10+5=14"},
@@ -14163,6 +14228,9 @@ def selftest():
                 _sk_ln_disk_584 = json.load(_f584l)
             _sk_ln_base_584 = json.loads(json.dumps(base_510[_sk_ln_label_584]))
             _sk_ln_bound_584 = json.loads(json.dumps(_sk_ln_base_584))
+            _sk_ln_bound_584["checked"] = 4
+            _sk_ln_bound_584["strict_convention"] = 4
+            _sk_ln_bound_584["counts"] = {"heroes": 4, "plans": 4}
             _sk_ln_bound_584["errors"] = [
                 {"hero": "a", "check": "caveat", "detail": "901"},
                 {"hero": "b", "check": "order.len", "detail": "7"},
@@ -14523,6 +14591,125 @@ def selftest():
             print("quality_audit: selftest round587 skill strict/legacy errors error %s: %s" % (type(_e).__name__, _e))
         record("skill-strict-only-errors-exclude-legacy-accept-boundary-reject-legacy",
                skill_strict_legacy_error_ok_587)
+
+        # 第588轮：三项空 detail 检查须实际为空串，与「非空 detail 仅三项」形成双向约束。
+        skill_empty_detail_ok_588 = False
+        try:
+            _sk_ed_label_588 = "data/skill_plan_audit.json"
+            with open(os.path.join(ROOT, "data", "skill_plan_audit.json"), encoding="utf-8") as _f588e:
+                _sk_ed_disk_588 = json.load(_f588e)
+            _sk_ed_base_588 = json.loads(json.dumps(base_510[_sk_ed_label_588]))
+            _sk_ed_bound_588 = json.loads(json.dumps(_sk_ed_base_588))
+            _sk_ed_bound_588["errors"] = [
+                {"hero": "a", "check": "then.no-budget-math", "detail": ""},
+                {"hero": "a", "check": "then.no-lv18", "detail": ""},
+                {"hero": "b", "check": "pending.empty", "detail": ""},
+            ]
+            _sk_ed_bad_588 = json.loads(json.dumps(_sk_ed_base_588))
+            _sk_ed_bad_588["errors"] = [
+                {"hero": "a", "check": "then.no-budget-math", "detail": "x"},
+                {"hero": "a", "check": "then.no-lv18", "detail": "18"},
+                {"hero": "b", "check": "pending.empty", "detail": "x"},
+            ]
+            _sk_ed_disk_issues_588 = _closing_report_semantics(_sk_ed_label_588, _sk_ed_disk_588)
+            _sk_ed_base_issues_588 = _closing_report_semantics(_sk_ed_label_588, _sk_ed_base_588)
+            _sk_ed_bound_txt_588 = " ".join(_closing_report_semantics(_sk_ed_label_588, _sk_ed_bound_588))
+            _sk_ed_bad_txt_588 = " ".join(_closing_report_semantics(_sk_ed_label_588, _sk_ed_bad_588))
+            _rels_588e = [r["id"] for r in CLOSING_SEMANTIC_RELATIONS]
+            skill_empty_detail_ok_588 = (
+                _sk_ed_disk_issues_588 == []
+                and _sk_ed_base_issues_588 == []
+                and _sk_ed_bound_txt_588 == ""
+                and _sk_ed_bad_txt_588.count("须为空串（then.no-budget-math/then.no-lv18/pending.empty 生成器直接追加空字符串") == 3
+                and len(set(_rels_588e)) == len(_rels_588e)
+                and "skill-strict-only-errors-exclude-legacy" in _rels_588e
+                and "skill-empty-detail-three-checks-must-be-empty" in _rels_588e
+                and "skill-keys-error-excludes-warnings-and-gaps" in _rels_588e
+                and "skill-checked-covers-report-heroes" in _rels_588e
+                and _rels_588e.index("skill-strict-only-errors-exclude-legacy")
+                < _rels_588e.index("skill-empty-detail-three-checks-must-be-empty")
+                < _rels_588e.index("skill-keys-error-excludes-warnings-and-gaps")
+                < _rels_588e.index("skill-checked-covers-report-heroes")
+            )
+            if not skill_empty_detail_ok_588:
+                print("quality_audit: selftest round588 skill empty detail miss disk_ok=%s base=%r bound=%r bad=%r"
+                      % (_sk_ed_disk_issues_588 == [], " | ".join(_sk_ed_base_issues_588)[:140],
+                         _sk_ed_bound_txt_588[:160], _sk_ed_bad_txt_588[:220]))
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round588 skill empty detail error %s: %s" % (type(_e).__name__, _e))
+        record("skill-empty-detail-three-checks-must-be-empty-accept-boundary-reject-nonempty",
+               skill_empty_detail_ok_588)
+
+        # 第588轮：keys 硬错即 continue，不得与该 hero 的 warnings 或 data_gaps 共存。
+        skill_keys_excl_ok_588 = False
+        try:
+            _sk_ke_label_588 = "data/skill_plan_audit.json"
+            with open(os.path.join(ROOT, "data", "skill_plan_audit.json"), encoding="utf-8") as _f588k:
+                _sk_ke_disk_588 = json.load(_f588k)
+            _sk_ke_base_588 = json.loads(json.dumps(base_510[_sk_ke_label_588]))
+            _sk_ke_bound_588 = json.loads(json.dumps(_sk_ke_base_588))
+            _sk_ke_bound_588["errors"] = [{"hero": "a", "check": "keys", "detail": "x"}]
+            _sk_ke_bound_588["warnings"] = [{"hero": "b", "check": "order.why.short", "detail": "x 10"}]
+            _sk_ke_bound_588["data_gaps"] = [{"hero": "b", "skill": "x"}]
+            _sk_ke_bad_588 = json.loads(json.dumps(_sk_ke_base_588))
+            _sk_ke_bad_588["errors"] = [{"hero": "a", "check": "keys", "detail": "x"}]
+            _sk_ke_bad_588["warnings"] = [{"hero": "a", "check": "order.why.short", "detail": "x 10"}]
+            _sk_ke_bad_588["data_gaps"] = [{"hero": "a", "skill": "x"}]
+            _sk_ke_disk_issues_588 = _closing_report_semantics(_sk_ke_label_588, _sk_ke_disk_588)
+            _sk_ke_base_issues_588 = _closing_report_semantics(_sk_ke_label_588, _sk_ke_base_588)
+            _sk_ke_bound_txt_588 = " ".join(_closing_report_semantics(_sk_ke_label_588, _sk_ke_bound_588))
+            _sk_ke_bad_txt_588 = " ".join(_closing_report_semantics(_sk_ke_label_588, _sk_ke_bad_588))
+            skill_keys_excl_ok_588 = (
+                _sk_ke_disk_issues_588 == []
+                and _sk_ke_base_issues_588 == []
+                and _sk_ke_bound_txt_588 == ""
+                and _sk_ke_bad_txt_588.count("check 为 keys 的 hero 不得出现在 warnings/data_gaps 中") == 2
+            )
+            if not skill_keys_excl_ok_588:
+                print("quality_audit: selftest round588 skill keys exclusion miss disk_ok=%s base=%r bound=%r bad=%r"
+                      % (_sk_ke_disk_issues_588 == [], " | ".join(_sk_ke_base_issues_588)[:140],
+                         _sk_ke_bound_txt_588[:160], _sk_ke_bad_txt_588[:220]))
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round588 skill keys exclusion error %s: %s" % (type(_e).__name__, _e))
+        record("skill-keys-error-excludes-warnings-and-gaps-accept-boundary-reject-overlap",
+               skill_keys_excl_ok_588)
+
+        # 第588轮：checked 须覆盖 errors/warnings/data_gaps/legacy_heroes 的去重 hero 并集。
+        skill_checked_cover_ok_588 = False
+        try:
+            _sk_cc_label_588 = "data/skill_plan_audit.json"
+            with open(os.path.join(ROOT, "data", "skill_plan_audit.json"), encoding="utf-8") as _f588c:
+                _sk_cc_disk_588 = json.load(_f588c)
+            _sk_cc_base_588 = json.loads(json.dumps(base_510[_sk_cc_label_588]))
+            _sk_cc_bound_588 = json.loads(json.dumps(_sk_cc_base_588))
+            _sk_cc_bound_588["errors"] = [
+                {"hero": "a", "check": "caveat", "detail": "901"},
+                {"hero": "b", "check": "order.len", "detail": "7"},
+            ]
+            _sk_cc_bad_588 = json.loads(json.dumps(_sk_cc_base_588))
+            _sk_cc_bad_588["errors"] = [
+                {"hero": "a", "check": "caveat", "detail": "901"},
+                {"hero": "b", "check": "caveat", "detail": "901"},
+                {"hero": "c", "check": "caveat", "detail": "901"},
+            ]
+            _sk_cc_disk_issues_588 = _closing_report_semantics(_sk_cc_label_588, _sk_cc_disk_588)
+            _sk_cc_base_issues_588 = _closing_report_semantics(_sk_cc_label_588, _sk_cc_base_588)
+            _sk_cc_bound_txt_588 = " ".join(_closing_report_semantics(_sk_cc_label_588, _sk_cc_bound_588))
+            _sk_cc_bad_txt_588 = " ".join(_closing_report_semantics(_sk_cc_label_588, _sk_cc_bad_588))
+            skill_checked_cover_ok_588 = (
+                _sk_cc_disk_issues_588 == []
+                and _sk_cc_base_issues_588 == []
+                and _sk_cc_bound_txt_588 == ""
+                and _sk_cc_bad_txt_588.count("checked 须不小于 errors/warnings/data_gaps/legacy_heroes 合并去重后的 hero 数") == 1
+            )
+            if not skill_checked_cover_ok_588:
+                print("quality_audit: selftest round588 skill checked cover miss disk_ok=%s base=%r bound=%r bad=%r"
+                      % (_sk_cc_disk_issues_588 == [], " | ".join(_sk_cc_base_issues_588)[:140],
+                         _sk_cc_bound_txt_588[:160], _sk_cc_bad_txt_588[:220]))
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round588 skill checked cover error %s: %s" % (type(_e).__name__, _e))
+        record("skill-checked-covers-report-heroes-accept-boundary-reject-overflow",
+               skill_checked_cover_ok_588)
 
     fails = sum(1 for _, ok in results if not ok)
     print("quality_audit: selftest %d/%d passed" % (len(results) - fails, len(results)))
