@@ -1188,6 +1188,18 @@ skill-error-talent-pick-detail-shape），relation_matrix 同步补两条负面 
 order.len=8、pending.len=4、talents.len=4）、缺空格与带加号档位，并核对关系顺序。
 主审计自检 195→197 条、七套合计 335→337 条（19/11/12/13/52/33/197）；info 仍 17 条、counts 仍 57 键；
 新增 9 条 verified 定理（1391→1400），版本升至 0.9.312、页面叶值 82,848→82,929。
+第 585 轮：继续按 scripts/audit_skill_plans.py 的数值与枚举追加分支给 skill_plan_audit 补两类硬错
+detail 契约。order.levels 与 talents.levels 在 [o['level'] for o in order] != list(range(1, 9)) /
+[t['level'] for t in tl] != [10, 15, 20, 25] 时追加，detail 均为 str(levels)，按现有档位为整数的
+数据 schema 须为规范 Python 整数列表字面量（空表 []、单元素无逗号、逗号后单空格、整数无前导零），
+且分别不得等于合法序列 [1, 2, 3, 4, 5, 6, 7, 8] / [10, 15, 20, 25]；confidence 与
+talents.confidence 在取值不在 CONF={'verified','reasoned','assumption'} 时追加，detail 为
+str(value)，故不得属于 verified/reasoned/assumption 三个合法取值。CLOSING_SEMANTIC_RELATIONS 由
+143 条扩为 145 条（新增 skill-error-levels-detail-shape 与 skill-error-confidence-detail-shape），
+relation_matrix 同步补两条负面 mutator。新增两条主审计自检：两类契约分别用真实磁盘报告、base_510
+夹具与合法边界夹具零误报，拒绝合法序列/合法 confidence 取值与前导零/缺括号等坏格式，并核对关系顺序。
+主审计自检 197→199 条、七套合计 337→339 条（19/11/12/13/52/33/199）；info 仍 17 条、counts 仍 57 键；
+新增 9 条 verified 定理（1400→1409），版本升至 0.9.313、页面叶值 82,929→83,010。
 """
 import hashlib
 import importlib
@@ -1977,6 +1989,8 @@ CLOSING_SEMANTIC_RELATIONS = (
     {"id": "skill-error-budget-math-detail-shape", "label": "data/skill_plan_audit.json", "description": "errors 中 check=then.budget-math 的 detail 须为规范 ASCII「a+b=c」且满足 a+b!=c 或 c!=14（生成器仅在不自洽或未落 14 时追加）"},
     {"id": "skill-error-length-detail-shape", "label": "data/skill_plan_audit.json", "description": "errors 中 check=caveat/order.len/pending.len/talents.len 的 detail 须为规范 ASCII 非负整数并满足对应触发条件（caveat>900、order.len!=8、pending.len<4或>6、talents.len!=4）"},
     {"id": "skill-error-talent-pick-detail-shape", "label": "data/skill_plan_audit.json", "description": "errors 中 check=talents.pick.missing/talents.text_zh 的 detail 须为「<档位整数> <天赋名>」（生成器 %d %s），档位为规范 ASCII 十进制且后接单个空格"},
+    {"id": "skill-error-levels-detail-shape", "label": "data/skill_plan_audit.json", "description": "errors 中 check=order.levels/talents.levels 的 detail 须为规范 Python 整数列表字面量且分别不等于 [1, 2, 3, 4, 5, 6, 7, 8] / [10, 15, 20, 25]（生成器 str(levels)）"},
+    {"id": "skill-error-confidence-detail-shape", "label": "data/skill_plan_audit.json", "description": "errors 中 check=confidence/talents.confidence 的 detail 须不属于 verified/reasoned/assumption（生成器 str(value)，取值合法时不追加）"},
 )
 
 # check_count_claims.build_report() 里的固定契约：claims_by_source 以 OrderedDict 六源初始化、counts 以
@@ -2113,6 +2127,16 @@ _SEM_SKILL_LENGTH_CHECKS = ("caveat", "order.len", "pending.len", "talents.len")
 _SEM_SKILL_LENGTH_RE = re.compile(r"^(0|[1-9][0-9]*)$")
 _SEM_SKILL_TALENT_PICK_CHECKS = ("talents.pick.missing", "talents.text_zh")
 _SEM_SKILL_TALENT_PICK_RE = re.compile(r"^(0|-?[1-9][0-9]*) (.*)$")
+# build_report() 的 order.levels / talents.levels detail 为 str(levels)，且仅在列表不等于合法序列时追加；
+# confidence / talents.confidence detail 为 str(value)，且仅在取值不在 CONF 集合时追加。
+_SEM_SKILL_LEVEL_CHECKS = ("order.levels", "talents.levels")
+_SEM_SKILL_LEVEL_VALID = {
+    "order.levels": "[1, 2, 3, 4, 5, 6, 7, 8]",
+    "talents.levels": "[10, 15, 20, 25]",
+}
+_SEM_SKILL_LEVEL_LIST_RE = re.compile(r"^\[(?:-?(?:0|[1-9][0-9]*)(?:, -?(?:0|[1-9][0-9]*))*)?\]$")
+_SEM_SKILL_CONFIDENCE_CHECKS = ("confidence", "talents.confidence")
+_SEM_SKILL_CONFIDENCE_VALUES = ("verified", "reasoned", "assumption")
 
 # check_leveling_budget.build_report() 同样按固定键序构造：顶层五键、errors 每项 [slug, 阶段, 说明]
 # （外层 for slug in sorted(hb) 使 errors 的 hero 非降序；同一 hero 在 L1/L2 后即 continue，L3 越档循环后
@@ -3319,6 +3343,17 @@ def _closing_report_semantics(label, doc):
                     if _SEM_SKILL_TALENT_PICK_RE.fullmatch(_detail_e) is None:
                         bad("errors[%d].detail" % idx,
                             "须为「<档位整数> <天赋名>」（生成器：%d %s）且档位为规范 ASCII 十进制、后接单个空格")
+                elif _chk_e in _SEM_SKILL_LEVEL_CHECKS:
+                    if (_SEM_SKILL_LEVEL_LIST_RE.fullmatch(_detail_e) is None
+                            or _detail_e == _SEM_SKILL_LEVEL_VALID[_chk_e]):
+                        bad("errors[%d].detail" % idx,
+                            "须为规范 Python 整数列表字面量且不等于合法档位序列（%s 生成器：str(levels)）"
+                            % _chk_e)
+                elif _chk_e in _SEM_SKILL_CONFIDENCE_CHECKS:
+                    if _detail_e in _SEM_SKILL_CONFIDENCE_VALUES:
+                        bad("errors[%d].detail" % idx,
+                            "须不属于 verified/reasoned/assumption（%s 生成器：str(value)，取值合法时不追加）"
+                            % _chk_e)
         gaps = doc.get("data_gaps")
         if not isinstance(gaps, list) or any(
                 not (isinstance(g, dict) and isinstance(g.get("hero"), str) and isinstance(g.get("skill"), str))
@@ -7449,6 +7484,8 @@ def selftest():
             "skill-error-budget-math-detail-shape": ("data/skill_plan_audit.json", mut_set("errors", [{"hero": "a", "check": "then.budget-math", "detail": "7+7=14"}]), "detail 须为规范 ASCII「a+b=c」且满足 a+b!=c 或 c!=14"),
             "skill-error-length-detail-shape": ("data/skill_plan_audit.json", mut_set("errors", [{"hero": "a", "check": "caveat", "detail": "900"}]), "detail 须为规范 ASCII 非负整数并满足对应触发条件"),
             "skill-error-talent-pick-detail-shape": ("data/skill_plan_audit.json", mut_set("errors", [{"hero": "a", "check": "talents.pick.missing", "detail": "10Axe"}]), "detail 须为「<档位整数> <天赋名>」"),
+            "skill-error-levels-detail-shape": ("data/skill_plan_audit.json", mut_set("errors", [{"hero": "a", "check": "order.levels", "detail": "[1, 2, 3, 4, 5, 6, 7, 8]"}]), "detail 须为规范 Python 整数列表字面量且不等于合法档位序列"),
+            "skill-error-confidence-detail-shape": ("data/skill_plan_audit.json", mut_set("errors", [{"hero": "a", "check": "confidence", "detail": "verified"}]), "detail 须不属于 verified/reasoned/assumption"),
         }
         matrix_ok = (set(relation_matrix) == set(rel_ids) and len(relations) == len(rel_ids))
         for r in relations:
@@ -14139,6 +14176,95 @@ def selftest():
             print("quality_audit: selftest round584 skill talent-pick detail error %s: %s" % (type(_e).__name__, _e))
         record("skill-talent-pick-error-detail-shape-accept-real-and-boundary-reject-bad",
                skill_talent_pick_detail_ok_584)
+
+        # 第585轮：skill_plan_audit 档位列表硬错 detail 契约（order.levels/talents.levels）。
+        skill_levels_detail_ok_585 = False
+        try:
+            _sk_lv_label_585 = "data/skill_plan_audit.json"
+            with open(os.path.join(ROOT, "data", "skill_plan_audit.json"), encoding="utf-8") as _f585l:
+                _sk_lv_disk_585 = json.load(_f585l)
+            _sk_lv_base_585 = json.loads(json.dumps(base_510[_sk_lv_label_585]))
+            _sk_lv_bound_585 = json.loads(json.dumps(_sk_lv_base_585))
+            _sk_lv_bound_585["errors"] = [
+                {"hero": "a", "check": "order.levels", "detail": "[1, 2, 3, 4, 5, 6, 7, 9]"},
+                {"hero": "b", "check": "talents.levels", "detail": "[10, 15, 20, 30]"},
+            ]
+            _sk_lv_bad_cond_585 = json.loads(json.dumps(_sk_lv_base_585))
+            _sk_lv_bad_cond_585["errors"] = [
+                {"hero": "a", "check": "order.levels", "detail": "[1, 2, 3, 4, 5, 6, 7, 8]"},
+                {"hero": "b", "check": "talents.levels", "detail": "[10, 15, 20, 25]"},
+            ]
+            _sk_lv_bad_fmt_585 = json.loads(json.dumps(_sk_lv_base_585))
+            _sk_lv_bad_fmt_585["errors"] = [
+                {"hero": "a", "check": "order.levels", "detail": "[01, 2]"},
+                {"hero": "b", "check": "talents.levels", "detail": "10, 15"},
+            ]
+            _sk_lv_disk_issues_585 = _closing_report_semantics(_sk_lv_label_585, _sk_lv_disk_585)
+            _sk_lv_base_issues_585 = _closing_report_semantics(_sk_lv_label_585, _sk_lv_base_585)
+            _sk_lv_bound_txt_585 = " ".join(_closing_report_semantics(_sk_lv_label_585, _sk_lv_bound_585))
+            _sk_lv_cond_txt_585 = " ".join(_closing_report_semantics(_sk_lv_label_585, _sk_lv_bad_cond_585))
+            _sk_lv_fmt_txt_585 = " ".join(_closing_report_semantics(_sk_lv_label_585, _sk_lv_bad_fmt_585))
+            _rels_585l = [r["id"] for r in CLOSING_SEMANTIC_RELATIONS]
+            skill_levels_detail_ok_585 = (
+                _sk_lv_disk_issues_585 == []
+                and _sk_lv_base_issues_585 == []
+                and _sk_lv_bound_txt_585 == ""
+                and _sk_lv_cond_txt_585.count("须为规范 Python 整数列表字面量且不等于合法档位序列") == 2
+                and _sk_lv_fmt_txt_585.count("须为规范 Python 整数列表字面量且不等于合法档位序列") == 2
+                and len(set(_rels_585l)) == len(_rels_585l)
+                and "skill-error-talent-pick-detail-shape" in _rels_585l
+                and "skill-error-levels-detail-shape" in _rels_585l
+                and "skill-error-confidence-detail-shape" in _rels_585l
+                and _rels_585l.index("skill-error-talent-pick-detail-shape")
+                < _rels_585l.index("skill-error-levels-detail-shape")
+                < _rels_585l.index("skill-error-confidence-detail-shape")
+            )
+            if not skill_levels_detail_ok_585:
+                print("quality_audit: selftest round585 skill levels detail miss disk_ok=%s base=%r bound=%r cond=%r fmt=%r"
+                      % (_sk_lv_disk_issues_585 == [], " | ".join(_sk_lv_base_issues_585)[:140],
+                         _sk_lv_bound_txt_585[:160], _sk_lv_cond_txt_585[:220],
+                         _sk_lv_fmt_txt_585[:160]))
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round585 skill levels detail error %s: %s" % (type(_e).__name__, _e))
+        record("skill-levels-error-detail-shape-accept-real-and-boundary-reject-bad",
+               skill_levels_detail_ok_585)
+
+        # 第585轮：skill_plan_audit confidence 类硬错 detail 契约（confidence/talents.confidence）。
+        skill_confidence_detail_ok_585 = False
+        try:
+            _sk_cf_label_585 = "data/skill_plan_audit.json"
+            with open(os.path.join(ROOT, "data", "skill_plan_audit.json"), encoding="utf-8") as _f585c:
+                _sk_cf_disk_585 = json.load(_f585c)
+            _sk_cf_base_585 = json.loads(json.dumps(base_510[_sk_cf_label_585]))
+            _sk_cf_bound_585 = json.loads(json.dumps(_sk_cf_base_585))
+            _sk_cf_bound_585["errors"] = [
+                {"hero": "a", "check": "confidence", "detail": "weird"},
+                {"hero": "b", "check": "talents.confidence", "detail": "None"},
+            ]
+            _sk_cf_bad_v_585 = json.loads(json.dumps(_sk_cf_base_585))
+            _sk_cf_bad_v_585["errors"] = [
+                {"hero": "a", "check": "confidence", "detail": "verified"},
+                {"hero": "b", "check": "talents.confidence", "detail": "reasoned"},
+                {"hero": "c", "check": "confidence", "detail": "assumption"},
+            ]
+            _sk_cf_disk_issues_585 = _closing_report_semantics(_sk_cf_label_585, _sk_cf_disk_585)
+            _sk_cf_base_issues_585 = _closing_report_semantics(_sk_cf_label_585, _sk_cf_base_585)
+            _sk_cf_bound_txt_585 = " ".join(_closing_report_semantics(_sk_cf_label_585, _sk_cf_bound_585))
+            _sk_cf_bad_txt_585 = " ".join(_closing_report_semantics(_sk_cf_label_585, _sk_cf_bad_v_585))
+            skill_confidence_detail_ok_585 = (
+                _sk_cf_disk_issues_585 == []
+                and _sk_cf_base_issues_585 == []
+                and _sk_cf_bound_txt_585 == ""
+                and _sk_cf_bad_txt_585.count("须不属于 verified/reasoned/assumption") == 3
+            )
+            if not skill_confidence_detail_ok_585:
+                print("quality_audit: selftest round585 skill confidence detail miss disk_ok=%s base=%r bound=%r bad=%r"
+                      % (_sk_cf_disk_issues_585 == [], " | ".join(_sk_cf_base_issues_585)[:140],
+                         _sk_cf_bound_txt_585[:160], _sk_cf_bad_txt_585[:220]))
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round585 skill confidence detail error %s: %s" % (type(_e).__name__, _e))
+        record("skill-confidence-error-detail-shape-accept-real-and-boundary-reject-bad",
+               skill_confidence_detail_ok_585)
 
     fails = sum(1 for _, ok in results if not ok)
     print("quality_audit: selftest %d/%d passed" % (len(results) - fails, len(results)))
