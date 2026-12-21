@@ -1128,6 +1128,16 @@ inventory-runbook-parse-error-domain-accept-real-base-and-boundary-reject-bad-co
 base_510 夹具与五个合法码边界零误报，拒绝空串与未知错误码，并核对关系清单唯一与相对顺序。
 主审计自检 185→187 条、七套合计 325→327 条（19/11/12/13/52/33/187）；info 仍 17 条、counts 仍 57 键；
 新增 9 条 verified 定理（1346→1355），版本升至 0.9.307、页面叶值 82,443→82,524。
+
+第 580 轮：给 script_inventory_report 补两条列表元素类型契约，堵住语义校验此前只做 list/长度而放任非字符串元素：
+_annotations() 的 uncommented/prefix_missing 来自目录树文件行 token（字符串），runbook 的 expected/
+mentioned/prose_mentioned/prose_only/all_mentioned/missing/ghost 均由脚本名列表推导，必为字符串数组；
+此前把非字符串对象塞进 uncommented 还可能在差集 set() 处抛 TypeError。CLOSING_SEMANTIC_RELATIONS
+由 133 条扩为 135 条（新增 inventory-annotations-file-list-shapes 与 inventory-runbook-name-list-shapes），
+relation_matrix 同步补两条负面 mutator。新增两条主审计自检：annotations 与 runbook 两条列表形状契约
+分别用真实磁盘报告、base_510 夹具与合法边界夹具零误报，拒绝非字符串元素且不崩溃，并核对关系顺序。
+主审计自检 187→189 条、七套合计 327→329 条（19/11/12/13/52/33/189）；info 仍 17 条、counts 仍 57 键；
+新增 9 条 verified 定理（1355→1364），版本升至 0.9.308、页面叶值 82,524→82,605。
 """
 import hashlib
 import importlib
@@ -1865,6 +1875,8 @@ CLOSING_SEMANTIC_RELATIONS = (
     {"id": "inventory-runbook-role-mismatch-role-in-prefix-words", "label": "data/script_inventory_report.json", "description": "runbook.role_mismatch 每项非空 role 须属十五职责前缀词表"},
     {"id": "inventory-tree-parse-error-domain", "label": "data/script_inventory_report.json", "description": "顶层与 scripts 分区 parse_error 须为空或 no-tree-block/no-scripts-node，data/docs/schema 分区须为空或 no-tree-block/no-<节点>-node，top/top_dirs/annotations 须为空或仅 no-tree-block"},
     {"id": "inventory-runbook-parse-error-domain", "label": "data/script_inventory_report.json", "description": "runbook.parse_error 须为空或属 no-runbook-section/no-command-anchor/no-runbook-table/no-command-block/no-tree-block 五个固定码"},
+    {"id": "inventory-annotations-file-list-shapes", "label": "data/script_inventory_report.json", "description": "annotations.uncommented 与 prefix_missing 须为字符串数组"},
+    {"id": "inventory-runbook-name-list-shapes", "label": "data/script_inventory_report.json", "description": "runbook 的 expected/mentioned/prose_mentioned/prose_only/all_mentioned/missing/ghost 须均为字符串数组"},
 
     {"id": "leveling-error-count-length", "label": "data/leveling_budget_report.json", "description": "error_count 等于 errors 长度"},
     {"id": "leveling-variant-count-length", "label": "data/leveling_budget_report.json", "description": "variant_count 等于 variants 长度"},
@@ -1983,6 +1995,12 @@ _SEM_INVENTORY_TREE_PARSE_ERRORS = ("no-tree-block", "no-scripts-node", "no-data
 _SEM_INVENTORY_TREE_PART_NODE_ERRORS = {"data": "no-data-node", "docs": "no-docs-node", "schema": "no-schema-node"}
 _SEM_INVENTORY_RUNBOOK_PARSE_ERRORS = (
     "no-runbook-section", "no-command-anchor", "no-runbook-table", "no-command-block", "no-tree-block",
+)
+# 第580轮：_annotations() 的 uncommented/prefix_missing 收录目录树文件行 token（字符串）；
+# runbook 的七个脚本名列表由 expected/mentioned/prose_mentioned 推导，元素必为字符串。
+_SEM_INVENTORY_ANNO_NAME_LIST_KEYS = ("uncommented", "prefix_missing")
+_SEM_INVENTORY_RUNBOOK_NAME_LIST_KEYS = (
+    "expected", "mentioned", "prose_mentioned", "prose_only", "all_mentioned", "missing", "ghost",
 )
 # _annotations() 按 TOP_DIR_RE/TOP_ENTRY_RE 把文件行归入五个作用域，SCOPE_ROLES 声明各作用域允许的职责前缀；
 # prefix_scope_invalid 即「前缀在十五词词表内但不属该作用域允许集合」，scope 为 null 时允许集合按空集处理。
@@ -2667,6 +2685,14 @@ def _closing_report_semantics(label, doc):
                       "prefix_scope_invalid", "generated_missing_script"):
                 vals = anno.get(k)
                 lists[k] = vals if isinstance(vals, list) else None
+            _bad_anno_lists_580 = [
+                _k for _k in _SEM_INVENTORY_ANNO_NAME_LIST_KEYS
+                if not (isinstance(anno.get(_k), list)
+                        and all(isinstance(_x, str) for _x in anno.get(_k)))
+            ]
+            if _bad_anno_lists_580:
+                bad("annotations",
+                    "uncommented/prefix_missing 须为字符串数组（异常：%s）" % "/".join(_bad_anno_lists_580))
             pc = anno.get("prefix_counts")
             if isinstance(pc, dict) and all(isinstance(k, str) and _sem_nonneg_int(v) for k, v in pc.items()):
                 pck = list(pc.keys())
@@ -2723,8 +2749,12 @@ def _closing_report_semantics(label, doc):
                 if anno["ok"] != expect_ok:
                     bad("annotations.ok", "须与异常清单及 parse_error 一致")
             # 第527轮：四类注释异常清单的互斥/去重/词表/作用域与 prefix_counts 覆盖语义。
-            _unc = lists["uncommented"]
-            _pm = lists["prefix_missing"]
+            _unc_raw = lists["uncommented"]
+            _pm_raw = lists["prefix_missing"]
+            _unc = _unc_raw if isinstance(_unc_raw, list) and all(
+                isinstance(_x, str) for _x in _unc_raw) else None
+            _pm = _pm_raw if isinstance(_pm_raw, list) and all(
+                isinstance(_x, str) for _x in _pm_raw) else None
             _pu_files = None
             if isinstance(lists["prefix_unknown"], list) and all(
                     isinstance(it, dict) and isinstance(it.get("file"), str) for it in lists["prefix_unknown"]):
@@ -2800,6 +2830,15 @@ def _closing_report_semantics(label, doc):
         if isinstance(rb, dict):
             if tuple(rb) != _SEM_INVENTORY_RUNBOOK_KEYS:
                 bad("runbook", "键集与顺序须恰为 section/parse_error/expected/mentioned/prose_mentioned/prose_only/all_mentioned/missing/ghost/role_mismatch/ok")
+            _bad_rb_lists_580 = [
+                _k for _k in _SEM_INVENTORY_RUNBOOK_NAME_LIST_KEYS
+                if not (isinstance(rb.get(_k), list)
+                        and all(isinstance(_x, str) for _x in rb.get(_k)))
+            ]
+            if _bad_rb_lists_580:
+                bad("runbook",
+                    "expected/mentioned/prose_mentioned/prose_only/all_mentioned/missing/ghost 须均为字符串数组（异常：%s）"
+                    % "/".join(_bad_rb_lists_580))
             exp_sorted = rb.get("expected")
             if isinstance(exp_sorted, list) and all(isinstance(x, str) for x in exp_sorted):
                 if any(exp_sorted[idx] >= exp_sorted[idx + 1] for idx in range(len(exp_sorted) - 1)):
@@ -7056,6 +7095,12 @@ def selftest():
         def mut_inventory_runbook_parse_bad_579(doc):
             doc["runbook"]["parse_error"] = "unknown-error"
 
+        def mut_inventory_anno_list_bad_580(doc):
+            doc["annotations"]["uncommented"] = ["x.py", {"file": "y.py"}]
+
+        def mut_inventory_rb_list_bad_580(doc):
+            doc["runbook"]["ghost"] = [{"file": "legacy.py"}]
+
         relation_matrix = {
             "count-claims-counts-sum": ("data/count_claim_report.json", mut_set("counts.OK", 1), "三分类之和须等于 claim_count"),
             "count-untagged-length": ("data/count_claim_report.json", mut_many(mut_set("counts.UNTAGGED", 1), mut_set("untagged", [])), "长度须等于 counts.UNTAGGED"),
@@ -7150,6 +7195,8 @@ def selftest():
             "inventory-runbook-role-mismatch-role-in-prefix-words": ("data/script_inventory_report.json", mut_inventory_rb_rm_bad_word_527, "role 须为 null 或十五职责前缀词表之一"),
             "inventory-tree-parse-error-domain": ("data/script_inventory_report.json", mut_inventory_tree_parse_bad_579, "parse_error 须为空或属该位置允许的树解析错误码"),
             "inventory-runbook-parse-error-domain": ("data/script_inventory_report.json", mut_inventory_runbook_parse_bad_579, "parse_error 须为空或属固定五码"),
+            "inventory-annotations-file-list-shapes": ("data/script_inventory_report.json", mut_inventory_anno_list_bad_580, "uncommented/prefix_missing 须为字符串数组"),
+            "inventory-runbook-name-list-shapes": ("data/script_inventory_report.json", mut_inventory_rb_list_bad_580, "须均为字符串数组"),
             "leveling-error-count-length": ("data/leveling_budget_report.json", mut_set("error_count", 1), "error_count 须等于 errors 长度"),
             "leveling-variant-count-length": ("data/leveling_budget_report.json", mut_set("variant_count", 2), "variant_count 须等于 variants 长度"),
             "leveling-variant-item-shape": ("data/leveling_budget_report.json", mut_set("variants", [["x"]]), "variants[0] 须为 [slug, desc, dict] 三元数组"),
@@ -13405,6 +13452,92 @@ def selftest():
             print("quality_audit: selftest round579 inventory runbook parse error %s: %s" % (type(_e).__name__, _e))
         record("inventory-runbook-parse-error-domain-accept-real-base-and-boundary-reject-bad-code",
                inv_rb_ok_579)
+
+        # 第580轮：script_inventory annotations/runbook 字符串数组形状两条语义契约。
+        inv_anno_lists_ok_580 = False
+        try:
+            _inv_al_label_580 = "data/script_inventory_report.json"
+            with open(os.path.join(ROOT, "data", "script_inventory_report.json"), encoding="utf-8") as _f580a:
+                _inv_al_disk_580 = json.load(_f580a)
+            _inv_al_base_580 = json.loads(json.dumps(base_510[_inv_al_label_580]))
+            _inv_al_bound_580 = json.loads(json.dumps(_inv_al_base_580))
+            _inv_al_bound_580["annotations"]["uncommented"] = ["a.py"]
+            _inv_al_bound_580["annotations"]["prefix_missing"] = ["b.py"]
+            _inv_al_bad_obj_580 = json.loads(json.dumps(_inv_al_base_580))
+            _inv_al_bad_obj_580["annotations"]["uncommented"] = ["x.py", {"file": "y.py"}]
+            _inv_al_bad_int_580 = json.loads(json.dumps(_inv_al_base_580))
+            _inv_al_bad_int_580["annotations"]["prefix_missing"] = [123]
+            _inv_al_disk_issues_580 = _closing_report_semantics(_inv_al_label_580, _inv_al_disk_580)
+            _inv_al_base_issues_580 = _closing_report_semantics(_inv_al_label_580, _inv_al_base_580)
+            _inv_al_bound_txt_580 = " ".join(_closing_report_semantics(_inv_al_label_580, _inv_al_bound_580))
+            _inv_al_bad_obj_txt_580 = " ".join(_closing_report_semantics(_inv_al_label_580, _inv_al_bad_obj_580))
+            _inv_al_bad_int_txt_580 = " ".join(_closing_report_semantics(_inv_al_label_580, _inv_al_bad_int_580))
+            _rels_580a = [r["id"] for r in CLOSING_SEMANTIC_RELATIONS]
+            inv_anno_lists_ok_580 = (
+                _inv_al_disk_issues_580 == []
+                and _inv_al_base_issues_580 == []
+                and "uncommented/prefix_missing 须为字符串数组" not in _inv_al_bound_txt_580
+                and "uncommented/prefix_missing 须为字符串数组" in _inv_al_bad_obj_txt_580
+                and "uncommented/prefix_missing 须为字符串数组" in _inv_al_bad_int_txt_580
+                and len(set(_rels_580a)) == len(_rels_580a)
+                and "inventory-runbook-parse-error-domain" in _rels_580a
+                and "inventory-annotations-file-list-shapes" in _rels_580a
+                and "inventory-runbook-name-list-shapes" in _rels_580a
+                and _rels_580a.index("inventory-runbook-parse-error-domain")
+                < _rels_580a.index("inventory-annotations-file-list-shapes")
+                < _rels_580a.index("inventory-runbook-name-list-shapes")
+            )
+            if not inv_anno_lists_ok_580:
+                print("quality_audit: selftest round580 inventory annotations lists miss disk_ok=%s base=%r bound=%r badobj=%r badint=%r"
+                      % (_inv_al_disk_issues_580 == [], " | ".join(_inv_al_base_issues_580)[:140],
+                         _inv_al_bound_txt_580[:160], _inv_al_bad_obj_txt_580[:160],
+                         _inv_al_bad_int_txt_580[:160]))
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round580 inventory annotations lists error %s: %s" % (type(_e).__name__, _e))
+        record("inventory-annotations-file-list-shapes-accept-real-base-and-boundary-reject-nonstring",
+               inv_anno_lists_ok_580)
+
+        inv_rb_lists_ok_580 = False
+        try:
+            _inv_rl_label_580 = "data/script_inventory_report.json"
+            with open(os.path.join(ROOT, "data", "script_inventory_report.json"), encoding="utf-8") as _f580r:
+                _inv_rl_disk_580 = json.load(_f580r)
+            _inv_rl_base_580 = json.loads(json.dumps(base_510[_inv_rl_label_580]))
+            _inv_rl_bound_580 = json.loads(json.dumps(_inv_rl_base_580))
+            _inv_rl_bound_580["runbook"]["prose_only"] = ["legacy.py"]
+            _inv_rl_bad_obj_580 = json.loads(json.dumps(_inv_rl_base_580))
+            _inv_rl_bad_obj_580["runbook"]["ghost"] = [{"file": "legacy.py"}]
+            _inv_rl_bad_int_580 = json.loads(json.dumps(_inv_rl_base_580))
+            _inv_rl_bad_int_580["runbook"]["missing"] = [1]
+            _inv_rl_disk_issues_580 = _closing_report_semantics(_inv_rl_label_580, _inv_rl_disk_580)
+            _inv_rl_base_issues_580 = _closing_report_semantics(_inv_rl_label_580, _inv_rl_base_580)
+            _inv_rl_bound_txt_580 = " ".join(_closing_report_semantics(_inv_rl_label_580, _inv_rl_bound_580))
+            _inv_rl_bad_obj_txt_580 = " ".join(_closing_report_semantics(_inv_rl_label_580, _inv_rl_bad_obj_580))
+            _inv_rl_bad_int_txt_580 = " ".join(_closing_report_semantics(_inv_rl_label_580, _inv_rl_bad_int_580))
+            _rels_580r = [r["id"] for r in CLOSING_SEMANTIC_RELATIONS]
+            inv_rb_lists_ok_580 = (
+                _inv_rl_disk_issues_580 == []
+                and _inv_rl_base_issues_580 == []
+                and "runbook 须均为字符串数组" not in _inv_rl_bound_txt_580
+                and "须均为字符串数组" in _inv_rl_bad_obj_txt_580
+                and "须均为字符串数组" in _inv_rl_bad_int_txt_580
+                and len(set(_rels_580r)) == len(_rels_580r)
+                and "inventory-annotations-file-list-shapes" in _rels_580r
+                and "inventory-runbook-name-list-shapes" in _rels_580r
+                and "leveling-error-count-length" in _rels_580r
+                and _rels_580r.index("inventory-annotations-file-list-shapes")
+                < _rels_580r.index("inventory-runbook-name-list-shapes")
+                < _rels_580r.index("leveling-error-count-length")
+            )
+            if not inv_rb_lists_ok_580:
+                print("quality_audit: selftest round580 inventory runbook lists miss disk_ok=%s base=%r bound=%r badobj=%r badint=%r"
+                      % (_inv_rl_disk_issues_580 == [], " | ".join(_inv_rl_base_issues_580)[:140],
+                         _inv_rl_bound_txt_580[:160], _inv_rl_bad_obj_txt_580[:160],
+                         _inv_rl_bad_int_txt_580[:160]))
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round580 inventory runbook lists error %s: %s" % (type(_e).__name__, _e))
+        record("inventory-runbook-name-list-shapes-accept-real-base-and-boundary-reject-nonstring",
+               inv_rb_lists_ok_580)
 
     fails = sum(1 for _, ok in results if not ok)
     print("quality_audit: selftest %d/%d passed" % (len(results) - fails, len(results)))

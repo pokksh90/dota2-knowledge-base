@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-21 07:20"
+    "last_updated": "2026-12-21 08:20"
   },
   "inferences": [
     {
@@ -17604,6 +17604,123 @@
       "derivation": "本轮新增 9 条 verified 定理（1346→1355），每条 3 premises 加 6 标量字段共 9 叶值，页面叶值分母 82,443+9×9=82,524；版本由 0.9.306 升至 0.9.307。",
       "conclusion": "当前版本 0.9.307，定理层 1355 条，主审计自检 187 条，七套合计 327 条，页面叶值分母 82,524。",
       "application": "收尾重建页面并刷新报告后，由 page_freshness_report 实测叶值 82,524 对齐本定理，README/index/backlog 同步版本与计数。",
+      "confidence": "verified"
+    },
+    {
+      "id": "inventory-annotations-name-lists-are-string-arrays",
+      "title": "script_inventory 的 annotations 异常清单只能是字符串数组",
+      "premises": [
+        "closing-semantic-inventory-annotations-keys-are-fixed-fourteen-in-order",
+        "closing-semantic-inventory-annotation-excluded-lists-are-unique-disjoint",
+        "inventory-sublist-four-lists-must-be-duplicate-free"
+      ],
+      "derivation": "check_script_inventory._annotations() 只在目录树文件行通过 FILE_TOKEN_RE 匹配后把 token 追加到 uncommented 或 prefix_missing，token 来自正则捕获必为字符串；此前语义校验只核对长度守恒与 file 去重不交，未检查元素类型，甚至会在 set(uncommented) 处对非字符串元素抛 TypeError。",
+      "conclusion": "annotations.uncommented 与 annotations.prefix_missing 必须是字符串数组，任一非字符串元素都应被报告为语义问题而非让校验器崩溃。",
+      "application": "校验脚本清单收尾报告时先检查两条异常清单的元素类型，非字符串时给出明确诊断并把后续集合差集计算按不可用处理。",
+      "confidence": "verified"
+    },
+    {
+      "id": "inventory-runbook-seven-name-lists-are-string-arrays",
+      "title": "script_inventory 的 runbook 七个脚本名清单只能是字符串数组",
+      "premises": [
+        "closing-semantic-inventory-runbook-keys-are-fixed-eleven-in-order",
+        "inventory-runbook-mentioned-and-prose-must-be-script-filenames",
+        "crosscheck-inventory-runbook-prose-only-and-all-mentioned-merge"
+      ],
+      "derivation": "_runbook_partition() 的 expected 来自 sorted(actual_scripts())，mentioned/prose_mentioned 来自正则捕获的脚本名，prose_only/all_mentioned/missing/ghost 均由这三份字符串清单推导；此前只校验了 expected 排序与 mentioned/prose_mentioned 去重，未覆盖推导清单及 expected 自身的元素类型。",
+      "conclusion": "runbook 的 expected、mentioned、prose_mentioned、prose_only、all_mentioned、missing、ghost 七个字段都必须为字符串数组。",
+      "application": "校验脚本清单收尾报告的 runbook 分区时统一检查七个名称清单的元素类型，拒绝把对象或数字混入推导集合。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round580-adds-two-inventory-list-shapes-contracts-to-reach-135-relations",
+      "title": "第580轮给 script_inventory 补两条字符串数组契约，语义关系 133→135",
+      "premises": [
+        "inventory-annotations-name-lists-are-string-arrays",
+        "inventory-runbook-seven-name-lists-are-string-arrays",
+        "round579-adds-two-inventory-parse-error-contracts-to-reach-133-relations"
+      ],
+      "derivation": "新增 inventory-annotations-file-list-shapes 与 inventory-runbook-name-list-shapes 两条关系，分别约束 annotations 的两条文件异常清单与 runbook 的七条脚本名清单，紧接第579轮两条 parse_error 关系之后，CLOSING_SEMANTIC_RELATIONS 由 133 条增至 135 条。",
+      "conclusion": "语义关系总数达到 135 条，覆盖 script_inventory 的异常清单元素类型缺口。",
+      "application": "后续关系矩阵和自检按 135 条关系核对唯一性与相对顺序。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round580-normalizes-malformed-annotation-lists-before-set-difference",
+      "title": "第580轮在校验 annotations 差集前先归整非字符串清单",
+      "premises": [
+        "inventory-annotations-name-lists-are-string-arrays",
+        "closing-semantic-inventory-annotation-excluded-lists-are-unique-disjoint",
+        "round580-adds-two-inventory-list-shapes-contracts-to-reach-135-relations"
+      ],
+      "derivation": "新增类型契约后，_closing_report_semantics 只在 uncommented/prefix_missing 全为字符串时才把它们交给 set 做去重/不交检查，否则置为不可用交给形状契约诊断；因此非字符串元素不会触发 set() 的 TypeError。",
+      "conclusion": "畸形 annotations 异常清单会稳定产出形状类语义问题，校验流程继续完成而不中断。",
+      "application": "负面 mutator 向 uncommented 塞对象、向 prefix_missing 塞整数时，校验器返回可定位诊断而不是抛异常。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round580-relation-matrix-covers-both-list-shape-contracts",
+      "title": "第580轮关系矩阵为两条新契约各配负面 mutator",
+      "premises": [
+        "round580-adds-two-inventory-list-shapes-contracts-to-reach-135-relations",
+        "inventory-annotations-name-lists-are-string-arrays",
+        "inventory-runbook-seven-name-lists-are-string-arrays"
+      ],
+      "derivation": "relation_matrix 新增 mut_inventory_anno_list_bad_580（把 uncommented 改为含对象的数组）与 mut_inventory_rb_list_bad_580（把 runbook.ghost 改为含对象的数组），分别匹配「uncommented/prefix_missing 须为字符串数组」和「须均为字符串数组」诊断。",
+      "conclusion": "两条新语义关系都具备可执行的负面变异覆盖，矩阵无关系漏配。",
+      "application": "自检运行关系矩阵时对两个 mutator 施加到 base_510 夹具并确认对应诊断被触发。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round580-selftests-raise-main-audit-to-189-and-total-to-329",
+      "title": "第580轮新增两条主审计自检，主审计 187→189、七套 327→329",
+      "premises": [
+        "round580-adds-two-inventory-list-shapes-contracts-to-reach-135-relations",
+        "round579-selftests-raise-main-audit-to-187-and-total-to-327",
+        "round580-relation-matrix-covers-both-list-shape-contracts"
+      ],
+      "derivation": "主审计 selftest 末尾新增两条常驻自检：annotations 与 runbook 列表形状契约分别使用真实磁盘报告、base_510 夹具与合法边界夹具零误报，并验证非字符串元素被拒绝及关系相对顺序；主审计 187→189、七套总计 327→329（19/11/12/13/52/33/189）。",
+      "conclusion": "--selftest 报告 329/329 cases、7/7 suites 且 readonly 8/8 不变。",
+      "application": "每轮收尾运行 quality_audit --selftest 验证新增契约与历史用例共同通过。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round580-contract-preserves-info17-and-counts57",
+      "title": "第580轮语义契约保持 info 17 条与 counts 57 键不变",
+      "premises": [
+        "round580-adds-two-inventory-list-shapes-contracts-to-reach-135-relations",
+        "round579-contract-preserves-info17-and-counts57",
+        "round580-selftests-raise-main-audit-to-189-and-total-to-329"
+      ],
+      "derivation": "本轮只在 _closing_report_semantics 内补报告字段类型校验，没有新增 quality_audit 的 info 行标签，也没有新增 counts 必填键，因此 info_count 维持 17、counts 键集维持 57。",
+      "conclusion": "新增两条关系不改变 quality_report 顶层信息条数与 counts 键数。",
+      "application": "counts 交叉核对与 quality_report_contract 仍按 57 键和 17 条 info 校验。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round580-relations-belong-to-script-inventory-label",
+      "title": "第580轮两条新关系均归属 data/script_inventory_report.json 标签",
+      "premises": [
+        "round580-adds-two-inventory-list-shapes-contracts-to-reach-135-relations",
+        "round579-relations-belong-to-script-inventory-label",
+        "closing-semantic-script-inventory-must-not-recheck-top-level-ok-with-subpart-formula"
+      ],
+      "derivation": "两条新关系的 label 都填 data/script_inventory_report.json，校验字段都属于 check_script_inventory.build_report() 的 annotations 与 runbook 分区，与其他四份报告标签无关。",
+      "conclusion": "两条新关系只在 script_inventory 分支的关闭语义校验中生效。",
+      "application": "五份报告按 label 分发语义校验时仅脚本清单分支执行这两条新关系。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round580-bumps-version-to-0.9.308-and-page-leaves-to-82605",
+      "title": "第580轮版本升至 0.9.308，页面叶值 82,524→82,605",
+      "premises": [
+        "round580-selftests-raise-main-audit-to-189-and-total-to-329",
+        "round580-contract-preserves-info17-and-counts57",
+        "round579-bumps-version-to-0.9.307-and-page-leaves-to-82524"
+      ],
+      "derivation": "本轮新增 9 条 verified 定理（1355→1364），每条 9 个叶值共增加 81 个叶值，页面叶值由 82,524 升至 82,605；知识库版本由 0.9.307 升至 0.9.308。",
+      "conclusion": "index.json 与 README 的版本为 0.9.308，page_freshness 报告的 leaf_count 为 82,605。",
+      "application": "收尾重建页面后以 version=0.9.308、leaf_count=82605 核对新鲜度报告与发布副本。",
       "confidence": "verified"
     }
   ]
