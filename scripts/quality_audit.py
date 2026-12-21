@@ -1175,6 +1175,19 @@ mutator。新增两条主审计自检：两条 detail 契约分别用真实磁�
 次数不大于档位、越界档位、前导零以及预算等式中和/落 14 的样例，并核对关系顺序。
 主审计自检 193→195 条、七套合计 333→335 条（19/11/12/13/52/33/195）；info 仍 17 条、counts 仍 57 键；
 新增 9 条 verified 定理（1382→1391），版本升至 0.9.311、页面叶值 82,767→82,848。
+
+第 584 轮：继续沿 audit_skill_plans.build_report() 控制流给 skill_plan_audit 补两类硬错 detail 契约。
+caveat 在 len(caveat)>900 时追加、order.len 在 len(order)!=8 时追加、pending.len 仅在 strict 分支且
+len(pending) 不在 4~6 时追加、talents.len 在 len(talents)!=4 时追加，四者 detail 均为 str(len(...))，
+故须为规范 ASCII 非负整数并满足对应触发条件（caveat>900、order.len!=8、pending.len<4或>6、talents.len!=4）；
+talents.pick.missing 与 talents.text_zh 的 detail 由 '%d %s' % (t['level'], t['pick']) 生成，故须以规范
+ASCII 十进制档位整数、单个空格与天赋名组成（允许负数与天赋名内含空格）。此前这两类硬错只查 check 白名单
+与 detail 非空。CLOSING_SEMANTIC_RELATIONS 由 141 条扩为 143 条（新增 skill-error-length-detail-shape 与
+skill-error-talent-pick-detail-shape），relation_matrix 同步补两条负面 mutator。新增两条主审计自检：
+两类契约分别用真实磁盘报告、base_510 夹具与合法边界夹具零误报，拒绝前导零、越界触发值（caveat=900、
+order.len=8、pending.len=4、talents.len=4）、缺空格与带加号档位，并核对关系顺序。
+主审计自检 195→197 条、七套合计 335→337 条（19/11/12/13/52/33/197）；info 仍 17 条、counts 仍 57 键；
+新增 9 条 verified 定理（1391→1400），版本升至 0.9.312、页面叶值 82,848→82,929。
 """
 import hashlib
 import importlib
@@ -1962,6 +1975,8 @@ CLOSING_SEMANTIC_RELATIONS = (
     {"id": "skill-counts-keys-order", "label": "data/skill_plan_audit.json", "description": "counts 键集与顺序须恰为 heroes/plans"},
     {"id": "skill-error-over-level-detail-shape", "label": "data/skill_plan_audit.json", "description": "errors 中 check=order.over-level 的 detail 须为「<技能> <次数>><档位>」且次数大于 1~4 档位（生成器 %s %d>%d 且 cap 限 1~4）"},
     {"id": "skill-error-budget-math-detail-shape", "label": "data/skill_plan_audit.json", "description": "errors 中 check=then.budget-math 的 detail 须为规范 ASCII「a+b=c」且满足 a+b!=c 或 c!=14（生成器仅在不自洽或未落 14 时追加）"},
+    {"id": "skill-error-length-detail-shape", "label": "data/skill_plan_audit.json", "description": "errors 中 check=caveat/order.len/pending.len/talents.len 的 detail 须为规范 ASCII 非负整数并满足对应触发条件（caveat>900、order.len!=8、pending.len<4或>6、talents.len!=4）"},
+    {"id": "skill-error-talent-pick-detail-shape", "label": "data/skill_plan_audit.json", "description": "errors 中 check=talents.pick.missing/talents.text_zh 的 detail 须为「<档位整数> <天赋名>」（生成器 %d %s），档位为规范 ASCII 十进制且后接单个空格"},
 )
 
 # check_count_claims.build_report() 里的固定契约：claims_by_source 以 OrderedDict 六源初始化、counts 以
@@ -2091,6 +2106,13 @@ _SEM_SKILL_INT_RE = re.compile(r"^-?(?:0|[1-9][0-9]*)$")
 # 且只在 n > cap 时追加；then.budget-math detail 由 '%d+%d=%d' % (a,b,c) 拼出，且仅在 a+b!=c 或 c!=14 时追加。
 _SEM_SKILL_OVER_LEVEL_RE = re.compile(r"^(\S+) ([1-9][0-9]*)>([1-4])$")
 _SEM_SKILL_BUDGET_MATH_RE = re.compile(r"^(0|[1-9][0-9]*)\+(0|[1-9][0-9]*)=(0|[1-9][0-9]*)$")
+# build_report() 的 caveat/order.len/pending.len/talents.len 四类硬错 detail 均为 str(len(...))，
+# 且仅在长度越界时追加：caveat>900、order.len!=8、pending.len<4或>6、talents.len!=4。
+# talents.pick.missing / talents.text_zh 的 detail 为 '%d %s' % (t['level'], t['pick'])。
+_SEM_SKILL_LENGTH_CHECKS = ("caveat", "order.len", "pending.len", "talents.len")
+_SEM_SKILL_LENGTH_RE = re.compile(r"^(0|[1-9][0-9]*)$")
+_SEM_SKILL_TALENT_PICK_CHECKS = ("talents.pick.missing", "talents.text_zh")
+_SEM_SKILL_TALENT_PICK_RE = re.compile(r"^(0|-?[1-9][0-9]*) (.*)$")
 
 # check_leveling_budget.build_report() 同样按固定键序构造：顶层五键、errors 每项 [slug, 阶段, 说明]
 # （外层 for slug in sorted(hb) 使 errors 的 hero 非降序；同一 hero 在 L1/L2 后即 continue，L3 越档循环后
@@ -3277,6 +3299,26 @@ def _closing_report_semantics(label, doc):
                         if _ba + _bb == _bc and _bc == 14:
                             bad("errors[%d].detail" % idx,
                                 "须为规范 ASCII「a+b=c」且满足 a+b!=c 或 c!=14（预算自洽落 14 时不会追加 then.budget-math）")
+                elif _chk_e in _SEM_SKILL_LENGTH_CHECKS:
+                    _m_ln = _SEM_SKILL_LENGTH_RE.fullmatch(_detail_e)
+                    _ln_ok = _m_ln is not None
+                    if _ln_ok:
+                        _ln_val = int(_m_ln.group(1))
+                        if _chk_e == "caveat":
+                            _ln_ok = _ln_val > 900
+                        elif _chk_e == "order.len":
+                            _ln_ok = _ln_val != 8
+                        elif _chk_e == "pending.len":
+                            _ln_ok = _ln_val < 4 or _ln_val > 6
+                        elif _chk_e == "talents.len":
+                            _ln_ok = _ln_val != 4
+                    if not _ln_ok:
+                        bad("errors[%d].detail" % idx,
+                            "须为规范 ASCII 非负整数并满足对应触发条件（caveat>900、order.len!=8、pending.len<4或>6、talents.len!=4）")
+                elif _chk_e in _SEM_SKILL_TALENT_PICK_CHECKS:
+                    if _SEM_SKILL_TALENT_PICK_RE.fullmatch(_detail_e) is None:
+                        bad("errors[%d].detail" % idx,
+                            "须为「<档位整数> <天赋名>」（生成器：%d %s）且档位为规范 ASCII 十进制、后接单个空格")
         gaps = doc.get("data_gaps")
         if not isinstance(gaps, list) or any(
                 not (isinstance(g, dict) and isinstance(g.get("hero"), str) and isinstance(g.get("skill"), str))
@@ -7405,6 +7447,8 @@ def selftest():
             "skill-counts-keys-order": ("data/skill_plan_audit.json", mut_skill_counts_swap_523, "counts 键集与顺序须恰为 heroes/plans"),
             "skill-error-over-level-detail-shape": ("data/skill_plan_audit.json", mut_set("errors", [{"hero": "a", "check": "order.over-level", "detail": "skill 1>4"}]), "detail 须为「<技能> <次数>><档位>」且次数大于 1~4 档位"),
             "skill-error-budget-math-detail-shape": ("data/skill_plan_audit.json", mut_set("errors", [{"hero": "a", "check": "then.budget-math", "detail": "7+7=14"}]), "detail 须为规范 ASCII「a+b=c」且满足 a+b!=c 或 c!=14"),
+            "skill-error-length-detail-shape": ("data/skill_plan_audit.json", mut_set("errors", [{"hero": "a", "check": "caveat", "detail": "900"}]), "detail 须为规范 ASCII 非负整数并满足对应触发条件"),
+            "skill-error-talent-pick-detail-shape": ("data/skill_plan_audit.json", mut_set("errors", [{"hero": "a", "check": "talents.pick.missing", "detail": "10Axe"}]), "detail 须为「<档位整数> <天赋名>」"),
         }
         matrix_ok = (set(relation_matrix) == set(rel_ids) and len(relations) == len(rel_ids))
         for r in relations:
@@ -12473,8 +12517,8 @@ def selftest():
             with open(os.path.join(ROOT, "data", "skill_plan_audit.json"), encoding="utf-8") as _f566:
                 _sk_disk_566 = json.load(_f566)
             _base_sk_566 = json.loads(json.dumps(base_510[_sk_label_566]))
-            _msg_a_566 = {"hero": "a-hero", "check": "caveat", "detail": "x"}
-            _msg_b_566 = {"hero": "b-hero", "check": "caveat", "detail": "y"}
+            _msg_a_566 = {"hero": "a-hero", "check": "caveat", "detail": "901"}
+            _msg_b_566 = {"hero": "b-hero", "check": "caveat", "detail": "902"}
             _wmsg_a_566 = {"hero": "a-hero", "check": "order.why.short", "detail": "shadow 10"}
             _wmsg_b_566 = {"hero": "b-hero", "check": "order.why.short", "detail": "shadow 10"}
             _sorted_sk_566 = json.loads(json.dumps(_base_sk_566))
@@ -12722,7 +12766,7 @@ def selftest():
             _sk_clean_569.update({
                 "checked": 2, "strict_convention": 1, "legacy_convention": 1,
                 "legacy_heroes": ["beastmaster"], "data_gaps": [],
-                "errors": [{"hero": "beastmaster", "check": "caveat", "detail": "x"}],
+                "errors": [{"hero": "beastmaster", "check": "caveat", "detail": "901"}],
                 "warnings": [
                     {"hero": "clinkz", "check": "order.why.short", "detail": "shadow 10"},
                     {"hero": "clinkz", "check": "talents.swap.short", "detail": "10 10"},
@@ -13997,6 +14041,104 @@ def selftest():
             print("quality_audit: selftest round583 skill budget-math detail error %s: %s" % (type(_e).__name__, _e))
         record("skill-budget-math-error-detail-shape-accept-real-and-boundary-reject-bad",
                skill_budget_detail_ok_583)
+
+        # 第584轮：skill_plan_audit 四类长度硬错 detail 契约（caveat/order.len/pending.len/talents.len）。
+        skill_length_detail_ok_584 = False
+        try:
+            _sk_ln_label_584 = "data/skill_plan_audit.json"
+            with open(os.path.join(ROOT, "data", "skill_plan_audit.json"), encoding="utf-8") as _f584l:
+                _sk_ln_disk_584 = json.load(_f584l)
+            _sk_ln_base_584 = json.loads(json.dumps(base_510[_sk_ln_label_584]))
+            _sk_ln_bound_584 = json.loads(json.dumps(_sk_ln_base_584))
+            _sk_ln_bound_584["errors"] = [
+                {"hero": "a", "check": "caveat", "detail": "901"},
+                {"hero": "b", "check": "order.len", "detail": "7"},
+                {"hero": "c", "check": "pending.len", "detail": "3"},
+                {"hero": "d", "check": "talents.len", "detail": "5"},
+            ]
+            _sk_ln_bad_cond_584 = json.loads(json.dumps(_sk_ln_base_584))
+            _sk_ln_bad_cond_584["errors"] = [
+                {"hero": "a", "check": "caveat", "detail": "900"},
+                {"hero": "b", "check": "order.len", "detail": "8"},
+                {"hero": "c", "check": "pending.len", "detail": "4"},
+                {"hero": "d", "check": "talents.len", "detail": "4"},
+            ]
+            _sk_ln_bad_fmt_584 = json.loads(json.dumps(_sk_ln_base_584))
+            _sk_ln_bad_fmt_584["errors"] = [{"hero": "a", "check": "caveat", "detail": "0901"}]
+            _sk_ln_disk_issues_584 = _closing_report_semantics(_sk_ln_label_584, _sk_ln_disk_584)
+            _sk_ln_base_issues_584 = _closing_report_semantics(_sk_ln_label_584, _sk_ln_base_584)
+            _sk_ln_bound_txt_584 = " ".join(_closing_report_semantics(_sk_ln_label_584, _sk_ln_bound_584))
+            _sk_ln_cond_txt_584 = " ".join(_closing_report_semantics(_sk_ln_label_584, _sk_ln_bad_cond_584))
+            _sk_ln_fmt_txt_584 = " ".join(_closing_report_semantics(_sk_ln_label_584, _sk_ln_bad_fmt_584))
+            _rels_584l = [r["id"] for r in CLOSING_SEMANTIC_RELATIONS]
+            skill_length_detail_ok_584 = (
+                _sk_ln_disk_issues_584 == []
+                and _sk_ln_base_issues_584 == []
+                and _sk_ln_bound_txt_584 == ""
+                and _sk_ln_cond_txt_584.count("须为规范 ASCII 非负整数并满足对应触发条件") == 4
+                and "须为规范 ASCII 非负整数并满足对应触发条件" in _sk_ln_fmt_txt_584
+                and len(set(_rels_584l)) == len(_rels_584l)
+                and "skill-error-budget-math-detail-shape" in _rels_584l
+                and "skill-error-length-detail-shape" in _rels_584l
+                and "skill-error-talent-pick-detail-shape" in _rels_584l
+                and _rels_584l.index("skill-error-budget-math-detail-shape")
+                < _rels_584l.index("skill-error-length-detail-shape")
+                < _rels_584l.index("skill-error-talent-pick-detail-shape")
+            )
+            if not skill_length_detail_ok_584:
+                print("quality_audit: selftest round584 skill length detail miss disk_ok=%s base=%r bound=%r cond=%r fmt=%r"
+                      % (_sk_ln_disk_issues_584 == [], " | ".join(_sk_ln_base_issues_584)[:140],
+                         _sk_ln_bound_txt_584[:160], _sk_ln_cond_txt_584[:220],
+                         _sk_ln_fmt_txt_584[:160]))
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round584 skill length detail error %s: %s" % (type(_e).__name__, _e))
+        record("skill-length-error-detail-shape-accept-real-and-boundary-reject-bad",
+               skill_length_detail_ok_584)
+
+        # 第584轮：skill_plan_audit 天赋类硬错 detail 契约（talents.pick.missing/talents.text_zh）。
+        skill_talent_pick_detail_ok_584 = False
+        try:
+            _sk_tp_label_584 = "data/skill_plan_audit.json"
+            with open(os.path.join(ROOT, "data", "skill_plan_audit.json"), encoding="utf-8") as _f584t:
+                _sk_tp_disk_584 = json.load(_f584t)
+            _sk_tp_base_584 = json.loads(json.dumps(base_510[_sk_tp_label_584]))
+            _sk_tp_bound_584 = json.loads(json.dumps(_sk_tp_base_584))
+            _sk_tp_bound_584["errors"] = [
+                {"hero": "a", "check": "talents.pick.missing", "detail": "10 Axe"},
+                {"hero": "b", "check": "talents.text_zh", "detail": "25 +6 全属性"},
+            ]
+            _sk_tp_bad_nospace_584 = json.loads(json.dumps(_sk_tp_base_584))
+            _sk_tp_bad_nospace_584["errors"] = [
+                {"hero": "a", "check": "talents.pick.missing", "detail": "10Axe"}]
+            _sk_tp_bad_lead_584 = json.loads(json.dumps(_sk_tp_base_584))
+            _sk_tp_bad_lead_584["errors"] = [
+                {"hero": "a", "check": "talents.text_zh", "detail": "010 Axe"}]
+            _sk_tp_bad_plus_584 = json.loads(json.dumps(_sk_tp_base_584))
+            _sk_tp_bad_plus_584["errors"] = [
+                {"hero": "a", "check": "talents.pick.missing", "detail": "+10 Axe"}]
+            _sk_tp_disk_issues_584 = _closing_report_semantics(_sk_tp_label_584, _sk_tp_disk_584)
+            _sk_tp_base_issues_584 = _closing_report_semantics(_sk_tp_label_584, _sk_tp_base_584)
+            _sk_tp_bound_txt_584 = " ".join(_closing_report_semantics(_sk_tp_label_584, _sk_tp_bound_584))
+            _sk_tp_nospace_txt_584 = " ".join(_closing_report_semantics(_sk_tp_label_584, _sk_tp_bad_nospace_584))
+            _sk_tp_lead_txt_584 = " ".join(_closing_report_semantics(_sk_tp_label_584, _sk_tp_bad_lead_584))
+            _sk_tp_plus_txt_584 = " ".join(_closing_report_semantics(_sk_tp_label_584, _sk_tp_bad_plus_584))
+            skill_talent_pick_detail_ok_584 = (
+                _sk_tp_disk_issues_584 == []
+                and _sk_tp_base_issues_584 == []
+                and _sk_tp_bound_txt_584 == ""
+                and "须为「<档位整数> <天赋名>」" in _sk_tp_nospace_txt_584
+                and "须为「<档位整数> <天赋名>」" in _sk_tp_lead_txt_584
+                and "须为「<档位整数> <天赋名>」" in _sk_tp_plus_txt_584
+            )
+            if not skill_talent_pick_detail_ok_584:
+                print("quality_audit: selftest round584 skill talent-pick detail miss disk_ok=%s base=%r bound=%r nospace=%r lead=%r plus=%r"
+                      % (_sk_tp_disk_issues_584 == [], " | ".join(_sk_tp_base_issues_584)[:140],
+                         _sk_tp_bound_txt_584[:160], _sk_tp_nospace_txt_584[:160],
+                         _sk_tp_lead_txt_584[:160], _sk_tp_plus_txt_584[:160]))
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round584 skill talent-pick detail error %s: %s" % (type(_e).__name__, _e))
+        record("skill-talent-pick-error-detail-shape-accept-real-and-boundary-reject-bad",
+               skill_talent_pick_detail_ok_584)
 
     fails = sum(1 for _, ok in results if not ok)
     print("quality_audit: selftest %d/%d passed" % (len(results) - fails, len(results)))
