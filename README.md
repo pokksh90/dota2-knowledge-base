@@ -35,7 +35,7 @@
 │   └── knowledge-schema.json # 契约：各数据文件的字段契约（JSON Schema；第530轮补 hero_build.public_counts 双分支映射契约，第529轮已与六类核心数据字段及七组嵌套对象字段并集对齐并由质量审计只读核验）
 ├── data/
 │   ├── rules.json            # 数据：① 公理层：65 条底层机制（对局结构+机制细节）
-│   ├── inference.json        # 数据：② 定理层：1445 条可回溯推导
+│   ├── inference.json        # 数据：② 定理层：335 条可回溯推导
 │   ├── heroes.json           # 数据：③ 英雄与定位（含 aliases 绰号）
 │   ├── items.json            # 数据：③ 装备与出装（含 counter_targets 装备→英雄克制）
 │   ├── hero_builds.json      # 数据：③ 英雄专属出装基准（127/127，前期/核心/情境）
@@ -199,6 +199,8 @@ https://raw.githubusercontent.com/pokksh90/dota2-knowledge-base/main
 git add -A && git commit -m "更新说明"
 bash scripts/push_to_github.sh   # 需先在本地环境设置 GITHUB_TOKEN
 ```
+
+第590轮：清理推理层中与刀塔无关的迭代元数据。删除 1110 条描述质量审计、脚本字段、报告计数、页面叶值、自检契约与轮次记录的伪定理，仅保留 335 条可回溯的纯刀塔机制/战术推理；版本升至 `0.9.318`，定理层由 1445 条收缩至 335 条，并同步重建全部质量报告与静态页。
 
 第280轮：出装模板从 16 套收尾到 21 套，超额达成 20 套目标。新增 1 号位站桩后期核、2 号位机动控场法核、3 号位反伤纯肉盾、4 号位机动控制游走、5 号位团队团战辅助；每套含 variant/applies_to_tags/core_items/situational/coach_note/source，source 引用 rules/inference，标签均能在对应位置找到满足全部标签的英雄。页面按「位置 + 全部标签」自动匹配，未编造版本胜率，未新增未核实数值；审计 0 error / 0 warning / 1 info，静态站 2.83 MiB。
 

@@ -11,7 +11,7 @@
     "decisions.checks": 30,
     "objectives": 28,
     "timings": 23,
-    "inferences": 1445,
+    "inferences": 335,
     "rules": 65,
     "matchups": 555,
     "items": 112,
@@ -19,21 +19,21 @@
     "hero_builds": 127,
     "data_gaps": 3
   },
-  "claim_count": 209,
-  "skipped_quoted": 111,
-  "skipped_delta": 133,
+  "claim_count": 180,
+  "skipped_quoted": 37,
+  "skipped_delta": 126,
   "skipped_op": 40,
   "claims_by_source": {
     "tactics": 46,
-    "inference": 29,
+    "inference": 0,
     "index": 59,
     "readme": 68,
     "matchups": 6,
     "items": 1
   },
   "counts": {
-    "OK": 132,
-    "SNAPSHOT": 77,
+    "OK": 107,
+    "SNAPSHOT": 73,
     "UNTAGGED": 0
   },
   "untagged": [],

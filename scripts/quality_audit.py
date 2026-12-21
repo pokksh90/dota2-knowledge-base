@@ -12931,13 +12931,14 @@ def selftest():
                          "n": 13, "scope": "", "owner": "teamfight.principles", "actual": 5,
                          "status": "UNTAGGED", "context": "ctx"}
             _cnt_clean_568 = json.loads(json.dumps(_cnt_base_568))
-            _cnt_clean_568["counts"] = {"OK": 132, "SNAPSHOT": 76, "UNTAGGED": 1}
+            _c0_568 = _cnt_base_568["counts"]
+            _cnt_clean_568["counts"] = {"OK": _c0_568.get("OK", 0), "SNAPSHOT": _c0_568.get("SNAPSHOT", 0) - 1, "UNTAGGED": 1}
             _cnt_clean_568["untagged"] = [json.loads(json.dumps(_ut_u_568))]
             _cnt_clean_568["name_claims"] = [json.loads(json.dumps(_nc_u_568))]
             _clean_issues_568 = _closing_report_semantics(_cnt_label_568, _cnt_clean_568)
             _miss_ut_568 = json.loads(json.dumps(_cnt_clean_568))
             _miss_ut_568["untagged"] = []
-            _miss_ut_568["counts"] = {"OK": 132, "SNAPSHOT": 77, "UNTAGGED": 0}
+            _miss_ut_568["counts"] = {"OK": _c0_568.get("OK", 0), "SNAPSHOT": _c0_568.get("SNAPSHOT", 0), "UNTAGGED": _c0_568.get("UNTAGGED", 0)}
             _miss_ut_txt_568 = " ".join(_closing_report_semantics(_cnt_label_568, _miss_ut_568))
             _miss_nc_568 = json.loads(json.dumps(_cnt_clean_568))
             _miss_nc_568["name_claims"] = []
@@ -12955,7 +12956,7 @@ def selftest():
             _cnt_note_568 = json.loads(json.dumps(_cnt_base_568))
             _ut_note_568 = json.loads(json.dumps(_ut_u_568))
             _ut_note_568["path"] = ".objectives[0].note"
-            _cnt_note_568["counts"] = {"OK": 132, "SNAPSHOT": 76, "UNTAGGED": 1}
+            _cnt_note_568["counts"] = {"OK": _c0_568.get("OK", 0), "SNAPSHOT": _c0_568.get("SNAPSHOT", 0) - 1, "UNTAGGED": 1}
             _cnt_note_568["untagged"] = [_ut_note_568]
             _cnt_note_568["name_claims"] = []
             _note_issues_568 = _closing_report_semantics(_cnt_label_568, _cnt_note_568)
