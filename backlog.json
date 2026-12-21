@@ -1,9 +1,9 @@
 {
   "meta": {
     "purpose": "记录知识库待完善项与进度，供「Dota2知识库自动完善」定时任务每轮读取：挑当前最弱项做增量→回写进度。",
-    "updated_at": "2026-12-21 16:20",
+    "updated_at": "2026-12-21 17:22",
     "how_to_use": "每轮开始先读本文件：优先执行 queue 中 status=pending 或 in_progress 的对位/阵容连协扩展项；若没有扩展项，再做 quality-audit。每轮 5~10 条高质量增量，做完更新 current/run_log，达 target 标 done。",
-    "next": "第588轮：给skill_plan_audit补空detail三项必须为空串、keys早退排除warning/gap与checked覆盖报告hero并集三条语义关系，语义关系149→152并补三条负面mutator与三条常驻自检，主审计203→206、七套343→346（19/11/12/13/52/33/206），info17条、counts57键；新增9条verified定理（1427→1436），版本0.9.316、页面叶值83,172→83,253。 下一步候选：升级skill_plan剩余5套legacy、清理extras_detail两件旧docs-shadow或改为明示归档、补necrophos/clockwerk ability_base空白与页面浏览器截图实测。"
+    "next": "第589轮：给skill_plan_audit补预算正则二选一互斥、missing早退排除槽位错误与data_gap复用三条语义关系，语义关系152→155并补三条负面mutator与三条常驻自检，主审计206→209、七套346→349（19/11/12/13/52/33/209），info17条、counts57键；新增9条verified定理（1436→1445），版本0.9.317、页面叶值83,253→83,334。 下一步候选：升级skill_plan剩余5套legacy、清理extras_detail两件旧docs-shadow或改为明示归档、补necrophos/clockwerk ability_base空白与页面浏览器截图实测。"
   },
   "queue": [
     {
@@ -7884,6 +7884,30 @@
       "unit": "counts",
       "status": "done",
       "at": "2026-12-21 16:20"
+    },
+    {
+      "id": "audit-round589-skill-budget-mutex-missing-slot-and-gap",
+      "target": {
+        "matchups": 555,
+        "inference": 592,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "current": {
+        "matchups": 555,
+        "inference": 1445,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "unit": "counts",
+      "status": "done",
+      "at": "2026-12-21 17:22"
     }
   ],
   "completed": [],
@@ -13768,8 +13792,31 @@
       },
       "at": "2026-12-21 16:20",
       "summary": "第588轮：给skill_plan_audit补空detail三项必须为空串、keys早退排除warning/gap与checked覆盖报告hero并集三条语义关系，语义关系149→152并补三条负面mutator与三条常驻自检，主审计203→206、七套343→346（19/11/12/13/52/33/206），info17条、counts57键；新增9条verified定理（1427→1436），版本0.9.316、页面叶值83,172→83,253。"
+    },
+    {
+      "round": 589,
+      "target": {
+        "matchups": 555,
+        "inference": 592,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "current": {
+        "matchups": 555,
+        "inference": 1445,
+        "timings": 23,
+        "objectives": 28,
+        "decisions.checks": 30,
+        "laning.checks": 12,
+        "draft.combos": 45
+      },
+      "at": "2026-12-21 17:22",
+      "summary": "第589轮：给skill_plan_audit补预算正则二选一互斥、missing早退排除槽位错误与data_gap复用三条语义关系，语义关系152→155并补三条负面mutator与三条常驻自检，主审计206→209、七套346→349（19/11/12/13/52/33/209），info17条、counts57键；新增9条verified定理（1436→1445），版本0.9.317、页面叶值83,253→83,334。"
     }
   ],
-  "next": "第588轮：给skill_plan_audit补空detail三项必须为空串、keys早退排除warning/gap与checked覆盖报告hero并集三条语义关系，语义关系149→152并补三条负面mutator与三条常驻自检，主审计203→206、七套343→346（19/11/12/13/52/33/206），info17条、counts57键；新增9条verified定理（1427→1436），版本0.9.316、页面叶值83,172→83,253。 下一步候选：升级skill_plan剩余5套legacy、清理extras_detail两件旧docs-shadow或改为明示归档、补necrophos/clockwerk ability_base空白与页面浏览器截图实测。",
-  "updated_at": "2026-12-21 16:20"
+  "next": "第589轮：给skill_plan_audit补预算正则二选一互斥、missing早退排除槽位错误与data_gap复用三条语义关系，语义关系152→155并补三条负面mutator与三条常驻自检，主审计206→209、七套346→349（19/11/12/13/52/33/209），info17条、counts57键；新增9条verified定理（1436→1445），版本0.9.317、页面叶值83,253→83,334。 下一步候选：升级skill_plan剩余5套legacy、清理extras_detail两件旧docs-shadow或改为明示归档、补necrophos/clockwerk ability_base空白与页面浏览器截图实测。",
+  "updated_at": "2026-12-21 17:22"
 }

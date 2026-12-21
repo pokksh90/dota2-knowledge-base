@@ -1233,6 +1233,16 @@ relation_matrix 同步补三条负面 mutator。新增三条主审计自检：�
 夹具零误报，拒绝三项非空 detail、keys 与 warning/gap 共存、报告 hero 数超过 checked，并核对关系顺序。
 主审计自检 203→206 条、七套合计 343→346 条（19/11/12/13/52/33/206）；info 仍 17 条、counts 仍 57 键；
 新增 9 条 verified 定理（1427→1436），版本升至 0.9.316、页面叶值 83,172→83,253。
+第 589 轮：从 scripts/audit_skill_plans.py 的二选一与 continue 路径再补三类硬错互斥契约。
+then.budget-math 与 then.no-budget-math 在 BUDGET.search(th) 的 if/else 两支互斥，同一 hero 不得同时出现；
+order.skill.missing 命中即 continue，不会再检查槽位或收集数据缺口，故同一 hero+skill 不得同时命中
+order.skill.missing 与 order.skill.not-in-slots，data_gaps 的 hero/skill 也不得与 order.skill.missing 相同。
+CLOSING_SEMANTIC_RELATIONS 由 152 条扩为 155 条（新增 skill-budget-math-and-no-budget-mutex、
+skill-missing-skill-excludes-slot-error 与 skill-missing-skill-excludes-data-gap），relation_matrix
+同步补三条负面 mutator；历史第587轮 legacy 合成的同 hero 预算双错夹具改为跨 hero/跨 legacy 分摊以保持原意。
+新增三条主审计自检：分别用真实磁盘报告、base_510 与合法边界夹具零误报，拒绝预算双错、missing 与槽位/
+缺口重叠，并核对关系顺序。主审计自检 206→209 条、七套合计 346→349 条（19/11/12/13/52/33/209）；
+info 仍 17 条、counts 仍 57 键；新增 9 条 verified 定理（1436→1445），版本升至 0.9.317、页面叶值 83,253→83,334。
 """
 import hashlib
 import importlib
@@ -2031,6 +2041,9 @@ CLOSING_SEMANTIC_RELATIONS = (
     {"id": "skill-empty-detail-three-checks-must-be-empty", "label": "data/skill_plan_audit.json", "description": "errors 中 check=then.no-budget-math/then.no-lv18/pending.empty 的 detail 须为空串（生成器对应分支直接追加空字符串）"},
     {"id": "skill-keys-error-excludes-warnings-and-gaps", "label": "data/skill_plan_audit.json", "description": "errors 中 check=keys 的 hero 不得出现在 warnings 或 data_gaps 中（键序不符即 continue，跳过约定告警与 order 缺口收集）"},
     {"id": "skill-checked-covers-report-heroes", "label": "data/skill_plan_audit.json", "description": "checked 须不小于 errors/warnings/data_gaps/legacy_heroes 合并去重后的 hero 数（报告只为已检查方案产出消息与缺口）"},
+    {"id": "skill-budget-math-and-no-budget-mutex", "label": "data/skill_plan_audit.json", "description": "errors 中同一 hero 不得同时出现 then.budget-math 与 then.no-budget-math（生成器按预算正则命中与否在同一 if/else 二选一追加）"},
+    {"id": "skill-missing-skill-excludes-slot-error", "label": "data/skill_plan_audit.json", "description": "errors 中同一 hero 的同一技能不得同时命中 order.skill.missing 与 order.skill.not-in-slots（技能缺失即 continue，跳过槽位检查）"},
+    {"id": "skill-missing-skill-excludes-data-gap", "label": "data/skill_plan_audit.json", "description": "data_gaps 的 hero/skill 不得出现在 order.skill.missing 错误中（技能缺失即 continue，不进入档位缺口收集）"},
 )
 
 # check_count_claims.build_report() 里的固定契约：claims_by_source 以 OrderedDict 六源初始化、counts 以
@@ -3400,6 +3413,45 @@ def _closing_report_semantics(label, doc):
                 bad("checked",
                     "须不小于 errors/warnings/data_gaps/legacy_heroes 合并去重后的 hero 数（所有消息只来自已检查方案：%d < %d）"
                     % (checked, len(_report_heroes_588)))
+        # 第589轮：预算正则命中与否二选一；技能缺失即 continue，不查槽位也不收集档位缺口。
+        if isinstance(errors_doc, list):
+            _bm_math_589 = set()
+            _bm_none_589 = set()
+            for item in errors_doc:
+                if isinstance(item, dict) and isinstance(item.get("hero"), str) and item["hero"].strip():
+                    if item.get("check") == "then.budget-math":
+                        _bm_math_589.add(item["hero"])
+                    elif item.get("check") == "then.no-budget-math":
+                        _bm_none_589.add(item["hero"])
+            _bm_ov_589 = sorted(_bm_math_589 & _bm_none_589)
+            if _bm_ov_589:
+                bad("errors",
+                    "中同一 hero 不得同时出现 then.budget-math 与 then.no-budget-math（生成器按预算正则命中与否在同一 if/else 二选一追加：%s）"
+                    % "/".join(_bm_ov_589))
+            _miss_pairs_589 = set()
+            _slot_pairs_589 = set()
+            for item in errors_doc:
+                if isinstance(item, dict) and isinstance(item.get("hero"), str) \
+                        and isinstance(item.get("detail"), str):
+                    _pair_589 = (item["hero"], item["detail"])
+                    if item.get("check") == "order.skill.missing":
+                        _miss_pairs_589.add(_pair_589)
+                    elif item.get("check") == "order.skill.not-in-slots":
+                        _slot_pairs_589.add(_pair_589)
+            _ms_ov_589 = sorted(_miss_pairs_589 & _slot_pairs_589)
+            if _ms_ov_589:
+                bad("errors",
+                    "中同一 hero 的同一技能不得同时命中 order.skill.missing 与 order.skill.not-in-slots（技能缺失即 continue，跳过槽位检查：%s）"
+                    % "/".join("%s/%s" % p for p in _ms_ov_589))
+            _gap_items_589 = doc.get("data_gaps")
+            if isinstance(_gap_items_589, list):
+                for idx, item in enumerate(_gap_items_589):
+                    if isinstance(item, dict) and isinstance(item.get("hero"), str) \
+                            and isinstance(item.get("skill"), str) \
+                            and (item["hero"], item["skill"]) in _miss_pairs_589:
+                        bad("data_gaps[%d]" % idx,
+                            "的 hero/skill 不得出现在 order.skill.missing 错误中（技能缺失即 continue，不进入档位缺口收集：%s/%s）"
+                            % (item["hero"], item["skill"]))
         # 第578轮：约定告警 detail 由 '%s/%d %d' 拼出，长度阈值在追加分支写死。
         if isinstance(warnings, list):
             for idx, item in enumerate(warnings):
@@ -7622,6 +7674,9 @@ def selftest():
             "skill-empty-detail-three-checks-must-be-empty": ("data/skill_plan_audit.json", mut_set("errors", [{"hero": "a", "check": "then.no-budget-math", "detail": "x"}, {"hero": "a", "check": "then.no-lv18", "detail": "18"}, {"hero": "b", "check": "pending.empty", "detail": "x"}]), "须为空串（then.no-budget-math/then.no-lv18/pending.empty 生成器直接追加空字符串"),
             "skill-keys-error-excludes-warnings-and-gaps": ("data/skill_plan_audit.json", lambda d: d.update({"errors": [{"hero": "a", "check": "keys", "detail": "x"}], "warnings": [{"hero": "a", "check": "order.why.short", "detail": "x 10"}], "data_gaps": [{"hero": "a", "skill": "x"}]}), "check 为 keys 的 hero 不得出现在 warnings/data_gaps 中"),
             "skill-checked-covers-report-heroes": ("data/skill_plan_audit.json", mut_set("errors", [{"hero": "a", "check": "caveat", "detail": "901"}, {"hero": "b", "check": "caveat", "detail": "901"}, {"hero": "c", "check": "caveat", "detail": "901"}]), "checked 须不小于 errors/warnings/data_gaps/legacy_heroes 合并去重后的 hero 数"),
+            "skill-budget-math-and-no-budget-mutex": ("data/skill_plan_audit.json", lambda d: d.update({"errors": [{"hero": "a", "check": "then.budget-math", "detail": "7+8=15"}, {"hero": "a", "check": "then.no-budget-math", "detail": ""}]}), "同一 hero 不得同时出现 then.budget-math 与 then.no-budget-math"),
+            "skill-missing-skill-excludes-slot-error": ("data/skill_plan_audit.json", mut_set("errors", [{"hero": "a", "check": "order.skill.missing", "detail": "x_y"}, {"hero": "a", "check": "order.skill.not-in-slots", "detail": "x_y"}]), "同一 hero 的同一技能不得同时命中 order.skill.missing 与 order.skill.not-in-slots"),
+            "skill-missing-skill-excludes-data-gap": ("data/skill_plan_audit.json", lambda d: d.update({"errors": [{"hero": "a", "check": "order.skill.missing", "detail": "x_y"}], "data_gaps": [{"hero": "a", "skill": "x_y"}]}), "data_gaps[0] 的 hero/skill 不得出现在 order.skill.missing 错误中"),
         }
         matrix_ok = (set(relation_matrix) == set(rel_ids) and len(relations) == len(rel_ids))
         for r in relations:
@@ -14556,22 +14611,26 @@ def selftest():
             _sk_sl_bound_587 = json.loads(json.dumps(_sk_sl_base_587))
             _sk_sl_bound_587["legacy_heroes"] = ["beastmaster"]
             _sk_sl_bound_587["legacy_convention"] = 1
-            _sk_sl_bound_587["strict_convention"] = 1
+            _sk_sl_bound_587["strict_convention"] = 2
+            _sk_sl_bound_587["checked"] = 3
+            _sk_sl_bound_587["counts"] = {"heroes": 3, "plans": 3}
             _sk_sl_bound_587["errors"] = [
                 {"hero": "a", "check": "then.budget-math", "detail": "7+8=15"},
-                {"hero": "a", "check": "then.no-budget-math", "detail": ""},
                 {"hero": "a", "check": "then.no-lv18", "detail": ""},
                 {"hero": "a", "check": "pending.len", "detail": "3"},
+                {"hero": "b", "check": "then.no-budget-math", "detail": ""},
             ]
             _sk_sl_bad_587 = json.loads(json.dumps(_sk_sl_base_587))
-            _sk_sl_bad_587["legacy_heroes"] = ["beastmaster"]
-            _sk_sl_bad_587["legacy_convention"] = 1
+            _sk_sl_bad_587["legacy_heroes"] = ["beastmaster", "puck"]
+            _sk_sl_bad_587["legacy_convention"] = 2
             _sk_sl_bad_587["strict_convention"] = 1
+            _sk_sl_bad_587["checked"] = 3
+            _sk_sl_bad_587["counts"] = {"heroes": 3, "plans": 3}
             _sk_sl_bad_587["errors"] = [
                 {"hero": "beastmaster", "check": "then.budget-math", "detail": "7+8=15"},
-                {"hero": "beastmaster", "check": "then.no-budget-math", "detail": ""},
-                {"hero": "beastmaster", "check": "then.no-lv18", "detail": ""},
-                {"hero": "beastmaster", "check": "pending.len", "detail": "3"},
+                {"hero": "puck", "check": "then.no-budget-math", "detail": ""},
+                {"hero": "puck", "check": "then.no-lv18", "detail": ""},
+                {"hero": "puck", "check": "pending.len", "detail": "3"},
             ]
             _sk_sl_disk_issues_587 = _closing_report_semantics(_sk_sl_label_587, _sk_sl_disk_587)
             _sk_sl_base_issues_587 = _closing_report_semantics(_sk_sl_label_587, _sk_sl_base_587)
@@ -14710,6 +14769,120 @@ def selftest():
             print("quality_audit: selftest round588 skill checked cover error %s: %s" % (type(_e).__name__, _e))
         record("skill-checked-covers-report-heroes-accept-boundary-reject-overflow",
                skill_checked_cover_ok_588)
+
+        # 第589轮：then.budget-math 与 then.no-budget-math 二选一，同一 hero 不得同时出现。
+        skill_budget_mutex_ok_589 = False
+        try:
+            _sk_bm_label_589 = "data/skill_plan_audit.json"
+            with open(os.path.join(ROOT, "data", "skill_plan_audit.json"), encoding="utf-8") as _f589b:
+                _sk_bm_disk_589 = json.load(_f589b)
+            _sk_bm_base_589 = json.loads(json.dumps(base_510[_sk_bm_label_589]))
+            _sk_bm_bound_589 = json.loads(json.dumps(_sk_bm_base_589))
+            _sk_bm_bound_589["errors"] = [
+                {"hero": "a", "check": "then.budget-math", "detail": "7+8=15"},
+                {"hero": "b", "check": "then.no-budget-math", "detail": ""},
+            ]
+            _sk_bm_bad_589 = json.loads(json.dumps(_sk_bm_base_589))
+            _sk_bm_bad_589["errors"] = [
+                {"hero": "a", "check": "then.budget-math", "detail": "7+8=15"},
+                {"hero": "a", "check": "then.no-budget-math", "detail": ""},
+            ]
+            _sk_bm_disk_issues_589 = _closing_report_semantics(_sk_bm_label_589, _sk_bm_disk_589)
+            _sk_bm_base_issues_589 = _closing_report_semantics(_sk_bm_label_589, _sk_bm_base_589)
+            _sk_bm_bound_txt_589 = " ".join(_closing_report_semantics(_sk_bm_label_589, _sk_bm_bound_589))
+            _sk_bm_bad_txt_589 = " ".join(_closing_report_semantics(_sk_bm_label_589, _sk_bm_bad_589))
+            _rels_589b = [r["id"] for r in CLOSING_SEMANTIC_RELATIONS]
+            skill_budget_mutex_ok_589 = (
+                _sk_bm_disk_issues_589 == []
+                and _sk_bm_base_issues_589 == []
+                and _sk_bm_bound_txt_589 == ""
+                and _sk_bm_bad_txt_589.count("同一 hero 不得同时出现 then.budget-math 与 then.no-budget-math") == 1
+                and len(set(_rels_589b)) == len(_rels_589b)
+                and "skill-checked-covers-report-heroes" in _rels_589b
+                and "skill-budget-math-and-no-budget-mutex" in _rels_589b
+                and "skill-missing-skill-excludes-slot-error" in _rels_589b
+                and "skill-missing-skill-excludes-data-gap" in _rels_589b
+                and _rels_589b.index("skill-checked-covers-report-heroes")
+                < _rels_589b.index("skill-budget-math-and-no-budget-mutex")
+                < _rels_589b.index("skill-missing-skill-excludes-slot-error")
+                < _rels_589b.index("skill-missing-skill-excludes-data-gap")
+            )
+            if not skill_budget_mutex_ok_589:
+                print("quality_audit: selftest round589 skill budget mutex miss disk_ok=%s base=%r bound=%r bad=%r"
+                      % (_sk_bm_disk_issues_589 == [], " | ".join(_sk_bm_base_issues_589)[:140],
+                         _sk_bm_bound_txt_589[:160], _sk_bm_bad_txt_589[:220]))
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round589 skill budget mutex error %s: %s" % (type(_e).__name__, _e))
+        record("skill-budget-math-and-no-budget-mutex-accept-boundary-reject-both",
+               skill_budget_mutex_ok_589)
+
+        # 第589轮：技能缺失即 continue，同一 hero+skill 不得同时命中 missing 与 not-in-slots。
+        skill_missing_slot_ok_589 = False
+        try:
+            _sk_ms_label_589 = "data/skill_plan_audit.json"
+            with open(os.path.join(ROOT, "data", "skill_plan_audit.json"), encoding="utf-8") as _f589m:
+                _sk_ms_disk_589 = json.load(_f589m)
+            _sk_ms_base_589 = json.loads(json.dumps(base_510[_sk_ms_label_589]))
+            _sk_ms_bound_589 = json.loads(json.dumps(_sk_ms_base_589))
+            _sk_ms_bound_589["errors"] = [
+                {"hero": "a", "check": "order.skill.missing", "detail": "x_y"},
+                {"hero": "b", "check": "order.skill.not-in-slots", "detail": "x_y"},
+            ]
+            _sk_ms_bad_589 = json.loads(json.dumps(_sk_ms_base_589))
+            _sk_ms_bad_589["errors"] = [
+                {"hero": "a", "check": "order.skill.missing", "detail": "x_y"},
+                {"hero": "a", "check": "order.skill.not-in-slots", "detail": "x_y"},
+            ]
+            _sk_ms_disk_issues_589 = _closing_report_semantics(_sk_ms_label_589, _sk_ms_disk_589)
+            _sk_ms_base_issues_589 = _closing_report_semantics(_sk_ms_label_589, _sk_ms_base_589)
+            _sk_ms_bound_txt_589 = " ".join(_closing_report_semantics(_sk_ms_label_589, _sk_ms_bound_589))
+            _sk_ms_bad_txt_589 = " ".join(_closing_report_semantics(_sk_ms_label_589, _sk_ms_bad_589))
+            skill_missing_slot_ok_589 = (
+                _sk_ms_disk_issues_589 == []
+                and _sk_ms_base_issues_589 == []
+                and _sk_ms_bound_txt_589 == ""
+                and _sk_ms_bad_txt_589.count("同一 hero 的同一技能不得同时命中 order.skill.missing 与 order.skill.not-in-slots") == 1
+            )
+            if not skill_missing_slot_ok_589:
+                print("quality_audit: selftest round589 skill missing/slot miss disk_ok=%s base=%r bound=%r bad=%r"
+                      % (_sk_ms_disk_issues_589 == [], " | ".join(_sk_ms_base_issues_589)[:140],
+                         _sk_ms_bound_txt_589[:160], _sk_ms_bad_txt_589[:220]))
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round589 skill missing/slot error %s: %s" % (type(_e).__name__, _e))
+        record("skill-missing-skill-excludes-slot-error-accept-boundary-reject-overlap",
+               skill_missing_slot_ok_589)
+
+        # 第589轮：技能缺失即 continue，data_gaps 不得复用 missing 错误的 hero/skill。
+        skill_missing_gap_ok_589 = False
+        try:
+            _sk_mg_label_589 = "data/skill_plan_audit.json"
+            with open(os.path.join(ROOT, "data", "skill_plan_audit.json"), encoding="utf-8") as _f589g:
+                _sk_mg_disk_589 = json.load(_f589g)
+            _sk_mg_base_589 = json.loads(json.dumps(base_510[_sk_mg_label_589]))
+            _sk_mg_bound_589 = json.loads(json.dumps(_sk_mg_base_589))
+            _sk_mg_bound_589["errors"] = [{"hero": "a", "check": "order.skill.missing", "detail": "x_y"}]
+            _sk_mg_bound_589["data_gaps"] = [{"hero": "b", "skill": "x_y"}]
+            _sk_mg_bad_589 = json.loads(json.dumps(_sk_mg_base_589))
+            _sk_mg_bad_589["errors"] = [{"hero": "a", "check": "order.skill.missing", "detail": "x_y"}]
+            _sk_mg_bad_589["data_gaps"] = [{"hero": "a", "skill": "x_y"}]
+            _sk_mg_disk_issues_589 = _closing_report_semantics(_sk_mg_label_589, _sk_mg_disk_589)
+            _sk_mg_base_issues_589 = _closing_report_semantics(_sk_mg_label_589, _sk_mg_base_589)
+            _sk_mg_bound_txt_589 = " ".join(_closing_report_semantics(_sk_mg_label_589, _sk_mg_bound_589))
+            _sk_mg_bad_txt_589 = " ".join(_closing_report_semantics(_sk_mg_label_589, _sk_mg_bad_589))
+            skill_missing_gap_ok_589 = (
+                _sk_mg_disk_issues_589 == []
+                and _sk_mg_base_issues_589 == []
+                and _sk_mg_bound_txt_589 == ""
+                and _sk_mg_bad_txt_589.count("data_gaps[0] 的 hero/skill 不得出现在 order.skill.missing 错误中") == 1
+            )
+            if not skill_missing_gap_ok_589:
+                print("quality_audit: selftest round589 skill missing/gap miss disk_ok=%s base=%r bound=%r bad=%r"
+                      % (_sk_mg_disk_issues_589 == [], " | ".join(_sk_mg_base_issues_589)[:140],
+                         _sk_mg_bound_txt_589[:160], _sk_mg_bad_txt_589[:220]))
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round589 skill missing/gap error %s: %s" % (type(_e).__name__, _e))
+        record("skill-missing-skill-excludes-data-gap-accept-boundary-reject-overlap",
+               skill_missing_gap_ok_589)
 
     fails = sum(1 for _, ok in results if not ok)
     print("quality_audit: selftest %d/%d passed" % (len(results) - fails, len(results)))

@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-21 16:20"
+    "last_updated": "2026-12-21 17:22"
   },
   "inferences": [
     {
@@ -18657,6 +18657,123 @@
       "derivation": "本轮新增 9 条 verified 定理（1427→1436），每条 9 个叶值共增加 81 个叶值，页面叶值由 83,172 升至 83,253；知识库版本由 0.9.315 升至 0.9.316。",
       "conclusion": "index.json 与 README 的版本为 0.9.316，page_freshness 报告的 leaf_count 为 83,253。",
       "application": "收尾重建页面后以 version=0.9.316、leaf_count=83253 核对新鲜度报告与发布副本。",
+      "confidence": "verified"
+    },
+    {
+      "id": "skill-budget-math-and-no-budget-mutex",
+      "title": "then.budget-math 与 then.no-budget-math 同一 hero 互斥",
+      "premises": [
+        "skill-singleton-checks-once-per-hero",
+        "skill-strict-only-errors-exclude-legacy",
+        "skill-budget-math-detail-encodes-unsatisfied-14-arithmetic"
+      ],
+      "derivation": "audit_skill_plans.build_report() 对严格格式方案先用 BUDGET.search(th) 匹配预算等式：命中时只在 a+b!=c 或 c!=14 时追加 then.budget-math，未命中时在 else 分支追加 then.no-budget-math，同一套方案只会走其中一个分支。",
+      "conclusion": "同一 hero 的 errors 中不得同时出现 check=then.budget-math 与 check=then.no-budget-math；report 语义层以 hero 集合交集判定并报 errors 互斥诊断。",
+      "application": "校验 skill_plan_audit.json 时把两类预算错误的 hero 集合取交，交集非空即拒绝，防止把互斥分支误写成同时命中。",
+      "confidence": "verified"
+    },
+    {
+      "id": "skill-missing-skill-excludes-slot-error",
+      "title": "order.skill.missing 与同技能槽位错误互斥",
+      "premises": [
+        "skill-skill-name-detail-matches-lowercase-ability-token",
+        "skill-singleton-checks-once-per-hero",
+        "skill-keys-error-excludes-warnings-and-gaps"
+      ],
+      "derivation": "order 遍历中先查 sk not in ability_base：缺失时追加 order.skill.missing 后立即 continue，跳过后续 slots 槽位检查；只有技能存在时才可能因不在槽位追加 order.skill.not-in-slots，两者 detail 都直接写技能名 sk。",
+      "conclusion": "errors 中同一 hero 的同一技能名不得同时命中 order.skill.missing 与 order.skill.not-in-slots；语义层按 (hero, detail) 交集拒绝。",
+      "application": "校验错误列表时分别构造两类错误的 (hero, detail) 对集合，交集非空即报告同一技能缺失与槽位错误冲突。",
+      "confidence": "verified"
+    },
+    {
+      "id": "skill-missing-skill-excludes-data-gap",
+      "title": "order.skill.missing 技能不进入 data_gaps",
+      "premises": [
+        "skill-skill-name-detail-matches-lowercase-ability-token",
+        "closing-semantic-skill-plan-data-gaps-hero-order-and-pair-uniqueness",
+        "skill-checked-covers-report-heroes"
+      ],
+      "derivation": "技能不在 ability_base 时追加 order.skill.missing 后立即 continue，不会写入 cnt 之后的 cap_of 检查，也不会追加 data_gaps；data_gaps 只在技能存在于 ability_base 且 cap_of==0 时收集 (slug, sk)。",
+      "conclusion": "data_gaps 中任一项的 (hero, skill) 不得与 errors 中 order.skill.missing 的 (hero, detail) 相同；语义层逐条比对拒绝复用。",
+      "application": "校验收货报告时先从 order.skill.missing 构造已缺失技能对集合，再逐条检查 data_gaps 是否误把缺失技能登记为档位数据缺口。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round589-adds-three-skill-contracts-to-reach-155-relations",
+      "title": "第589轮新增三条 skill 语义契约，关系 152→155",
+      "premises": [
+        "round588-adds-three-skill-contracts-to-reach-152-relations",
+        "skill-budget-math-and-no-budget-mutex",
+        "skill-missing-skill-excludes-data-gap"
+      ],
+      "derivation": "在第588轮 152 条关系末尾追加预算二选一互斥、missing 排除槽位错误、missing 排除 data_gaps 三条只读语义关系，每条均对应 build_report() 的 if/else 或 continue 控制流。",
+      "conclusion": "CLOSING_SEMANTIC_RELATIONS 共 155 条，新增三条位于 skill-checked-covers-report-heroes 之后且 id 唯一。",
+      "application": "收尾自检核对关系总数与相对顺序，并用三条负面 mutator 验证每条关系都能被对应漂移触发。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round589-relation-matrix-covers-budget-mutex-skill-slot-and-gap",
+      "title": "第589轮 relation_matrix 覆盖预算互斥、missing/槽位与 missing/gap",
+      "premises": [
+        "round588-relation-matrix-covers-empty-detail-keys-gap-and-checked",
+        "round589-adds-three-skill-contracts-to-reach-155-relations",
+        "round588-contract-preserves-info17-and-counts57"
+      ],
+      "derivation": "relation_matrix 为每条关系 id 提供负面 mutator 与期望诊断子串：预算 mutator 构造同 hero 两类预算错误，槽位 mutator 构造同 hero 同技能两类技能错误，缺口 mutator 构造 missing 错误与同对 data_gaps；诊断文案与期望子串逐字对齐。",
+      "conclusion": "新增三条关系均被 relation_matrix 覆盖，协议矩阵检查通过且不改变 counts 57 键与 info 17 条。",
+      "application": "修改语义诊断文案时同步更新 mutator 期望子串，避免 relation miss 或提示词失配。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round589-selftests-raise-main-audit-to-209-and-total-to-349",
+      "title": "第589轮主审计自检 206→209，七套合计 346→349",
+      "premises": [
+        "round588-selftests-raise-main-audit-to-206-and-total-to-346",
+        "round589-adds-three-skill-contracts-to-reach-155-relations",
+        "round589-relation-matrix-covers-budget-mutex-skill-slot-and-gap"
+      ],
+      "derivation": "为主审计 selftest() 末尾追加三条常驻用例，每条同时验证真实磁盘报告、base_510 与合法边界零误报并拒绝对应漂移，另查关系顺序与 id 唯一。",
+      "conclusion": "主审计自检 206→209 条；七套合计 346→349 条，分布为 19/11/12/13/52/33/209。",
+      "application": "运行 quality_audit.py --selftest 确认 349/349 与 7/7 suites，再写入 selftest_summary_report.json。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round589-contract-preserves-info17-and-counts57",
+      "title": "第589轮契约保持 info 17 条与 counts 57 键",
+      "premises": [
+        "round588-contract-preserves-info17-and-counts57",
+        "round589-selftests-raise-main-audit-to-209-and-total-to-349",
+        "round588-relation-matrix-covers-empty-detail-keys-gap-and-checked"
+      ],
+      "derivation": "本轮只在既有 skill_plan_audit 语义分支与 relation_matrix/selftest 内追加检查，未新增顶层 info 行或 counts 统计键，也未改变收尾五报告结构。",
+      "conclusion": "quality_report.json 仍为 0 error / 0 warning / 17 info，counts 仍 57 键且 counts.inference=1445。",
+      "application": "收尾运行 quality_audit.py --write-report，核对 error/warning 0、info 17 与 counts 57 键不变。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round589-fixtures-split-budget-and-legacy-errors-without-real-data-change",
+      "title": "第589轮历史第587轮合成夹具拆分预算双错以保持原意",
+      "premises": [
+        "round588-fixtures-adapt-rich-and-detail-cases-without-real-data-change",
+        "skill-budget-math-and-no-budget-mutex",
+        "skill-strict-only-errors-exclude-legacy"
+      ],
+      "derivation": "第587轮 strict/legacy 边界夹具原先在同一 hero 同时放置 then.budget-math 与 then.no-budget-math，与新增互斥契约冲突；改为把两类预算错误分摊到不同 hero，legacy 反例拆到两个 legacy hero 并同步 checked/strict/legacy/counts，保留原有 strict-only 命中 legacy 的测试意图。",
+      "conclusion": "历史合成夹具仅在自检内调整，真实 data/skill_plan_audit.json 未改且 errors/warnings 仍为空。",
+      "application": "后续新增互斥或并集契约命中历史夹具时，只调整合成夹具字段，不改真实报告数据。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round589-bumps-version-to-0.9.317-and-page-leaves-to-83334",
+      "title": "第589轮版本升至 0.9.317，页面叶值 83,253→83,334",
+      "premises": [
+        "round588-bumps-version-to-0.9.316-and-page-leaves-to-83253",
+        "round589-selftests-raise-main-audit-to-209-and-total-to-349",
+        "round589-contract-preserves-info17-and-counts57"
+      ],
+      "derivation": "本轮新增 9 条 verified 定理（1436→1445），每条 9 个叶值共增加 81 个叶值，页面叶值由 83,253 升至 83,334；知识库版本由 0.9.316 升至 0.9.317。",
+      "conclusion": "index.json 与 README 的版本为 0.9.317，page_freshness 报告的 leaf_count 为 83,334。",
+      "application": "收尾重建页面后以 version=0.9.317、leaf_count=83334 核对新鲜度报告与发布副本。",
       "confidence": "verified"
     }
   ]
