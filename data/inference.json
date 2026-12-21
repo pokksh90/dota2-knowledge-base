@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-21 09:23"
+    "last_updated": "2026-12-21 10:22"
   },
   "inferences": [
     {
@@ -17838,6 +17838,123 @@
       "derivation": "本轮新增 9 条 verified 定理（1364→1373），每条 9 个叶值共增加 81 个叶值，页面叶值由 82,605 升至 82,686；知识库版本由 0.9.308 升至 0.9.309。",
       "conclusion": "index.json 与 README 的版本为 0.9.309，page_freshness 报告的 leaf_count 为 82,686。",
       "application": "收尾重建页面后以 version=0.9.309、leaf_count=82686 核对新鲜度报告与发布副本。",
+      "confidence": "verified"
+    },
+    {
+      "id": "inventory-script-partition-entries-match-script-name-shape",
+      "title": "script_inventory 的 scripts 分区四类清单必为纯脚本文件名",
+      "premises": [
+        "inventory-annotation-files-match-tree-token-shape",
+        "inventory-runbook-expected-must-be-actual-script",
+        "round581-adds-two-inventory-membership-contracts-to-reach-137-relations"
+      ],
+      "derivation": "check_script_inventory.documented_scripts() 用 TREE_ENTRY_RE 抽取 [A-Za-z0-9_-]+\\.(py|sh)，actual_scripts() 只收 scripts/ 下以 .py 或 .sh 结尾的普通文件名，_diff() 的 undocumented/ghost 分别是 actual/documented 的子集，因此四个清单项均为不含路径分隔符与空白的纯脚本名。",
+      "conclusion": "scripts 分区 documented/actual/undocumented/ghost 每项都匹配 *.py/*.sh 纯脚本名形状。",
+      "application": "语义审计可拒绝 scripts 分区里的子目录路径、空白或非 .py/.sh 后缀条目。",
+      "confidence": "verified"
+    },
+    {
+      "id": "inventory-tree-partition-entries-match-extractor-shape",
+      "title": "script_inventory 的五个树分区清单项须匹配各自目录树抽取形状",
+      "premises": [
+        "inventory-script-partition-entries-match-script-name-shape",
+        "inventory-annotation-files-match-tree-token-shape",
+        "round581-adds-two-inventory-membership-contracts-to-reach-137-relations"
+      ],
+      "derivation": "DATA_ENTRY_RE 与 SCHEMA_ENTRY_RE 只抽 *.json，DOCS_ENTRY_RE 只抽 *.html/*.py/*.md 或 .nojekyll，TOP_ENTRY_RE 只抽 *.md/*.json，TOP_DIR_RE 只抽无前导点的目录名；actual_data/docs/schema/top/top_dirs 同样只枚举对应后缀或目录，差集保留同形状字符串，因此四类清单一律为目录树纯文件名 token 且落在相应后缀域。",
+      "conclusion": "data/docs/schema/top/top_dirs 五区四类清单项均匹配目录树抽取的纯文件名形状。",
+      "application": "语义审计可拒绝树分区清单中的路径分隔符、错后缀、带斜杠目录名或点目录。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round582-adds-two-inventory-partition-name-contracts-to-reach-139-relations",
+      "title": "第582轮为 script_inventory 增补两条分区命名契约，语义关系 137→139",
+      "premises": [
+        "inventory-script-partition-entries-match-script-name-shape",
+        "inventory-tree-partition-entries-match-extractor-shape",
+        "round581-adds-two-inventory-membership-contracts-to-reach-137-relations"
+      ],
+      "derivation": "此前 CLOSING_SEMANTIC_RELATIONS 为 137 条，只检查差集、去重排序与元素类型；本轮新增 inventory-script-partition-name-shapes 与 inventory-tree-partition-name-shapes 两条只读关系覆盖六区命名形状，总数变为 139。",
+      "conclusion": "CLOSING_SEMANTIC_RELATIONS 含 139 条关系，其中两条属于第582轮分区命名契约。",
+      "application": "后续语义回归以 139 条关系核对报告契约集合。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round582-relation-matrix-covers-script-and-tree-partition-names",
+      "title": "第582轮负面 mutation 矩阵覆盖两条分区命名契约",
+      "premises": [
+        "round582-adds-two-inventory-partition-name-contracts-to-reach-139-relations",
+        "round581-relation-matrix-covers-token-and-expected-contracts",
+        "inventory-script-partition-entries-match-script-name-shape"
+      ],
+      "derivation": "relation_matrix 新增 mut_inventory_script_name_bad_582 与 mut_inventory_tree_name_bad_582，分别注入带斜杠脚本名、带斜杠数据文件名与带斜杠目录名，期望诊断子串对应两条新关系的精确文案，矩阵键与关系 id 保持一致。",
+      "conclusion": "每条新关系都有一套负面报告与期望诊断子串在 relation_matrix 中回归。",
+      "application": "关系或诊断文案漂移时 selftest 会报告 relation miss。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round582-selftests-raise-main-audit-to-193-and-total-to-333",
+      "title": "第582轮两条常驻自检使主审计 193 条、七套合计 333 条",
+      "premises": [
+        "round582-relation-matrix-covers-script-and-tree-partition-names",
+        "round581-selftests-raise-main-audit-to-191-and-total-to-331",
+        "round582-adds-two-inventory-partition-name-contracts-to-reach-139-relations"
+      ],
+      "derivation": "在 selftest() 的 fails 统计前追加 scripts 分区脚本名形状与五个树分区文件名形状两条自检，主审计由 191 增至 193 条；七套分布为 19/11/12/13/52/33/193，合计 331→333。",
+      "conclusion": "selftest_summary 记录 quality_audit 193 条、总计 333 条且全部通过。",
+      "application": "收尾时核对 --selftest 输出 333/333 与主审计 193 条。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round582-contract-preserves-info17-and-counts57",
+      "title": "第582轮保持 info 17 条与 counts 57 键不变",
+      "premises": [
+        "round582-selftests-raise-main-audit-to-193-and-total-to-333",
+        "round581-contract-preserves-info17-and-counts57",
+        "round582-adds-two-inventory-partition-name-contracts-to-reach-139-relations"
+      ],
+      "derivation": "本轮只在 _closing_report_semantics 内增加报告字段命名校验，没有新增 quality_audit 的 info 行标签，也没有增减 counts 必填键，因此 info_count 仍为 17、counts 仍为 57 键。",
+      "conclusion": "quality_report 的 info_count=17 且 counts 键数保持 57。",
+      "application": "避免新增语义契约扰动既有报告汇总键与信息条数。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round582-relations-belong-to-script-inventory-label",
+      "title": "第582轮两条新关系均归属 data/script_inventory_report.json 标签",
+      "premises": [
+        "round582-adds-two-inventory-partition-name-contracts-to-reach-139-relations",
+        "round581-relations-belong-to-script-inventory-label",
+        "round582-contract-preserves-info17-and-counts57"
+      ],
+      "derivation": "两条新关系的 label 都填 data/script_inventory_report.json，校验字段分别属于 check_script_inventory.build_report 的顶层 scripts 清单与 data/docs/schema/top/top_dirs 五个分区，故标签与字段归属一致。",
+      "conclusion": "新关系在标签分布上继续计入 data/script_inventory_report.json（43→45 条）。",
+      "application": "按报告标签过滤语义关系时，两条命名契约归入 script_inventory 报告。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round582-fixtures-accept-valid-basenames-without-real-data-change",
+      "title": "第582轮只补合法 basename 边界夹具，不改真实报告",
+      "premises": [
+        "round582-relation-matrix-covers-script-and-tree-partition-names",
+        "round581-fixtures-adjusted-to-valid-tokens-without-real-data-change",
+        "round582-adds-two-inventory-partition-name-contracts-to-reach-139-relations"
+      ],
+      "derivation": "真实磁盘报告与 base_510 夹具的脚本名和树分区清单本就满足纯文件名约束，仅新增合成边界夹具验证 a-b.sh、rules.json、.nojekyll、knowledge-schema.json、README.md 与无斜杠目录名可通过，并验证路径/错后缀样例被拒绝，未修改真实报告内容。",
+      "conclusion": "两条新命名契约对真实报告零误报，合成夹具只用于回归边界。",
+      "application": "后续自检可复用这些夹具验证新命名约束不误伤合法报告。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round582-bumps-version-to-0.9.310-and-page-leaves-to-82767",
+      "title": "第582轮版本升至 0.9.310，页面叶值 82,686→82,767",
+      "premises": [
+        "round582-selftests-raise-main-audit-to-193-and-total-to-333",
+        "round582-contract-preserves-info17-and-counts57",
+        "round581-bumps-version-to-0.9.309-and-page-leaves-to-82686"
+      ],
+      "derivation": "本轮新增 9 条 verified 定理（1373→1382），每条 9 个叶值共增加 81 个叶值，页面叶值由 82,686 升至 82,767；知识库版本由 0.9.309 升至 0.9.310。",
+      "conclusion": "index.json 与 README 的版本为 0.9.310，page_freshness 报告的 leaf_count 为 82,767。",
+      "application": "收尾重建页面后以 version=0.9.310、leaf_count=82767 核对新鲜度报告与发布副本。",
       "confidence": "verified"
     }
   ]

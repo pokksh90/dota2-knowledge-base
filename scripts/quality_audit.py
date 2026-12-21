@@ -1151,6 +1151,18 @@ annotations 五类异常文件 token 契约与 runbook expected 属于 actual �
 夹具与合法边界夹具零误报，拒绝路径分隔符/空白 token 与非 actual/非法后缀的 expected，并核对关系顺序。
 主审计自检 189→191 条、七套合计 329→331 条（19/11/12/13/52/33/191）；info 仍 17 条、counts 仍 57 键；
 新增 9 条 verified 定理（1364→1373），版本升至 0.9.309、页面叶值 82,605→82,686。
+
+第 582 轮：给 script_inventory_report 的六个目录树分区补清单项命名形状契约。check_script_inventory 的
+TREE_ENTRY_RE/DATA_ENTRY_RE/DOCS_ENTRY_RE/SCHEMA_ENTRY_RE/TOP_ENTRY_RE/TOP_DIR_RE 与 actual_* 只收
+纯文件名，因此 scripts 分区四类清单每项必为 *.py/*.sh 脚本名；data/schema 为 *.json、docs 为 *.html/*.py/*.md
+或 .nojekyll、top 为 *.md/*.json、top_dirs 为无前导点目录名，且全部满足目录树文件 token 形状。
+此前只校验差集守恒、去重排序与元素类型，未约束分区清单本身的文件后缀与路径形态。
+CLOSING_SEMANTIC_RELATIONS 由 137 条扩为 139 条（新增 inventory-script-partition-name-shapes 与
+inventory-tree-partition-name-shapes），relation_matrix 同步补两条负面 mutator。新增两条主审计自检：
+scripts 分区脚本名契约与五个树分区文件名契约分别用真实磁盘报告、base_510 夹具与合法边界夹具零误报，
+拒绝路径分隔符、错后缀与带斜杠目录名，并核对关系顺序。
+主审计自检 191→193 条、七套合计 331→333 条（19/11/12/13/52/33/193）；info 仍 17 条、counts 仍 57 键；
+新增 9 条 verified 定理（1373→1382），版本升至 0.9.310、页面叶值 82,686→82,767。
 """
 import hashlib
 import importlib
@@ -1892,6 +1904,8 @@ CLOSING_SEMANTIC_RELATIONS = (
     {"id": "inventory-runbook-name-list-shapes", "label": "data/script_inventory_report.json", "description": "runbook 的 expected/mentioned/prose_mentioned/prose_only/all_mentioned/missing/ghost 须均为字符串数组"},
     {"id": "inventory-annotations-file-token-shapes", "label": "data/script_inventory_report.json", "description": "annotations 的五类异常文件项须匹配目录树文件 token 形状（非空、无空白与路径分隔符）"},
     {"id": "inventory-runbook-expected-subset-actual", "label": "data/script_inventory_report.json", "description": "runbook.expected 每项须属顶层 actual 且为 *.py/*.sh 脚本名"},
+    {"id": "inventory-script-partition-name-shapes", "label": "data/script_inventory_report.json", "description": "scripts 分区四类清单每项须匹配 *.py/*.sh 纯脚本名形状"},
+    {"id": "inventory-tree-partition-name-shapes", "label": "data/script_inventory_report.json", "description": "data/docs/schema/top/top_dirs 分区四类清单每项须匹配目录树抽取的纯文件名形状"},
 
     {"id": "leveling-error-count-length", "label": "data/leveling_budget_report.json", "description": "error_count 等于 errors 长度"},
     {"id": "leveling-variant-count-length", "label": "data/leveling_budget_report.json", "description": "variant_count 等于 variants 长度"},
@@ -2019,6 +2033,13 @@ _SEM_INVENTORY_RUNBOOK_NAME_LIST_KEYS = (
 )
 # 第581轮：check_script_inventory.FILE_TOKEN_RE 同口径的目录树文件 token（可选点前缀加段式文件名）。
 _SEM_INVENTORY_FILE_TOKEN_RE = re.compile(r"^\.?[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*$")
+# 第582轮：五个树分区清单的文件名后缀域（data/schema 为 json，docs 允许 .nojekyll，top 为 md/json，top_dirs 无后缀）。
+_SEM_INVENTORY_TREE_PART_EXTS = {
+    "data": (".json",),
+    "docs": (".html", ".py", ".md"),
+    "schema": (".json",),
+    "top": (".md", ".json"),
+}
 # _annotations() 按 TOP_DIR_RE/TOP_ENTRY_RE 把文件行归入五个作用域，SCOPE_ROLES 声明各作用域允许的职责前缀；
 # prefix_scope_invalid 即「前缀在十五词词表内但不属该作用域允许集合」，scope 为 null 时允许集合按空集处理。
 _SEM_INVENTORY_SCOPE_ROLES = {
@@ -2686,8 +2707,43 @@ def _closing_report_semantics(label, doc):
                         bad("%s.%s" % (name, suffix), "长度须等于 counts.%s" % ck)
             return good
         check_part("scripts", doc, "", check_ok=False)
+        _bad_script_names_582 = []
+        for _k in ("documented", "actual", "undocumented", "ghost"):
+            _seq = doc.get(_k)
+            if isinstance(_seq, list) and all(isinstance(x, str) for x in _seq):
+                if any(not x.endswith((".py", ".sh"))
+                       or not _SEM_INVENTORY_FILE_TOKEN_RE.fullmatch(x) for x in _seq):
+                    _bad_script_names_582.append(_k)
+        if _bad_script_names_582:
+            bad("scripts", "四类清单每项须匹配 *.py/*.sh 纯脚本名形状（异常：%s）"
+                % "/".join(_bad_script_names_582))
         for name in ("data", "docs", "schema", "top", "top_dirs"):
             check_part(name, doc.get(name), name)
+        _bad_tree_names_582 = []
+        for _pn in ("data", "docs", "schema", "top", "top_dirs"):
+            _pd = doc.get(_pn)
+            if not isinstance(_pd, dict):
+                continue
+            for _k in ("documented", "actual", "undocumented", "ghost"):
+                _seq = _pd.get(_k)
+                if not (isinstance(_seq, list) and all(isinstance(x, str) for x in _seq)):
+                    continue
+                for _x in _seq:
+                    if _SEM_INVENTORY_FILE_TOKEN_RE.fullmatch(_x) is None:
+                        _bad_name = True
+                    elif _pn == "docs" and _x == ".nojekyll":
+                        _bad_name = False
+                    elif _pn == "top_dirs":
+                        _bad_name = _x.startswith(".")
+                    else:
+                        _bad_name = not _x.endswith(_SEM_INVENTORY_TREE_PART_EXTS[_pn])
+                    if _bad_name:
+                        _bad_tree_names_582.append("%s.%s" % (_pn, _k))
+                        break
+        if _bad_tree_names_582:
+            bad("data/docs/schema/top/top_dirs",
+                "四类清单每项须匹配目录树抽取的纯文件名形状（异常：%s）"
+                % "/".join(_bad_tree_names_582))
         anno = doc.get("annotations")
         if isinstance(anno, dict):
             if tuple(anno) != _SEM_INVENTORY_ANNO_KEYS:
@@ -7156,6 +7212,16 @@ def selftest():
         def mut_inventory_rb_expected_outside_actual_581(doc):
             doc["runbook"]["expected"] = ["quality_audit.py", "ghost.py"]
 
+        def mut_inventory_script_name_bad_582(doc):
+            doc["documented"] = ["quality_audit.py", "sub/x.py"]
+            doc["actual"] = ["quality_audit.py", "sub/x.py"]
+
+        def mut_inventory_tree_name_bad_582(doc):
+            doc["data"]["documented"] = ["sub/x.json"]
+            doc["data"]["actual"] = ["sub/x.json"]
+            doc["top_dirs"]["documented"] = ["docs/"]
+            doc["top_dirs"]["actual"] = ["docs/"]
+
         relation_matrix = {
             "count-claims-counts-sum": ("data/count_claim_report.json", mut_set("counts.OK", 1), "三分类之和须等于 claim_count"),
             "count-untagged-length": ("data/count_claim_report.json", mut_many(mut_set("counts.UNTAGGED", 1), mut_set("untagged", [])), "长度须等于 counts.UNTAGGED"),
@@ -7254,6 +7320,8 @@ def selftest():
             "inventory-runbook-name-list-shapes": ("data/script_inventory_report.json", mut_inventory_rb_list_bad_580, "须均为字符串数组"),
             "inventory-annotations-file-token-shapes": ("data/script_inventory_report.json", mut_inventory_anno_token_bad_581, "五类异常文件须匹配目录树文件 token 形状"),
             "inventory-runbook-expected-subset-actual": ("data/script_inventory_report.json", mut_inventory_rb_expected_outside_actual_581, "每项须属顶层 actual 且为 *.py/*.sh 脚本名"),
+            "inventory-script-partition-name-shapes": ("data/script_inventory_report.json", mut_inventory_script_name_bad_582, "四类清单每项须匹配 *.py/*.sh 纯脚本名形状"),
+            "inventory-tree-partition-name-shapes": ("data/script_inventory_report.json", mut_inventory_tree_name_bad_582, "四类清单每项须匹配目录树抽取的纯文件名形状"),
             "leveling-error-count-length": ("data/leveling_budget_report.json", mut_set("error_count", 1), "error_count 须等于 errors 长度"),
             "leveling-variant-count-length": ("data/leveling_budget_report.json", mut_set("variant_count", 2), "variant_count 须等于 variants 长度"),
             "leveling-variant-item-shape": ("data/leveling_budget_report.json", mut_set("variants", [["x"]]), "variants[0] 须为 [slug, desc, dict] 三元数组"),
@@ -13685,6 +13753,114 @@ def selftest():
             print("quality_audit: selftest round581 inventory runbook expected error %s: %s" % (type(_e).__name__, _e))
         record("inventory-runbook-expected-subset-actual-accept-real-base-and-boundary-reject-outside",
                inv_rb_exp_ok_581)
+
+        # 第582轮：script_inventory scripts 分区脚本名形状与五个树分区文件名形状两条语义契约。
+        inv_script_names_ok_582 = False
+        try:
+            _inv_sn_label_582 = "data/script_inventory_report.json"
+            with open(os.path.join(ROOT, "data", "script_inventory_report.json"), encoding="utf-8") as _f582s:
+                _inv_sn_disk_582 = json.load(_f582s)
+            _inv_sn_base_582 = json.loads(json.dumps(base_510[_inv_sn_label_582]))
+            _inv_sn_bound_582 = json.loads(json.dumps(_inv_sn_base_582))
+            _inv_sn_bound_582["documented"] = ["a-b.sh"]
+            _inv_sn_bound_582["actual"] = ["a-b.sh"]
+            _inv_sn_bound_582["runbook"]["expected"] = ["a-b.sh"]
+            _inv_sn_bound_582["runbook"]["mentioned"] = ["a-b.sh"]
+            _inv_sn_bound_582["runbook"]["all_mentioned"] = ["a-b.sh"]
+            _inv_sn_bad_slash_582 = json.loads(json.dumps(_inv_sn_base_582))
+            _inv_sn_bad_slash_582["documented"] = ["sub/x.py"]
+            _inv_sn_bad_ext_582 = json.loads(json.dumps(_inv_sn_base_582))
+            _inv_sn_bad_ext_582["documented"] = ["README.md"]
+            _inv_sn_bad_ext_582["actual"] = ["README.md"]
+            _inv_sn_disk_issues_582 = _closing_report_semantics(_inv_sn_label_582, _inv_sn_disk_582)
+            _inv_sn_base_issues_582 = _closing_report_semantics(_inv_sn_label_582, _inv_sn_base_582)
+            _inv_sn_bound_txt_582 = " ".join(_closing_report_semantics(_inv_sn_label_582, _inv_sn_bound_582))
+            _inv_sn_slash_txt_582 = " ".join(_closing_report_semantics(_inv_sn_label_582, _inv_sn_bad_slash_582))
+            _inv_sn_ext_txt_582 = " ".join(_closing_report_semantics(_inv_sn_label_582, _inv_sn_bad_ext_582))
+            _rels_582s = [r["id"] for r in CLOSING_SEMANTIC_RELATIONS]
+            inv_script_names_ok_582 = (
+                _inv_sn_disk_issues_582 == []
+                and _inv_sn_base_issues_582 == []
+                and _inv_sn_bound_txt_582 == ""
+                and "四类清单每项须匹配 *.py/*.sh 纯脚本名形状" in _inv_sn_slash_txt_582
+                and "四类清单每项须匹配 *.py/*.sh 纯脚本名形状" in _inv_sn_ext_txt_582
+                and len(set(_rels_582s)) == len(_rels_582s)
+                and "inventory-runbook-expected-subset-actual" in _rels_582s
+                and "inventory-script-partition-name-shapes" in _rels_582s
+                and "inventory-tree-partition-name-shapes" in _rels_582s
+                and _rels_582s.index("inventory-runbook-expected-subset-actual")
+                < _rels_582s.index("inventory-script-partition-name-shapes")
+                < _rels_582s.index("inventory-tree-partition-name-shapes")
+                < _rels_582s.index("leveling-error-count-length")
+            )
+            if not inv_script_names_ok_582:
+                print("quality_audit: selftest round582 inventory script names miss disk_ok=%s base=%r bound=%r badslash=%r badext=%r"
+                      % (_inv_sn_disk_issues_582 == [], " | ".join(_inv_sn_base_issues_582)[:140],
+                         _inv_sn_bound_txt_582[:160], _inv_sn_slash_txt_582[:160],
+                         _inv_sn_ext_txt_582[:160]))
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round582 inventory script names error %s: %s" % (type(_e).__name__, _e))
+        record("inventory-script-partition-name-shapes-accept-real-base-and-boundary-reject-bad-name",
+               inv_script_names_ok_582)
+
+        inv_tree_names_ok_582 = False
+        try:
+            _inv_tn_label_582 = "data/script_inventory_report.json"
+            with open(os.path.join(ROOT, "data", "script_inventory_report.json"), encoding="utf-8") as _f582t:
+                _inv_tn_disk_582 = json.load(_f582t)
+            _inv_tn_base_582 = json.loads(json.dumps(base_510[_inv_tn_label_582]))
+            _inv_tn_bound_582 = json.loads(json.dumps(_inv_tn_base_582))
+            for _pn, _val in (("data", "rules.json"), ("docs", ".nojekyll"),
+                              ("schema", "knowledge-schema.json"), ("top", "README.md"),
+                              ("top_dirs", "data")):
+                _inv_tn_bound_582[_pn].update({
+                    "documented": [_val], "actual": [_val],
+                    "undocumented": [], "ghost": [], "ok": True,
+                })
+                _inv_tn_bound_582["counts"][_pn + "_documented"] = 1
+                _inv_tn_bound_582["counts"][_pn + "_actual"] = 1
+                _inv_tn_bound_582["counts"][_pn + "_undocumented"] = 0
+                _inv_tn_bound_582["counts"][_pn + "_ghost"] = 0
+            _inv_tn_bad_slash_582 = json.loads(json.dumps(_inv_tn_bound_582))
+            _inv_tn_bad_slash_582["data"]["documented"] = ["sub/x.json"]
+            _inv_tn_bad_slash_582["data"]["actual"] = ["sub/x.json"]
+            _inv_tn_bad_ext_582 = json.loads(json.dumps(_inv_tn_bound_582))
+            _inv_tn_bad_ext_582["schema"]["documented"] = ["schema.yaml"]
+            _inv_tn_bad_ext_582["schema"]["actual"] = ["schema.yaml"]
+            _inv_tn_bad_dir_582 = json.loads(json.dumps(_inv_tn_bound_582))
+            _inv_tn_bad_dir_582["top_dirs"]["documented"] = ["docs/"]
+            _inv_tn_bad_dir_582["top_dirs"]["actual"] = ["docs/"]
+            _inv_tn_disk_issues_582 = _closing_report_semantics(_inv_tn_label_582, _inv_tn_disk_582)
+            _inv_tn_base_issues_582 = _closing_report_semantics(_inv_tn_label_582, _inv_tn_base_582)
+            _inv_tn_bound_txt_582 = " ".join(_closing_report_semantics(_inv_tn_label_582, _inv_tn_bound_582))
+            _inv_tn_slash_txt_582 = " ".join(_closing_report_semantics(_inv_tn_label_582, _inv_tn_bad_slash_582))
+            _inv_tn_ext_txt_582 = " ".join(_closing_report_semantics(_inv_tn_label_582, _inv_tn_bad_ext_582))
+            _inv_tn_dir_txt_582 = " ".join(_closing_report_semantics(_inv_tn_label_582, _inv_tn_bad_dir_582))
+            _rels_582t = [r["id"] for r in CLOSING_SEMANTIC_RELATIONS]
+            inv_tree_names_ok_582 = (
+                _inv_tn_disk_issues_582 == []
+                and _inv_tn_base_issues_582 == []
+                and _inv_tn_bound_txt_582 == ""
+                and "四类清单每项须匹配目录树抽取的纯文件名形状" in _inv_tn_slash_txt_582
+                and "四类清单每项须匹配目录树抽取的纯文件名形状" in _inv_tn_ext_txt_582
+                and "四类清单每项须匹配目录树抽取的纯文件名形状" in _inv_tn_dir_txt_582
+                and len(set(_rels_582t)) == len(_rels_582t)
+                and "inventory-script-partition-name-shapes" in _rels_582t
+                and "inventory-tree-partition-name-shapes" in _rels_582t
+                and "leveling-error-count-length" in _rels_582t
+                and _rels_582t.index("inventory-script-partition-name-shapes")
+                < _rels_582t.index("inventory-tree-partition-name-shapes")
+                < _rels_582t.index("leveling-error-count-length")
+            )
+            if not inv_tree_names_ok_582:
+                print("quality_audit: selftest round582 inventory tree names miss disk_ok=%s base=%r bound=%r badslash=%r badext=%r baddir=%r"
+                      % (_inv_tn_disk_issues_582 == [], " | ".join(_inv_tn_base_issues_582)[:140],
+                         _inv_tn_bound_txt_582[:160], _inv_tn_slash_txt_582[:160],
+                         _inv_tn_ext_txt_582[:160], _inv_tn_dir_txt_582[:160]))
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round582 inventory tree names error %s: %s" % (type(_e).__name__, _e))
+        record("inventory-tree-partition-name-shapes-accept-real-base-and-boundary-reject-bad-name",
+               inv_tree_names_ok_582)
 
     fails = sum(1 for _, ok in results if not ok)
     print("quality_audit: selftest %d/%d passed" % (len(results) - fails, len(results)))
