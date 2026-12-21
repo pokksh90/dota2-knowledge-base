@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-21 10:22"
+    "last_updated": "2026-12-21 11:20"
   },
   "inferences": [
     {
@@ -17955,6 +17955,123 @@
       "derivation": "本轮新增 9 条 verified 定理（1373→1382），每条 9 个叶值共增加 81 个叶值，页面叶值由 82,686 升至 82,767；知识库版本由 0.9.309 升至 0.9.310。",
       "conclusion": "index.json 与 README 的版本为 0.9.310，page_freshness 报告的 leaf_count 为 82,767。",
       "application": "收尾重建页面后以 version=0.9.310、leaf_count=82767 核对新鲜度报告与发布副本。",
+      "confidence": "verified"
+    },
+    {
+      "id": "skill-over-level-detail-encodes-skill-count-and-cap-1to4",
+      "title": "order.over-level 硬错 detail 编码技能名、越级次数与 1~4 可加点档位",
+      "premises": [
+        "round578-adds-two-skill-semantic-contracts-to-reach-131-relations",
+        "skill-warning-detail-strings-carry-key-and-length",
+        "round582-adds-two-inventory-partition-name-contracts-to-reach-139-relations"
+      ],
+      "derivation": "audit_skill_plans.build_report() 在 order 循环里统计每技能出现次数 n，cap_of(ab[sk]) 对非零成长数组返回 max(1,min(4,min(lens)))，且仅当 n>cap 时追加 ('order.over-level','%s %d>%d' % (sk,n,cap))；故 detail 必由无空白技能名、规范十进制次数与 1~4 档位按空格和大于号拼成，且次数严格大于档位。",
+      "conclusion": "check=order.over-level 的 errors 条目 detail 满足「<技能> <次数>><档位>」格式，次数大于档位且档位只在 1~4 之间。",
+      "application": "审计报告语义校验可直接拒绝次数不大于档位、档位越界或带前导零的 over-level detail。",
+      "confidence": "verified"
+    },
+    {
+      "id": "skill-budget-math-detail-encodes-unsatisfied-14-arithmetic",
+      "title": "then.budget-math 硬错 detail 只在 a+b≠c 或 c≠14 时追加的规范等式",
+      "premises": [
+        "round578-adds-two-skill-semantic-contracts-to-reach-131-relations",
+        "skill-plan-empty-error-details-are-limited-to-three-generator-checks",
+        "round582-adds-two-inventory-partition-name-contracts-to-reach-139-relations"
+      ],
+      "derivation": "audit_skill_plans.build_report() 用 BUDGET 正则从 then 抽取 a/b/c，仅当 a+b!=c 或 c!=14 时追加 ('then.budget-math','%d+%d=%d' % (a,b,c))；%d 输出无前导零 ASCII 十进制，故 detail 必为规范等式且不满足「a+b=c=14」这一自洽预算条件。",
+      "conclusion": "check=then.budget-math 的 errors 条目 detail 为规范 ASCII「a+b=c」，且 a+b≠c 或 c≠14 至少一条成立。",
+      "application": "语义审计可据等式本身复算触发条件，拒绝 7+7=14 这类本应通过预算检查的 detail。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round583-adds-two-skill-detail-contracts-to-reach-141-relations",
+      "title": "第583轮补两条 skill_plan 算术硬错 detail 语义关系到 141 条",
+      "premises": [
+        "skill-over-level-detail-encodes-skill-count-and-cap-1to4",
+        "skill-budget-math-detail-encodes-unsatisfied-14-arithmetic",
+        "round582-adds-two-inventory-partition-name-contracts-to-reach-139-relations"
+      ],
+      "derivation": "两条新契约分别约束 order.over-level 与 then.budget-math 的 detail 形状和触发算术，追加到 CLOSING_SEMANTIC_RELATIONS 末尾后，关系总数由第582轮的 139 条增至 141 条。",
+      "conclusion": "CLOSING_SEMANTIC_RELATIONS 为 141 条，新增 skill-error-over-level-detail-shape 与 skill-error-budget-math-detail-shape。",
+      "application": "审计关系清单与 relation_matrix 的键集应按 141 条对齐。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round583-relation-matrix-covers-over-level-and-budget-math-details",
+      "title": "第583轮 relation_matrix 为两条 skill detail 契约各配负面 mutator",
+      "premises": [
+        "round583-adds-two-skill-detail-contracts-to-reach-141-relations",
+        "round582-relation-matrix-covers-script-and-tree-partition-names",
+        "skill-over-level-detail-encodes-skill-count-and-cap-1to4"
+      ],
+      "derivation": "relation_matrix 对每条关系注入最少反例并检查对应诊断子串：over-level 注入 skill 1>4（次数不大于档位），budget-math 注入 7+7=14（自洽落 14 本不应追加），两条诊断分别含次数大于 1~4 档位与 a+b!=c 或 c!=14 文案。",
+      "conclusion": "relation_matrix 覆盖两条新关系的负面夹具且矩阵键集与 141 条关系一一对应。",
+      "application": "后续精简关系或改诊断文案时必须同步维护这两条 mutator。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round583-selftests-raise-main-audit-to-195-and-total-to-335",
+      "title": "第583轮常驻自检使主审计达 195 条、七套合计 335 条",
+      "premises": [
+        "round583-relation-matrix-covers-over-level-and-budget-math-details",
+        "round582-selftests-raise-main-audit-to-193-and-total-to-333",
+        "round583-adds-two-skill-detail-contracts-to-reach-141-relations"
+      ],
+      "derivation": "selftest() 末尾新增两条主审计自检，分别用真实磁盘报告、base_510 夹具与合法边界验证 over-level 和 budget-math detail 零误报并拒绝坏样例；主审计由 193 增至 195 条，七套合计由 333 增至 335 条，分布为 19/11/12/13/52/33/195。",
+      "conclusion": "quality_audit --selftest 输出 195/195，七套汇总为 335/335，readonly 仍为 8/8。",
+      "application": "自检汇总报告应写 case_total=335、quality_audit 套件 195。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round583-contract-preserves-info17-and-counts57",
+      "title": "第583轮只读契约不改变 info 17 条与 counts 57 键",
+      "premises": [
+        "round583-selftests-raise-main-audit-to-195-and-total-to-335",
+        "round582-contract-preserves-info17-and-counts57",
+        "round583-adds-two-skill-detail-contracts-to-reach-141-relations"
+      ],
+      "derivation": "本轮仅扩展 _closing_report_semantics() 与 selftest() 的只读校验分支，不增删 INFO 追加点也不改 counts 键集合，因此 info 维持 17 条、counts 维持 57 键。",
+      "conclusion": "主审计报告保持 0 error/0 warning/17 info，counts 为 57 键。",
+      "application": "收尾核对质量报告时 info_count 与 len(counts) 应保持 17 与 57。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round583-relations-belong-to-skill-plan-audit-label",
+      "title": "第583轮两条新关系均归属 data/skill_plan_audit.json 标签",
+      "premises": [
+        "round583-adds-two-skill-detail-contracts-to-reach-141-relations",
+        "round582-relations-belong-to-script-inventory-label",
+        "round578-relations-belong-to-skill-plan-audit-label"
+      ],
+      "derivation": "两条新关系分别校验 audit_skill_plans.build_report() 生成的 order.over-level 与 then.budget-math 错误条目 detail，故 label 均填 data/skill_plan_audit.json。",
+      "conclusion": "新关系在标签分布上继续计入 data/skill_plan_audit.json。",
+      "application": "按报告标签筛选语义关系时，两条 detail 契约归入 skill_plan 审计报告。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round583-fixtures-accept-boundary-details-without-real-data-change",
+      "title": "第583轮只补 detail 合法与非法边界夹具，不改真实报告",
+      "premises": [
+        "round583-relation-matrix-covers-over-level-and-budget-math-details",
+        "round582-fixtures-accept-valid-basenames-without-real-data-change",
+        "round583-adds-two-skill-detail-contracts-to-reach-141-relations"
+      ],
+      "derivation": "真实磁盘报告与 base_510 的 errors 均为空，天然通过新契约；边界夹具仅放入 skill 5>4、skill 2>1 与 7+8=15、10+5=14、3+4=8、7+7=15 等合法 detail 验证零误报，并放入次数不大于档位、越界档位、前导零、中和落 14 与缺等号样例验证拒绝，未修改真实报告。",
+      "conclusion": "两条 detail 契约对真实报告零误报，合成夹具只用于回归边界。",
+      "application": "后续补 skill 硬错 detail 约束时可复用这些夹具做回归。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round583-bumps-version-to-0.9.311-and-page-leaves-to-82848",
+      "title": "第583轮版本升至 0.9.311，页面叶值 82,767→82,848",
+      "premises": [
+        "round583-selftests-raise-main-audit-to-195-and-total-to-335",
+        "round583-contract-preserves-info17-and-counts57",
+        "round582-bumps-version-to-0.9.310-and-page-leaves-to-82767"
+      ],
+      "derivation": "本轮新增 9 条 verified 定理（1382→1391），每条 9 个叶值共增加 81 个叶值，页面叶值由 82,767 升至 82,848；知识库版本由 0.9.310 升至 0.9.311。",
+      "conclusion": "index.json 与 README 的版本为 0.9.311，page_freshness 报告的 leaf_count 为 82,848。",
+      "application": "收尾重建页面后以 version=0.9.311、leaf_count=82848 核对新鲜度报告与发布副本。",
       "confidence": "verified"
     }
   ]

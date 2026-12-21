@@ -1163,6 +1163,18 @@ scripts 分区脚本名契约与五个树分区文件名契约分别用真实磁
 拒绝路径分隔符、错后缀与带斜杠目录名，并核对关系顺序。
 主审计自检 191→193 条、七套合计 331→333 条（19/11/12/13/52/33/193）；info 仍 17 条、counts 仍 57 键；
 新增 9 条 verified 定理（1373→1382），版本升至 0.9.310、页面叶值 82,686→82,767。
+
+第 583 轮：给 skill_plan_audit 的硬错 detail 补两条由 audit_skill_plans.build_report() 控制流推导的
+格式契约。order.over-level 仅在 cap_of(ab[sk]) 非 0 时判级，cap_of() 返回值被 max(1, min(4, ...)) 封顶，
+detail 由 '%s %d>%d' % (sk, n, cap) 生成，故须为「<无空白技能名> <规范 ASCII 次数>><1~4 档位>」且次数大于档位；
+then.budget-math 仅在 BUDGET 正则命中且 a+b!=c 或 c!=14 时追加，detail 由 '%d+%d=%d' % (a,b,c) 生成，
+故须为规范 ASCII 十进制「a+b=c」且满足 a+b!=c 或 c!=14。此前只校验 check 白名单与 detail 非空，未核对这两类
+硬错 detail 的字段形状与触发算术。CLOSING_SEMANTIC_RELATIONS 由 139 条扩为 141 条（新增
+skill-error-over-level-detail-shape 与 skill-error-budget-math-detail-shape），relation_matrix 同步补两条负面
+mutator。新增两条主审计自检：两条 detail 契约分别用真实磁盘报告、base_510 夹具与合法边界夹具零误报，拒绝
+次数不大于档位、越界档位、前导零以及预算等式中和/落 14 的样例，并核对关系顺序。
+主审计自检 193→195 条、七套合计 333→335 条（19/11/12/13/52/33/195）；info 仍 17 条、counts 仍 57 键；
+新增 9 条 verified 定理（1382→1391），版本升至 0.9.311、页面叶值 82,767→82,848。
 """
 import hashlib
 import importlib
@@ -1948,6 +1960,8 @@ CLOSING_SEMANTIC_RELATIONS = (
     {"id": "skill-keys-error-exclusive-and-not-legacy", "label": "data/skill_plan_audit.json", "description": "errors 中 check=keys 的条目须为对应 hero 的唯一错误且该 hero 不在 legacy_heroes 中（生成器 keys 不符即 continue）"},
     {"id": "skill-warning-detail-format-and-threshold", "label": "data/skill_plan_audit.json", "description": "warnings 的 detail 须为「<键> <长度>」且长度低于对应阈值（order.why.short/talents.why.short < 40、talents.swap.short < 20），order 键非空、talents 键为规范 ASCII 整数"},
     {"id": "skill-counts-keys-order", "label": "data/skill_plan_audit.json", "description": "counts 键集与顺序须恰为 heroes/plans"},
+    {"id": "skill-error-over-level-detail-shape", "label": "data/skill_plan_audit.json", "description": "errors 中 check=order.over-level 的 detail 须为「<技能> <次数>><档位>」且次数大于 1~4 档位（生成器 %s %d>%d 且 cap 限 1~4）"},
+    {"id": "skill-error-budget-math-detail-shape", "label": "data/skill_plan_audit.json", "description": "errors 中 check=then.budget-math 的 detail 须为规范 ASCII「a+b=c」且满足 a+b!=c 或 c!=14（生成器仅在不自洽或未落 14 时追加）"},
 )
 
 # check_count_claims.build_report() 里的固定契约：claims_by_source 以 OrderedDict 六源初始化、counts 以
@@ -2073,6 +2087,10 @@ _SEM_SKILL_ERROR_CHECKS = tuple(n for n in _SEM_SKILL_CHECK_NAMES if n not in _S
 _SEM_SKILL_EMPTY_DETAIL_CHECKS = ("then.no-budget-math", "then.no-lv18", "pending.empty")
 _SEM_SKILL_WARNING_LIMITS = {"order.why.short": 40, "talents.why.short": 40, "talents.swap.short": 20}
 _SEM_SKILL_INT_RE = re.compile(r"^-?(?:0|[1-9][0-9]*)$")
+# build_report() 的 order.over-level detail 由 '%s %d>%d' % (sk, n, cap) 拼出，cap 被 max(1, min(4, ...)) 限在 1~4，
+# 且只在 n > cap 时追加；then.budget-math detail 由 '%d+%d=%d' % (a,b,c) 拼出，且仅在 a+b!=c 或 c!=14 时追加。
+_SEM_SKILL_OVER_LEVEL_RE = re.compile(r"^(\S+) ([1-9][0-9]*)>([1-4])$")
+_SEM_SKILL_BUDGET_MATH_RE = re.compile(r"^(0|[1-9][0-9]*)\+(0|[1-9][0-9]*)=(0|[1-9][0-9]*)$")
 
 # check_leveling_budget.build_report() 同样按固定键序构造：顶层五键、errors 每项 [slug, 阶段, 说明]
 # （外层 for slug in sorted(hb) 使 errors 的 hero 非降序；同一 hero 在 L1/L2 后即 continue，L3 越档循环后
@@ -3236,6 +3254,29 @@ def _closing_report_semantics(label, doc):
                         "须为「<键> <长度>」且长度低于对应阈值（%s 阈值 %d；键格式：%s）"
                         % (_chk_w, _limit_w,
                            "技能名" if _chk_w.startswith("order.") else "规范 ASCII 整数"))
+        # 第583轮：两道算术硬错的 detail 形状直接由追加分支的格式化串与触发条件推出。
+        if isinstance(errors_doc, list):
+            for idx, item in enumerate(errors_doc):
+                if not (isinstance(item, dict) and isinstance(item.get("check"), str)
+                        and isinstance(item.get("detail"), str)):
+                    continue
+                _chk_e = item["check"]
+                _detail_e = item["detail"]
+                if _chk_e == "order.over-level":
+                    _m_ol = _SEM_SKILL_OVER_LEVEL_RE.fullmatch(_detail_e)
+                    if _m_ol is None or int(_m_ol.group(2)) <= int(_m_ol.group(3)):
+                        bad("errors[%d].detail" % idx,
+                            "须为「<技能> <次数>><档位>」且次数大于 1~4 档位（over-level 生成器：%s %d>%d，cap 限 1~4）")
+                elif _chk_e == "then.budget-math":
+                    _m_bm = _SEM_SKILL_BUDGET_MATH_RE.fullmatch(_detail_e)
+                    if _m_bm is None:
+                        bad("errors[%d].detail" % idx,
+                            "须为规范 ASCII「a+b=c」且满足 a+b!=c 或 c!=14（budget-math 生成器：%d+%d=%d）")
+                    else:
+                        _ba, _bb, _bc = (int(_m_bm.group(i)) for i in (1, 2, 3))
+                        if _ba + _bb == _bc and _bc == 14:
+                            bad("errors[%d].detail" % idx,
+                                "须为规范 ASCII「a+b=c」且满足 a+b!=c 或 c!=14（预算自洽落 14 时不会追加 then.budget-math）")
         gaps = doc.get("data_gaps")
         if not isinstance(gaps, list) or any(
                 not (isinstance(g, dict) and isinstance(g.get("hero"), str) and isinstance(g.get("skill"), str))
@@ -7362,6 +7403,8 @@ def selftest():
             "skill-keys-error-exclusive-and-not-legacy": ("data/skill_plan_audit.json", mut_set("errors", [{"hero": "a", "check": "keys", "detail": "x"}, {"hero": "a", "check": "confidence", "detail": "x"}]), "check 为 keys 时同一 hero 不得再有其他错误"),
             "skill-warning-detail-format-and-threshold": ("data/skill_plan_audit.json", mut_set("warnings", [{"hero": "a", "check": "order.why.short", "detail": "x 40"}]), "warnings[0].detail 须为「<键> <长度>」且长度低于对应阈值"),
             "skill-counts-keys-order": ("data/skill_plan_audit.json", mut_skill_counts_swap_523, "counts 键集与顺序须恰为 heroes/plans"),
+            "skill-error-over-level-detail-shape": ("data/skill_plan_audit.json", mut_set("errors", [{"hero": "a", "check": "order.over-level", "detail": "skill 1>4"}]), "detail 须为「<技能> <次数>><档位>」且次数大于 1~4 档位"),
+            "skill-error-budget-math-detail-shape": ("data/skill_plan_audit.json", mut_set("errors", [{"hero": "a", "check": "then.budget-math", "detail": "7+7=14"}]), "detail 须为规范 ASCII「a+b=c」且满足 a+b!=c 或 c!=14"),
         }
         matrix_ok = (set(relation_matrix) == set(rel_ids) and len(relations) == len(rel_ids))
         for r in relations:
@@ -13861,6 +13904,99 @@ def selftest():
             print("quality_audit: selftest round582 inventory tree names error %s: %s" % (type(_e).__name__, _e))
         record("inventory-tree-partition-name-shapes-accept-real-base-and-boundary-reject-bad-name",
                inv_tree_names_ok_582)
+
+        # 第583轮：skill_plan_audit 两条硬错 detail（order.over-level / then.budget-math）格式契约。
+        skill_over_detail_ok_583 = False
+        try:
+            _sk_ol_label_583 = "data/skill_plan_audit.json"
+            with open(os.path.join(ROOT, "data", "skill_plan_audit.json"), encoding="utf-8") as _f583o:
+                _sk_ol_disk_583 = json.load(_f583o)
+            _sk_ol_base_583 = json.loads(json.dumps(base_510[_sk_ol_label_583]))
+            _sk_ol_bound_583 = json.loads(json.dumps(_sk_ol_base_583))
+            _sk_ol_bound_583["errors"] = [
+                {"hero": "a", "check": "order.over-level", "detail": "skill 5>4"},
+                {"hero": "b", "check": "order.over-level", "detail": "skill 2>1"},
+            ]
+            _sk_ol_bad_le_583 = json.loads(json.dumps(_sk_ol_base_583))
+            _sk_ol_bad_le_583["errors"] = [{"hero": "a", "check": "order.over-level", "detail": "skill 1>4"}]
+            _sk_ol_bad_cap_583 = json.loads(json.dumps(_sk_ol_base_583))
+            _sk_ol_bad_cap_583["errors"] = [{"hero": "a", "check": "order.over-level", "detail": "skill 5>5"}]
+            _sk_ol_bad_zero_583 = json.loads(json.dumps(_sk_ol_base_583))
+            _sk_ol_bad_zero_583["errors"] = [{"hero": "a", "check": "order.over-level", "detail": "skill 05>4"}]
+            _sk_ol_disk_issues_583 = _closing_report_semantics(_sk_ol_label_583, _sk_ol_disk_583)
+            _sk_ol_base_issues_583 = _closing_report_semantics(_sk_ol_label_583, _sk_ol_base_583)
+            _sk_ol_bound_txt_583 = " ".join(_closing_report_semantics(_sk_ol_label_583, _sk_ol_bound_583))
+            _sk_ol_le_txt_583 = " ".join(_closing_report_semantics(_sk_ol_label_583, _sk_ol_bad_le_583))
+            _sk_ol_cap_txt_583 = " ".join(_closing_report_semantics(_sk_ol_label_583, _sk_ol_bad_cap_583))
+            _sk_ol_zero_txt_583 = " ".join(_closing_report_semantics(_sk_ol_label_583, _sk_ol_bad_zero_583))
+            _rels_583o = [r["id"] for r in CLOSING_SEMANTIC_RELATIONS]
+            skill_over_detail_ok_583 = (
+                _sk_ol_disk_issues_583 == []
+                and _sk_ol_base_issues_583 == []
+                and _sk_ol_bound_txt_583 == ""
+                and "次数大于 1~4 档位" in _sk_ol_le_txt_583
+                and "次数大于 1~4 档位" in _sk_ol_cap_txt_583
+                and "次数大于 1~4 档位" in _sk_ol_zero_txt_583
+                and len(set(_rels_583o)) == len(_rels_583o)
+                and "skill-counts-keys-order" in _rels_583o
+                and "skill-error-over-level-detail-shape" in _rels_583o
+                and "skill-error-budget-math-detail-shape" in _rels_583o
+                and _rels_583o.index("skill-counts-keys-order")
+                < _rels_583o.index("skill-error-over-level-detail-shape")
+                < _rels_583o.index("skill-error-budget-math-detail-shape")
+            )
+            if not skill_over_detail_ok_583:
+                print("quality_audit: selftest round583 skill over-level detail miss disk_ok=%s base=%r bound=%r le=%r cap=%r zero=%r"
+                      % (_sk_ol_disk_issues_583 == [], " | ".join(_sk_ol_base_issues_583)[:140],
+                         _sk_ol_bound_txt_583[:160], _sk_ol_le_txt_583[:160],
+                         _sk_ol_cap_txt_583[:160], _sk_ol_zero_txt_583[:160]))
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round583 skill over-level detail error %s: %s" % (type(_e).__name__, _e))
+        record("skill-over-level-error-detail-shape-accept-real-and-boundary-reject-bad-format",
+               skill_over_detail_ok_583)
+
+        skill_budget_detail_ok_583 = False
+        try:
+            _sk_bm_label_583 = "data/skill_plan_audit.json"
+            with open(os.path.join(ROOT, "data", "skill_plan_audit.json"), encoding="utf-8") as _f583b:
+                _sk_bm_disk_583 = json.load(_f583b)
+            _sk_bm_base_583 = json.loads(json.dumps(base_510[_sk_bm_label_583]))
+            _sk_bm_bound_583 = json.loads(json.dumps(_sk_bm_base_583))
+            _sk_bm_bound_583["errors"] = [
+                {"hero": "a", "check": "then.budget-math", "detail": "7+8=15"},
+                {"hero": "b", "check": "then.budget-math", "detail": "10+5=14"},
+                {"hero": "c", "check": "then.budget-math", "detail": "3+4=8"},
+                {"hero": "d", "check": "then.budget-math", "detail": "7+7=15"},
+            ]
+            _sk_bm_bad_self_583 = json.loads(json.dumps(_sk_bm_base_583))
+            _sk_bm_bad_self_583["errors"] = [{"hero": "a", "check": "then.budget-math", "detail": "7+7=14"}]
+            _sk_bm_bad_lead_583 = json.loads(json.dumps(_sk_bm_base_583))
+            _sk_bm_bad_lead_583["errors"] = [{"hero": "a", "check": "then.budget-math", "detail": "07+7=14"}]
+            _sk_bm_bad_fmt_583 = json.loads(json.dumps(_sk_bm_base_583))
+            _sk_bm_bad_fmt_583["errors"] = [{"hero": "a", "check": "then.budget-math", "detail": "7+7"}]
+            _sk_bm_disk_issues_583 = _closing_report_semantics(_sk_bm_label_583, _sk_bm_disk_583)
+            _sk_bm_base_issues_583 = _closing_report_semantics(_sk_bm_label_583, _sk_bm_base_583)
+            _sk_bm_bound_txt_583 = " ".join(_closing_report_semantics(_sk_bm_label_583, _sk_bm_bound_583))
+            _sk_bm_self_txt_583 = " ".join(_closing_report_semantics(_sk_bm_label_583, _sk_bm_bad_self_583))
+            _sk_bm_lead_txt_583 = " ".join(_closing_report_semantics(_sk_bm_label_583, _sk_bm_bad_lead_583))
+            _sk_bm_fmt_txt_583 = " ".join(_closing_report_semantics(_sk_bm_label_583, _sk_bm_bad_fmt_583))
+            skill_budget_detail_ok_583 = (
+                _sk_bm_disk_issues_583 == []
+                and _sk_bm_base_issues_583 == []
+                and _sk_bm_bound_txt_583 == ""
+                and "须为规范 ASCII「a+b=c」且满足 a+b!=c 或 c!=14" in _sk_bm_self_txt_583
+                and "须为规范 ASCII「a+b=c」且满足 a+b!=c 或 c!=14" in _sk_bm_lead_txt_583
+                and "须为规范 ASCII「a+b=c」且满足 a+b!=c 或 c!=14" in _sk_bm_fmt_txt_583
+            )
+            if not skill_budget_detail_ok_583:
+                print("quality_audit: selftest round583 skill budget-math detail miss disk_ok=%s base=%r bound=%r self=%r lead=%r fmt=%r"
+                      % (_sk_bm_disk_issues_583 == [], " | ".join(_sk_bm_base_issues_583)[:140],
+                         _sk_bm_bound_txt_583[:160], _sk_bm_self_txt_583[:160],
+                         _sk_bm_lead_txt_583[:160], _sk_bm_fmt_txt_583[:160]))
+        except Exception as _e:  # noqa: BLE001
+            print("quality_audit: selftest round583 skill budget-math detail error %s: %s" % (type(_e).__name__, _e))
+        record("skill-budget-math-error-detail-shape-accept-real-and-boundary-reject-bad",
+               skill_budget_detail_ok_583)
 
     fails = sum(1 for _, ok in results if not ok)
     print("quality_audit: selftest %d/%d passed" % (len(results) - fails, len(results)))
