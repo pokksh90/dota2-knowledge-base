@@ -3,7 +3,7 @@
     "title": "逻辑推理洞察（定理层）",
     "description": "由 rules.json 底层规则纯逻辑推导出的洞察，非网上直接抄录。每条含 前提→推导→结论→应用 完整链条，可回溯验证。",
     "confidence_legend": "verified=公式确定且推导严谨；reasoned=逻辑成立但含定性假设；assumption=含较强假设需实测验证。",
-    "last_updated": "2026-12-21 13:19"
+    "last_updated": "2026-12-21 14:20"
   },
   "inferences": [
     {
@@ -18306,6 +18306,123 @@
       "derivation": "本轮新增 9 条 verified 定理（1400→1409），每条 9 个叶值共增加 81 个叶值，页面叶值由 82,929 升至 83,010；知识库版本由 0.9.312 升至 0.9.313。",
       "conclusion": "index.json 与 README 的版本为 0.9.313，page_freshness 报告的 leaf_count 为 83,010。",
       "application": "收尾重建页面后以 version=0.9.313、leaf_count=83010 核对新鲜度报告与发布副本。",
+      "confidence": "verified"
+    },
+    {
+      "id": "skill-keys-detail-excludes-canonical-plan-key-list",
+      "title": "skill_plan keys 硬错 detail 不得等于规范 KEYS 列表字面量",
+      "premises": [
+        "skill-confidence-detail-excludes-valid-confidence-tokens",
+        "skill-levels-detail-encodes-canonical-level-lists",
+        "round585-adds-two-skill-error-detail-contracts-to-reach-145-relations"
+      ],
+      "derivation": "audit_skill_plans.build_report() 在 list(plan.keys()) != KEYS 时追加 check=keys、detail=str(list(plan.keys())) 并立即 continue。KEYS 固定为 ['status', 'confidence', 'caveat', 'order', 'then', 'talents', 'pending']；若 detail 恰等于该规范列表字面量，则原键序本身合法，不会进入追加分支，矛盾。",
+      "conclusion": "errors 中 check=keys 的 detail 不得等于 \"['status', 'confidence', 'caveat', 'order', 'then', 'talents', 'pending']\"。",
+      "application": "只读语义契约可拒绝把合法键序误记为 keys 硬错 detail 的报告，同时保留缺键、多键、错序时 str(list) 原样输出。",
+      "confidence": "verified"
+    },
+    {
+      "id": "skill-skill-name-detail-matches-lowercase-ability-token",
+      "title": "skill_plan 技能名硬错 detail 须匹配小写 snake_case 技能键",
+      "premises": [
+        "skill-keys-detail-excludes-canonical-plan-key-list",
+        "skill-levels-detail-encodes-canonical-level-lists",
+        "round585-adds-two-skill-error-detail-contracts-to-reach-145-relations"
+      ],
+      "derivation": "build_report() 对 order.skill.missing 与 order.skill.not-in-slots 直接追加 detail=sk，即 order 条目的技能名。当前 ability_base.json 的 790 个技能键与 hero_base.json 的 790 个槽位技能全部满足 ^[a-z][a-z0-9_]*$（小写 ASCII 字母开头、仅小写字母数字下划线），因此真实报告中的两类硬错 detail 必为规范小写 snake_case 技能键。",
+      "conclusion": "errors 中 check=order.skill.missing 或 order.skill.not-in-slots 的 detail 须匹配 ^[a-z][a-z0-9_]*$，不得含大写、空格、数字或下划线开头。",
+      "application": "语义校验据此拒绝伪造的非法技能名 detail，同时接受任意真实存在的 snake_case 技能键。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round586-adds-two-skill-error-detail-contracts-to-reach-147-relations",
+      "title": "第586轮为 skill 报告补两条 detail 契约，语义关系扩至 147 条",
+      "premises": [
+        "skill-keys-detail-excludes-canonical-plan-key-list",
+        "skill-skill-name-detail-matches-lowercase-ability-token",
+        "round585-adds-two-skill-error-detail-contracts-to-reach-145-relations"
+      ],
+      "derivation": "第585轮结束后 CLOSING_SEMANTIC_RELATIONS 有 145 条；本轮新增 skill-error-keys-detail-shape 与 skill-error-skill-name-detail-shape 两条关系，并同步加入 _closing_report_semantics 的 errors detail 校验分支，故总数 145+2=147。",
+      "conclusion": "CLOSING_SEMANTIC_RELATIONS 为 147 条，剩余 keys 与 order.skill.missing/not-in-slots 两类硬错 detail 均有独立关系与诊断子串。",
+      "application": "后续关系矩阵与自检按新关系 id 及顺序断言覆盖这两类硬错，18 项硬错检查的 detail 语义契约至此全部补齐。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round586-relation-matrix-covers-keys-and-skill-name-details",
+      "title": "第586轮 relation_matrix 新增两条负面 mutator 覆盖 keys 与技能名 detail",
+      "premises": [
+        "round586-adds-two-skill-error-detail-contracts-to-reach-147-relations",
+        "skill-keys-detail-excludes-canonical-plan-key-list",
+        "skill-skill-name-detail-matches-lowercase-ability-token"
+      ],
+      "derivation": "relation_matrix 要求每条 CLOSING_SEMANTIC_RELATIONS 有同 id 的 (label, mutator, expected) 映射；本轮为 keys 关系放入规范 KEYS 列表字面量触发拒绝，为技能名关系放入 'Anti Mage' 触发拒绝，两项期望子串与失败诊断完全对齐。",
+      "conclusion": "relation_matrix 与 147 条关系一一对应，两个新 mutator 分别检测合法 KEYS 字面量与非法技能名。",
+      "application": "quality_audit --selftest 的关系矩阵一致性检查可防止新增契约缺 mutator 或诊断文案漂移。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round586-selftests-raise-main-audit-to-201-and-total-to-341",
+      "title": "第586轮新增两条常驻自检，主审计 201 条、七套合计 341 条",
+      "premises": [
+        "round586-relation-matrix-covers-keys-and-skill-name-details",
+        "skill-keys-detail-excludes-canonical-plan-key-list",
+        "skill-skill-name-detail-matches-lowercase-ability-token"
+      ],
+      "derivation": "主审计在 fails 汇总前新增 skill-keys 与 skill-skill-name 两条自检；每条均验证真实磁盘与 base_510 零误报、合法边界零误报、非法 detail 被拒绝并核对关系顺序。故主审计 199→201 条，七套合计 339→341 条，套件分布为 19/11/12/13/52/33/201。",
+      "conclusion": "quality_audit selftest 主审计 201/201、七套 341/341 通过，readonly 哨兵仍为 8/8。",
+      "application": "收尾时先跑 --selftest 确认 341 条全过，再写 selftest 汇总报告。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round586-contract-preserves-info17-and-counts57",
+      "title": "第586轮不新增报告维度，info 仍 17 条、counts 仍 57 键",
+      "premises": [
+        "round586-adds-two-skill-error-detail-contracts-to-reach-147-relations",
+        "round586-selftests-raise-main-audit-to-201-and-total-to-341",
+        "round585-contract-preserves-info17-and-counts57"
+      ],
+      "derivation": "本轮只在既有 skill 报告 errors detail 校验链内追加 keys 与技能名两个 elif 分支及两条自检，没有新增遍历维度或 info 说明项，也没有改动 counts 的键集合与顺序。",
+      "conclusion": "质量报告保持 0 error / 0 warning / 17 info / 57 counts 键。",
+      "application": "收尾报告与页面内联质量摘要应继续以 info17、counts57 校验。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round586-relations-belong-to-skill-plan-audit-label",
+      "title": "第586轮两条新关系均归属 data/skill_plan_audit.json 标签",
+      "premises": [
+        "round586-adds-two-skill-error-detail-contracts-to-reach-147-relations",
+        "round586-contract-preserves-info17-and-counts57",
+        "round585-relations-belong-to-skill-plan-audit-label"
+      ],
+      "derivation": "本轮两条新关系都只检查 skill_plan_audit 报告的 errors 条目，其 label 与既有 skill 关系相同，均为相对稳定标签 data/skill_plan_audit.json。",
+      "conclusion": "skill-error-keys-detail-shape 与 skill-error-skill-name-detail-shape 的 label 均为 data/skill_plan_audit.json。",
+      "application": "关系矩阵按该 label 取报告夹具并应用 mutator，根因诊断中也只出现相对标签。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round586-fixtures-accept-boundary-details-without-real-data-change",
+      "title": "第586轮只用合成夹具验证新契约，兼容历史 keys 夹具且不改真实报告数据",
+      "premises": [
+        "round586-relations-belong-to-skill-plan-audit-label",
+        "round586-selftests-raise-main-audit-to-201-and-total-to-341",
+        "round585-fixtures-accept-boundary-details-without-real-data-change"
+      ],
+      "derivation": "真实 data/skill_plan_audit.json 的 errors 为空，天然通过新契约；边界夹具分别放入 ['status']/['confidence','status'] 与 antimage_mana_break/dragon_knight_dragon_blood 验证零误报，放入规范 KEYS 字面量、Anti Mage、123bad、_hidden 验证拒绝。历史 keys 合成夹具使用 'x'/'bad'/'[]'/'['bad']' 等，均不等于规范 KEYS 字面量，无需修改；真实数据未改。",
+      "conclusion": "新契约对真实报告零误报，历史 keys 夹具兼容，只有合成夹具承担边界与负面回归。",
+      "application": "技能名契约后续若扩展检查项，可继续复用 base_510 合成夹具验证，不触碰真实报告。",
+      "confidence": "verified"
+    },
+    {
+      "id": "round586-bumps-version-to-0.9.314-and-page-leaves-to-83091",
+      "title": "第586轮版本升至 0.9.314，页面叶值 83,010→83,091",
+      "premises": [
+        "round586-selftests-raise-main-audit-to-201-and-total-to-341",
+        "round586-contract-preserves-info17-and-counts57",
+        "round585-bumps-version-to-0.9.313-and-page-leaves-to-83010"
+      ],
+      "derivation": "本轮新增 9 条 verified 定理（1409→1418），每条 9 个叶值共增加 81 个叶值，页面叶值由 83,010 升至 83,091；知识库版本由 0.9.313 升至 0.9.314。",
+      "conclusion": "index.json 与 README 的版本为 0.9.314，page_freshness 报告的 leaf_count 为 83,091。",
+      "application": "收尾重建页面后以 version=0.9.314、leaf_count=83091 核对新鲜度报告与发布副本。",
       "confidence": "verified"
     }
   ]
